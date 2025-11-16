@@ -1,9 +1,7 @@
-﻿using CandyCoded.HapticFeedback;
-using UnityEngine;
+﻿using UnityEngine;
 
 public static class Vibration
 {
-
     public readonly static float vibrationInterval = 0.48f;
     public readonly static float trigger_vibrationInterval = 0.075f;
 

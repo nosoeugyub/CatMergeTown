@@ -82,7 +82,7 @@ namespace DB
                 autoSave: true
             );
             // 데이터가 준비되었음을 알림.
-            SceneChanger.isDataReady = true;
+          
         }
 
         /// <summary>

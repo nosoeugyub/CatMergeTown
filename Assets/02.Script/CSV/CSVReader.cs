@@ -189,105 +189,105 @@ public class CSVReader
 
 
     #region 캐릭터 csv
-    public static Dictionary<int, BaseCharacterData> Read_BaseCharacte_data(string file)
-    {
-        var list = new Dictionary<int, BaseCharacterData>();
-        var lines = Read_Lines(file);
-        if (lines.Length < 1) return list;
-        var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
-        for (int i = 1; i < lines.Length; i++)
-        {
-            var values = Regex.Split(lines[i], SPLIT_RE);
-            if (values.Length == 0 || values[0] == "") continue;
-            BaseCharacterData tmp_data = new BaseCharacterData();
-            tmp_data.Name =Make_Int(values[0]);
-            tmp_data.Id = Make_Int(values[1]);
-            tmp_data.Discription = Make_Int(values[2]);
-            tmp_data.LikeWeatherType = ParseEnum<Utill_Eum.WeatherType>(values[3]);
-            tmp_data.MyGenderType = ParseEnum<Utill_Eum.AnimalGenderType>(values[4]);
+    //public static Dictionary<int, BaseCharacterData> Read_BaseCharacte_data(string file)
+    //{
+    //    var list = new Dictionary<int, BaseCharacterData>();
+    //    var lines = Read_Lines(file);
+    //    if (lines.Length < 1) return list;
+    //    var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
+    //    for (int i = 1; i < lines.Length; i++)
+    //    {
+    //        var values = Regex.Split(lines[i], SPLIT_RE);
+    //        if (values.Length == 0 || values[0] == "") continue;
+    //        BaseCharacterData tmp_data = new BaseCharacterData();
+    //        tmp_data.Name =Make_Int(values[0]);
+    //        tmp_data.Id = Make_Int(values[1]);
+    //        tmp_data.Discription = Make_Int(values[2]);
+    //        tmp_data.LikeWeatherType = ParseEnum<Utill_Eum.WeatherType>(values[3]);
+    //        tmp_data.MyGenderType = ParseEnum<Utill_Eum.AnimalGenderType>(values[4]);
 
-            list.Add(tmp_data.Id , tmp_data);
-        }
-        return list;
-    }
+    //        list.Add(tmp_data.Id , tmp_data);
+    //    }
+    //    return list;
+    //}
     #endregion
 
 
     #region 유저저장될  Character
-    public static Dictionary<int, BaseCharacterData> Read_UserBaseCharacte_data(string file)
-    {
-        var list = new Dictionary<int, BaseCharacterData>();
-        var lines = Read_Lines(file);
-        if (lines == null) //기존 파일이 없다면 == 새유저라면
-        {
-            //데이터를 만들어서 저장
-            // 생성한 기본 데이터를 파일에 저장
-            CSVWriter.WriteDictionaryToCSV(file+".csv", list, GameDataTable.Instance.headersuserchardata);
+    //public static Dictionary<int, BaseCharacterData> Read_UserBaseCharacte_data(string file)
+    //{
+    //    var list = new Dictionary<int, BaseCharacterData>();
+    //    var lines = Read_Lines(file);
+    //    if (lines == null) //기존 파일이 없다면 == 새유저라면
+    //    {
+    //        //데이터를 만들어서 저장
+    //        // 생성한 기본 데이터를 파일에 저장
+    //        CSVWriter.WriteDictionaryToCSV(file+".csv", list, GameDataTable.Instance.headersuserchardata);
 
-            return list; // 기본 데이터 반환
-        }
+    //        return list; // 기본 데이터 반환
+    //    }
 
 
 
-        if (lines.Length < 1) return list;
-        var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
-        for (int i = 1; i < lines.Length; i++)
-        {
-            var values = Regex.Split(lines[i], SPLIT_RE);
-            if (values.Length == 0 || values[0] == "") continue;
-            BaseCharacterData tmp_data = new BaseCharacterData();
+    //    if (lines.Length < 1) return list;
+    //    var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
+    //    for (int i = 1; i < lines.Length; i++)
+    //    {
+    //        var values = Regex.Split(lines[i], SPLIT_RE);
+    //        if (values.Length == 0 || values[0] == "") continue;
+    //        BaseCharacterData tmp_data = new BaseCharacterData();
 
-            tmp_data.Level = Make_Int(values[0]);
-            tmp_data.Exp = Make_Float(values[1]);
-            tmp_data.WorkLevel = Make_Int(values[2]);
-            tmp_data.TiredRange = Make_Float(values[3]);
-            tmp_data.DigRange = Make_Float(values[4]);
-            list.Add(tmp_data.Id, tmp_data);
-        }
-        return list;
-    }
+    //        tmp_data.Level = Make_Int(values[0]);
+    //        tmp_data.Exp = Make_Float(values[1]);
+    //        tmp_data.WorkLevel = Make_Int(values[2]);
+    //        tmp_data.TiredRange = Make_Float(values[3]);
+    //        tmp_data.DigRange = Make_Float(values[4]);
+    //        list.Add(tmp_data.Id, tmp_data);
+    //    }
+    //    return list;
+    //}
     #endregion
 
 
 
     #region 유저로컬 DATA
-    public static UserData Read_Userdata(string file)
-    {
-        var list = new UserData();
-        var lines = Read_Lines(file);
-        if (lines == null) //기존 파일이 없다면 == 새유저라면
-        {
-            //데이터를 만들어서 저장
-            // 기본 데이터를 생성
-            list.User_Id = "NewUser";
-            list.Level = -1;
-            list.Exp = 0;
-            list.UserLastLogin = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-            list.Version = "1.0";
+    //public static UserData Read_Userdata(string file)
+    //{
+    //    var list = new UserData();
+    //    var lines = Read_Lines(file);
+    //    if (lines == null) //기존 파일이 없다면 == 새유저라면
+    //    {
+    //        //데이터를 만들어서 저장
+    //        // 기본 데이터를 생성
+    //        list.User_Id = "NewUser";
+    //        list.Level = -1;
+    //        list.Exp = 0;
+    //        list.UserLastLogin = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+    //        list.Version = "1.0";
 
-            // 생성한 기본 데이터를 파일에 저장
-           CSVWriter.WriteUserDataToCSV(file + ".csv", list, GameDataTable.Instance.headersuserdata);
+    //        // 생성한 기본 데이터를 파일에 저장
+    //       CSVWriter.WriteUserDataToCSV(file + ".csv", list, GameDataTable.Instance.headersuserdata);
 
-            return list; // 기본 데이터 반환
-        }
+    //        return list; // 기본 데이터 반환
+    //    }
 
 
-        if (lines.Length < 1) return list;
-        var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
-        for (int i = 1; i < lines.Length; i++)
-        {
-            var values = Regex.Split(lines[i], SPLIT_RE);
-            if (values.Length == 0 || values[0] == "") continue;
-            UserData tmp_data = new UserData();
+    //    if (lines.Length < 1) return list;
+    //    var header = Make_Header(lines[0]);//헤드라인 먼저 읽기
+    //    for (int i = 1; i < lines.Length; i++)
+    //    {
+    //        var values = Regex.Split(lines[i], SPLIT_RE);
+    //        if (values.Length == 0 || values[0] == "") continue;
+    //        UserData tmp_data = new UserData();
 
-            tmp_data.User_Id = (values[0]);
-            tmp_data.Level = Make_Int(values[1]);
-            tmp_data.Exp = Make_Int(values[2]);
-            tmp_data.UserLastLogin = (values[3]);
-            tmp_data.Version = (values[4]);
-            list = tmp_data;
-        }
-        return list;
-    }
+    //        tmp_data.User_Id = (values[0]);
+    //        tmp_data.Level = Make_Int(values[1]);
+    //        tmp_data.Exp = Make_Int(values[2]);
+    //        tmp_data.UserLastLogin = (values[3]);
+    //        tmp_data.Version = (values[4]);
+    //        list = tmp_data;
+    //    }
+    //    return list;
+    //}
     #endregion
 }
