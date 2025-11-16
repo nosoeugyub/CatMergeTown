@@ -3,7 +3,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class AIMovement : MonoBehaviour
+
+public class tttttttttttttttttttttttttttttt : MonoBehaviour
 {
     private NavMeshAgent _agent;
     private float _moveSpeed;

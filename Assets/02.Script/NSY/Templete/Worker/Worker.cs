@@ -16,7 +16,7 @@ public abstract class Worker: AIController
     private int _count;
 
     private PlayerInteraction _interaction;
-    protected AIMovement _movement;
+    protected tttttttttttttttttttttttttttttt _movement;
     protected PlayerCarrier _carrier;
 
     private Dictionary<IInteractable, Coroutine> _runningActions = new();
@@ -40,7 +40,7 @@ public abstract class Worker: AIController
         _count = count;
 
         _interaction = GetComponent<PlayerInteraction>();
-        _movement = GetComponent<AIMovement>();
+        _movement = GetComponent<tttttttttttttttttttttttttttttt>();
         _carrier = GetComponent<PlayerCarrier>();
 
         _transform = this.transform;

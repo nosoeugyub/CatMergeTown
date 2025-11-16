@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using static Utill_Eum;
 
-[RequireComponent(typeof(PlayerInteraction), typeof(AIMovement))]
+[RequireComponent(typeof(PlayerInteraction), typeof(tttttttttttttttttttttttttttttt))]
 public class AIController : Character
 {
     [Header("Pickup Settings")]
@@ -14,7 +14,7 @@ public class AIController : Character
     private float pickupCooldownTimer = 0f;
 
     private PlayerInteraction interaction;
-    private AIMovement movement;
+    private tttttttttttttttttttttttttttttt movement;
     private PlayerCarrier carrier;
 
     private Dictionary<IInteractable, (Coroutine Coroutine, InteractionAction Action)> runningActions = new Dictionary<IInteractable, (Coroutine, InteractionAction)>();
@@ -32,7 +32,7 @@ public class AIController : Character
     {
         base.Awake();
         interaction = GetComponent<PlayerInteraction>();
-        movement = GetComponent<AIMovement>();
+        movement = GetComponent<tttttttttttttttttttttttttttttt>();
         carrier = GetComponent<PlayerCarrier>();
     }
 

@@ -86,7 +86,7 @@ public static class Utill_String
 
 
     //Character
-    public const string Chibi_Cat_Show_Equipment = "Chibi_Cat_Show_Equipment";
+    public const string CatMerchant = "CatMerchant"; //고양이 산장
 
     public class PlayerPrefsKey
     {

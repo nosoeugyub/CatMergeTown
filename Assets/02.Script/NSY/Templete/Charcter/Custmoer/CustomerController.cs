@@ -16,11 +16,11 @@ public enum CustomerAnim
 }
 
 [RequireComponent(typeof(AIInteraction))]
-[RequireComponent(typeof(AIMovement))]
+[RequireComponent(typeof(tttttttttttttttttttttttttttttt))]
 public class CustomerController : Character
 {
     private AIInteraction _interaction;
-    private AIMovement _movement;
+    private tttttttttttttttttttttttttttttt _movement;
 
     private Dictionary<IInteractable, Coroutine> _runningActions = new();
 
@@ -38,7 +38,7 @@ public class CustomerController : Character
     {
         base.Awake();
         _interaction = GetComponent<AIInteraction>();
-        _movement = GetComponent<AIMovement>();
+        _movement = GetComponent<tttttttttttttttttttttttttttttt>();
     } 
 
     public void Initialize(CustomerManager manager)
