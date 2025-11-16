@@ -104,7 +104,7 @@ public partial class @NewControls: IInputActionCollection2, IDisposable
                     ""name"": ""Interective"",
                     ""type"": ""Button"",
                     ""id"": ""fb0d2535-4899-49f8-a3ec-a3dd052e6016"",
-                    ""expectedControlType"": ""Button"",
+                    ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
