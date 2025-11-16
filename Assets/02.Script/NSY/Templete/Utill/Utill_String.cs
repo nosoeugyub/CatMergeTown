@@ -84,6 +84,10 @@ public static class Utill_String
     //Anim
     public const string Process = "Process";
 
+
+    //Character
+    public const string Chibi_Cat_Show_Equipment = "Chibi_Cat_Show_Equipment";
+
     public class PlayerPrefsKey
     {
         public const string HAPTIC = "Haptic";
