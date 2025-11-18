@@ -1,88 +1,126 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
+[RequireComponent(typeof(NavMeshAgent))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Dependencies")]
-    [SerializeField] private Transform mainCameraTransform;
-    private NavMeshAgent navMeshAgent;
-    private Character character;
+    [SerializeField] private Transform mainCameraTransform; // 카메라가 없다면 Camera.main을 쓰도록 처리 가능
 
-    // 현재 이동 상태 (외부에서 읽기 전용)
+    private NavMeshAgent _navMeshAgent;
+    private Character _character; // 캐릭터 스탯(이동속도 등)을 가진 클래스라고 가정
+
+    // 외부에서 상태 확인용
     public bool IsMoving { get; private set; }
-
-    // 직전 프레임의 위치를 기록해 실제 이동 여부를 판단
-    private Vector3 lastPosition;
+    private const float MOVEMENT_THRESHOLD = 0.001f; // 이동 판정 임계값
 
     private void Awake()
     {
-        character = GetComponent<Character>();
-        navMeshAgent = GetComponent<NavMeshAgent>();
+        _character = GetComponent<Character>();
+        _navMeshAgent = GetComponent<NavMeshAgent>();
 
-        // NavMeshAgent 설정
-        if (navMeshAgent != null)
+        // 카메라가 할당 안 되어 있으면 메인 카메라 찾기
+        if (mainCameraTransform == null && Camera.main != null)
         {
-            navMeshAgent.speed = character.moveSpeed;
-            navMeshAgent.acceleration = 100f; // 즉각적인 반응
-            navMeshAgent.angularSpeed = 360f; // 빠른 회전
-            navMeshAgent.stoppingDistance = 0.1f;
-            navMeshAgent.autoBraking = true; // 자동 브레이크 활성화
-            navMeshAgent.updateRotation = false; // 수동으로 회전 제어
+            mainCameraTransform = Camera.main.transform;
         }
 
-        lastPosition = transform.position;
+        InitAgentSettings();
     }
 
-    private void Update()
+    private void InitAgentSettings()
     {
-        // 실제 이동 여부 체크
-        IsMoving = (transform.position - lastPosition).sqrMagnitude > 0.0001f;
-        lastPosition = transform.position;
+        if (_navMeshAgent == null) return;
 
-        int _maxItemCount = 50;
-        LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
-        int totalItemCount = (int)number.Value;
-        int _currentItemCount = totalItemCount;
-        _currentItemCount = Mathf.Clamp(_currentItemCount, 0, _maxItemCount);
-        if (_currentItemCount >= _maxItemCount) //가득찼으면
-        {
-            character.Set_Spped(3);
-            return;
-        }
+        _navMeshAgent.updateRotation = false; // 회전은 우리가 직접 제어 (Joystick 느낌)
+        _navMeshAgent.acceleration = 100f;
+        _navMeshAgent.angularSpeed = 360f;
+        _navMeshAgent.autoBraking = true;
     }
 
-    public void HandleMovement(Vector2 input)
+    // 입력 핸들러에서 매 프레임 호출하거나, Update에서 호출될 메서드
+    public void Move(Vector2 inputDirection)
     {
-        if (navMeshAgent == null || !navMeshAgent.isOnNavMesh)
-            return;
+        if (_navMeshAgent == null || !_navMeshAgent.isOnNavMesh) return;
 
-        // 카메라 기준 이동 방향 계산
-        Vector3 moveDirection = mainCameraTransform.forward * input.y + mainCameraTransform.right * input.x;
-        moveDirection.y = 0;
-        moveDirection.Normalize();
+        // 1. 속도 계산 (무거운 짐이 있는지 체크)
+        float currentSpeed = 5; // CalculateCurrentSpeed();
+        _navMeshAgent.speed = currentSpeed;
 
-        if (moveDirection.sqrMagnitude > 0.001f)
+        // 2. 이동 방향 계산 (카메라 기준)
+        Vector3 moveDir = CalculateMoveDirection(inputDirection);
+
+        // 3. 실제 이동 및 회전 적용
+        if (moveDir.sqrMagnitude > MOVEMENT_THRESHOLD)
         {
-            // NavMeshAgent를 직접 속도로 제어 (조이스틱 방식)
-            navMeshAgent.velocity = moveDirection * character.moveSpeed;
+            _navMeshAgent.velocity = moveDir * currentSpeed;
 
-            // 캐릭터 회전
-            transform.rotation = Quaternion.LookRotation(moveDirection);
+            // 부드러운 회전
+            Quaternion targetRotation = Quaternion.LookRotation(moveDir);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 15f);
+
+            IsMoving = true;
         }
         else
         {
-            // 입력이 없으면 즉시 정지
-            navMeshAgent.velocity = Vector3.zero;
-            navMeshAgent.ResetPath(); // 경로 초기화
+            StopMoving();
         }
+    }
+
+    private float CalculateCurrentSpeed()
+    {
+        // 기본 속도 가져오기
+        float speed = _character != null ? _character.moveSpeed : 5f;
+
+        // [리팩토링 포인트] 인벤토리 검사 로직을 함수로 분리
+        // CurrencyManager가 싱글톤이고 접근 비용이 싸다고 가정하지만,
+        // 가능하다면 이벤트 방식(아이템 먹었을 때만 갱신)으로 바꾸는 게 성능상 더 좋습니다.
+        if (CheckIfInventoryFull())
+        {
+            return 3f; // 짐이 많으면 속도 고정
+        }
+
+        return speed;
+    }
+
+    // 인벤토리 가득 찼는지 확인하는 로직 (별도 분리)
+    private bool CheckIfInventoryFull()
+    {
+        // CurrencyManager가 없으면 false 반환 (에러 방지)
+        if (CurrencyManager.Instance == null) return false;
+
+        int maxItemCount = 50;
+        LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
+
+        // Value가 float/double일 수 있으므로 int 캐스팅
+        return (int)number.Value >= maxItemCount;
+    }
+
+    private Vector3 CalculateMoveDirection(Vector2 input)
+    {
+        if (mainCameraTransform == null) return new Vector3(input.x, 0, input.y).normalized;
+
+        // 카메라가 바라보는 방향 기준으로 입력값 변환
+        Vector3 cameraForward = mainCameraTransform.forward;
+        Vector3 cameraRight = mainCameraTransform.right;
+
+        cameraForward.y = 0;
+        cameraRight.y = 0; 
+
+        cameraForward.Normalize();
+        cameraRight.Normalize();
+
+        return (cameraForward * input.y + cameraRight * input.x).normalized;
     }
 
     public void StopMoving()
     {
-        if (navMeshAgent != null && navMeshAgent.isOnNavMesh)
+        if (_navMeshAgent != null && _navMeshAgent.isOnNavMesh)
         {
-            navMeshAgent.velocity = Vector3.zero;
-            navMeshAgent.ResetPath();
+            _navMeshAgent.velocity = Vector3.zero;
+            // ResetPath는 목적지 이동(Click to move)이 아닐 경우 굳이 안 불러도 되지만, 확실히 멈추려면 유지
+            _navMeshAgent.ResetPath();
         }
+        IsMoving = false;
     }
 }
