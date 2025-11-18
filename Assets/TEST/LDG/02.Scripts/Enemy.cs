@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class Enemy : Combatant
 {
+    protected StateMachine<Enemy> stateMachine;
+    public StateMachine<Enemy> StateMachine => stateMachine;
+
     //나중에 스포너에서 생성시 적용
     [SerializeField]private Transform target;
     public Transform Target => target;
@@ -24,9 +27,10 @@ public class Enemy : Combatant
     protected override void Awake()
     {
         base.Awake();
-        EnemyInitialize(new CharacterStatus("NPC01", 30, 5 ,5), target);
+        animator = GetComponentInChildren<Animator>();
+        EnemyInitialize(new CharacterStatus("NPC01", 30, 5 ,2.5f, 1f), target);
         movement = GetComponent<AIMovement>();
-        stateMachine = new StateMachine<BaseCharacter>(this);
+        stateMachine = new StateMachine<Enemy>(this);
     }
 
     protected override void Initialize(CharacterStatus status)
@@ -55,11 +59,20 @@ public class Enemy : Combatant
 
     public override void Die()
     {
-        throw new System.NotImplementedException();
+        if(isDead) { return; }
+        isDead = true;
+        stateMachine.ChangeState(new DeadState(this));
     }
 
     public override void Move()
     {
         movement.MoveTo(target.position);
     }
+
+    public void StopMove()
+    {
+        movement.Stop();
+    }
+
+
 }

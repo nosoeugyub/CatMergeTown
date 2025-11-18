@@ -2,13 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(Animator))]
+
 public abstract class BaseCharacter : MonoBehaviour
 {
-    protected StateMachine<BaseCharacter> stateMachine;
-    public StateMachine<BaseCharacter> StateMachine => stateMachine;
-
-    private Animator animator;
+    protected Animator animator;
     public Animator CharacterAnimator => animator;
 
     //기본 셋팅으로 설정하여 추후 캐릭터 별 변경 필요
@@ -25,7 +22,7 @@ public abstract class BaseCharacter : MonoBehaviour
 
     protected virtual void Start()
     {
-        
+ 
     }
 
     protected virtual void Update()

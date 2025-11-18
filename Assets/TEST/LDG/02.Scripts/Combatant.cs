@@ -3,6 +3,7 @@ using System;
 
 public abstract class Combatant : BaseCharacter, IDamagable
 {
+    protected bool isDead = false;
 
     public abstract void Attack();
 
