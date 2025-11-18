@@ -41,8 +41,7 @@ public class ProgressTriggerZone : MonoBehaviour
     private void OnTriggerStay(Collider other)
     {
         if (isCompleted || other.GetComponent<Character>() == null) return;
-        if (other.gameObject == GamePlayData.Player && other.gameObject.GetComponent<PlayerController>().IsTryingToMove())
-            return;
+       
 
         if (conditions.All(c => c.IsMet(other.gameObject)))
         {

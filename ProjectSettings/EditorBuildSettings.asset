@@ -10,3 +10,4 @@ EditorBuildSettings:
     guid: d1c3109bdb54ad54c8a2b2838528e640
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 261bcaee94f741e47a207336007eefa0, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 36ded27ee94b47b4c9a7322551f6482c, type: 3}
