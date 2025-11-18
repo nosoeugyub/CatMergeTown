@@ -5,6 +5,7 @@ using UnityEngine;
 public class WaveInfo : ScriptableObject
 {
     public float waveLimitTime;
+    public int waveLevel;
     public List<SpawnInfo> spawnList;
 }
 

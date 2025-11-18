@@ -13,4 +13,19 @@ MonoBehaviour:
   m_Name: Day1
   m_EditorClassIdentifier: 
   waveLimitTime: 900
-  spawnList: []
+  waveLevel: 0
+  spawnList:
+  - spawnTime: 0
+    enemyPrefab: {fileID: 0}
+    spawnPosition: {x: 0, y: 0, z: 0}
+    count: 0
+    loopSpawn: 0
+    loopInterval: 0
+    endLoopTime: 0
+  - spawnTime: 20
+    enemyPrefab: {fileID: 7795296186234653112, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
+    spawnPosition: {x: 0, y: 0, z: 0}
+    count: 0
+    loopSpawn: 0
+    loopInterval: 0
+    endLoopTime: 0

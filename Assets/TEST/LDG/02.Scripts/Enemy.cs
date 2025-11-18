@@ -21,7 +21,10 @@ public class Enemy : Combatant
 
         this.target = target;
     }
-       
+    public void SetTartget(Transform target)
+    {
+        this.target = target;
+    }
 
 
     protected override void Awake()

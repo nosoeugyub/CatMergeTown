@@ -4,9 +4,7 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes:
-  - enabled: 1
-    path: Assets/TEST/LDG/01.Scene/Battle.unity
-    guid: d0d0f6accabb54c4d819a528bfe5db78
+  m_Scenes: []
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 261bcaee94f741e47a207336007eefa0, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 36ded27ee94b47b4c9a7322551f6482c, type: 3}
