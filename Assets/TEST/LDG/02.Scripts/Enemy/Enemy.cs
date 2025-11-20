@@ -29,7 +29,7 @@ public class Enemy : Combatant
 
     protected override void Awake()
     {
-        base.Awake();
+        //base.Awake();
         animator = GetComponentInChildren<Animator>();
         EnemyInitialize(new CharacterStatus("NPC01", 30, 5 ,2.5f, 1f), target);
         movement = GetComponent<AIMovement>();

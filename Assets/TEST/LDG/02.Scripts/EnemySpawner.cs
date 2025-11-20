@@ -16,7 +16,7 @@ public class EnemySpawner
     public EnemySpawner(Transform player)
     {
         this.player = player;
-        groundChecker.SetGroundLayer(7); //현재는 숫자로 했는데 나중에 상수 값으로 정의해서 변경해야 됨
+        //groundChecker.SetGroundLayer(7); //현재는 숫자로 했는데 나중에 상수 값으로 정의해서 변경해야 됨
     }
 
 

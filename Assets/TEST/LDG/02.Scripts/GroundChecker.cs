@@ -7,7 +7,7 @@ using UnityEngine;
 public class GroundChecker
 {
     private int groundLayer;
-    private float maxCheckDistance;
+    //private float maxCheckDistance = 500f;
 
 
     public void SetGroundLayer(int layer)
@@ -23,7 +23,7 @@ public class GroundChecker
         Vector3 rayStartPoint = new Vector3(currentSpawnPos.x, 100f, currentSpawnPos.z);
 
         //레이캐스트로 현재 위치에서 y축으로 레이를 발사
-        if (Physics.Raycast(rayStartPoint, Vector3.down, out hit,maxCheckDistance, groundLayer))
+        if (Physics.Raycast(rayStartPoint, Vector3.down, out hit))
         {
             groundPos = hit.point;
             return true;
