@@ -184,11 +184,6 @@ public class HarvestableZone : BaseCraft
     // ⭐️ --- [수정] 캐릭터(플레이어/직원) 진입 로직 ---
     private void OnTriggerEnter(Collider other)
     {
-        if (currentState is Orchard_CollectingState && zoneInteractables[0].GetComponent<FruitTree>().KickTrigger.gameObject.activeSelf == true)
-        {
-            return;
-        }
-
         Character character = other.GetComponent<Character>();
         if (character == null) return; // 캐릭터가 아니면 무시
 
@@ -238,8 +233,6 @@ public class HarvestableZone : BaseCraft
     private void OnTriggerStay(Collider other)
     {
         if (currentState is Orchard_CollectingState == false) return;
-        if (zoneInteractables[0].GetComponent<FruitTree>().KickTrigger.gameObject.activeSelf == true) return;
-
         OnTriggerEnter(other);
     }
 

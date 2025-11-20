@@ -11,7 +11,6 @@ using static Utill_Eum;
 [RequireComponent(typeof(Animator))]
 public class FruitTree : MonoBehaviour, IInteractable , IZoneInteractable
 {
-    public ProgressAction KickTrigger;//발차기 트리거
     public ProgressAction WateringTrigger; // 물주기 트리거
 
     public GameObject TreeObj;
@@ -91,7 +90,6 @@ public class FruitTree : MonoBehaviour, IInteractable , IZoneInteractable
     private void Awake()
     {
         Anim = GetComponent<Animator>();
-        KickTrigger?.gameObject.SetActive(false);
         WateringTrigger?.gameObject.SetActive(false);
     }
 

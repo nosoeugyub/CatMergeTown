@@ -247,6 +247,7 @@ public static class Utill_Eum
         Blueberry,
         Lemon,
         Coconut,
+        Tomato,
     }
 
     public enum CurrencyType
