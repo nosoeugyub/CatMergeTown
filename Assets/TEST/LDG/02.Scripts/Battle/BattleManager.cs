@@ -1,5 +1,6 @@
 
 using ALBUSDEV;
+using Cinemachine;
 using UnityEngine;
 
 public class BattleManager : Singleton<BattleManager>
@@ -10,11 +11,21 @@ public class BattleManager : Singleton<BattleManager>
     [SerializeField] private WaveInfo waveInfo;
     private WaveManager waveManager;
 
+
+    //더미 시네머신 프리룩 카메라
+    public CinemachineFreeLook freeLookCamera;
+
+
     private void Start()
     {
         player = ObjectPool.instance.GetObjectFromPool("Chibi_Cat_02");
         player.gameObject.SetActive(true);
         waveManager = new WaveManager(waveInfo, player.transform, this);
+
+        freeLookCamera.LookAt = player.transform;
+        freeLookCamera.Follow = player.transform;
+
+
     }
 
     private void Update()
