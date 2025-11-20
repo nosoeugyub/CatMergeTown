@@ -2979,10 +2979,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4323749561982125064, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
-      propertyPath: target
-      value: 
-      objectReference: {fileID: 222269399908840849}
     - target: {fileID: 5411561537439516312, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.1687713
@@ -3026,10 +3022,6 @@ PrefabInstance:
     - target: {fileID: 7795296186234653112, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
       propertyPath: m_Name
       value: CatEnemy
-      objectReference: {fileID: 0}
-    - target: {fileID: 7795296186234653112, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

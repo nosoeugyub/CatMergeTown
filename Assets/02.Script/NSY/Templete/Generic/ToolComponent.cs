@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Utill_Eum;
 
-public class ToolComponent : MonoBehaviour, IEquipable
+public class ToolComponent : MonoBehaviour, IPlayerable
 {
     [Header("연출에 사용될 위치(ex 청소기 입구..)")]
     public Transform Actiontr;
@@ -71,7 +71,7 @@ public class ToolComponent : MonoBehaviour, IEquipable
         onActionComplete?.Invoke();
     }
 
-    EquipmentType IEquipable.GetType()
+    EquipmentType IPlayerable.GetType()
     {
         return _data.type;
     }

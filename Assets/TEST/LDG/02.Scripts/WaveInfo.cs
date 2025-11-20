@@ -16,13 +16,8 @@ public class SpawnInfo
     public float spawnTime;
 
 
-    [Header("스폰할 몬스터 프리팹")]
-    public GameObject enemyPrefab;
-
-
-    [Header("스폰 위치")]
-    public Vector3 spawnPosition;
-
+    [Header("스폰할 몬스터 이름")]
+    public string monsterName;
 
     [Header("스폰 수량")]
     public int count = 1;

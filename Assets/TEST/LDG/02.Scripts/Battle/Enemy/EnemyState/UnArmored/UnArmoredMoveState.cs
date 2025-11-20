@@ -2,17 +2,17 @@
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 
-public class MoveState : IState<Enemy>
+public class UnArmoredMoveState : IState<Enemy>
 {
     private Enemy _enemy;
     private Transform _target;
 
-    public MoveState(Enemy _enemy)
+    public UnArmoredMoveState(Enemy _enemy)
     {
         this._enemy = _enemy;
     }
 
-    public MoveState(Enemy _enemy, Transform target)
+    public UnArmoredMoveState(Enemy _enemy, Transform target)
     {
         this._enemy = _enemy;
         this._target = target;
@@ -27,18 +27,16 @@ public class MoveState : IState<Enemy>
     public void Excute(Enemy context)
     {
 
-        if(_target == null)
+        if (_target == null)
         {
             return;
         }
 
         float distance = Vector3.Distance(_enemy.transform.position, _target.position);
 
-        Debug.Log(distance);
-
-        if(distance <= _enemy.Status.AttackRange)
+        if (distance <= _enemy.Status.AttackRange)
         {
-            _enemy.StateMachine.ChangeState(new AttackState(_enemy, _target));
+            _enemy.StateMachine.ChangeState(new NoneWeaponAttackState(_enemy, _target));
         }
         else
         {

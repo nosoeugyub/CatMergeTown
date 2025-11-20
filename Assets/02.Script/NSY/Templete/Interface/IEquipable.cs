@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Utill_Eum;
 
-public interface IEquipable
+public interface IPlayerable
 {
      float InteractionRange { get; set; } //플레이어 상호작용을 + 해주는 오브젝트
 

@@ -23,7 +23,7 @@ public class PlayerCarrier : MonoBehaviour
     private Action<int, int> OnItemCountChanged;
     private float carrerHigt;
 
-    private IEquipable _currentTool;
+    private IPlayerable _currentTool;
 
     public bool IsAvailableCarry => _currentItemCount < _maxItemCount;
     public int CurrentItemCount => _currentItemCount;

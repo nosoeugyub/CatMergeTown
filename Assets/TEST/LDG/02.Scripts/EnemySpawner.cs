@@ -22,29 +22,31 @@ public class EnemySpawner
 
     //매개변수로 웨이브 내에서 나올 적들의 정보 값을 받아와야 함
     //string값?
-    public void SpawnEnemy()
+    public void SpawnEnemy(string enemyName, int spawnCount)
     {
-        //평면에서 임의의 '방향'을 구함(정규화)
-        Vector2 randomDirection = Random.insideUnitCircle.normalized;
-
-        // 2. 3D 오프셋으로 변환
-        Vector3 offset = new Vector3(randomDirection.x, 0, randomDirection.y) * Distance;
-        Vector3 offsetPosition = offset + player.position;
-
-        Vector3 floorPostition; //바닥 체크로 얻은 위치값을 저장받을 변수
-        if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPostition))
+        for (int i = 0; i < spawnCount; i++)
         {
-            Debug.Log(floorPostition);
-            Enemy spwanEnemy = ObjectPool.Instance.GetObjectFromPool("CatEnemy").GetComponent<Enemy>();
+            //매번 새로운 임의의 방향과 위치를 계산합니다.
+            Vector2 randomDirection = Random.insideUnitCircle.normalized;
+            Vector3 offset = new Vector3(randomDirection.x, 0, randomDirection.y) * Distance;
+            Vector3 offsetPosition = offset + player.position;
 
-            spwanEnemy.gameObject.SetActive(true);
+            Vector3 floorPostition; // 바닥 체크로 얻은 위치값을 저장받을 변수
 
-            spwanEnemy.transform.position = floorPostition;
-            spwanEnemy.SetTartget(player.transform);
-        }
-        else
-        {
-            //해당 위치에 바닥이 없어서 생성 X
+            //매번 새로운 임의의 위치에 대해 바닥 체크를 수행합니다.
+            if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPostition))
+            {
+                //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
+                Enemy spwanEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
+
+                spwanEnemy.gameObject.SetActive(true);
+                spwanEnemy.transform.position = floorPostition;
+                spwanEnemy.SetTartget(player.transform);
+            }
+            else
+            {
+                // 해당 위치에 바닥이 없어서 생성 X. 
+            }
         }
     }
 }

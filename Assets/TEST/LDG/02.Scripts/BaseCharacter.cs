@@ -9,8 +9,8 @@ public abstract class BaseCharacter : MonoBehaviour
     public Animator CharacterAnimator => animator;
 
     //기본 셋팅으로 설정하여 추후 캐릭터 별 변경 필요
-    private CharacterStatus status = new CharacterStatus();
-    public CharacterStatus Status => status;
+    private CharacterStats status = new CharacterStats();
+    public CharacterStats Status => status;
 
     /// <summary>
     /// 애니메이터 적용
@@ -30,7 +30,7 @@ public abstract class BaseCharacter : MonoBehaviour
 
     }
 
-    protected virtual void Initialize(CharacterStatus status)
+    protected virtual void Initialize(CharacterStats status)
     {
         this.status = status;
         //기타 초기 셋팅할것 추가

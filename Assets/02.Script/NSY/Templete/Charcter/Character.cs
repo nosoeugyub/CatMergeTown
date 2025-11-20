@@ -12,7 +12,7 @@ public abstract class Character : MonoBehaviour
     private PlayerInteraction playerInteraction;
     public float moveSpeed;
     public CharacterAnimator characterAnimator; // 애니메이션 전문가에 대한 참조
-    private IEquipable _currentTool;
+    private IPlayerable _currentTool;
     protected virtual void Awake()
     {
         // PlayerInteraction 컴포넌트 참조 가져오기

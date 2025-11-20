@@ -2830,11 +2830,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5411561537439516312}
-  - component: {fileID: 4323749561982125064}
   - component: {fileID: 1492848390218570789}
   - component: {fileID: 2779308900461298726}
+  - component: {fileID: 5014794843081084909}
   m_Layer: 0
-  m_Name: CatEnemy
+  m_Name: MeleeEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2856,19 +2856,6 @@ Transform:
   - {fileID: 4547543021243466805}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4323749561982125064
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7795296186234653112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a9857b1da8bc9ec42a8d64ac51fa5786, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  target: {fileID: 0}
 --- !u!195 &1492848390218570789
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2907,6 +2894,21 @@ MonoBehaviour:
   currentDestination: {x: 0, y: 0, z: 0}
   speedParameterName: Speed
   animationSmoothTime: 0.1
+--- !u!114 &5014794843081084909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 006510953c23cc14bacfb08742786e46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponObj_Parent: {fileID: 3053399531326457693}
+  weaponPrefab: {fileID: 0}
+  target: {fileID: 0}
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

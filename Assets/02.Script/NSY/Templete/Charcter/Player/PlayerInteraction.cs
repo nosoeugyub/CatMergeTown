@@ -142,7 +142,7 @@ public class PlayerInteraction : MonoBehaviour
     /// 장착된 도구에 따라 상호작용 범위를 조절합니다.
     /// </summary>
     /// <param name="tool">새로 장착한 도구 (없으면 null)</param>
-    public void UpdateInteractionRange(IEquipable tool)
+    public void UpdateInteractionRange(IPlayerable tool)
     {
         if (interactionTrigger == null) return;
 

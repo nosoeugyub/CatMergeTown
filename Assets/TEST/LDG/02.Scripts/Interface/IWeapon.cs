@@ -2,10 +2,15 @@
 public interface IWeapon
 {
     // 무기의 능력치를 설정하는 메서드
-    void SetUp(WeaponStatus stats);
+    abstract void SetUp(WeaponData status);
 
     // 공격을 수행하는 메서드
-    void Attack();
+    abstract void Attack();
+    abstract void SetFireData(IFireData fireData);
+
+    abstract WeaponData GetStatus();
+    abstract bool IsRangedWeapon();
+
 }
 
 //// 재장전이 가능한 무기를 위한 인터페이스

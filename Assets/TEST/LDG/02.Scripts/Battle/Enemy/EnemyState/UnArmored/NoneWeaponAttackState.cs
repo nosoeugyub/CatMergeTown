@@ -1,23 +1,25 @@
-
+using System.Threading.Tasks;
+using System.Collections;
 using UnityEngine;
 
-public class AttackState : IState<Enemy>
+public class NoneWeaponAttackState : IState<Enemy>
 {
-
     private Enemy _enemy;
     private Transform _target;
 
     private float attackCooldown = 1.0f;
     private float lastAttackTime = 0f;
 
-    public AttackState(Enemy _enemy, Transform target)
+    private const float attackDelay = 0.06f;    
+
+
+
+    public NoneWeaponAttackState(Enemy _enemy, Transform target)
     {
         this._enemy = _enemy;
         this._target = target;
-
         attackCooldown = _enemy.Status.AttackCoolTime;
     }
-
 
     public void Enter(Enemy context)
     {
@@ -40,13 +42,17 @@ public class AttackState : IState<Enemy>
 
         if (distance > _enemy.Status.AttackRange)
         {
-            _enemy.StateMachine.ChangeState(new MoveState(_enemy, _target));
+            _enemy.StateMachine.ChangeState(new UnArmoredMoveState(_enemy, _target));
         }
         else
         {
             if(attackCooldown <= lastAttackTime)
             {
                 _enemy.CharacterAnimator.SetTrigger("Attack");
+                
+                //현재 애니메이션 에셋들을 임포트 시킬 수가 없어서 단순 호출형식으로 대체
+                _enemy.Attack(); 
+
                 lastAttackTime -= attackCooldown;
             }
             lastAttackTime += Time.deltaTime;
@@ -59,4 +65,6 @@ public class AttackState : IState<Enemy>
     {
         Debug.Log("공격 종료");
     }
+
+
 }
