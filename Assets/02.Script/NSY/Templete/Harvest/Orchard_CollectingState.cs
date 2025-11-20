@@ -26,8 +26,6 @@ public class Orchard_CollectingState : ZoneState
                 totalDroppedFruits += fruit; //
             }
             //발차기 트리거 비활성화
-            frutitrtree.KickTrigger?.gameObject.SetActive(false);
-
         }
         //나무 변수 초기화
         zone.currentProgress = 0;
@@ -63,10 +61,7 @@ public class Orchard_CollectingState : ZoneState
         foreach (var Tree in zone.zoneInteractables)
         {
             FruitTree frutitrtree = Tree.GetComponent<FruitTree>();
-            //발차기 트리거 비활성화
-            frutitrtree.KickTrigger?.gameObject.SetActive(false);
         }
-
         if (zone.PlayerCararcterInZone != null)
         {
             zone.PlayerCararcterInZone.Set_Spped(3f);

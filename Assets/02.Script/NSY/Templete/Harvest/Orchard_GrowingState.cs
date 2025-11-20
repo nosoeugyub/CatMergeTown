@@ -64,11 +64,6 @@ public class Orchard_GrowingState : ZoneState
         {
             _isGrowthComplete = true; // ⭐️ 이 플래그가 true로 바뀌는 유일한 곳입니다.
         }
-
-        foreach (var interactable in zone.zoneInteractables)
-        {
-            interactable.GetComponent<FruitTree>()?.KickTrigger.gameObject.SetActive(true);
-        }
     }
 
     public override void Execute()

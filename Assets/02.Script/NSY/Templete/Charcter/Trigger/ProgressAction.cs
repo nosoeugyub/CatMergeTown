@@ -136,7 +136,6 @@ public class ProgressAction : TriggerAction
     private void TriggerFruitDropAndCleanup()//나무에서 과일떨어트리기
     {
         _FruitTree.CoconutDrop();
-        _FruitTree.KickTrigger.gameObject.SetActive(true);
         _FruitTree.parentZone.ChangeState(new Orchard_CollectingState(_FruitTree.parentZone));
     }
 
