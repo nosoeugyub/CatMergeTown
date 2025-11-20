@@ -67,8 +67,8 @@ public class ProgressAction : TriggerAction
     private IEnumerator ProgressCoroutine(GameObject activator)
     {
         // 1. N초 지연
-        yield return new WaitForSeconds(delayInSeconds);
-
+        yield return Utill_Standard.WaitForSec0_1;
+    
         // 2. 캐릭터에게 못 움직이는 이벤트 발송 + 애니메이션 시작
         GameEventManager.CharacterStop_Handler(activator);
         activator.GetComponent<Character>()?.EquipTool(type);
