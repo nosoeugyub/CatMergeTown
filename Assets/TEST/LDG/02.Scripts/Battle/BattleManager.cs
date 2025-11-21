@@ -25,7 +25,8 @@ public class BattleManager : Singleton<BattleManager>
         freeLookCamera.LookAt = player.transform;
         freeLookCamera.Follow = player.transform;
 
-
+        //전투시에는 커서잠금이 필요
+        Cursor.lockState = CursorLockMode.Locked; 
     }
 
     private void Update()
