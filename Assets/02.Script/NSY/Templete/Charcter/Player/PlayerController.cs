@@ -10,6 +10,8 @@ using static Utill_Eum;
 [RequireComponent(typeof(PlayerInteraction), typeof(PlayerMovement))]
 public class PlayerController : Character
 {
+    public Animator animator;
+
     [Header("Dependencies")]
     private PlayerInputHandler inputHandler; // 조이스틱 대신 InputHandler 사용
     private PlayerInteraction interaction;
@@ -33,6 +35,11 @@ public class PlayerController : Character
     // 이동 중인지 판단 (InputHandler의 입력값 확인)
     public bool IsTryingToMove => inputHandler != null && inputHandler.InputValue != Vector2.zero;
 
+    // 최적화를 위한 Animator 파라미터 해시값 캐싱
+    private readonly int hashSeedValue = Animator.StringToHash("SeedValue");
+    private const string UPPER_BODY_LAYER_NAME = "SeedBody";
+    private int upperBodyLayerIndex = -1;
+
     protected override void Awake()
     {
         base.Awake();
@@ -41,6 +48,12 @@ public class PlayerController : Character
         interaction = GetComponent<PlayerInteraction>();
         movement = GetComponent<PlayerMovement>();
         carrier = GetComponent<PlayerCarrier>();
+
+        // [추가] 레이어 인덱스 찾아오기
+        if (animator != null)
+        {
+            upperBodyLayerIndex = animator.GetLayerIndex(UPPER_BODY_LAYER_NAME);
+        }
     }
 
     private void OnEnable()
@@ -312,6 +325,31 @@ public class PlayerController : Character
         EquipmentType equippedTool = GetEquippedToolType();
         bool isCarryingJuice = (carrier != null) && carrier.IsCarryingBox;
 
+        // ============================================================
+        // [수정 핵심] Seed일 때만 상체 레이어 활성화 (Weight 1), 아니면 끄기 (Weight 0)
+        // ============================================================
+        if (animator != null && upperBodyLayerIndex != -1)
+        {
+            if (equippedTool == EquipmentType.Seed)
+            {
+                // 1. 레이어 켜기 (상체 분리 시작)
+                animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+
+                // 2. 파라미터 전달 (걷기: 0.5, 대기: 0)
+                float targetValue = isMoving ? 0.5f : 0f;
+                animator.SetFloat(hashSeedValue, targetValue);
+            }
+            else
+            {
+                // 1. 레이어 끄기 (상체 분리 해제 -> 일반 애니메이션이 전신 제어)
+                animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+
+                // 파라미터 초기화
+                animator.SetFloat(hashSeedValue, 0f);
+            }
+        }
+
+        // ... (아래는 기존 로직 유지) ...
         CharacterAnimState newState;
 
         if (equippedTool == EquipmentType.None)
@@ -324,11 +362,22 @@ public class PlayerController : Character
         else
         {
             var toolStates = DetermineToolAnimationState(equippedTool);
-            newState = isMoving ? toolStates.WalkState : toolStates.IdleState;
+
+            // Seed일 때는 다리는 기본 걷기(Walk)를 쓰고, 상체는 위에서 켠 레이어가 담당
+            if (equippedTool == EquipmentType.Seed && isMoving)
+            {
+                newState = CharacterAnimState.Walk;
+            }
+            else
+            {
+                newState = isMoving ? toolStates.WalkState : toolStates.IdleState;
+            }
         }
 
         ChangeAnimationState(newState);
     }
+
+
 
     private (CharacterAnimState IdleState, CharacterAnimState WalkState) DetermineToolAnimationState(EquipmentType toolType)
     {

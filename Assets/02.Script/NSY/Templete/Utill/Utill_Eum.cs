@@ -137,6 +137,8 @@ public static class Utill_Eum
     {
         Idle = 0,
         Walk = 1,
+        Run = 2,
+
         IdleCarriage = 2,
         WalkCarriage = 3,
         pick_low = 4, //나무종류에따른 애니메이션 (높은나무의 크기..사과나무)

@@ -8,7 +8,7 @@ namespace ALBUSDEV
 
     public class ResourcesPoolingManager : Singleton<ResourcesPoolingManager>
     {
-        readonly string resourcesPath = "Pools/Global/";
+        readonly string resourcesPath = "Pools/Icon/";
 
         Dictionary<string, Sprite> StageImage = new Dictionary<string, Sprite>();
 
