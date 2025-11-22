@@ -102,6 +102,11 @@ public class HarvestableZone : BaseCraft
         }
     }
 
+    private void Awake()
+    {
+        InitializeZone();
+    }
+
     private void Update()
     {
         if (_isInitialize == true)

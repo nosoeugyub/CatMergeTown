@@ -8937,7 +8937,7 @@ MonoBehaviour:
   Actiontr: {fileID: 0}
   _epuipmenttpye: 4
   _data:
-    type: 0
+    type: 4
     availableActions: 0
     prefabname: 
     actionDuration: 0.5
