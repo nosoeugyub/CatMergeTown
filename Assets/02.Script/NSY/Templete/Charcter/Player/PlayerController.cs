@@ -18,6 +18,8 @@ public class PlayerController : Character
     private PlayerMovement movement;
     private PlayerCarrier carrier;
 
+
+
     [Header("Interaction Settings")]
     [SerializeField, Tooltip("아이템을 연속으로 줍는 시간 간격 (초)")]
     private float pickupInterval = 0.2f;
@@ -322,40 +324,42 @@ public class PlayerController : Character
     {
         if (isInteracting && !isMoving) return;
 
+        // 1. 현재 장착된 도구 확인 (밭을 나가면 None이 됨)
         EquipmentType equippedTool = GetEquippedToolType();
         bool isCarryingJuice = (carrier != null) && carrier.IsCarryingBox;
 
         // ============================================================
-        // [수정 핵심] Seed일 때만 상체 레이어 활성화 (Weight 1), 아니면 끄기 (Weight 0)
+        // ⭐️ [핵심 수정] Seed일 때만 상체 켜기(1), 아니면 끄기(0)
         // ============================================================
         if (animator != null && upperBodyLayerIndex != -1)
         {
             if (equippedTool == EquipmentType.Seed)
             {
-                // 1. 레이어 켜기 (상체 분리 시작)
+                // 밭 안: 상체 분리 ON
                 animator.SetLayerWeight(upperBodyLayerIndex, 1f);
 
-                // 2. 파라미터 전달 (걷기: 0.5, 대기: 0)
                 float targetValue = isMoving ? 0.5f : 0f;
                 animator.SetFloat(hashSeedValue, targetValue);
             }
             else
             {
-                // 1. 레이어 끄기 (상체 분리 해제 -> 일반 애니메이션이 전신 제어)
+                // ⭐️⭐️ 밭 밖: 여기가 실행되어야 정상으로 돌아옵니다! ⭐️⭐️
+                // 상체 분리 OFF (다시 전신 애니메이션 사용)
                 animator.SetLayerWeight(upperBodyLayerIndex, 0f);
 
-                // 파라미터 초기화
+                // 파라미터도 0으로 초기화
                 animator.SetFloat(hashSeedValue, 0f);
             }
         }
 
-        // ... (아래는 기존 로직 유지) ...
+        // 2. 하체(전신) 애니메이션 상태 결정
         CharacterAnimState newState;
 
         if (equippedTool == EquipmentType.None)
         {
+            // ⭐️ 밭을 나가면 equippedTool이 None이 되므로 이쪽으로 들어옵니다.
             if (isMoving)
-                newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Walk : CharacterAnimState.Walk;
+                newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Walk : CharacterAnimState.Run;
             else
                 newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Idle : CharacterAnimState.Idle;
         }
@@ -363,7 +367,7 @@ public class PlayerController : Character
         {
             var toolStates = DetermineToolAnimationState(equippedTool);
 
-            // Seed일 때는 다리는 기본 걷기(Walk)를 쓰고, 상체는 위에서 켠 레이어가 담당
+            // Seed일 때는 하체는 기본 걷기 사용
             if (equippedTool == EquipmentType.Seed && isMoving)
             {
                 newState = CharacterAnimState.Walk;
@@ -394,4 +398,6 @@ public class PlayerController : Character
     }
 
     #endregion
+
+
 }

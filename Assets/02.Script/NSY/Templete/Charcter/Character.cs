@@ -7,7 +7,11 @@ using static UnityEngine.GridBrushBase;
 using static Utill_Eum;
 public abstract class Character : MonoBehaviour
 {
+    [Header("Visual Effects")]
+    public CharacterSeeding characterSeeding;
+    
     public HarvestableZone CurrentZone { get; private set; }
+    [Space(10)]
     public ToolComponent[] tools;
     private PlayerInteraction playerInteraction;
     public float moveSpeed;
@@ -173,7 +177,7 @@ public abstract class Character : MonoBehaviour
             soundid = SoundManager.Instance.PlaySFXAndGetHandle(SFX.SE_Kick, this.transform.position);
         }
     }
-    public void Set_Spped(float _speed)
+    public void Set_Speed(float _speed)
     {
         int _maxItemCount = 50;
         LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
@@ -186,5 +190,13 @@ public abstract class Character : MonoBehaviour
             return;
         }
         moveSpeed = _speed;
+    }
+
+    public void TriggerSeedingVisual()
+    {
+        if (characterSeeding != null)
+        {
+            characterSeeding.SpreadSeed();
+        }
     }
 }

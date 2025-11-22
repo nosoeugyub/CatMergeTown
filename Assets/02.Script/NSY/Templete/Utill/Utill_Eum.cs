@@ -139,26 +139,26 @@ public static class Utill_Eum
         Walk = 1,
         Run = 2,
 
-        IdleCarriage = 2,
-        WalkCarriage = 3,
-        pick_low = 4, //나무종류에따른 애니메이션 (높은나무의 크기..사과나무)
-        pick_mid = 5, // 나무 종류에 따른 애니메이션 ( 중간나무의크기..레몬나무)
-        pick_top = 6, // 나무 종료에 따른 애니메이션 ( 작은나무의 크기..딸기나무.)
-        Music = 7,
-        VaccumIdle = 8,
-        VaccumWalk = 9,
-        CutterIdle = 10,
-        CutterWalk = 11,
-        Sowing_idle = 12, //씨뿌리기 
-        Sowing_Walk = 13,
-        Kick = 14, //발차기(야자수 ...)
-        Watering_Idle = 15, //물주기
-        Watering_Walk = 16,
-        CloseBottle = 17,
-        CoconutCutting = 18,
-        CounterTyping = 19,
-        CarrageJuice_Idle =20,
-        CarrageJuice_Walk = 21
+        IdleCarriage = 3,
+        WalkCarriage = 4,
+        pick_low = 5, //나무종류에따른 애니메이션 (높은나무의 크기..사과나무)
+        pick_mid = 6, // 나무 종류에 따른 애니메이션 ( 중간나무의크기..레몬나무)
+        pick_top = 7, // 나무 종료에 따른 애니메이션 ( 작은나무의 크기..딸기나무.)
+        Music = 8,
+        VaccumIdle = 9,
+        VaccumWalk = 10,
+        CutterIdle = 11,
+        CutterWalk = 12,
+        Sowing_idle = 13, //씨뿌리기 
+        Sowing_Walk = 14,
+        Kick = 15, //발차기(야자수 ...)
+        Watering_Idle = 16, //물주기
+        Watering_Walk = 17,
+        CloseBottle = 18,
+        CoconutCutting = 19,
+        CounterTyping = 20,
+        CarrageJuice_Idle =21,
+        CarrageJuice_Walk = 22
         
         // ... 필요한 다른 상태들을 여기에 추가 ...
     }
