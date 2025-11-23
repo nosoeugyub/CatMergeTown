@@ -119,4 +119,11 @@ public class Enemy : Combatant
     {
         movement.Stop();
     }
+
+    public void KnockBack()
+    {
+        //≥ÀπÈ Ω√≈∞±‚
+    }
+
+
 }

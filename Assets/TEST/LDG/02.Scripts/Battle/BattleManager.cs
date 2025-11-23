@@ -10,6 +10,9 @@ public class BattleManager : Singleton<BattleManager>
 
     [SerializeField] private WaveInfo waveInfo;
     private WaveManager waveManager;
+    private AttackAreaDirector attackAreaDirector;
+
+
 
 
     //더미 시네머신 프리룩 카메라
@@ -18,8 +21,18 @@ public class BattleManager : Singleton<BattleManager>
 
     private void Start()
     {
+        attackAreaDirector = new AttackAreaDirector();
+        attackAreaDirector.StartDirecting();
+
         player = ObjectPool.instance.GetObjectFromPool("Chibi_Cat_02");
         player.gameObject.SetActive(true);
+
+        //지금 당장은 플레이어 내부에 해당 컴포넌트가 존재한다고 가정
+        EnemySensor enemySensor = player.GetComponentInChildren<EnemySensor>();
+        enemySensor.Initiaize(attackAreaDirector);
+
+
+
         waveManager = new WaveManager(waveInfo, player.transform, this);
 
         freeLookCamera.LookAt = player.transform;
