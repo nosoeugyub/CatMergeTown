@@ -19,14 +19,13 @@ public class PickupAction : InteractionAction
     {
         //현재 캐릭터가 가진 도구가 Picup 타입인지 
 
-        if (actor.layer == LayerMask.NameToLayer("Player") || actor.layer == LayerMask.NameToLayer("Worker"))
+        if (actor.layer == LayerMask.NameToLayer("Player") )
         {
             if (itemToPickup.TryGetComponent(out Rigidbody rigidBody))
             {
                 rigidBody.isKinematic = true;
             }
-            if (GamePlayData.Player.GetComponent<PlayerCarrier>().IsAvailableCarry == false)
-                yield break;
+
             // 플레이어에게 아이템을 줍는 능력이 있는지 확인
             Character character = actor.GetComponent<Character>();
             PlayerCarrier carrier = actor.GetComponent<PlayerCarrier>();

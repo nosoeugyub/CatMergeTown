@@ -6,7 +6,7 @@ public class CharacterAnimator : MonoBehaviour
     public Character character;
     private Animator animator;
     public Animator Animator => animator;
-    private readonly int speedHash = Animator.StringToHash("Speed"); // "Speed" 파라미터 이름은 그대로 사용
+    private readonly int speedHash = Animator.StringToHash("Blend"); // "Speed" 파라미터 이름은 그대로 사용
     [SerializeField] private Transform _handTransform;
     public Transform HandTransform => _handTransform;
     private void Awake()

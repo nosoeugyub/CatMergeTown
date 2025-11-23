@@ -102,6 +102,11 @@ public class HarvestableZone : BaseCraft
         }
     }
 
+    private void Awake()
+    {
+        InitializeZone();
+    }
+
     private void Update()
     {
         if (_isInitialize == true)
@@ -205,7 +210,7 @@ public class HarvestableZone : BaseCraft
             _playerCharacterInZone = character;
             if (zoneType == ZoneType.Farming)
             {
-                character.Set_Spped(1.5f);
+                character.Set_Speed(1.5f);
             }
         
 
@@ -221,7 +226,7 @@ public class HarvestableZone : BaseCraft
             _workerCharacterInZone = character;
             if (zoneType == ZoneType.Farming)
             {
-                character.Set_Spped(1.5f);
+                character.Set_Speed(1.5f);
             }
             // 1. (중요) 직원에게 도구를 강제로 장착시키지 않음!
 
@@ -257,12 +262,12 @@ public class HarvestableZone : BaseCraft
         // 4. Zone에 캐시된 참조를 제거
         if (other.gameObject.layer == LayerMask.NameToLayer("Player") && character == _playerCharacterInZone)
         {
-            character.Set_Spped(3f);
+            character.Set_Speed(3f);
             _playerCharacterInZone = null;
         }
         else if (other.gameObject.layer == LayerMask.NameToLayer("Worker") && character == _workerCharacterInZone)
         {
-            character.Set_Spped(3f);
+            character.Set_Speed(3f);
             _workerCharacterInZone = null;
         }
     }

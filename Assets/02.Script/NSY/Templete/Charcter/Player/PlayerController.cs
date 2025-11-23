@@ -10,11 +10,15 @@ using static Utill_Eum;
 [RequireComponent(typeof(PlayerInteraction), typeof(PlayerMovement))]
 public class PlayerController : Character
 {
+    public Animator animator;
+
     [Header("Dependencies")]
     private PlayerInputHandler inputHandler; // 조이스틱 대신 InputHandler 사용
     private PlayerInteraction interaction;
     private PlayerMovement movement;
     private PlayerCarrier carrier;
+
+
 
     [Header("Interaction Settings")]
     [SerializeField, Tooltip("아이템을 연속으로 줍는 시간 간격 (초)")]
@@ -33,6 +37,11 @@ public class PlayerController : Character
     // 이동 중인지 판단 (InputHandler의 입력값 확인)
     public bool IsTryingToMove => inputHandler != null && inputHandler.InputValue != Vector2.zero;
 
+    // 최적화를 위한 Animator 파라미터 해시값 캐싱
+    private readonly int hashSeedValue = Animator.StringToHash("SeedValue");
+    private const string UPPER_BODY_LAYER_NAME = "SeedBody";
+    private int upperBodyLayerIndex = -1;
+
     protected override void Awake()
     {
         base.Awake();
@@ -41,6 +50,12 @@ public class PlayerController : Character
         interaction = GetComponent<PlayerInteraction>();
         movement = GetComponent<PlayerMovement>();
         carrier = GetComponent<PlayerCarrier>();
+
+        // [추가] 레이어 인덱스 찾아오기
+        if (animator != null)
+        {
+            upperBodyLayerIndex = animator.GetLayerIndex(UPPER_BODY_LAYER_NAME);
+        }
     }
 
     private void OnEnable()
@@ -309,26 +324,64 @@ public class PlayerController : Character
     {
         if (isInteracting && !isMoving) return;
 
+        // 1. 현재 장착된 도구 확인 (밭을 나가면 None이 됨)
         EquipmentType equippedTool = GetEquippedToolType();
         bool isCarryingJuice = (carrier != null) && carrier.IsCarryingBox;
 
+        // ============================================================
+        // ⭐️ [핵심 수정] Seed일 때만 상체 켜기(1), 아니면 끄기(0)
+        // ============================================================
+        if (animator != null && upperBodyLayerIndex != -1)
+        {
+            if (equippedTool == EquipmentType.Seed)
+            {
+                // 밭 안: 상체 분리 ON
+                animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+
+                float targetValue = isMoving ? 0.5f : 0f;
+                animator.SetFloat(hashSeedValue, targetValue);
+            }
+            else
+            {
+                // ⭐️⭐️ 밭 밖: 여기가 실행되어야 정상으로 돌아옵니다! ⭐️⭐️
+                // 상체 분리 OFF (다시 전신 애니메이션 사용)
+                animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+
+                // 파라미터도 0으로 초기화
+                animator.SetFloat(hashSeedValue, 0f);
+            }
+        }
+
+        // 2. 하체(전신) 애니메이션 상태 결정
         CharacterAnimState newState;
 
         if (equippedTool == EquipmentType.None)
         {
+            // ⭐️ 밭을 나가면 equippedTool이 None이 되므로 이쪽으로 들어옵니다.
             if (isMoving)
-                newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Walk : CharacterAnimState.Walk;
+                newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Walk : CharacterAnimState.Run;
             else
                 newState = isCarryingJuice ? CharacterAnimState.CarrageJuice_Idle : CharacterAnimState.Idle;
         }
         else
         {
             var toolStates = DetermineToolAnimationState(equippedTool);
-            newState = isMoving ? toolStates.WalkState : toolStates.IdleState;
+
+            // Seed일 때는 하체는 기본 걷기 사용
+            if (equippedTool == EquipmentType.Seed && isMoving)
+            {
+                newState = CharacterAnimState.Walk;
+            }
+            else
+            {
+                newState = isMoving ? toolStates.WalkState : toolStates.IdleState;
+            }
         }
 
         ChangeAnimationState(newState);
     }
+
+
 
     private (CharacterAnimState IdleState, CharacterAnimState WalkState) DetermineToolAnimationState(EquipmentType toolType)
     {
@@ -345,4 +398,6 @@ public class PlayerController : Character
     }
 
     #endregion
+
+
 }
