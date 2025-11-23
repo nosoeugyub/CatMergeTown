@@ -29,6 +29,11 @@ public class AIMovement : MonoBehaviour
         IsArrived = true;
     }
 
+    void Start()
+    {
+        agent.Warp(transform.position);
+    }
+
     void Update()
     {
         // --- 1. 도착 로직 수정 ---

@@ -16,7 +16,7 @@ public class BattleManager : Singleton<BattleManager>
 
 
     //더미 시네머신 프리룩 카메라
-    public CinemachineFreeLook freeLookCamera;
+    //public CinemachineFreeLook freeLookCamera;
 
 
     private void Start()
@@ -26,6 +26,7 @@ public class BattleManager : Singleton<BattleManager>
 
         player = ObjectPool.instance.GetObjectFromPool("Chibi_Cat_02");
         player.gameObject.SetActive(true);
+        player.transform.position = new Vector3(135, 10, 65);
 
         //지금 당장은 플레이어 내부에 해당 컴포넌트가 존재한다고 가정
         EnemySensor enemySensor = player.GetComponentInChildren<EnemySensor>();
@@ -35,8 +36,8 @@ public class BattleManager : Singleton<BattleManager>
 
         waveManager = new WaveManager(waveInfo, player.transform, this);
 
-        freeLookCamera.LookAt = player.transform;
-        freeLookCamera.Follow = player.transform;
+        //freeLookCamera.LookAt = player.transform;
+        //freeLookCamera.Follow = player.transform;
 
         //전투시에는 커서잠금이 필요
         Cursor.lockState = CursorLockMode.Locked; 
