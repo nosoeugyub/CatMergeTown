@@ -41,7 +41,7 @@ public class CharacterSeeding : MonoBehaviour
             Debug.LogError("Seed Spawn Point가 할당되지 않았습니다!");
             return;
         }
-        _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_Sowing, this.transform.position);
+       // _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_Sowing, this.transform.position);
 
         // 1. n~M 개 사이의 랜덤 갯수 만큼 생성
         int seedCount = Random.Range(minSeedCount, maxSeedCount + 1);
