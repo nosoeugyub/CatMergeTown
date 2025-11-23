@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4f3a2bdb1541e44bc12327f497fc73, type: 3}
+  m_Name: BlueberryTreeData
+  m_EditorClassIdentifier: Assembly-CSharp::FruitTreeData
+  itemName: BlueBerry
+  icon: {fileID: 0}
+  prefabType: 13
+  categories: -1
+  treeName: BlueBerryTree
+  fruitToDrop: {fileID: 11400000, guid: 67a5849291fac2448a692febcb412932, type: 2}
+  minDropCount: 3
+  maxDropCount: 5
+  regrowthTime: 10
+  harvestType: 1

@@ -67,7 +67,7 @@ public class ObjectPool : Singleton<ObjectPool>
 
     private const int POOL_SIZE = 1;
     private const string RESOURCE_PATH = "Pools/";
-    private readonly string[] SUB_PATHS = { "Obj/", "UI/" };
+    private readonly string[] SUB_PATHS = { "Icon/", "Obj/", "UIobj/" };
     //private const string LOADING_PATH = "Loading/Loading";
 
     /// <summary>

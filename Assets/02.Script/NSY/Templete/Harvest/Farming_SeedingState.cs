@@ -29,6 +29,11 @@ public class Farming_SeedingState : ZoneState
         {
             interactable.GetComponent<IZoneInteractable>()?.OnZoneStateChanged(Utill_Eum.ZoneStateEvent.SeedingEnter);
         }
+
+        if (zone.PlayerCararcterInZone != null)
+        {
+            zone.PlayerCararcterInZone.Set_Speed(1f);
+        }
     }
 
     public override void Execute()
@@ -37,7 +42,7 @@ public class Farming_SeedingState : ZoneState
         {
             if (zone.PlayerCararcterInZone != null)
             {
-                zone.PlayerCararcterInZone.Set_Spped(3);
+                zone.PlayerCararcterInZone.Set_Speed(3);
             }
             Debug.Log("모든 씨앗을 심었습니다. 성장 상태로 전환합니다.");
             zone.ChangeState(new Farming_GrowingState(zone));
@@ -96,6 +101,17 @@ public class Farming_SeedingState : ZoneState
         // 2. Set에 먼저 추가
         _seededPlots.Add(plot);
         int currentSeedCount = _seededPlots.Count;
+        //씨앗 이펙트
+        if (zone.PlayerCararcterInZone != null && zone.PlayerCararcterInZone is PlayerController playerCtrl)
+        {
+            // 플레이어 주변에서 심어진 것인지 대략적인 거리 체크 (직원이 심는데 플레이어 몸에서 나가면 안 되니까)
+            if (Vector3.Distance(playerCtrl.transform.position, plot.transform.position) <= zone.seedingRadius)
+            {
+                // 여기서 호출하면 CharacterSeeding.cs의 쿨타임(0.3초)에 맞춰서 촤르륵 나갑니다.
+                playerCtrl.TriggerSeedingVisual();
+            }
+        }
+
 
 
         // ⭐️ [변경] 튜토리얼 매니저에서 "현재" 튜토리얼 정보를 가져옵니다.
@@ -194,13 +210,9 @@ public class Farming_SeedingState : ZoneState
                 // 플레이어 진입  // 씨 뿌리는 애니메이션 시작
                 _playerCharacter = character;
                 _playerCharacter.EquipTool(Utill_Eum.EquipmentType.Seed);
+                _playerCharacter.Set_Speed(1f);
             }
-            if (character.gameObject.layer == LayerMask.NameToLayer("Worker"))
-            {
-                _workerCharacter = character;
-                _workerCharacter.EquipTool(Utill_Eum.EquipmentType.Seed);
-            }
-        }
+        }     
         else
         {
             // 플레이어 이탈
@@ -210,11 +222,6 @@ public class Farming_SeedingState : ZoneState
                 _playerCharacter = null;
             }
 
-            if (character.gameObject.layer == LayerMask.NameToLayer("Worker") && zone.WorkerCharacterInZone != null)//플레이어가 zone안에있다면
-            {
-                _workerCharacter?.UnequipTool();
-                _workerCharacter = null;
-            }
         }
     }
 

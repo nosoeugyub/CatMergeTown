@@ -35,13 +35,13 @@ public class Orchard_CollectingState : ZoneState
         if (zone.PlayerCararcterInZone != null)
         {
             // 플레이어는 즉시 청소기 장착 및 속도 조절
-            zone.PlayerCararcterInZone.Set_Spped(1.5f);
+            zone.PlayerCararcterInZone.Set_Speed(1.5f);
             OnPlayerTrigger(zone.PlayerCararcterInZone, true);
         }
         if (zone.WorkerCharacterInZone != null)
         {
             // 워커는 속도만 조절
-            zone.WorkerCharacterInZone.Set_Spped(1.5f);
+            zone.WorkerCharacterInZone.Set_Speed(1.5f);
             OnPlayerTrigger(zone.WorkerCharacterInZone, true);
         }
 
@@ -64,7 +64,7 @@ public class Orchard_CollectingState : ZoneState
         }
         if (zone.PlayerCararcterInZone != null)
         {
-            zone.PlayerCararcterInZone.Set_Spped(3f);
+            zone.PlayerCararcterInZone.Set_Speed(3f);
             if (ctsDict.TryGetValue(zone.PlayerCararcterInZone, out CancellationTokenSource cts))
             {
                 cts.Cancel();
@@ -73,7 +73,7 @@ public class Orchard_CollectingState : ZoneState
         }
         if (zone.WorkerCharacterInZone != null)
         {
-            zone.WorkerCharacterInZone.Set_Spped(3f);
+            zone.WorkerCharacterInZone.Set_Speed(3f);
             if (ctsDict.TryGetValue(zone.WorkerCharacterInZone, out CancellationTokenSource cts))
             {
                 cts.Cancel();
@@ -138,7 +138,7 @@ public class Orchard_CollectingState : ZoneState
                 }
                 // ⭐️ 'Player' 전용 로직
                 character.EquipTool(Utill_Eum.EquipmentType.Vaccum);
-                character.Set_Spped(1.5f);
+                character.Set_Speed(1.5f);
                 CancellationTokenSource cts = new();
                 if (!ctsDict.ContainsKey(character))
                 {
@@ -159,7 +159,7 @@ public class Orchard_CollectingState : ZoneState
             {
                 // ⭐️ 'Player' 전용 로직
                 character.UnequipTool();
-                character.Set_Spped(3);
+                character.Set_Speed(3);
                 if (ctsDict.TryGetValue(character, out CancellationTokenSource cts))
                 {
                     cts.Cancel();

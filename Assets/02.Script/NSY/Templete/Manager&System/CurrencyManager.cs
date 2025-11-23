@@ -19,7 +19,7 @@ public class CurrencyManager : Singleton<CurrencyManager>
     protected override void Awake()
     {
         base.Awake();
-        InitializeCurrencies();
+       // InitializeCurrencies();
     }
 
     private void InitializeCurrencies()

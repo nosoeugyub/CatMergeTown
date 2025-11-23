@@ -331,7 +331,7 @@ public class FruitTree : MonoBehaviour, IInteractable , IZoneInteractable
 
         PoolType poolKey = treeData.fruitToDrop.prefabType;
         int count = _generatedFruits.Count;
-        _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_Fruit_Drop, this.transform.position);
+       // _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_Fruit_Drop, this.transform.position);
 
         for (int i = 0; i <  count; i++)
         {

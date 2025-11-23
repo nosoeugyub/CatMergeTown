@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7d19739361eedc49b8c7a0bfe1513a5, type: 3}
+  m_Name: CoconutJuiceMaker
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  juicetype: 5
+  BuildingType: 2
+  Name: Coconut Juice
+  Upgrade_Cardimage: {fileID: 21300000, guid: 2a111ca7638b9f040b8fbd4c03a5f8a4, type: 3}
+  Upgrade_Fruitimage: {fileID: 21300000, guid: 0ba95a8d7371666439af85e5a103275f, type: 3}
+  BuildingID: 102
+  BuildingName: Juice Maker E
+  UpgradeList:
+  - Key: 1
+    Upgradelist_img: {fileID: 21300000, guid: fa1367506deeaaa4687aab4ec449c2a9, type: 3}
+    _CurrentValue: 160000
+    Level: 1
+    _Cost:
+      _value: 23.04
+      _unitIndex: 2
+    title: Price
+    dataKey: Coconut_JuiceMaker_ProductPrice
+    ValueGrowthRate: 1.08
+    CostGrowthRate: 1.15
+    BaseValue: 160000
+    BaseCost: 23040000
+    MaxLevel: 150
+  - Key: 2
+    Upgradelist_img: {fileID: 21300000, guid: dbabe2b29ea937843a119247ed996241, type: 3}
+    _CurrentValue: 25
+    Level: 1
+    _Cost:
+      _value: 2.1474836479999997
+      _unitIndex: 3
+    title: Speed
+    dataKey: Coconut_JuiceMaker_ProductSpeed
+    ValueGrowthRate: 2
+    CostGrowthRate: 12
+    BaseValue: 25
+    BaseCost: 2147483647
+    MaxLevel: 5
+  CurrentStageLevel: 1

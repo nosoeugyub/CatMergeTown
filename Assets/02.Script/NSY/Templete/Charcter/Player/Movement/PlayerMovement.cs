@@ -44,7 +44,7 @@ public class PlayerMovement : MonoBehaviour
         if (_navMeshAgent == null || !_navMeshAgent.isOnNavMesh) return;
 
         // 1. 속도 계산 (무거운 짐이 있는지 체크)
-        float currentSpeed = 5; // CalculateCurrentSpeed();
+        float currentSpeed = _character.moveSpeed; // CalculateCurrentSpeed();
         _navMeshAgent.speed = currentSpeed;
 
         // 2. 이동 방향 계산 (카메라 기준)
