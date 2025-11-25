@@ -2,23 +2,26 @@ using UnityEngine;
 
 public class ArmoredMoveState : IState<Enemy>
 {
-    private WeaponData WeaponData;
     private Transform _target;
 
-    public ArmoredMoveState(Enemy _enemy)
+    public ArmoredMoveState()
     {
-        WeaponData = _enemy.CurrentWeapon.GetStatus();
+
     }
 
-    public ArmoredMoveState(Enemy _enemy, Transform target)
+    public ArmoredMoveState(Transform target)
     {
         this._target = target;
-        WeaponData = _enemy.CurrentWeapon.GetStatus();
     }
 
     public void Enter(Enemy context)
     {
-        Debug.Log("추적 시작");
+        //Debug.Log("추적 시작");
+
+        if (_target == null)
+        {
+            _target = context.Target;
+        }
     }
 
     public void Excute(Enemy context)
@@ -30,7 +33,7 @@ public class ArmoredMoveState : IState<Enemy>
 
         float distance = Vector3.Distance(context.transform.position, _target.position);
 
-        if(distance <= WeaponData.AttackRange)
+        if(distance <= context.CurrentWeapon.GetStatus().AttackRange)
         {
             context.StateMachine.ChangeState(new WeaponAttackState(context, _target));
         }
@@ -45,7 +48,7 @@ public class ArmoredMoveState : IState<Enemy>
 
     public void Exit(Enemy Context)
     {
-        Debug.Log("추적 종료");
+        //Debug.Log("추적 종료");
 
         //이동 종료
         Context.StopMove();

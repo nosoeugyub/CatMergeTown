@@ -14,12 +14,13 @@ public class Enemy : Combatant
     
 
     //나중에 스포너에서 생성시 적용
-    [SerializeField]private Transform target;
+    protected Transform target;
     public Transform Target => target;
 
     private AIMovement movement;
 
-
+    protected bool canAttack = true;
+    public bool CanAttack => canAttack;
 
     public void EnemyInitialize(CharacterStats status, Transform target)
     {
@@ -80,16 +81,7 @@ public class Enemy : Combatant
     {
         base.Start();
 
-        //무기 착용 상태에따라 상태 분기
-        if(currentWeapon != null)
-        {
-            stateMachine.ChangeState(new ArmoredMoveState(this, target));
-        }
-        else
-        {
-            stateMachine.ChangeState(new UnArmoredMoveState(this, target));
-        }
-        
+        ChaseTarget(target);
     }
 
     protected override void Update()
@@ -102,6 +94,25 @@ public class Enemy : Combatant
     {
         currentWeapon?.Attack();
     }
+
+    public virtual void SetAttackPermission(bool canAttack)
+    {
+
+    }
+
+    public void ChaseTarget(Transform _target)
+    {
+        //무기 착용 상태에따라 상태 분기
+        if (currentWeapon != null)
+        {
+            stateMachine.ChangeState(new ArmoredMoveState());
+        }
+        else
+        {
+            stateMachine.ChangeState(new UnArmoredMoveState());
+        }
+    }
+
 
     public override void Die()
     {
@@ -124,6 +135,4 @@ public class Enemy : Combatant
     {
         //넉백 시키기
     }
-
-
 }

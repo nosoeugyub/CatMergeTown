@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 440109458938807908}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 4}
+  m_LocalPosition: {x: 0, y: 0, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52,8 +52,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 2
-  m_Height: 7
+  m_Radius: 1
+  m_Height: 3
   m_Direction: 0
   m_Center: {x: 0, y: 0, z: 0.3}
 --- !u!114 &3299888316427662972
@@ -69,6 +69,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sectorType: 0
+  currentEnemyInfo: []
 --- !u!1 &3491423165758791208
 GameObject:
   m_ObjectHideFlags: 0
@@ -96,7 +97,7 @@ Transform:
   m_GameObject: {fileID: 3491423165758791208}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -4}
+  m_LocalPosition: {x: 0, y: 0, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -121,8 +122,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 2
-  m_Height: 7
+  m_Radius: 1
+  m_Height: 3
   m_Direction: 0
   m_Center: {x: 0, y: 0, z: 0.3}
 --- !u!114 &3646711767013177759
@@ -138,6 +139,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sectorType: 1
+  currentEnemyInfo: []
 --- !u!1 &4022810516554815386
 GameObject:
   m_ObjectHideFlags: 0
@@ -165,7 +167,7 @@ Transform:
   m_GameObject: {fileID: 4022810516554815386}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4, y: 0, z: 0}
+  m_LocalPosition: {x: -2, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -190,8 +192,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 2
-  m_Height: 7
+  m_Radius: 1
+  m_Height: 3
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0.3}
 --- !u!114 &662562226495180725
@@ -207,6 +209,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sectorType: 2
+  currentEnemyInfo: []
 --- !u!1 &5714275773413106269
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,7 +237,7 @@ Transform:
   m_GameObject: {fileID: 5714275773413106269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4, y: 0, z: 0}
+  m_LocalPosition: {x: 2, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -259,8 +262,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 2
-  m_Height: 7
+  m_Radius: 1
+  m_Height: 3
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0.3}
 --- !u!114 &8018407630090469096
@@ -276,6 +279,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sectorType: 3
+  currentEnemyInfo: []
 --- !u!1 &7581530592478804656
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,7 +336,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 8
+  m_Radius: 3.8
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &6608082011945170303
 MonoBehaviour:
@@ -351,3 +355,4 @@ MonoBehaviour:
   - {fileID: 3646711767013177759}
   - {fileID: 662562226495180725}
   - {fileID: 8018407630090469096}
+  currentWaitEnemies: []

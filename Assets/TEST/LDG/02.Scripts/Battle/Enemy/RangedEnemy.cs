@@ -21,12 +21,6 @@ public class RangedEnemy : Enemy, IFireData
     {
         firePoint = transform.position + Vector3.up;
         targetPoint = Target.position + Vector3.up;
-
         middlePoint = (firePoint + targetPoint) / 2 + Vector3.up * 10f;
-
-        Debug.Log("발사지점 : " + firePoint);
-        Debug.Log("중간지점 : " + middlePoint);
-        Debug.Log("끝지점 : " + targetPoint);
-
     }
 }

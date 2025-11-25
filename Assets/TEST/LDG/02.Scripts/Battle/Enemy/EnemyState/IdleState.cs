@@ -6,7 +6,7 @@ public class IdleState : IState<Enemy>
     //감지 방식을 단순히 플레이어와의 위치로 체크하지 않고 
     public void Enter(Enemy c)
     {
-        Debug.Log("Enter Idle");
+        //Debug.Log("Enter Idle");
         c.PlayAnimation("Idle");
     }
 
@@ -17,6 +17,6 @@ public class IdleState : IState<Enemy>
 
     public void Exit(Enemy c)
     {
-        Debug.Log("Exit Idle");
+       //Debug.Log("Exit Idle");
     }
 }

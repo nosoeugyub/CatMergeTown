@@ -41,7 +41,6 @@ public class WaveManager
 
     public void ActivateCoroutine(SpawnInfo spawnInfo)
     {
-        Debug.Log("메서드 체크");
         coroutineRunner.StartCoroutine(SpawnEnemy(spawnInfo));
     }
 
@@ -60,7 +59,6 @@ public class WaveManager
 
     public IEnumerator SpawnEnemy(SpawnInfo spawnInfo)
     {
-        Debug.Log("코루틴 체크");
         bool isInfiniteLoop = spawnInfo.endLoopTime == 0;
 
         while (isInfiniteLoop || currentTime < spawnInfo.endLoopTime)

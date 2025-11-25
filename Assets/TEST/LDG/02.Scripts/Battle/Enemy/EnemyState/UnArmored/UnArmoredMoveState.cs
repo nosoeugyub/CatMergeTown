@@ -4,24 +4,28 @@ using UnityEngine.TextCore.Text;
 
 public class UnArmoredMoveState : IState<Enemy>
 {
-    private Enemy _enemy;
     private Transform _target;
 
-    public UnArmoredMoveState(Enemy _enemy)
+    public UnArmoredMoveState()
     {
-        this._enemy = _enemy;
+
     }
 
-    public UnArmoredMoveState(Enemy _enemy, Transform target)
+    public UnArmoredMoveState(Transform _target)
     {
-        this._enemy = _enemy;
-        this._target = target;
+        this._target = _target;
     }
 
 
     public void Enter(Enemy context)
     {
-        Debug.Log("추적 시작");
+        //Debug.Log("추적 시작");
+
+        if(_target == null)
+        {
+            _target = context.Target;
+        }
+
     }
 
     public void Excute(Enemy context)
@@ -32,15 +36,15 @@ public class UnArmoredMoveState : IState<Enemy>
             return;
         }
 
-        float distance = Vector3.Distance(_enemy.transform.position, _target.position);
+        float distance = Vector3.Distance(context.transform.position, _target.position);
 
-        if (distance <= _enemy.Status.AttackRange)
+        if (distance <= context.Status.AttackRange)
         {
-            _enemy.StateMachine.ChangeState(new NoneWeaponAttackState(_enemy, _target));
+            context.StateMachine.ChangeState(new NoneWeaponAttackState());
         }
         else
         {
-            _enemy.Move();
+            context.Move();
         }
 
         //캐릭터가 플레이어가 있는 방향을 향해 바라보도록 설정
@@ -49,10 +53,10 @@ public class UnArmoredMoveState : IState<Enemy>
 
     public void Exit(Enemy Context)
     {
-        Debug.Log("추적 종료");
+        //Debug.Log("추적 종료");
 
         //이동 종료
-        _enemy.StopMove();
+        Context.StopMove();
 
     }
 }

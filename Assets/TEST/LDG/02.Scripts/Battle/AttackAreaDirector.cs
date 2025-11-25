@@ -1,35 +1,40 @@
 using Cysharp.Threading.Tasks;
-using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 //플레이어를 추적하는 적들에 대한 행동 로직 일부를 관리하는 클래스입니다.
 //일정 거리 이내이며 공격을 못하는 적들의 상태를 관리
 
+[System.Serializable]
 public class AttackAreaDirector
 {
-    public Dictionary<SectorType, AttackArea> attackArea = new Dictionary<SectorType, AttackArea>();
-
-    public event Action<SectorType> onAreaAvailable; //해당 이벤트를 구독한 개체들에게 특정 구역에 자리가 남았다는 것을 알립니다.
+    private EnemyDetector enemyDectector;
+    private SectorManager sectorManager;
 
     private readonly float checkInterval = 0.5f;
-
     private bool isGamePaused = false;
 
-    public void SetArea(List<AttackArea> areaList)
+    public AttackAreaDirector(EnemyDetector enemyDectector)
     {
-        //영역 별 셋팅 해주기
-        foreach(var area in areaList)
-        {
-            attackArea.Add(area.sectorType, area);
-        }
+        this.enemyDectector = enemyDectector;
+        sectorManager = new SectorManager((List<AttackArea>)enemyDectector.AreaList);
     }
 
 
-    public void StartDirecting()
+    public async void StartDirecting()
     {
-        CheckAreaRoutine();
+        enemyDectector.onEnemyDetected += sectorManager.EnemyEnter;
+        enemyDectector.onEnemyDisappear += sectorManager.EnemyExit;
+
+
+
+        CheckAreaRoutine().Forget(); //비동기 메서드 호출
+    }
+
+    public void StopDirecting()
+    {
+        enemyDectector.onEnemyDetected -= sectorManager.EnemyEnter;
+        enemyDectector.onEnemyDisappear -= sectorManager.EnemyExit;
     }
 
     public void ChangeGameState(bool isGamePaused)
@@ -39,8 +44,39 @@ public class AttackAreaDirector
 
     public void CheckArea()
     {
-        //현재 딕셔너리 내 영역 체크하는 기능
+        sectorManager.ClearDisableEnemies();
+        sectorManager.RefreshAttackArea();
+
+        ReAssignAttackers();
     }
+
+    public void ReAssignAttackers()
+    {
+        foreach(var attackArea in sectorManager.AttackAreas)
+        {
+               foreach(var enemy in attackArea.Value.enemyInArea.Values)
+                {
+                    Debug.Log("attack 활성화");
+                    AssignAttack(enemy);
+                }
+        }
+
+        foreach(var waitEnemy in sectorManager.CurrentWaitEnemies.Values)
+        {
+            RevokeAttack(waitEnemy);
+        }
+
+    }
+
+    public void AssignAttack(Enemy enemy)
+    {
+        enemy.SetAttackPermission(true);
+    }
+    public void RevokeAttack(Enemy enemy)
+    {
+        enemy.SetAttackPermission(false);
+    }
+
 
     public async UniTaskVoid CheckAreaRoutine()
     {
@@ -49,7 +85,7 @@ public class AttackAreaDirector
         while (true)
         {
             //게임이 일시정지 상태인 경우 무한 대기
-            await UniTask.WaitUntil(() => isGamePaused);
+            await UniTask.WaitWhile(() => isGamePaused);
 
             await UniTask.WaitForSeconds(checkInterval);
             CheckArea();
@@ -64,8 +100,10 @@ public class AttackAreaDirector
 
 public enum SectorType
 {
-    Forward = 0,
-    Backward = 1,
+    Front = 0,
+    Back = 1,
     Left = 2,
     Right = 3,
+
+    Wait = 100,
 }

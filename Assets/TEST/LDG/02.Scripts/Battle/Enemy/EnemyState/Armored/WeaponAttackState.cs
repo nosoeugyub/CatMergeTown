@@ -11,6 +11,12 @@ public class WeaponAttackState : IState<Enemy>
     // 쿨타임 계산을 위한 타이머
     private float _timer;
 
+
+    public WeaponAttackState()
+    {
+
+    }
+
     // 생성자: 타겟과 무기 정보를 초기화합니다.
     public WeaponAttackState(Enemy enemy, Transform target)
     {
@@ -40,7 +46,7 @@ public class WeaponAttackState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        Debug.Log("무기 공격 상태 돌입");
+        //Debug.Log("무기 공격 상태 돌입");
         _timer = 0f;
     }
 
@@ -57,7 +63,7 @@ public class WeaponAttackState : IState<Enemy>
 
         if (distance > range)
         {
-            context.StateMachine.ChangeState(new ArmoredMoveState(context, _target));
+            context.StateMachine.ChangeState(new ArmoredMoveState());
             return;
         }
 
@@ -84,7 +90,7 @@ public class WeaponAttackState : IState<Enemy>
 
     public void Exit(Enemy Context)
     {
-        Debug.Log("무기 공격 상태 종료");
+        //Debug.Log("무기 공격 상태 종료");
         // 필요하다면 공격 애니메이션을 캔슬하거나 리셋하는 로직 추가
     }
 }
