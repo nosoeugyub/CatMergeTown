@@ -36,6 +36,7 @@ public class EnemyDetector : MonoBehaviour
 
         if (enemy != null)
         {
+            Debug.Log("¿Œ∫∏≈©");
             onEnemyDetected?.Invoke(enemy);
         }
     }

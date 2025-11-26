@@ -15,6 +15,9 @@ public class SectorManager
     //대기 상태의 적들에 대한 딕셔너리
     private Dictionary<int, Enemy> currentWaitEnemies = new Dictionary<int, Enemy>();
 
+    private List<Enemy> _activeAttackers = new List<Enemy>();
+
+
     /// <summary>
     /// 전체 감지된 적들의 목록입니다. (적 ID(int) -> 적 컴포넌트(Enemy))
     /// 읽기 전용으로 제공됩니다.
@@ -126,12 +129,16 @@ public class SectorManager
         foreach (var id in enemyIds)
         {
             Enemy enemy = detectedEnemies[id];
-            
-            SectorType sectorType = GetSectorType(enemy.transform.position);
 
+            if (enemy.CanAttack) continue; //공격권을 가지고 있는 적은 패스
+
+            SectorType sectorType = SectorType.Wait;
+          
             //현재 딕셔너리에 적이 존재하는지 확인
             if (enemyAreaInfo.ContainsKey(id))
             {
+                sectorType = GetSectorType(enemy.transform.position, enemyAreaInfo[id].SectorType);
+
                 SectorType currentSector = enemyAreaInfo[id].SectorType;
 
                 //공격가능 섹터에서 대기 섹터로 이동
@@ -164,51 +171,88 @@ public class SectorManager
     }
 
     //현재 적의 위치 중 가장 근처에 있는 섹터 타입 반환
-    public SectorType GetSectorType(Vector3 enemyPosition)
+    public SectorType GetSectorType(Vector3 enemyPosition, SectorType currentSector)
     {
         //현재 위치에서 제일 근방의 섹터로 안내
-        float sectorDistance = 100f;
-        SectorType sectorType = SectorType.Wait;
+         float minDistance = 100f;
+        SectorType bestSector = SectorType.Wait;
 
-        float currentDistance = 0f;
+       
         foreach (var sectorArea in attackAreas)
         {
+            SectorType checkSector = sectorArea.Key;
+            AttackArea area = sectorArea.Value;
+
+
             //거리 비교 후 거리가 더 짧을 경우 현재 거리 및 섹터 구역 갱신
+            int currentCount = area.CurrentCount;
 
-            if (sectorArea.Value.currentEnemyInfo.Count >= sectorArea.Value.maxAttackers)
-                continue;
-
-            currentDistance = Vector3.Distance(sectorArea.Value.transform.position, enemyPosition);
-            if (currentDistance < sectorDistance)
+            //현재섹터에 이미 들어가있는 경우 제외
+            if (checkSector == currentSector)
             {
-                sectorDistance = currentDistance;
-                sectorType = sectorArea.Key;
+                currentCount--;
+            }
+
+            if (currentCount >= area.maxAttackers) continue;
+
+            float checkDistance = (area.transform.position - enemyPosition).sqrMagnitude;
+            
+            if(checkSector == currentSector)
+            {
+                //근처 섹터와의 거리가 거의 비슷하기 때문에 현재 섹터에 거리에 대한 가산점을 줌
+                //다른 섹터로 전환하는 문제 방지
+                checkDistance *= 0.7f;
+            }
+            if (checkDistance < minDistance)
+            {
+                minDistance = checkDistance;
+                bestSector = checkSector;
             }
 
         }
-        return sectorType;
+        return bestSector;
     }
+
+    public void UpdateAtiveAttackers()
+    {
+        foreach(var area in attackAreas.Values)
+        {
+            // 해당 구역에 인원이 없으면 패스
+            if (area.CurrentCount <= 0) continue;
+
+            // 구역 내의 적들을 순회
+            foreach (var enemy in area.enemyInArea.Values)
+            {
+               _activeAttackers.Add(enemy);
+            }
+
+
+        }
+    }
+
 
     public void EnemyEnter(Enemy enemy)
     {
         if (enemy != null)
         {
             int enemyID = enemy.gameObject.GetInstanceID();
-            detectedEnemies.Add(enemyID, enemy);
 
-            SectorType sectorType = GetSectorType(enemy.transform.position);
+            if (!detectedEnemies.ContainsKey(enemyID))
+                detectedEnemies.Add(enemyID, enemy);
+
+            SectorType sectorType = GetSectorType(enemy.transform.position, SectorType.Wait);
 
             if (sectorType == SectorType.Wait)
             {
-                currentWaitEnemies.Add(enemyID, enemy);
-                return;
+                if (!currentWaitEnemies.ContainsKey(enemyID))
+                    currentWaitEnemies.Add(enemyID, enemy);
             }
             else
             {
-                attackAreas[sectorType].EnterArea(enemy);
+                InsertToArea(enemyID, enemy, sectorType);
             }
 
-            enemyAreaInfo.Add(enemyID, attackAreas[sectorType]);
+            
         }
     }
 

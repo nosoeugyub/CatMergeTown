@@ -27,7 +27,7 @@ public class AttackArea : MonoBehaviour
     public void EnterArea(Enemy enemy)
     {
         //onAttackable?.Invoke(true);
-        //Debug.Log("Sector : "+sectorType + ", " + CurrentCount);
+        Debug.Log("Sector : "+sectorType + ", " + CurrentCount);
         enemyInArea.Add(enemy.gameObject.GetInstanceID(), enemy);
         currentEnemyInfo.Add(enemy);
     }
@@ -35,12 +35,10 @@ public class AttackArea : MonoBehaviour
     //영역 내에서 사망했을 경우 혹은 영역 내에서 벗어난 경우
     public void ExitArea(int enemyID)
     {
-        //currentEnemyInfo.Remove(enemyInArea[enemyID]);
+        currentEnemyInfo.Remove(enemyInArea[enemyID]);
 
-        if (enemyInArea.Remove(enemyID))
-        {   
-            //Debug.Log("Sector : " + sectorType + ", Exit , " + CurrentCount);
-        }
+        enemyInArea.Remove(enemyID);
+      
     }
 
     public void Reset()

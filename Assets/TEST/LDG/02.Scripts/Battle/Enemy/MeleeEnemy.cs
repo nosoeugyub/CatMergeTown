@@ -19,11 +19,39 @@ public class MeleeEnemy : Enemy
 
     public override void SetAttackPermission(bool _attack)
     {
-        if(canAttack != _attack)
+        if (_attack == false)
         {
             canAttack = _attack;
 
-            if(_attack == true)
+            if (StateMachine.CurrentState.GetType() != typeof(IdleState))
+            {
+                stateMachine.ChangeState(new IdleState());
+            }
+        }
+        else
+        {
+            if (canAttack != _attack)
+            {
+                canAttack = _attack;
+
+                if (CurrentWeapon != null)
+                {
+                    stateMachine.ChangeState(new WeaponAttackState());
+                }
+                else
+                {
+                    stateMachine.ChangeState(new NoneWeaponAttackState());
+                }
+
+            }
+
+        }
+
+        if (canAttack != _attack)
+        {
+            canAttack = _attack;
+
+            if (_attack == true)
             {
                 if (CurrentWeapon != null)
                 {
@@ -40,4 +68,4 @@ public class MeleeEnemy : Enemy
             }
         }
     }
-}   
+}

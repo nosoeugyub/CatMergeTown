@@ -336,7 +336,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 3.8
+  m_Radius: 7
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &6608082011945170303
 MonoBehaviour:
@@ -355,4 +355,3 @@ MonoBehaviour:
   - {fileID: 3646711767013177759}
   - {fileID: 662562226495180725}
   - {fileID: 8018407630090469096}
-  currentWaitEnemies: []

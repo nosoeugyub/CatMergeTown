@@ -21,11 +21,10 @@ public class AttackAreaDirector
     }
 
 
-    public async void StartDirecting()
+    public void StartDirecting()
     {
         enemyDectector.onEnemyDetected += sectorManager.EnemyEnter;
         enemyDectector.onEnemyDisappear += sectorManager.EnemyExit;
-
 
 
         CheckAreaRoutine().Forget(); //비동기 메서드 호출
@@ -67,6 +66,14 @@ public class AttackAreaDirector
         }
 
     }
+
+    private void UpdateAttackers()
+    {
+        //감지하는 곳에서 범위가 멀어진 적이 있는지 체크
+
+
+    }
+
 
     public void AssignAttack(Enemy enemy)
     {

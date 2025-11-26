@@ -1365,10 +1365,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbff2332283c864cbaa3e7a2eb4e3f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 0}
   spawnPos: {x: 0, y: 0, z: 0}
   waveInfo: {fileID: 11400000, guid: 0360fdb698171e940a9d4f51ccf5a1a5, type: 2}
-  attackAreaDirector:
-    currentIdleEnemies: 0
 --- !u!4 &1941292787
 Transform:
   m_ObjectHideFlags: 0
@@ -3707,6 +3706,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CatEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 7795296186234653112, guid: d926594c66c0e5e469c986f0634fd192, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4925,19 +4928,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1457390577529421544, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 5.992874
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 1457390577529421544, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -5.00808
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 3596949488351129633, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 5.992874
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3596949488351129633, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -5.00808
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 3918303478215930769, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Name
@@ -4945,11 +4948,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421613898353048377, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 5.992874
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 6421613898353048377, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -5.00808
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 8753656940539279632, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_LocalPosition.x
