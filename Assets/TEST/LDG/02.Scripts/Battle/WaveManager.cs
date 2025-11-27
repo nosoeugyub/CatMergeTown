@@ -59,15 +59,17 @@ public class WaveManager
 
     public IEnumerator SpawnEnemy(SpawnInfo spawnInfo)
     {
-        bool isInfiniteLoop = spawnInfo.endLoopTime == 0;
+        bool isInfiniteLoop = spawnInfo.endLoopTime == 0 && spawnInfo.loopSpawn;
 
-        while (isInfiniteLoop || currentTime < spawnInfo.endLoopTime)
+        do
         {
             // 스폰 로직 실행
             enemySpawner.SpawnEnemy(spawnInfo.monsterName, spawnInfo.count);
 
             // loopInterval 만큼 대기
             yield return new WaitForSeconds(spawnInfo.loopInterval);
+
         }
+        while (isInfiniteLoop || currentTime < spawnInfo.endLoopTime);
     }
 }

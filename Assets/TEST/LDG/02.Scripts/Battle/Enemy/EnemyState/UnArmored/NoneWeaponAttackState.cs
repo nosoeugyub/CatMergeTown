@@ -7,9 +7,11 @@ public class NoneWeaponAttackState : IState<Enemy>
     private float lastAttackTime = 0f;
     //private const float attackDelay = 0.06f;    
 
+    private const float rangeOffset = 1f;
+
     public void Enter(Enemy context)
     {
-        //Debug.Log("공격 상태 돌입");
+        Debug.Log("공격 상태 돌입");
         lastAttackTime = 0f;
     }
 
@@ -26,8 +28,9 @@ public class NoneWeaponAttackState : IState<Enemy>
 
         float distance = Vector3.Distance(context.transform.position, context.Target.position);
 
-        if (distance > context.Status.AttackRange)
-        {
+        if (distance > context.Status.AttackRange + rangeOffset)
+        {   
+            Debug.Log("거리 : " + distance);
             context.StateMachine.ChangeState(new UnArmoredMoveState());
         }
         else

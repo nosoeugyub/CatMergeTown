@@ -17,8 +17,8 @@ MonoBehaviour:
   spawnList:
   - spawnTime: 0
     monsterName: MeleeEnemy
-    count: 5
-    loopSpawn: 1
+    count: 20
+    loopSpawn: 0
     loopInterval: 10
     endLoopTime: 0
   - spawnTime: 30

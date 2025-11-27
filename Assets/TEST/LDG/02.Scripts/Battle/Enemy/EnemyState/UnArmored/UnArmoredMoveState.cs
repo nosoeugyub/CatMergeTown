@@ -19,8 +19,6 @@ public class UnArmoredMoveState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        //Debug.Log("추적 시작");
-
         if(_target == null)
         {
             _target = context.Target;
@@ -44,7 +42,7 @@ public class UnArmoredMoveState : IState<Enemy>
         }
         else
         {
-            context.Move();
+           context.Move();
         }
 
         //캐릭터가 플레이어가 있는 방향을 향해 바라보도록 설정

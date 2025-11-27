@@ -33,14 +33,18 @@ public class EnemySpawner
 
             Vector3 floorPostition; // 바닥 체크로 얻은 위치값을 저장받을 변수
 
+
             //매번 새로운 임의의 위치에 대해 바닥 체크를 수행합니다.
             if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPostition))
             {
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
                 Enemy spwanEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
+                Debug.Log("적 생성 완료 " + " , 스폰 위치 : " + floorPostition);
+
+                spwanEnemy.transform.position = floorPostition;
 
                 spwanEnemy.gameObject.SetActive(true);
-                spwanEnemy.transform.position = floorPostition;
+                
                 spwanEnemy.SetTartget(player.transform);
             }
             else

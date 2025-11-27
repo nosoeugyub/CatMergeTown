@@ -1,4 +1,5 @@
 
+using Cysharp.Threading.Tasks.Triggers;
 using UnityEngine;
 
 public class Enemy : Combatant
@@ -17,7 +18,7 @@ public class Enemy : Combatant
     protected Transform target;
     public Transform Target => target;
 
-    private AIMovement movement;
+    protected BaseEnemyMovement movement;
 
     protected bool canAttack = true;
     public bool CanAttack => canAttack;
@@ -59,7 +60,7 @@ public class Enemy : Combatant
     {
         //base.Awake();
         animator = GetComponentInChildren<Animator>();
-        movement = GetComponent<AIMovement>();
+        movement = GetComponent<BaseEnemyMovement>();
         
         //무기 오브젝트가 존재할 경우 해당 스텟 중 이름과 체력만 게임에서 적용됩니다.
         EnemyInitialize(new CharacterStats("NPC01", 30), target);
@@ -89,6 +90,7 @@ public class Enemy : Combatant
         base.Update();
         stateMachine.Update();
     }
+
 
     public override void Attack()
     {
@@ -123,7 +125,7 @@ public class Enemy : Combatant
 
     public override void Move()
     {
-        movement.MoveTo(target.position);
+        movement.SetDestination(target.transform.position);
     }
 
     public void StopMove()
