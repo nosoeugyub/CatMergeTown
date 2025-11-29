@@ -370,4 +370,7 @@ public static class Utill_Eum
         ProductSpeed, //생산 속도
         
     }
+
+
+    public enum ItemType { Tool, Seed, Crop, Consumable }
 }
