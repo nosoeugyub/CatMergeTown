@@ -2834,7 +2834,7 @@ GameObject:
   - component: {fileID: 5014794843081084909}
   - component: {fileID: 3306290231999515729}
   - component: {fileID: 811658365799080350}
-  - component: {fileID: 3235612750386898036}
+  - component: {fileID: 2289766540084215793}
   m_Layer: 0
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -2944,7 +2944,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 116
   m_CollisionDetection: 0
---- !u!114 &3235612750386898036
+--- !u!114 &2289766540084215793
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2953,14 +2953,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 7795296186234653112}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a14350a3cc22a2479133d92ed27e3c2, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c40303376bf3b946b9cc1e0d6dd4a31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  animator: {fileID: 0}
+  currentDestination: {x: 0, y: 0, z: 0}
   speedParameterName: Speed
   animationSmoothTime: 0.1
-  moveSpeed: 8
-  rotationSpeed: 10
-  orbitDistanceThreshold: 2
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

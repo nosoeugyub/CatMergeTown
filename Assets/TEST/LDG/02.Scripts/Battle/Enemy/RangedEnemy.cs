@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(StandardMovement))]
 public class RangedEnemy : Enemy, IFireData
 {
 
