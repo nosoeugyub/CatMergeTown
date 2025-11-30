@@ -2,7 +2,7 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "FruitTreeData  Data", menuName = "FruitTreeData Data")]
-public class FruitTreeData : ItemData 
+public class FruitTreeData : itemdataaaaaaaaaaaaaaaaaaaaaaaaaa 
 {
     [Header("기본 정보")]
     public string treeName = "과일나무";

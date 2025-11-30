@@ -35,9 +35,9 @@ public class PlayerCarrier : MonoBehaviour
     private struct ItemEntry
     {
         public GameObject GameObject;
-        public ItemData ItemData;
+        public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa ItemData;
 
-        public ItemEntry(GameObject gameObject, ItemData itemData)
+        public ItemEntry(GameObject gameObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
         {
             GameObject = gameObject;
             ItemData = itemData;
@@ -129,7 +129,7 @@ public class PlayerCarrier : MonoBehaviour
         ItemHolder itemHolder = itemObject.GetComponent<ItemHolder>();
         if (!ValidateItemHolder(itemHolder)) yield break;
 
-        ItemData itemData = itemHolder.itemData;
+        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = itemHolder.itemData;
 
         CleanupExistingAnimations(itemObject, sequence);
 
@@ -212,7 +212,7 @@ public class PlayerCarrier : MonoBehaviour
         ItemHolder itemHolder = itemObject.GetComponent<ItemHolder>();
         if (!ValidateItemHolder(itemHolder)) yield break;
 
-        ItemData itemData = itemHolder.itemData;
+        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = itemHolder.itemData;
         ItemCategory category = DetermineCategory(itemData);
 
         CleanupExistingAnimations(itemObject, sequence);
@@ -338,7 +338,7 @@ public class PlayerCarrier : MonoBehaviour
         return true;
     }
 
-    private ItemCategory DetermineCategory(ItemData itemData)
+    private ItemCategory DetermineCategory(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
         if (itemData.categories != ItemCategory.None)
         {
@@ -380,7 +380,7 @@ public class PlayerCarrier : MonoBehaviour
         }
     }
 
-    private void OnItemAnimationComplete(GameObject itemObject, ItemData itemData, Vector3 originalScale, Sequence sequence)
+    private void OnItemAnimationComplete(GameObject itemObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData, Vector3 originalScale, Sequence sequence)
     {
         UpdateGamePlayData(itemData);
 
@@ -396,7 +396,7 @@ public class PlayerCarrier : MonoBehaviour
         itemObject.SetActive(false);
     }
 
-    private void UpdateGamePlayData(ItemData itemData)
+    private void UpdateGamePlayData(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
         if (_isWorker == true) return;
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
@@ -432,7 +432,7 @@ public class PlayerCarrier : MonoBehaviour
         }
     }
 
-    public GameObject PopItem(ItemData itemData)
+    public GameObject PopItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
         // --- 1. 주스 스택 (시각적 오브젝트) ---
         if (itemData is JuiceData && _juiceStack.Count > 0)
@@ -523,7 +523,7 @@ public class PlayerCarrier : MonoBehaviour
         return false;
     }
 
-    public bool HasItem(ItemData itemData)
+    public bool HasItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
         if (_juiceStack.Any(holder => holder.itemData == itemData))
         {
@@ -571,7 +571,7 @@ public class PlayerCarrier : MonoBehaviour
         return bounds.size.y;
     }
 
-    public GameObject FindItem(Func<ItemData, bool> predicate)
+    public GameObject FindItem(Func<itemdataaaaaaaaaaaaaaaaaaaaaaaaaa, bool> predicate)
     {
         for (int i = _juiceStack.Count - 1; i >= 0; i--)
         {
@@ -672,7 +672,7 @@ public class PlayerCarrier : MonoBehaviour
 
         // 임시 스폰 위치 (어차피 바로 비활성화됨)
         Vector3 spawnPos = transform.position;
-        ItemData itemData = null;
+        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = null;
         Vector3 originalScale = Vector3.one;
 
         for (int i = 0; i < amount; i++)

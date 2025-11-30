@@ -41,7 +41,7 @@ public class InventorySlotUI : MonoBehaviour
         }
         else
         {
-            ClearSlot();
+           // ClearSlot();
         }
     }
 

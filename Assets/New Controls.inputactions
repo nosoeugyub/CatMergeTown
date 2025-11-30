@@ -15,7 +15,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Interective",
+                    "name": "Inventory",
                     "type": "Button",
                     "id": "fb0d2535-4899-49f8-a3ec-a3dd052e6016",
                     "expectedControlType": "",
@@ -91,23 +91,23 @@
                 },
                 {
                     "name": "",
-                    "id": "cff3f619-0a25-41df-a628-151f47f8aa7d",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Interective",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "ad1eb5e7-c1c5-492b-b54e-7e295a398056",
                     "path": "<Mouse>/delta",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dd9e51f4-0899-48ba-bab9-8b7d674e1145",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

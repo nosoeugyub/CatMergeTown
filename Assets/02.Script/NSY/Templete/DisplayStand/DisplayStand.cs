@@ -51,7 +51,7 @@ public class DisplayStand : BaseCraft
         }
     }
 
-    public bool CanAcceptJuice(ItemData juiceData)
+    public bool CanAcceptJuice(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa juiceData)
     {
         if (!juiceData.categories.HasFlag(ItemCategory.ProcessedGood)) return false;
         if (standData.acceptedJuices == null || standData.acceptedJuices.Count == 0) return true;

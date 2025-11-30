@@ -10,7 +10,7 @@ public class PlayerHasItemCondition : TriggerCondition
     public ItemCategory categoryToCheck;
 
     [Tooltip("정확히 일치하는 특정 아이템을 검사할 때 사용합니다. (이곳을 지정하면 우선적으로 적용)")]
-    public ItemData specificItemToCheck; // <<< 이 변수를 추가!
+    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa specificItemToCheck; // <<< 이 변수를 추가!
 
     public override bool IsMet(GameObject activator)
     {

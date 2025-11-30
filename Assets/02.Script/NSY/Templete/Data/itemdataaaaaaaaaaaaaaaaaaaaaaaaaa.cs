@@ -2,7 +2,8 @@
 using static Utill_Eum;
 
 
-public abstract class ItemData  : ScriptableObject
+
+public abstract class itemdataaaaaaaaaaaaaaaaaaaaaaaaaa  : ScriptableObject
 {
     [Header("Common Data")]
     public string itemName;
