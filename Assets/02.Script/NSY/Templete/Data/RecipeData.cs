@@ -7,7 +7,7 @@ public class RecipeData
 {
     [Header("Crafting Recipe")]
     public List<ItemQuantity> requiredItems; // 필요한 재료 목록
-    public ItemData resultItem;              // 결과물
+    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa resultItem;              // 결과물
     public float craftingTime = 3f;          // 제작 시간
 }
 
@@ -15,6 +15,6 @@ public class RecipeData
 [System.Serializable]
 public class ItemQuantity
 {
-    public ItemData item;
+    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa item;
     public int count;
 }

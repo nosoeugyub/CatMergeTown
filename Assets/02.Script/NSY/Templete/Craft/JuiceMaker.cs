@@ -51,7 +51,7 @@ public class JuiceMaker : BaseCraft
     public JuiceMakerCraftDirector _craftDirector;
 
     public PoolType PrefabType => recipe.prefabType;
-    public ItemData RequiredFruit => recipe.requiredFruit;
+    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa RequiredFruit => recipe.requiredFruit;
     public int CompletedJuiceCount => totalJuiceCount;
 
     [Header("Worker")]

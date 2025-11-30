@@ -68,6 +68,7 @@ public class PlayerController : Character
         if (inputHandler != null)
         {
             inputHandler.OnInteractEvent += OnInteractKeyPressed;
+            inputHandler.OnInventoryEvent += HandleInventoryToggle;
         }
     }
 
@@ -79,6 +80,7 @@ public class PlayerController : Character
         if (inputHandler != null)
         {
             inputHandler.OnInteractEvent -= OnInteractKeyPressed;
+            inputHandler.OnInventoryEvent -= HandleInventoryToggle;
         }
     }
 
@@ -102,6 +104,12 @@ public class PlayerController : Character
 
         // E키를 눌렀을 때 수행할 상호작용 (수동 모드) 시도
         TryStartManualInteraction();
+    }
+    private void HandleInventoryToggle()
+    {
+        ObjectPool.Instance.GetObjectFromPool("Inventroy");
+        // 싱글톤 인스턴스를 통해 호출
+        InventorySystem.Instance.ToggleInventory();
     }
 
     #endregion

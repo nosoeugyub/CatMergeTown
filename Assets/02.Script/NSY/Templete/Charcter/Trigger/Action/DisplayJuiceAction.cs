@@ -65,7 +65,7 @@ public class DisplayJuiceAction : TriggerAction
                 break;
             }
             // 3. Pop할 아이템의 데이터를 가져옵니다.
-            ItemData dataToPop = itemToDeposit.GetComponent<ItemHolder>().itemData;
+            itemdataaaaaaaaaaaaaaaaaaaaaaaaaa dataToPop = itemToDeposit.GetComponent<ItemHolder>().itemData;
 
             // 5. 미션 리포트
             ReportDisplayMission(displayStand);

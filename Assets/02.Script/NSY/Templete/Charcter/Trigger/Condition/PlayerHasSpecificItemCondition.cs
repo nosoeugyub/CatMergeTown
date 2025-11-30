@@ -4,7 +4,7 @@
 public class PlayerHasSpecificItemCondition : TriggerCondition
 {
     [Tooltip("플레이어가 가지고 있어야 하는 정확한 아이템 데이터")]
-    public ItemData specificItemToCheck;
+    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa specificItemToCheck;
 
     public override bool IsMet(GameObject activator)
     {

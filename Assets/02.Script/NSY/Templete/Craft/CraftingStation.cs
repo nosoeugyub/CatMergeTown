@@ -8,7 +8,7 @@ public class CraftingStation : MonoBehaviour, IInteractable
     // 결과물이 놓일 위치
     [SerializeField] private Transform resultSlot;
 
-    private ItemData resultItemOnStation = null; // 제작대 위에 놓인 결과물
+    private itemdataaaaaaaaaaaaaaaaaaaaaaaaaa resultItemOnStation = null; // 제작대 위에 놓인 결과물
     private bool isCrafting = false;
 
     // IInteractable 구현
@@ -36,7 +36,7 @@ public class CraftingStation : MonoBehaviour, IInteractable
         Debug.Log($"{name}이(가) 제작을 시작합니다...");
     }
 
-    public void OnCraftingComplete(ItemData resultItem)
+    public void OnCraftingComplete(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa resultItem)
     {
         isCrafting = false;
         resultItemOnStation = resultItem;
