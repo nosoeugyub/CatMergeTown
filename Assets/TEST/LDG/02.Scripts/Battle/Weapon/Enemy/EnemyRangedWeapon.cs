@@ -1,0 +1,52 @@
+using UnityEngine;
+
+public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
+{
+    [SerializeField]private WeaponDataSO weaponData; //무기정보(공격력, 사거리, 공격쿨타임)
+    private Animator animator;
+
+    private IFireData fireData; //발사 위치 발사 정보를 담고 있는 인터페이스
+
+    private Projectile projectile;
+
+
+    protected virtual void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
+
+    //원거리 공격 투사체 발사
+    public virtual void Attack()
+    {
+        //발사 관련 데이터 셋팅
+        fireData.GetAimingData(out Vector3 firePoint, out Vector3 direction);
+        fireData.GetCurveData(out Vector3 startPoint, out Vector3 endPoint, out Vector3 middlePoint);
+
+        //투사체 생성
+        projectile = ObjectPool.Instance.GetObjectFromPool(weaponData.ProjectileName).GetComponent<Projectile>();
+        projectile.gameObject.SetActive(true);
+
+        //투사체 셋팅
+        projectile.Setup(new ProjectileData(firePoint, direction));
+        projectile.SetCurveData(startPoint, endPoint, middlePoint);
+    }
+
+    public void SetFireData(IFireData fireData)
+    {
+        this.fireData = fireData;
+    }
+
+    public virtual void SetUp(WeaponDataSO status)
+    {
+        this.weaponData = status;
+    }
+    public WeaponStat GetStatus()
+    {
+        return weaponData.GetStat();
+    }
+
+    public bool IsRangedWeapon()
+    {
+        return true;
+    }
+}

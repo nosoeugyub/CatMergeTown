@@ -5,7 +5,7 @@ using UnityEngine;
 public class WeaponAttackState : IState<Enemy>
 {
     // 무기 스탯 정보를 담을 변수
-    private WeaponData WeaponData;
+    private WeaponStat weaponData;
     private Transform _target;
 
     // 쿨타임 계산을 위한 타이머
@@ -25,7 +25,7 @@ public class WeaponAttackState : IState<Enemy>
         // 현재 적이 들고 있는 무기의 Status를 가져옵니다.
         if (enemy.CurrentWeapon != null)
         {
-            this.WeaponData = enemy.CurrentWeapon.GetStatus();
+            this.weaponData = enemy.CurrentWeapon.GetStatus();
 
             if (!enemy.CurrentWeapon.IsRangedWeapon())
             {
@@ -54,12 +54,14 @@ public class WeaponAttackState : IState<Enemy>
     {
         if (_target == null) return;
 
+        context.transform.LookAt(context.Target);
+
         // 1. 거리 계산
         float distance = Vector3.Distance(context.transform.position, _target.position);
 
         // 무기 사거리보다 멀어지면 다시 추적(Move) 상태로 전환
         // WeaponData가 null일 경우를 대비해 안전장치를 두는 것이 좋습니다.
-        float range = WeaponData.AttackRange;
+        float range = weaponData.AttackRange;
 
         if (distance > range)
         {
@@ -68,7 +70,7 @@ public class WeaponAttackState : IState<Enemy>
         }
 
         // 2. 공격 쿨타임 계산 및 실행
-        float coolTime = WeaponData.AttackCoolTime;
+        float coolTime = weaponData.AttackCoolTime;
 
         if (_timer >= coolTime)
         {

@@ -1,92 +1,46 @@
 
 using UnityEngine;
 
+[System.Serializable]
 public class CharacterStats
 {
+    [field: Header("캐릭터 정보")]
     //이름
-    private string name;
+    [field: SerializeField] public string Name { get; private set; }
 
     //체력, 데미지, 공격 사거리
-    private int hp; public int Hp => hp;
-    private float speed; public float Speed => speed;
+    [field: SerializeField] public int Hp { get; private set; }
+    [field: SerializeField] public float Speed { get; private set; }
 
     //하위 세개의 스텟들은 무기를 착용하지 않은 상태일 경우에만 적용됨
-    private int attack; public int Attack => attack;
-    private float attackRange; public float AttackRange => attackRange;
-    private float attackCoolTime; public float AttackCoolTime => attackCoolTime;
-
-
-    /// <summary>
-    /// 캐릭터 능력치를 설정
-    /// 이름, 체력, 공격력, 사거리, 공격 쿨타임을 초기화합니다. 속도 추가해야함..
-    /// </summary>
-    /// <param name="name">캐릭터 이름</param>
-    /// <param name="hp">체력</param>
-    /// <param name="attack">공격력</param>
-    /// <param name="attackRange">사거리</param>
-    /// <param name="attackCoolTime">공격 쿨타임</param>
-    public CharacterStats(string name = "NPC_01", int hp = 30, int attack = 5, float attackRange = 3f, float attackCoolTime = 2f)
-    {
-        this.name = name;
-        this.hp = hp;
-        this.attack = attack;
-        this.attackRange = attackRange;
-        this.attackCoolTime = attackCoolTime;
-    }
-
-    public void TakeDamage(int damage)
-    {
-        hp -= damage;
-    }
-
+    [field: SerializeField] public int Attack { get; private set; }
+    [field: SerializeField] public float AttackRange { get; private set; }
+    [field: SerializeField] public float AttackCoolTime { get; private set; }
 }
 
-//캐릭터 스텟과 추가로 무기의 스텟을 합쳐 최종 스텟으로 캐릭터 적용
-public class WeaponData
+[System.Serializable] // 리스트 등에서 보이게 하려면 필수
+public class WeaponStat
 {
-    //이름
-    private string name;
-
-    //데미지, 공격 사거리
-    private int attack; public int Attack => attack;
-    private float attackRange; public float AttackRange => attackRange;
-    private float attackCoolTime; public float AttackCoolTime => attackCoolTime;
-
-    /// <summary>
-    /// 캐릭터 능력치를 설정
-    /// 이름, 체력, 공격력, 사거리, 공격 쿨타임을 초기화합니다.
-    /// </summary>
-    /// <param name="name">무기 이름</param>
-    /// <param name="attack">공격력</param>
-    /// <param name="attackRange">사거리</param>
-    /// <param name="attackCoolTime">공격 쿨타임</param>
-    public WeaponData(string name = "Weapon_01", int attack = 5, float attackRange = 3f, float attackCoolTime = 2f)
-    {
-        this.name = name;
-        this.attack = attack;
-        this.attackRange = attackRange;
-        this.attackCoolTime = attackCoolTime;
-    }
+    [field: Header("기본 무기 스텟")]
+    [field: SerializeField] public int Attack { get; private set; }
+    [field: SerializeField] public float AttackRange { get; private set; }
+    [field: SerializeField] public float AttackCoolTime { get; private set; }
+    [field: SerializeField] public int ProjectileCount { get; private set; } = 0;
 }
 
 public class ProjectileData
 {
-    private Vector3 firePoint; //투사체 발사 위치
-    private Vector3 direction; //투사체 날아가는 방향
+    [field: SerializeField] public Vector3 FirePoint { get; private set; }
+    [field: SerializeField] public Vector3 Direction { get; private set; }
 
-    private float speed; //투사체 속도
-    private float damageMultiples; //데미지 배율
-    private float lifeTime; //투사체 생존 시간
+    // 옵션 데이터 (기본값 있음)
+    [field: SerializeField] public float Speed { get; private set; }
+    [field: SerializeField] public float DamageMultiples { get; private set; }
+    [field: SerializeField] public float LifeTime { get; private set; }
 
-    public float Speed => speed;
-    public float DamageMultiples => damageMultiples;
-    public float LifeTime => lifeTime;
-
-    public Vector3 FirePoint => firePoint;
-    public Vector3 Direction => direction;
-
-    public Vector3 TargetPoint { get; private set; }
-    public Vector3 MiddlePoint { get; private set; }
+    // 베지어 커브용 데이터 (Setter를 private으로 닫고 별도 메서드로 설정)
+    [field: SerializeField] public Vector3 TargetPoint { get; private set; }
+    [field: SerializeField] public Vector3 MiddlePoint { get; private set; }
 
 
 
@@ -95,19 +49,18 @@ public class ProjectileData
     /// </summary>
     public ProjectileData(Vector3 firePoint, Vector3 direction, float speed = 5f, float damageMultiples = 1f, float lifeTime = 2f)
     {
-        this.firePoint = firePoint;
-        this.direction = direction; //방향이 제일 중요함
-        this.speed = speed;
-        this.damageMultiples = damageMultiples;
-        this.lifeTime = lifeTime;
+        FirePoint = firePoint;
+        Direction = direction;
+        Speed = speed;
+        DamageMultiples = damageMultiples;
+        LifeTime = lifeTime;
     }
 
+    // 커브 데이터 설정 메서드
     public void SetCurveData(Vector3 targetPoint, Vector3 middlePoint)
     {
-        //베지어 커브 관련 데이터 설정
         TargetPoint = targetPoint;
         MiddlePoint = middlePoint;
     }
 
 }
-

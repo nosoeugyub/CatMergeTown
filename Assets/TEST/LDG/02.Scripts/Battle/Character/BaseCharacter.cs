@@ -9,8 +9,8 @@ public abstract class BaseCharacter : MonoBehaviour
     public Animator CharacterAnimator => animator;
 
     //기본 셋팅으로 설정하여 추후 캐릭터 별 변경 필요
-    private CharacterStats status = new CharacterStats();
-    public CharacterStats Status => status;
+    [SerializeField] private CharacterDataSO characterData;
+    public CharacterStats Status => characterData.GetStat();
 
     /// <summary>
     /// 애니메이터 적용
@@ -28,12 +28,6 @@ public abstract class BaseCharacter : MonoBehaviour
     protected virtual void Update()
     {
 
-    }
-
-    protected virtual void Initialize(CharacterStats status)
-    {
-        this.status = status;
-        //기타 초기 셋팅할것 추가
     }
 
     public void PlayAnimation(string name)

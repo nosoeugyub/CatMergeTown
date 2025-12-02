@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2805732185323437605}
   - component: {fileID: 1921235214843825415}
   - component: {fileID: 8628340365609445724}
-  - component: {fileID: 3163417722125718310}
+  - component: {fileID: -1620939462141461173}
   m_Layer: 0
   m_Name: DummyRangeWeapon
   m_TagString: Untagged
@@ -84,7 +84,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &3163417722125718310
+--- !u!114 &-1620939462141461173
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -93,6 +93,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1379531180693601803}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bd6362c107a8604fb4c5ffb972b90fb, type: 3}
+  m_Script: {fileID: 11500000, guid: 2b0f658afefd95448ba2bb0b6be236cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weaponData: {fileID: 11400000, guid: 47a93268bba61734a9df6c2c1592c4bc, type: 2}

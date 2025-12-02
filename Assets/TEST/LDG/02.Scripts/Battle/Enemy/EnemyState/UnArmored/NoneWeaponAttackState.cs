@@ -11,7 +11,7 @@ public class NoneWeaponAttackState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        Debug.Log("공격 상태 돌입");
+        //Debug.Log("공격 상태 돌입");
         lastAttackTime = 0f;
     }
 
@@ -21,16 +21,15 @@ public class NoneWeaponAttackState : IState<Enemy>
         //공격 모션 or 투사체 발사
         //데미지 입히는 건 해당 무기에서 트리거로 작동됨
 
-        if (context.Target == null)
-        {
-            return;
-        }
+        if (context.Target == null) return;
+
+        context.transform.LookAt(context.Target);
+
 
         float distance = Vector3.Distance(context.transform.position, context.Target.position);
 
         if (distance > context.Status.AttackRange + rangeOffset)
         {   
-            Debug.Log("거리 : " + distance);
             context.StateMachine.ChangeState(new UnArmoredMoveState());
         }
         else

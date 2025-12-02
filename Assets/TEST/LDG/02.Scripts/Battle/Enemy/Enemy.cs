@@ -1,18 +1,15 @@
 
 using Cysharp.Threading.Tasks.Triggers;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class Enemy : Combatant
 {
-    protected StateMachine<Enemy> stateMachine;
-    public StateMachine<Enemy> StateMachine => stateMachine;
-
-    [SerializeField] private Transform weaponObj_Parent;
-    [SerializeField] private GameObject weaponPrefab;
-
-    private GameObject weaponObj;
-    private IWeapon currentWeapon; public IWeapon CurrentWeapon => currentWeapon;
     
+    protected StateMachine<Enemy> stateMachine; public StateMachine<Enemy> StateMachine => stateMachine;
+    private GameObject weaponObj;
+    private IEnemyWeapon currentWeapon; public IEnemyWeapon CurrentWeapon => currentWeapon;
+
 
     //나중에 스포너에서 생성시 적용
     protected Transform target;
@@ -26,8 +23,8 @@ public class Enemy : Combatant
     public void EnemyInitialize(CharacterStats status, Transform target)
     {
         //기타 스텟 정보도 넣어줌
-        Initialize(status);
 
+        
         this.target = target;
     }
     public void SetTartget(Transform target)
@@ -38,22 +35,22 @@ public class Enemy : Combatant
     //무기 장착
     protected virtual void SetWeapon(GameObject weaponPrefab)
     {
-        if(weaponPrefab != null)
+        if (weaponPrefab != null)
         {
             this.weaponPrefab = weaponPrefab;
 
             weaponObj = Instantiate(weaponPrefab, weaponObj_Parent);
         }
-       
-        if(weaponObj != null)
+
+        if (weaponObj != null)
         {
-            currentWeapon = weaponObj.GetComponent<IWeapon>();
+            currentWeapon = weaponObj.GetComponent<IEnemyWeapon>();
         }
         else
         {
             currentWeapon = null;
         }
-            
+
     }
 
     protected override void Awake()
@@ -61,22 +58,19 @@ public class Enemy : Combatant
         //base.Awake();
         animator = GetComponentInChildren<Animator>();
         movement = GetComponent<AIMovement>();
-        
+
+        currentHP = Status.Hp;
         //무기 오브젝트가 존재할 경우 해당 스텟 중 이름과 체력만 게임에서 적용됩니다.
-        EnemyInitialize(new CharacterStats("NPC01", 30), target);
-        
+        //        EnemyInitialize(new CharacterStats("NPC01", 30), target);
+
         stateMachine = new StateMachine<Enemy>(this);
 
-        if(weaponPrefab != null)
+        if (weaponPrefab != null)
         {
             SetWeapon(weaponPrefab); //지금은 일단 원래 있는 무기로 설정
         }
     }
 
-    protected override void Initialize(CharacterStats status)
-    {
-        base.Initialize(status);
-    }
 
     protected override void Start()
     {
@@ -118,7 +112,7 @@ public class Enemy : Combatant
 
     public override void Die()
     {
-        if(isDead) { return; }
+        if (isDead) { return; }
         isDead = true;
         stateMachine.ChangeState(new DeadState(this));
     }

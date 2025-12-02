@@ -39,7 +39,6 @@ public class EnemySpawner
             {
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
                 Enemy spwanEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
-                Debug.Log("적 생성 완료 " + " , 스폰 위치 : " + floorPostition);
 
                 spwanEnemy.transform.position = floorPostition;
 

@@ -3,32 +3,43 @@ using UnityEngine;
 
 public class PlayerCharacter : Combatant
 {
-    private ContextContainer context;
-
-    protected override void Awake()
-    {
-        base.Awake();
-    }
+    //[SerializeField] private BasePlayerWeapon weapon;
+    BasePlayerWeapon weapon;
 
     protected override void Start()
     {
         base.Start();
+        currentHP = Status.Hp;
+
+        if (weaponPrefab != null)
+        {
+            SetWeapon(weaponPrefab); //지금은 일단 원래 있는 무기로 설정
+        }
     }
+
+    //무기 장착
+    protected virtual void SetWeapon(GameObject weaponPrefab)
+    {
+        if (weaponPrefab != null)
+        {
+            this.weaponPrefab = weaponPrefab;
+
+            Instantiate(weaponPrefab, weaponObj_Parent).TryGetComponent(out BasePlayerWeapon weapon);
+            weapon.Initialize(this.transform);
+        }
+
+    }
+
 
     protected override void Update()
     {
-        base.Update();
-
-        Vector2 vec = context.MoveVec;
-
+        //if(weapon.Attack)
     }
-
-    
 
 
     public override void Attack()
     {
-        //공격 애니메이션 출력
+        //weapon.Attack();
     }
 
     public override void Die()

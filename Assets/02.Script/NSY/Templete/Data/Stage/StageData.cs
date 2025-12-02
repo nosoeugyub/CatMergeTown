@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-[CreateAssetMenu(fileName = "StageData", menuName = "Scriptable Objects/StageData")]
+[CreateAssetMenu(fileName = "StageData", menuName = "BattleData/StageData")]
 public class StageData : ScriptableObject
 {
     public int Stage; // 현재 몇 번째 스테이지인지
