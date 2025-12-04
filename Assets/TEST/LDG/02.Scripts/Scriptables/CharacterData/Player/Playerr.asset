@@ -16,6 +16,6 @@ MonoBehaviour:
     <Name>k__BackingField: player_1
     <Hp>k__BackingField: 100
     <Speed>k__BackingField: 5
-    <Attack>k__BackingField: 3
+    <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 3
     <AttackCoolTime>k__BackingField: 3

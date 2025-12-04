@@ -38,13 +38,13 @@ public class EnemySpawner
             if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPostition))
             {
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
-                Enemy spwanEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
+                Enemy spawnEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
 
-                spwanEnemy.transform.position = floorPostition;
+                spawnEnemy.transform.position = floorPostition;
 
-                spwanEnemy.gameObject.SetActive(true);
-                
-                spwanEnemy.SetTartget(player.transform);
+                spawnEnemy.gameObject.SetActive(true);
+
+                spawnEnemy.SetTartget(player.transform);
             }
             else
             {

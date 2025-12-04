@@ -14,14 +14,17 @@ public abstract class Combatant : BaseCharacter, IDamagable
 
     public abstract void Attack();
 
+    public abstract void BeAttacked();
+
     public void TakeDamage(int damage)
     {
         currentHP -= damage;
 
         //받은 데미지 텍스트 띄우기
+        BeAttacked();
 
         //피격 애니메이션 발동
-        Debug.Log(gameObject.name +"피격");
+        //Debug.Log(gameObject.name +"피격");
 
 
         if (currentHP <= 0)

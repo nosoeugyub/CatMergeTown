@@ -17,23 +17,23 @@ MonoBehaviour:
   <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 11400000, guid: 43a841b72c7c11a419419ffae3b0f852, type: 2}
   statsPerLevel:
-  - <Attack>k__BackingField: 3
+  - <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 4
+  - <Attack>k__BackingField: 15
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 5
+  - <Attack>k__BackingField: 20
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 6
+  - <Attack>k__BackingField: 25
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 7
+  - <Attack>k__BackingField: 30
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0

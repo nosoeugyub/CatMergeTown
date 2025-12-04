@@ -14,26 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <WeaponName>k__BackingField: NormalSword
   <Icon>k__BackingField: {fileID: 0}
-  <ProjectilePrefab>k__BackingField: {fileID: 0}
+  <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   statsPerLevel:
-  - <Attack>k__BackingField: 3
-    <AttackRange>k__BackingField: 5
-    <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 4
-    <AttackRange>k__BackingField: 5
-    <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 5
-    <AttackRange>k__BackingField: 5
-    <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 6
-    <AttackRange>k__BackingField: 5
-    <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
-  - <Attack>k__BackingField: 7
+  - <Attack>k__BackingField: 8
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0

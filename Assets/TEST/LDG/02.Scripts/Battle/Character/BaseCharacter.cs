@@ -25,6 +25,16 @@ public abstract class BaseCharacter : MonoBehaviour
  
     }
 
+    protected virtual void OnEnable()
+    {
+
+    }
+
+    protected virtual void OnDisable()
+    {
+
+    }
+
     protected virtual void Update()
     {
 

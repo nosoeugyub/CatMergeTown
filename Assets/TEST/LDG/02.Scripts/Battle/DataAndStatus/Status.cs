@@ -16,6 +16,10 @@ public class CharacterStats
     [field: SerializeField] public int Attack { get; private set; }
     [field: SerializeField] public float AttackRange { get; private set; }
     [field: SerializeField] public float AttackCoolTime { get; private set; }
+
+    //피격받았을 때에 대한 대기(무적)시간(뱀서류에 없지만 넉백 및 무적을 적용하기 위해 필요)
+    [field: SerializeField] public float InvicibleTime { get; private set; }
+
 }
 
 [System.Serializable] // 리스트 등에서 보이게 하려면 필수
@@ -28,8 +32,10 @@ public class WeaponStat
     [field: SerializeField] public int ProjectileCount { get; private set; } = 0;
 }
 
+//투사체 데이터
 public class ProjectileData
 {
+    //투사체 발사(생성)위치, 발사시킬 방향
     [field: SerializeField] public Vector3 FirePoint { get; private set; }
     [field: SerializeField] public Vector3 Direction { get; private set; }
 

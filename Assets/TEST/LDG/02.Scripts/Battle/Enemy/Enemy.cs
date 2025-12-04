@@ -3,26 +3,35 @@ using Cysharp.Threading.Tasks.Triggers;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
+[RequireComponent(typeof(HitFeedBack))]
 public class Enemy : Combatant
-{
+{ 
+    //ï¿½ï¿½ï¿½Â¸Ó½ï¿½
+    protected StateMachine<Enemy> stateMachine; 
+    public StateMachine<Enemy> StateMachine => stateMachine;
     
-    protected StateMachine<Enemy> stateMachine; public StateMachine<Enemy> StateMachine => stateMachine;
+
+    //ï¿½ï¿½ï¿½ï¿½
     private GameObject weaponObj;
-    private IEnemyWeapon currentWeapon; public IEnemyWeapon CurrentWeapon => currentWeapon;
+    private IEnemyWeapon currentWeapon; 
+    public IEnemyWeapon CurrentWeapon => currentWeapon;
 
+    protected AIMovement movement; //ï¿½Ìµï¿½ï¿½ï¿½ï¿½ï¿½
+    protected HitFeedBack effect; //ï¿½Ç°İ·ï¿½ï¿½ï¿½
 
-    //³ªÁß¿¡ ½ºÆ÷³Ê¿¡¼­ »ı¼º½Ã Àû¿ë
+    //ï¿½ï¿½ï¿½ï¿½ï¿½Ê¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     protected Transform target;
     public Transform Target => target;
 
-    protected AIMovement movement;
-
+    //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½
     protected bool canAttack = true;
     public bool CanAttack => canAttack;
 
+    public bool isAttacked = false; //í”¼ê²©ë°›ì•˜ëŠ”ì§€ í™•ì¸ì„ ìœ„í•œ ë”ë¯¸ ì½”ë“œ
+
     public void EnemyInitialize(CharacterStats status, Transform target)
     {
-        //±âÅ¸ ½ºÅİ Á¤º¸µµ ³Ö¾îÁÜ
+        //ï¿½ï¿½Å¸ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¾ï¿½ï¿½ï¿½
 
         
         this.target = target;
@@ -30,9 +39,10 @@ public class Enemy : Combatant
     public void SetTartget(Transform target)
     {
         this.target = target;
+        ChaseTarget(target);
     }
 
-    //¹«±â ÀåÂø
+    //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     protected virtual void SetWeapon(GameObject weaponPrefab)
     {
         if (weaponPrefab != null)
@@ -58,16 +68,15 @@ public class Enemy : Combatant
         //base.Awake();
         animator = GetComponentInChildren<Animator>();
         movement = GetComponent<AIMovement>();
+        effect = GetComponent<HitFeedBack>();
 
         currentHP = Status.Hp;
-        //¹«±â ¿ÀºêÁ§Æ®°¡ Á¸ÀçÇÒ °æ¿ì ÇØ´ç ½ºÅİ Áß ÀÌ¸§°ú Ã¼·Â¸¸ °ÔÀÓ¿¡¼­ Àû¿ëµË´Ï´Ù.
-        //        EnemyInitialize(new CharacterStats("NPC01", 30), target);
 
         stateMachine = new StateMachine<Enemy>(this);
 
         if (weaponPrefab != null)
         {
-            SetWeapon(weaponPrefab); //Áö±İÀº ÀÏ´Ü ¿ø·¡ ÀÖ´Â ¹«±â·Î ¼³Á¤
+            SetWeapon(weaponPrefab);
         }
     }
 
@@ -76,7 +85,11 @@ public class Enemy : Combatant
     {
         base.Start();
 
-        ChaseTarget(target);
+        
+    }
+
+    protected override void OnEnable()
+    {
     }
 
     protected override void Update()
@@ -84,7 +97,6 @@ public class Enemy : Combatant
         base.Update();
         stateMachine.Update();
     }
-
 
     public override void Attack()
     {
@@ -98,7 +110,7 @@ public class Enemy : Combatant
 
     public void ChaseTarget(Transform _target)
     {
-        //¹«±â Âø¿ë »óÅÂ¿¡µû¶ó »óÅÂ ºĞ±â
+        //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ğ±ï¿½
         if (currentWeapon != null)
         {
             stateMachine.ChangeState(new ArmoredMoveState());
@@ -109,7 +121,13 @@ public class Enemy : Combatant
         }
     }
 
-
+    public override void BeAttacked()
+    {
+        //ë„‰ë°± + ìƒ‰ë³€í™˜
+        isAttacked = true;
+        stateMachine.ChangeState(new HurtState());
+        effect.OnHit();
+    }
     public override void Die()
     {
         if (isDead) { return; }
@@ -119,16 +137,15 @@ public class Enemy : Combatant
 
     public override void Move()
     {
-        movement.MoveTo(target.transform.position);
+        if (!isAttacked)
+            movement.MoveTo(target.transform.position);
     }
 
     public void StopMove()
     {
+        if(!isAttacked)
         movement.Stop();
     }
 
-    public void KnockBack()
-    {
-        //³Ë¹é ½ÃÅ°±â
-    }
+   
 }

@@ -17,7 +17,7 @@ MonoBehaviour:
   <ProjectileName>k__BackingField: Projectile_01
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   statsPerLevel:
-  - <Attack>k__BackingField: 3
+  - <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 8
     <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
+    <ProjectileCount>k__BackingField: 1

@@ -2835,6 +2835,7 @@ GameObject:
   - component: {fileID: 3306290231999515729}
   - component: {fileID: 811658365799080350}
   - component: {fileID: 2289766540084215793}
+  - component: {fileID: 6948772344059289613}
   m_Layer: 8
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -2895,6 +2896,7 @@ MonoBehaviour:
   characterData: {fileID: 11400000, guid: 14873e3476ef6fd4da4b50bc3bba2d75, type: 2}
   weaponObj_Parent: {fileID: 3053399531326457693}
   weaponPrefab: {fileID: 0}
+  isAttacked: 0
 --- !u!136 &3306290231999515729
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2942,7 +2944,7 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 116
   m_CollisionDetection: 0
 --- !u!114 &2289766540084215793
@@ -2961,6 +2963,25 @@ MonoBehaviour:
   currentDestination: {x: 0, y: 0, z: 0}
   speedParameterName: Speed
   animationSmoothTime: 0.1
+--- !u!114 &6948772344059289613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6ce942beee687646bb1c279a4e1f55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 0}
+  agent: {fileID: 0}
+  knockBackForce: 6
+  knockBackDuration: 0.5
+  _renderer: {fileID: 1763766464339703070}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashDuration: 0.1
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0
