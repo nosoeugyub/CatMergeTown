@@ -2894,6 +2894,7 @@ MonoBehaviour:
   characterData: {fileID: 11400000, guid: a884690442182fc48bf1bfa4140f6ade, type: 2}
   weaponObj_Parent: {fileID: 8744129926876567486}
   weaponPrefab: {fileID: 1379531180693601803, guid: 589323908c7f4ec42b19116c5ce479bd, type: 3}
+  headTransform: {fileID: 2623329975771809441}
   isAttacked: 0
 --- !u!114 &4311210572769796652
 MonoBehaviour:
@@ -2925,7 +2926,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
-  knockBackForce: 6
+  knockBackForce: 4
   knockBackDuration: 0.5
   _renderer: {fileID: 1763766464339703070}
   flashColor: {r: 1, g: 1, b: 1, a: 1}

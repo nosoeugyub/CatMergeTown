@@ -235,7 +235,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterData: {fileID: 11400000, guid: b6505925cf7f4ed4d90ed0ace7b1e893, type: 2}
   weaponObj_Parent: {fileID: 6637747913063827751}
-  weaponPrefab: {fileID: 1865735443027973337, guid: 8697ff0252722164ca74e23234d535ee, type: 3}
+  weaponPrefab: {fileID: 1865735443027973337, guid: 053a23beeee664d48b28db79788bde96, type: 3}
 --- !u!1 &2768385869476924406
 GameObject:
   m_ObjectHideFlags: 0

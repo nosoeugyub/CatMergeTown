@@ -13,8 +13,6 @@ public class BattleManager : Singleton<BattleManager>
 
     private WaveManager waveManager;
 
-    [SerializeField] private Canvas textOnlyCanvas;
-
 
     public Camera mainCamera;
     //더미 시네머신 프리룩 카메라
@@ -47,20 +45,10 @@ public class BattleManager : Singleton<BattleManager>
         waveManager.CheckCurrentTime(Time.deltaTime);
     }
 
-    //텍스트 출력 호출 메서드( 호출할 내용, 호출한 위치)+추후 텍스트 자체를 잠시 띄우는 정도로 쓸 경우 타입도 받도록 해서 변주를 주면 좋음
-    public void EnableText(string content, Vector3 calledPosition)
+    public float GetLeftTime()
     {
-        
-        Vector3 calledScreenPosition = mainCamera.WorldToScreenPoint(calledPosition);
-
-        if(calledScreenPosition.z < 0) return;
-
-        //GameObject textObj = ObjectPool.Instance.GetObjectFromPool("DamageText");
-
-        //textObj.transform.SetParent(textOnlyCanvas.transform);
-        //textObj.
-    }
-
+        return waveManager.GetLeftTime();
+    }    
 
 
 }

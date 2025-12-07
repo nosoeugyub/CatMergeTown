@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11be11939b2782048998a2b24972a044, type: 3}
   m_Name: Day1
   m_EditorClassIdentifier: 
-  waveLimitTime: 900
+  waveLimitTime: 300
   waveLevel: 1
   spawnList:
   - spawnTime: 0
     monsterName: MeleeEnemy
-    count: 2
+    count: 30
     loopSpawn: 0
-    loopInterval: 10
+    loopInterval: 30
     endLoopTime: 0
   - spawnTime: 300
     monsterName: RangedEnemy

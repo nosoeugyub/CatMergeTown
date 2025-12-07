@@ -72,4 +72,10 @@ public class WaveManager
         }
         while (isInfiniteLoop || currentTime < spawnInfo.endLoopTime);
     }
+
+    public float GetLeftTime()
+    {
+        return surviveTime - currentTime;
+    }
+    
 }

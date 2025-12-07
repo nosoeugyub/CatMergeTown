@@ -30,6 +30,8 @@ public class WeaponStat
     [field: SerializeField] public float AttackRange { get; private set; }
     [field: SerializeField] public float AttackCoolTime { get; private set; }
     [field: SerializeField] public int ProjectileCount { get; private set; } = 0;
+    [field: SerializeField] public float HitInterval { get; private set; } //공격 시 간격(틱)
+    [field: SerializeField] public float AttackDuration { get; private set; } //공격 유지 시간
 }
 
 //투사체 데이터

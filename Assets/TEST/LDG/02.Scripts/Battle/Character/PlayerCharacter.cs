@@ -54,8 +54,8 @@ public class PlayerCharacter : Combatant
         //이동 로직
     }
 
-    public override void BeAttacked()
+    public override void BeAttacked(int damage)
     {
-        throw new System.NotImplementedException();
+
     }
 }

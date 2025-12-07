@@ -23,6 +23,9 @@ public class Enemy : Combatant
     protected Transform target;
     public Transform Target => target;
 
+    [SerializeField] private Transform headTransform; //머리 위치에 대한 정보(데미지를 띄울때 필요함)
+
+
     //���� ���� ���� Ȯ��
     protected bool canAttack = true;
     public bool CanAttack => canAttack;
@@ -121,8 +124,11 @@ public class Enemy : Combatant
         }
     }
 
-    public override void BeAttacked()
+    public override void BeAttacked(int damage)
     {
+        //데미지 팝업
+        PopupTextPoolManager.Instance.SpawnText(damage.ToString(), headTransform.position + Vector3.up, Color.white);
+
         //넉백 + 색변환
         isAttacked = true;
         stateMachine.ChangeState(new HurtState());
