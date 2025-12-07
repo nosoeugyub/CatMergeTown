@@ -3,7 +3,6 @@ using DG.Tweening;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using static Utill_Eum;
 
@@ -12,7 +11,6 @@ public class PlayerCarrier : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private Transform _itemTrf;
     public Transform CarrierTr;
-
 
     public Transform ItemTrf => _itemTrf;
     [SerializeField] private int _maxItemCount = 9999;
@@ -23,32 +21,21 @@ public class PlayerCarrier : MonoBehaviour
     private Action<int, int> OnItemCountChanged;
     private float carrerHigt;
 
-    private IPlayerable _currentTool;
-
-    public bool IsAvailableCarry => _currentItemCount < _maxItemCount;
+    // public bool IsAvailableCarry => _currentItemCount < _maxItemCount; // 아래 로직과 동일하지만 안전성을 위해 직접 비교
+    public bool IsAvailableCarry => CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount().Value < _maxItemCount;
     public int CurrentItemCount => _currentItemCount;
     public int MaxItemCount => _maxItemCount;
 
     public bool IsCarryingBox => _juiceStack.Count > 0;
     private List<ItemHolder> _juiceStack = new List<ItemHolder>();
 
-    private struct ItemEntry
-    {
-        public GameObject GameObject;
-        public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa ItemData;
-
-        public ItemEntry(GameObject gameObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
-        {
-            GameObject = gameObject;
-            ItemData = itemData;
-        }
-    }
+    // [최적화] 사용하지 않는 구조체 제거 (ItemEntry)
 
     private void Awake()
     {
         InitializeInventory();
 
-        if (this.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (gameObject.layer == LayerMask.NameToLayer("Player"))
         {
             GameEventManager.CharacterCanStackObj_Event += CheckPickupItem;
         }
@@ -62,42 +49,27 @@ public class PlayerCarrier : MonoBehaviour
 
     private void OnEnable()
     {
-        // [🚀 NEW] CurrencyManager의 글로벌 이벤트에 구독합니다.
-        if (this.gameObject.layer == LayerMask.NameToLayer("Player") && CurrencyManager.Instance != null)
+        if (gameObject.layer == LayerMask.NameToLayer("Player") && CurrencyManager.Instance != null)
         {
             CurrencyManager.Instance.OnCurrencyChanged += OnAnyCurrencyChanged;
         }
     }
 
-    /// <summary>
-    /// [🚀 NEW] 돈을 포함한 *어떤* 재화라도 변경되면 호출됩니다.
-    /// </summary>
-    private void OnAnyCurrencyChanged(CurrencyType type, LargeNumber amount)
-    {
-        // 돈(Money)이 변경된 것은 가방 용량과 상관없으므로 무시합니다.
-        if (type == CurrencyType.Money)
-        {
-            return;
-        }
-
-        // 돈이 아닌 재화(과일, 주스 등)가 변경되었으므로,
-        // 가방 UI(총합)를 즉시 업데이트합니다.
-        UpdateItemCount();
-    }
-
     private void OnDisable()
     {
-        // [🚀 NEW] 구독을 해제합니다.
-        if (this.gameObject.layer == LayerMask.NameToLayer("Player") && CurrencyManager.Instance != null)
+        if (gameObject.layer == LayerMask.NameToLayer("Player") && CurrencyManager.Instance != null)
         {
             CurrencyManager.Instance.OnCurrencyChanged -= OnAnyCurrencyChanged;
         }
     }
 
-    private bool CheckPickupItem()
+    private void OnAnyCurrencyChanged(CurrencyType type, LargeNumber amount)
     {
-        return IsAvailableCarry;
+        if (type == CurrencyType.Money) return;
+        UpdateItemCount();
     }
+
+    private bool CheckPickupItem() => IsAvailableCarry;
 
     private void InitializeInventory()
     {
@@ -105,90 +77,85 @@ public class PlayerCarrier : MonoBehaviour
         carrerHigt = 0;
     }
 
-    public IEnumerator AddItem(GameObject itemObject, Sequence sequence = null)
+    // [공통 기능 분리] 아이템 획득 전 유효성 검사 및 초기화
+    private bool TryPrepareItemForPickup(GameObject itemObject, Sequence sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
+        itemHolder = null;
+        itemData = null;
 
+        // 재화 용량 체크
         LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
-        int totalItemCount = (int)number.Value;
-        _currentItemCount = totalItemCount;
-        _currentItemCount = Mathf.Clamp(_currentItemCount, 0, _maxItemCount);
-        if (_currentItemCount >= _maxItemCount) //가득찼으면
-        {
-            yield break;
-        }
+        _currentItemCount = Mathf.Clamp((int)number.Value, 0, _maxItemCount);
 
-        if (itemObject.TryGetComponent(out FruitAnimationHandler animHandler) == true && animHandler.CurrentSequence != null)
+        if (_currentItemCount >= _maxItemCount) return false;
+
+        // 애니메이션 초기화
+        if (itemObject.TryGetComponent(out FruitAnimationHandler animHandler))
         {
-            if (animHandler.CurrentSequence.IsActive())
-            {
+            if (animHandler.CurrentSequence != null && animHandler.CurrentSequence.IsActive())
                 animHandler.CurrentSequence.Kill();
-            }
             animHandler.CurrentSequence = null;
         }
 
-        ItemHolder itemHolder = itemObject.GetComponent<ItemHolder>();
-        if (!ValidateItemHolder(itemHolder)) yield break;
+        itemHolder = itemObject.GetComponent<ItemHolder>();
+        if (!ValidateItemHolder(itemHolder)) return false;
 
-        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = itemHolder.itemData;
-
+        itemData = itemHolder.itemData;
         CleanupExistingAnimations(itemObject, sequence);
+        HandlePickup(itemObject); // 사운드/이펙트
 
-        HandlePickup(itemObject);
+        return true;
+    }
 
-        _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, this.transform.position);
+    public IEnumerator AddItem(GameObject itemObject, Sequence sequence = null)
+    {
+        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData))
+            yield break;
+
+        _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, transform.position);
+
+        // [최적화] 트윈 충돌 방지를 위해 Kill 호출
+        itemObject.transform.DOKill();
 
         if (itemData is JuiceData)
         {
             _juiceStack.Add(itemHolder);
-            itemObject.gameObject.SetActive(true);
+            itemObject.SetActive(true);
             itemObject.transform.SetParent(CarrierTr, true);
             itemObject.transform.localScale = Utill_Standard.vector3one;
             itemObject.transform.localRotation = Quaternion.identity;
 
             float itemHeight = GetItemLocalHeight(itemObject);
-            Vector3 _targetLocalPos = Vector3.up * carrerHigt;
+            Vector3 targetLocalPos = Vector3.up * carrerHigt;
             carrerHigt += itemHeight;
 
-            switch (itemData.prefabType)
+            // 튜토리얼 체크
+            if (itemData.prefabType == PoolType.StrawberryJuice)
             {
-                case PoolType.StrawberryJuice:
-                    // 1. "주스 1개 줍기" 튜토리얼을 위해 기존 이벤트를 유지할 수 있습니다.
-                    GameEventManager.NotifyTutorialConditionMet(
-            TutorialCondition.StrawberryJuiceMaker_5,
-            TutorialAction.JuicePickup
-          );
-                    break;
-                case PoolType.BlueberryJuice:
-                    break;
-                case PoolType.LemonJucie:
-                    break;
-                case PoolType.CoconutJuice:
-                    break;
+                GameEventManager.NotifyTutorialConditionMet(TutorialCondition.StrawberryJuiceMaker_5, TutorialAction.JuicePickup);
             }
 
-            if (itemObject == null)
-                yield break;
-
-            Sequence tween = itemObject.transform
-                .DOLocalJump(_targetLocalPos, 1, 1, 0.5f)
+            // 점프 애니메이션
+            itemObject.transform
+                .DOLocalJump(targetLocalPos, 1, 1, 0.5f)
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() =>
                 {
-                    if (_currentItemCount < _maxItemCount) //가득찼으면
+                    // 애니메이션 중 가득 찼는지 다시 확인
+                    if (IsAvailableCarry)
                     {
                         UpdateGamePlayData(itemData);
                         ReportToCurrentZone(ZoneStateEvent.Collectiong, itemObject);
                     }
                 });
-            yield break;
         }
         else
         {
             itemObject.transform.SetParent(_itemTrf, true);
-            Vector3 targetLocalPos = Vector3.zero;
             Vector3 originalScale = itemObject.transform.localScale;
 
-            yield return Utill_Tween.AnimateLocalJump(itemObject, targetLocalPos, onComplete: () =>
+            // [최적화] Utill_Tween 내부 구현에 의존하지 않고 직접 제어하거나 유지
+            yield return Utill_Tween.AnimateLocalJump(itemObject, Vector3.zero, onComplete: () =>
             {
                 OnItemAnimationComplete(itemObject, itemData, originalScale, sequence);
                 ReportToCurrentZone(ZoneStateEvent.Collectiong, itemObject);
@@ -198,152 +165,97 @@ public class PlayerCarrier : MonoBehaviour
 
     public IEnumerator AddItem(GameObject itemObject, Transform targetTransform, Sequence sequence = null)
     {
+        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData))
+            yield break;
 
- 
-        if (itemObject.TryGetComponent(out FruitAnimationHandler animHandler) == true && animHandler.CurrentSequence != null)
-        {
-            if (animHandler.CurrentSequence.IsActive())
-            {
-                animHandler.CurrentSequence.Kill();
-            }
-            animHandler.CurrentSequence = null;
-        }
-
-        ItemHolder itemHolder = itemObject.GetComponent<ItemHolder>();
-        if (!ValidateItemHolder(itemHolder)) yield break;
-
-        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = itemHolder.itemData;
-        ItemCategory category = DetermineCategory(itemData);
-
-        CleanupExistingAnimations(itemObject, sequence);
-
-        HandlePickup(itemObject);
-
-       
-
-        SFX sfx = SFX.SE_Fruit_PickUp_01;
-        if (UnityEngine.Random.Range(1, 3) == 1)
-        {
-            sfx = SFX.SE_Fruit_PickUp_02;
-        }
-        _ = SoundManager.Instance.PlaySFXOneShot(sfx, this.transform.position);
+        SFX sfx = UnityEngine.Random.Range(1, 3) == 1 ? SFX.SE_Fruit_PickUp_02 : SFX.SE_Fruit_PickUp_01;
+        _ = SoundManager.Instance.PlaySFXOneShot(sfx, transform.position);
 
         Vector3 originalScale = itemObject.transform.localScale;
 
-        float duration = 0.5f;
-        Sequence suckInSequence = DOTween.Sequence();
-
+        // [최적화] 부모 해제 및 기존 트윈 제거
         itemObject.transform.SetParent(null, true);
+        itemObject.transform.DOKill();
 
-        suckInSequence.Append(itemObject.transform.DOMove(targetTransform.position, 0.2f)
-            .SetEase(Ease.InExpo));
-        suckInSequence.Join(itemObject.transform.DOScale(Vector3.zero, 0.3f)
-            .SetEase(Ease.InSine));
+        Sequence suckInSequence = DOTween.Sequence();
+        suckInSequence.Append(itemObject.transform.DOMove(targetTransform.position, 0.2f).SetEase(Ease.InExpo));
+        suckInSequence.Join(itemObject.transform.DOScale(Vector3.zero, 0.3f).SetEase(Ease.InSine));
 
         yield return suckInSequence.WaitForCompletion();
 
         itemObject.transform.SetParent(_itemTrf, true);
-
         ReportToCurrentZone(ZoneStateEvent.Collectiong, itemObject);
 
-        //재화  + UI 동기화
-        LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
-        int totalItemCount = (int)number.Value;
-        _currentItemCount = totalItemCount;
-        _currentItemCount = Mathf.Clamp(_currentItemCount, 0, _maxItemCount);
-        if (_currentItemCount < _maxItemCount) //가득찼으면
+        // 재화 동기화
+        UpdateItemCount();
+
+        if (IsAvailableCarry)
         {
             OnItemAnimationComplete(itemObject, itemData, originalScale, sequence);
         }
-        UpdateItemCount();
+        UpdateItemCount(); // UI 갱신
 
-        missionClearCondition_Target tpye = missionClearCondition_Target.Coconut;
+        // 미션/튜토리얼 체크 로직
+        ProcessMissionAndTutorial(itemData);
+    }
+
+    // [로직 분리] AddItem 내부의 거대한 switch문을 분리하여 가독성 확보
+    private void ProcessMissionAndTutorial(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    {
+        missionClearCondition_Target type = missionClearCondition_Target.Coconut;
         switch (itemData.prefabType)
         {
-            case PoolType.Apple:
-                tpye = missionClearCondition_Target.Apple;
-                break;
+            case PoolType.Apple: type = missionClearCondition_Target.Apple; break;
             case PoolType.Strawberry:
-                tpye = missionClearCondition_Target.Strawberry;
-                //튜토리얼
-                // 1. ⭐️ 현재 스택(_juiceStack)에 있는 "딸기 주스"가 총 몇 개인지 셉니다.
-                //    (LINQ를 사용하면 편리합니다)
+                type = missionClearCondition_Target.Strawberry;
+
                 int strawberryJuiceCount = (int)CurrencyManager.Instance.GetCurrencyData(CurrencyType.Strawberry).Amount.Value;
+                int goal = TutorialManager.Instance.HARVEST_TUTORIAL_GOAL;
 
-                // 2. ⭐️ 튜토리얼 목표 개수를 정의합니다.
-                int JUICE_TUTORIAL_GOAL = TutorialManager.Instance.HARVEST_TUTORIAL_GOAL;
+                GameEventManager.NotifySeedProgressUpdated(strawberryJuiceCount, goal);
 
-                // 3. ⭐️ [신규] "진행도 텍스트" UI를 위해 전역 이벤트를 방송합니다.
-                GameEventManager.NotifySeedProgressUpdated(strawberryJuiceCount, JUICE_TUTORIAL_GOAL);
-
-                // 4. ⭐️ 만약 현재 개수가 정확히 12개라면, "12개 완료" 튜토리얼 이벤트를 방송합니다.
-                if (strawberryJuiceCount >= JUICE_TUTORIAL_GOAL)
+                if (strawberryJuiceCount >= goal)
                 {
                     Debug.Log("⭐️ 12개 딸기 주스 줍기 튜토리얼 완료!");
-                    GameEventManager.NotifyTutorialConditionMet(
-          TutorialCondition.Strawberry_3,
-          TutorialAction.Harvest // ⭐️ (직접 만드신 Enum 사용)
-                    );
+                    GameEventManager.NotifyTutorialConditionMet(TutorialCondition.Strawberry_3, TutorialAction.Harvest);
                 }
-
                 break;
-            case PoolType.Blueberry:
-                tpye = missionClearCondition_Target.Blueberry;
-                break;
-            case PoolType.Lemon:
-                tpye = missionClearCondition_Target.Lemon;
-                break;
-            case PoolType.Coconut:
-                tpye = missionClearCondition_Target.Coconut;
-                break;
-            default:
-                break;
+            case PoolType.Blueberry: type = missionClearCondition_Target.Blueberry; break;
+            case PoolType.Lemon: type = missionClearCondition_Target.Lemon; break;
+            case PoolType.Coconut: type = missionClearCondition_Target.Coconut; break;
         }
-        GameEventManager.ReportAction(Utill_Eum.MissionClearConditionType.Harvest, tpye, 1);
-
+        GameEventManager.ReportAction(Utill_Eum.MissionClearConditionType.Harvest, type, 1);
     }
 
     private void ReportToCurrentZone(ZoneStateEvent eventType, GameObject reporter)
     {
-        Character _ownerCharacter = GetComponent<Character>();
-        if (_ownerCharacter != null)
+        Character ownerCharacter = GetComponent<Character>();
+        if (ownerCharacter == null) return;
+
+        ItemPickup pickup = reporter.GetComponent<ItemPickup>();
+        if (pickup != null && pickup.OriginZone != null)
         {
-            ItemPickup pickup = reporter.GetComponent<ItemPickup>();
-            if (pickup != null && pickup.OriginZone != null)
-            {
-                pickup.OriginZone.ReportProgress(eventType, reporter);
-            }
-            else
-            {
-                if (_ownerCharacter.CurrentZone != null)
-                    _ownerCharacter.CurrentZone.ReportProgress(eventType, reporter);
-            }
+            pickup.OriginZone.ReportProgress(eventType, reporter);
+        }
+        else if (ownerCharacter.CurrentZone != null)
+        {
+            ownerCharacter.CurrentZone.ReportProgress(eventType, reporter);
         }
     }
 
     private bool ValidateItemHolder(ItemHolder itemHolder)
     {
-        if (itemHolder == null)
+        if (itemHolder == null || itemHolder.itemData == null)
         {
-            Debug.LogWarning("PlayerCarrier: ItemHolder 컴포넌트가 없습니다.");
+            Debug.LogWarning("PlayerCarrier: Invalid ItemHolder or ItemData.");
             return false;
         }
-
-        if (itemHolder.itemData == null)
-        {
-            Debug.LogWarning("PlayerCarrier: ItemData가 null입니다.");
-            return false;
-        }
-
         return true;
     }
 
     private ItemCategory DetermineCategory(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
-        if (itemData.categories != ItemCategory.None)
-        {
-            return itemData.categories;
-        }
+        if (itemData.categories != ItemCategory.None) return itemData.categories;
 
         switch (itemData.prefabType)
         {
@@ -360,16 +272,11 @@ public class PlayerCarrier : MonoBehaviour
         if (itemObject.TryGetComponent(out FruitAnimationHandler animHandler))
         {
             if (animHandler.CurrentSequence != null && animHandler.CurrentSequence.IsActive())
-            {
                 animHandler.CurrentSequence.Kill();
-            }
             animHandler.CurrentSequence = null;
         }
 
-        if (sequence != null && sequence.IsActive())
-        {
-            sequence.Kill();
-        }
+        if (sequence != null && sequence.IsActive()) sequence.Kill();
     }
 
     private void HandlePickup(GameObject itemObject)
@@ -383,62 +290,50 @@ public class PlayerCarrier : MonoBehaviour
     private void OnItemAnimationComplete(GameObject itemObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData, Vector3 originalScale, Sequence sequence)
     {
         UpdateGamePlayData(itemData);
+        SetFinalTransform(itemObject, itemData, originalScale); // [최적화] ItemData 전달
 
-        SetFinalTransform(itemObject, originalScale);
+        itemObject.transform.DOKill(); // [중요] 모든 트윈 종료
 
-        itemObject.transform.DOKill();
-
-        if (sequence != null && sequence.IsPlaying())
-        {
-            sequence.Kill();
-        }
+        if (sequence != null && sequence.IsPlaying()) sequence.Kill();
 
         itemObject.SetActive(false);
     }
 
     private void UpdateGamePlayData(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
-        if (_isWorker == true) return;
+        if (_isWorker) return;
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
         {
-            // 2. 찾았다면, CurrencyManager를 통해 해당 재화를 1개 추가합니다.
             CurrencyManager.Instance.AddCurrency(currencyType, new LargeNumber(1));
         }
     }
 
-    private void SetFinalTransform(GameObject itemObject, Vector3 originalScale)
+    // [최적화] 문자열 파싱 대신 itemData 타입 체크 사용
+    private void SetFinalTransform(GameObject itemObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData, Vector3 originalScale)
     {
-        Quaternion targetRotation = itemObject.name.Contains("Juice")
-            ? Quaternion.identity
-            : Quaternion.Euler(-90, 0, 0);
-
+        Quaternion targetRotation = (itemData is JuiceData) ? Quaternion.identity : Quaternion.Euler(-90, 0, 0);
         itemObject.transform.localRotation = targetRotation;
     }
 
     private void UpdateItemCount()
     {
         LargeNumber number = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
-        int totalItemCount = (int)number.Value;
-
-        _currentItemCount = totalItemCount;
-
-        _currentItemCount = Mathf.Clamp(_currentItemCount, 0, _maxItemCount);
-
+        _currentItemCount = Mathf.Clamp((int)number.Value, 0, _maxItemCount);
 
         OnItemCountChanged?.Invoke(_currentItemCount, _maxItemCount);
-        if (_currentItemCount >= _maxItemCount) //가득찼으면
+
+        if (_currentItemCount >= _maxItemCount)
         {
-            this.GetComponent<Character>()?.UnequipTool();
+            GetComponent<Character>()?.UnequipTool();
         }
     }
 
     public GameObject PopItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
-        // --- 1. 주스 스택 (시각적 오브젝트) ---
+        // 1. 주스 (스택에서 제거)
         if (itemData is JuiceData && _juiceStack.Count > 0)
         {
-            // [수정 1] FindIndex -> FindLastIndex 로 변경하여 가장 위에 있는(마지막에 넣은) 아이템부터 찾습니다.
-            // [수정 2] (선택사항) holder.itemData == itemData 대신 PrefabType을 비교하면 더 확실하게 같은 종류를 찾습니다.
+            // [최적화] FindLastIndex는 그대로 유지 (리스트 뒤쪽 검색이 유리함)
             int index = _juiceStack.FindLastIndex(holder => holder.itemData.prefabType == itemData.prefabType);
 
             if (index != -1)
@@ -447,55 +342,40 @@ public class PlayerCarrier : MonoBehaviour
                 _juiceStack.RemoveAt(index);
 
                 GameObject juiceObject = holder.gameObject;
+                ProcessItemRemoval(holder.itemData); // 재화 차감 공통화
 
-                if (_isWorker == false && Utill_Standard._poolToCurrencyMap.TryGetValue(holder.itemData.prefabType, out CurrencyType currencyType))
-                {
-                    CurrencyManager.Instance.SubtractCurrency(currencyType, new LargeNumber(1));
-                }
+                _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, transform.position);
 
-                _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, this.transform.position);
-
-                // 부모를 해제하여 캐리어에서 분리합니다.
                 juiceObject.transform.SetParent(null);
+                juiceObject.transform.DOKill(); // 트윈 초기화
 
-                // 남은 아이템들을 재정렬합니다.
-                RearrangeStack();
+                RearrangeStack(); // 재정렬
 
                 juiceObject.transform.position = _itemTrf.position;
                 return juiceObject;
             }
         }
 
-        // --- 2. 과일 (재화) ---
-        // (FruitData 또는 재화로 관리되는 다른 아이템)
+        // 2. 과일 (자식 오브젝트 검색)
         if (itemData is FruitData)
         {
-
-            // _itemTrf 하위 자식 중 동일한 아이템데이터를 가진 오브젝트 찾기
+            // [최적화] 뒤에서부터 검색하여 Find 및 Remove 효율 증대
             for (int i = _itemTrf.childCount - 1; i >= 0; i--)
             {
                 Transform child = _itemTrf.GetChild(i);
                 ItemHolder holder = child.GetComponent<ItemHolder>();
-                if (holder == null) continue;
 
-                // 비교를 ID 기준으로 변경 (레퍼런스 차이 방지)
-                if (holder.itemData != null && holder.itemData.prefabType == itemData.prefabType)
+                if (holder != null && holder.itemData != null && holder.itemData.prefabType == itemData.prefabType)
                 {
-                    // 과일 하나 꺼내기
                     GameObject fruitObject = child.gameObject;
 
-                    // 부모 분리
                     fruitObject.transform.localScale = Utill_Standard.vector3one;
                     fruitObject.transform.localRotation = Quaternion.identity;
-                    // 사운드 효과
+
                     _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, transform.position);
 
-                    if (_isWorker == false && Utill_Standard._poolToCurrencyMap.TryGetValue(holder.itemData.prefabType, out CurrencyType currencyType))
-                    {
-                        CurrencyManager.Instance.SubtractCurrency(currencyType, new LargeNumber(1));
-                    }
+                    ProcessItemRemoval(holder.itemData); // 재화 차감
 
-                    // 개수 업데이트
                     _currentItemCount = Mathf.Max(0, _currentItemCount - 1);
                     UpdateItemCount();
 
@@ -506,18 +386,26 @@ public class PlayerCarrier : MonoBehaviour
         return null;
     }
 
+    private void ProcessItemRemoval(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    {
+        if (!_isWorker && Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
+        {
+            CurrencyManager.Instance.SubtractCurrency(currencyType, new LargeNumber(1));
+        }
+    }
+
     public bool HasItem(ItemCategory category)
     {
-        if (_juiceStack.Any(holder => holder.itemData.categories.HasFlag(category)))
+        // [최적화] LINQ Any() 대신 foreach 사용 (GC 감소)
+        foreach (var holder in _juiceStack)
         {
-            return true;
+            if (holder.itemData.categories.HasFlag(category)) return true;
         }
 
         if (category.HasFlag(ItemCategory.RawMaterial))
         {
             LargeNumber total = CurrencyManager.Instance.GetTotalNonMoneyCurrencyAmount();
-            if (total.Value > _juiceStack.Count)
-                return true;
+            if (total.Value > _juiceStack.Count) return true;
         }
 
         return false;
@@ -525,17 +413,14 @@ public class PlayerCarrier : MonoBehaviour
 
     public bool HasItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
     {
-        if (_juiceStack.Any(holder => holder.itemData == itemData))
+        foreach (var holder in _juiceStack)
         {
-            return true;
+            if (holder.itemData == itemData) return true;
         }
 
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
         {
-            if (CurrencyManager.Instance.GetAmount(currencyType).Value > 0)
-            {
-                return true;
-            }
+            return CurrencyManager.Instance.GetAmount(currencyType).Value > 0;
         }
 
         return false;
@@ -544,30 +429,24 @@ public class PlayerCarrier : MonoBehaviour
     public int GetItemCount(ItemCategory category)
     {
         int count = 0;
-
         foreach (var holder in _juiceStack)
         {
-            if (holder.itemData.categories.HasFlag(category))
-            {
-                count++;
-            }
+            if (holder.itemData.categories.HasFlag(category)) count++;
         }
-
         return count;
     }
 
     private float GetItemLocalHeight(GameObject itemObject)
     {
+        // [최적화] GetComponentsInChildren 할당 최소화 필요하지만, 렌더러 구조를 모르므로 유지하되 방어 코드 추가
         Renderer[] renderers = itemObject.GetComponentsInChildren<Renderer>();
-
-        if (renderers.Length == 0)
-            return 0f;
+        if (renderers == null || renderers.Length == 0) return 0f;
 
         Bounds bounds = renderers[0].bounds;
-
-        foreach (var rend in renderers)
-            bounds.Encapsulate(rend.bounds);
-
+        for (int i = 1; i < renderers.Length; i++)
+        {
+            bounds.Encapsulate(renderers[i].bounds);
+        }
         return bounds.size.y;
     }
 
@@ -578,28 +457,15 @@ public class PlayerCarrier : MonoBehaviour
             if (_juiceStack[i] != null && predicate(_juiceStack[i].itemData))
             {
                 ItemHolder holder = _juiceStack[i];
-
-                // 1. 리스트에서 제거
                 _juiceStack.RemoveAt(i);
+                GameObject juiceObject = holder.gameObject;
 
-                // 2. 게임 오브젝트 보관
-                GameObject juiceObject = holder.gameObject; // <-- 여기
-
-                // 3. 재화 차감 (요청하신 사항)
-                if (_isWorker == false && Utill_Standard._poolToCurrencyMap.TryGetValue(holder.itemData.prefabType, out CurrencyType currencyType))
-                {
-                    CurrencyManager.Instance.SubtractCurrency(currencyType, new LargeNumber(1));
-                }
-
-                // 4. 스택 재정렬
+                ProcessItemRemoval(holder.itemData); // 재화 차감
                 RearrangeStack();
 
-                // 5. [버그 수정] 삭제된 _juiceStack[i]가 아니라, 보관해둔 juiceObject를 반환해야 합니다.
                 return juiceObject;
-                // return _juiceStack[i].gameObject; // <-- 여기가 버그의 원인입니다.
             }
         }
-
         return null;
     }
 
@@ -614,132 +480,82 @@ public class PlayerCarrier : MonoBehaviour
 
             GameObject itemObject = holder.gameObject;
 
-            float itemHeight = GetItemLocalHeight(itemObject);
-
-            Vector3 newLocalPos = Vector3.up * currentStackHeight;
+            // [중요] 기존 움직임 제거하여 꼬임 방지
+            itemObject.transform.DOKill();
 
             if (itemObject.transform.parent != CarrierTr)
             {
                 itemObject.transform.SetParent(CarrierTr, true);
             }
 
+            float itemHeight = GetItemLocalHeight(itemObject);
+            Vector3 newLocalPos = Vector3.up * currentStackHeight;
+
             itemObject.transform.DOLocalMove(newLocalPos, 0.2f).SetEase(Ease.OutQuad);
-            itemObject.transform.DOLocalRotate(Utill_Standard.vector3one, 0.2f);
+            itemObject.transform.DOLocalRotate(Utill_Standard.vector3one, 0.2f); // 회전값 주의 (벡터값이 1,1,1인지 확인 필요)
 
             currentStackHeight += itemHeight;
         }
-
         carrerHigt = currentStackHeight;
     }
-
-
-    //치트용
 
     private void Update()
     {
         HandleDebugInput();
     }
 
-    // [🚀 NEW] 디버그 키 입력을 처리하는 메서드
+    // 치트용
     private void HandleDebugInput()
     {
-        // 키보드 1번: 사과 100개 즉시 추가
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            Debug_InstantAddItems(PoolType.Apple, 100);
-        }
-
-        // 키보드 2번: 레몬 100개 즉시 추가
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            Debug_InstantAddItems(PoolType.Lemon, 100);
-        }
+        if (Input.GetKeyDown(KeyCode.Alpha1)) Debug_InstantAddItems(PoolType.Apple, 100);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) Debug_InstantAddItems(PoolType.Lemon, 100);
     }
 
-    // [🚀 NEW] 디버그용으로 아이템을 즉시 N개 추가하는 함수 (애니메이션 없음)
-    // (PopItem이 정상 작동하도록 _itemTrf에 비활성화된 오브젝트를 생성)
     private void Debug_InstantAddItems(PoolType itemType, int amount)
     {
-        // (중요) 이 기능은 ObjectPooler.Instance가 있다는 가정 하에 작동합니다.
         if (ObjectPool.Instance == null)
         {
-            Debug.LogError("DEBUG: 'ObjectPooler.Instance'를 찾을 수 없습니다. 디버그 기능을 사용할 수 없습니다.");
+            Debug.LogError("DEBUG: 'ObjectPooler.Instance' Not Found");
             return;
         }
 
         string poolTag = itemType.ToString();
         int addedCount = 0;
-
-        // 임시 스폰 위치 (어차피 바로 비활성화됨)
         Vector3 spawnPos = transform.position;
-        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = null;
         Vector3 originalScale = Vector3.one;
+        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = null;
 
         for (int i = 0; i < amount; i++)
         {
-            // 1. 용량 체크 (현재 UI 기준)
-            UpdateItemCount(); // 매번 최신 용량을 확인
-            if (!IsAvailableCarry)
-            {
-                Debug.LogWarning($"DEBUG: Carrier is full. Added {addedCount} items.");
-                break;
-            }
+            UpdateItemCount();
+            if (!IsAvailableCarry) break;
 
-            // 2. 오브젝트 풀에서 스폰
-            GameObject itemObject = null;
-            try
-            {
-                itemObject = ObjectPool.Instance.GetObjectFromPool(poolTag);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"DEBUG: {poolTag} 스폰 실패. 오브젝트 풀러의 태그({poolTag})가 정확한가요? Error: {e.Message}");
-                return; // 하나라도 실패하면 중단
-            }
+            GameObject itemObject = ObjectPool.Instance.GetObjectFromPool(poolTag);
+            if (itemObject == null) continue;
 
-            if (itemObject == null)
-            {
-                Debug.LogWarning($"DEBUG: {poolTag} 스폰 실패. 풀에 오브젝트가 없거나 태그가 잘못되었습니다.");
-                continue;
-            }
-
-            // 3. ItemData 및 스케일 가져오기 (처음 한 번만)
             ItemHolder holder = itemObject.GetComponent<ItemHolder>();
             if (holder == null || holder.itemData == null)
             {
-                Debug.LogError($"DEBUG: {poolTag} prefab에 ItemHolder 또는 ItemData가 없습니다.");
-                itemObject.SetActive(false); // 풀로 반환
-                return; // 중단
+                itemObject.SetActive(false);
+                return;
             }
+
             itemObject.transform.position = spawnPos;
 
             if (itemData == null)
             {
                 itemData = holder.itemData;
-                originalScale = itemObject.transform.localScale; // 실제 원본 스케일 저장
+                originalScale = itemObject.transform.localScale;
             }
 
-            // --- 4. AddItem 코루틴의 "완료" 로직을 수동으로 즉시 실행 ---
-
-            // 4a. 재화 추가 (OnItemAnimationComplete -> UpdateGamePlayData)
-            UpdateGamePlayData(itemData); // CurrencyManager에 +1
-
-            // 4b. 트랜스폼 설정 (OnItemAnimationComplete -> SetFinalTransform)
+            UpdateGamePlayData(itemData);
             itemObject.transform.SetParent(_itemTrf, true);
-            SetFinalTransform(itemObject, originalScale); // localRotation 등을 -90도로 설정
-
-            // 4c. 오브젝트 비활성화 (OnItemAnimationComplete)
-            // (PopItem이 찾을 수 있도록 _itemTrf의 자식으로 비활성화되어 남아있음)
+            SetFinalTransform(itemObject, itemData, originalScale);
             itemObject.SetActive(false);
 
             addedCount++;
         }
 
-        if (addedCount > 0)
-        {
-            Debug.Log($"DEBUG: Instantly added {addedCount} {poolTag}s.");
-            // 5. 모든 작업 완료 후 UI 한 번만 최종 업데이트
-            UpdateItemCount();
-        }
+        if (addedCount > 0) UpdateItemCount();
     }
 }
