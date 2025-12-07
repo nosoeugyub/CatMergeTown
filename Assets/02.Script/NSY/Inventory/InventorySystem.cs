@@ -1,4 +1,4 @@
-using System.Collections;
+using System; // Action 이벤트를 위해 필요
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,13 +8,19 @@ public class InventorySystem : MonoBehaviour
 
     [Header("Settings")]
     public int totalInventorySize = 40;
+
+    // 실제 데이터 (Model)
     public List<InventorySlotData> slots;
 
-    [Header("UI Prefab Settings")]
-    public GameObject inventoryCanvasPrefab; // ★ 인스펙터에 프리팹 연결
-    private InventoryUI uiInstance;          // ★ 생성된 UI 인스턴스 보관 변수
+    // ★ 핵심 1: 데이터가 변했을 때 UI에게 "변했어!"라고 알리는 신호 (옵저버 패턴)
+    // int: 바뀐 슬롯 번호, InventorySlotData: 바뀐 데이터
+    public event Action<int, InventorySlotData> OnSlotChanged;
 
-    private bool isOpen = false; // 현재 열려있는지 상태 체크
+    // UI 제어용 (직접 스크립트를 가져오는게 아니라 GameObject만 제어)
+    [Header("UI Reference")]
+    public GameObject inventoryUIObject; // 씬에 있는 인벤토리 UI 오브젝트 (꺼져있어도 됨)
+
+    private bool isOpen = false;
 
     private void Awake()
     {
@@ -25,69 +31,77 @@ public class InventorySystem : MonoBehaviour
     private void InitializeInventoryData()
     {
         slots = new List<InventorySlotData>();
-        for (int i = 0; i < totalInventorySize; i++) slots.Add(new InventorySlotData(null, 0));
+        // 빈 슬롯으로 초기화
+        for (int i = 0; i < totalInventorySize; i++)
+        {
+            slots.Add(new InventorySlotData(null, 0));
+        }
     }
 
-    // ★ 핵심: 토글 기능
+    // ★ 핵심 2: 아이템 추가 로직 (ICollectable에서 호출)
+    // 리턴값: 성공적으로 넣었으면 true, 꽉 찼으면 false
+    public bool AddItem(ItemData itemData, int amount)
+    {
+        // 1. 이미 있는 아이템인지 확인 (스택 가능한 경우) - 앞에서부터 검색
+        for (int i = 0; i < slots.Count; i++)
+        {
+            // 데이터가 있고 + 종류가 같고 + (옵션: 꽉 차지 않았다면)
+            if (!slots[i].IsEmpty && slots[i].itemData == itemData)
+            {
+                slots[i].AddAmount(amount);
+
+                // ★ UI에게 알림: "i번 슬롯 데이터가 바뀌었어!"
+                OnSlotChanged?.Invoke(i, slots[i]);
+                return true;
+            }
+        }
+
+        // 2. 스택이 안되거나 없는 아이템이면 -> 빈 슬롯 검색
+        for (int i = 0; i < slots.Count; i++)
+        {
+            if (slots[i].IsEmpty)
+            {
+                slots[i].itemData = itemData;
+                slots[i].amount = amount;
+
+                // ★ UI에게 알림
+                OnSlotChanged?.Invoke(i, slots[i]);
+                return true;
+            }
+        }
+
+        // 3. 빈 슬롯도 없으면
+        Debug.Log("인벤토리가 가득 찼습니다!");
+        return false;
+    }
+
+    // ★ 핵심 3: 토글 기능 (단순화)
     public void ToggleInventory()
     {
         isOpen = !isOpen;
 
-        if (isOpen)
+        if (inventoryUIObject != null)
         {
-            OpenInventoryUI();
-        }
-        else
-        {
-            CloseInventoryUI();
-        }
-    }
+            inventoryUIObject.SetActive(isOpen);
 
-    private void OpenInventoryUI()
-    {
-        // 1. UI가 아직 없으면 생성 (Lazy Instantiation)
-        if (uiInstance == null)
-        {
-            // 방법 A: Instantiate 사용 (추천 - 인벤토리는 보통 1개니까)
-            GameObject go = ObjectPool.Instance.GetObjectFromPool("Inventroy");
-            go.gameObject.SetActive(true);
-            uiInstance = go.GetComponent<InventoryUI>();
-
-            // UI 초기화 (슬롯 생성 등)
-            uiInstance.InitializeUI(34); // 페이지당 20개 예시
-
-        }
-
-        // 2. UI 켜기
-        uiInstance.gameObject.SetActive(true);
-
-        // 3. 데이터 반영
-        UpdateUI();
-    }
-
-    private void CloseInventoryUI()
-    {
-        if (uiInstance != null)
-        {
-            // Destroy하지 않고 꺼두기만 함 (데이터 유지를 위해)
-            uiInstance.gameObject.SetActive(false);
-
-            // ObjectPool 사용 시:
-            // ObjectPool.Instance.ReturnObject("Inventory", uiInstance.gameObject);
-            // uiInstance = null; // 풀로 돌려보냈으면 참조 끊기
+            // 켜질 때 전체 갱신이 필요하다면 여기서 이벤트 송출 가능
+            // 하지만 보통 데이터가 바뀔 때만 갱신하면 충분합니다.
         }
     }
 
-    public void UpdateUI()
+    // 특정 슬롯 아이템 사용/제거 기능
+    public void RemoveItem(int index, int amount)
     {
-        if (uiInstance == null || !uiInstance.gameObject.activeSelf) return;
+        if (index >= slots.Count || slots[index].IsEmpty) return;
 
-        // 현재 페이지 로직에 맞춰 UI 갱신 요청
-        // (간략화된 예시)
-        for (int i = 0; i < 20; i++)
+        slots[index].amount -= amount;
+        if (slots[index].amount <= 0)
         {
-            if (i < slots.Count) uiInstance.UpdateSlotUI(i, slots[i]);
-            else uiInstance.ClearSlotUI(i);
+            slots[index].itemData = null;
+            slots[index].amount = 0;
         }
+
+        // ★ 변경 알림
+        OnSlotChanged?.Invoke(index, slots[index]);
     }
 }

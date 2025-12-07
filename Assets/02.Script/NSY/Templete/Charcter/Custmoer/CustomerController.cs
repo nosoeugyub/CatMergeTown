@@ -210,99 +210,10 @@ public class CustomerController : Character
 
     public void Payment(MoneySpawner moneySpawner = null)
     {
-        // 손님이 갖고있는 주스에대한 돈을 얻어야함 //버프류 증가는 여기서 진행해야함
-        JuiceMaker juiceMaker = null;
-        if (moneySpawner != null)
-        {
-            //switch(_receivedItem.name)
-            //{
-            //    case "AppleJuice":  juiceMaker = CraftManager.Instance.GetJuiceMaker(CRAFT_NUMBER.AppleJuiceMaker); break;
-            //    case "StrawberryJuice":  juiceMaker = CraftManager.Instance.GetJuiceMaker(CRAFT_NUMBER.StBerryJuiceMaker); break;
-            //    case "BlueberryJuice":  juiceMaker = CraftManager.Instance.GetJuiceMaker(CRAFT_NUMBER.BlueBerryuiceMaker); break;
-            //    case "LemonJucie":  juiceMaker = CraftManager.Instance.GetJuiceMaker(CRAFT_NUMBER.LemonJuiceMaker); break;
-            //    case "CoconutJuice":  juiceMaker = CraftManager.Instance.GetJuiceMaker(CRAFT_NUMBER.CoconumJucieMaker); break;
-            //    default:
-            //        Debug.LogError($":::: 잘못된 네임 {_receivedItem.name}");
-            //        return;
-            //}
-            moneySpawner.AddMoney(setllprice);
-        }
-        else
-        {
-            CurrencyManager.Instance.AddCurrency(CurrencyType.Money, new LargeNumber(setllprice));
-        }
-        // 연출
-        //var pool = ObjectPool.Instance.GetObjectFromPool(PoolType.Money_fx.ToString());
-        //var pool = ObjectPoolManager.Instance.GetPool<ParticleSystem>(PoolType.Money_fx);
-        //if (pool.TryGetComponent(out ParticleSystem particleSystem)== false)
-        //{
-        //    Debug.LogError($":::: particle system is null");
-        //    return;
-        //}
-        //pool.transform.SetParent(GamePlayData.Player.transform);
-        //pool.transform.SetLocalPositionAndRotation(Vector3.up*0.5f, Quaternion.identity);
-        //pool.transform.localScale = Utill_Standard.vector3one * 1.5f;
-        //pool.SetActive(true);
-
-
-
-        //particleSystem.Play();
-
-        missionClearCondition_Target tpye = missionClearCondition_Target.Strawberry;
-        switch (_receivedItem.GetComponent<ItemHolder>().itemData.prefabType)
-        {
-          
-            case PoolType.AppleJuice:
-                tpye = missionClearCondition_Target.Apple;
-                break;
-            case PoolType.StrawberryJuice:
-                tpye = missionClearCondition_Target.Strawberry;
-
-                //튜토리얼
-                GameEventManager.NotifyTutorialConditionMet(
-           TutorialCondition.Counter_7,
-           TutorialAction.StrawberryJuiceSell
-       );
-
-                break;
-            case PoolType.BlueberryJuice:
-                tpye = missionClearCondition_Target.Blueberry;
-                break;
-            case PoolType.LemonJucie:
-                tpye = missionClearCondition_Target.Lemon ;
-                break;
-            case PoolType.CoconutJuice:
-                tpye = missionClearCondition_Target.Coconut;
-                break;
-           
-            default:
-                break;
-        }
-        //미션체크
-        GameEventManager.ReportAction(Utill_Eum.MissionClearConditionType.JuiceSell, tpye, 1);
-
-        _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CashRegister_v2, this.transform.position);
-
-        //DOVirtual.DelayedCall(1.5f, () => ObjectPool.Instance.ReturnObjectToPool(pool));
+       
     }
 
-    //public void MoveToLeave()
-    //{
-    //    _manager.LeaveCustomer();
-    //    Move(_manager.Exit.position, () =>
-    //    {
-    //        ItemHolder itemHolder = _receivedItem.GetComponent<ItemHolder>();
-    //        var poolType = itemHolder.itemData.prefabType;
-
-    //        ObjectPool.Instance.ReturnObjectToPool(_receivedItem);
-
-    //        handTransform = null;
-    //        characterAnimator.character = null;
-    //        ObjectPool.Instance.ReturnObjectToPool(characterAnimator.gameObject);
-    //        characterAnimator = null;
-    //        _manager.Despawn(this.gameObject);
-    //    });
-    //}
+   
 
     /// <summary>
     /// 여러 지점을 순차적으로 이동하는 코루틴

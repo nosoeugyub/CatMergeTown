@@ -51,9 +51,8 @@ public class DisplayStand : BaseCraft
         }
     }
 
-    public bool CanAcceptJuice(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa juiceData)
+    public bool CanAcceptJuice(ItemData juiceData)
     {
-        if (!juiceData.categories.HasFlag(ItemCategory.ProcessedGood)) return false;
         if (standData.acceptedJuices == null || standData.acceptedJuices.Count == 0) return true;
         return standData.acceptedJuices.Contains(juiceData);
     }
@@ -172,11 +171,6 @@ public class DisplayStand : BaseCraft
         if (_juiceMaker == null)
         {
             _juiceMaker = CraftManager.Instance.GetJuiceMaker(CraftNumber);
-        }
-
-        if (standData.acceptedJuices[0] is JuiceData data)
-        {
-            price = _juiceMaker.GetCost();
         }
 
         return price;

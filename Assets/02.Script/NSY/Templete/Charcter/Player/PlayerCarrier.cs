@@ -78,7 +78,7 @@ public class PlayerCarrier : MonoBehaviour
     }
 
     // [공통 기능 분리] 아이템 획득 전 유효성 검사 및 초기화
-    private bool TryPrepareItemForPickup(GameObject itemObject, Sequence sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    private bool TryPrepareItemForPickup(GameObject itemObject, Sequence sequence, out ItemHolder itemHolder, out ItemData itemData)
     {
         itemHolder = null;
         itemData = null;
@@ -109,7 +109,7 @@ public class PlayerCarrier : MonoBehaviour
 
     public IEnumerator AddItem(GameObject itemObject, Sequence sequence = null)
     {
-        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData))
+        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out ItemData itemData))
             yield break;
 
         _ = SoundManager.Instance.PlaySFXOneShot(SFX.SE_CollectTube, transform.position);
@@ -165,7 +165,7 @@ public class PlayerCarrier : MonoBehaviour
 
     public IEnumerator AddItem(GameObject itemObject, Transform targetTransform, Sequence sequence = null)
     {
-        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData))
+        if (!TryPrepareItemForPickup(itemObject, sequence, out ItemHolder itemHolder, out ItemData itemData))
             yield break;
 
         SFX sfx = UnityEngine.Random.Range(1, 3) == 1 ? SFX.SE_Fruit_PickUp_02 : SFX.SE_Fruit_PickUp_01;
@@ -200,7 +200,7 @@ public class PlayerCarrier : MonoBehaviour
     }
 
     // [로직 분리] AddItem 내부의 거대한 switch문을 분리하여 가독성 확보
-    private void ProcessMissionAndTutorial(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    private void ProcessMissionAndTutorial(ItemData itemData)
     {
         missionClearCondition_Target type = missionClearCondition_Target.Coconut;
         switch (itemData.prefabType)
@@ -287,7 +287,7 @@ public class PlayerCarrier : MonoBehaviour
         }
     }
 
-    private void OnItemAnimationComplete(GameObject itemObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData, Vector3 originalScale, Sequence sequence)
+    private void OnItemAnimationComplete(GameObject itemObject, ItemData itemData, Vector3 originalScale, Sequence sequence)
     {
         UpdateGamePlayData(itemData);
         SetFinalTransform(itemObject, itemData, originalScale); // [최적화] ItemData 전달
@@ -299,7 +299,7 @@ public class PlayerCarrier : MonoBehaviour
         itemObject.SetActive(false);
     }
 
-    private void UpdateGamePlayData(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    private void UpdateGamePlayData(ItemData itemData)
     {
         if (_isWorker) return;
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
@@ -309,7 +309,7 @@ public class PlayerCarrier : MonoBehaviour
     }
 
     // [최적화] 문자열 파싱 대신 itemData 타입 체크 사용
-    private void SetFinalTransform(GameObject itemObject, itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData, Vector3 originalScale)
+    private void SetFinalTransform(GameObject itemObject, ItemData itemData, Vector3 originalScale)
     {
         Quaternion targetRotation = (itemData is JuiceData) ? Quaternion.identity : Quaternion.Euler(-90, 0, 0);
         itemObject.transform.localRotation = targetRotation;
@@ -328,7 +328,7 @@ public class PlayerCarrier : MonoBehaviour
         }
     }
 
-    public GameObject PopItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    public GameObject PopItem(ItemData itemData)
     {
         // 1. 주스 (스택에서 제거)
         if (itemData is JuiceData && _juiceStack.Count > 0)
@@ -386,7 +386,7 @@ public class PlayerCarrier : MonoBehaviour
         return null;
     }
 
-    private void ProcessItemRemoval(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    private void ProcessItemRemoval(ItemData itemData)
     {
         if (!_isWorker && Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
         {
@@ -399,7 +399,7 @@ public class PlayerCarrier : MonoBehaviour
         // [최적화] LINQ Any() 대신 foreach 사용 (GC 감소)
         foreach (var holder in _juiceStack)
         {
-            if (holder.itemData.categories.HasFlag(category)) return true;
+
         }
 
         if (category.HasFlag(ItemCategory.RawMaterial))
@@ -411,7 +411,7 @@ public class PlayerCarrier : MonoBehaviour
         return false;
     }
 
-    public bool HasItem(itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData)
+    public bool HasItem(ItemData itemData)
     {
         foreach (var holder in _juiceStack)
         {
@@ -429,10 +429,7 @@ public class PlayerCarrier : MonoBehaviour
     public int GetItemCount(ItemCategory category)
     {
         int count = 0;
-        foreach (var holder in _juiceStack)
-        {
-            if (holder.itemData.categories.HasFlag(category)) count++;
-        }
+   
         return count;
     }
 
@@ -450,7 +447,7 @@ public class PlayerCarrier : MonoBehaviour
         return bounds.size.y;
     }
 
-    public GameObject FindItem(Func<itemdataaaaaaaaaaaaaaaaaaaaaaaaaa, bool> predicate)
+    public GameObject FindItem(Func<ItemData, bool> predicate)
     {
         for (int i = _juiceStack.Count - 1; i >= 0; i--)
         {
@@ -523,7 +520,7 @@ public class PlayerCarrier : MonoBehaviour
         int addedCount = 0;
         Vector3 spawnPos = transform.position;
         Vector3 originalScale = Vector3.one;
-        itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData = null;
+        ItemData itemData = null;
 
         for (int i = 0; i < amount; i++)
         {

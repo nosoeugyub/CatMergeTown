@@ -67,12 +67,7 @@ public class JuiceMakerCraftDirector : MonoBehaviour
                 return;
             }
         }
-        // 5. 게이지 UI에 이 기계의 레시피 정보를 알려줍니다. (예: "애플주스", "/ 3")
-        if (!_juiceMaker.recipeJuiceData)
-        {
-            Debug.LogError($"{this.gameObject.name}:::: JuiceMaker에 recipeJuiceData가 없습니다!");
-            return;
-        }
+    
         
         // 6. [🚀 수정] 딕셔너리를 안전하게 조회합니다.
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(_juiceMaker.recipeJuiceData.prefabType, out CurrencyType juiceType))
