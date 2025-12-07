@@ -18,10 +18,10 @@ MonoBehaviour:
   - spawnTime: 0
     monsterName: MeleeEnemy
     count: 30
-    loopSpawn: 0
+    loopSpawn: 1
     loopInterval: 30
     endLoopTime: 0
-  - spawnTime: 300
+  - spawnTime: 30
     monsterName: RangedEnemy
     count: 3
     loopSpawn: 1

@@ -1325,11 +1325,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1457390577529421544, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 1.031636
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 1457390577529421544, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -4.038746
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 1988027035508909927, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Lens.FieldOfView
@@ -1337,11 +1337,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3596949488351129633, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 1.031636
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 3596949488351129633, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -4.038746
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 3918303478215930769, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Name
@@ -1365,11 +1365,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421613898353048377, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.y
-      value: 1.031636
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 6421613898353048377, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_FollowOffset.z
-      value: -4.038746
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 7834320909724164763, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_LocalPosition.x

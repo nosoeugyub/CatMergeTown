@@ -2982,7 +2982,7 @@ MonoBehaviour:
   knockBackDuration: 0.5
   _renderer: {fileID: 1763766464339703070}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.1
+  flashDuration: 0.4
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

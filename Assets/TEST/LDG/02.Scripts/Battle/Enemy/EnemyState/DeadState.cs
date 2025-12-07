@@ -5,8 +5,8 @@ using UnityEngine;
 public class DeadState : IState<Enemy>
 {
     private Enemy _enemy;
-    private const float returnTime = 0.3f;
-
+    private const float returnTime = 2f;
+    private float currentTimer = 0f;
 
     public DeadState(Enemy _enemy)
     {
@@ -17,16 +17,20 @@ public class DeadState : IState<Enemy>
     public void Enter(Enemy context)
     {
         //_enemy.CharacterAnimator.SetBool("IsDead", true);
-
-        ObjectPool.Instance.ReturnObjectToPool(context.gameObject);
-
     }
 
     public void Excute(Enemy context)
     {
-        //일정 시간 뒤에 pool로 다시 반환시키는 기능 작성
+        // 1. 시간 누적
+        currentTimer += Time.deltaTime;
 
-        
+        // 2. 지정된 시간이 지났는지 체크
+        if (currentTimer >= returnTime)
+        {
+            // 3. 풀로 반환
+            ObjectPool.Instance.ReturnObjectToPool(context.gameObject);
+        }
+
 
     }
 

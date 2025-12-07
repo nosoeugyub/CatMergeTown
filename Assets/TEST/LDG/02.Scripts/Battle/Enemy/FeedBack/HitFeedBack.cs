@@ -46,8 +46,6 @@ public class HitFeedBack : MonoBehaviour
             originalEmissionColor = Color.black;
         }
 
-        _renderer.material.EnableKeyword("_EMISSION"); //Emission이 검은색이라 강제 활성화
-
     }
 
     private void OnEnable()
@@ -62,21 +60,22 @@ public class HitFeedBack : MonoBehaviour
 
     public void OnHit()
     {
-        if (isEffect) return;
-        
+        StopEffectState();
+        canceltokenSource = new CancellationTokenSource();
         HitEffect().Forget();
     }
 
     //색상 변환
     private void ApplyFlashEffect()
     {
+        _renderer.GetPropertyBlock(propertyBlock);
         propertyBlock.SetColor(EmissionColorID, flashColor * 5);
         _renderer.SetPropertyBlock(propertyBlock);
     }
     private void FinishFlashEffect()
     {
         //색 원상복구
-        propertyBlock.SetColor(EmissionColorID, originalEmissionColor);
+        propertyBlock.SetColor(EmissionColorID, Color.black);
         _renderer.SetPropertyBlock(propertyBlock);
     }
     
@@ -136,12 +135,36 @@ public class HitFeedBack : MonoBehaviour
     // 상태를 초기화하는 메서드 분리
     private void ResetEffectState()
     {
-        if(canceltokenSource != null) canceltokenSource.Dispose(); //혹여나 토큰소스가 null상태가 아니라면 해제
+        if(canceltokenSource != null)
+        {
+            canceltokenSource.Cancel();
+            canceltokenSource.Dispose(); //혹여나 토큰소스가 null상태가 아니라면 해제
+            canceltokenSource = null;
+        }
+           
 
         canceltokenSource = new CancellationTokenSource(); //토큰 다시 생성
 
         // 플래그 초기화
         isEffect = false;
+
+        // 2. 물리/NavMesh 상태 강제 복구 (풀링 문제 해결의 핵심)
+        if (rb != null)
+        {
+            rb.velocity = Vector3.zero;
+            rb.isKinematic = true; // NavMesh가 다시 제어하도록
+        }
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            // 안전하게 현재 위치로 워프 (NavMesh 위에 있다면)
+            if (agent.isOnNavMesh)
+            {
+                agent.Warp(transform.position);
+            }
+        }
+
 
         // 색상 강제 원상복구
         // (Renderer가 null이 아닌지 체크는 Awake 이후 실행 보장된다면 생략 가능하지만 안전을 위해)
