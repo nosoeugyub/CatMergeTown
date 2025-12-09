@@ -1,5 +1,5 @@
-
 using UnityEngine;
+using static GlobalData;
 
 public class HolyAreaEffect : BasePlayerWeapon
 {
@@ -59,11 +59,11 @@ public class HolyAreaEffect : BasePlayerWeapon
     private void DealDamage()
     {
         // 범위 스탯 가져오기
-        float range = weaponData.GetStat(currentLevel).AttackRange > 0 ? weaponData.GetStat(currentLevel).AttackRange : 3f;
+        float range = weaponData.GetStat(currentLevel).AttackRange;
         int damage = CalculateDamage();
 
         // 범위 내 적 감지 (NonAlloc으로 가비지 최소화)
-        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, range, hitColliders, 1 << enemyLayer);
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, range, hitColliders, 1 << EnemyLayer);
 
         for (int i = 0; i < hitCount; i++)
         {

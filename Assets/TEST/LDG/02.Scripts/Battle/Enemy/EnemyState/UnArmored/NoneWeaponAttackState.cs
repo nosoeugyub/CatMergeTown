@@ -7,7 +7,7 @@ public class NoneWeaponAttackState : IState<Enemy>
     private float lastAttackTime = 0f;
     //private const float attackDelay = 0.06f;    
 
-    private const float rangeOffset = 1f;
+    private float rangeOffset = 1f;
 
     public void Enter(Enemy context)
     {

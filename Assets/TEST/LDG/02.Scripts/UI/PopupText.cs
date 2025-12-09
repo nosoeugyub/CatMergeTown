@@ -17,7 +17,7 @@ public class PopupText : MonoBehaviour
 
     //출력될 시간(타이머)
     private float currentTime = 0f;
-    private const float lifeTime = 1f; //출력될 시간 서서히 페이드 아웃됨
+    private float lifeTime = 1f; //출력될 시간 서서히 페이드 아웃됨
 
     //위로 흐르는 속도
     private const float flowSpeed = 2f;

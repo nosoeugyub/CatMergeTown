@@ -12,4 +12,11 @@ public static class BezierCurve_Projectile
         return point;
 
     }
+    public static Vector3 GetFirstDerivative(Vector3 p0, Vector3 p1, Vector3 p2, float t)
+    {
+        t = Mathf.Clamp01(t);
+        return 2f * (1f - t) * (p1 - p0) + 2f * t * (p2 - p1);
+    }
+
+
 }

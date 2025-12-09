@@ -1,11 +1,12 @@
 
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using static GlobalData;
 
 public class DeadState : IState<Enemy>
 {
     private Enemy _enemy;
-    private const float returnTime = 2f;
+   
     private float currentTimer = 0f;
 
     public DeadState(Enemy _enemy)
@@ -25,7 +26,7 @@ public class DeadState : IState<Enemy>
         currentTimer += Time.deltaTime;
 
         // 2. 지정된 시간이 지났는지 체크
-        if (currentTimer >= returnTime)
+        if (currentTimer >= ReturnTime)
         {
             // 3. 풀로 반환
             ObjectPool.Instance.ReturnObjectToPool(context.gameObject);

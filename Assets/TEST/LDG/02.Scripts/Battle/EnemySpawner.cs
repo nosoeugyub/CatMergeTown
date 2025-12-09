@@ -11,7 +11,7 @@ public class EnemySpawner
 
     private GroundChecker groundChecker = new GroundChecker();
 
-    private const float Distance = 20f;
+    private const float SpawnDistance = 20f;
     
     public EnemySpawner(Transform player)
     {
@@ -24,23 +24,32 @@ public class EnemySpawner
     //string값?
     public void SpawnEnemy(string enemyName, int spawnCount)
     {
+        Vector2 randomDirection;
+        Vector3 offset = Utill_Standard.vector3zero; // 초기화
+        Vector3 offsetPosition;
+        Vector3 floorPosition;// 바닥 체크로 얻은 위치값을 저장받을 변수
+
+        Transform playerTransform = player.transform;
+        Vector3 playerPos = player.position;
+
+
         for (int i = 0; i < spawnCount; i++)
         {
             //매번 새로운 임의의 방향과 위치를 계산합니다.
-            Vector2 randomDirection = Random.insideUnitCircle.normalized;
-            Vector3 offset = new Vector3(randomDirection.x, 0, randomDirection.y) * Distance;
-            Vector3 offsetPosition = offset + player.position;
+            randomDirection = Random.insideUnitCircle.normalized;
 
-            Vector3 floorPostition; // 바닥 체크로 얻은 위치값을 저장받을 변수
+            offset.x = randomDirection.x * SpawnDistance; offset.y = 0f; offset.z = randomDirection.y * SpawnDistance;
+            
+            offsetPosition = offset + playerTransform.position;
 
 
             //매번 새로운 임의의 위치에 대해 바닥 체크를 수행합니다.
-            if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPostition))
+            if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPosition))
             {
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
-                Enemy spawnEnemy = ObjectPool.Instance.GetObjectFromPool(enemyName).GetComponent<Enemy>();
-
-                spawnEnemy.transform.position = floorPostition;
+                GameObject obj = ObjectPool.Instance.GetObjectFromPool(enemyName);
+                Enemy spawnEnemy = obj.GetComponent<Enemy>();
+                spawnEnemy.transform.position = floorPosition;
 
                 spawnEnemy.gameObject.SetActive(true);
 

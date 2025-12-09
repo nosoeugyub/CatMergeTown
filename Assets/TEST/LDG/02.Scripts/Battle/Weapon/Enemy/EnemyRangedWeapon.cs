@@ -15,22 +15,6 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
         animator = GetComponent<Animator>();
     }
 
-    //원거리 공격 투사체 발사
-    public virtual void Attack()
-    {
-        //발사 관련 데이터 셋팅
-        fireData.GetAimingData(out Vector3 firePoint, out Vector3 direction);
-        fireData.GetCurveData(out Vector3 startPoint, out Vector3 endPoint, out Vector3 middlePoint);
-
-        //투사체 생성
-        projectile = ObjectPool.Instance.GetObjectFromPool(weaponData.ProjectileName).GetComponent<Projectile>();
-        projectile.gameObject.SetActive(true);
-
-        //투사체 셋팅
-        projectile.Setup(new ProjectileData(firePoint, direction));
-        projectile.SetCurveData(startPoint, endPoint, middlePoint);
-    }
-
     public void SetFireData(IFireData fireData)
     {
         this.fireData = fireData;
@@ -49,4 +33,24 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
     {
         return true;
     }
+
+    //원거리 공격 투사체 발사
+    public virtual void Attack()
+    {
+        //발사 관련 데이터 셋팅
+        fireData.GetAimingData(out Vector3 firePoint, out Vector3 direction);
+        fireData.GetCurveData(out Vector3 startPoint, out Vector3 endPoint, out Vector3 middlePoint);
+
+        //투사체 생성
+        projectile = ObjectPool.Instance.GetObjectFromPool(weaponData.ProjectileName).GetComponent<Projectile>();
+        projectile.gameObject.SetActive(true);
+
+        //투사체 셋팅
+        ProjectileData data = new ProjectileData(firePoint, weaponData.GetStat().Attack);
+        data.SetCurveData(endPoint, middlePoint);
+
+        projectile.Initialize(data);
+    }
+
+
 }

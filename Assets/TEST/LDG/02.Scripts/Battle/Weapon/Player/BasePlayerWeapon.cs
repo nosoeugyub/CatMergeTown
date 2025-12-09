@@ -2,9 +2,6 @@ using UnityEngine;
 
 public abstract class BasePlayerWeapon : MonoBehaviour
 {
-    protected const int enemyLayer = 8;
-
-
     [Header("ตฅภฬลอ")]
     [SerializeField] protected WeaponDataSO weaponData;
     [SerializeField] private Color gizmoColor = Color.red;

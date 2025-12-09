@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterStatus:
     <Name>k__BackingField: Entity_01
-    <Hp>k__BackingField: 20
+    <Hp>k__BackingField: 10
     <Speed>k__BackingField: 3
     <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 3
