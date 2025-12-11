@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 141d9546fca750348a88375bd86749bf, type: 3}
+  m_Name: NormalSword
+  m_EditorClassIdentifier: 
+  <ID>k__BackingField: 0
+  <Name>k__BackingField: 
+  <Icon>k__BackingField: {fileID: 0}
+  <Description>k__BackingField: 
+  MaxLevel: 0
+  <ProjectileName>k__BackingField: 
+  <EvolutionWeapon>k__BackingField: {fileID: 11400000, guid: 43a841b72c7c11a419419ffae3b0f852, type: 2}
+  statsPerLevel:
+  - <Attack>k__BackingField: 10
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0
+  - <Attack>k__BackingField: 15
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0
+  - <Attack>k__BackingField: 20
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0
+  - <Attack>k__BackingField: 25
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0
+  - <Attack>k__BackingField: 30
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0

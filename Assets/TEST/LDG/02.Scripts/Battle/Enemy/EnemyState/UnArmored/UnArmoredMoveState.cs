@@ -19,7 +19,7 @@ public class UnArmoredMoveState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        Debug.Log("추적 상태 돌입");
+        //Debug.Log("추적 상태 돌입");
 
         if (_target == null)
         {

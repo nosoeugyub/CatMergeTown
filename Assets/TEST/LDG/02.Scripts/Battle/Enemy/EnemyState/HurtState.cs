@@ -8,7 +8,7 @@ public class HurtState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        Debug.Log("피격 상태 돌입");
+        //Debug.Log("피격 상태 돌입");
         //시간 초기화
         currentInvicibleTime = 0;
     }
@@ -27,7 +27,7 @@ public class HurtState : IState<Enemy>
 
     public void Exit(Enemy Context)
     {
-        Debug.Log("피격 상태 해제");
+        //Debug.Log("피격 상태 해제");
         Context.isAttacked = false;
     }
 }

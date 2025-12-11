@@ -92,7 +92,7 @@ public class HitFeedBack : MonoBehaviour
 
     private void RemoveKnockBack()
     {
-        Debug.Log("효과 종료");
+        //Debug.Log("효과 종료");
         rb.velocity = Vector3.zero;
         rb.isKinematic = true;
 
@@ -100,7 +100,7 @@ public class HitFeedBack : MonoBehaviour
         NavMeshHit hit;
         if(NavMesh.SamplePosition(transform.position, out hit, 1f, NavMesh.AllAreas))
         {
-            Debug.Log("효과 발동");
+            //Debug.Log("효과 발동");
             transform.position = hit.position;
             agent.enabled = true;
             agent.Warp(hit.position);

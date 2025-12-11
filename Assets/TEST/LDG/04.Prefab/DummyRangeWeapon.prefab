@@ -96,4 +96,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b0f658afefd95448ba2bb0b6be236cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponData: {fileID: 11400000, guid: 47a93268bba61734a9df6c2c1592c4bc, type: 2}
+  weaponData: {fileID: 11400000, guid: b943ef3bfc1bed6448a3c4665371a212, type: 2}

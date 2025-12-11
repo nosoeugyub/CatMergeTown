@@ -101,4 +101,5 @@ MonoBehaviour:
   <currentLevel>k__BackingField: 0
   <currentCooldown>k__BackingField: 0
   <currentDuration>k__BackingField: 0
-  maxHitTargets: 20
+  maxHitTargets: 50
+  hitColliders: []
