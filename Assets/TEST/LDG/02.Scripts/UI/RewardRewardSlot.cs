@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 
@@ -24,8 +25,9 @@ public class RewardRewardSlot : MonoBehaviour
 
     private int currentItemID;           // 선택 시 전달할 ID값
     private int currentLevel;
-    private Action<int, int> onSelectCallback; // 선택 시 실행할 함수(대리자)
+    //private Action<int, int> onSelectCallback; // 선택 시 실행할 함수(대리자) 이벤트 버스로 대체
     private Action onCloseCallback;
+    private ItemGetEvent getEvent;
 
     /// <summary>
     /// 슬롯의 데이터를 설정하고 화면을 갱신하는 함수
@@ -36,6 +38,8 @@ public class RewardRewardSlot : MonoBehaviour
     public void SetItem(int id, int nextLevel)
     {
         BattleItemData itemData = BattleManager.Instance.itemDataDic[id];
+
+        getEvent = new ItemGetEvent(id, nextLevel);
 
         // 1. 데이터 바인딩
         currentItemID = itemData.ID;
@@ -68,10 +72,6 @@ public class RewardRewardSlot : MonoBehaviour
             {
                 // 활성화된 레벨 (채워진 이미지)
                 levelSlots[i].sprite = activeLevelSprite;
-
-                // 혹시 빈 이미지를 아예 안 보이게(투명하게) 했다가 켜는 방식이라면 아래 코드 필요
-                // levelSlots[i].enabled = true; 
-                // levelSlots[i].color = Color.white; 
             }
             else
             {
@@ -86,23 +86,23 @@ public class RewardRewardSlot : MonoBehaviour
         }
     }
 
-    public void ApplyEvent(Action<int, int> onSelect, Action close)
+    public void ApplyEvent(Action close)
     {
-        onSelectCallback = onSelect;
         onCloseCallback = close;
+
         //버튼 리스너 연결 
         selectButton.onClick.RemoveAllListeners();
         selectButton.onClick.AddListener(OnClicked);
 
-        close?.Invoke();
+        onCloseCallback?.Invoke();
     }
 
 
     // 버튼 클릭 시 호출
     private void OnClicked()
     {
-        // 매니저에게 내 ID를 전달
-        onSelectCallback?.Invoke(currentItemID, currentLevel);
+        BattleEventBus.Instance.Publish(getEvent);
+        //onSelectCallback?.Invoke(currentItemID, currentLevel);
         onCloseCallback?.Invoke();
     }
 

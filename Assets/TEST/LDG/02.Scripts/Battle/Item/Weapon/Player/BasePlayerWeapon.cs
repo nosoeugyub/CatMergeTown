@@ -2,8 +2,7 @@ using UnityEngine;
 
 public abstract class BasePlayerWeapon : MonoBehaviour
 {
-    [Header("데이터")]
-    [SerializeField] protected WeaponDataSO weaponData;
+    [field: SerializeField] public WeaponDataSO weaponData {get; private set; }
     [SerializeField] private Color gizmoColor = Color.red;
 
     // 런타임(게임 중) 변하는 데이터

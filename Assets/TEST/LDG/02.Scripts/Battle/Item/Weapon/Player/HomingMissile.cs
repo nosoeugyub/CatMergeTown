@@ -12,11 +12,8 @@ public class HomingMissile : BasePlayerWeapon
 
     public override void Attack()
     {
-        // 범위 스탯 가져오기(일단 찾는 범위는 고정, 피격 범위를 따로 설정
-        float range = 15;
         int damage = CalculateDamage();
-
-        int hitCount = Physics.OverlapSphereNonAlloc(owner.transform.position, range, hitColliders, 1 << EnemyLayer);
+        int hitCount = Physics.OverlapSphereNonAlloc(owner.transform.position, weaponData.GetStat(currentLevel).AttackRange, hitColliders, 1 << EnemyLayer);
         int checkCount = Mathf.Min(hitCount, weaponData.GetStat(currentLevel).ProjectileCount);
         // 디버깅용 로그 (나중엔 주석 처리)
         Debug.Log($"공격 위치: {owner.transform.position}, 감지 수: {hitCount}");

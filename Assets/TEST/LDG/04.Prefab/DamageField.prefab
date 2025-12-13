@@ -97,11 +97,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 629d9184146e5fe4cb5698da2bd674e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponData: {fileID: 11400000, guid: 3695fde250c48de4885d287b2ad1cd49, type: 2}
+  <weaponData>k__BackingField: {fileID: 11400000, guid: 3695fde250c48de4885d287b2ad1cd49, type: 2}
+  gizmoColor: {r: 1, g: 0, b: 0, a: 1}
   <currentLevel>k__BackingField: 0
   <currentCooldown>k__BackingField: 0
   <currentDuration>k__BackingField: 0
   maxHitTargets: 30
+  hitColliders: []
   effectVisual: {fileID: 161766660727748596, guid: 05ce920d629922a4eb4795ef7494ce5c, type: 3}
 --- !u!1 &3617438590260549652
 GameObject:

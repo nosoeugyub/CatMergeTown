@@ -16,19 +16,20 @@ MonoBehaviour:
   <Name>k__BackingField: 
   <Icon>k__BackingField: {fileID: 0}
   <Description>k__BackingField: 
-  MaxLevel: 0
+  <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 6e664d8f657e1a946b0060d35bd7c5ef, type: 3}
+  MaxLevel: 5
   <ProjectileName>k__BackingField: Missile_01
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   statsPerLevel:
   - <Attack>k__BackingField: 10
-    <AttackRange>k__BackingField: 3
-    <AttackCoolTime>k__BackingField: 5
-    <ProjectileCount>k__BackingField: 5
+    <AttackRange>k__BackingField: 7
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 1
     <HitInterval>k__BackingField: 0
     <AttackDuration>k__BackingField: 0
   - <Attack>k__BackingField: 15
-    <AttackRange>k__BackingField: 3
-    <AttackCoolTime>k__BackingField: 5
-    <ProjectileCount>k__BackingField: 10
+    <AttackRange>k__BackingField: 7
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 1
     <HitInterval>k__BackingField: 0
     <AttackDuration>k__BackingField: 0

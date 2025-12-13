@@ -1,4 +1,5 @@
 
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ public class StraightProjectile : Projectile
         // 초기 방향 설정 방향을 제대로 설정 못받을 시 랜덤 방향으로 날아감
         if (data.Direction != Vector3.zero)
         {
-            transform.forward = data.Direction;
+            transform.LookAt(data.Direction);
         }
         else
         {
@@ -27,6 +28,6 @@ public class StraightProjectile : Projectile
 
     protected override void Move(float t)
     {
-        transform.Translate(Vector3.forward * data.Speed * 3f * Time.deltaTime);
+        transform.Translate(Vector3.forward * data.Speed * Time.deltaTime);
     }
 }

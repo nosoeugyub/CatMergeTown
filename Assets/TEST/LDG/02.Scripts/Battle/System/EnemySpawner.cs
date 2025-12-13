@@ -16,7 +16,7 @@ public class EnemySpawner
     public EnemySpawner(Transform player)
     {
         this.player = player;
-        groundChecker.SetGroundLayer(LayerMask.NameToLayer("Ground")); //현재는 숫자로 했는데 나중에 상수 값으로 정의해서 변경해야 됨
+        groundChecker.SetGroundLayer(LayerMask.NameToLayer("Ground"));
     }
 
 
@@ -24,27 +24,19 @@ public class EnemySpawner
     //string값?
     public void SpawnEnemy(string enemyName, int spawnCount)
     {
-        Vector2 randomDirection;
-        Vector3 offset = Utill_Standard.vector3zero; // 초기화
-        Vector3 offsetPosition;
+        Vector3 spawnPosition;
+        Vector3 spawnDirection;
         Vector3 floorPosition;// 바닥 체크로 얻은 위치값을 저장받을 변수
-
         Transform playerTransform = player.transform;
-        Vector3 playerPos = player.position;
-
 
         for (int i = 0; i < spawnCount; i++)
         {
-            //매번 새로운 임의의 방향과 위치를 계산합니다.
-            randomDirection = Random.insideUnitCircle.normalized;
+            spawnDirection = GetWeightedDirection(playerTransform);
 
-            offset.x = randomDirection.x * SpawnDistance; offset.y = 0f; offset.z = randomDirection.y * SpawnDistance;
-            
-            offsetPosition = offset + playerTransform.position;
-
+            spawnPosition = player.transform.position + spawnDirection * SpawnDistance;
 
             //매번 새로운 임의의 위치에 대해 바닥 체크를 수행합니다.
-            if (groundChecker.TryGetGroundPosition(offsetPosition, out floorPosition))
+            if (groundChecker.TryGetGroundPosition(spawnPosition, out floorPosition))
             {
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
                 GameObject obj = ObjectPool.Instance.GetObjectFromPool(enemyName);
@@ -64,6 +56,43 @@ public class EnemySpawner
             }
         }
     }
+
+    //스폰시킬 범위를 앞, 뒤, 옆으로 나눠 랜덤 확률로 해당 범위 내에서 스폰되도록 설정
+    private Vector3 GetWeightedDirection(Transform player)
+    {
+        float roll = Random.Range(0f, 100f);
+        float angleDeg;
+
+        if (roll < 60f)
+        {
+            // 전방 60%
+            angleDeg = Random.Range(-45f, 45f);
+        }
+        else if (roll < 90f)
+        {
+            // 측면 30%
+            bool left = Random.value < 0.5f;
+
+            angleDeg = left
+                ? Random.Range(45f, 135f)     // 좌
+                : Random.Range(-135f, -45f); // 우
+        }
+        else
+        {
+            // 후방 10%
+            bool left = Random.value < 0.5f;
+
+            angleDeg = left
+                ? Random.Range(135f, 180f)
+                : Random.Range(-180f, -135f);
+        }
+
+        Vector3 dir = Quaternion.Euler(0f, angleDeg, 0f) * player.forward;
+        return dir.normalized;
+    }
+
+
+
 }
 
 

@@ -56,11 +56,12 @@ public class ProjectileData
 
 
     // 생성자 (필수 데이터 + 직선용 데이터 기본 세팅)
-    public ProjectileData(Vector3 firePoint, int finalDamage, float lifeTime = 2f)
+    public ProjectileData(Vector3 firePoint, int finalDamage, float explosionRange = 2f, float lifeTime = 2f)
     {
         FirePoint = firePoint;
         FinalDamage = finalDamage;
         LifeTime = lifeTime;
+        ExplosionRange = explosionRange;
 
         // 기본값 초기화
         Direction = Vector3.forward;

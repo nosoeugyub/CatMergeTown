@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: NormalSword
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 0
-  <Name>k__BackingField: 
+  <Name>k__BackingField: normalSword
   <Icon>k__BackingField: {fileID: 0}
   <Description>k__BackingField: 
-  MaxLevel: 0
+  <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 8697ff0252722164ca74e23234d535ee, type: 3}
+  MaxLevel: 5
   <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 11400000, guid: 43a841b72c7c11a419419ffae3b0f852, type: 2}
   statsPerLevel:

@@ -21,7 +21,7 @@ public class LevelRewardManager : MonoBehaviour
     private List<int> _cachedCandidateList = new List<int>();
     //보상 슬롯에 등록할 아이템들(ID, 레벨)
     private Dictionary<int, int> ApplySlotItems = new Dictionary<int, int>();
-    public Action<int, int> obtainedItem;
+    public ItemGetEvent obtainedItem;
 
 
     private void OnEnable()
@@ -38,30 +38,31 @@ public class LevelRewardManager : MonoBehaviour
 
     private void Start()
     {
-        levelRewardPanel.InitSlotUI(obtainedItem); //슬롯당 클릭 이벤트 설정(선택한 아이템에 대한 ID및 레벨 정보 전달)
+        levelRewardPanel.InitSlotUI(); //슬롯 UI 초기화(닫기 이벤트 걸어줌)
 
         RewardPanel.SetActive(false);
     }
 
     
+    //플레이어 인벤토리에서 해당 메서드를 사용예정
     //보상으로 선택한 아이템에 대한 정보 수집 및 전달
-    private void AddItem(BattleItemData item, int currentLevel)
-    {
-        //추후 최종무기 작업 후 하위 무기에서 최종무기로 전환하는 기능도 넣기
-        if (currentBattleInventory.ContainsKey(item.ID))
-        {
-            if (currentBattleInventory[item.ID] < item.GetMaxLevel())
-            {
-                currentBattleInventory[item.ID] = currentLevel;
-            }
-        }
-        else
-        {
-            currentBattleInventory.Add(item.ID, currentLevel);
-        }
+    //private void AddItem(BattleItemData item, int currentLevel)
+    //{
+    //    //추후 최종무기 작업 후 하위 무기에서 최종무기로 전환하는 기능도 넣기
+    //    if (currentBattleInventory.ContainsKey(item.ID))
+    //    {
+    //        if (currentBattleInventory[item.ID] < item.GetMaxLevel())
+    //        {
+    //            currentBattleInventory[item.ID] = currentLevel;
+    //        }
+    //    }
+    //    else
+    //    {
+    //        currentBattleInventory.Add(item.ID, currentLevel);
+    //    }
 
-        //플레이어에게 변경된 점을 다시 적용하는 메서드 넣기
-    }
+    //    //플레이어에게 변경된 점을 다시 적용하는 메서드 넣기
+    //}
 
     public void ShowRewardSlot()
     {
@@ -73,9 +74,8 @@ public class LevelRewardManager : MonoBehaviour
         //필터링하고 필터링 한 리스트에서 아이템 데이터 찾기
         foreach(var itemData in BattleManager.Instance.itemDataDic)
         {
-            //다른 필터링 코드 추가
+            //다른 필터링 코드 추가 예정
            
-
             _cachedCandidateList.Add(itemData.Key);
         }
 
@@ -86,10 +86,7 @@ public class LevelRewardManager : MonoBehaviour
         {
             AddRewardSlot();
         }
-        levelRewardPanel.SetSlotUI(ApplySlotItems);
-
-
-       
+        levelRewardPanel.SetSlotUI(ApplySlotItems); //실제 아이템에 대한 데이터를 슬롯에다 전달해주는 코드
     }
 
     private void AddRewardSlot()
@@ -122,8 +119,6 @@ public class LevelRewardManager : MonoBehaviour
         RewardPanel.SetActive(false);
     }
 
-
-
 }
 
 [System.Serializable]
@@ -136,15 +131,14 @@ public class LevelRewardPanel
     public event Action ClosedPanel;
     //획득했다는 걸 다른 곳에도 전달
 
-    public void InitSlotUI(Action<int, int> obtainedItem)
+    public void InitSlotUI()
     {
         for (int i = 0; i < rewardSlots.Count; i++)
         {
-            rewardSlots[i].ApplyEvent(obtainedItem, ClosedPanel);
+            rewardSlots[i].ApplyEvent(ClosedPanel);
         }
 
-        exitButton.onClick.AddListener(CloseUI);
-
+        exitButton.onClick.AddListener(CloseUI); //UI 닫기 이벤트 적용
     }
 
     public void SetSlotUI(Dictionary<int, int> SlotItemDatas)

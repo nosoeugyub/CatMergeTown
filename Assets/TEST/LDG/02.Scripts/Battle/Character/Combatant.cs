@@ -1,4 +1,5 @@
 
+using FMODUnity;
 using System;
 using UnityEngine;
 
@@ -7,10 +8,13 @@ public abstract class Combatant : BaseCharacter, IDamagable
     [SerializeField] protected Transform weaponObj_Parent;
     [SerializeField] protected GameObject weaponPrefab;
 
+    [SerializeField] protected EventReference hitSound;
+
     protected bool isDead = false;
-    protected int currentHP;
+    [SerializeField] protected int currentHP;
 
     public Vector3 Position => transform.position;
+
 
     public abstract void Attack();
 
@@ -22,7 +26,7 @@ public abstract class Combatant : BaseCharacter, IDamagable
 
         //받은 데미지 텍스트 띄우기
         BeAttacked(damage);
-
+        RuntimeManager.PlayOneShot(hitSound, transform.position);
         //피격 애니메이션 발동
         //Debug.Log(gameObject.name +"피격");
 

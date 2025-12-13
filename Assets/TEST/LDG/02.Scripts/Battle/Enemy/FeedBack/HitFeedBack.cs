@@ -69,7 +69,7 @@ public class HitFeedBack : MonoBehaviour
     private void ApplyFlashEffect()
     {
         _renderer.GetPropertyBlock(propertyBlock);
-        propertyBlock.SetColor(EmissionColorID, flashColor * 5);
+        propertyBlock.SetColor(EmissionColorID, flashColor * 3);
         _renderer.SetPropertyBlock(propertyBlock);
     }
     private void FinishFlashEffect()

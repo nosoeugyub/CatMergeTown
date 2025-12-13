@@ -16,7 +16,6 @@ public class BattleManager : Singleton<BattleManager>
     [field: SerializeField] public BattleItemDataList itemDataList { get; private set; }
     [field: SerializeField] public Dictionary<int, BattleItemData> itemDataDic = new Dictionary<int, BattleItemData>();
 
-
     private WaveManager waveManager;
     [field: SerializeField] public LevelSystem levelSystem { get; private set; }
 

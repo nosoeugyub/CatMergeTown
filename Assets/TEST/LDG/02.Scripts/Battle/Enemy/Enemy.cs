@@ -41,6 +41,7 @@ public class Enemy : Combatant
     }
     public void SetTartget(Transform target)
     {
+        isDead = false;
         this.target = target;
         ChaseTarget(target);
     }
@@ -73,8 +74,6 @@ public class Enemy : Combatant
         movement = GetComponent<AIMovement>();
         effect = GetComponent<HitFeedBack>();
 
-        currentHP = Status.Hp;
-
         stateMachine = new StateMachine<Enemy>(this);
 
         if (weaponPrefab != null)
@@ -93,6 +92,8 @@ public class Enemy : Combatant
 
     protected override void OnEnable()
     {
+        isDead = false;
+        currentHP = Status.Hp;
     }
 
     protected override void Update()

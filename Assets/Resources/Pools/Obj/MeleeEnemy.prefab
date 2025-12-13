@@ -2896,6 +2896,14 @@ MonoBehaviour:
   characterData: {fileID: 11400000, guid: 14873e3476ef6fd4da4b50bc3bba2d75, type: 2}
   weaponObj_Parent: {fileID: 3053399531326457693}
   weaponPrefab: {fileID: 0}
+  hitSound:
+    Guid:
+      Data1: 339466264
+      Data2: 1314867575
+      Data3: -1195872586
+      Data4: -190240237
+    Path: event:/BeAttacked
+  currentHP: 0
   headTransform: {fileID: 2623329975771809441}
   isAttacked: 0
 --- !u!136 &3306290231999515729
@@ -2978,11 +2986,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
-  knockBackForce: 4
-  knockBackDuration: 0.5
+  knockBackForce: 3
+  knockBackDuration: 0.4
   _renderer: {fileID: 1763766464339703070}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.4
+  flashDuration: 0.15
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

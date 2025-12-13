@@ -16,6 +16,7 @@ MonoBehaviour:
   <Name>k__BackingField: 
   <Icon>k__BackingField: {fileID: 0}
   <Description>k__BackingField: 
+  <itemPrefab>k__BackingField: {fileID: 0}
   MaxLevel: 0
   <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 0}

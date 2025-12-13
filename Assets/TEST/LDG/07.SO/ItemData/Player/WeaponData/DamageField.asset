@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: DamageField
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 1
-  <Name>k__BackingField: 
+  <Name>k__BackingField: damageField
   <Icon>k__BackingField: {fileID: 0}
   <Description>k__BackingField: 
-  MaxLevel: 0
+  <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 053a23beeee664d48b28db79788bde96, type: 3}
+  MaxLevel: 5
   <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   statsPerLevel:
