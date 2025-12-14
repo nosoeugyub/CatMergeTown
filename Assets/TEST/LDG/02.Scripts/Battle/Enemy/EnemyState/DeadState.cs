@@ -29,6 +29,8 @@ public class DeadState : IState<Enemy>
         if (currentTimer >= ReturnTime)
         {
             // 3. 풀로 반환
+            BattleManager.Instance.levelSystem.SpawnExp(context.Position);
+
             ObjectPool.Instance.ReturnObjectToPool(context.gameObject);
         }
 

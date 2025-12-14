@@ -37,8 +37,10 @@ public class BattleManager : Singleton<BattleManager>
         player.transform.position = spawnPos;
 
         waveManager = new WaveManager(waveInfo, player.transform, this);
-        levelSystem.Pre_SpawnEXP();
-        levelSystem.dummyLevelUPBtn.onClick.AddListener(() => levelSystem.LevelUP());
+        levelSystem.PreSpawnExpItems();
+
+        LevelRewardManager levelRewardManager = FindAnyObjectByType<LevelRewardManager>();
+        levelRewardManager.Init(levelSystem);
 
         itemDataDic.Clear();
         for (int i = 0; i < itemDataList.Datas.Count; i++)

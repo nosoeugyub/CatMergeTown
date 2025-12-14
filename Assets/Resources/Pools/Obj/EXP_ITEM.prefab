@@ -12,9 +12,10 @@ GameObject:
   - component: {fileID: 6749867275174446787}
   - component: {fileID: 6492801310789209690}
   - component: {fileID: 8151242018598846227}
+  - component: {fileID: -5462211568802624080}
   m_Layer: 0
   m_Name: EXP_ITEM
-  m_TagString: Untagged
+  m_TagString: Exp
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -105,3 +106,15 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-5462211568802624080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7422909289353733067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03a59bf3ec4ecf4b95901ea7f731ff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

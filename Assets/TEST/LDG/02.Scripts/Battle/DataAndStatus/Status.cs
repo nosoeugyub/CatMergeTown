@@ -20,6 +20,9 @@ public class CharacterStats
     //피격받았을 때에 대한 대기(무적)시간(뱀서류에 없지만 넉백 및 무적을 적용하기 위해 필요)
     [field: SerializeField] public float InvicibleTime { get; private set; }
 
+    //레벨업에 필요한 경험치량(해당 값에서 레벨 마다 경험치 량이 1.3배 씩 증가됨)
+    [field: SerializeField] public int BaseExp { get; private set; }
+
 }
 
 [System.Serializable] // 리스트 등에서 보이게 하려면 필수

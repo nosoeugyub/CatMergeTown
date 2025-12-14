@@ -1,18 +1,17 @@
 
 using System.Collections.Generic;
+using System.ComponentModel.Composition.Primitives;
 using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerCharacter : Combatant
 {
-    //[SerializeField] private BasePlayerWeapon weapon;
-    List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>();
+    List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
 
     protected override void Start()
     {
         base.Start();
         currentHP = Status.Hp;
-
         if (weaponPrefab != null)
         {
             SetWeapon(weaponPrefab); //지금은 일단 원래 있는 무기로 설정
@@ -53,22 +52,8 @@ public class PlayerCharacter : Combatant
         GameObject newWeaponOBJ = BattleManager.Instance.itemDataDic[getEvent.battleItemID].itemPrefab;
         SetWeapon(newWeaponOBJ);
 
-        //getEvent.battleItemID
-
-
-
     }
 
-    protected override void Update()
-    {
-        //if(weapon.Attack)
-    }
-
-
-    public override void Attack()
-    {
-        //weapon.Attack();
-    }
 
     public override void Die()
     {
@@ -77,13 +62,31 @@ public class PlayerCharacter : Combatant
         //게임 오버 이벤트
     }
 
-    public override void Move()
-    {
-        //이동 로직
-    }
-
     public override void BeAttacked(int damage)
     {
 
     }
+
+    public void OnTriggerEnter(Collider other)
+    {
+        //경험치 오브젝트 획득
+        if(other.CompareTag("Exp"))
+        {
+            // 경험치 공 스크립트 가져오기
+            ExpOrb orb = other.GetComponent<ExpOrb>();
+
+            if (orb != null)
+            {
+                BattleManager.Instance.levelSystem.AddExp(orb.expValue);
+
+                ObjectPool.Instance.ReturnObjectToPool(orb.gameObject);
+            }
+        }
+    }
+
+    public override void Attack()
+    {}
+
+    public override void Move()
+    {}
 }

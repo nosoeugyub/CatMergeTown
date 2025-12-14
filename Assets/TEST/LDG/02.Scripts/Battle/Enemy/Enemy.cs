@@ -140,6 +140,8 @@ public class Enemy : Combatant
         if (isDead) { return; }
         isDead = true;
         stateMachine.ChangeState(new DeadState(this));
+
+        
     }
 
     public override void Move()

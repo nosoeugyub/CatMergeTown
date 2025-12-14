@@ -1,23 +1,29 @@
-
-//경험치 프랍 생성 및 레벨업 시 보상 출력 관리
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 
 [System.Serializable]
 public class LevelSystem
 {
-    //경험치 획득 드롭 (경험치를 몬스터를 쓰러트렸다고 자동으로 획득하는 것이 아닌 경험치가 아이템화 되어 드롭됨)
-    [SerializeField] private GameObject expObj; //프리팹
-    public Button dummyLevelUPBtn;
-    public bool canGetEXP { get; private set; } = true; //경험치를 현재 획득 가능한 상태인지(레벨 업시 보상이 출력되는 도중에는 경험치를 획득하지 못하도록 제어)
+    [Header("Level Settings")]
+    [SerializeField] private int currentLevel = 1;
+    [SerializeField] private int currentExp = 0; 
 
-    public event Action levelIncreased;
-
+    //현재는 인스펙터 창에서 수정 가능하지만 추후 다른 데이터에서 가져와서 적용하기 
+    [SerializeField] private int requiredExp = 10; 
+    [SerializeField] private int maxLevel = 30;
+    [SerializeField] private float expGrowthMultiplier = 1.3f;
 
     private const int poolSize = 100;
 
-    public void Pre_SpawnEXP()
+    // 이벤트
+    public event Action<int> OnLevelChanged; // 레벨 변경 시 (현재 레벨)
+    public event Action<int, int> OnExpChanged; // 경험치 변경 시 (현재, 최대)
+    public event Action OnLevelUpSequenceStart; // 보상 선택 시작 (게임 정지 등)
+    public event Action OnLevelUpSequenceEnd;   // 보상 선택 종료 (게임 재개)
+
+    public bool CanGetExp { get; private set; } = true;
+
+    public void PreSpawnExpItems()
     {
         for (int i = 0; i < poolSize; i++)
         {
@@ -25,38 +31,56 @@ public class LevelSystem
         }
     }
 
-    //스폰시킬 위치를 받아 해당 위치에 경험치 오브젝트를 스폰시킵니다.
-    public void SpawnEXP(Vector3 spawnPos)
+    // 몬스터가 죽을 때 호출: LevelManager.Instance.SpawnExp(현재 위치);
+    public void SpawnExp(Vector3 position)
     {
-        GameObject spawnedExpObj = ObjectPool.Instance.GetObjectFromPool("EXP_ITEM");
-        spawnedExpObj.transform.position = spawnPos;
+        GameObject expObj = ObjectPool.Instance.GetObjectFromPool("EXP_ITEM");
+        expObj.gameObject.SetActive(true);
+        expObj.transform.position = position;
+
+        // 경험치 아이템 스크립트에 경험치 양 세팅 추후 적용
+        //var expItemScript = expObj.GetComponent<ExpItem>();
+        //if (expItemScript != null) expItemScript.SetAmount(expAmount);
     }
 
-    public int LevelUP(int currentLevel = 1)
+    // 플레이어가 아이템을 먹었을 때 호출
+    public void AddExp(int amount)
     {
-        //최대 레벨일시 종료
-        if (currentLevel >= 30) return 0;
+        if (!CanGetExp || currentLevel >= maxLevel) return;
 
-        //레벨 증가
+        currentExp += amount; //경험치 증가량 아이템 제작 후 해당 방식이 아닌 다른 방식으로 변경하기
+        
+        while (currentExp >= requiredExp && currentLevel < maxLevel)
+        {
+            currentExp -= requiredExp;
+            LevelUp();
+        }
+
+        OnExpChanged?.Invoke(currentExp, requiredExp);
+    }
+
+    private void LevelUp()
+    {
         currentLevel++;
+        requiredExp = Mathf.RoundToInt(requiredExp * expGrowthMultiplier);
 
+        OnLevelChanged?.Invoke(currentLevel);
 
-        //보상슬롯 오픈(현재 플레이어가 획득한 아이템 현황도 받아야함)
-        OpenRewardPanel();
-
-        return currentLevel;
+        // 보상 타임 시작
+        StartRewardSequence();
     }
 
-    public void OpenRewardPanel()
+    private void StartRewardSequence()
     {
-        canGetEXP = false;
-
-        levelIncreased?.Invoke();
+        CanGetExp = false;
+        // 게임 매니저에게 일시정지 요청하거나 UI 띄우기
+        OnLevelUpSequenceStart?.Invoke();
     }
 
-    public void CloseRewardPanel()
+    // 보상 선택 완료 버튼 등에서 호출
+    public void EndRewardSequence()
     {
-        canGetEXP = true;
+        CanGetExp = true;
+        OnLevelUpSequenceEnd?.Invoke();
     }
-
 }

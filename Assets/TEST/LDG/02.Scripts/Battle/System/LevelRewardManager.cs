@@ -6,44 +6,55 @@ using UnityEngine.UI;
 
 public class LevelRewardManager : MonoBehaviour
 {
-    [SerializeField]
-    private GameObject RewardPanel;
+    [SerializeField] private GameObject RewardPanel;
+    [SerializeField] private LevelRewardPanel levelRewardPanel = new LevelRewardPanel();
+
+    private LevelSystem levelSystem;
 
     //현재 보유하고 있는 아이템(무기, 장신구)(키 : ID, 값 : 현재 아이템 레벨) 이것도 플레이어 데이터에서 받아올 예정
     private Dictionary<int, int> currentBattleInventory = new Dictionary<int, int>();
-
+    //보상 슬롯에 등록할 아이템들(ID, 레벨)
+    private Dictionary<int, int> ApplySlotItems = new Dictionary<int, int>();
     //변환시켜야하는 아이템 종류
     private HashSet<int> evolutionItems = new HashSet<int>();
 
-    [SerializeField]
-    private LevelRewardPanel levelRewardPanel = new LevelRewardPanel();
-
     private List<int> _cachedCandidateList = new List<int>();
-    //보상 슬롯에 등록할 아이템들(ID, 레벨)
-    private Dictionary<int, int> ApplySlotItems = new Dictionary<int, int>();
+    
     public ItemGetEvent obtainedItem;
 
 
-    private void OnEnable()
+    public void Init(LevelSystem levelSystem)
     {
-        BattleManager.Instance.levelSystem.levelIncreased += ShowRewardSlot;
+        // 1. 의존성 주입 (받아온 시스템 저장)
+        this.levelSystem = levelSystem;
+
+        // 2. 이벤트 연결 (구독)
+        levelSystem.OnLevelUpSequenceStart += ShowRewardSlot;
+
+        // 3. UI 내부 초기화
         levelRewardPanel.ClosedPanel += ClosePanel;
+        levelRewardPanel.ClosedPanel += levelSystem.EndRewardSequence;
+
+        Debug.Log("LevelRewardManager 초기화 완료: LevelSystem 연결됨");
     }
     private void OnDisable()
     {
-        BattleManager.Instance.levelSystem.levelIncreased -= ShowRewardSlot;
-        levelRewardPanel.ClosedPanel -= ClosePanel;
-    }
+        levelSystem.OnLevelUpSequenceStart -= ShowRewardSlot;
 
+        levelRewardPanel.ClosedPanel -= ClosePanel;
+        levelRewardPanel.ClosedPanel -= levelSystem.EndRewardSequence;
+    }
 
     private void Start()
     {
-        levelRewardPanel.InitSlotUI(); //슬롯 UI 초기화(닫기 이벤트 걸어줌)
+        if(RewardPanel != null)
+        {
+            RewardPanel.gameObject.SetActive(false);
+        }
 
-        RewardPanel.SetActive(false);
+        levelRewardPanel.InitSlotUI();
     }
 
-    
     //플레이어 인벤토리에서 해당 메서드를 사용예정
     //보상으로 선택한 아이템에 대한 정보 수집 및 전달
     //private void AddItem(BattleItemData item, int currentLevel)
@@ -117,6 +128,7 @@ public class LevelRewardManager : MonoBehaviour
     private void ClosePanel()
     {
         RewardPanel.SetActive(false);
+
     }
 
 }
