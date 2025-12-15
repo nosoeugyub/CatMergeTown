@@ -56,9 +56,9 @@ ExportedObj/
 *.VC.db
 
 # FMOD
-FMODStudio/.cache/
-FMODStudio/.user/
-FMODStudio/Build/Desktop/Cache/
+FarmSurvive_Sounds/.cache/
+FarmSurvive_Sounds/.user/
+FarmSurvive_Sounds/Build/**/Cache/
 
 # Unity3D generated meta files
 *.pidb.meta
