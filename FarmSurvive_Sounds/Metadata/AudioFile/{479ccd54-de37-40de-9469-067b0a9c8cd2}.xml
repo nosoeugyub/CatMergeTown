@@ -2,10 +2,7 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="AudioFile" id="{479ccd54-de37-40de-9469-067b0a9c8cd2}">
 		<property name="assetPath">
-			<value>night-in-castlewav-14464.mp3</value>
-		</property>
-		<property name="isStreaming">
-			<value>true</value>
+			<value>Ambient.mp3</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>24</value>

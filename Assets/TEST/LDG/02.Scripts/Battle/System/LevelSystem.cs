@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static Utill_Standard;
 
 [System.Serializable]
 public class LevelSystem
@@ -53,6 +54,10 @@ public class LevelSystem
         while (currentExp >= requiredExp && currentLevel < maxLevel)
         {
             currentExp -= requiredExp;
+
+            SoundInvokeEvent soundInvokeEvent = new SoundInvokeEvent(SoundType.Player_LevelUp, vector3zero);
+            BattleEventBus.Instance.Publish(soundInvokeEvent);
+
             LevelUp();
         }
 

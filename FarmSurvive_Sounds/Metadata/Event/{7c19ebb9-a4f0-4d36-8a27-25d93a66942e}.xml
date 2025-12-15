@@ -5,10 +5,10 @@
 			<value>BeAttacked</value>
 		</property>
 		<property name="outputFormat">
-			<value>0</value>
+			<value>1</value>
 		</property>
 		<relationship name="folder">
-			<destination>{f11a5193-b824-456a-9784-62d31bd6ab29}</destination>
+			<destination>{3c136680-8731-4853-bffc-7748dc5a56ea}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{e60b3fb7-ea34-46ea-aec8-ab24b82ca167}</destination>
@@ -59,7 +59,11 @@
 			<destination>{129a0e31-c771-4d8f-a47e-08c21e65b36a}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{f70e4e8e-29e1-4318-af67-96592ecfb490}" />
+	<object class="EventAutomatableProperties" id="{f70e4e8e-29e1-4318-af67-96592ecfb490}">
+		<property name="maxVoices">
+			<value>60</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{90a312ea-0c6d-4350-a425-f8ca3f23df10}" />
 	<object class="Timeline" id="{7ee7ede9-7d62-482a-9a85-f1939846de2c}">
 		<property name="isProxyEnabled">
@@ -82,7 +86,11 @@
 			<destination>{e60b3fb7-ea34-46ea-aec8-ab24b82ca167}</destination>
 		</relationship>
 	</object>
-	<object class="MultiSound" id="{0fcf8535-4909-453f-aa65-7cfc43293300}" />
+	<object class="MultiSound" id="{0fcf8535-4909-453f-aa65-7cfc43293300}">
+		<relationship name="sounds">
+			<destination>{45f55f79-e497-4275-859b-6bd6bb04433d}</destination>
+		</relationship>
+	</object>
 	<object class="MixerBusEffectChain" id="{77f8b387-0d2e-497c-afb7-8d874aa2750b}">
 		<relationship name="effects">
 			<destination>{2b892632-b97f-44c4-8c0d-05c261c9ae8b}</destination>
@@ -95,6 +103,11 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{5412a293-4a34-4c09-a908-84a55a09ed6d}" />
+	<object class="SingleSound" id="{45f55f79-e497-4275-859b-6bd6bb04433d}">
+		<relationship name="audioFile">
+			<destination>{d2cb4c9a-416e-4b9a-a978-ef0c578eda64}</destination>
+		</relationship>
+	</object>
 	<object class="MixerBusFader" id="{2b892632-b97f-44c4-8c0d-05c261c9ae8b}" />
 	<object class="MixerBusFader" id="{73528107-7ba7-45c4-81da-bea7e0c34430}" />
 </objects>

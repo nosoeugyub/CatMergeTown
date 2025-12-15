@@ -9,11 +9,29 @@ public abstract class Combatant : BaseCharacter, IDamagable
     [SerializeField] protected GameObject weaponPrefab;
 
     [SerializeField] protected EventReference hitSound;
+    [SerializeField] protected EventReference deadSound;
+
 
     protected bool isDead = false;
     [SerializeField] protected int currentHP;
 
     public Vector3 Position => transform.position;
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        
+        
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+    
+    
+    }
+
+
 
 
     public abstract void Attack();
@@ -28,7 +46,9 @@ public abstract class Combatant : BaseCharacter, IDamagable
 
             //받은 데미지 텍스트 띄우기
             BeAttacked(damage);
-            RuntimeManager.PlayOneShot(hitSound, transform.position);
+
+            var soundInvokeEvent = new SoundInvokeEvent(hitSound, transform.position);
+            BattleEventBus.Instance.Publish(soundInvokeEvent);
             //피격 애니메이션 발동
             //Debug.Log(gameObject.name +"피격");
 
@@ -36,6 +56,9 @@ public abstract class Combatant : BaseCharacter, IDamagable
             if (currentHP <= 0)
             {
                 Die();
+                soundInvokeEvent = new SoundInvokeEvent(deadSound, transform.position);
+                BattleEventBus.Instance.Publish(soundInvokeEvent);
+
             }
         }
         

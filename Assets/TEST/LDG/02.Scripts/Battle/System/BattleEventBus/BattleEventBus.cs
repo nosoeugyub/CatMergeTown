@@ -4,11 +4,12 @@
 using ALBUSDEV;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Tracing;
+using FMODUnity;
+using FMOD.Studio;
 
 public class BattleEventBus : Singleton<BattleEventBus>
 {
-    private Dictionary<Type, List<Delegate>> eventListeners =new Dictionary<Type, List<Delegate>>();
+    private Dictionary<Type, List<Delegate>> eventListeners = new Dictionary<Type, List<Delegate>>();
 
     public void Subscribe<T>(Action<T> listener) where T : IBattleEvent
     {
@@ -37,33 +38,18 @@ public class BattleEventBus : Singleton<BattleEventBus>
     {
         Type eventType = typeof(T);
 
-        if (eventListeners.ContainsKey(eventType))
+        //인보크 하기 전 미리 복사를 하여 삭제된 리스너를 호출하지 않도록 방지
+        var listeners = new List<Delegate>(eventListeners[eventType]);
+
+        foreach (var listener in listeners)
         {
-            foreach (var listener in eventListeners[eventType])
-            {
-                (listener as Action<T>)?.Invoke(eventData);
-            }
+            (listener as Action<T>)?.Invoke(eventData);
         }
     }
 
     public void ClearListeners()
     {
         eventListeners.Clear();
-    }
-
-}
-
-public interface IBattleEvent { }
-
-public struct ItemGetEvent : IBattleEvent
-{
-    public int battleItemID;
-    public int itemLevel; //획득할 아이템에 대한 레벨
-
-    public ItemGetEvent(int battleItemID, int itemLevel)
-    {
-        this.battleItemID = battleItemID;
-        this.itemLevel = itemLevel;
     }
 
 }

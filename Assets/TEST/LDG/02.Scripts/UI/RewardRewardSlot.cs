@@ -1,8 +1,9 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
+
+using static Utill_Standard;
 
 
 
@@ -101,6 +102,8 @@ public class RewardRewardSlot : MonoBehaviour
     // 버튼 클릭 시 호출
     private void OnClicked()
     {
+        SoundInvokeEvent soundInvokeEvent = new SoundInvokeEvent(SoundType.UI_Click, vector3zero);
+        BattleEventBus.Instance.Publish(soundInvokeEvent);
         BattleEventBus.Instance.Publish(getEvent);
         //onSelectCallback?.Invoke(currentItemID, currentLevel);
         onCloseCallback?.Invoke();

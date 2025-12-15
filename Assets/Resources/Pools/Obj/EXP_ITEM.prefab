@@ -118,3 +118,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a03a59bf3ec4ecf4b95901ea7f731ff9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  collectSound:
+    Guid:
+      Data1: 1375993242
+      Data2: 1166545896
+      Data3: 693785217
+      Data4: -1097417425
+    Path: event:/SFX/GetEXP

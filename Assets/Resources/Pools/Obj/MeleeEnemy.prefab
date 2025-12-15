@@ -2898,11 +2898,18 @@ MonoBehaviour:
   weaponPrefab: {fileID: 0}
   hitSound:
     Guid:
-      Data1: 339466264
-      Data2: 1314867575
-      Data3: -1195872586
-      Data4: -190240237
-    Path: event:/BeAttacked
+      Data1: 2082073529
+      Data2: 1295426800
+      Data3: -651876470
+      Data4: 781477434
+    Path: event:/Hit/BeAttacked
+  deadSound:
+    Guid:
+      Data1: -571125494
+      Data2: 1314232659
+      Data3: -575719241
+      Data4: 1955511198
+    Path: event:/Hit/Death
   currentHP: 0
   headTransform: {fileID: 2623329975771809441}
   isAttacked: 0

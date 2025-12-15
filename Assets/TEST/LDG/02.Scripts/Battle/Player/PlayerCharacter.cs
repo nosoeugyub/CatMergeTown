@@ -79,7 +79,7 @@ public class PlayerCharacter : Combatant
             {
                 BattleManager.Instance.levelSystem.AddExp(orb.expValue);
 
-                ObjectPool.Instance.ReturnObjectToPool(orb.gameObject);
+                orb.Collect();
             }
         }
     }
