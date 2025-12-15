@@ -55,6 +55,11 @@ ExportedObj/
 *.opendb
 *.VC.db
 
+# FMOD
+FMODStudio/.cache/
+FMODStudio/.user/
+FMODStudio/Build/Desktop/Cache/
+
 # Unity3D generated meta files
 *.pidb.meta
 *.pdb.meta
