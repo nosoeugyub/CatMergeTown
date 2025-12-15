@@ -20,6 +20,46 @@ MonoBehaviour:
   - Name: Desktop
     Value: 506
   Exists: 1
+--- !u!114 &-7220076382794771207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/SFX.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/SFX.bank
+  Name: SFX
+  StudioPath: bank:/SFX
+  lastModified: 639014112012455699
+  FileSizes:
+  - Name: Desktop
+    Value: 2004
+  Exists: 1
+--- !u!114 &-5036149541593069245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Master.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/Master.bank
+  Name: Master
+  StudioPath: bank:/Master
+  lastModified: 639014111969951832
+  FileSizes:
+  - Name: Desktop
+    Value: 1036
+  Exists: 1
 --- !u!114 &-4845664106808572991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59,6 +99,26 @@ MonoBehaviour:
   FileSizes:
   - Name: Desktop
     Value: 11232
+  Exists: 1
+--- !u!114 &-2292804909081116919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/BGM.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/BGM.bank
+  Name: BGM
+  StudioPath: bank:/BGM
+  lastModified: 639014112012394872
+  FileSizes:
+  - Name: Desktop
+    Value: 6033568
   Exists: 1
 --- !u!114 &-2105142185570625261
 MonoBehaviour:
@@ -160,29 +220,48 @@ MonoBehaviour:
   m_Name: FMODStudioCache
   m_EditorClassIdentifier: 
   EditorBanks:
-  - {fileID: 4721998095131162631}
-  - {fileID: -4845664106808572991}
-  - {fileID: 3523702132547791586}
-  - {fileID: 954393624818036776}
-  - {fileID: -2105142185570625261}
+  - {fileID: 379751803501414701}
+  - {fileID: -2292804909081116919}
+  - {fileID: -5036149541593069245}
+  - {fileID: -7220076382794771207}
   EditorEvents:
-  - {fileID: 6351204844259596333}
-  - {fileID: 2054227067828631277}
-  - {fileID: 8117050860597088024}
+  - {fileID: 6544978650034414940}
+  - {fileID: 8209769932988868450}
+  - {fileID: 6013772653736961356}
   EditorParameters: []
   MasterBanks:
-  - {fileID: 954393624818036776}
+  - {fileID: -5036149541593069245}
   StringsBanks:
-  - {fileID: 4721998095131162631}
+  - {fileID: 379751803501414701}
   cacheVersion: 131857
-  cacheTime: 639013236119097649
+  cacheTime: 639014112012455699
   SerializableEventsDict:
-  - key: event:/NightTime
+  - key: event:/Battle
     index: 0
-  - key: event:/BeAttacked
-    index: 1
   - key: event:/Attack
+    index: 1
+  - key: event:/BeAttacked
     index: 2
+--- !u!114 &379751803501414701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Master.strings.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
+  Name: Master.strings
+  StudioPath: bank:/Master.strings
+  lastModified: 639014111969974031
+  FileSizes:
+  - Name: Desktop
+    Value: 936
+  Exists: 1
 --- !u!114 &954393624818036776
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -344,6 +423,33 @@ MonoBehaviour:
   - Name: Desktop
     Value: 978
   Exists: 1
+--- !u!114 &6013772653736961356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BeAttacked
+  m_EditorClassIdentifier: 
+  Path: event:/BeAttacked
+  Guid:
+    Data1: 2082073529
+    Data2: 1295426800
+    Data3: -651876470
+    Data4: 781477434
+  Banks:
+  - {fileID: -7220076382794771207}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &6351204844259596333
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -371,6 +477,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 193802
+--- !u!114 &6544978650034414940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Battle
+  m_EditorClassIdentifier: 
+  Path: event:/Battle
+  Guid:
+    Data1: -11655205
+    Data2: 1186359984
+    Data3: 187225765
+    Data4: -1128509926
+  Banks:
+  - {fileID: -2292804909081116919}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 295235
 --- !u!114 &8117050860597088024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -391,6 +524,33 @@ MonoBehaviour:
     Data4: 47637178
   Banks:
   - {fileID: -2105142185570625261}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &8209769932988868450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Attack
+  m_EditorClassIdentifier: 
+  Path: event:/Attack
+  Guid:
+    Data1: -202342783
+    Data2: 1237690209
+    Data3: -167970683
+    Data4: -1215421130
+  Banks:
+  - {fileID: -7220076382794771207}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1

@@ -526,8 +526,8 @@ MonoBehaviour:
   switchSettingsMigration: 1
   HasSourceProject: 1
   HasPlatforms: 1
-  sourceProjectPath: ../GameSounds/GameSounds.fspro
-  sourceBankPath: ../GameSounds/Build
+  sourceProjectPath: FarmSurvive_Sounds/FarmSurvive_Sounds.fspro
+  sourceBankPath: FarmSurvive_Sounds/Build
   sourceBankPathUnformatted: 
   BankRefreshCooldown: 5
   ShowBankRefreshWindow: 1
@@ -552,7 +552,6 @@ MonoBehaviour:
   MasterBanks:
   - Master
   Banks:
-  - Ambient
   - BGM
   - SFX
   BanksToLoad: []
