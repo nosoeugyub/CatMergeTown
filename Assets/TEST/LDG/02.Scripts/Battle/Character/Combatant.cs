@@ -47,8 +47,8 @@ public abstract class Combatant : BaseCharacter, IDamagable
             //받은 데미지 텍스트 띄우기
             BeAttacked(damage);
 
-            var soundInvokeEvent = new SoundInvokeEvent(hitSound, transform.position);
-            BattleEventBus.Instance.Publish(soundInvokeEvent);
+            var SFXSoundInvokeEvent = new SFXSoundInvokeEvent(hitSound, transform.position);
+            BattleEventBus.Instance.Publish(SFXSoundInvokeEvent);
             //피격 애니메이션 발동
             //Debug.Log(gameObject.name +"피격");
 
@@ -56,8 +56,8 @@ public abstract class Combatant : BaseCharacter, IDamagable
             if (currentHP <= 0)
             {
                 Die();
-                soundInvokeEvent = new SoundInvokeEvent(deadSound, transform.position);
-                BattleEventBus.Instance.Publish(soundInvokeEvent);
+                SFXSoundInvokeEvent = new SFXSoundInvokeEvent(deadSound, transform.position);
+                BattleEventBus.Instance.Publish(SFXSoundInvokeEvent);
 
             }
         }

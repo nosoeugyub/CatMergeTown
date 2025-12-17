@@ -25,7 +25,6 @@ public class Enemy : Combatant
 
     [SerializeField] private Transform headTransform; //머리 위치에 대한 정보(데미지를 띄울때 필요함)
 
-
     //���� ���� ���� Ȯ��
     protected bool canAttack = true;
     public bool CanAttack => canAttack;

@@ -5,6 +5,9 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     [field: SerializeField] public WeaponDataSO weaponData {get; private set; }
     [SerializeField] private Color gizmoColor = Color.red;
 
+    [SerializeField] protected GameObject effectVisual;
+    protected ParticleModifier _currentModifier;
+
     // 런타임(게임 중) 변하는 데이터
     [field: SerializeField] public int currentLevel { get; private set; } = 0;
     [field : SerializeField] public float currentCooldown { get; private set; } = 0;
@@ -25,6 +28,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     }
 
 
+
     // 초기화
     public void Initialize(Transform owner)
     {
@@ -36,12 +40,13 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     {
         // 초기화 (1레벨 스탯 적용)
         ApplyStats();
+        EffectModifiy();
+
+
     }
 
     protected virtual void Update()
     {
-        
-
         // 지속시간 처리
         if (isActiveDuration)
         {
@@ -83,6 +88,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
         {
             currentLevel++;
             ApplyStats();
+            EffectModifiy();
         }
         else if (weaponData.EvolutionWeapon != null) // 진화 로직 예시
         {
@@ -95,6 +101,30 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     {
         // SO에서 현재 레벨에 맞는 데이터를 가져와 저장
         currentStats = weaponData.GetStat(currentLevel);
+    }
+    //이펙트 생성(있으면 패스) 및 수치값 적용
+    private void EffectModifiy()
+    {
+        if (_currentModifier == null)
+        {
+            // 파티클 생성 (owner는 부모 transform)
+            GameObject currentParticleObj = Instantiate(effectVisual, owner);
+
+            // 컴포넌트를 가져와서 멤버 변수(_cachedModifier)에 저장
+            if (currentParticleObj.TryGetComponent(out ParticleModifier modifier))
+            {
+                _currentModifier = modifier;
+            }
+            else
+            {
+                // 만약 프리팹에 스크립트가 없다면 로그 띄우고 종료 (안전장치)
+                Debug.LogWarning("프리팹에 ParticleModifier가 없습니다!");
+                return;
+            }
+        }
+
+        _currentModifier.Initialize(currentStats.AttackDuration, currentStats.AttackRange);
+
     }
 
     // 진화 처리

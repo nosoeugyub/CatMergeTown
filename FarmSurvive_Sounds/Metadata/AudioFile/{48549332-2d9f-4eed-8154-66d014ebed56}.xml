@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.02.00">
+	<object class="AudioFile" id="{48549332-2d9f-4eed-8154-66d014ebed56}">
+		<property name="assetPath">
+			<value>26 - Crickets with Road and Forest.mp3</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>66.742857142857147</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{7fa7899a-1e20-4fb2-9800-a22dd42d3295}</destination>
+		</relationship>
+	</object>
+</objects>

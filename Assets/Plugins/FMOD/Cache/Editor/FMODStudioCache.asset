@@ -83,7 +83,7 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639014309272230097
+  lastModified: 639015977996905901
   FileSizes:
   - Name: Desktop
     Value: 1036
@@ -107,6 +107,32 @@ MonoBehaviour:
   FileSizes:
   - Name: Desktop
     Value: 506
+  Exists: 1
+--- !u!114 &-3669569910229130756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Battle/IsPaused
+  m_EditorClassIdentifier: 
+  Name: IsPaused
+  StudioPath: 
+  Min: 0
+  Max: 1
+  Default: 0
+  ID:
+    data1: 2354399559
+    data2: 1250249431
+  Type: 0
+  IsGlobal: 0
+  Labels:
+  - InGame
+  - Paused
   Exists: 1
 --- !u!114 &-3264497089928360596
 MonoBehaviour:
@@ -170,10 +196,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/BGM.bank
   Name: BGM
   StudioPath: bank:/BGM
-  lastModified: 639014309272179872
+  lastModified: 639015977996842662
   FileSizes:
   - Name: Desktop
-    Value: 6033888
+    Value: 8016096
   Exists: 1
 --- !u!114 &-2105142185570625261
 MonoBehaviour:
@@ -242,6 +268,34 @@ MonoBehaviour:
   - Name: Desktop
     Value: 3268416
   Exists: 1
+--- !u!114 &-1417821762570013884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BGM/Battle 2
+  m_EditorClassIdentifier: 
+  Path: event:/BGM/Battle 2
+  Guid:
+    Data1: 789144507
+    Data2: 1221647407
+    Data3: 1569488770
+    Data4: -1491361249
+  Banks:
+  - {fileID: -2292804909081116919}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 1
+  Parameters:
+  - {fileID: 8112237398668148105}
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 202736
 --- !u!114 &-1181293910017118558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -265,10 +319,11 @@ MonoBehaviour:
   IsStream: 1
   Is3D: 0
   IsOneShot: 1
-  Parameters: []
+  Parameters:
+  - {fileID: -3669569910229130756}
   MinDistance: 1
   MaxDistance: 20
-  Length: 294775
+  Length: 295235
 --- !u!114 &-829668024170470201
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -314,13 +369,14 @@ MonoBehaviour:
   - {fileID: 5218624713270594964}
   - {fileID: 2044237653223053274}
   - {fileID: 308035865561255309}
+  - {fileID: -1417821762570013884}
   EditorParameters: []
   MasterBanks:
   - {fileID: -5036149541593069245}
   StringsBanks:
   - {fileID: 379751803501414701}
   cacheVersion: 131857
-  cacheTime: 639014309273096425
+  cacheTime: 639015977996925925
   SerializableEventsDict:
   - key: event:/BGM/Battle
     index: 0
@@ -336,6 +392,8 @@ MonoBehaviour:
     index: 5
   - key: event:/SFX/Btn_Click
     index: 6
+  - key: event:/BGM/Battle 2
+    index: 7
 --- !u!114 &308035865561255309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,10 +436,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639014309272240164
+  lastModified: 639015977996925925
   FileSizes:
   - Name: Desktop
-    Value: 1172
+    Value: 1266
   Exists: 1
 --- !u!114 &954393624818036776
 MonoBehaviour:
@@ -679,6 +737,32 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 193802
+--- !u!114 &8112237398668148105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Battle 2/IsPaused
+  m_EditorClassIdentifier: 
+  Name: IsPaused
+  StudioPath: 
+  Min: 0
+  Max: 1
+  Default: 0
+  ID:
+    data1: 2354399559
+    data2: 1250249431
+  Type: 0
+  IsGlobal: 0
+  Labels:
+  - InGame
+  - Paused
+  Exists: 1
 --- !u!114 &8117050860597088024
 MonoBehaviour:
   m_ObjectHideFlags: 0

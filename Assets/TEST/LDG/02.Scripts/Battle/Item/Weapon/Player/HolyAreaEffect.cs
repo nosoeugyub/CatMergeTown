@@ -3,8 +3,6 @@ using static GlobalData;
 
 public class HolyAreaEffect : BasePlayerWeapon
 {
-    [SerializeField] private GameObject effectVisual;
-    private ParticleSystem currentParticle;
 
     float tickTimer = 0;
 
@@ -12,8 +10,6 @@ public class HolyAreaEffect : BasePlayerWeapon
     protected override void Start()
     {
         base.Start();
-        currentParticle = Instantiate(effectVisual, owner).GetComponent<ParticleSystem>();
-        currentParticle.Stop();
     }
 
 
@@ -40,7 +36,7 @@ public class HolyAreaEffect : BasePlayerWeapon
     public override void Attack()
     {
         // 1. 시각 효과 켜기
-        currentParticle.Play();
+        _currentModifier.PlayEffect();
 
         // 2. 켜지자마자 즉시 데미지 한 번 주고 시작 (선택 사항)
         DealDamage();
@@ -52,7 +48,7 @@ public class HolyAreaEffect : BasePlayerWeapon
     {
         base.EndAttackDuration();
 
-        currentParticle.Stop();
+        _currentModifier.StopEffect();
     }
 
     // 실제 데미지 주는 로직 (Attack 메서드가 아니라 별도로 분리)

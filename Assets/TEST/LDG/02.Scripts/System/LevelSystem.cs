@@ -55,8 +55,8 @@ public class LevelSystem
         {
             currentExp -= requiredExp;
 
-            SoundInvokeEvent soundInvokeEvent = new SoundInvokeEvent(SoundType.Player_LevelUp, vector3zero);
-            BattleEventBus.Instance.Publish(soundInvokeEvent);
+            SFXSoundInvokeEvent SFXSoundInvokeEvent = new SFXSoundInvokeEvent(SoundType.Player_LevelUp, vector3zero);
+            BattleEventBus.Instance.Publish(SFXSoundInvokeEvent);
 
             LevelUp();
         }

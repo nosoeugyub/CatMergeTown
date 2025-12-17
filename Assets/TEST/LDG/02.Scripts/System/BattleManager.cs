@@ -1,5 +1,6 @@
 using ALBUSDEV;
 using Cinemachine;
+using FMODUnity;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,12 +19,14 @@ public class BattleManager : Singleton<BattleManager>
     public LevelSystem levelSystem { get; private set; } = new LevelSystem();
 
 
-    [field: SerializeField] public FMODSoundStorage soundStorage { get; private set; }
+    //효과음 사운드 + BGM
+    [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
+    [field: SerializeField] public EventReference bgm;
 
     //사운드 출력
-    private FMODSoundManager soundInvoker;
+    private FMODSoundManager battleSoundManager;
 
-    //다른 클래스에서 관리해야 하는 것들..
+    private CursorControl cursorControl;
 
 
     //플레이어 스폰 위치 설정
@@ -41,7 +44,10 @@ public class BattleManager : Singleton<BattleManager>
     protected override void OnDisable()
     {
         base.OnDisable();
-        soundInvoker.OnDisable();
+        
+        //할당한 이벤트 제거
+        battleSoundManager.OnDisable();
+        cursorControl.OnDisable();
     }
 
 
@@ -52,8 +58,10 @@ public class BattleManager : Singleton<BattleManager>
         levelRewardManager.Init(levelSystem);
 
         //(효과음)사운드 인보커 초기화
-        soundInvoker = new FMODSoundManager();
-        soundInvoker.Init(soundStorage);
+        battleSoundManager = new FMODSoundManager();
+        battleSoundManager.Init(sfxSoundStorage);
+
+        battleSoundManager.PlayBGM(bgm);
 
         //아이템 데이터 딕셔너리에 데이터 저장
         itemDataDic.Clear();
@@ -76,10 +84,9 @@ public class BattleManager : Singleton<BattleManager>
         
         //경험치 구 사전 생성
         levelSystem.PreSpawnExpItems();
-
-     
-        //전투시에는 커서잠금이 필요
-        //Cursor.lockState = CursorLockMode.Locked; 
+        
+        //커서 시스템 기본 생성시 커서를 잠금 상태로 설정합니다.
+        cursorControl = new CursorControl();
     }
 
     private void Update()

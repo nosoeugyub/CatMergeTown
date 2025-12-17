@@ -1,22 +1,38 @@
-using FMODUnity;
 using FMOD.Studio;
-
+using FMODUnity;
+using System;
+using static UnityEngine.Rendering.DebugUI;
 
 public class FMODSoundManager
 {
-    private FMODSoundStorage soundStorage;
-    public void Init(FMODSoundStorage soundStorage)
+    private EventInstance bgmInstance;
+    private EventReference bgmReference;
+
+    private FMODSoundStorage sfxSoundStorage;
+
+    private const float NormalVolume = 0f;
+    private const float SmallVolume= 1f;
+    
+
+
+
+    public void Init(FMODSoundStorage sfxSoundStorage)
     {
-        this.soundStorage = soundStorage;
-        BattleEventBus.Instance.Subscribe<SoundInvokeEvent>(PlayOneShot_Parameter);
+        this.sfxSoundStorage = sfxSoundStorage;
+        BattleEventBus.Instance.Subscribe<SFXSoundInvokeEvent>(PlayOneShot_Parameter);
+        BattleEventBus.Instance.Subscribe<RewardSelectStartEvent>(OnRewardSelectStart);
+        BattleEventBus.Instance.Subscribe<RewardSelectEndEvent>(OnRewardSelectEnd);
+
     }
     public void OnDisable()
     {
-        BattleEventBus.Instance.Unsubscribe<SoundInvokeEvent>(PlayOneShot_Parameter);
+        BattleEventBus.Instance.Unsubscribe<SFXSoundInvokeEvent>(PlayOneShot_Parameter);
+        BattleEventBus.Instance.Unsubscribe<RewardSelectStartEvent>(OnRewardSelectStart);
+        BattleEventBus.Instance.Unsubscribe<RewardSelectEndEvent>(OnRewardSelectEnd);
     }
 
     //FMOD 내 이벤트들에 대한 사운드를 호출해줍니다.(일반 효과음만 처리)
-    public void PlayOneShot_Parameter(SoundInvokeEvent soundEvent)
+    public void PlayOneShot_Parameter(SFXSoundInvokeEvent soundEvent)
     {
         EventInstance instance;
         if (soundEvent.soundType == SoundType.None)
@@ -42,7 +58,7 @@ public class FMODSoundManager
         }
         else
         {
-            instance = RuntimeManager.CreateInstance(soundStorage.GetEvent(soundEvent.soundType));
+            instance = RuntimeManager.CreateInstance(sfxSoundStorage.GetEvent(soundEvent.soundType));
         }
 
 
@@ -55,7 +71,36 @@ public class FMODSoundManager
 
     }
 
-    
+    public void PlayBGM(EventReference bgmEvent)
+    {
+        bgmInstance = RuntimeManager.CreateInstance(bgmEvent);
+        bgmReference = bgmEvent;
+
+        // 5. 재생
+        bgmInstance.start();
+    }
+
+    public void StopBGM()
+    {
+        if (bgmInstance.isValid())
+        {
+            // ALLOWFADEOUT: FMOD 이벤트의 AHDSR 설정에 따라 부드럽게 꺼짐
+            bgmInstance.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
+            bgmInstance.release(); // 메모리 해제 예약
+        }
+    }
+
+    private void OnRewardSelectStart(RewardSelectStartEvent e)
+    {
+        bgmInstance.setParameterByName("IsPaused", SmallVolume);
+    }
+
+    private void OnRewardSelectEnd(RewardSelectEndEvent e)
+    {
+        bgmInstance.setParameterByName("IsPaused", NormalVolume);
+    }
+
+
 }
 
 

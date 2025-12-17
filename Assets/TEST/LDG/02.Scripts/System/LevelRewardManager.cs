@@ -31,6 +31,7 @@ public class LevelRewardManager : MonoBehaviour
         // 2. 이벤트 연결 (구독)
         levelSystem.OnLevelUpSequenceStart += ShowRewardSlot;
 
+
         // 3. UI 내부 초기화
         levelRewardPanel.ClosedPanel += ClosePanel;
         levelRewardPanel.ClosedPanel += levelSystem.EndRewardSequence;
@@ -78,6 +79,9 @@ public class LevelRewardManager : MonoBehaviour
     public void ShowRewardSlot()
     {
         RewardPanel.SetActive(true);
+
+        //배경음 볼륨 줄이기 + 커서 활성화
+        BattleEventBus.Instance.Publish<RewardSelectStartEvent>(new RewardSelectStartEvent());
 
         _cachedCandidateList.Clear();
         ApplySlotItems.Clear();
@@ -128,7 +132,7 @@ public class LevelRewardManager : MonoBehaviour
     private void ClosePanel()
     {
         RewardPanel.SetActive(false);
-
+        BattleEventBus.Instance.Publish<RewardSelectEndEvent>(new RewardSelectEndEvent());
     }
 
 }

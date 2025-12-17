@@ -12,8 +12,8 @@ public class ExpOrb : MonoBehaviour
 
     public void Collect()
     {
-        var soundInvokeEvent = new SoundInvokeEvent(collectSound, transform.position);
-        BattleEventBus.Instance.Publish(soundInvokeEvent);
+        var SFXSoundInvokeEvent = new SFXSoundInvokeEvent(collectSound, transform.position);
+        BattleEventBus.Instance.Publish(SFXSoundInvokeEvent);
 
         ObjectPool.Instance.ReturnObjectToPool(this.gameObject);
     }

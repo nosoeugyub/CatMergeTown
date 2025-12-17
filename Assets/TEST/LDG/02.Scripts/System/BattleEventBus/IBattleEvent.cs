@@ -19,7 +19,7 @@ public struct ItemGetEvent : IBattleEvent
 
 }
 
-public struct SoundInvokeEvent : IBattleEvent
+public struct SFXSoundInvokeEvent : IBattleEvent
 {
     //어떤 (사운드)이벤트를 호출할지 + (어디에서)
     public EventReference eventReference;
@@ -29,11 +29,11 @@ public struct SoundInvokeEvent : IBattleEvent
     public SoundType soundType;
 
     public string parameterName;
-    public float parameterValue; 
+    public float parameterValue;
     public string parameterLabel;
 
 
-    public SoundInvokeEvent(SoundType sType, Vector3 pos)
+    public SFXSoundInvokeEvent(SoundType sType, Vector3 pos)
     {
         eventReference = new EventReference();
         position = pos;
@@ -43,7 +43,7 @@ public struct SoundInvokeEvent : IBattleEvent
         parameterLabel = null;
     }
 
-    public SoundInvokeEvent(EventReference refEvent, Vector3 pos)
+    public SFXSoundInvokeEvent(EventReference refEvent, Vector3 pos)
     {
         eventReference = refEvent;
         position = pos;
@@ -54,7 +54,7 @@ public struct SoundInvokeEvent : IBattleEvent
     }
 
     // 파라미터 (float) 사용하는 경우
-    public SoundInvokeEvent(EventReference refEvent, Vector3 pos, string pName, float pValue)
+    public SFXSoundInvokeEvent(EventReference refEvent, Vector3 pos, string pName, float pValue)
     {
         eventReference = refEvent;
         position = pos;
@@ -65,7 +65,7 @@ public struct SoundInvokeEvent : IBattleEvent
     }
 
     // 파라미터 (Label) 사용하는 경우
-    public SoundInvokeEvent(EventReference refEvent, Vector3 pos, string pName, string pLabel)
+    public SFXSoundInvokeEvent(EventReference refEvent, Vector3 pos, string pName, string pLabel)
     {
         eventReference = refEvent;
         position = pos;
@@ -76,3 +76,6 @@ public struct SoundInvokeEvent : IBattleEvent
     }
 
 }
+
+public struct RewardSelectStartEvent : IBattleEvent { }
+public struct RewardSelectEndEvent : IBattleEvent { }
