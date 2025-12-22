@@ -20,7 +20,7 @@ public class PopupText : MonoBehaviour
     private float lifeTime = 1f; //출력될 시간 서서히 페이드 아웃됨
 
     //위로 흐르는 속도
-    private const float flowSpeed = 2f;
+    private const float flowSpeed = 1f;
 
     private void Awake()
     {

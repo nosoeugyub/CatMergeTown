@@ -98,6 +98,11 @@ public class Enemy : Combatant
     protected override void Update()
     {
         base.Update();
+        UpdateAI();
+    }
+
+    protected virtual void UpdateAI()
+    {
         stateMachine.Update();
     }
 

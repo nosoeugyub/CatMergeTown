@@ -2994,10 +2994,10 @@ MonoBehaviour:
   rb: {fileID: 0}
   agent: {fileID: 0}
   knockBackForce: 2
-  knockBackDuration: 0.4
+  knockBackDuration: 0.2
   _renderer: {fileID: 1763766464339703070}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.15
+  flashDuration: 0.1
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

@@ -102,6 +102,8 @@ public class LevelRewardManager : MonoBehaviour
             AddRewardSlot();
         }
         levelRewardPanel.SetSlotUI(ApplySlotItems); //실제 아이템에 대한 데이터를 슬롯에다 전달해주는 코드
+
+        Time.timeScale = 0f;
     }
 
     private void AddRewardSlot()
@@ -170,6 +172,8 @@ public class LevelRewardPanel
     public void CloseUI()
     {
         ClosedPanel?.Invoke();
+
+        Time.timeScale = 1f;
     }
 
 }
