@@ -302,9 +302,18 @@ public class PlayerCarrier : MonoBehaviour
     private void UpdateGamePlayData(ItemData itemData)
     {
         if (_isWorker) return;
+
+        // 1. 기존 재화(돈) 증가 로직
         if (Utill_Standard._poolToCurrencyMap.TryGetValue(itemData.prefabType, out CurrencyType currencyType))
         {
             CurrencyManager.Instance.AddCurrency(currencyType, new LargeNumber(1));
+        }
+
+        // 2. ★ 인벤토리 시스템에 아이템 추가 (이 부분이 꼭 있어야 합니다!)
+        if (InventorySystem.Instance != null)
+        {
+            // 아이템 데이터와 수량(1개)을 넘겨줌
+            InventorySystem.Instance.AddItem(itemData, 1);
         }
     }
 

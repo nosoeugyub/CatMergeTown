@@ -87105,7 +87105,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3060083751051041463, guid: d5dd5f779610abd469cf6c5e93e97534, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 359703993}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d5dd5f779610abd469cf6c5e93e97534, type: 3}
 --- !u!1001 &168771258
@@ -180941,7 +180944,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   totalInventorySize: 37
   slots: []
-  inventoryCanvasPrefab: {fileID: 3565203361528184383, guid: 625b13aedc343414588a820e82c7fce9, type: 3}
+  inventoryUIObject: {fileID: 0}
 --- !u!4 &333226474
 Transform:
   m_ObjectHideFlags: 0
@@ -196312,11 +196315,11 @@ Transform:
   m_GameObject: {fileID: 359703991}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 137.35, y: 14.31, z: 137.2}
+  m_LocalPosition: {x: 2.2650146, y: 4.3118334, z: 72.43291}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1793710823}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &359927029
 PrefabInstance:
@@ -851813,7 +851816,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1623329878
 Transform:
   m_ObjectHideFlags: 0
@@ -970403,7 +970406,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1853022609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1125400,7 +1125403,6 @@ SceneRoots:
   - {fileID: 1623329878}
   - {fileID: 385438176}
   - {fileID: 1911088356}
-  - {fileID: 359703993}
   - {fileID: 168694341}
   - {fileID: 662144024}
   - {fileID: 3810384680908233489}

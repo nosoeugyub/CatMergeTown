@@ -4,7 +4,7 @@ using UnityEngine;
 using static Utill_Eum;
 
 
-
+[System.Serializable]
 public class ItemData
 {
     public int id;              // 아이템 고유 ID (저장/로드 시 필수)
