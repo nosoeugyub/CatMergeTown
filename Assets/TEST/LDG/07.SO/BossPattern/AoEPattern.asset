@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75666a2a5eeb4e544b9f5200af92b456, type: 3}
+  m_Name: AoEPattern
+  m_EditorClassIdentifier: 
+  patternName: AoE
+  <PatternPriority>k__BackingField: 3
+  duration: 5
+  telegraphData:
+    effectPrefabName: TelegraphAoE
+    duration: 3
+    scale: {x: 10, y: 10, z: 10}
+    overrideMaterial: {fileID: 2100000, guid: fa365501aab506040b87d82e4bc8c2f3, type: 2}
+    startColor: {r: 1, g: 0, b: 0, a: 0.2}
+    endColor: {r: 1, g: 0, b: 0, a: 0.8}
+    progressCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    yOffset: 0.05
+    rotationOffset: {x: -90, y: 0, z: 0}
+    followOwnerPosition: 0
+    lookAtTarget: 0
+    trackTarget: 0
+    lockYAxis: 1
+  AttackEffectObj: {fileID: 8378648546881499446, guid: 867c572a5be680d42a042d2349f10143, type: 3}
+  damage: 30
+  stateChangeIgnoreFlags: 9
+  explosionRadius: 30
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 0

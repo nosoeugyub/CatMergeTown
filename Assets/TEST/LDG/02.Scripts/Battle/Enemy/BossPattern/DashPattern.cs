@@ -4,56 +4,62 @@ using UnityEngine;
 public class DashPatternSO : BossPatternSO
 {
     public float dashSpeed = 20f;
-    public GameObject decalPrefab; // 데칼 프리팹
-
     private float _timer;
-    private Vector3 _targetPos;
-    private GameObject _currentDecal;
+    private Vector3 dashDirection;
+
+    private TelegraphVisualizer visualizer;
+
+    public override bool CanExecute(Enemy context)
+    {
+        if(context.CanAttack)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
 
     public override void Enter(Enemy context)
     {
         IsFinished = false;
         _timer = 0f;
 
-        // 1. 돌진 위치 설정 (플레이어 방향 등)
-        _targetPos = context.Target.position;
+        // 1. 돌진 위치 방향 설정
+        dashDirection = (context.Target.position - context.transform.position).normalized;
 
-        // 2. 데칼 생성 및 방향 설정
-        if (decalPrefab != null)
-        {
-            _currentDecal = Instantiate(decalPrefab, context.transform.position, Quaternion.identity);
-            // 데칼 크기나 방향 조절 로직 추가
-        }
+        //풀링된 곳에서 가져오기
+        visualizer = ObjectPool.Instance.GetObjectFromPool(telegraphData.effectPrefabName).GetComponent<TelegraphVisualizer>();
+        visualizer.gameObject.SetActive(true);
+        visualizer.Initialize(telegraphData, telegraphData.rotationOffset, context.transform, context.Target);
+
+
     }
 
     public override void Execute(Enemy context)
     {
         _timer += Time.deltaTime;
 
-        if (_timer < preparationTime)
+        if (_timer < telegraphData.duration)
         {
             // 대기 시간: 데칼 가시성 유지 및 기 모으는 연출
             return;
         }
 
         // 3. 실제 돌진 로직
-        //context.transform.position = Vector3.MoveTowards(
-        //    context.transform.position,
-        //    _targetPos,
-        //    dashSpeed * Time.deltaTime
-        //);
+        context.transform.position += dashDirection * dashSpeed * Time.deltaTime;
 
         // 도착 여부 확인
-        //if (Vector3.Distance(context.transform.position, _targetPos) < 0.1f)
-        //{
-        //    IsFinished = true;
-        //}
+        if (_timer >= duration)
+        {
+            IsFinished = true;
+        }
     }
 
     public override void Exit(Enemy context)
     {
         // 4. 정리 작업
-        if (_currentDecal != null) Destroy(_currentDecal);
         Debug.Log($"{patternName} 패턴 종료");
     }
 

@@ -13,7 +13,46 @@ MonoBehaviour:
   m_Name: DashPattern
   m_EditorClassIdentifier: 
   patternName: Dash
-  preparationTime: 2
+  <PatternPriority>k__BackingField: 1
+  duration: 3
+  telegraphData:
+    effectPrefabName: TelegraphDash
+    duration: 2
+    scale: {x: 10, y: 20, z: 1}
+    overrideMaterial: {fileID: 2100000, guid: 5ce4ac15412effb4e8e9fa2f6f4bf0b3, type: 2}
+    startColor: {r: 0.5849056, g: 0.38901743, b: 0.38901743, a: 0.2}
+    endColor: {r: 1, g: 0, b: 0, a: 0.8}
+    progressCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    yOffset: 0.01
+    rotationOffset: {x: 90, y: 0, z: 0}
+    followOwnerPosition: 0
+    lookAtTarget: 1
+    trackTarget: 0
+    lockYAxis: 1
+  AttackEffectObj: {fileID: 0}
+  damage: 20
   stateChangeIgnoreFlags: 3
-  dashSpeed: 20
-  decalPrefab: {fileID: 0}
+  dashSpeed: 40
