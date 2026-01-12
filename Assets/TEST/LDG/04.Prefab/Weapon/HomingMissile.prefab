@@ -98,8 +98,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <weaponData>k__BackingField: {fileID: 11400000, guid: 863e7bbf6db732a418602b28bfcf837a, type: 2}
   gizmoColor: {r: 1, g: 0, b: 0, a: 1}
+  effectVisual: {fileID: 0}
+  soundEvent:
+    Guid:
+      Data1: -202342783
+      Data2: 1237690209
+      Data3: -167970683
+      Data4: -1215421130
+    Path: event:/Attack/Attack
   <currentLevel>k__BackingField: 0
   <currentCooldown>k__BackingField: 0
   <currentDuration>k__BackingField: 0
   maxHitTargets: 50
   hitColliders: []
+  checkRange: 0

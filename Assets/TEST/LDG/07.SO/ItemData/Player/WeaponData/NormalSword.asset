@@ -16,6 +16,7 @@ MonoBehaviour:
   <Name>k__BackingField: normalSword
   <Icon>k__BackingField: {fileID: 0}
   <Description>k__BackingField: 
+  <W_Type>k__BackingField: 1
   <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 8697ff0252722164ca74e23234d535ee, type: 3}
   MaxLevel: 5
   <ProjectileName>k__BackingField: 
@@ -26,28 +27,28 @@ MonoBehaviour:
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 15
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 20
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 25
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 30
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{f3f07e81-a761-49c5-85f8-fcf536258eb7}">
-		<property name="note" />
 		<property name="name">
 			<value>Attack</value>
 		</property>
@@ -79,9 +78,9 @@
 	</object>
 	<object class="ParameterProxy" id="{cdc2a686-e1df-4a54-a281-2135938c6242}">
 		<relationship name="modules">
-			<destination>{147c57a9-87bf-4bf1-9e44-64be5b8f3b1e}</destination>
-			<destination>{0ad52cc2-c7b6-499e-996c-1b074d7201af}</destination>
 			<destination>{a4211e1e-2121-4098-9402-261c77d459f9}</destination>
+			<destination>{0ad52cc2-c7b6-499e-996c-1b074d7201af}</destination>
+			<destination>{147c57a9-87bf-4bf1-9e44-64be5b8f3b1e}</destination>
 		</relationship>
 		<relationship name="preset">
 			<destination>{e44f0047-d455-4b28-8c68-f576e1944b8a}</destination>
@@ -105,13 +104,16 @@
 	</object>
 	<object class="MixerBusPanner" id="{4e2408f4-34c7-4d7a-af52-ed8f62075b82}" />
 	<object class="EventSound" id="{147c57a9-87bf-4bf1-9e44-64be5b8f3b1e}">
+		<property name="start">
+			<value>1</value>
+		</property>
 		<relationship name="event">
 			<destination>{ccd96587-66d5-412d-b59a-69439ed8c93c}</destination>
 		</relationship>
 	</object>
 	<object class="EventSound" id="{0ad52cc2-c7b6-499e-996c-1b074d7201af}">
 		<property name="start">
-			<value>1</value>
+			<value>3</value>
 		</property>
 		<relationship name="event">
 			<destination>{538da8bb-975f-4a97-b1db-9fac90d17d2d}</destination>

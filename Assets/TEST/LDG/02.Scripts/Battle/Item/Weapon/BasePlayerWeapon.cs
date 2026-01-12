@@ -1,12 +1,22 @@
 using UnityEngine;
+using FMODUnity;
+using FMOD.Studio;
+
+using static Utill_Standard;
 
 public abstract class BasePlayerWeapon : MonoBehaviour
 {
     [field: SerializeField] public WeaponDataSO weaponData {get; private set; }
     [SerializeField] private Color gizmoColor = Color.red;
 
+    //이펙트(파티클 또는 메쉬)
     [SerializeField] protected GameObject effectVisual;
-    protected ParticleModifier _currentModifier;
+    protected IWeaponEffect weaponEffect;
+
+    //사운드
+    [SerializeField] protected EventReference soundEvent;
+    EventInstance soundInstance;
+
 
     // 런타임(게임 중) 변하는 데이터
     [field: SerializeField] public int currentLevel { get; private set; } = 0;
@@ -16,33 +26,42 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     [SerializeField] protected int maxHitTargets = 20;
     [SerializeField] protected Collider[] hitColliders;
     protected WeaponStat currentStats; // 현재 레벨의 스탯 캐싱
-    protected Transform owner; //현재 무기 장착중인 플레이어 트랜스폼
+    protected Transform owner; //현재 무기 장착중인 플레이어 트랜스폼(무기 범위 계산용)
+    protected Transform effectPoint; //현재 무기의 이펙트를 설정할 위치
+    
     protected DistanceComparer distanceComparer = new DistanceComparer(); //거리 별 타겟팅을 위한 비교자 클래스
 
     protected bool isActiveDuration = false;
+
+
+    public float checkRange = 0;
+
 
     protected virtual void Awake()
     {
         // 인스펙터에 입력된 값으로 배열 생성
         hitColliders = new Collider[maxHitTargets];
+
+        checkRange = weaponData.GetStat(0).AttackRange;
     }
 
-
-
-    // 초기화
+    //초기화(무기에 대한 공격 범위 계산용 트랜스폼 할당, 이펙트 X)
     public void Initialize(Transform owner)
     {
         this.owner = owner;
     }
-
+    //초기화(무기에 대한 공격 범위 계산용 트랜스폼 할당, 이펙트 O)
+    public void Initialize(Transform owner, Transform effectPoint)
+    {
+        this.owner = owner;
+        this.effectPoint = effectPoint;
+    }    
 
     protected virtual void Start()
     {
         // 초기화 (1레벨 스탯 적용)
         ApplyStats();
         EffectModifiy();
-
-
     }
 
     protected virtual void Update()
@@ -69,6 +88,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
 
             if (currentCooldown >= weaponData.GetStat(currentLevel).AttackCoolTime)
             {
+                InvokeSound();
                 Attack();
                 isActiveDuration = true;
                 currentCooldown = 0f;
@@ -76,10 +96,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
                 return;
             }
         }
-
-       
     }
-
 
     // 레벨업 시 외부에서 호출
     public void LevelUp()
@@ -105,15 +122,15 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     //이펙트 생성(있으면 패스) 및 수치값 적용
     private void EffectModifiy()
     {
-        if (_currentModifier == null)
+        if (weaponEffect == null)
         {
             // 파티클 생성 (owner는 부모 transform)
-            GameObject currentParticleObj = Instantiate(effectVisual, owner);
+            GameObject currentParticleObj = Instantiate(effectVisual, effectPoint);
 
             // 컴포넌트를 가져와서 멤버 변수(_cachedModifier)에 저장
-            if (currentParticleObj.TryGetComponent(out ParticleModifier modifier))
+            if (currentParticleObj.TryGetComponent(out IWeaponEffect weaponEffect))
             {
-                _currentModifier = modifier;
+                this.weaponEffect = weaponEffect;
             }
             else
             {
@@ -122,9 +139,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
                 return;
             }
         }
-
-        _currentModifier.Initialize(currentStats.AttackDuration, currentStats.AttackRange);
-
+        weaponEffect.InitEffect(currentStats.AttackDuration, currentStats.AttackRange);
     }
 
     // 진화 처리
@@ -139,13 +154,40 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     {
         return weaponData.GetStat(currentLevel).Attack;
     }
+
     /// <summary>
     /// 0부터 시작하지만 실제 레벨은 +1된 값으로 반환
     /// </summary>
-    /// <returns></returns>
     public int GetLevel()
     {
         return currentLevel+1; 
+    }
+
+
+    //사운드 관련 메서드
+    private void InitWeaponSound()
+    {
+        soundInstance = RuntimeManager.CreateInstance(soundEvent);
+
+        if(effectPoint != null)
+        {
+            soundInstance.set3DAttributes(RuntimeUtils.To3DAttributes(effectPoint.position));
+        }
+        else
+        {
+            soundInstance.set3DAttributes(RuntimeUtils.To3DAttributes(vector3zero));
+        }
+
+            soundInstance.setParameterByNameWithLabel("WeaponType", FMODParameter.ToWeaponTypeLabel(weaponData.W_Type));
+    }
+
+    protected void InvokeSound()
+    {
+        InitWeaponSound();
+
+        soundInstance.start();
+
+        soundInstance.release();
     }
 
 
@@ -163,21 +205,15 @@ public abstract class BasePlayerWeapon : MonoBehaviour
         // 2. 현재 레벨의 공격 사거리를 가져옵니다.
         // (디버깅 목적이므로 편의상 레벨 0의 스탯을 사용하거나, 현재 레벨 스탯을 사용합니다.)
         // 여기서는 가장 보수적인 레벨 0의 스탯을 가져오는 것을 추천합니다.
-        float currentRange = weaponData.GetStat(0).AttackRange;
+        //float currentRange = weaponData.GetStat(0).AttackRange;
+        float currentRange = checkRange;
 
         // 3. 기즈모 색상 설정
         Gizmos.color = gizmoColor;
+        
+        
 
         Gizmos.DrawWireSphere(transform.position, currentRange);
     }
 
-
-
-
-
-
 }
- 
-
-    
-

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="AudioFile" id="{527e199b-f753-4bc8-8976-30de9cc54706}">
 		<property name="assetPath">
 			<value>Phantom_Galaxy.mp3</value>

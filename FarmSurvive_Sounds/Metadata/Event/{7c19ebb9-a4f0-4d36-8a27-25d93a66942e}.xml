@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{7c19ebb9-a4f0-4d36-8a27-25d93a66942e}">
 		<property name="name">
 			<value>BeAttacked</value>
@@ -76,6 +76,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{c7b02e3e-ed13-4217-aac7-a93561a3dd57}">
+		<property name="volume">
+			<value>-5.5</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{1f9dad8c-02bb-4482-95fb-86b2be1924ef}</destination>
 		</relationship>

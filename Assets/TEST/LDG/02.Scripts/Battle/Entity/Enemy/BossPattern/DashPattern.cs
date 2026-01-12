@@ -10,6 +10,17 @@ public class DashPatternSO : BossPatternSO
     private Vector3 _targetPos;
     private GameObject _currentDecal;
 
+    public override bool CanExecute(Enemy context)
+    {
+        //현재 상태 변화 무시 플래그에 걸린다면 패스 아니라면 무시
+        //if (stateChangeIgnoreFlags == 적의 현재 상태)
+        //return true;            
+        //else
+        //return false;
+    
+        return true;
+    }
+
     public override void Enter(Enemy context)
     {
         IsFinished = false;

@@ -100,11 +100,19 @@ MonoBehaviour:
   <weaponData>k__BackingField: {fileID: 11400000, guid: 3695fde250c48de4885d287b2ad1cd49, type: 2}
   gizmoColor: {r: 1, g: 0, b: 0, a: 1}
   effectVisual: {fileID: 44147885804115936, guid: 97478548fd252154ca84314233a7b6a4, type: 3}
+  soundEvent:
+    Guid:
+      Data1: -202342783
+      Data2: 1237690209
+      Data3: -167970683
+      Data4: -1215421130
+    Path: event:/Attack/Attack
   <currentLevel>k__BackingField: 0
   <currentCooldown>k__BackingField: 0
   <currentDuration>k__BackingField: 0
   maxHitTargets: 30
   hitColliders: []
+  checkRange: 0
 --- !u!1 &3617438590260549652
 GameObject:
   m_ObjectHideFlags: 0

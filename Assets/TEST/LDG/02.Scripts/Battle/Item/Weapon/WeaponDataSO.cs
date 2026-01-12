@@ -12,6 +12,9 @@ public class WeaponDataSO : BattleItemData
     [field: Header("레벨별 성장 스탯")]
     [SerializeField] private List<WeaponStat> statsPerLevel;
 
+    //[field: Header("무기 효과음")]
+    //[field: SerializeField] public  EvolutionWeapon { get; private set; }
+
 
     public WeaponStat GetStat(int level =0)
     {

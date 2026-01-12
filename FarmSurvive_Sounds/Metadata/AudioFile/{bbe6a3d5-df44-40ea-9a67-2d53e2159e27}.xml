@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="AudioFile" id="{bbe6a3d5-df44-40ea-9a67-2d53e2159e27}">
 		<property name="assetPath">
 			<value>Death.mp3</value>

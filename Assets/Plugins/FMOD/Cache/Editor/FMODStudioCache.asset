@@ -35,10 +35,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/SFX.bank
   Name: SFX
   StudioPath: bank:/SFX
-  lastModified: 639014309273096425
+  lastModified: 639031422265632924
   FileSizes:
   - Name: Desktop
-    Value: 100480
+    Value: 100544
   Exists: 1
 --- !u!114 &-6997098545714261408
 MonoBehaviour:
@@ -83,10 +83,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639015977996905901
+  lastModified: 639031395856245862
   FileSizes:
   - Name: Desktop
-    Value: 1036
+    Value: 1074
   Exists: 1
 --- !u!114 &-4845664106808572991
 MonoBehaviour:
@@ -196,10 +196,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/BGM.bank
   Name: BGM
   StudioPath: bank:/BGM
-  lastModified: 639015977996842662
+  lastModified: 639031395856186151
   FileSizes:
   - Name: Desktop
-    Value: 8016096
+    Value: 8016416
   Exists: 1
 --- !u!114 &-2105142185570625261
 MonoBehaviour:
@@ -376,7 +376,7 @@ MonoBehaviour:
   StringsBanks:
   - {fileID: 379751803501414701}
   cacheVersion: 131857
-  cacheTime: 639015977996925925
+  cacheTime: 639031422265632924
   SerializableEventsDict:
   - key: event:/BGM/Battle
     index: 0
@@ -436,10 +436,10 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639015977996925925
+  lastModified: 639031395856270980
   FileSizes:
   - Name: Desktop
-    Value: 1266
+    Value: 1278
   Exists: 1
 --- !u!114 &954393624818036776
 MonoBehaviour:
@@ -698,17 +698,19 @@ MonoBehaviour:
   Name: WeaponType
   StudioPath: 
   Min: 0
-  Max: 2
-  Default: 0
+  Max: 4
+  Default: 1
   ID:
     data1: 2950988645
     data2: 53193174
   Type: 2
   IsGlobal: 0
   Labels:
-  - Sword
-  - DamageField
-  - Throw
+  - None
+  - Melee
+  - Ranged
+  - AoE
+  - Buff
   Exists: 1
 --- !u!114 &6351204844259596333
 MonoBehaviour:

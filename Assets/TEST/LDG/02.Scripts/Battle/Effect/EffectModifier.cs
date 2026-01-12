@@ -3,7 +3,7 @@ using UnityEngine;
 
 //게임 내 무기마다 고유의 파티클을 가지고 있고 무기의 효과 범위나 유지 시간들이 변동될 수 있기에
 //파티클 시스템에서 현재 설정되어있는 시간 또는 사이즈를 쉽게 조절 할 수 있도록 합니다.
-public class ParticleModifier : MonoBehaviour
+public class EffectModifier : MonoBehaviour, IWeaponEffect
 {
     [SerializeField] private ParticleSystem currenParticleSystem;
 
@@ -18,7 +18,7 @@ public class ParticleModifier : MonoBehaviour
     /// </summary>
     /// <param name="lifeTime"></param>
     /// <param name="range"></param>
-    public void Initialize(float lifeTime, float range)
+    public void InitEffect(float lifeTime, float range)
     {
         if (currenParticleSystem == null) return;
 

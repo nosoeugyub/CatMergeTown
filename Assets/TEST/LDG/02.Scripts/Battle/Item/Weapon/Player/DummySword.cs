@@ -8,6 +8,8 @@ public class DummySword : BasePlayerWeapon
 
     public override void Attack()
     {
+        weaponEffect.PlayEffect();
+
         int currentDamage = CalculateDamage();
 
         int enemyLayerMask = 1 << LayerMask.NameToLayer("Enemy");

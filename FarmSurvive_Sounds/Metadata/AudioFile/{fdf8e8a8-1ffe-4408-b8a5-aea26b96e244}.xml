@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="AudioFile" id="{fdf8e8a8-1ffe-4408-b8a5-aea26b96e244}">
 		<property name="assetPath">
 			<value>Sword.mp3</value>

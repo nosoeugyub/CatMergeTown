@@ -154,6 +154,7 @@ public class LevelRewardPanel
         for (int i = 0; i < rewardSlots.Count; i++)
         {
             rewardSlots[i].ApplyEvent(ClosedPanel);
+            rewardSlots[i].ApplyEvent(CloseUI);
         }
 
         exitButton.onClick.AddListener(CloseUI); //UI 닫기 이벤트 적용

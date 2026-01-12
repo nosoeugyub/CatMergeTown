@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{5a52b3c9-2cae-49ed-97be-e3f8ad3545a4}">
 		<property name="name">
 			<value>Btn_Click</value>

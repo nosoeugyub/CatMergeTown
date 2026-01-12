@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{ccd96587-66d5-412d-b59a-69439ed8c93c}">
 		<property name="name">
 			<value>Sword</value>
@@ -129,6 +129,9 @@
 	<object class="MixerBusPanner" id="{3aa5af2a-f5a4-4d28-86b5-fe3997bbcfca}" />
 	<object class="MixerBusFader" id="{7f31e873-433a-41b8-af30-d709471516db}" />
 	<object class="SingleSound" id="{c1a0cb2d-767b-488d-b4b2-bc03e07f9c81}">
+		<property name="startOffset">
+			<value>5</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{fdf8e8a8-1ffe-4408-b8a5-aea26b96e244}</destination>
 		</relationship>

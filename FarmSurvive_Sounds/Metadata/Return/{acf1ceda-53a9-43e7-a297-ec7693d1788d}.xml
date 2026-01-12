@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="MixerReturn" id="{acf1ceda-53a9-43e7-a297-ec7693d1788d}">
 		<property name="overridingInputFormat">
 			<value>2</value>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{2f0963bb-dc2f-48d0-827f-8c5d1fa21ba7}">
 		<property name="name">
 			<value>Battle 2</value>
@@ -230,27 +230,27 @@
 			<destination>{03ee4d06-aedc-4572-89a2-4574a7d3d6ff}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{640a57f7-9eaf-4ba4-b269-b977211b57d1}</destination>
 			<destination>{3436e77e-5a14-4ef1-8846-a33d4099853c}</destination>
+			<destination>{640a57f7-9eaf-4ba4-b269-b977211b57d1}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{bb61a431-3685-4e7b-8566-517741a0dfbe}" />
 	<object class="MixerBusFader" id="{2de4ce89-7d43-49f4-adaa-dbd6bbef0f2d}" />
 	<object class="MixerBusFader" id="{04bca793-963d-44ce-b2b5-a45e3a806cd3}" />
-	<object class="AutomationPoint" id="{640a57f7-9eaf-4ba4-b269-b977211b57d1}">
-		<property name="position">
-			<value>0.050082101806239739</value>
-		</property>
-		<property name="value">
-			<value>3.81469727e-06</value>
-		</property>
-	</object>
 	<object class="AutomationPoint" id="{3436e77e-5a14-4ef1-8846-a33d4099853c}">
 		<property name="position">
 			<value>0.99835796387520526</value>
 		</property>
 		<property name="value">
 			<value>-20</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{640a57f7-9eaf-4ba4-b269-b977211b57d1}">
+		<property name="position">
+			<value>0.050082101806239739</value>
+		</property>
+		<property name="value">
+			<value>3.81469727e-06</value>
 		</property>
 	</object>
 </objects>

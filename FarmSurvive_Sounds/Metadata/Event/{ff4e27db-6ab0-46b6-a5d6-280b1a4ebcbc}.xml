@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<objects serializationModel="Studio.02.02.00">
+<objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{ff4e27db-6ab0-46b6-a5d6-280b1a4ebcbc}">
 		<property name="name">
 			<value>Battle</value>
@@ -279,8 +279,8 @@
 			<destination>{f89b35e9-5cb1-4191-ae07-1b26e6f81b81}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{80c8486b-61e0-44e2-b847-8109c10a71a6}</destination>
 			<destination>{dddf50e2-f2f0-4446-89bd-c10410c1217e}</destination>
+			<destination>{80c8486b-61e0-44e2-b847-8109c10a71a6}</destination>
 		</relationship>
 	</object>
 	<object class="AutomationCurve" id="{c7249053-0953-42b5-8d35-a7a5a78cf0c2}">
@@ -292,20 +292,20 @@
 			<destination>{e2d01628-e5d9-485d-9ef7-3dd220cf64f2}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationPoint" id="{80c8486b-61e0-44e2-b847-8109c10a71a6}">
-		<property name="position">
-			<value>1.043024644393534</value>
-		</property>
-		<property name="value">
-			<value>-12</value>
-		</property>
-	</object>
 	<object class="AutomationPoint" id="{dddf50e2-f2f0-4446-89bd-c10410c1217e}">
 		<property name="position">
 			<value>10</value>
 		</property>
 		<property name="value">
 			<value>0</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{80c8486b-61e0-44e2-b847-8109c10a71a6}">
+		<property name="position">
+			<value>1.043024644393534</value>
+		</property>
+		<property name="value">
+			<value>-12</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{9cadc082-169e-477f-8174-58ca2ebd75ba}">
