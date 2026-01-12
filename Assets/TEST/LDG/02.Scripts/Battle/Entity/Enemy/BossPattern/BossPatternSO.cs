@@ -28,7 +28,14 @@ public abstract class BossPatternSO : ScriptableObject
     /// <summary>
     /// 대기 시간(공격 전 해당 시간 동안 공격할 범위를 표시해줍니다.)
     /// </summary>
-    public float preparationTime = 1.0f; // 대기 시간
+    public float duration = 3f; //총 수행 시간
+
+    public TelegraphData telegraphData; //공격 범위 표시
+
+    public GameObject AttackEffectObj; //공격 시 보여주는 이펙트 오브젝트
+
+    public int damage;
+
 
     /// <summary>
     /// 무시할 상태 변화 플래그 설정
