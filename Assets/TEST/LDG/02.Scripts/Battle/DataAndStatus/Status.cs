@@ -57,14 +57,18 @@ public class ProjectileData
     //폭발 시 범위
     [field: SerializeField] public float ExplosionRange { get; private set; }
 
+    //공격 시 넉백 데이터
+    [field: SerializeField] public HitContext _HitContext { get; private set; }
+
 
     // 생성자 (필수 데이터 + 직선용 데이터 기본 세팅)
-    public ProjectileData(Vector3 firePoint, int finalDamage, float explosionRange = 2f, float lifeTime = 2f)
+    public ProjectileData(Vector3 firePoint, HitContext context, int finalDamage, float explosionRange = 2f, float lifeTime = 2f)
     {
         FirePoint = firePoint;
         FinalDamage = finalDamage;
         LifeTime = lifeTime;
         ExplosionRange = explosionRange;
+        _HitContext = context;
 
         // 기본값 초기화
         Direction = Vector3.forward;

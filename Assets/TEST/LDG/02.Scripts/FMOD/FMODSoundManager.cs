@@ -1,8 +1,7 @@
 using FMOD.Studio;
 using FMODUnity;
 using System;
-using static UnityEngine.Rendering.DebugUI;
-
+using static GlobalEnum;
 public class FMODSoundManager
 {
     private EventInstance bgmInstance;
@@ -103,36 +102,3 @@ public class FMODSoundManager
 
 }
 
-
-public enum SoundState
-{
-    None = 0,
-
-    //수확 관련 사운드
-    //Crop, Seed, Water
-
-    //전투 관련 사운드
-    
-        //공격
-        Sword_Slash = 30,
-        Fire_Ball = 31,
-        Damaging_Field = 32,
-        //asdf
-
-        //피격
-        Hit = 40,
-        
-
-        Heal = 50,
-        Death = 51,
-        Boss_Appear = 100,
-        Boss_Attack = 110,
-
-        //기타 사운드(UI)
-        Btn_Clicked = 200,
-        
-        Stage_Clear = 300,
-        Stage_Fail = 301,
-
-
-}

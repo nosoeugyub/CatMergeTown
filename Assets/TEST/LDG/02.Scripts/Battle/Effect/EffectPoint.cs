@@ -1,5 +1,5 @@
-
 using UnityEngine;
+using static GlobalEnum;
 
 public class EffectPoint : MonoBehaviour
 {

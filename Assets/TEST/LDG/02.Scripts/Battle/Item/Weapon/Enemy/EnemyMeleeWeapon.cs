@@ -8,6 +8,9 @@ public class MeleeWeapon : MonoBehaviour, IEnemyWeapon
     private float currentAtkCoolTime = 0;
     private bool isAtkCoolTime = false;
 
+    private LayerMask targetLayer;
+
+
     protected virtual void Awake()
     {
     }
@@ -37,4 +40,8 @@ public class MeleeWeapon : MonoBehaviour, IEnemyWeapon
         //근접무기는 필요없음..
     }
 
+    public void SetTargetLayer(LayerMask targetLayer)
+    {
+        this.targetLayer = targetLayer;
+    }
 }

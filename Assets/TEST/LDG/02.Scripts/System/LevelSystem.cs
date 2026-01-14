@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static GlobalEnum;
 using static Utill_Standard;
 
 [System.Serializable]

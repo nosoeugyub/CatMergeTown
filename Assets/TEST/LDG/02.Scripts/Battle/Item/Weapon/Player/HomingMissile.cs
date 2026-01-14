@@ -29,7 +29,7 @@ public class HomingMissile : BasePlayerWeapon
             projectile.gameObject.SetActive(true);
 
             //투사체 셋팅
-            ProjectileData data = new ProjectileData(owner.transform.position, weaponData.GetStat().Attack);
+            ProjectileData data = new ProjectileData(owner.transform.position,weaponData.hitContext, weaponData.GetStat().Attack);
 
             if (hitColliders[i] != null)
             {
@@ -41,7 +41,7 @@ public class HomingMissile : BasePlayerWeapon
                 data.SetStraightData(Utill_Standard.vector3zero);
             }
 
-            projectile.Initialize(data);
+            projectile.Initialize(data, 1 << EnemyLayer);
         }
     }
 

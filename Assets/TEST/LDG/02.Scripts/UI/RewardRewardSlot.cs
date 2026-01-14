@@ -2,7 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-
+using static GlobalEnum;
 using static Utill_Standard;
 
 

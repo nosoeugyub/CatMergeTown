@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   patternName: AoE
   <PatternPriority>k__BackingField: 3
-  duration: 5
+  timingData:
+    duration: 5
   telegraphData:
     effectPrefabName: TelegraphAoE
     duration: 3
-    scale: {x: 10, y: 10, z: 10}
+    scale: {x: 5, y: 5, z: 5}
     overrideMaterial: {fileID: 2100000, guid: fa365501aab506040b87d82e4bc8c2f3, type: 2}
-    startColor: {r: 1, g: 0, b: 0, a: 0.2}
-    endColor: {r: 1, g: 0, b: 0, a: 0.8}
+    startColor: {r: 0, g: 0, b: 0, a: 0.2}
+    endColor: {r: 0, g: 0, b: 0, a: 0.8}
     progressCurve:
       serializedVersion: 2
       m_Curve:
@@ -52,10 +53,16 @@ MonoBehaviour:
     lookAtTarget: 0
     trackTarget: 0
     lockYAxis: 1
-  AttackEffectObj: {fileID: 8378648546881499446, guid: 867c572a5be680d42a042d2349f10143, type: 3}
-  damage: 30
-  stateChangeIgnoreFlags: 9
-  explosionRadius: 30
-  targetLayer:
-    serializedVersion: 2
-    m_Bits: 0
+  attackData:
+    damage: 10
+    targetLayer:
+      serializedVersion: 2
+      m_Bits: 8
+  effectData:
+    spawnTime: 2
+    effectPrefabName: AoE_Effect
+  <knockbackData>k__BackingField:
+    force: 30
+    duration: 0.15
+  ignoreStates: 3
+  explosionRadius: 5

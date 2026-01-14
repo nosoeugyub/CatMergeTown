@@ -7,6 +7,8 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
 
     private IFireData fireData; //발사 위치 발사 정보를 담고 있는 인터페이스
 
+    private LayerMask targetLayer;
+
     private Projectile projectile;
 
 
@@ -18,6 +20,11 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
     public void SetFireData(IFireData fireData)
     {
         this.fireData = fireData;
+    }
+
+    public void SetTargetLayer(LayerMask targetLayer)
+    {
+        this.targetLayer = targetLayer;
     }
 
     public virtual void SetUp(WeaponDataSO status)
@@ -46,11 +53,11 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
         projectile.gameObject.SetActive(true);
 
         //투사체 셋팅
-        ProjectileData data = new ProjectileData(firePoint, weaponData.GetStat().Attack);
+        ProjectileData data = new ProjectileData(firePoint, weaponData.hitContext, weaponData.GetStat().Attack);
         data.SetCurveData(endPoint, middlePoint);
 
-        projectile.Initialize(data);
+        projectile.Initialize(data, targetLayer);
     }
 
-
+    
 }

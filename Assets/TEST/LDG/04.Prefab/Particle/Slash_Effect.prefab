@@ -9906,4 +9906,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 044160d741769ae4ea723df2de2bbfb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currenParticleSystem: {fileID: 0}
+  defaultDensity: 1

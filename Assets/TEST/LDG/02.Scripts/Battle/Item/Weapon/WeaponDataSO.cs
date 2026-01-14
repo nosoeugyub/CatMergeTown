@@ -9,6 +9,11 @@ public class WeaponDataSO : BattleItemData
     [field: Header("진화 정보")]
     [field: SerializeField] public WeaponDataSO EvolutionWeapon { get; private set; }
 
+    [field: Header("피격 시 연출 데이터")]
+    [field: SerializeField] public HitContext hitContext { get; private set; }
+
+
+
     [field: Header("레벨별 성장 스탯")]
     [SerializeField] private List<WeaponStat> statsPerLevel;
 

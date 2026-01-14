@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-
+using static GlobalEnum;
 public abstract class BattleItemData : ScriptableObject
 {
     [field: Header("기본 정보")]
@@ -23,11 +23,3 @@ public abstract class BattleItemData : ScriptableObject
 
 }
 
-public enum WeaponType
-{
-    None =0,
-    Melee = 1,
-    Ranged = 2,
-    AoE = 3,
-    Buff = 4,
-}

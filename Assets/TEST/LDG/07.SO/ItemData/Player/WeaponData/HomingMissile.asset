@@ -21,6 +21,9 @@ MonoBehaviour:
   MaxLevel: 5
   <ProjectileName>k__BackingField: Missile_01
   <EvolutionWeapon>k__BackingField: {fileID: 0}
+  <knockbackData>k__BackingField:
+    force: 3
+    duration: 0.2
   statsPerLevel:
   - <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 7

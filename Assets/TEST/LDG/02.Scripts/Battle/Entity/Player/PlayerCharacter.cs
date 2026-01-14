@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using System.ComponentModel.Composition.Primitives;
 using Unity.VisualScripting;
+using UnityEditorInternal;
 using UnityEngine;
-
+using static GlobalEnum;
 public class PlayerCharacter : Combatant
 {
     List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
@@ -67,7 +68,7 @@ public class PlayerCharacter : Combatant
 
     public override void BeAttacked(int damage)
     {
-        //피격 시 이벤트
+        isAttacked = true;
     }
 
     public void OnTriggerEnter(Collider other)

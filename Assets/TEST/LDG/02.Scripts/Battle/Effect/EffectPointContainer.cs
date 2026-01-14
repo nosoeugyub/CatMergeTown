@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using static GlobalEnum;
 
 //이펙트를 적용해야 하는 경우 적용할 이펙트에 대한 위치 정보를 관리해주는 클래스(저장 및 반환)
 //현재는 무기타입 별 파티클 포인트만 적용합니다.(enum 타입을 변환해서 좀 더 범용적으로 사용가능)

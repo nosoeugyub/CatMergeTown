@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static GlobalEnum;
 
 public class BossEnemy : Enemy
 {
@@ -14,10 +15,12 @@ public class BossEnemy : Enemy
     //특정 범위 공격(좀 더 범용적으로 사용 가능하도록)
     //돌진
 
+    //현재 보스의 상태(Enum)
+    private BossState currentState = BossState.None; 
 
     //공격 상태가 되었을 때 패턴 매니저가 패턴을 선택하고 실행
     private BossPatternHandler bossPatternHandler; //보스 패턴 관리자
-    private BossPatternSO selectedPattern = null; //현재 실행 중인 패턴
+    private BossPatternState currentPatternState = null; //현재 실행 중인 패턴
 
     protected override void Awake()
     {
@@ -29,16 +32,27 @@ public class BossEnemy : Enemy
 
     protected override void UpdateAI()
     {
-        //선택된 패턴이 있고, 해당 패턴을 무시할 상태가 아니거나 죽은 상태일 경우 상태머신을 업데이트 합니다.)\
-        if(selectedPattern != null)
+        // 현재 패턴이 실행 중일 때
+        if (currentPatternState != null)
         {
-            if (selectedPattern.ShouldIgnoreState() == false || isDead)
+            // 1. [New] 상태 체크: 현재 상태가 패턴의 무시 목록(ignoreStates)에 없는 치명적인 상태인지 확인
+            // selectedPatternSO는 CreateState할 때 사용했던 원본 SO 참조
+            if (currentPatternState.ShouldStop(currentState))
             {
-                base.UpdateAI();
+                Debug.Log($"[Pattern Break] 상태 {currentState} 발생으로 인해 패턴 중단!");
+                currentPatternState.Exit();
+                currentPatternState = null;
+                return;
             }
-            else
+
+            // 2. 정상 실행
+            currentPatternState.Execute();
+
+            if (currentPatternState.IsFinished)
             {
-                selectedPattern.Execute(this); //패턴 실행
+                currentPatternState.Exit();
+                currentPatternState = null;
+                // 이후 Idle 등으로 전환
             }
         }
         else
@@ -49,12 +63,19 @@ public class BossEnemy : Enemy
 
     public override void Attack()
     {
-        //현재 상황을 고려해 적절한 패턴을 선택하라고 패턴핸들러에 명령 
-        selectedPattern = bossPatternHandler.SelectBestPattern(this); //조건 및 패턴 별 우선도를 고려해 패턴 선정
+        // 1. 핸들러에게 적합한 패턴(SO)을 요청 (this를 넘겨줌)
+        BossAttackPatternSO selectedSO = bossPatternHandler.SelectBestPattern(this);
 
-        selectedPattern?.Enter(this); //선택된 패턴이 있으면 실행
+        if (selectedSO != null)
+        {
+            // 2. SO를 통해 실행 로직(State) 객체 생성 (여기서 this 주입됨)
+            currentPatternState = selectedSO.CreateState(this);
+
+            // 3. 패턴 시작
+            currentPatternState.Enter();
+        }
+
+
+
     }
-
-
-
 }

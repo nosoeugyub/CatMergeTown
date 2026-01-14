@@ -17,7 +17,6 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     [SerializeField] protected EventReference soundEvent;
     EventInstance soundInstance;
 
-
     // 런타임(게임 중) 변하는 데이터
     [field: SerializeField] public int currentLevel { get; private set; } = 0;
     [field : SerializeField] public float currentCooldown { get; private set; } = 0;

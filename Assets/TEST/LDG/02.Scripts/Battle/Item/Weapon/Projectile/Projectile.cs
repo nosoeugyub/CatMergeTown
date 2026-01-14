@@ -6,14 +6,16 @@ public abstract class Projectile : MonoBehaviour
     protected float timeElapsed;
     protected bool isInitialized = false;
 
-    protected ExplosionHandler explosionHandler; 
+    protected ExplosionHandler explosionHandler;
 
+    protected LayerMask targetLayer;
 
-    public void Initialize(ProjectileData projectileData)
+    public void Initialize(ProjectileData projectileData, LayerMask layer)
     {
         this.data = projectileData;
         this.timeElapsed = 0f;
         this.isInitialized = true;
+        this.targetLayer = layer;
 
         // 시작 위치는 공통이므로 여기서 적용
         transform.position = data.FirePoint;
@@ -47,19 +49,22 @@ public abstract class Projectile : MonoBehaviour
 
     protected virtual void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out IDamagable target))
+        if ((targetLayer.value & (1 << other.gameObject.layer)) == 0)
         {
-            //폭발 능력이 있는 경우 폭발 핸들러 발동
-            if(explosionHandler != null)
-            {
-                explosionHandler.Explode(data.ExplosionRange, data.FinalDamage); 
-            }
-            else
-            {
-                // 데이터 객체에 있는 최종 데미지 전달
-                target.TakeDamage(data.FinalDamage);
-            }
-            Despawn();
+            // 타겟 레이어가 아니므로 무시 (데미지 로직 실행 X)
+
+            // [주의] 만약 벽(Wall)이나 땅(Ground)에 닿았을 때도 투사체가 사라져야 한다면
+            // 여기 else 문 등을 추가하여 별도로 Despawn() 처리를 해주어야 합니다.
+            // 예: if (IsWall(other)) Despawn();
+
+            return;
+        }
+
+        // 데미지 + 피격 효과 처리
+        if (other.TryGetComponent<IHitReceiver>(out var hitReceiver))
+        {
+            HitContext hitContext = new HitContext();
+            hitReceiver.OnHit(hitContext);
         }
     }
 

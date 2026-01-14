@@ -4,6 +4,7 @@
 using FMODUnity;
 using System.Collections.Generic;
 using UnityEngine;
+using static GlobalEnum;
 
 [CreateAssetMenu(menuName = "Audio/Sound Storage")]
 public class FMODSoundStorage : ScriptableObject
@@ -34,14 +35,6 @@ public class FMODSoundStorage : ScriptableObject
     }
 }
 
-public enum SoundType
-{
-    None = 0,
-    UI_Click,
-    UI_Confirm,
-    Player_LevelUp,
-    BGM_Battle_01
-}
 
 [System.Serializable]
 public struct SoundData

@@ -2836,6 +2836,8 @@ GameObject:
   - component: {fileID: 6948772344059289613}
   - component: {fileID: -7918424932316134754}
   - component: {fileID: 7402463892421555042}
+  - component: {fileID: 7532933298602428268}
+  - component: {fileID: 2093513520252282772}
   m_Layer: 8
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -2910,9 +2912,12 @@ MonoBehaviour:
       Data3: -575719241
       Data4: 1955511198
     Path: event:/SFX/Hit/Death
-  currentHP: 0
   headTransform: {fileID: 2623329975771809441}
+  attackableLayer:
+    serializedVersion: 2
+    m_Bits: 8
   isAttacked: 0
+  currentHP: 0
 --- !u!114 &4311210572769796652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2998,6 +3003,33 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 116
   m_CollisionDetection: 0
+--- !u!114 &7532933298602428268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f88cd0d0ae9b5ba489e51ac34d70ef10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2093513520252282772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c97a097928ff2d4ebbe00d463fa9cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  anchors:
+  - type: 0
+    transform: {fileID: 2623329975771809441}
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using FMODUnity;
 using System;
 using System.Diagnostics.Tracing;
 using UnityEngine;
-
+using static GlobalEnum;
 public interface IBattleEvent { }
 
 

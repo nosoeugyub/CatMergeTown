@@ -9,6 +9,7 @@ public class RangedEnemy : Enemy, IFireData
     {
         base.SetWeapon(weaponPrefab);
         CurrentWeapon.SetFireData(this);
+        CurrentWeapon.SetTargetLayer(attackableLayer);
     }
 
     public void GetAimingData(out Vector3 firePoint, out Vector3 direction)

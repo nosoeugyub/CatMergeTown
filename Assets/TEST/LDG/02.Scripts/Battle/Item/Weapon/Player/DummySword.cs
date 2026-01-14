@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using static GlobalData;
 
 public class DummySword : BasePlayerWeapon
 {
@@ -14,7 +15,7 @@ public class DummySword : BasePlayerWeapon
 
         int enemyLayerMask = 1 << LayerMask.NameToLayer("Enemy");
 
-        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, weaponData.GetStat(currentLevel).AttackRange, hitColliders, enemyLayerMask);
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, weaponData.GetStat(currentLevel).AttackRange, hitColliders, 1 << EnemyLayer);
 
         Debug.Log(hitCount);
 
@@ -34,7 +35,7 @@ public class DummySword : BasePlayerWeapon
 
             if (Mathf.Abs(angle) <= attackAngle * 0.5f)
             {
-                if (collider.TryGetComponent(out IDamagable target))
+                if (collider.TryGetComponent(out IDamageable target))
                 {
                     target.TakeDamage(currentDamage);
                 }

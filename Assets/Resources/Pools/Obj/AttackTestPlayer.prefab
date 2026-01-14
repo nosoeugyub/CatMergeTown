@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 2804999059437356937}
   - component: {fileID: 3211949439673495621}
   - component: {fileID: -134098262444754161}
+  - component: {fileID: 9024826890475571981}
   m_Layer: 3
   m_Name: AttackTestPlayer
   m_TagString: Untagged
@@ -250,8 +251,33 @@ MonoBehaviour:
       Data3: -575719241
       Data4: 1955511198
     Path: event:/SFX/Hit/Death
+  effect: {fileID: 0}
+  headTransform: {fileID: 6726097149791254241}
+  attackableLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  isAttacked: 0
   currentHP: 0
   effectPoints: {fileID: 7371268277482348883}
+--- !u!114 &9024826890475571981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146691580399708139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6ce942beee687646bb1c279a4e1f55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 0}
+  agent: {fileID: 0}
+  knockBackForce: 5
+  knockBackDuration: 0.2
+  _renderer: {fileID: 324016444452844148}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashDuration: 0.1
 --- !u!1 &2768385869476924406
 GameObject:
   m_ObjectHideFlags: 0
@@ -962,6 +988,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 6475194372813044801}
   m_SourcePrefab: {fileID: 100100000, guid: 12348fc04884c514184365cc4df792af, type: 3}
+--- !u!137 &324016444452844148 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1927735434736002528, guid: 12348fc04884c514184365cc4df792af, type: 3}
+  m_PrefabInstance: {fileID: 2215650170255726484}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1713840727645003446 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 682114031439366434, guid: 12348fc04884c514184365cc4df792af, type: 3}
@@ -1016,6 +1047,11 @@ Transform:
 --- !u!4 &6637747913063827751 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4801284258446630579, guid: 12348fc04884c514184365cc4df792af, type: 3}
+  m_PrefabInstance: {fileID: 2215650170255726484}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6726097149791254241 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4893292592578650485, guid: 12348fc04884c514184365cc4df792af, type: 3}
   m_PrefabInstance: {fileID: 2215650170255726484}
   m_PrefabAsset: {fileID: 0}
 --- !u!95 &7529881556869143553 stripped

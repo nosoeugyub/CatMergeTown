@@ -4,38 +4,43 @@ using UnityEngine;
 
 public class BossPatternHandler : MonoBehaviour
 {
-    // 보스가 가질 수 있는 모든 패턴 (인스펙터에서 할당하거나 초기화 시 주입)
-    [SerializeField] private List<BossPatternSO> _bossPatterns = new List<BossPatternSO>();
+    [SerializeField] private List<BossAttackPatternSO> _bossPatterns = new List<BossAttackPatternSO>();
 
-    /// <summary>
-    /// 현재 상황에서 실행 가능한 가장 우선순위가 높은 패턴을 반환합니다.
-    /// </summary>
-    public BossPatternSO SelectBestPattern(Enemy boss)
+    private BossPatternState _currentState; // 현재 실행 중인 패턴의 '상태' 객체
+    public BossAttackPatternSO SelectBestPattern(Enemy boss)
     {
-        BossPatternSO bestPattern = null;
+        BossAttackPatternSO bestPattern = null;
         int maxPriority = int.MinValue;
 
-        for (int i = 0; i < _bossPatterns.Count; i++)
+        foreach (var pattern in _bossPatterns)
         {
-            var pattern = _bossPatterns[i];
+            // 1. 기본 실행 조건 체크 (사거리, 쿨타임 등)
+            if (!pattern.CanExecute(boss)) continue;
 
-            if (pattern.CanExecute(boss))
+            // 2. 상태 무시 조건 체크 (ShouldIgnoreState)
+            // 보스가 특정 상태(CC기 등)일 때, 이 패턴이 그것을 무시하고 실행 가능한지 확인
+            if (!CheckStateCondition(boss, pattern)) continue;
+
+            // 3. 우선순위 비교
+            if (pattern.PatternPriority > maxPriority)
             {
-                // 리스트에 담지 않고 즉시 최고 우선순위 비교
-                if (pattern.PatternPriority > maxPriority)
-                {
-                    maxPriority = pattern.PatternPriority;
-                    bestPattern = pattern;
-                }
+                maxPriority = pattern.PatternPriority;
+                bestPattern = pattern;
             }
         }
 
         return bestPattern;
     }
 
-    public void StopPattern()
+    /// <summary>
+    /// 보스의 현재 상태와 패턴의 무시 플래그를 대조
+    /// </summary>
+    private bool CheckStateCondition(Enemy boss, BossAttackPatternSO pattern)
     {
-        //강제로 패턴을 종료해야 하는 경우
+        // 예시 로직: 보스가 '행동 불가' 상태인데, 패턴이 이를 무시하도록 설정되지 않았다면 false 반환
+        // if (boss.IsCCApplied && !pattern.ShouldIgnoreState()) return false;
 
+        // 여기서는 기본적으로 true를 반환하며, 필요에 따라 보스의 상태 변수와 연동하시면 됩니다.
+        return true;
     }
 }

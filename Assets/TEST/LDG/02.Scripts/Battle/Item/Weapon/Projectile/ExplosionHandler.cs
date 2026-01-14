@@ -19,7 +19,7 @@ public class ExplosionHandler : MonoBehaviour
 
         for (int i = 0; i < hitCount; i++)
         {
-            if (hitColliders[i].TryGetComponent(out IDamagable target))
+            if (hitColliders[i].TryGetComponent(out IDamageable target))
             {
                 target.TakeDamage(explosionDamage);
             }

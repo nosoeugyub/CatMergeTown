@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks.Triggers;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-[RequireComponent(typeof(HitFeedBack))]
 public class Enemy : Combatant
 { 
     //���¸ӽ�
@@ -17,19 +16,10 @@ public class Enemy : Combatant
     public IEnemyWeapon CurrentWeapon => currentWeapon;
 
     protected AIMovement movement; //�̵�����
-    protected HitFeedBack effect; //�ǰݷ���
 
     //�����ʿ��� ������ ����
     protected Transform target;
     public Transform Target => target;
-
-    [SerializeField] private Transform headTransform; //머리 위치에 대한 정보(데미지를 띄울때 필요함)
-
-    //���� ���� ���� Ȯ��
-    protected bool canAttack = true;
-    public bool CanAttack => canAttack;
-
-    public bool isAttacked = false; //피격받았는지 확인을 위한 더미 코드
 
     public void EnemyInitialize(CharacterStats status, Transform target)
     {
@@ -68,11 +58,15 @@ public class Enemy : Combatant
 
     protected override void Awake()
     {
-        //base.Awake();
-        animator = GetComponentInChildren<Animator>();
-        movement = GetComponent<AIMovement>();
-        effect = GetComponent<HitFeedBack>();
+        base.Awake();
 
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        movement = GetComponent<AIMovement>();
+        
         stateMachine = new StateMachine<Enemy>(this);
 
         if (weaponPrefab != null)
@@ -108,7 +102,24 @@ public class Enemy : Combatant
 
     public override void Attack()
     {
-        currentWeapon?.Attack();
+        // 무기가 있으면 무기 공격
+        if (currentWeapon != null)
+        {
+            currentWeapon.Attack();
+            return;
+        }
+
+        // 타겟이 없으면 공격 불가(지금은 타겟이 고정으로 설정되어있음 추후 현재 조건문 수정해야 함)
+        //if (target == null)
+        //    return;
+
+        // 데미지 + 피격 효과 처리
+        if (target.TryGetComponent<IHitReceiver>(out var hitReceiver))
+        {
+            HitContext hitContext = new HitContext();
+            hitReceiver.OnHit(hitContext);
+        }
+      
     }
 
     public virtual void SetAttackPermission(bool canAttack)
@@ -131,13 +142,11 @@ public class Enemy : Combatant
 
     public override void BeAttacked(int damage)
     {
-        //데미지 팝업
-        PopupTextPoolManager.Instance.SpawnText(damage.ToString(), headTransform.position + Vector3.up, Color.white);
+        
 
         //넉백 + 색변환
         isAttacked = true;
         stateMachine.ChangeState(new HurtState());
-        effect.OnHit();
     }
     public override void Die()
     {

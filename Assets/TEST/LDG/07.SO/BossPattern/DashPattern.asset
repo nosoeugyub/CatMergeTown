@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   patternName: Dash
   <PatternPriority>k__BackingField: 1
-  duration: 3
+  timingData:
+    duration: 3
   telegraphData:
     effectPrefabName: TelegraphDash
     duration: 2
@@ -52,7 +53,17 @@ MonoBehaviour:
     lookAtTarget: 1
     trackTarget: 0
     lockYAxis: 1
-  AttackEffectObj: {fileID: 0}
-  damage: 20
-  stateChangeIgnoreFlags: 3
+  attackData:
+    damage: 10
+    targetLayer:
+      serializedVersion: 2
+      m_Bits: 8
+  effectData:
+    spawnTime: 0
+    effectPrefabName: 
+  <knockbackData>k__BackingField:
+    force: 10
+    duration: 0.2
+  ignoreStates: 3
   dashSpeed: 40
+  dashRadius: 10

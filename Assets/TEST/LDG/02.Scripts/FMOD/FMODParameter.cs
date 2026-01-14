@@ -1,3 +1,4 @@
+using static GlobalEnum;
 
 public static class FMODParameter
 {

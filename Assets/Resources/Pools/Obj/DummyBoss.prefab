@@ -2996,9 +2996,13 @@ MonoBehaviour:
       Data3: -575719241
       Data4: 1955511198
     Path: event:/SFX/Hit/Death
-  currentHP: 0
+  effect: {fileID: 0}
   headTransform: {fileID: 2623329975771809441}
+  attackableLayer:
+    serializedVersion: 2
+    m_Bits: 8
   isAttacked: 0
+  currentHP: 0
 --- !u!114 &7444862885414799030
 MonoBehaviour:
   m_ObjectHideFlags: 0
