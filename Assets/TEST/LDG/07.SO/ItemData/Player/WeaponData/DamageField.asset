@@ -21,9 +21,15 @@ MonoBehaviour:
   MaxLevel: 5
   <ProjectileName>k__BackingField: 
   <EvolutionWeapon>k__BackingField: {fileID: 0}
-  <knockbackData>k__BackingField:
-    force: 2
-    duration: 0.1
+  <hitEffectData>k__BackingField:
+    priority: 20
+    knockbackForce: 1.5
+    knockbackDuration: 0.2
+    showDamagePopup: 1
+    popupLifetime: 0.6
+    popupRandomOffset: {x: 0.2, y: 0.1}
+    flashColor: {r: 0, g: 0, b: 0, a: 0}
+    flashDuration: 0
   statsPerLevel:
   - <Attack>k__BackingField: 2
     <AttackRange>k__BackingField: 6

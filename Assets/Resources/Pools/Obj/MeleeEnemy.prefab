@@ -2836,6 +2836,11 @@ GameObject:
   - component: {fileID: 811658365799080350}
   - component: {fileID: 2289766540084215793}
   - component: {fileID: 6948772344059289613}
+  - component: {fileID: 3615085573214267851}
+  - component: {fileID: 8827361654111656852}
+  - component: {fileID: 2380114436546423258}
+  - component: {fileID: 1484711468295485202}
+  - component: {fileID: 7317442334611434740}
   m_Layer: 8
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -2910,8 +2915,6 @@ MonoBehaviour:
       Data3: -575719241
       Data4: 1955511198
     Path: event:/SFX/Hit/Death
-  effect: {fileID: 0}
-  headTransform: {fileID: 2623329975771809441}
   attackableLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -2937,9 +2940,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 2.5
+  m_Height: 1.8897502
   m_Direction: 1
-  m_Center: {x: 0, y: 1.1, z: 0}
+  m_Center: {x: 0, y: 0.79487526, z: 0}
 --- !u!54 &811658365799080350
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2995,13 +2998,75 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6ce942beee687646bb1c279a4e1f55c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  flashModule: {fileID: 0}
+  knockbackModule: {fileID: 0}
+  textModule: {fileID: 0}
+--- !u!114 &3615085573214267851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2312f6b9579c6f849b1b76402bee85f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
-  knockBackForce: 2
-  knockBackDuration: 0.2
-  _renderer: {fileID: 1763766464339703070}
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.1
+--- !u!114 &8827361654111656852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c97a097928ff2d4ebbe00d463fa9cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  customAnchors: []
+--- !u!114 &2380114436546423258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adc6d3baeee25794abbcfd69aa590a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1484711468295485202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3370e3ab7dfd84ca5a2f61e247d2c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _renderer: {fileID: 0}
+  defaultFlashColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7317442334611434740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f88cd0d0ae9b5ba489e51ac34d70ef10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  invincibilityModule: {fileID: 0}
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

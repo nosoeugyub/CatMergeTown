@@ -27,6 +27,9 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     protected WeaponStat currentStats; // 현재 레벨의 스탯 캐싱
     protected Transform owner; //현재 무기 장착중인 플레이어 트랜스폼(무기 범위 계산용)
     protected Transform effectPoint; //현재 무기의 이펙트를 설정할 위치
+
+    protected IGetAnchorPosition anchor;
+
     
     protected DistanceComparer distanceComparer = new DistanceComparer(); //거리 별 타겟팅을 위한 비교자 클래스
 
@@ -54,7 +57,14 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     {
         this.owner = owner;
         this.effectPoint = effectPoint;
-    }    
+    }
+
+    public void Initialize(Transform owner, IGetAnchorPosition anchor, Transform effectPoint)
+    {
+        this.owner = owner;
+        this.anchor = anchor;
+        this.effectPoint = effectPoint;
+    }
 
     protected virtual void Start()
     {
@@ -65,6 +75,11 @@ public abstract class BasePlayerWeapon : MonoBehaviour
 
     protected virtual void Update()
     {
+        if(weaponData.GetStat(currentLevel).HitInterval >0)
+        {
+            //여기다가 공격 간격을 줄 수 있도록
+        }
+
         // 지속시간 처리
         if (isActiveDuration)
         {
@@ -121,7 +136,10 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     //이펙트 생성(있으면 패스) 및 수치값 적용
     private void EffectModifiy()
     {
-        if (weaponEffect == null)
+        if (effectVisual == null)
+            return;
+
+        if (weaponEffect == null )
         {
             // 파티클 생성 (owner는 부모 transform)
             GameObject currentParticleObj = Instantiate(effectVisual, effectPoint);

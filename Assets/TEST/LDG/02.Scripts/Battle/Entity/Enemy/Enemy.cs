@@ -116,7 +116,7 @@ public class Enemy : Combatant
         // 데미지 + 피격 효과 처리
         if (target.TryGetComponent<IHitReceiver>(out var hitReceiver))
         {
-            HitContext hitContext = new HitContext();
+            HitContext hitContext = new HitContext { damage = Status.Attack };
             hitReceiver.OnHit(hitContext);
         }
       
@@ -142,8 +142,6 @@ public class Enemy : Combatant
 
     public override void BeAttacked(int damage)
     {
-        
-
         //넉백 + 색변환
         isAttacked = true;
         stateMachine.ChangeState(new HurtState());

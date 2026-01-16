@@ -22,9 +22,9 @@ public class DummySword : BasePlayerWeapon
         for (int i = 0; i < hitCount; i++)
         {
 
-            Collider collider = hitColliders[i];
+            Collider hit = hitColliders[i];
 
-            Vector3 colliderPos = collider.transform.position;
+            Vector3 colliderPos = hit.transform.position;
             Vector3 ownerPos = owner.position;
 
             //방향벡터구하기
@@ -35,9 +35,10 @@ public class DummySword : BasePlayerWeapon
 
             if (Mathf.Abs(angle) <= attackAngle * 0.5f)
             {
-                if (collider.TryGetComponent(out IDamageable target))
+                if (hit.TryGetComponent(out IHitReceiver receiver))
                 {
-                    target.TakeDamage(currentDamage);
+                    HitContext hitContext = new HitContext { damage = currentDamage, effectData = weaponData.hitEffectData};
+                    receiver.OnHit(hitContext);
                 }
             }
         }

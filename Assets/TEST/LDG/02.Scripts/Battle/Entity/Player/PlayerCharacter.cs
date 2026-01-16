@@ -5,16 +5,20 @@ using Unity.VisualScripting;
 using UnityEditorInternal;
 using UnityEngine;
 using static GlobalEnum;
+
 public class PlayerCharacter : Combatant
 {
     List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
 
+    [SerializeField] private IGetAnchorPosition anchor;
     [SerializeField] private EffectPointContainer effectPoints;
 
 
     protected override void Start()
     {
         base.Start();
+        anchor = GetComponent<IGetAnchorPosition>();
+
         currentHP = Status.Hp;
         if (weaponPrefab != null)
         {
@@ -36,8 +40,9 @@ public class PlayerCharacter : Combatant
             this.weaponPrefab = weaponPrefab;
 
             Instantiate(weaponPrefab, weaponObj_Parent).TryGetComponent(out BasePlayerWeapon weapon);
+
             //무기에 현재 플레이어의 트랜스폼 및 타입별 이펙트에 대한 위치 설정
-            weapon.Initialize(this.transform, effectPoints.GetParticlePoint(weapon.weaponData.W_Type)); 
+            weapon.Initialize(this.transform, anchor, effectPoints.GetParticlePoint(weapon.weaponData.W_Type)); 
             weapons.Add(weapon);
         }
     }

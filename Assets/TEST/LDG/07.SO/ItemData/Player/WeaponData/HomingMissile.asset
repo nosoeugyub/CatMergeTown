@@ -21,19 +21,25 @@ MonoBehaviour:
   MaxLevel: 5
   <ProjectileName>k__BackingField: Missile_01
   <EvolutionWeapon>k__BackingField: {fileID: 0}
-  <knockbackData>k__BackingField:
-    force: 3
-    duration: 0.2
+  <hitEffectData>k__BackingField:
+    priority: 20
+    knockbackForce: 4
+    knockbackDuration: 0.2
+    showDamagePopup: 1
+    popupLifetime: 0.6
+    popupRandomOffset: {x: 0.2, y: 0.1}
+    flashColor: {r: 1, g: 1, b: 1, a: 0}
+    flashDuration: 0.1
   statsPerLevel:
-  - <Attack>k__BackingField: 10
+  - <Attack>k__BackingField: 5
     <AttackRange>k__BackingField: 7
     <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 1
-    <HitInterval>k__BackingField: 0
+    <ProjectileCount>k__BackingField: 3
+    <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 0
-  - <Attack>k__BackingField: 15
+  - <Attack>k__BackingField: 7
     <AttackRange>k__BackingField: 7
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 1
-    <HitInterval>k__BackingField: 0
+    <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 0

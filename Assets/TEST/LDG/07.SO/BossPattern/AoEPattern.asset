@@ -61,8 +61,12 @@ MonoBehaviour:
   effectData:
     spawnTime: 2
     effectPrefabName: AoE_Effect
-  <knockbackData>k__BackingField:
-    force: 30
-    duration: 0.15
+  <hitEffectData>k__BackingField:
+    priority: 20
+    knockbackForce: 6
+    knockbackDuration: 0.2
+    showDamagePopup: 1
+    popupLifetime: 0.6
+    popupRandomOffset: {x: 0.2, y: 0.1}
   ignoreStates: 3
   explosionRadius: 5

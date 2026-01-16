@@ -60,11 +60,12 @@ public static class GlobalEnum
 
     public enum HitEffectPriority
     {
-        Low = 0,
-        Normal = 10,
-        High = 20,
-        Critical = 30,
-        Fatal = 40
+        None = 0,
+        Low = 10,
+        Normal = 20,
+        High = 30,
+        Critical = 40,
+        Fatal = 50
     }
 
     [System.Flags]
@@ -80,11 +81,16 @@ public static class GlobalEnum
         All = ~0
     }
 
-    public enum HitAnchorType
+    /// <summary>
+    /// 앵커로 설정할 위치
+    /// </summary>
+    public enum BodyPoint
     {
-        Head,
-        Center,
-        Feet
+        Center,     // 몸통 중앙 (피격 기본)
+        Head,       // 머리 (헤드샷, 스턴 효과)
+        Feet,       // 발 밑 (오라, 장판 스킬)
+        LeftHand,   // 무기 발사 위치 등
+        RightHand
     }
     #endregion
 }

@@ -63,8 +63,10 @@ public abstract class Projectile : MonoBehaviour
         // 데미지 + 피격 효과 처리
         if (other.TryGetComponent<IHitReceiver>(out var hitReceiver))
         {
-            HitContext hitContext = new HitContext();
+            HitContext hitContext = new HitContext { damage = data.FinalDamage, effectData = data.hitEffectData};
             hitReceiver.OnHit(hitContext);
+
+            Despawn();
         }
     }
 

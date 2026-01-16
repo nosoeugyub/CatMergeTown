@@ -31,8 +31,8 @@ public class HitEffectData
 
     //// ===== 플래쉬 =====
     //public bool useFlash;
-    //public Color flashColor;
-    //public float flashDuration;
+    public Color flashColor;
+    public float flashDuration;
 
     //// ===== 카메라 (확장용) =====
     //public bool useCameraShake;

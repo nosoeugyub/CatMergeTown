@@ -62,7 +62,7 @@ public abstract class BossAttackPatternSO : ScriptableObject
     [Header("Effect")]
     public AttackEffectData effectData;
 
-    [field : SerializeField] public HitContext context { get; private set; }
+    [field : SerializeField] public HitEffectData hitEffectData { get; private set; }
 
     [Header("State Control")]
     [Tooltip("이 패턴 실행 중에 무시할 보스 상태")]
@@ -90,11 +90,11 @@ public class AttackData
     public int damage;
     public LayerMask targetLayer;
 
-    public AttackData()
-    {
-        damage = 5;
-        targetLayer = 1 << LayerMask.NameToLayer("Enemy");
-    }
+    //public AttackData()
+    //{
+    //    damage = 5;
+    //    targetLayer = 1 << LayerMask.NameToLayer("Enemy");
+    //}
 
 }
 

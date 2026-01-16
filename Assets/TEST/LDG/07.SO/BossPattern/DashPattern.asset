@@ -61,9 +61,13 @@ MonoBehaviour:
   effectData:
     spawnTime: 0
     effectPrefabName: 
-  <knockbackData>k__BackingField:
-    force: 10
-    duration: 0.2
+  <hitEffectData>k__BackingField:
+    priority: 20
+    knockbackForce: 4
+    knockbackDuration: 0.2
+    showDamagePopup: 1
+    popupLifetime: 0.6
+    popupRandomOffset: {x: 0.2, y: 0.1}
   ignoreStates: 3
   dashSpeed: 40
   dashRadius: 10

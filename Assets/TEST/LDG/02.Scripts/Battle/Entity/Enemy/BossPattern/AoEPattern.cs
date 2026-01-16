@@ -132,7 +132,7 @@ public class AoEPatternState : BossPatternState
             // 데미지 + 피격 효과 처리
             if (hit.TryGetComponent<IHitReceiver>(out var hitReceiver))
             {
-                HitContext hitContext = new HitContext();
+                HitContext hitContext = new HitContext {damage = _data.attackData.damage, effectData = _data.hitEffectData};
                 hitReceiver.OnHit(hitContext);
             }
 

@@ -10,7 +10,7 @@ public class WeaponDataSO : BattleItemData
     [field: SerializeField] public WeaponDataSO EvolutionWeapon { get; private set; }
 
     [field: Header("피격 시 연출 데이터")]
-    [field: SerializeField] public HitContext hitContext { get; private set; }
+    [field: SerializeField] public HitEffectData hitEffectData { get; private set; }
 
 
 

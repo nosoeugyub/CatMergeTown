@@ -159,14 +159,13 @@ public class DashPatternState : BossPatternState
                 Debug.Log($"[Dash Hit] {hit.name}에게 {_data.attackData.damage} 데미지");
 
 
-                //피격 처리 인터페이스 호출(먼저 해야 함)
-                var effectReceiver = hit.GetComponent<IHitEffectReceiver>();
-                effectReceiver?.ApplyHitEffect(_data.context);
+                // 데미지 + 피격 효과 처리
+                if (hit.TryGetComponent<IHitReceiver>(out var hitReceiver))
+                {
+                    HitContext hitContext = new HitContext { damage = _data.attackData.damage, effectData = _data.hitEffectData };
+                    hitReceiver.OnHit(hitContext);
+                }
 
-                // 데미지 처리 인터페이스 호출
-                var target = hit.GetComponent<IDamageable>();
-                 target?.TakeDamage(_data.attackData.damage);
-               
 
             }
         }

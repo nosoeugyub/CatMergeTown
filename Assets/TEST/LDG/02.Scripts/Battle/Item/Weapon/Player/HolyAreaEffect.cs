@@ -63,9 +63,12 @@ public class HolyAreaEffect : BasePlayerWeapon
 
         for (int i = 0; i < hitCount; i++)
         {
-            if (hitColliders[i].TryGetComponent(out IDamageable target))
+            Collider hit = hitColliders[i];
+
+            if (hit.TryGetComponent(out IHitReceiver receiver))
             {
-                target.TakeDamage(damage);
+                HitContext hitContext = new HitContext { damage = damage, effectData = weaponData.hitEffectData };
+                receiver.OnHit(hitContext);
             }
         }
     }

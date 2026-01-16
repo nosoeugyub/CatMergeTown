@@ -2832,11 +2832,16 @@ GameObject:
   - component: {fileID: 5411561537439516312}
   - component: {fileID: 1492848390218570789}
   - component: {fileID: 4311210572769796652}
-  - component: {fileID: 6948772344059289613}
   - component: {fileID: -7918424932316134754}
   - component: {fileID: 7402463892421555042}
   - component: {fileID: 5233824650608852009}
   - component: {fileID: 7444862885414799030}
+  - component: {fileID: 6948772344059289613}
+  - component: {fileID: 7532933298602428268}
+  - component: {fileID: 391800733232884575}
+  - component: {fileID: -158057143165041946}
+  - component: {fileID: -2638593602274468973}
+  - component: {fileID: 573928497132007641}
   m_Layer: 8
   m_Name: DummyBoss
   m_TagString: Untagged
@@ -2869,7 +2874,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 7795296186234653112}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 1
+  m_Radius: 1.5
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -2878,7 +2883,7 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
-  m_Height: 2
+  m_Height: 6
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 0
@@ -2898,25 +2903,6 @@ MonoBehaviour:
   currentDestination: {x: 0, y: 0, z: 0}
   speedParameterName: Speed
   animationSmoothTime: 0.1
---- !u!114 &6948772344059289613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7795296186234653112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d6ce942beee687646bb1c279a4e1f55c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rb: {fileID: 0}
-  agent: {fileID: 0}
-  knockBackForce: 4
-  knockBackDuration: 0.2
-  _renderer: {fileID: 1763766464339703070}
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.1
 --- !u!136 &-7918424932316134754
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2936,10 +2922,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2.5
+  m_Radius: 1.5
+  m_Height: 7
   m_Direction: 1
-  m_Center: {x: 0, y: 1.1, z: 0}
+  m_Center: {x: 0, y: 3, z: 0}
 --- !u!54 &7402463892421555042
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2996,8 +2982,6 @@ MonoBehaviour:
       Data3: -575719241
       Data4: 1955511198
     Path: event:/SFX/Hit/Death
-  effect: {fileID: 0}
-  headTransform: {fileID: 2623329975771809441}
   attackableLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -3018,6 +3002,87 @@ MonoBehaviour:
   _bossPatterns:
   - {fileID: 11400000, guid: 209605cc154e7a84aabf533a52303459, type: 2}
   - {fileID: 11400000, guid: f285d4e9b8d05b84f936aa07b8193d42, type: 2}
+--- !u!114 &6948772344059289613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6ce942beee687646bb1c279a4e1f55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashModule: {fileID: 0}
+  knockbackModule: {fileID: 0}
+  textModule: {fileID: 0}
+--- !u!114 &7532933298602428268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f88cd0d0ae9b5ba489e51ac34d70ef10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  invincibilityModule: {fileID: 0}
+--- !u!114 &391800733232884575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c97a097928ff2d4ebbe00d463fa9cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  customAnchors: []
+--- !u!114 &-158057143165041946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3370e3ab7dfd84ca5a2f61e247d2c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _renderer: {fileID: 0}
+  defaultFlashColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &-2638593602274468973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2312f6b9579c6f849b1b76402bee85f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 0}
+  agent: {fileID: 0}
+--- !u!114 &573928497132007641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adc6d3baeee25794abbcfd69aa590a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

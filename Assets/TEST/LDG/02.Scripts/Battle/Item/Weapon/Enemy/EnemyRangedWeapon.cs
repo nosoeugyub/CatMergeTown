@@ -53,7 +53,7 @@ public class EnemyRangedWeapon : MonoBehaviour, IEnemyWeapon
         projectile.gameObject.SetActive(true);
 
         //투사체 셋팅
-        ProjectileData data = new ProjectileData(firePoint, weaponData.hitContext, weaponData.GetStat().Attack);
+        ProjectileData data = new ProjectileData(firePoint, weaponData.hitEffectData, weaponData.GetStat().Attack);
         data.SetCurveData(endPoint, middlePoint);
 
         projectile.Initialize(data, targetLayer);
