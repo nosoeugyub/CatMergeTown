@@ -10,12 +10,24 @@ public class ExpOrb : MonoBehaviour
 
     //경험치 오브 색깔
 
-    public void Collect()
+    private void Collect()
     {
         var SFXSoundInvokeEvent = new SFXSoundInvokeEvent(collectSound, transform.position);
         BattleEventBus.Instance.Publish(SFXSoundInvokeEvent);
 
         ObjectPool.Instance.ReturnObjectToPool(this.gameObject);
     }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        // 실제 수집 - IExperienceReceiver 인터페이스 확인
+        IExperienceReceiver expReceiver = other.GetComponent<IExperienceReceiver>();
+        if (expReceiver != null && expReceiver.CanReceiveExperience)
+        {
+            expReceiver.AddExperience(expValue);
+            Collect();
+        }
+    }
+
 
 }

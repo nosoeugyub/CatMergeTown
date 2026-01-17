@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DashPattern
   m_EditorClassIdentifier: 
   patternName: Dash
-  <PatternPriority>k__BackingField: 1
+  <PatternPriority>k__BackingField: 3
   timingData:
     duration: 3
   telegraphData:
@@ -68,6 +68,8 @@ MonoBehaviour:
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
+    flashColor: {r: 0, g: 0, b: 0, a: 0}
+    flashDuration: 0
   ignoreStates: 3
   dashSpeed: 40
   dashRadius: 10

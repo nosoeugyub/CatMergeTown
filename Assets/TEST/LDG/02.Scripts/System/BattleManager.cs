@@ -81,7 +81,8 @@ public class BattleManager : Singleton<BattleManager>
 
         //웨이브 시작
         waveManager = new WaveManager(waveInfo, player.transform, this);
-        
+        waveManager.OnWaveFinished += HandleWaveClear;
+
         //경험치 구 사전 생성
         levelSystem.PreSpawnExpItems();
         
@@ -91,14 +92,19 @@ public class BattleManager : Singleton<BattleManager>
 
     private void Update()
     {
-        //Debug.Log("시간 체크");
-        waveManager.CheckCurrentTime(Time.deltaTime);
+        waveManager.UpdateWave(Time.deltaTime);
     }
 
     public float GetLeftTime()
     {
         return waveManager.GetLeftTime();
-    }    
+    }
 
-
+    // 종료 시 실행될 로직을 따로 분리
+    public void HandleWaveClear()
+    {
+        Debug.Log("웨이브 종료! 승리!");
+        // 결과 UI 표시
+        // 다음 스테이지 로드 등
+    }
 }

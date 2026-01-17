@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 1
   <Name>k__BackingField: damageField
-  <Icon>k__BackingField: {fileID: 0}
+  <Icon>k__BackingField: {fileID: -550440762, guid: dd3ff6f2e9e463841af94dad8139cbfa, type: 3}
   <Description>k__BackingField: 
   <W_Type>k__BackingField: 3
   <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 053a23beeee664d48b28db79788bde96, type: 3}

@@ -28,6 +28,6 @@ public class HurtState : IState<Enemy>
     public void Exit(Enemy Context)
     {
         //Debug.Log("피격 상태 해제");
-        Context.isAttacked = false;
+        //Context.ReturnNormalState();
     }
 }

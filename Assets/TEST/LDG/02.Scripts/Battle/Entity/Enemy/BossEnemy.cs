@@ -30,6 +30,16 @@ public class BossEnemy : Enemy
 
     }
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+
+        //보스가 등장했다는 것을 알림
+        BattleEventBus.Instance.Publish(new BossSpawnEvent(gameObject.GetInstanceID(), Status.Name, Status.Hp));
+    }
+
+
+
     protected override void UpdateAI()
     {
         // 현재 패턴이 실행 중일 때
@@ -74,8 +84,24 @@ public class BossEnemy : Enemy
             // 3. 패턴 시작
             currentPatternState.Enter();
         }
+    }
 
+    public override void BeAttacked(int damage)
+    {
+        base.BeAttacked(damage);
+
+        //보스의 체력이 깎였다고 호출
+        BattleEventBus.Instance.Publish(new BossHealthEvent(gameObject.GetInstanceID(), currentHP));
+    }
+    public override void Die()
+    {
+        BattleEventBus.Instance.Publish(new BossDefeatEvent(gameObject.GetInstanceID()));
+
+        if (isDead) { return; }
+        isDead = true;
+        stateMachine.ChangeState(new DeadState(this));
 
 
     }
+
 }

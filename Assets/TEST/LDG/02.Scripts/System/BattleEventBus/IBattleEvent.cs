@@ -5,7 +5,7 @@ using UnityEngine;
 using static GlobalEnum;
 public interface IBattleEvent { }
 
-
+#region 아이템
 public struct ItemGetEvent : IBattleEvent
 {
     public int battleItemID;
@@ -19,6 +19,9 @@ public struct ItemGetEvent : IBattleEvent
 
 }
 
+#endregion
+
+#region 효과음
 public struct SFXSoundInvokeEvent : IBattleEvent
 {
     //어떤 (사운드)이벤트를 호출할지 + (어디에서)
@@ -77,5 +80,51 @@ public struct SFXSoundInvokeEvent : IBattleEvent
 
 }
 
+#endregion
+
+#region 보상
 public struct RewardSelectStartEvent : IBattleEvent { }
 public struct RewardSelectEndEvent : IBattleEvent { }
+#endregion
+
+#region 적 관련 이벤트
+//적 등장(일단 지금은 보스만 사용할거임)
+// 1. 보스 등장 (초기화 + ID 등록)
+public struct BossSpawnEvent : IBattleEvent
+{
+    public int instanceId; // [중요] 누가 나타났는가?
+    public string enemyName;
+    public int maxHealth;
+
+    public BossSpawnEvent(int id, string name, int maxHp)
+    {
+        this.instanceId = id;
+        this.enemyName = name;
+        this.maxHealth = maxHp;
+    }
+}
+
+// 2. 체력 변경 (해당 ID의 UI 갱신)
+public struct BossHealthEvent : IBattleEvent
+{
+    public int instanceId; // [중요] 누구의 체력인가?
+    public int currentHealth;
+
+    public BossHealthEvent(int id, int current)
+    {
+        this.instanceId = id;
+        this.currentHealth = current;
+    }
+}
+
+// 3. 보스 사망 (해당 ID의 UI 제거)
+public struct BossDefeatEvent : IBattleEvent
+{
+    public int instanceId; // [중요] 누가 죽었는가?
+
+    public BossDefeatEvent(int id)
+    {
+        this.instanceId = id;
+    }
+}
+#endregion

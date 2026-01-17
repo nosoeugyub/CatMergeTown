@@ -6,8 +6,10 @@ using UnityEditorInternal;
 using UnityEngine;
 using static GlobalEnum;
 
-public class PlayerCharacter : Combatant
+public class PlayerCharacter : Combatant , IExperienceReceiver
 {
+    LevelSystem levelSystem;
+
     List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
 
     [SerializeField] private IGetAnchorPosition anchor;
@@ -17,6 +19,9 @@ public class PlayerCharacter : Combatant
     protected override void Start()
     {
         base.Start();
+
+        levelSystem = BattleManager.Instance.levelSystem;
+
         anchor = GetComponent<IGetAnchorPosition>();
 
         currentHP = Status.Hp;
@@ -76,21 +81,11 @@ public class PlayerCharacter : Combatant
         isAttacked = true;
     }
 
-    public void OnTriggerEnter(Collider other)
+    public bool CanReceiveExperience => levelSystem.CanGetExp;
+
+    public void AddExperience(int amount)
     {
-        //경험치 오브젝트 획득
-        if(other.CompareTag("Exp"))
-        {
-            // 경험치 공 스크립트 가져오기
-            ExpOrb orb = other.GetComponent<ExpOrb>();
-
-            if (orb != null)
-            {
-                BattleManager.Instance.levelSystem.AddExp(orb.expValue);
-
-                orb.Collect();
-            }
-        }
+        levelSystem.AddExp(amount);
     }
 
 

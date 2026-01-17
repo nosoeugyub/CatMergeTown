@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 0
   <Name>k__BackingField: normalSword
-  <Icon>k__BackingField: {fileID: 0}
+  <Icon>k__BackingField: {fileID: 190369093, guid: dd3ff6f2e9e463841af94dad8139cbfa, type: 3}
   <Description>k__BackingField: 
   <W_Type>k__BackingField: 1
   <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 8697ff0252722164ca74e23234d535ee, type: 3}

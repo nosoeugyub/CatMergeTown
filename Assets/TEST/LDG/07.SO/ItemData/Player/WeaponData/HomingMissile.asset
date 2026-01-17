@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 2
   <Name>k__BackingField: 
-  <Icon>k__BackingField: {fileID: 0}
+  <Icon>k__BackingField: {fileID: -2011455638, guid: dd3ff6f2e9e463841af94dad8139cbfa, type: 3}
   <Description>k__BackingField: 
   <W_Type>k__BackingField: 2
   <itemPrefab>k__BackingField: {fileID: 1865735443027973337, guid: 6e664d8f657e1a946b0060d35bd7c5ef, type: 3}
