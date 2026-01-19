@@ -12,9 +12,9 @@ public abstract class BossPatternState
     protected Enemy context; // 보스 본체
     public bool IsFinished { get; protected set; } // 패턴 종료 여부
 
-    protected BossState ignoreStates;
+    protected EnemyCondition ignoreStates;
 
-    public BossPatternState(Enemy context, BossState ignoreStates)
+    public BossPatternState(Enemy context, EnemyCondition ignoreStates)
     {
         this.context = context;
         IsFinished = false;
@@ -28,13 +28,13 @@ public abstract class BossPatternState
     protected abstract void SpawnEffect();
     protected abstract void PerformAttack();
 
-    public virtual bool ShouldStop(BossState currentBossState)
+    public virtual bool ShouldStop(EnemyCondition currentEnemyCondition)
     {
         // 현재 상태 중, 무시 설정(ignoreSettings)에 없는 상태가 하나라도 켜져 있다면 중단
         // 예: 현재(Hit), 무시(None) -> 중단 O
         // 예: 현재(Hit), 무시(Hit) -> 중단 X
-        BossState interruptingStates = currentBossState & ~ignoreStates;
-        return interruptingStates != BossState.None;
+        EnemyCondition interruptingStates = currentEnemyCondition & ~ignoreStates;
+        return interruptingStates != EnemyCondition.None;
     }
 
 }
@@ -66,7 +66,7 @@ public abstract class BossAttackPatternSO : ScriptableObject
 
     [Header("State Control")]
     [Tooltip("이 패턴 실행 중에 무시할 보스 상태")]
-    public BossState ignoreStates = BossState.None;
+    public EnemyCondition ignoreStates = EnemyCondition.None;
 
     // 실행 조건
     public abstract bool CanExecute(Enemy context);
@@ -74,7 +74,7 @@ public abstract class BossAttackPatternSO : ScriptableObject
     // 상태 무시 여부
     public virtual bool ShouldIgnoreState()
     {
-        return ignoreStates != BossState.None;
+        return ignoreStates != EnemyCondition.None;
     }
 
     /// <summary>

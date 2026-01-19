@@ -16,7 +16,7 @@ public class BossEnemy : Enemy
     //돌진
 
     //현재 보스의 상태(Enum)
-    private BossState currentState = BossState.None; 
+    
 
     //공격 상태가 되었을 때 패턴 매니저가 패턴을 선택하고 실행
     private BossPatternHandler bossPatternHandler; //보스 패턴 관리자
@@ -47,9 +47,9 @@ public class BossEnemy : Enemy
         {
             // 1. [New] 상태 체크: 현재 상태가 패턴의 무시 목록(ignoreStates)에 없는 치명적인 상태인지 확인
             // selectedPatternSO는 CreateState할 때 사용했던 원본 SO 참조
-            if (currentPatternState.ShouldStop(currentState))
+            if (currentPatternState.ShouldStop(currentCondition))
             {
-                Debug.Log($"[Pattern Break] 상태 {currentState} 발생으로 인해 패턴 중단!");
+                Debug.Log($"[Pattern Break] 상태 {currentCondition} 발생으로 인해 패턴 중단!");
                 currentPatternState.Exit();
                 currentPatternState = null;
                 return;

@@ -69,15 +69,19 @@ public static class GlobalEnum
     }
 
     [System.Flags]
-    public enum BossState
+    public enum EnemyCondition
     {
         None = 0,
-        LeaveAttackRange = 1 << 0,  // 공격 범위 이탈
-        Hit = 1 << 1,               // 피격
-        ChaseFail = 1 << 2,         // 추적 실패
-        PhaseChange = 1 << 3,       // 페이즈 전환 요청
-        CrowdControl = 1 << 4,      // CC기(기절 등)
-        Dead = 1 << 5,              // 사망
+        Attack = 1 << 0, //공격
+        LeaveAttackRange = 1 << 1,   // 공격 범위 이탈         
+        Hit = 1 << 2,      // 피격      
+        ChaseFail = 1 << 3,  // 추적 실패    
+        PhaseChange = 1 << 4,   // 페이즈 전환 요청    
+        CrowdControl = 1 << 5, // CC기(기절 등)              
+        Dead = 1 << 6,    // 사망
+        
+        Stop = 1 << 10, //정지(일시 정지 상태)
+
         All = ~0
     }
 

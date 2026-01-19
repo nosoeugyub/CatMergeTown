@@ -7,6 +7,9 @@ public class DashPattern : BossAttackPatternSO
 
     [Header("Dash Settings")]
     public float dashSpeed = 20f;
+    /// <summary>
+    /// 대쉬 상태에서의 공격을 행하는 범위와 경고 범위는 2배 차이 있음!
+    /// </summary>
     public float dashRadius = 10f;
 
 
@@ -178,6 +181,9 @@ public class DashPatternState : BossPatternState
         {
             _visualizer.gameObject.SetActive(false);
         }
+
+        context.StateMachine.ChangeState(new MoveState());
+
 
         Debug.Log($"{_data.patternName} 돌진 패턴 종료");
     }

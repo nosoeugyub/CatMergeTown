@@ -12,8 +12,8 @@ public class RewardRewardSlot : MonoBehaviour
     [Header("UI Components")]
     [SerializeField] private TextMeshProUGUI nameText;       // 아이템 이름
     [SerializeField] private TextMeshProUGUI typeText;       // 아이템 타입 (무기/장신구)
-    [SerializeField] private TextMeshProUGUI descriptionText; // 설명
-    [SerializeField] private TextMeshProUGUI nextUpgradeInfoText; // 다음 업그레이드 시에 대한 효과설명
+    //[SerializeField] private TextMeshProUGUI descriptionText; // 설명
+    //[SerializeField] private TextMeshProUGUI nextUpgradeInfoText; // 다음 업그레이드 시에 대한 효과설명
     [SerializeField] private Image iconImage;                // 아이템 아이콘
     [SerializeField] private Button selectButton;            // 선택 버튼
 
@@ -56,7 +56,7 @@ public class RewardRewardSlot : MonoBehaviour
         // 아이콘 표시
         iconImage.sprite = itemData.Icon;
 
-        descriptionText.text = itemData.Description;
+        //descriptionText.text = itemData.Description;
 
         SetLevelDisplay(nextLevel);
 

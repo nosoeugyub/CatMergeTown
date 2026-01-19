@@ -70,6 +70,6 @@ MonoBehaviour:
     popupRandomOffset: {x: 0.2, y: 0.1}
     flashColor: {r: 0, g: 0, b: 0, a: 0}
     flashDuration: 0
-  ignoreStates: 3
+  ignoreStates: 5
   dashSpeed: 40
-  dashRadius: 10
+  dashRadius: 5

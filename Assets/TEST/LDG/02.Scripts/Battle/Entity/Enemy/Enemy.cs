@@ -2,13 +2,17 @@
 using Cysharp.Threading.Tasks.Triggers;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static GlobalEnum;
 
-public class Enemy : Combatant
+public class Enemy : Combatant, IConditionListener
 { 
     //���¸ӽ�
     protected StateMachine<Enemy> stateMachine; 
     public StateMachine<Enemy> StateMachine => stateMachine;
-    
+
+    //현재 적 상태 (공격, 피격, 사망, 정지 등등)
+    [SerializeField]protected EnemyCondition currentCondition = EnemyCondition.None;
+
 
     //����
     private GameObject weaponObj;
@@ -130,14 +134,7 @@ public class Enemy : Combatant
     public void ChaseTarget(Transform _target)
     {
         //���� ���� ���¿����� ���� �б�
-        if (currentWeapon != null)
-        {
-            stateMachine.ChangeState(new ArmoredMoveState());
-        }
-        else
-        {
-            stateMachine.ChangeState(new UnArmoredMoveState());
-        }
+        StateMachine.ChangeState(new MoveState());
     }
 
     public override void BeAttacked(int damage)
@@ -145,6 +142,8 @@ public class Enemy : Combatant
         //넉백 + 색변환
         isAttacked = true;
         stateMachine.ChangeState(new HurtState());
+
+        BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, Status.InvicibleTime);
     }
     public override void Die()
     {
@@ -152,7 +151,8 @@ public class Enemy : Combatant
         isDead = true;
         stateMachine.ChangeState(new DeadState(this));
 
-        
+        //실제로 쓰게 될지는 미정
+        BattleManager.Instance.enemyConditionChecker.ApplyPermanentCondition(this, EnemyCondition.Dead);
     }
 
     public override void Move()
@@ -167,5 +167,13 @@ public class Enemy : Combatant
         movement.Stop();
     }
 
-   
+    public void GetCondition(EnemyCondition condition)
+    {
+        currentCondition |= condition;
+    }
+
+    public void LoseCondition(EnemyCondition condition)
+    {
+        currentCondition &= ~condition;
+    }
 }

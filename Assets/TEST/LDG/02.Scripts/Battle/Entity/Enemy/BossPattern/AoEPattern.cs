@@ -148,6 +148,8 @@ public class AoEPatternState : BossPatternState
             _visualizer.gameObject.SetActive(false);
         }
 
+        context.StateMachine.ChangeState(new MoveState());
+
         Debug.Log("AoE Pattern 종료 및 정리 완료");
     }
 }

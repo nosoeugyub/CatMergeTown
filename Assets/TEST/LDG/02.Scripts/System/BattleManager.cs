@@ -18,6 +18,7 @@ public class BattleManager : Singleton<BattleManager>
     //플레이어 레벨시스템
     public LevelSystem levelSystem { get; private set; } = new LevelSystem();
 
+    public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
 
     //효과음 사운드 + BGM
     [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
@@ -93,6 +94,7 @@ public class BattleManager : Singleton<BattleManager>
     private void Update()
     {
         waveManager.UpdateWave(Time.deltaTime);
+        enemyConditionChecker.UpdateConditions();
     }
 
     public float GetLeftTime()

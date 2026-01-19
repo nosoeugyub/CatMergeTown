@@ -68,5 +68,7 @@ MonoBehaviour:
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
-  ignoreStates: 3
+    flashColor: {r: 0, g: 0, b: 0, a: 0}
+    flashDuration: 0
+  ignoreStates: 7
   explosionRadius: 5
