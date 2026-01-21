@@ -5,13 +5,17 @@ using UnityEngine;
 using static GlobalEnum;
 
 public class Enemy : Combatant, IConditionListener
-{ 
+{
     //���¸ӽ�
-    protected StateMachine<Enemy> stateMachine; 
-    public StateMachine<Enemy> StateMachine => stateMachine;
+    //protected StateMachine<Enemy> stateMachine; 
+    //public StateMachine<Enemy> StateMachine => stateMachine;
+
+    protected EnemyRootState enemyRootState;
+    public EnemyRootState EnemyRootState => enemyRootState;
+
 
     //현재 적 상태 (공격, 피격, 사망, 정지 등등)
-    [SerializeField]protected EnemyCondition currentCondition = EnemyCondition.None;
+    [field : SerializeField] public EnemyCondition CurrentCondition { get; protected set; } = EnemyCondition.None;
 
 
     //����
@@ -19,11 +23,23 @@ public class Enemy : Combatant, IConditionListener
     private IEnemyWeapon currentWeapon; 
     public IEnemyWeapon CurrentWeapon => currentWeapon;
 
+    protected IAttackStrategy attackStrategy;
+    public IAttackStrategy AttackStrategy => attackStrategy;
+
     protected AIMovement movement; //�̵�����
 
     //�����ʿ��� ������ ����
     protected Transform target;
     public Transform Target => target;
+   
+    protected float _currentAttackRange;
+    protected float _currentAttackCoolTime;
+
+
+
+    public float CurrentAttackRange => _currentAttackRange;
+    public float CurrentAttackCoolTime => _currentAttackCoolTime;
+
 
     public void EnemyInitialize(CharacterStats status, Transform target)
     {
@@ -57,7 +73,8 @@ public class Enemy : Combatant, IConditionListener
         {
             currentWeapon = null;
         }
-
+        _currentAttackRange = currentWeapon.GetStatus().AttackRange;
+        _currentAttackCoolTime = currentWeapon.GetStatus().AttackCoolTime;
     }
 
     protected override void Awake()
@@ -70,21 +87,28 @@ public class Enemy : Combatant, IConditionListener
         }
 
         movement = GetComponent<AIMovement>();
-        
-        stateMachine = new StateMachine<Enemy>(this);
+
+        enemyRootState = new EnemyRootState(this);
+        //stateMachine = new StateMachine<Enemy>(this);
 
         if (weaponPrefab != null)
         {
             SetWeapon(weaponPrefab);
         }
+        else
+        {
+            _currentAttackRange = Status.AttackRange;
+            _currentAttackCoolTime = Status.AttackCoolTime;
+        }
+
+        InitAttackStrategy(); //공격 전략 초기화(일반 적 , 보스 다름)
     }
 
 
     protected override void Start()
     {
         base.Start();
-
-        
+        enemyRootState.Enter();
     }
 
     protected override void OnEnable()
@@ -92,6 +116,12 @@ public class Enemy : Combatant, IConditionListener
         isDead = false;
         currentHP = Status.Hp;
     }
+
+    protected override void OnDisable()
+    {
+        enemyRootState.Exit();
+    }
+
 
     protected override void Update()
     {
@@ -101,11 +131,20 @@ public class Enemy : Combatant, IConditionListener
 
     protected virtual void UpdateAI()
     {
-        stateMachine.Update();
+        enemyRootState.Execute();
+        //stateMachine.Update();
     }
+
+    public virtual void InitAttackStrategy()
+    {
+        attackStrategy = new NormalAttackStrategy(CurrentAttackCoolTime);
+    }
+
 
     public override void Attack()
     {
+        CharacterAnimator.SetTrigger("Attack");
+
         // 무기가 있으면 무기 공격
         if (currentWeapon != null)
         {
@@ -134,14 +173,14 @@ public class Enemy : Combatant, IConditionListener
     public void ChaseTarget(Transform _target)
     {
         //���� ���� ���¿����� ���� �б�
-        StateMachine.ChangeState(new MoveState());
+        //StateMachine.ChangeState(new MoveState());
     }
 
     public override void BeAttacked(int damage)
     {
         //넉백 + 색변환
         isAttacked = true;
-        stateMachine.ChangeState(new HurtState());
+        //stateMachine.ChangeState(new HurtState());
 
         BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, Status.InvicibleTime);
     }
@@ -149,7 +188,7 @@ public class Enemy : Combatant, IConditionListener
     {
         if (isDead) { return; }
         isDead = true;
-        stateMachine.ChangeState(new DeadState(this));
+        //stateMachine.ChangeState(new DeadState(this));
 
         //실제로 쓰게 될지는 미정
         BattleManager.Instance.enemyConditionChecker.ApplyPermanentCondition(this, EnemyCondition.Dead);
@@ -157,6 +196,8 @@ public class Enemy : Combatant, IConditionListener
 
     public override void Move()
     {
+        transform.LookAt(target);
+
         if (!isAttacked)
             movement.MoveTo(target.transform.position);
     }
@@ -169,11 +210,11 @@ public class Enemy : Combatant, IConditionListener
 
     public void GetCondition(EnemyCondition condition)
     {
-        currentCondition |= condition;
+        CurrentCondition |= condition;
     }
 
     public void LoseCondition(EnemyCondition condition)
     {
-        currentCondition &= ~condition;
+        CurrentCondition &= ~condition;
     }
 }

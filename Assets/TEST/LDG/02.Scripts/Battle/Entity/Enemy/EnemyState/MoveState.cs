@@ -43,7 +43,7 @@ public class MoveState : IState<Enemy>
             context.LoseCondition(EnemyCondition.LeaveAttackRange);
 
             // 통합된 AttackState로 전환 (앞서 만든 클래스)
-            context.StateMachine.ChangeState(new AttackState());
+            //context.StateMachine.ChangeState(new AttackState());
         }
         else
         {

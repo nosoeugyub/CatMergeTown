@@ -75,7 +75,7 @@ public static class GlobalEnum
         Attack = 1 << 0, //공격
         LeaveAttackRange = 1 << 1,   // 공격 범위 이탈         
         Hit = 1 << 2,      // 피격      
-        ChaseFail = 1 << 3,  // 추적 실패    
+        Chase = 1 << 3,  // 추적
         PhaseChange = 1 << 4,   // 페이즈 전환 요청    
         CrowdControl = 1 << 5, // CC기(기절 등)              
         Dead = 1 << 6,    // 사망

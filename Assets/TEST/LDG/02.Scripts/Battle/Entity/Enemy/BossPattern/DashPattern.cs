@@ -56,11 +56,11 @@ public class DashPatternState : BossPatternState
     private bool _hasSpawnedEffect;
     private HashSet<int> _hitTargets; // 돌진 중 중복 피격 방지용
 
-    public DashPatternState(Enemy context, DashPattern data) : base(context, data.ignoreStates)
+    public DashPatternState(Enemy context, DashPattern data) : base(context, data.ignoreConditons)
     {
         _data = data;
         _hitTargets = new HashSet<int>();
-        ignoreStates = data.ignoreStates;
+        ignoreConditons = data.ignoreConditons;
     }
 
     public override void Enter()
@@ -182,7 +182,7 @@ public class DashPatternState : BossPatternState
             _visualizer.gameObject.SetActive(false);
         }
 
-        context.StateMachine.ChangeState(new MoveState());
+        //context.StateMachine.ChangeState(new MoveState());
 
 
         Debug.Log($"{_data.patternName} 돌진 패턴 종료");

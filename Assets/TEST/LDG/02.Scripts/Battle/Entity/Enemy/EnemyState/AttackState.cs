@@ -78,7 +78,7 @@ public class AttackState : IState<Enemy>
             }
             
            
-            context.StateMachine.ChangeState(_nextMoveState);
+            //context.StateMachine.ChangeState(_nextMoveState);
             return;
         }
 

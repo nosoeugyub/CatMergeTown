@@ -36,10 +36,10 @@ public class AoEPatternState : BossPatternState
     private TelegraphVisualizer _visualizer; // 범위 표시기 참조
 
     // 생성자에서 데이터(SO)를 주입받음
-    public AoEPatternState(Enemy context, AoEPattern data) : base(context, data.ignoreStates)
+    public AoEPatternState(Enemy context, AoEPattern data) : base(context, data.ignoreConditons)
     {
         _data = data;
-        ignoreStates = data.ignoreStates;
+        ignoreConditons = data.ignoreConditons;
     }
     public override void Enter()
     {
@@ -148,7 +148,7 @@ public class AoEPatternState : BossPatternState
             _visualizer.gameObject.SetActive(false);
         }
 
-        context.StateMachine.ChangeState(new MoveState());
+        //context.StateMachine.ChangeState(new MoveState());
 
         Debug.Log("AoE Pattern 종료 및 정리 완료");
     }
