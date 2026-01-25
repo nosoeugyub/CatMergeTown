@@ -27,7 +27,7 @@ public class HitText : MonoBehaviour
         Vector3 spawnPos;
         if (anchor != null)
         {
-            spawnPos = anchor.GetAnchorPosition(BodyPoint.Head);
+            spawnPos = anchor.GetRandomAnchorPosition();
         }
         else
         {

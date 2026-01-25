@@ -90,11 +90,14 @@ public static class GlobalEnum
     /// </summary>
     public enum BodyPoint
     {
-        Center,     // 몸통 중앙 (피격 기본)
+        Center =0,     // 몸통 중앙 (피격 기본)
+
         Head,       // 머리 (헤드샷, 스턴 효과)
-        Feet,       // 발 밑 (오라, 장판 스킬)
+        
         LeftHand,   // 무기 발사 위치 등
-        RightHand
+        RightHand,
+
+        Feet = 4,       // 발 밑 (오라, 장판 스킬)
     }
     #endregion
 }

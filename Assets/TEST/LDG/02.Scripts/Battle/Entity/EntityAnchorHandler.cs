@@ -49,6 +49,16 @@ public class EntityAnchorHandler : MonoBehaviour, IGetAnchorPosition
         return CalculateDefaultPosition(point);
     }
 
+    public Vector3 GetRandomAnchorPosition()
+    {
+        //랜덤으로 위치 좌표를 받아서 적용하기
+        BodyPoint[] points = (BodyPoint[])System.Enum.GetValues(typeof(BodyPoint));
+        BodyPoint point = points[Random.Range(0, points.Length)];
+
+        
+        return GetAnchorPosition(point);
+    }
+
     private Vector3 CalculateDefaultPosition(BodyPoint point)
     {
         // 콜라이더가 없다면 그냥 자신의 위치 반환
@@ -59,12 +69,20 @@ public class EntityAnchorHandler : MonoBehaviour, IGetAnchorPosition
         switch (point)
         {
             case BodyPoint.Head:
-                // 중심에서 Y축으로 높이의 절반만큼 위로 (머리 추정)
+                // 중심에서 Y축으로 높이의 절반만큼 위로 (머리)
                 return bounds.center + new Vector3(0, bounds.extents.y, 0);
 
             case BodyPoint.Feet:
-                // 중심에서 Y축으로 높이의 절반만큼 아래로 (발 밑 추정)
+                // 중심에서 Y축으로 높이의 절반만큼 아래로 (발 밑)
                 return bounds.center - new Vector3(0, bounds.extents.y, 0);
+
+            case BodyPoint.LeftHand:
+                // 중심에서 X축으로 너비의 절반만큼 왼쪽으로 (왼손)
+                return bounds.center - new Vector3(bounds.extents.x, 0, 0);
+
+            case BodyPoint.RightHand:
+                // 중심에서 X축으로 너비의 절반만큼 오른쪽으로 (오른손)
+                return bounds.center + new Vector3(bounds.extents.x, 0, 0);
 
             case BodyPoint.Center:
             default:

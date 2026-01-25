@@ -35,6 +35,13 @@ public class BossEnemy : Enemy
         BattleEventBus.Instance.Publish(new BossSpawnEvent(gameObject.GetInstanceID(), Status.Name, Status.Hp));
     }
 
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+
+        BattleEventBus.Instance.Publish(new BossDefeatEvent(gameObject.GetInstanceID()));
+    }
+
     public override void InitAttackStrategy()
     {
         // 보스 전용 공격 전략 할당(패턴에 대한 총 재생 시간, 다음 공격 대기 시간) 전달

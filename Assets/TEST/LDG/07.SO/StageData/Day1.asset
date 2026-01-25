@@ -17,7 +17,7 @@ MonoBehaviour:
   spawnList:
   - spawnTime: 0
     monsterName: ExplodeEnemy
-    count: 10
+    count: 1
     loopSpawn: 0
     loopInterval: 5
     endLoopTime: 0
