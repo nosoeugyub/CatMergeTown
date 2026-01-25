@@ -108,13 +108,16 @@ public class Enemy : Combatant, IConditionListener
     protected override void Start()
     {
         base.Start();
-        enemyRootState.Enter();
     }
 
     protected override void OnEnable()
     {
         isDead = false;
         currentHP = Status.Hp;
+
+        CurrentCondition = EnemyCondition.None;
+        enemyRootState.Enter();
+
     }
 
     protected override void OnDisable()
@@ -180,7 +183,6 @@ public class Enemy : Combatant, IConditionListener
     {
         //넉백 + 색변환
         isAttacked = true;
-        //stateMachine.ChangeState(new HurtState());
 
         BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, Status.InvicibleTime);
     }
@@ -188,10 +190,8 @@ public class Enemy : Combatant, IConditionListener
     {
         if (isDead) { return; }
         isDead = true;
-        //stateMachine.ChangeState(new DeadState(this));
 
-        //실제로 쓰게 될지는 미정
-        BattleManager.Instance.enemyConditionChecker.ApplyPermanentCondition(this, EnemyCondition.Dead);
+        GetCondition(EnemyCondition.Dead);
     }
 
     public override void Move()
@@ -216,5 +216,11 @@ public class Enemy : Combatant, IConditionListener
     public void LoseCondition(EnemyCondition condition)
     {
         CurrentCondition &= ~condition;
+
+        if (condition == EnemyCondition.Hit)
+        {
+            isAttacked = false;
+        }
+
     }
 }

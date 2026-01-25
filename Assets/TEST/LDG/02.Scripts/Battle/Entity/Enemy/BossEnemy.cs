@@ -19,11 +19,11 @@ public class BossEnemy : Enemy
     
 
     //공격 상태가 되었을 때 패턴 매니저가 패턴을 선택하고 실행
-    private BossPatternHandler bossPatternHandler; //보스 패턴 관리자
+    private AttackPatternHandler bossPatternHandler; //보스 패턴 관리자
 
     protected override void Awake()
     {
-        bossPatternHandler = GetComponent<BossPatternHandler>();
+        bossPatternHandler = GetComponent<AttackPatternHandler>();
         base.Awake();
     }
 
@@ -48,18 +48,17 @@ public class BossEnemy : Enemy
 
     public override void BeAttacked(int damage)
     {
-        //보스의 체력이 깎였다고 호출
+        //isAttacked = true;
+
+        //보스의 체력이 깎였다고 호출(보스에게는 피격 상태를 주입 받지 않음)
         BattleEventBus.Instance.Publish(new BossHealthEvent(gameObject.GetInstanceID(), currentHP));
 
-        base.BeAttacked(damage);
-
+        //base.BeAttacked(damage);
     }
     public override void Die()
     {
         BattleEventBus.Instance.Publish(new BossDefeatEvent(gameObject.GetInstanceID()));
 
         base.Die();
-
     }
-
 }

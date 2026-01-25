@@ -1,4 +1,5 @@
 
+using UnityEngine;
 using static GlobalEnum;
 
 
@@ -14,6 +15,9 @@ public class EnemyAttackState : EnemyState
     }
     public override void Enter()
     {
+        Debug.Log("Enemy Attack State Entered");
+
+
         attackStrategy.OnAttackStart(context);
     }
     protected override void OnExecute()
@@ -38,4 +42,27 @@ public class EnemyAttackState : EnemyState
         // -> 이 순간 RootState는 LeaveAttackRange 등을 체크하여 추적 상태로 전환시킴
         return EnemyCondition.None;
     }
+
+    protected override void UpdateDistanceConditions()
+    {
+        if (context.Target == null) return;
+
+        if(attackStrategy.IsFinished == false)
+        {
+            //공격 전략이 LeaveAttackRange 조건을 무시하도록 요구하는 경우, 해당 조건을 강제로 false로 설정
+            ApplyCondition(EnemyCondition.LeaveAttackRange, false);
+            ApplyCondition(EnemyCondition.Attack, true);
+            return;
+        }
+
+        // 공격 범위 확인
+        float targetDistance = Vector3.Distance(context.transform.position, context.Target.position);
+        bool isOutOfRange = context.CurrentAttackRange < targetDistance;
+
+        // 조건 플래그 갱신 (ApplyCondition 사용)
+        ApplyCondition(EnemyCondition.LeaveAttackRange, isOutOfRange);
+        ApplyCondition(EnemyCondition.Attack, !isOutOfRange);
+    }
+
+
 }

@@ -1,4 +1,6 @@
 
+using UnityEngine;
+
 public class RootState<T> : BaseState<T> where T : class
 {
     protected BaseState<T> currentSubState = null;
@@ -24,6 +26,8 @@ public class RootState<T> : BaseState<T> where T : class
         //만약 변환하는 상태가 현재 상태와 같다면 변환하지 않는다.
        
         if (currentSubState != null && currentSubState.GetType() == newSubState.GetType()) return;
+
+        Debug.Log("상태 전환 : " + currentSubState?.GetType().Name + " -> " + newSubState.GetType().Name);
 
         if(currentSubState != null)
         {

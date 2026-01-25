@@ -38,7 +38,7 @@ public class NormalAttackStrategy : IAttackStrategy
 
     public void OnAttackStart(Enemy context)
     {
-
+        IsFinished = false;
     }
 
     public void OnAttackUpdate(Enemy context)
@@ -72,15 +72,16 @@ public class BossAttackStrategy : IAttackStrategy
     private EnemyCondition _currentIgnoreCondition = EnemyCondition.None;
     public EnemyCondition IgnoreCondition => _currentIgnoreCondition;
 
-    BossPatternHandler patternHandler;
+    AttackPatternHandler patternHandler;
     BossPatternState _currentPatternState;
 
 
-    public BossAttackStrategy(BossPatternHandler patternHandler, float waitTime = 0)
+    public BossAttackStrategy(AttackPatternHandler patternHandler, float waitTime = 0)
     {
         this.patternHandler= patternHandler;
 
         IsFinished = false;
+        _isWaiting = true;
 
         Timer = 0;
         WaitTime = waitTime;
@@ -88,14 +89,17 @@ public class BossAttackStrategy : IAttackStrategy
 
     public void OnAttackStart(Enemy context)
     {
+        IsFinished = false;
+        _isWaiting = true;
+
         _currentIgnoreCondition = EnemyCondition.None;
 
-        BossAttackPatternSO selectedPatternSO = patternHandler.SelectBestPattern(context);
+        AttackPatternSO selectedPatternSO = patternHandler.SelectBestPattern(context);
 
         _currentIgnoreCondition = selectedPatternSO.ignoreConditons;
 
         _currentPatternState = selectedPatternSO.CreateState(context);
-        _currentPatternState?.Enter();
+        
     }
 
     public void OnAttackUpdate(Enemy context)
@@ -103,8 +107,23 @@ public class BossAttackStrategy : IAttackStrategy
         // 이미 끝났다면 아무것도 안 함
         if (IsFinished) return;
 
-        // [Step 1] 아직 패턴 실행 중일 때
-        if (!_isWaiting)
+        // [Step 1] 공격 전 대기 (선딜레이/전조 동작) 중일 때
+        if (_isWaiting)
+        {
+            Timer += Time.deltaTime;
+
+            // 대기 시간이 지났는지 확인
+            if (Timer >= WaitTime)
+            {
+                // 대기가 끝났으므로 공격 패턴 실행 단계로 전환
+                _isWaiting = false;
+                Timer = 0f; // 타이머 초기화 (습관적으로 해두면 좋습니다)
+
+                if (_currentPatternState != null) _currentPatternState.Enter();
+            }
+        }
+        // [Step 2] 대기 종료 후 실제 공격 패턴 실행 중일 때
+        else
         {
             if (_currentPatternState != null)
             {
@@ -116,27 +135,17 @@ public class BossAttackStrategy : IAttackStrategy
                     _currentPatternState.Exit();
                     _currentPatternState = null;
 
-                    // 패턴이 끝났으면 바로 IsFinished를 true로 하지 않고, 대기 상태로 전환
-                    _isWaiting = true;
-                    Timer = 0f;
+                    // [종료 처리] 공격이 끝났으므로 즉시 전략 종료
+                    // (만약 후딜레이도 필요하다면 여기서 다시 _isWaiting = true 로직을 넣어야 함)
+                    IsFinished = true;
+                    context.LoseCondition(EnemyCondition.Attack);
                 }
             }
             else
             {
-                // 예외 상황: 패턴 상태가 없으면 즉시 종료
+                // 예외 상황: 실행할 패턴이 없으면 즉시 종료
                 IsFinished = true;
-            }
-        }
-        // [Step 2] 패턴 종료 후 대기(후딜레이) 중일 때
-        else
-        {
-            Timer += Time.deltaTime;
-
-            // 대기 시간이 지났는지 확인
-            if (Timer >= WaitTime)
-            {
-                // 대기 시간까지 모두 끝났으므로 최종적으로 전략 종료 선언
-                IsFinished = true;
+                context.LoseCondition(EnemyCondition.Attack);
             }
         }
     }
@@ -152,5 +161,7 @@ public class BossAttackStrategy : IAttackStrategy
         IsFinished = true;
         _isWaiting = false;
         _currentIgnoreCondition = EnemyCondition.None; // 무시 조건 초기화
+
+        context.LoseCondition(EnemyCondition.Attack);
     }
 }

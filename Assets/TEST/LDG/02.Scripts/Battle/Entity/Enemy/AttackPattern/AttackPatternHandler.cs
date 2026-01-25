@@ -2,17 +2,17 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BossPatternHandler : MonoBehaviour
+public class AttackPatternHandler : MonoBehaviour
 {
-    [SerializeField] private List<BossAttackPatternSO> _bossPatterns = new List<BossAttackPatternSO>();
+    [SerializeField] private List<AttackPatternSO> _attackPatterns = new List<AttackPatternSO>();
 
     private BossPatternState _currentState; // 현재 실행 중인 패턴의 '상태' 객체
-    public BossAttackPatternSO SelectBestPattern(Enemy boss)
+    public AttackPatternSO SelectBestPattern(Enemy boss)
     {
-        BossAttackPatternSO bestPattern = null;
+        AttackPatternSO bestPattern = null;
         int maxPriority = int.MinValue;
 
-        foreach (var pattern in _bossPatterns)
+        foreach (var pattern in _attackPatterns)
         {
             // 1. 기본 실행 조건 체크 (사거리, 쿨타임 등)
             if (!pattern.CanExecute(boss)) continue;
@@ -35,7 +35,7 @@ public class BossPatternHandler : MonoBehaviour
     /// <summary>
     /// 보스의 현재 상태와 패턴의 무시 플래그를 대조
     /// </summary>
-    private bool CheckStateCondition(Enemy boss, BossAttackPatternSO pattern)
+    private bool CheckStateCondition(Enemy boss, AttackPatternSO pattern)
     {
         // 예시 로직: 보스가 '행동 불가' 상태인데, 패턴이 이를 무시하도록 설정되지 않았다면 false 반환
         // if (boss.IsCCApplied && !pattern.ShouldIgnoreState()) return false;

@@ -1,4 +1,5 @@
 
+using UnityEngine;
 using static GlobalEnum;
 
 public class EnemyChaseState : EnemyState
@@ -10,6 +11,8 @@ public class EnemyChaseState : EnemyState
 
     public override void Enter()
     {
+        Debug.Log("Enemy Chase State Entered");
+
         context.GetCondition(EnemyCondition.Chase);
     }
 

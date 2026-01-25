@@ -10,6 +10,12 @@ public class EnemyDeadState : EnemyState
     public override void Enter()
     {
         //죽는 모션 있으면 여기서 실행
+
+        Debug.Log("Enemy Dead State Entered");
+
+
+        currentTimer = 0;
+
         //context.CharacterAnimator.SetBool("IsDead", true);
     }
     protected override void OnExecute()
@@ -19,6 +25,8 @@ public class EnemyDeadState : EnemyState
         // 2. 지정된 시간이 지났는지 체크
         if (currentTimer >= GlobalData.ReturnTime)
         {
+            currentTimer = 0;
+
             // 3. 풀로 반환
             BattleManager.Instance.levelSystem.SpawnExp(context.Position);
             ObjectPool.Instance.ReturnObjectToPool(context.gameObject);

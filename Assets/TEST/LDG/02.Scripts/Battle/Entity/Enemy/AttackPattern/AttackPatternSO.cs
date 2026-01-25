@@ -43,7 +43,7 @@ public abstract class BossPatternState
 /// <summary>
 /// [Data Base] 패턴의 설정 정보(데미지, 쿨타임, 프리팹)를 담는 SO
 /// </summary>
-public abstract class BossAttackPatternSO : ScriptableObject
+public abstract class AttackPatternSO : ScriptableObject
 {
     [Header("Pattern Meta")]
     public string patternName;

@@ -6,7 +6,7 @@ public class EnemyRootState : RootState<Enemy>
     public EnemyRootState(Enemy context) : base(context)
     {
         // 초기 상태 설정 (예: IDLE)
-       
+
     }
 
     public override void Enter()
@@ -52,11 +52,19 @@ public class EnemyRootState : RootState<Enemy>
             ignoreMask = enemyState.GetIgnoreCondition();
         }
 
-        if (context.CurrentCondition.HasFlag(EnemyCondition.LeaveAttackRange) &&
-            !ignoreMask.HasFlag(EnemyCondition.LeaveAttackRange))
-        {
-            ChangeSubState(new EnemyChaseState(context));
-        }
+        //if (context.CurrentCondition.HasFlag(EnemyCondition.LeaveAttackRange) &&
+        //    !ignoreMask.HasFlag(EnemyCondition.LeaveAttackRange))
+        //{
+        //    ChangeSubState(new EnemyChaseState(context));
+        //    return;
+        //}
+
+        //if(context.CurrentCondition.HasFlag(EnemyCondition.Chase) &&
+        //   !ignoreMask.HasFlag(EnemyCondition.Chase))
+        //{
+        //    ChangeSubState(new EnemyChaseState(context));
+        //    return;
+        //}
 
 
         if (context.CurrentCondition.HasFlag(EnemyCondition.Attack))
@@ -65,6 +73,9 @@ public class EnemyRootState : RootState<Enemy>
             return;
         }
 
+        ChangeSubState(new EnemyChaseState(context));
+
+        //현재 변경하려는 상태가 동일한 상태라면 무시
     }
 
 

@@ -65,13 +65,13 @@ public class TelegraphVisualizer : MonoBehaviour
         transform.localScale = _data.scale;
 
         // 2. 위치 설정
-        if(data.lookAtTarget)
+        if(data.lookAtTarget && owner != null && aimTarget != null)
         {
             Vector3 center = (owner.position + aimTarget.position) * 0.5f;
             Vector3 finalPosition = center + Vector3.up * _data.yOffset;
             transform.position = finalPosition;
         }
-        else
+        else if(aimTarget != null)
         {
             transform.position = aimTarget.position;
         }

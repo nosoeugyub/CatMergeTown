@@ -12,7 +12,7 @@ public class AttackState : IState<Enemy>
     private float _currentCoolTime;
     private IState<Enemy> _nextMoveState; // 사거리 벗어날 시 전환될 상태
 
-    private BossPatternHandler patternHandler;
+    private AttackPatternHandler patternHandler;
     private bool _bossMode = false;
 
     public void Enter(Enemy context)
@@ -26,7 +26,7 @@ public class AttackState : IState<Enemy>
     // 진입 시 무기 장착 여부에 따라 데이터를 세팅하는 헬퍼 함수
     private void InitializeAttackData(Enemy context)
     {
-        patternHandler = context.GetComponent<BossPatternHandler>();
+        patternHandler = context.GetComponent<AttackPatternHandler>();
 
         if (patternHandler != null)
         {

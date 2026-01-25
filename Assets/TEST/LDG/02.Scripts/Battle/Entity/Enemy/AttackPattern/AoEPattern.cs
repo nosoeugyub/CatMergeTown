@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 1. [Data] 설정값 관리 및 State 생성자 역할
 [CreateAssetMenu(fileName = "AoEPattern", menuName = "BattleData/BossPattern/AoE")]
-public class AoEPattern : BossAttackPatternSO
+public class AoEPattern : AttackPatternSO
 {
     [Header("AoE Specific Settings")]
     public float explosionRadius = 5.0f;

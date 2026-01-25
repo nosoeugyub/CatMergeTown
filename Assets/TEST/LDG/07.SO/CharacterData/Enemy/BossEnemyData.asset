@@ -18,6 +18,6 @@ MonoBehaviour:
     <Speed>k__BackingField: 4
     <Attack>k__BackingField: 15
     <AttackRange>k__BackingField: 10
-    <AttackCoolTime>k__BackingField: 3
+    <AttackCoolTime>k__BackingField: 2
     <InvicibleTime>k__BackingField: 0.5
     <BaseExp>k__BackingField: 0

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "BossPattern", menuName = "BattleData/BossAttackPattern/Dash")]
-public class DashPattern : BossAttackPatternSO
+public class DashPattern : AttackPatternSO
 {
 
     [Header("Dash Settings")]
