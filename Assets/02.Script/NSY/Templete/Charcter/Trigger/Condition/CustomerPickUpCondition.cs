@@ -4,7 +4,7 @@ public class CustomerPickUpCondition : TriggerCondition
 {
     [SerializeField] private DisplayStand _displayStand;
     [SerializeField] private LineController _lineController;
-    [SerializeField] private itemdataaaaaaaaaaaaaaaaaaaaaaaaaa _itemData;
+    [SerializeField] private ItemData _itemData;
 
     public override bool IsMet(GameObject activator)
     {

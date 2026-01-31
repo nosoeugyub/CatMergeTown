@@ -107,9 +107,10 @@ public class PlayerController : Character
     }
     private void HandleInventoryToggle()
     {
-        ObjectPool.Instance.GetObjectFromPool("Inventroy");
-        // 싱글톤 인스턴스를 통해 호출
-        InventorySystem.Instance.ToggleInventory();
+        if (InventorySystem.Instance != null)
+        {
+            InventorySystem.Instance.ToggleInventory();
+        }
     }
 
     #endregion

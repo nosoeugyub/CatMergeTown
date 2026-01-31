@@ -8,5 +8,5 @@ using UnityEngine;
 public class ItemHolder : MonoBehaviour
 {
     [Tooltip("이 게임 오브젝트가 나타내는 아이템의 데이터 에셋을 연결하세요.")]
-    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa itemData;
+    public ItemData itemData;
 }

@@ -51,7 +51,7 @@ public class JuiceMaker : BaseCraft
     public JuiceMakerCraftDirector _craftDirector;
 
     public PoolType PrefabType => recipe.prefabType;
-    public itemdataaaaaaaaaaaaaaaaaaaaaaaaaa RequiredFruit => recipe.requiredFruit;
+    public ItemData RequiredFruit => recipe.requiredFruit;
     public int CompletedJuiceCount => totalJuiceCount;
 
     [Header("Worker")]
@@ -80,7 +80,6 @@ public class JuiceMaker : BaseCraft
     {
         if (_Upgradedata == null)
         {
-            Debug.LogWarning($"[JuiceMaker] {recipeJuiceData.name}의 _Upgradedata가 null입니다.");
             return 0; // 업그레이드 데이터가 없으면 0
         }
 
@@ -91,7 +90,6 @@ public class JuiceMaker : BaseCraft
             return temp.Level; // (예: 35 반환)
         }
 
-        Debug.LogWarning($"[JuiceMaker] {recipeJuiceData.name}에서 {upgradetpye} 아이템을 찾지 못했습니다.");
         return 0; // 해당 업그레이드 아이템이 없으면 0
     }
 
