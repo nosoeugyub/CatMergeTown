@@ -36,6 +36,11 @@ public class AIMovement : MonoBehaviour
 
     void Update()
     {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+        {
+            return;
+        }
+
         // --- 1. 도착 로직 수정 ---
         // IsArrived 플래그는 "도착 중" 또는 "도착 완료" 상태를 의미합니다.
         // agent.isStopped = true; 를 즉시 호출하지 않는 것이 중요합니다.

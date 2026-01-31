@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{2d040a88-7acd-46ee-8d5c-ee1ca6b62672}">
+		<property name="name">
+			<value>IsPaused</value>
+		</property>
+		<relationship name="folder">
+			<destination>{adacb651-60fe-41e4-97f0-2cab433460c6}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{03ee4d06-aedc-4572-89a2-4574a7d3d6ff}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{03ee4d06-aedc-4572-89a2-4574a7d3d6ff}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+		<property name="isExposedRecursively">
+			<value>false</value>
+		</property>
+	</object>
+</objects>

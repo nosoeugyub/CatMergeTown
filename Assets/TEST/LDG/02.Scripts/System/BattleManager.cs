@@ -1,0 +1,112 @@
+using ALBUSDEV;
+using Cinemachine;
+using FMODUnity;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class BattleManager : Singleton<BattleManager>
+{
+
+
+    #region 웨이브 관리
+    [field: SerializeField] public WaveInfo waveInfo { get; private set; }
+    private WaveManager waveManager;
+
+    #endregion
+
+    //플레이어 레벨시스템
+    public LevelSystem levelSystem { get; private set; } = new LevelSystem();
+
+    public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
+
+    //효과음 사운드 + BGM
+    [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
+    [field: SerializeField] public EventReference bgm;
+
+    //사운드 출력
+    private FMODSoundManager battleSoundManager;
+
+    private CursorControl cursorControl;
+
+
+    //플레이어 스폰 위치 설정
+    [SerializeField] private Vector3 spawnPos = Vector3.zero;
+
+
+    //아이템 데이터
+    [field : SerializeField] public BattleItemDataList itemDataList { get; private set; }
+    public Dictionary<int, BattleItemData> itemDataDic = new Dictionary<int, BattleItemData>();
+
+    //카메라
+    public Camera mainCamera;
+    public CinemachineFreeLook freeLookCamera;
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        
+        //할당한 이벤트 제거
+        battleSoundManager.OnDisable();
+        cursorControl.OnDisable();
+    }
+
+
+    private void Start()
+    {
+        //레벨 보상 관리자 초기화
+        LevelRewardManager levelRewardManager = FindAnyObjectByType<LevelRewardManager>();
+        levelRewardManager.Init(levelSystem);
+
+        //(효과음)사운드 인보커 초기화
+        battleSoundManager = new FMODSoundManager();
+        battleSoundManager.Init(sfxSoundStorage);
+
+        battleSoundManager.PlayBGM(bgm);
+
+        //아이템 데이터 딕셔너리에 데이터 저장
+        itemDataDic.Clear();
+        for (int i = 0; i < itemDataList.Datas.Count; i++)
+        {
+            itemDataDic.Add(itemDataList.Datas[i].ID, itemDataList.Datas[i]);
+        }
+
+        //플레이어 스폰위치에 생성
+        GameObject player = ObjectPool.instance.GetObjectFromPool("AttackTestPlayer");
+        player.gameObject.SetActive(true);
+        player.transform.position = spawnPos;
+        //플레이어 기준으로 카메라 타겟 팔로우 설정
+        freeLookCamera.LookAt = player.transform;
+        freeLookCamera.Follow = player.transform;
+
+
+        //웨이브 시작
+        waveManager = new WaveManager(waveInfo, player.transform, this);
+        waveManager.OnWaveFinished += HandleWaveClear;
+
+        //경험치 구 사전 생성
+        levelSystem.PreSpawnExpItems();
+        
+        //커서 시스템 기본 생성시 커서를 잠금 상태로 설정합니다.
+        cursorControl = new CursorControl();
+    }
+
+    private void Update()
+    {
+        waveManager.UpdateWave(Time.deltaTime);
+        enemyConditionChecker.UpdateConditions();
+    }
+
+    public float GetLeftTime()
+    {
+        return waveManager.GetLeftTime();
+    }
+
+    // 종료 시 실행될 로직을 따로 분리
+    public void HandleWaveClear()
+    {
+        Debug.Log("웨이브 종료! 승리!");
+        // 결과 UI 표시
+        // 다음 스테이지 로드 등
+    }
+}

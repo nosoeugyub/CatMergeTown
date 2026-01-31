@@ -40,6 +40,12 @@ public class StateMachine<T>
         CurrentState?.Excute(_context);
     }
 
+    //필요시 사용
+    public void FixedUpdate()
+    {
+        CurrentState?.Excute(_context);
+    }
+
     /// <summary>
     /// 이전 상태로 복귀
     /// </summary>

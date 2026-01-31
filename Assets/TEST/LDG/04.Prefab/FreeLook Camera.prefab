@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 28061939169968814}
   - component: {fileID: 8911060340306199525}
-  - component: {fileID: 3596949488351129633}
-  - component: {fileID: 4080889288525008181}
+  - component: {fileID: 7512487108781493255}
+  - component: {fileID: -308717183101569183}
   m_Layer: 0
   m_Name: cm
   m_TagString: Untagged
@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0b09e7857660247b1477e93731de29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &3596949488351129633
+--- !u!114 &7512487108781493255
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -58,11 +58,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9384ab8608cdc3d479fe89cd51eed48f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_BindingMode: 5
-  m_FollowOffset: {x: 0, y: 6, z: -5}
+  m_BindingMode: 1
+  m_FollowOffset: {x: 0, y: 0, z: -10}
   m_XDamping: 1
-  m_YDamping: 0.1
-  m_ZDamping: 0.1
+  m_YDamping: 1
+  m_ZDamping: 1
   m_AngularDampingMode: 0
   m_PitchDamping: 0
   m_YawDamping: 0
@@ -100,7 +100,7 @@ MonoBehaviour:
   m_LegacyHeightOffset: 3.4028235e+38
   m_LegacyHeadingBias: 3.4028235e+38
   m_HeadingIsSlave: 1
---- !u!114 &4080889288525008181
+--- !u!114 &-308717183101569183
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,7 +112,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4044717213e31446939f7bd49c896ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_TrackedObjectOffset: {x: 0, y: 1, z: 0}
+  m_TrackedObjectOffset: {x: 0, y: 0, z: 0}
   m_LookaheadTime: 0
   m_LookaheadSmoothing: 0
   m_LookaheadIgnoreY: 0
@@ -136,7 +136,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7997312810547739219}
-  - component: {fileID: 6367750712560613290}
+  - component: {fileID: -7876050735864409905}
   m_Layer: 0
   m_Name: TopRig
   m_TagString: Untagged
@@ -160,7 +160,7 @@ Transform:
   - {fileID: 28061939169968814}
   m_Father: {fileID: 8753656940539279632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6367750712560613290
+--- !u!114 &-7876050735864409905
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -188,7 +188,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 0}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 60
+    FieldOfView: 40
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -217,7 +217,6 @@ GameObject:
   - component: {fileID: 8753656940539279632}
   - component: {fileID: 8667738797566536288}
   - component: {fileID: 7092141667831553377}
-  - component: {fileID: 5787911670022630079}
   m_Layer: 0
   m_Name: FreeLook Camera
   m_TagString: Untagged
@@ -345,9 +344,9 @@ MonoBehaviour:
     m_Radius: 4
   m_LegacyHeadingBias: 3.4028235e+38
   m_Rigs:
-  - {fileID: 6367750712560613290}
-  - {fileID: 5322545425660941610}
-  - {fileID: 1988027035508909927}
+  - {fileID: -7876050735864409905}
+  - {fileID: 7525515226986719520}
+  - {fileID: 4411477249200621176}
 --- !u!114 &7092141667831553377
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -364,36 +363,6 @@ MonoBehaviour:
   AutoEnableInputs: 1
   XYAxis: {fileID: 1797077093872012133, guid: 36ded27ee94b47b4c9a7322551f6482c, type: 3}
   ZAxis: {fileID: 0}
---- !u!114 &5787911670022630079
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3918303478215930769}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e501d18bb52cf8c40b1853ca4904654f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_CollideAgainst:
-    serializedVersion: 2
-    m_Bits: 1
-  m_IgnoreTag: 
-  m_TransparentLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_MinimumDistanceFromTarget: 0.1
-  m_AvoidObstacles: 1
-  m_DistanceLimit: 0
-  m_MinimumOcclusionTime: 0
-  m_CameraRadius: 0.1
-  m_Strategy: 1
-  m_MaximumEffort: 4
-  m_SmoothingTime: 0
-  m_Damping: 0
-  m_DampingWhenOccluded: 0
-  m_OptimalTargetDistance: 0
 --- !u!1 &4467764273427917169
 GameObject:
   m_ObjectHideFlags: 0
@@ -404,8 +373,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6178943982833294224}
   - component: {fileID: 2599808792554984448}
-  - component: {fileID: 6421613898353048377}
-  - component: {fileID: 5159600812333290557}
+  - component: {fileID: 3538319703383478299}
+  - component: {fileID: -3591972066533935095}
   m_Layer: 0
   m_Name: cm
   m_TagString: Untagged
@@ -440,7 +409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0b09e7857660247b1477e93731de29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &6421613898353048377
+--- !u!114 &3538319703383478299
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -452,11 +421,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9384ab8608cdc3d479fe89cd51eed48f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_BindingMode: 5
-  m_FollowOffset: {x: 0, y: 6, z: -5}
+  m_BindingMode: 1
+  m_FollowOffset: {x: 0, y: 0, z: -10}
   m_XDamping: 1
-  m_YDamping: 0.1
-  m_ZDamping: 0.1
+  m_YDamping: 1
+  m_ZDamping: 1
   m_AngularDampingMode: 0
   m_PitchDamping: 0
   m_YawDamping: 0
@@ -494,7 +463,7 @@ MonoBehaviour:
   m_LegacyHeightOffset: 3.4028235e+38
   m_LegacyHeadingBias: 3.4028235e+38
   m_HeadingIsSlave: 1
---- !u!114 &5159600812333290557
+--- !u!114 &-3591972066533935095
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -530,7 +499,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7834320909724164763}
-  - component: {fileID: 5322545425660941610}
+  - component: {fileID: 7525515226986719520}
   m_Layer: 0
   m_Name: MiddleRig
   m_TagString: Untagged
@@ -554,7 +523,7 @@ Transform:
   - {fileID: 7114528770854610049}
   m_Father: {fileID: 8753656940539279632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5322545425660941610
+--- !u!114 &7525515226986719520
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -582,7 +551,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 0}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 60
+    FieldOfView: 40
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -609,7 +578,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 170988335127010514}
-  - component: {fileID: 1988027035508909927}
+  - component: {fileID: 4411477249200621176}
   m_Layer: 0
   m_Name: BottomRig
   m_TagString: Untagged
@@ -633,7 +602,7 @@ Transform:
   - {fileID: 6178943982833294224}
   m_Father: {fileID: 8753656940539279632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1988027035508909927
+--- !u!114 &4411477249200621176
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -661,7 +630,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 0}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 60
+    FieldOfView: 40
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -689,8 +658,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7114528770854610049}
   - component: {fileID: 8823943433387127860}
-  - component: {fileID: 1457390577529421544}
-  - component: {fileID: 7314719531813051832}
+  - component: {fileID: 2075625283681359791}
+  - component: {fileID: -8186917970846700665}
   m_Layer: 0
   m_Name: cm
   m_TagString: Untagged
@@ -725,7 +694,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0b09e7857660247b1477e93731de29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1457390577529421544
+--- !u!114 &2075625283681359791
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -737,11 +706,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9384ab8608cdc3d479fe89cd51eed48f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_BindingMode: 5
-  m_FollowOffset: {x: 0, y: 6, z: -5}
+  m_BindingMode: 1
+  m_FollowOffset: {x: 0, y: 0, z: -10}
   m_XDamping: 1
-  m_YDamping: 0.1
-  m_ZDamping: 0.1
+  m_YDamping: 1
+  m_ZDamping: 1
   m_AngularDampingMode: 0
   m_PitchDamping: 0
   m_YawDamping: 0
@@ -779,7 +748,7 @@ MonoBehaviour:
   m_LegacyHeightOffset: 3.4028235e+38
   m_LegacyHeadingBias: 3.4028235e+38
   m_HeadingIsSlave: 1
---- !u!114 &7314719531813051832
+--- !u!114 &-8186917970846700665
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

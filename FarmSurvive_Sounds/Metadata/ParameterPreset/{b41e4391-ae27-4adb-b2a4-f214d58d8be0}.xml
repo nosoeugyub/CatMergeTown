@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{b41e4391-ae27-4adb-b2a4-f214d58d8be0}">
+		<property name="name">
+			<value>WeaponType</value>
+		</property>
+		<relationship name="folder">
+			<destination>{adacb651-60fe-41e4-97f0-2cab433460c6}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{e44f0047-d455-4b28-8c68-f576e1944b8a}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{e44f0047-d455-4b28-8c68-f576e1944b8a}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>5</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>None</value>
+			<value>Melee</value>
+			<value>Ranged</value>
+			<value>AoE</value>
+			<value>Buff</value>
+		</property>
+		<property name="initialValue">
+			<value>1</value>
+		</property>
+	</object>
+</objects>

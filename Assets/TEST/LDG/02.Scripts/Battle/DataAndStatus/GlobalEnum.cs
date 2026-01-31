@@ -1,0 +1,103 @@
+
+public static class GlobalEnum
+{
+    #region 효과음 Enum
+    public enum SoundState
+    {
+        None = 0,
+
+        //수확 관련 사운드
+        //Crop, Seed, Water
+
+        //전투 관련 사운드
+
+        //공격
+        Sword_Slash = 30,
+        Fire_Ball = 31,
+        Damaging_Field = 32,
+        //asdf
+
+        //피격
+        Hit = 40,
+
+
+        Heal = 50,
+        Death = 51,
+        Boss_Appear = 100,
+        Boss_Attack = 110,
+
+        //기타 사운드(UI)
+        Btn_Clicked = 200,
+
+        Stage_Clear = 300,
+        Stage_Fail = 301,
+
+
+    }
+
+    public enum SoundType
+    {
+        None = 0,
+        UI_Click,
+        UI_Confirm,
+        Player_LevelUp,
+        BGM_Battle_01
+    }
+
+
+
+    #endregion
+
+    #region 기타 전투 관련 Enum
+    public enum WeaponType
+    {
+        None = 0,
+        Melee = 1,
+        Ranged = 2,
+        AoE = 3,
+        Buff = 4,
+    }
+
+    public enum HitEffectPriority
+    {
+        None = 0,
+        Low = 10,
+        Normal = 20,
+        High = 30,
+        Critical = 40,
+        Fatal = 50
+    }
+
+    [System.Flags]
+    public enum EnemyCondition
+    {
+        None = 0,
+        Attack = 1 << 0, //공격
+        LeaveAttackRange = 1 << 1,   // 공격 범위 이탈         
+        Hit = 1 << 2,      // 피격      
+        Chase = 1 << 3,  // 추적
+        PhaseChange = 1 << 4,   // 페이즈 전환 요청    
+        CrowdControl = 1 << 5, // CC기(기절 등)              
+        Dead = 1 << 6,    // 사망
+        
+        Stop = 1 << 10, //정지(일시 정지 상태)
+
+        All = ~0
+    }
+
+    /// <summary>
+    /// 앵커로 설정할 위치
+    /// </summary>
+    public enum BodyPoint
+    {
+        Center =0,     // 몸통 중앙 (피격 기본)
+
+        Head,       // 머리 (헤드샷, 스턴 효과)
+        
+        LeftHand,   // 무기 발사 위치 등
+        RightHand,
+
+        Feet = 4,       // 발 밑 (오라, 장판 스킬)
+    }
+    #endregion
+}
