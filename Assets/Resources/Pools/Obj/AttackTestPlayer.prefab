@@ -50,6 +50,7 @@ Transform:
   - {fileID: 1404132670743350819}
   - {fileID: 6714858425324857617}
   - {fileID: 3194977797851560847}
+  - {fileID: 11262035197012320}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2670666854200721068
@@ -262,7 +263,7 @@ MonoBehaviour:
     m_Bits: 0
   isAttacked: 0
   currentHP: 0
-  anchorHandler: {fileID: 0}
+  CameraRoot: {fileID: 5278644828523929847}
   effectPoints: {fileID: 7371268277482348883}
 --- !u!114 &9024826890475571981
 MonoBehaviour:
@@ -317,6 +318,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adc6d3baeee25794abbcfd69aa590a22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  stackResetTime: 0.5
+  heightOffset: 2
 --- !u!114 &8326398775233368647
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -414,6 +417,37 @@ MonoBehaviour:
   _toolModelTrf: {fileID: 0}
   actionRadius: 0
   _InteractionRange: 0
+--- !u!1 &5278644828523929847
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 11262035197012320}
+  m_Layer: 3
+  m_Name: CameraRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &11262035197012320
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5278644828523929847}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3060083751051041463}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5861887445261269775
 GameObject:
   m_ObjectHideFlags: 0

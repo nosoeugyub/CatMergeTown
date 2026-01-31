@@ -33,7 +33,6 @@ public class BattleManager : Singleton<BattleManager>
     //플레이어 스폰 위치 설정
     [SerializeField] private Vector3 spawnPos = Vector3.zero;
 
-
     //아이템 데이터
     [field : SerializeField] public BattleItemDataList itemDataList { get; private set; }
     public Dictionary<int, BattleItemData> itemDataDic = new Dictionary<int, BattleItemData>();
@@ -75,9 +74,12 @@ public class BattleManager : Singleton<BattleManager>
         GameObject player = ObjectPool.instance.GetObjectFromPool("AttackTestPlayer");
         player.gameObject.SetActive(true);
         player.transform.position = spawnPos;
+
+
+        PlayerCharacter character = player.GetComponent<PlayerCharacter>();
         //플레이어 기준으로 카메라 타겟 팔로우 설정
-        freeLookCamera.LookAt = player.transform;
-        freeLookCamera.Follow = player.transform;
+        freeLookCamera.LookAt = character.CameraRoot.transform;
+        freeLookCamera.Follow = character.CameraRoot.transform;
 
 
         //웨이브 시작

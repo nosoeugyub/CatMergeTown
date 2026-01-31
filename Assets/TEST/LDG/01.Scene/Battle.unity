@@ -2192,6 +2192,54 @@ PrefabInstance:
       propertyPath: m_Lens.FieldOfView
       value: 60
       objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_SplineCurvature
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Lens.FieldOfView
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_XAxis.m_MaxSpeed
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_YAxis.m_MaxSpeed
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_XAxis.m_AccelTime
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_XAxis.m_DecelTime
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[0].m_Height
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[0].m_Radius
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[1].m_Height
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[1].m_Radius
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[2].m_Height
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
+      propertyPath: m_Orbits.Array.data[2].m_Radius
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8753656940539279632, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 6.9029202

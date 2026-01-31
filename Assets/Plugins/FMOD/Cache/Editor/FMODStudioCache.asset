@@ -149,7 +149,7 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639031395856270980
+  lastModified: 639054672715242406
   FileSizes:
   - Name: Desktop
     Value: 1278
@@ -214,7 +214,7 @@ MonoBehaviour:
   StringsBanks:
   - {fileID: -3634135412777686781}
   cacheVersion: 131856
-  cacheTime: 639031422265632924
+  cacheTime: 639054672715333976
   SerializableEventsDict:
   - key: event:/BGM/Battle 2
     index: 0
@@ -298,7 +298,7 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/SFX.bank
   Name: SFX
   StudioPath: bank:/SFX
-  lastModified: 639031422265632924
+  lastModified: 639054672715333976
   FileSizes:
   - Name: Desktop
     Value: 100544
@@ -401,7 +401,7 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639031395856245862
+  lastModified: 639054672715156998
   FileSizes:
   - Name: Desktop
     Value: 1074
@@ -421,7 +421,7 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/BGM.bank
   Name: BGM
   StudioPath: bank:/BGM
-  lastModified: 639031395856186151
+  lastModified: 639054672715056720
   FileSizes:
   - Name: Desktop
     Value: 8016416

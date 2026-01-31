@@ -10,10 +10,12 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
 {
     LevelSystem levelSystem;
 
-    List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
+    [field: SerializeField] public GameObject CameraRoot; //Follow 설정
 
+    List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
     [SerializeField] private IGetAnchorPosition anchor;
     [SerializeField] private EffectPointContainer effectPoints;
+
 
 
     protected override void Start()
@@ -87,8 +89,6 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
     {
         levelSystem.AddExp(amount);
     }
-
-
     //자동 공격이라 의미 없음
     public override void Attack()
     {}
