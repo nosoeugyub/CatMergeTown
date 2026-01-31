@@ -22,12 +22,14 @@ MonoBehaviour:
   <ProjectileName>k__BackingField: Projectile_01
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   <hitEffectData>k__BackingField:
-    priority: 0
+    priority: 10
     knockbackForce: 1
     knockbackDuration: 0.1
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    flashDuration: 0
   statsPerLevel:
   - <Attack>k__BackingField: 10
     <AttackRange>k__BackingField: 8

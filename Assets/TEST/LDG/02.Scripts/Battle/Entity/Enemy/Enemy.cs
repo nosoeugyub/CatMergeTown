@@ -162,7 +162,9 @@ public class Enemy : Combatant, IConditionListener
         // 데미지 + 피격 효과 처리
         if (target.TryGetComponent<IHitReceiver>(out var hitReceiver))
         {
-            HitContext hitContext = new HitContext { damage = Status.Attack };
+            HitEffectData hitEffectData = new HitEffectData();
+
+            HitContext hitContext = new HitContext { damage = Status.Attack, effectData = hitEffectData};
             hitReceiver.OnHit(hitContext);
         }
       

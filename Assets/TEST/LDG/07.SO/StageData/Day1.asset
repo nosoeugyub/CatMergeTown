@@ -21,3 +21,21 @@ MonoBehaviour:
     loopSpawn: 0
     loopInterval: 5
     endLoopTime: 0
+  - spawnTime: 20
+    monsterName: MeleeEnemy
+    count: 5
+    loopSpawn: 1
+    loopInterval: 5
+    endLoopTime: 0
+  - spawnTime: 20
+    monsterName: RangedEnemy
+    count: 3
+    loopSpawn: 1
+    loopInterval: 5
+    endLoopTime: 0
+  - spawnTime: 40
+    monsterName: DummyBoss
+    count: 1
+    loopSpawn: 0
+    loopInterval: 5
+    endLoopTime: 0
