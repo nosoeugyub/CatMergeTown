@@ -15,9 +15,12 @@ public class BattleManager : Singleton<BattleManager>
 
     #endregion
 
+    public InGameDataStorage InGameDataStorage { get; private set; } = new InGameDataStorage();
+    public StageClearInvoker StageClearInvoker { get; private set; } = new StageClearInvoker();
+
     //플레이어 레벨시스템
     public LevelSystem levelSystem { get; private set; } = new LevelSystem();
-
+    public ItemSpawner ItemSpawner { get; private set; } = new ItemSpawner();
     public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
 
     //효과음 사운드 + BGM
@@ -87,7 +90,7 @@ public class BattleManager : Singleton<BattleManager>
         waveManager.OnWaveFinished += HandleWaveClear;
 
         //경험치 구 사전 생성
-        levelSystem.PreSpawnExpItems();
+        //levelSystem.PreSpawnExpItems();
         
         //커서 시스템 기본 생성시 커서를 잠금 상태로 설정합니다.
         cursorControl = new CursorControl();
@@ -108,6 +111,11 @@ public class BattleManager : Singleton<BattleManager>
     public void HandleWaveClear()
     {
         Debug.Log("웨이브 종료! 승리!");
+
+        
+
+
+
         // 결과 UI 표시
         // 다음 스테이지 로드 등
     }

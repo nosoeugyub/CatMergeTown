@@ -17,7 +17,6 @@ public class EnemyAttackState : EnemyState
     {
         Debug.Log("Enemy Attack State Entered");
 
-
         attackStrategy.OnAttackStart(context);
     }
     protected override void OnExecute()

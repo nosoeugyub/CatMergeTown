@@ -28,11 +28,11 @@ public class HUDDisplay : MonoBehaviour
     }
 
     //레벨시스템에서 현재 획득한 경험치 / 레벨업 경험치 이렇게 나눈 값을 전달해서 이미지 값을 적용
-    private void IncreaseValue(int currentExp, int RequireExp)
+    private void IncreaseValue(LargeNumber currentExp, LargeNumber RequireExp)
     {
-        float value = (float)currentExp / RequireExp;
+        double value = currentExp / RequireExp;
         Debug.Log(value);
-        expViewer.fillAmount = value;
+        expViewer.fillAmount = (float)value;
     }    
 
 

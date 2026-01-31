@@ -28,7 +28,7 @@ public class EnemyDeadState : EnemyState
             currentTimer = 0;
 
             // 3. 풀로 반환
-            BattleManager.Instance.levelSystem.SpawnExp(context.Position);
+            BattleManager.Instance.ItemSpawner.SpawnItem("EXP_ITEM", context.Position);
             ObjectPool.Instance.ReturnObjectToPool(context.gameObject);
         }
     }

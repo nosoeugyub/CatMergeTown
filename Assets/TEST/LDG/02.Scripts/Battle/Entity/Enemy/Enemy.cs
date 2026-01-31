@@ -1,8 +1,10 @@
 
 using Cysharp.Threading.Tasks.Triggers;
+using DG.Tweening.Core.Easing;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using static GlobalEnum;
+using static UnityEditor.VersionControl.Asset;
 
 public class Enemy : Combatant, IConditionListener
 {
@@ -192,6 +194,9 @@ public class Enemy : Combatant, IConditionListener
     {
         if (isDead) { return; }
         isDead = true;
+
+        //인게임 데이터 저장소에 킬 수 추가
+        BattleManager.Instance.InGameDataStorage.AddData(InGameDataKeys.TotalKills, 1);
 
         GetCondition(EnemyCondition.Dead);
     }

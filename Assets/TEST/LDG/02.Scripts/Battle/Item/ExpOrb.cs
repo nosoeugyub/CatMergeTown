@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class ExpOrb : MonoBehaviour
 {
-    [SerializeField] public int expValue { get; private set; } = 2; //±âº»ÀûÀ¸·Î´Â 2ÀÌÁö¸¸ ¿¤¸®Æ® ¸÷ÀÌ³ª º¸½º ¸÷Àº 10
+    [SerializeField] public int expValue { get; private set; } = 10; //±âº»ÀûÀ¸·Î´Â 2ÀÌÁö¸¸ ¿¤¸®Æ® ¸÷ÀÌ³ª º¸½º ¸÷Àº 10
 
     [SerializeField] private EventReference collectSound;
 

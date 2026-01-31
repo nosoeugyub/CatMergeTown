@@ -128,3 +128,12 @@ public struct BossDefeatEvent : IBattleEvent
     }
 }
 #endregion
+
+#region 스테이지 클리어
+
+//public struct StageClearEvent : IBattleEvent
+//{
+//    double score; //점수
+//    double killCount; //처리 횟수
+//}
+#endregion
