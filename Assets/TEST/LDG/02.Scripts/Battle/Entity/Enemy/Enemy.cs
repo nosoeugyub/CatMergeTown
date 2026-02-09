@@ -1,16 +1,9 @@
-
-using Cysharp.Threading.Tasks.Triggers;
-using DG.Tweening.Core.Easing;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using static GlobalEnum;
-using static UnityEditor.VersionControl.Asset;
 
 public class Enemy : Combatant, IConditionListener
 {
-    //���¸ӽ�
-    //protected StateMachine<Enemy> stateMachine; 
-    //public StateMachine<Enemy> StateMachine => stateMachine;
+    [field : SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
 
     protected EnemyRootState enemyRootState;
     public EnemyRootState EnemyRootState => enemyRootState;
@@ -47,7 +40,7 @@ public class Enemy : Combatant, IConditionListener
     {
         //��Ÿ ���� ������ �־���
 
-        
+        enemyType = EnemyType.Normal;
         this.target = target;
     }
     public void SetTartget(Transform target)

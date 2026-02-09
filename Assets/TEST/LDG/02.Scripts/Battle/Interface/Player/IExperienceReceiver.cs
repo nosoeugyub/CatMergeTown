@@ -1,6 +1,6 @@
 
 public interface IExperienceReceiver
 {
-    void AddExperience(int amount);
+    void AddExperience(double amount);
     bool CanReceiveExperience { get; }
 }

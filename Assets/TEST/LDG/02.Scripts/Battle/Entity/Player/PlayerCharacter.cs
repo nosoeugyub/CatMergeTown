@@ -85,7 +85,7 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
 
     public bool CanReceiveExperience => levelSystem.CanGetExp;
 
-    public void AddExperience(int amount)
+    public void AddExperience(double amount)
     {
         levelSystem.AddExp(amount);
     }

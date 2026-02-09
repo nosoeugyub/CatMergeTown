@@ -20,8 +20,14 @@ public class BattleManager : Singleton<BattleManager>
 
     //플레이어 레벨시스템
     public LevelSystem levelSystem { get; private set; } = new LevelSystem();
+
+    //경험치 출력
+    public ExperienceGiver experienceGiver { get; private set; } = new ExperienceGiver();
     public ItemSpawner ItemSpawner { get; private set; } = new ItemSpawner();
     public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
+
+
+
 
     //효과음 사운드 + BGM
     [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
@@ -51,6 +57,9 @@ public class BattleManager : Singleton<BattleManager>
         //할당한 이벤트 제거
         battleSoundManager.OnDisable();
         cursorControl.OnDisable();
+
+        experienceGiver.OnExpGiven -= HandleExpGiven;
+
     }
 
 
@@ -60,13 +69,16 @@ public class BattleManager : Singleton<BattleManager>
         LevelRewardManager levelRewardManager = FindAnyObjectByType<LevelRewardManager>();
         levelRewardManager.Init(levelSystem);
 
+        experienceGiver.Init(this);
+        experienceGiver.OnExpGiven += HandleExpGiven;
+
+
         //(효과음)사운드 인보커 초기화
         battleSoundManager = new FMODSoundManager();
         battleSoundManager.Init(sfxSoundStorage);
-
         battleSoundManager.PlayBGM(bgm);
 
-        //아이템 데이터 딕셔너리에 데이터 저장
+        //아이템 데이터 딕셔너리에 데이터 저장(다른 곳으로 이주 예정)
         itemDataDic.Clear();
         for (int i = 0; i < itemDataList.Datas.Count; i++)
         {
@@ -89,9 +101,7 @@ public class BattleManager : Singleton<BattleManager>
         waveManager = new WaveManager(waveInfo, player.transform, this);
         waveManager.OnWaveFinished += HandleWaveClear;
 
-        //경험치 구 사전 생성
-        //levelSystem.PreSpawnExpItems();
-        
+
         //커서 시스템 기본 생성시 커서를 잠금 상태로 설정합니다.
         cursorControl = new CursorControl();
     }
@@ -112,11 +122,14 @@ public class BattleManager : Singleton<BattleManager>
     {
         Debug.Log("웨이브 종료! 승리!");
 
-        
-
-
-
         // 결과 UI 표시
         // 다음 스테이지 로드 등
     }
+
+    private void HandleExpGiven(Vector3 pos, double amount)
+    {
+        ExpOrb orb = ItemSpawner.SpawnItem("EXP_ITEM", pos).GetComponent<ExpOrb>();
+        orb.SetExp(amount);
+    }
+
 }

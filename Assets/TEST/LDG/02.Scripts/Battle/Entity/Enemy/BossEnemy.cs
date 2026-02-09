@@ -25,6 +25,8 @@ public class BossEnemy : Enemy
     {
         bossPatternHandler = GetComponent<AttackPatternHandler>();
         base.Awake();
+
+        enemyType = EnemyType.Boss;
     }
 
     protected override void OnEnable()

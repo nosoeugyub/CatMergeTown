@@ -1,6 +1,7 @@
 using FMODUnity;
 using System;
 using System.Diagnostics.Tracing;
+using System.Drawing;
 using UnityEngine;
 using static GlobalEnum;
 public interface IBattleEvent { }
@@ -127,6 +128,20 @@ public struct BossDefeatEvent : IBattleEvent
         this.instanceId = id;
     }
 }
+
+public struct GiveExpEvent : IBattleEvent
+{
+    public EnemyType type;
+    public IDamageable context;
+
+    public GiveExpEvent(EnemyType type, IDamageable context)
+    {
+        this.type = type;
+        this.context = context;
+    }
+}
+
+
 #endregion
 
 #region 스테이지 클리어
