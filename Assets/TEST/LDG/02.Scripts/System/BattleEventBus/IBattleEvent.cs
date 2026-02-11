@@ -95,9 +95,9 @@ public struct BossSpawnEvent : IBattleEvent
 {
     public int instanceId; // [중요] 누가 나타났는가?
     public string enemyName;
-    public int maxHealth;
+    public float maxHealth;
 
-    public BossSpawnEvent(int id, string name, int maxHp)
+    public BossSpawnEvent(int id, string name, float maxHp)
     {
         this.instanceId = id;
         this.enemyName = name;
@@ -109,9 +109,9 @@ public struct BossSpawnEvent : IBattleEvent
 public struct BossHealthEvent : IBattleEvent
 {
     public int instanceId; // [중요] 누구의 체력인가?
-    public int currentHealth;
+    public float currentHealth;
 
-    public BossHealthEvent(int id, int current)
+    public BossHealthEvent(int id, float current)
     {
         this.instanceId = id;
         this.currentHealth = current;
@@ -128,6 +128,20 @@ public struct BossDefeatEvent : IBattleEvent
         this.instanceId = id;
     }
 }
+
+public struct EnemySlayedEvent : IBattleEvent
+{
+    public EnemyType type;
+    public IDamageable context;
+
+    public EnemySlayedEvent(EnemyType type, IDamageable context)
+    {
+        this.type = type;
+        this.context = context;
+    }
+
+}
+
 
 public struct GiveExpEvent : IBattleEvent
 {

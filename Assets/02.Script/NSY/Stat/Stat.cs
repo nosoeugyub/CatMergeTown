@@ -7,6 +7,7 @@ namespace RPGStatSystem
     /// <summary>
     /// 개별 스탯 (HP, 공격력 등)
     /// </summary>
+    [Serializable]
     public class Stat
     {
         public float BaseValue;

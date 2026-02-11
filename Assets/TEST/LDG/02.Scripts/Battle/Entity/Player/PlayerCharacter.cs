@@ -1,10 +1,8 @@
 
 using System.Collections.Generic;
-using System.ComponentModel.Composition.Primitives;
-using Unity.VisualScripting;
-using UnityEditorInternal;
 using UnityEngine;
-using static GlobalEnum;
+using RPGStatSystem;
+
 
 public class PlayerCharacter : Combatant , IExperienceReceiver
 {
@@ -26,7 +24,7 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
 
         anchor = GetComponent<IGetAnchorPosition>();
 
-        currentHP = Status.Hp;
+        currentHP = characterStats.GetStatValue(StatType.MaxHealth);
         if (weaponPrefab != null)
         {
             SetWeapon(weaponPrefab); //지금은 일단 원래 있는 무기로 설정
@@ -78,7 +76,7 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
         //게임 오버 이벤트
     }
 
-    public override void BeAttacked(int damage)
+    public override void BeAttacked(float damage)
     {
         isAttacked = true;
     }

@@ -4,7 +4,6 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "WaveInfo")]
 public class WaveInfo : ScriptableObject
 {
-    public float waveLimitTime;
     public int waveLevel;
     public List<SpawnInfo> spawnList;
 }

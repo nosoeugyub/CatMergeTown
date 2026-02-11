@@ -1,36 +1,39 @@
 using ALBUSDEV;
 using System.Collections.Generic;
 using UnityEngine;
-using Cysharp.Threading.Tasks; // UniTask 네임스페이스 추가
+using Cysharp.Threading.Tasks;
 using System.Threading;
 using System;
 
 /// <summary>
-/// 전투 시 웨이브 관리(몬스터 생성 및 웨이브 관리) 
+/// 전투 시 웨이브 관리 (TimeScaleProvider의 시간을 참조하여 동작)
 /// </summary>
 [System.Serializable]
 public class WaveManager
 {
-    // 웨이브 종료 시 호출될 이벤트
     public event Action OnWaveFinished;
-    private bool isWaveFinished = false; // 웨이브 종료 상태 플래그
+    private bool isWaveFinished = false;
 
     private WaveInfo waveInfo;
     private Queue<SpawnInfo> spawnQueue = new Queue<SpawnInfo>();
-    private SpawnInfo currenSpawnInfo;
 
     private EnemySpawner enemySpawner;
     private MonoBehaviour monoBehaviour;
+    private TimeScaleProvider timeProvider; // 시간을 가져올 참조처
 
-    private float surviveTime; //생존해야 하는 시간
-    private float currentTime = 0f; //현재 경과 시간
+    private float totalTime; // 이 웨이브가 종료되어야 하는 절대 시간 (또는 상대 시간)
+    private float waveStartTime; // 웨이브가 시작된 시점의 기록
 
-    public WaveManager(WaveInfo waveInfo, Transform player, MonoBehaviour monoBehaviour)
+    public WaveManager(WaveInfo waveInfo, Transform player, TimeScaleProvider timeProvider, MonoBehaviour monoBehaviour)
     {
         this.waveInfo = waveInfo;
-        surviveTime = waveInfo.waveLimitTime;
-
+        this.timeProvider = timeProvider;
         this.monoBehaviour = monoBehaviour;
+
+        // 웨이브의 총 지속 시간 설정
+        totalTime = timeProvider.TotalTime_s;
+        // 웨이브가 시작된 현재의 '전체 시간'을 기록
+        waveStartTime = timeProvider.ElapsedTime;
 
         enemySpawner = new EnemySpawner(player);
 
@@ -38,67 +41,61 @@ public class WaveManager
         {
             spawnQueue.Enqueue(spawnInfo);
         }
-
-        Debug.Log(spawnQueue.Count);
     }
 
-    // 유니태스크 실행 함수
-    public void ActivateSpawnTask(SpawnInfo spawnInfo)
+    // 현재 웨이브가 시작된 후 흐른 '상대적 시간'을 계산
+    private float GetCurrentWaveTime()
     {
-        // coroutineRunner(보통 매니저 스크립트)가 파괴되면 작업도 중단되도록 토큰 연결
-        CancellationToken token = monoBehaviour.GetCancellationTokenOnDestroy();
-
-        // Fire and Forget 방식으로 실행
-        SpawnEnemyAsync(spawnInfo, token).Forget();
+        return timeProvider.ElapsedTime;
     }
 
-    public void UpdateWave(float deltaTime)
+    public void UpdateWave()
     {
-        // 이미 웨이브가 종료되었다면 업데이트 중단
         if (isWaveFinished) return;
 
-        currentTime += deltaTime;
+        float currentWaveTime = GetCurrentWaveTime();
 
-        // 1. 시간 종료 체크 (웨이브 클리어)
-        if (currentTime >= surviveTime)
+        // 1. 웨이브 종료 체크
+        if (currentWaveTime >= totalTime)
         {
-            currentTime = surviveTime; // 시간 보정
             isWaveFinished = true;
-            OnWaveFinished?.Invoke(); // 외부로 종료 알림
+            OnWaveFinished?.Invoke();
             return;
         }
 
-        while (spawnQueue.Count > 0 && spawnQueue.Peek().spawnTime <= currentTime)
+        // 2. 스폰 큐 체크 (스폰 정보의 spawnTime이 웨이브 시작 기준 상대 시간일 경우)
+        while (spawnQueue.Count > 0 && spawnQueue.Peek().spawnTime <= currentWaveTime)
         {
             SpawnInfo infoToSpawn = spawnQueue.Dequeue();
-
-            // 꺼낸 데이터로 태스크 실행
             ActivateSpawnTask(infoToSpawn);
         }
     }
 
-    // IEnumerator -> async UniTaskVoid 변환
+    public void ActivateSpawnTask(SpawnInfo spawnInfo)
+    {
+        CancellationToken token = monoBehaviour.GetCancellationTokenOnDestroy();
+        SpawnEnemyAsync(spawnInfo, token).Forget();
+    }
+
     public async UniTaskVoid SpawnEnemyAsync(SpawnInfo spawnInfo, CancellationToken token)
     {
         bool isInfiniteLoop = spawnInfo.endLoopTime == 0 && spawnInfo.loopSpawn;
 
         do
         {
-            // 스폰 로직 실행
+            // 적 스폰
             enemySpawner.SpawnEnemy(spawnInfo.monsterName, spawnInfo.count);
 
-            // loopInterval 만큼 대기 (UniTask.Delay 사용)
-            // 토큰을 전달하여 대기 중 오브젝트가 파괴되면 즉시 취소되도록 처리
+            // 대기
             await UniTask.Delay(TimeSpan.FromSeconds(spawnInfo.loopInterval), cancellationToken: token);
 
-        }
-        // 토큰 취소 여부 확인 및 루프 조건 체크
-        while (!token.IsCancellationRequested && (isInfiniteLoop || currentTime < spawnInfo.endLoopTime));
+            // 루프 조건 체크: 현재 웨이브 시간이 끝나는 시간보다 작아야 함
+        } while (!token.IsCancellationRequested &&
+                 (isInfiniteLoop || GetCurrentWaveTime() < spawnInfo.endLoopTime));
     }
 
     public float GetLeftTime()
     {
-        return surviveTime - currentTime;
+        return Mathf.Max(0, totalTime - GetCurrentWaveTime());
     }
-
 }

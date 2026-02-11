@@ -8,15 +8,16 @@ using UnityEngine.UI;
 public class BattleManager : Singleton<BattleManager>
 {
 
+    [field: SerializeField] public TimeScaleProvider timeScaleProvider { get; private set; } = new TimeScaleProvider();
 
     #region 웨이브 관리
     [field: SerializeField] public WaveInfo waveInfo { get; private set; }
-    private WaveManager waveManager;
+    [SerializeField]private WaveManager waveManager;
 
     #endregion
 
-    public InGameDataStorage InGameDataStorage { get; private set; } = new InGameDataStorage();
-    public StageClearInvoker StageClearInvoker { get; private set; } = new StageClearInvoker();
+    [field: SerializeField] public InGameDataStorage InGameDataStorage { get; private set; } = new InGameDataStorage();
+    [field: SerializeField] public StageClearInvoker StageClearInvoker { get; private set; } = new StageClearInvoker();
 
     //플레이어 레벨시스템
     public LevelSystem levelSystem { get; private set; } = new LevelSystem();
@@ -26,8 +27,8 @@ public class BattleManager : Singleton<BattleManager>
     public ItemSpawner ItemSpawner { get; private set; } = new ItemSpawner();
     public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
 
-
-
+    //파티클
+    private EffectPlayer effectPlayer;
 
     //효과음 사운드 + BGM
     [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
@@ -68,10 +69,13 @@ public class BattleManager : Singleton<BattleManager>
         //레벨 보상 관리자 초기화
         LevelRewardManager levelRewardManager = FindAnyObjectByType<LevelRewardManager>();
         levelRewardManager.Init(levelSystem);
-
+        
+        //경험치 관리자
         experienceGiver.Init(this);
         experienceGiver.OnExpGiven += HandleExpGiven;
 
+        //공유 파티클 플레이어
+        effectPlayer = new EffectPlayer();
 
         //(효과음)사운드 인보커 초기화
         battleSoundManager = new FMODSoundManager();
@@ -98,7 +102,7 @@ public class BattleManager : Singleton<BattleManager>
 
 
         //웨이브 시작
-        waveManager = new WaveManager(waveInfo, player.transform, this);
+        waveManager = new WaveManager(waveInfo, player.transform, timeScaleProvider, this);
         waveManager.OnWaveFinished += HandleWaveClear;
 
 
@@ -108,13 +112,20 @@ public class BattleManager : Singleton<BattleManager>
 
     private void Update()
     {
-        waveManager.UpdateWave(Time.deltaTime);
+        timeScaleProvider.UpdateTime(Time.deltaTime);
+        waveManager.UpdateWave();
         enemyConditionChecker.UpdateConditions();
     }
 
     public float GetLeftTime()
     {
         return waveManager.GetLeftTime();
+    }
+
+    public float GetLeftTime_Minutes()
+    {
+        float currentMinute = GetLeftTime() / 60f;
+        return currentMinute;
     }
 
     // 종료 시 실행될 로직을 따로 분리

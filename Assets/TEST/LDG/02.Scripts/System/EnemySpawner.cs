@@ -1,7 +1,6 @@
-using JetBrains.Annotations;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
+using RPGStatSystem;
+
 
 public class EnemySpawner
 {
@@ -41,11 +40,22 @@ public class EnemySpawner
                 //바닥 체크에 성공한 위치에 적 한 마리를 스폰합니다.
                 GameObject obj = ObjectPool.Instance.GetObjectFromPool(enemyName);
                 Enemy spawnEnemy = obj.GetComponent<Enemy>();
+
                 spawnEnemy.transform.position = floorPosition;
 
                 spawnEnemy.gameObject.SetActive(true);
 
                 spawnEnemy.SetTartget(player.transform);
+
+                //스테이터스 증가
+                float multiplier = BattleManager.Instance.timeScaleProvider.GetStatMultiplier();
+
+                // modifier에 (multiplier - 1f)를 해서 전달하세요!
+                spawnEnemy.IncreaseCurrentStatus(StatType.MaxHealth,
+                    new StatModifier(multiplier - 1f, StatModifierType.PercentMult, spawnEnemy));
+
+                spawnEnemy.IncreaseCurrentStatus(StatType.AttackPower,
+                    new StatModifier(multiplier - 1f, StatModifierType.PercentMult, spawnEnemy));
             }
             else
             {

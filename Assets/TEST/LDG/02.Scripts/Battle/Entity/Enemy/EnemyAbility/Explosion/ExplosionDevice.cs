@@ -65,6 +65,10 @@ public class ExplosiveDevice : MonoBehaviour
         _isPaused = false;
     }
 
+    public void SetExplosionDamage(float damage)
+    {
+        _caster.SetDamage(damage);
+    }
 
 
     private async UniTaskVoid ExplosionSequence(CancellationToken token, Transform owner)

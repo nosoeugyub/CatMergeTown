@@ -9,6 +9,6 @@ public interface IHitReceiver
 
 public struct HitContext
 {
-    public int damage;
+    public float damage;
     public HitEffectData effectData;
 }

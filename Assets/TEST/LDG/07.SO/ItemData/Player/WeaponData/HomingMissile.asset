@@ -31,14 +31,14 @@ MonoBehaviour:
     flashColor: {r: 1, g: 1, b: 1, a: 0}
     flashDuration: 0.1
   statsPerLevel:
-  - <Attack>k__BackingField: 5
-    <AttackRange>k__BackingField: 7
+  - <Attack>k__BackingField: 8
+    <AttackRange>k__BackingField: 10
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 3
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 0
-  - <Attack>k__BackingField: 7
-    <AttackRange>k__BackingField: 7
+  - <Attack>k__BackingField: 9
+    <AttackRange>k__BackingField: 10
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 1
     <HitInterval>k__BackingField: 0.5

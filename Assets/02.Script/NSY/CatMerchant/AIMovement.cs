@@ -93,10 +93,18 @@ public class AIMovement : MonoBehaviour
 
     public void MoveTo(Vector3 destination)
     {
-        IsArrived = false; // "도착" 상태 해제 (이동 시작)
-        agent.isStopped = false; // 에이전트 활성화 (멈췄던 상태라면 풀어줌)
-        agent.destination = destination;
-        currentDestination = destination;
+        if (agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+
+            IsArrived = false; // "도착" 상태 해제 (이동 시작)
+            agent.isStopped = false; // 에이전트 활성화 (멈췄던 상태라면 풀어줌)
+            agent.destination = destination;
+            currentDestination = destination;
+        }
+        else
+        {
+            agent.Warp(transform.position);
+        }
     }
 
     public void Stop()
@@ -106,4 +114,15 @@ public class AIMovement : MonoBehaviour
         agent.ResetPath(); // 목적지 클리어
         // UpdateAnimator()가 다음 프레임에 속도 0을 감지하고 천천히 멈추게 함
     }
+
+    public void ChangeSpeed(float targetSpeed)
+    {
+        agent.speed = targetSpeed;
+
+        // 속도에 비례해서 가속도도 함께 조절 (예: 속도의 2배)
+        // 이렇게 하면 속도가 빨라질 때 움직임도 같이 빠릿해집니다.
+        agent.acceleration = targetSpeed * 2f;
+    }
+
+
 }

@@ -2842,6 +2842,7 @@ GameObject:
   - component: {fileID: -158057143165041946}
   - component: {fileID: -2638593602274468973}
   - component: {fileID: 573928497132007641}
+  - component: {fileID: 1846948042271182802}
   m_Layer: 8
   m_Name: DummyBoss
   m_TagString: Untagged
@@ -2879,7 +2880,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 1
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -2965,7 +2966,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfb9215e4e71f124e98a03e08624025a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characterData: {fileID: 11400000, guid: 1c8120e6e80448b42a5d52fc092c52e8, type: 2}
   weaponObj_Parent: {fileID: 0}
   weaponPrefab: {fileID: 0}
   hitSound:
@@ -2987,6 +2987,8 @@ MonoBehaviour:
     m_Bits: 8
   isAttacked: 0
   currentHP: 0
+  <enemyType>k__BackingField: 0
+  <CurrentCondition>k__BackingField: 0
 --- !u!114 &7444862885414799030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2999,9 +3001,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d264b6449be000f4a9013a050b096830, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bossPatterns:
-  - {fileID: 11400000, guid: 209605cc154e7a84aabf533a52303459, type: 2}
+  _attackPatterns:
   - {fileID: 11400000, guid: f285d4e9b8d05b84f936aa07b8193d42, type: 2}
+  - {fileID: 11400000, guid: 209605cc154e7a84aabf533a52303459, type: 2}
 --- !u!114 &6948772344059289613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3085,6 +3087,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stackResetTime: 0.5
   heightOffset: 2
+--- !u!114 &1846948042271182802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49961780bdefc9848912ea14f047aaf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterName: "\uCE90\uB9AD\uD130"
+  isEnemy: 1
+  baseMaxHealth: 100
+  baseMaxMana: 50
+  baseAttackPower: 10
+  baseDefense: 5
+  baseMoveSpeed: 5
+  baseAttackCoolDown: 3
+  baseAttackRange: 10
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

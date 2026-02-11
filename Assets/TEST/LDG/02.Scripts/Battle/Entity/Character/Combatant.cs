@@ -22,7 +22,7 @@ public abstract class Combatant : BaseCharacter, IDamageable
 
 
     protected bool isDead = false;
-    [SerializeField] protected int currentHP;
+    [SerializeField] protected float currentHP;
 
     public Vector3 Position => transform.position;
 
@@ -43,9 +43,9 @@ public abstract class Combatant : BaseCharacter, IDamageable
 
     public abstract void Attack();
 
-    public abstract void BeAttacked(int damage);
+    public abstract void BeAttacked(float damage);
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
         if(!isDead)
         {

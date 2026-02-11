@@ -167,7 +167,7 @@ public abstract class BasePlayerWeapon : MonoBehaviour
 
     public virtual void EndAttackDuration() { } //지속시간이 존재하는 경우 처리할 종료메서드
 
-    public int CalculateDamage()
+    public float CalculateDamage()
     {
         return weaponData.GetStat(currentLevel).Attack;
     }

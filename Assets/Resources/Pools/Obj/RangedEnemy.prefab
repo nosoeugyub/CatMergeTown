@@ -2841,6 +2841,7 @@ GameObject:
   - component: {fileID: 6095271645971129609}
   - component: {fileID: 6297600947492274567}
   - component: {fileID: 9013459676833741414}
+  - component: {fileID: 1846948042271182802}
   m_Layer: 8
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -2878,7 +2879,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 1
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -2898,7 +2899,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b17c6b63495e84b87ba6303c11bb59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characterData: {fileID: 11400000, guid: a884690442182fc48bf1bfa4140f6ade, type: 2}
   weaponObj_Parent: {fileID: 8744129926876567486}
   weaponPrefab: {fileID: 1379531180693601803, guid: 589323908c7f4ec42b19116c5ce479bd, type: 3}
   hitSound:
@@ -2920,6 +2920,8 @@ MonoBehaviour:
     m_Bits: 8
   isAttacked: 0
   currentHP: 0
+  <enemyType>k__BackingField: 0
+  <CurrentCondition>k__BackingField: 0
 --- !u!114 &4311210572769796652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3067,6 +3069,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adc6d3baeee25794abbcfd69aa590a22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  stackResetTime: 0.5
+  heightOffset: 2
+--- !u!114 &1846948042271182802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49961780bdefc9848912ea14f047aaf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterName: "\uCE90\uB9AD\uD130"
+  isEnemy: 1
+  baseMaxHealth: 20
+  baseMaxMana: 50
+  baseAttackPower: 10
+  baseDefense: 5
+  baseMoveSpeed: 5
+  baseAttackCoolDown: 3
+  baseAttackRange: 10
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

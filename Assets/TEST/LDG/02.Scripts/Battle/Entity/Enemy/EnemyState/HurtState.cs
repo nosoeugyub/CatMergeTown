@@ -1,5 +1,8 @@
 using UnityEngine;
+using RPGStatSystem;
 using static GlobalEnum;
+
+
 
 //공격 받았을 경우 잠시동안 실행 될 상태입니다.
 //이동을 할 때 navmesh 사용을 잠시 제한하기 위해 사용
@@ -16,7 +19,7 @@ public class HurtState : IState<Enemy>
 
     public void Excute(Enemy context)
     {
-        if (context.Status.InvicibleTime <= currentInvicibleTime)
+        if (context.Stats.GetStatValue(StatType.InvicibleTime) <= currentInvicibleTime)
         {
             currentInvicibleTime = 0;
             context.LoseCondition(EnemyCondition.Hit);//추적 상태로 전환

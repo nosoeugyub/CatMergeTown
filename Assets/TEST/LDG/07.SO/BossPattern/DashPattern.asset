@@ -18,7 +18,7 @@ MonoBehaviour:
     duration: 3
   telegraphData:
     effectPrefabName: TelegraphDash
-    duration: 2
+    duration: 1.2
     scale: {x: 10, y: 20, z: 1}
     overrideMaterial: {fileID: 2100000, guid: 5ce4ac15412effb4e8e9fa2f6f4bf0b3, type: 2}
     startColor: {r: 0.5849056, g: 0.38901743, b: 0.38901743, a: 0.2}

@@ -31,6 +31,11 @@ namespace RPGStatSystem
         [SerializeField] private float baseDefense = 5f;
         [SerializeField] private float baseMoveSpeed = 5f;
 
+        //추가 스텟
+        [SerializeField] private float baseAttackCoolDown = 2f;
+        [SerializeField] private float baseAttackRange = 3f;
+
+
         private bool isDead = false;
         public bool IsDead => isDead;
 
@@ -72,6 +77,9 @@ namespace RPGStatSystem
                 case StatType.CriticalDamage: return 0.5f; // 150%
                 case StatType.AttackSpeed: return 1f;
                 case StatType.Level: return 1f;
+                case StatType.AttackCoolDown: return baseAttackCoolDown;
+                case StatType.AttackRange: return baseAttackRange;
+
                 default: return 0f;
             }
         }
@@ -298,6 +306,10 @@ namespace RPGStatSystem
             Debug.Log($"방어력: {GetStatValue(StatType.Defense)}");
             Debug.Log($"치명타율: {GetStatValue(StatType.CriticalRate) * 100}%");
             Debug.Log($"이동속도: {GetStatValue(StatType.MoveSpeed)}");
+
+            Debug.Log($"공격 쿨다운: {GetStatValue(StatType.AttackCoolDown):F1}s");
+            Debug.Log($"공격 사거리: {GetStatValue(StatType.AttackRange):F1}m");
+
             Debug.Log("========================");
         }
     }

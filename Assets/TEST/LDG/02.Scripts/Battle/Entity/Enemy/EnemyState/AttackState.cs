@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using RPGStatSystem;
+using System.Collections;
 using UnityEngine;
 using static GlobalEnum;
 
@@ -32,8 +33,8 @@ public class AttackState : IState<Enemy>
         {
             // [보스 모드 진입]
             _bossMode = true;
-            _currentAttackRange = context.Status.AttackRange + 1f;
-            _currentCoolTime = context.Status.AttackCoolTime;
+            _currentAttackRange = context.Stats.GetStatValue(StatType.AttackRange) + 1f;
+            _currentCoolTime = context.Stats.GetStatValue(StatType.AttackCoolDown);
         }
         else if (context.CurrentWeapon != null)
         {
@@ -50,8 +51,8 @@ public class AttackState : IState<Enemy>
         else
         {
             // [맨손 공격 모드]
-            _currentAttackRange = context.Status.AttackRange + 1f; // 기존 코드의 rangeOffset 반영
-            _currentCoolTime = context.Status.AttackCoolTime;
+            _currentAttackRange = context.Stats.GetStatValue(StatType.AttackRange) + 1f; // 기존 코드의 rangeOffset 반영
+            _currentCoolTime = context.Stats.GetStatValue(StatType.AttackCoolDown);
         }
 
         // 돌아갈 상태 설정

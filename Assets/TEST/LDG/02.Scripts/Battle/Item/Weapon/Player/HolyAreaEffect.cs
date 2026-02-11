@@ -56,7 +56,7 @@ public class HolyAreaEffect : BasePlayerWeapon
     {
         // 범위 스탯 가져오기
         float range = weaponData.GetStat(currentLevel).AttackRange;
-        int damage = CalculateDamage();
+        float damage = CalculateDamage();
 
         // 범위 내 적 감지 (NonAlloc으로 가비지 최소화)
         int hitCount = Physics.OverlapSphereNonAlloc(transform.position, range, hitColliders, 1 << EnemyLayer);

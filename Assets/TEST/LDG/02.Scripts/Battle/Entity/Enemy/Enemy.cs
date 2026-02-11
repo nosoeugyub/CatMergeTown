@@ -1,21 +1,22 @@
 using UnityEngine;
 using static GlobalEnum;
+using RPGStatSystem;
 
 public class Enemy : Combatant, IConditionListener
 {
-    [field : SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
+    [field: SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
 
     protected EnemyRootState enemyRootState;
     public EnemyRootState EnemyRootState => enemyRootState;
 
 
     //현재 적 상태 (공격, 피격, 사망, 정지 등등)
-    [field : SerializeField] public EnemyCondition CurrentCondition { get; protected set; } = EnemyCondition.None;
+    [field: SerializeField] public EnemyCondition CurrentCondition { get; protected set; } = EnemyCondition.None;
 
 
     //����
     private GameObject weaponObj;
-    private IEnemyWeapon currentWeapon; 
+    private IEnemyWeapon currentWeapon;
     public IEnemyWeapon CurrentWeapon => currentWeapon;
 
     protected IAttackStrategy attackStrategy;
@@ -26,14 +27,9 @@ public class Enemy : Combatant, IConditionListener
     //�����ʿ��� ������ ����
     protected Transform target;
     public Transform Target => target;
-   
-    protected float _currentAttackRange;
-    protected float _currentAttackCoolTime;
 
-
-
-    public float CurrentAttackRange => _currentAttackRange;
-    public float CurrentAttackCoolTime => _currentAttackCoolTime;
+    public float CurrentAttackRange => characterStats.GetStatValue(StatType.AttackRange);
+    public float CurrentAttackCoolTime => characterStats.GetStatValue(StatType.AttackCoolDown);
 
 
     public void EnemyInitialize(CharacterStats status, Transform target)
@@ -42,6 +38,7 @@ public class Enemy : Combatant, IConditionListener
 
         enemyType = EnemyType.Normal;
         this.target = target;
+
     }
     public void SetTartget(Transform target)
     {
@@ -68,8 +65,10 @@ public class Enemy : Combatant, IConditionListener
         {
             currentWeapon = null;
         }
-        _currentAttackRange = currentWeapon.GetStatus().AttackRange;
-        _currentAttackCoolTime = currentWeapon.GetStatus().AttackCoolTime;
+
+        characterStats.SetBaseStatValue(StatType.AttackPower, currentWeapon.GetStatus().Attack);
+        characterStats.SetBaseStatValue(StatType.AttackPower, currentWeapon.GetStatus().AttackRange);
+        characterStats.SetBaseStatValue(StatType.AttackCoolDown, currentWeapon.GetStatus().AttackCoolTime);
     }
 
     protected override void Awake()
@@ -83,17 +82,13 @@ public class Enemy : Combatant, IConditionListener
 
         movement = GetComponent<AIMovement>();
 
+
         enemyRootState = new EnemyRootState(this);
         //stateMachine = new StateMachine<Enemy>(this);
 
         if (weaponPrefab != null)
         {
             SetWeapon(weaponPrefab);
-        }
-        else
-        {
-            _currentAttackRange = Status.AttackRange;
-            _currentAttackCoolTime = Status.AttackCoolTime;
         }
 
         InitAttackStrategy(); //공격 전략 초기화(일반 적 , 보스 다름)
@@ -103,13 +98,24 @@ public class Enemy : Combatant, IConditionListener
     protected override void Start()
     {
         base.Start();
+
+        //스테이터스 설정(시간이 지날 수록 증가됨)
+
+
+        if (movement != null && characterStats != null)
+        {
+            movement.ChangeSpeed(characterStats.GetStatValue(StatType.MoveSpeed));
+        }
     }
 
     protected override void OnEnable()
     {
         isDead = false;
-        currentHP = Status.Hp;
 
+        
+        currentHP = characterStats.GetStatValue(StatType.MaxHealth);
+        Debug.Log(currentHP);
+        //모든 상태 초기화
         CurrentCondition = EnemyCondition.None;
         enemyRootState.Enter();
 
@@ -118,6 +124,8 @@ public class Enemy : Combatant, IConditionListener
     protected override void OnDisable()
     {
         enemyRootState.Exit();
+        //오브젝트 풀링으로 인해 증가된 수치 초기화
+        characterStats.RemoveAllModifiersFromSource(this);
     }
 
 
@@ -159,14 +167,9 @@ public class Enemy : Combatant, IConditionListener
         {
             HitEffectData hitEffectData = new HitEffectData();
 
-            HitContext hitContext = new HitContext { damage = Status.Attack, effectData = hitEffectData};
+            HitContext hitContext = new HitContext { damage = characterStats.GetStatValue(StatType.AttackPower), effectData = hitEffectData };
             hitReceiver.OnHit(hitContext);
         }
-      
-    }
-
-    public virtual void SetAttackPermission(bool canAttack)
-    {
 
     }
 
@@ -176,12 +179,12 @@ public class Enemy : Combatant, IConditionListener
         //StateMachine.ChangeState(new MoveState());
     }
 
-    public override void BeAttacked(int damage)
+    public override void BeAttacked(float damage)
     {
         //넉백 + 색변환
         isAttacked = true;
 
-        BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, Status.InvicibleTime);
+        BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
     }
     public override void Die()
     {
@@ -199,15 +202,26 @@ public class Enemy : Combatant, IConditionListener
         transform.LookAt(target);
 
         if (!isAttacked)
+
             movement.MoveTo(target.transform.position);
     }
 
     public void StopMove()
     {
-        if(!isAttacked)
-        movement.Stop();
+        if (!isAttacked)
+            movement.Stop();
     }
 
+
+    public void IncreaseCurrentStatus(StatType type, StatModifier modifier)
+    {
+        Debug.Log("캐릭터 스테이터스 증가\n" + "증가량 : " + modifier.Value);
+        characterStats.AddStatModifier(type, modifier);
+    }
+
+
+    //FSM 상태 전환 메서드
+    //======================================================
     public void GetCondition(EnemyCondition condition)
     {
         CurrentCondition |= condition;

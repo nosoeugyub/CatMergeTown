@@ -15,10 +15,10 @@ MonoBehaviour:
   patternName: AoE
   <PatternPriority>k__BackingField: 3
   timingData:
-    duration: 5
+    duration: 3
   telegraphData:
     effectPrefabName: TelegraphAoE
-    duration: 3
+    duration: 2
     scale: {x: 5, y: 5, z: 5}
     overrideMaterial: {fileID: 2100000, guid: fa365501aab506040b87d82e4bc8c2f3, type: 2}
     startColor: {r: 0, g: 0, b: 0, a: 0.2}
@@ -59,7 +59,7 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 8
   effectData:
-    spawnTime: 2
+    spawnTime: 1
     effectPrefabName: AoE_Effect
   <hitEffectData>k__BackingField:
     priority: 20

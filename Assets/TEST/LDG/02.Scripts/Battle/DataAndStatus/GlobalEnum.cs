@@ -86,9 +86,12 @@ public static class GlobalEnum
         Hit = 1 << 2,      // 피격      
         Chase = 1 << 3,  // 추적
         PhaseChange = 1 << 4,   // 페이즈 전환 요청    
-        CrowdControl = 1 << 5, // CC기(기절 등)              
+        CrowdControl = 1 << 5, // CC기(기절 등)
+
         Dead = 1 << 6,    // 사망
-        
+
+        LockCondition = 1 << 7, //상태 고정
+
         Stop = 1 << 10, //정지(일시 정지 상태)
 
         All = ~0

@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 8326398775233368647}
   - component: {fileID: 6233980946837722541}
   - component: {fileID: 4996700083109206563}
+  - component: {fileID: -7134690091683968609}
   m_Layer: 3
   m_Name: AttackTestPlayer
   m_TagString: Untagged
@@ -362,6 +363,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useVisualFeedback: 0
   blinkInterval: 0.1
+--- !u!114 &-7134690091683968609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146691580399708139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49961780bdefc9848912ea14f047aaf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterName: "\uCE90\uB9AD\uD130"
+  isEnemy: 0
+  baseMaxHealth: 100
+  baseMaxMana: 50
+  baseAttackPower: 10
+  baseDefense: 5
+  baseMoveSpeed: 5
 --- !u!1 &2768385869476924406
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,16 +12,19 @@ public class AttackPatternHandler : MonoBehaviour
         AttackPatternSO bestPattern = null;
         int maxPriority = int.MinValue;
 
-        foreach (var pattern in _attackPatterns)
+        //셔플기능 추가
+        var shuffledList = new List<AttackPatternSO>(_attackPatterns);
+        ShufflePatterns(shuffledList);
+
+        foreach (var pattern in shuffledList)
         {
-            // 1. 기본 실행 조건 체크 (사거리, 쿨타임 등)
+            // 기본 실행 조건 체크
             if (!pattern.CanExecute(boss)) continue;
 
-            // 2. 상태 무시 조건 체크 (ShouldIgnoreState)
-            // 보스가 특정 상태(CC기 등)일 때, 이 패턴이 그것을 무시하고 실행 가능한지 확인
+            // 상태 무시 조건 체크
             if (!CheckStateCondition(boss, pattern)) continue;
 
-            // 3. 우선순위 비교
+            // 우선순위 비교
             if (pattern.PatternPriority > maxPriority)
             {
                 maxPriority = pattern.PatternPriority;
@@ -43,4 +46,20 @@ public class AttackPatternHandler : MonoBehaviour
         // 여기서는 기본적으로 true를 반환하며, 필요에 따라 보스의 상태 변수와 연동하시면 됩니다.
         return true;
     }
+
+    private void ShufflePatterns(List<AttackPatternSO> patterns)
+    {
+        for (int i = 0; i < patterns.Count; i++)
+        {
+            // 현재 인덱스(i)부터 마지막 인덱스 사이의 임의의 번호를 선택
+            int randomIndex = UnityEngine.Random.Range(i, patterns.Count);
+
+            // 현재 요소와 랜덤하게 선택된 요소를 스왑(Swap)
+            AttackPatternSO temp = patterns[i];
+            patterns[i] = patterns[randomIndex];
+            patterns[randomIndex] = temp;
+        }
+    }
+
+
 }

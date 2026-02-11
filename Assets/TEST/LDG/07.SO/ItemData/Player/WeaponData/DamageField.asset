@@ -33,31 +33,31 @@ MonoBehaviour:
   statsPerLevel:
   - <Attack>k__BackingField: 2
     <AttackRange>k__BackingField: 6
-    <AttackCoolTime>k__BackingField: 1
+    <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5
   - <Attack>k__BackingField: 3
     <AttackRange>k__BackingField: 6
-    <AttackCoolTime>k__BackingField: 1
+    <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5
   - <Attack>k__BackingField: 4
     <AttackRange>k__BackingField: 6
-    <AttackCoolTime>k__BackingField: 1
+    <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5
   - <Attack>k__BackingField: 5
     <AttackRange>k__BackingField: 6
-    <AttackCoolTime>k__BackingField: 1
+    <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5
   - <Attack>k__BackingField: 6
     <AttackRange>k__BackingField: 6
-    <AttackCoolTime>k__BackingField: 1
+    <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
     <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5

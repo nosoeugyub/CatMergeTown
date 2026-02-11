@@ -23,7 +23,7 @@ MonoBehaviour:
   <EvolutionWeapon>k__BackingField: {fileID: 11400000, guid: 43a841b72c7c11a419419ffae3b0f852, type: 2}
   <hitEffectData>k__BackingField:
     priority: 20
-    knockbackForce: 5
+    knockbackForce: 6
     knockbackDuration: 0.2
     showDamagePopup: 1
     popupLifetime: 0.6
@@ -31,12 +31,6 @@ MonoBehaviour:
     flashColor: {r: 0, g: 0, b: 0, a: 0}
     flashDuration: 0
   statsPerLevel:
-  - <Attack>k__BackingField: 10
-    <AttackRange>k__BackingField: 5
-    <AttackCoolTime>k__BackingField: 3
-    <ProjectileCount>k__BackingField: 0
-    <HitInterval>k__BackingField: 0
-    <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 15
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
@@ -56,6 +50,12 @@ MonoBehaviour:
     <HitInterval>k__BackingField: 0
     <AttackDuration>k__BackingField: 0.3
   - <Attack>k__BackingField: 30
+    <AttackRange>k__BackingField: 5
+    <AttackCoolTime>k__BackingField: 3
+    <ProjectileCount>k__BackingField: 0
+    <HitInterval>k__BackingField: 0
+    <AttackDuration>k__BackingField: 0.3
+  - <Attack>k__BackingField: 35
     <AttackRange>k__BackingField: 5
     <AttackCoolTime>k__BackingField: 3
     <ProjectileCount>k__BackingField: 0

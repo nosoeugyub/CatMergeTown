@@ -1,59 +1,48 @@
-
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UIElements;
 using static GlobalEnum;
 
 public class ExperienceGiver
 {
     private BattleManager battleManager;
 
-    [Header("Base Scaling (Double)")]
-    [SerializeField] private double baseExp = 10.0;
-    [SerializeField] private double expGrowthPerMinute = 2.5;
-
     [Header("Tier Multipliers")]
     [SerializeField] private double eliteMultiplier = 5.0;
     [SerializeField] private double bossMultiplier = 30.0;
 
-    private float time = 0;//현재 진행된 시간에 따라 배율 증가시킴
-
+    // 경험치 구슬 생성 등을 위한 이벤트
     public event Action<Vector3, double> OnExpGiven;
 
     public void Init(BattleManager battleManager)
     {
         this.battleManager = battleManager;
 
-        BattleEventBus.Instance.Subscribe<GiveExpEvent>(GetCalculatedExp);
+        // 이벤트 버스 구독
+        BattleEventBus.Instance.Subscribe<GiveExpEvent>(OnEnemyKilled);
     }
 
-    private void GetCalculatedExp(GiveExpEvent giveExpEvent)
+    private void OnEnemyKilled(GiveExpEvent giveExpEvent)
     {
-        float currentMinute = battleManager.GetLeftTime() / 60f;
-        double timeScaledExp = baseExp + (currentMinute * expGrowthPerMinute);
+        // 1. TimeScaleProvider로부터 시간 보정된 베이스 경험치를 가져옴
+        double timeScaledExp = battleManager.timeScaleProvider.GetCurrentBaseExp();
 
-        double finalMultiplier = 1f;
+        // 2. 적 등급에 따른 최종 배율 결정
+        double finalMultiplier = GetTierMultiplier(giveExpEvent.type);
 
-        // 적 등급에 따른 배율 결정
-        switch (giveExpEvent.type)
-        {
-            case EnemyType.Elite:
-                finalMultiplier = eliteMultiplier;
-                break;
-            case EnemyType.Boss:
-                finalMultiplier = bossMultiplier;
-                break;
-            case EnemyType.Normal:
-            default:
-                finalMultiplier = 1f;
-                break;
-        }
-
+        // 3. 최종 경험치 산출
         double finalExp = timeScaledExp * finalMultiplier;
 
-        //exporb 출력
+        // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
         OnExpGiven?.Invoke(giveExpEvent.context.Position, finalExp);
     }
 
+    private double GetTierMultiplier(EnemyType type)
+    {
+        return type switch
+        {
+            EnemyType.Elite => eliteMultiplier,
+            EnemyType.Boss => bossMultiplier,
+            _ => 1.0
+        };
+    }
 }

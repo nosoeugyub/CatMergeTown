@@ -15,7 +15,7 @@ MonoBehaviour:
   characterStatus:
     <Name>k__BackingField: ExplodingEnemy
     <Hp>k__BackingField: 10
-    <Speed>k__BackingField: 5
+    <Speed>k__BackingField: 16
     <Attack>k__BackingField: 20
     <AttackRange>k__BackingField: 3
     <AttackCoolTime>k__BackingField: 3

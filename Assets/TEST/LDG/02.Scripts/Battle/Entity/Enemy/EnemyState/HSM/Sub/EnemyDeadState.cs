@@ -11,12 +11,12 @@ public class EnemyDeadState : EnemyState
     {
         //죽는 모션 있으면 여기서 실행
 
-        Debug.Log("Enemy Dead State Entered");
+        EnemySlayedEvent enemySlayed = new EnemySlayedEvent(context.enemyType, context);
 
+        BattleEventBus.Instance.Publish(enemySlayed);
 
         currentTimer = 0;
 
-        //context.CharacterAnimator.SetBool("IsDead", true);
     }
     protected override void OnExecute()
     {
@@ -37,4 +37,8 @@ public class EnemyDeadState : EnemyState
     public override void Exit()
     {
     }
+
+
+
+
 }

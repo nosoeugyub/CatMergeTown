@@ -33,7 +33,13 @@ namespace RPGStatSystem
         // 기타
         Luck,            // 행운
         Experience,      // 경험치
-        Level            // 레벨
+        Level,           // 레벨
+
+        // 추가 타입(쿨타임, 범위)
+        AttackCoolDown,  //공격 쿨타임
+        InvicibleTime,   //무적 시간(피격 시 적용)
+
+        AttackRange,     //공격 범위
     }
 
     /// <summary>

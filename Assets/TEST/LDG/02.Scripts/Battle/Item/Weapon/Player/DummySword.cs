@@ -11,7 +11,7 @@ public class DummySword : BasePlayerWeapon
     {
         weaponEffect.PlayEffect();
 
-        int currentDamage = CalculateDamage();
+        float currentDamage = CalculateDamage();
 
         int enemyLayerMask = 1 << LayerMask.NameToLayer("Enemy");
 

@@ -45,6 +45,13 @@ public class EnemyRootState : RootState<Enemy>
             return;
         }
 
+
+        if(context.CurrentCondition.HasFlag(EnemyCondition.LockCondition))
+        {
+            //상태 고정인 경우 다른 상태로 전환하지 않고 무시함
+            return;
+        }
+
         //위의 상태는 최상위 상태이기에 넘어가고 아래의 상태 전환 로직에서만 사용
         EnemyCondition ignoreMask = EnemyCondition.None;
         if (currentSubState is EnemyState enemyState)

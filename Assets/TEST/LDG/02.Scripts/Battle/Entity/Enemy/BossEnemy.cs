@@ -1,8 +1,6 @@
-
-using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
 using static GlobalEnum;
+using RPGStatSystem;
+
 
 public class BossEnemy : Enemy
 {
@@ -34,7 +32,7 @@ public class BossEnemy : Enemy
         base.OnEnable();
 
         //보스가 등장했다는 것을 알림
-        BattleEventBus.Instance.Publish(new BossSpawnEvent(gameObject.GetInstanceID(), Status.Name, Status.Hp));
+        BattleEventBus.Instance.Publish(new BossSpawnEvent(gameObject.GetInstanceID(), characterStats.characterName, characterStats.GetStatValue(StatType.MaxHealth)));
     }
 
     protected override void OnDisable()
@@ -47,7 +45,7 @@ public class BossEnemy : Enemy
     public override void InitAttackStrategy()
     {
         // 보스 전용 공격 전략 할당(패턴에 대한 총 재생 시간, 다음 공격 대기 시간) 전달
-        attackStrategy = new BossAttackStrategy(bossPatternHandler, Status.AttackCoolTime);
+        attackStrategy = new BossAttackStrategy(bossPatternHandler, characterStats.GetStatValue(StatType.AttackCoolDown));
     }
 
     public override void Attack()
@@ -55,7 +53,7 @@ public class BossEnemy : Enemy
         CharacterAnimator.SetTrigger("Attack");
     }
 
-    public override void BeAttacked(int damage)
+    public override void BeAttacked(float damage)
     {
         //isAttacked = true;
 

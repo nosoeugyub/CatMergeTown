@@ -14,7 +14,7 @@ public class HomingMissile : BasePlayerWeapon
 
     public override void Attack()
     {
-        int damage = CalculateDamage();
+        float damage = CalculateDamage();
         int hitCount = Physics.OverlapSphereNonAlloc(owner.transform.position, weaponData.GetStat(currentLevel).AttackRange, hitColliders, 1 << EnemyLayer);
         int projectileCount = weaponData.GetStat(currentLevel).ProjectileCount;
 

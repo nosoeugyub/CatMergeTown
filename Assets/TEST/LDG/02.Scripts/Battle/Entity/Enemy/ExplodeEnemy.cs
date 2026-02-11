@@ -1,3 +1,6 @@
+using UnityEngine;
+using RPGStatSystem;
+
 
 public class ExplodeEnemy : Enemy
 {
@@ -16,6 +19,8 @@ public class ExplodeEnemy : Enemy
         base.OnEnable();
         isExploded = false;
 
+
+        explosiveDevice.SetExplosionDamage(characterStats.GetStatValue(StatType.AttackPower));
         explosiveDevice.OnExplosionFinished += Die;
     }
     protected override void OnDisable()
@@ -28,6 +33,10 @@ public class ExplodeEnemy : Enemy
 
     public override void Attack()
     {
+        Debug.Log("점화 시작");
+
+        //공격 시 다른 상태로 전환 방지를 위해 상태 고정
+        GetCondition(GlobalEnum.EnemyCondition.LockCondition);
         //여기에서는 단순히 점화를 하는 것
         explosiveDevice.Activate(this.transform);
         isExploded = true;

@@ -56,7 +56,7 @@ public class EnemyAttackState : EnemyState
 
         // 공격 범위 확인
         float targetDistance = Vector3.Distance(context.transform.position, context.Target.position);
-        bool isOutOfRange = context.CurrentAttackRange < targetDistance;
+        bool isOutOfRange = context.CurrentAttackRange <= targetDistance;
 
         // 조건 플래그 갱신 (ApplyCondition 사용)
         ApplyCondition(EnemyCondition.LeaveAttackRange, isOutOfRange);

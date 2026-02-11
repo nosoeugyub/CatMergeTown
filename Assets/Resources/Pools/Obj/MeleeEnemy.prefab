@@ -2841,6 +2841,7 @@ GameObject:
   - component: {fileID: 2380114436546423258}
   - component: {fileID: 1484711468295485202}
   - component: {fileID: 7317442334611434740}
+  - component: {fileID: 1846948042271182802}
   m_Layer: 8
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -2878,7 +2879,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 1
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -2898,7 +2899,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 006510953c23cc14bacfb08742786e46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characterData: {fileID: 11400000, guid: 14873e3476ef6fd4da4b50bc3bba2d75, type: 2}
   weaponObj_Parent: {fileID: 3053399531326457693}
   weaponPrefab: {fileID: 0}
   hitSound:
@@ -2920,6 +2920,8 @@ MonoBehaviour:
     m_Bits: 8
   isAttacked: 0
   currentHP: 0
+  <enemyType>k__BackingField: 0
+  <CurrentCondition>k__BackingField: 0
 --- !u!136 &3306290231999515729
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3040,6 +3042,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adc6d3baeee25794abbcfd69aa590a22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  stackResetTime: 0.5
+  heightOffset: 2
 --- !u!114 &1484711468295485202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3067,6 +3071,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   invincibilityModule: {fileID: 0}
+--- !u!114 &1846948042271182802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49961780bdefc9848912ea14f047aaf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterName: "\uCE90\uB9AD\uD130"
+  isEnemy: 1
+  baseMaxHealth: 20
+  baseMaxMana: 50
+  baseAttackPower: 10
+  baseDefense: 5
+  baseMoveSpeed: 5
+  baseAttackCoolDown: 2
+  baseAttackRange: 3
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

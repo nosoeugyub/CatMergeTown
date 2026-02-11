@@ -5,7 +5,7 @@ public class ExplosionCaster : MonoBehaviour
 {
     [Header("Explosion Settings")]
     public float radius = 5.0f;
-    public int damage = 10;
+    public float damage = 10;
     public LayerMask targetLayer;
 
     // 타격 이펙트 데이터 (필요 시 SO나 구조체로 관리)
@@ -34,6 +34,13 @@ public class ExplosionCaster : MonoBehaviour
             }
         }
     }
+
+    public void SetDamage(float damage)
+    {
+        this.damage = damage;
+    }
+
+
 
     // 에디터에서 범위 확인용
     private void OnDrawGizmosSelected()

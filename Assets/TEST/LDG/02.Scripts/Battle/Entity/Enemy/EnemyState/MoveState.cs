@@ -1,4 +1,5 @@
 using UnityEngine;
+using RPGStatSystem;
 using static GlobalEnum;
 
 public class MoveState : IState<Enemy>
@@ -23,7 +24,7 @@ public class MoveState : IState<Enemy>
         else
         {
             // 기본 스탯 사거리 사용
-            _currentDetectRange = context.Status.AttackRange;
+            _currentDetectRange = context.Stats.GetStatValue(StatType.AttackRange);
         }
     }
 

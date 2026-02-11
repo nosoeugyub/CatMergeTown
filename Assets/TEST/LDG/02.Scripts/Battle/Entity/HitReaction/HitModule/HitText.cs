@@ -21,7 +21,7 @@ public class HitText : MonoBehaviour
         anchor = GetComponent<IGetAnchorPosition>();
     }
 
-    public void ShowDamageText(int damage, bool isCritical = false)
+    public void ShowDamageText(float damage, bool isCritical = false)
     {
         // 1. 위치 결정
         Vector3 spawnPos;
@@ -51,7 +51,7 @@ public class HitText : MonoBehaviour
         Color textColor = isCritical ? Color.yellow : Color.white;
 
         PopupTextPoolManager.Instance.SpawnText(
-            damage.ToString(),
+            damage.ToString("F1"),
             spawnPos,
             textColor,
             _currentStack);
