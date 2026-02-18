@@ -2843,6 +2843,7 @@ GameObject:
   - component: {fileID: -2638593602274468973}
   - component: {fileID: 573928497132007641}
   - component: {fileID: 1846948042271182802}
+  - component: {fileID: 8683143434429820679}
   m_Layer: 8
   m_Name: DummyBoss
   m_TagString: Untagged
@@ -2878,7 +2879,7 @@ NavMeshAgent:
   m_Radius: 1.5
   m_Speed: 3.5
   m_Acceleration: 8
-  avoidancePriority: 50
+  avoidancePriority: 70
   m_AngularSpeed: 120
   m_StoppingDistance: 1
   m_AutoTraverseOffMeshLink: 1
@@ -2966,6 +2967,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfb9215e4e71f124e98a03e08624025a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  characterStats: {fileID: 0}
   weaponObj_Parent: {fileID: 0}
   weaponPrefab: {fileID: 0}
   hitSound:
@@ -3108,6 +3110,25 @@ MonoBehaviour:
   baseMoveSpeed: 5
   baseAttackCoolDown: 3
   baseAttackRange: 10
+--- !u!114 &8683143434429820679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4b0a9f0ab7eb9d479b353c06ccdffe1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  separationRadius: 1.2
+  separationForce: 2
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  agent: {fileID: 0}
+  enemyRenderer: {fileID: 0}
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

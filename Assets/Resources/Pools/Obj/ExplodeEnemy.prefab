@@ -1016,6 +1016,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b355e3d09a6ae0d4db7de26d04f08745, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  characterStats: {fileID: 0}
   weaponObj_Parent: {fileID: 0}
   weaponPrefab: {fileID: 0}
   hitSound:
@@ -1148,7 +1149,7 @@ MonoBehaviour:
   baseAttackPower: 10
   baseDefense: 5
   baseMoveSpeed: 15
-  baseAttackCoolDown: 3
+  baseAttackCoolDown: 1.5
   baseAttackRange: 2
 --- !u!1 &2554017284176184960
 GameObject:
@@ -2132,7 +2133,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fbbc53a0c53313f4e8f131d2ab1ba734, type: 2}
+  - {fileID: 2100000, guid: a312fa99dc2ac2e4bbe67498ec0a2388, type: 2}
   - {fileID: 2100000, guid: 8d2e876673de7fe4c8b786cca036a716, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0

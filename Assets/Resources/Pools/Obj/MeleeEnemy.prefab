@@ -2842,6 +2842,7 @@ GameObject:
   - component: {fileID: 1484711468295485202}
   - component: {fileID: 7317442334611434740}
   - component: {fileID: 1846948042271182802}
+  - component: {fileID: 8683143434429820679}
   m_Layer: 8
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -2879,14 +2880,14 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 1
+  m_StoppingDistance: 1.6
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 1
+  m_ObstacleAvoidanceType: 0
 --- !u!114 &5014794843081084909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2899,6 +2900,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 006510953c23cc14bacfb08742786e46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  characterStats: {fileID: 0}
   weaponObj_Parent: {fileID: 3053399531326457693}
   weaponPrefab: {fileID: 0}
   hitSound:
@@ -3091,7 +3093,26 @@ MonoBehaviour:
   baseDefense: 5
   baseMoveSpeed: 5
   baseAttackCoolDown: 2
-  baseAttackRange: 3
+  baseAttackRange: 2
+--- !u!114 &8683143434429820679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4b0a9f0ab7eb9d479b353c06ccdffe1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  separationRadius: 1.2
+  separationForce: 2
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  agent: {fileID: 0}
+  enemyRenderer: {fileID: 0}
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0
