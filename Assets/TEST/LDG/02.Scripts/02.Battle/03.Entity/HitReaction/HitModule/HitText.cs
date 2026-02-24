@@ -21,7 +21,7 @@ public class HitText : MonoBehaviour
         anchor = GetComponent<IGetAnchorPosition>();
     }
 
-    public void ShowDamageText(float damage, bool isCritical = false)
+    public void ShowDamageText(float damage, bool isCritical = false, bool isEnemyHit = false) //적과 플레이어 구분은 향후 필요에 따라 활용
     {
         // 1. 위치 결정
         Vector3 spawnPos;

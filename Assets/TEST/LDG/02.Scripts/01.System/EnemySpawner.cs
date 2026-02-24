@@ -10,7 +10,7 @@ public class EnemySpawner
 
     private GroundChecker groundChecker = new GroundChecker();
 
-    private const float SpawnDistance = 20f;
+    private const float baseSpawnDistance = 20f;
     
     public EnemySpawner(Transform player)
     {
@@ -32,7 +32,9 @@ public class EnemySpawner
         {
             spawnDirection = GetWeightedDirection(playerTransform);
 
-            spawnPosition = player.transform.position + spawnDirection * SpawnDistance;
+            float spawnDistance = baseSpawnDistance * GetWeightedDistanceMultiplier();
+
+            spawnPosition = player.transform.position + spawnDirection * spawnDistance;
 
             //매번 새로운 임의의 위치에 대해 바닥 체크를 수행합니다.
             if (groundChecker.TryGetGroundPosition(spawnPosition, out floorPosition))
@@ -101,6 +103,26 @@ public class EnemySpawner
         return dir.normalized;
     }
 
+    private float GetWeightedDistanceMultiplier()
+    {
+        float roll = Random.Range(0f, 100f);
+
+        if (roll < 60f)
+        {
+            // 근거리 (1.0배 ~ 1.3배) - 60% 확률
+            return Random.Range(1.0f, 1.3f);
+        }
+        else if (roll < 90f)
+        {
+            // 중거리 (1.3배 ~ 1.7배) - 30% 확률
+            return Random.Range(1.3f, 1.7f);
+        }
+        else
+        {
+            // 원거리 (1.7배 ~ 2.0배) - 10% 확률
+            return Random.Range(1.7f, 2.0f);
+        }
+    }
 
 
 }

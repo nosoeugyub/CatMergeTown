@@ -2,7 +2,7 @@ using UnityEngine;
 using static GlobalEnum;
 using RPGStatSystem;
 
-
+[RequireComponent(typeof(SimpleMovement))]
 public class Enemy : Combatant, IConditionListener
 {
     [field: SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
@@ -23,7 +23,7 @@ public class Enemy : Combatant, IConditionListener
     protected IAttackStrategy attackStrategy;
     public IAttackStrategy AttackStrategy => attackStrategy;
 
-    protected AIMovement movement; //�̵�����
+    protected SimpleMovement movement; //�̵�����
 
     //�����ʿ��� ������ ����
     protected Transform target;
@@ -37,7 +37,7 @@ public class Enemy : Combatant, IConditionListener
         base.Awake();
 
         animator ??= GetComponentInChildren<Animator>();
-        movement = GetComponent<AIMovement>();
+        movement = GetComponent<SimpleMovement>();
         enemyRootState = new EnemyRootState(this);
 
         if (weaponPrefab != null && weaponObj == null)
@@ -186,7 +186,7 @@ public class Enemy : Combatant, IConditionListener
 
     public override void Move()
     {
-        transform.LookAt(target);
+       
 
         if (!isAttacked)
 

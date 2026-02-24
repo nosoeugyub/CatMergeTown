@@ -2830,9 +2830,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5411561537439516312}
-  - component: {fileID: 1492848390218570789}
   - component: {fileID: 3737424233476917422}
-  - component: {fileID: 4311210572769796652}
   - component: {fileID: 6948772344059289613}
   - component: {fileID: -7918424932316134754}
   - component: {fileID: 7402463892421555042}
@@ -2842,6 +2840,7 @@ GameObject:
   - component: {fileID: 6297600947492274567}
   - component: {fileID: 9013459676833741414}
   - component: {fileID: 1846948042271182802}
+  - component: {fileID: 3943070013208156464}
   m_Layer: 8
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -2865,28 +2864,6 @@ Transform:
   - {fileID: 4547543021243466805}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!195 &1492848390218570789
-NavMeshAgent:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7795296186234653112}
-  m_Enabled: 1
-  m_AgentTypeID: 0
-  m_Radius: 1
-  m_Speed: 3.5
-  m_Acceleration: 8
-  avoidancePriority: 50
-  m_AngularSpeed: 120
-  m_StoppingDistance: 1
-  m_AutoTraverseOffMeshLink: 1
-  m_AutoBraking: 1
-  m_AutoRepath: 1
-  m_Height: 2
-  m_BaseOffset: 0
-  m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 0
 --- !u!114 &3737424233476917422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2899,6 +2876,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b17c6b63495e84b87ba6303c11bb59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  characterStats: {fileID: 0}
   weaponObj_Parent: {fileID: 8744129926876567486}
   weaponPrefab: {fileID: 1379531180693601803, guid: 589323908c7f4ec42b19116c5ce479bd, type: 3}
   hitSound:
@@ -2922,22 +2900,6 @@ MonoBehaviour:
   currentHP: 0
   <enemyType>k__BackingField: 0
   <CurrentCondition>k__BackingField: 0
---- !u!114 &4311210572769796652
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7795296186234653112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c40303376bf3b946b9cc1e0d6dd4a31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  animator: {fileID: 729987446552852374}
-  currentDestination: {x: 0, y: 0, z: 0}
-  speedParameterName: Speed
-  animationSmoothTime: 0.1
 --- !u!114 &6948772344059289613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3001,7 +2963,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 116
+  m_Constraints: 84
   m_CollisionDetection: 0
 --- !u!114 &7532933298602428268
 MonoBehaviour:
@@ -3089,9 +3051,31 @@ MonoBehaviour:
   baseMaxMana: 50
   baseAttackPower: 10
   baseDefense: 5
-  baseMoveSpeed: 5
+  baseMoveSpeed: 2
   baseAttackCoolDown: 3
   baseAttackRange: 10
+--- !u!114 &3943070013208156464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f54d27df0a7f5542ac3b329e2348d0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 0}
+  moveSpeed: 3
+  rotationSpeed: 10
+  speedParameterName: Speed
+  animationSmoothTime: 0.1
+  separationRadius: 1.2
+  separationWeight: 1.5
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0
