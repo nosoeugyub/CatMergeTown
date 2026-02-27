@@ -242,7 +242,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba7fe5e8f5ec0004eb0fbff7e8834011, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characterData: {fileID: 11400000, guid: b6505925cf7f4ed4d90ed0ace7b1e893, type: 2}
+  characterStats: {fileID: 0}
   weaponObj_Parent: {fileID: 6637747913063827751}
   weaponPrefab: {fileID: 1865735443027973337, guid: 6e664d8f657e1a946b0060d35bd7c5ef, type: 3}
   hitSound:
@@ -382,6 +382,8 @@ MonoBehaviour:
   baseAttackPower: 10
   baseDefense: 5
   baseMoveSpeed: 5
+  baseAttackCoolDown: 2
+  baseAttackRange: 3
 --- !u!1 &2768385869476924406
 GameObject:
   m_ObjectHideFlags: 0
@@ -796,6 +798,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 1927735434736002528, guid: 12348fc04884c514184365cc4df792af, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 8989d2351091beb4fbc7c4525a5a923a, type: 2}
     - target: {fileID: 2056873217134389975, guid: 12348fc04884c514184365cc4df792af, type: 3}
       propertyPath: m_Layer
       value: 3

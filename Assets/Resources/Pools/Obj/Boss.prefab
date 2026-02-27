@@ -277,7 +277,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -7217202948822126825, guid: 6c6851f488dd52d48a991fbc1f2d6a93, type: 3}
+  - {fileID: 2100000, guid: 3abf69b8b68644242a76c4e4d0e59986, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

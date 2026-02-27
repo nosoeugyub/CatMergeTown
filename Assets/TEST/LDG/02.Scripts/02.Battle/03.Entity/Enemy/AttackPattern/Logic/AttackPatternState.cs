@@ -25,11 +25,11 @@ public abstract class BossPatternState
     public abstract void Enter();
     public virtual void Execute()
     {
-        context.CharacterAnimator.CrossFade(data.patternName, 0.2f);
+        context.CharacterAnimator.Play(data.patternName);
     }
     public virtual void Exit()
     {
-        context.CharacterAnimator.CrossFade("Movement", 0.2f, 0);
+        context.CharacterAnimator.CrossFade("Movement", 0.2f,0);
     }
 
     protected abstract void SpawnEffect();
