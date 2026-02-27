@@ -42,7 +42,6 @@ public class BossAttackStrategy : IAttackStrategy
         _currentIgnoreCondition = selectedPatternSO.ignoreConditons;
 
         _currentPatternState = selectedPatternSO.CreateState(context);
-
     }
 
     public void OnAttackUpdate(Enemy context)

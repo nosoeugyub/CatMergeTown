@@ -8,21 +8,29 @@ using static GlobalEnum;
 public abstract class BossPatternState
 {
     protected Enemy context; // 보스 본체
+    protected AttackPatternSO data; // 패턴 설정값
     public bool IsFinished { get; protected set; } // 패턴 종료 여부
 
     protected EnemyCondition ignoreConditons;
     public EnemyCondition IgnoreConditons => ignoreConditons;
 
-    public BossPatternState(Enemy context, EnemyCondition ignoreConditons)
+    public BossPatternState(Enemy context, AttackPatternSO data)
     {
         this.context = context;
         IsFinished = false;
-        this.ignoreConditons = ignoreConditons;
+        this.data = data; // 데이터 할당
+        this.ignoreConditons = data.ignoreConditons; // SO의 설정을 그대로 가져옴
     }
 
     public abstract void Enter();
-    public abstract void Execute();
-    public abstract void Exit();
+    public virtual void Execute()
+    {
+        context.CharacterAnimator.CrossFade(data.patternName, 0.2f);
+    }
+    public virtual void Exit()
+    {
+        context.CharacterAnimator.CrossFade("Movement", 0.2f, 0);
+    }
 
     protected abstract void SpawnEffect();
     protected abstract void PerformAttack();

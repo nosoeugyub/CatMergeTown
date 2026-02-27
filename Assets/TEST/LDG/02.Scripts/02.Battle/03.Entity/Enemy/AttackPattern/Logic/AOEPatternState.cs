@@ -11,7 +11,7 @@ public class AoEPatternState : BossPatternState
     private TelegraphVisualizer _visualizer; // 범위 표시기 참조
 
     // 생성자에서 데이터(SO)를 주입받음
-    public AoEPatternState(Enemy context, AoEPattern data) : base(context, data.ignoreConditons)
+    public AoEPatternState(Enemy context, AoEPattern data) : base(context, data)
     {
         _data = data;
         ignoreConditons = data.ignoreConditons;
@@ -43,6 +43,8 @@ public class AoEPatternState : BossPatternState
 
     public override void Execute()
     {
+        base.Execute();
+
         _timer += Time.deltaTime;
 
         // 1. 이펙트 생성 타이밍 체크 (데미지 판정과는 별도로 동작)
@@ -117,6 +119,8 @@ public class AoEPatternState : BossPatternState
 
     public override void Exit()
     {
+        base.Exit();
+
         // 범위 표시기 반환 (비활성화 시 보통 풀로 돌아가도록 설계됨)
         if (_visualizer != null && _visualizer.gameObject.activeSelf)
         {

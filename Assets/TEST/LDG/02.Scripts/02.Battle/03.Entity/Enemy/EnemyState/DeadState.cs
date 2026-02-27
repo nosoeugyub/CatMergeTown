@@ -17,7 +17,7 @@ public class DeadState : IState<Enemy>
 
     public void Enter(Enemy context)
     {
-        //_enemy.CharacterAnimator.SetBool("IsDead", true);
+        _enemy.CharacterAnimator.SetBool("IsDead", true);
     }
 
     public void Excute(Enemy context)

@@ -13,7 +13,7 @@ public class DashPatternState : BossPatternState
     private bool _hasSpawnedEffect;
     private HashSet<int> _hitTargets; // 돌진 중 중복 피격 방지용
 
-    public DashPatternState(Enemy context, DashPattern data) : base(context, data.ignoreConditons)
+    public DashPatternState(Enemy context, DashPattern data) : base(context, data)
     {
         _data = data;
         _hitTargets = new HashSet<int>();
@@ -60,6 +60,8 @@ public class DashPatternState : BossPatternState
 
     public override void Execute()
     {
+        base.Execute();
+
         _timer += Time.deltaTime;
 
         // 1. 이펙트 생성 타이밍 체크 (SpawnEffect 분리)
@@ -133,6 +135,8 @@ public class DashPatternState : BossPatternState
 
     public override void Exit()
     {
+        base.Exit();
+
         // 정리 작업: 범위 표시기 끄기
         if (_visualizer != null && _visualizer.gameObject.activeSelf)
         {

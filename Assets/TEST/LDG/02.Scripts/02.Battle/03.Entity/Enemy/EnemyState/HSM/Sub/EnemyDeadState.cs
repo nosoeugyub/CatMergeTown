@@ -15,6 +15,8 @@ public class EnemyDeadState : EnemyState
 
         BattleEventBus.Instance.Publish(enemySlayed);
 
+        context.CharacterAnimator.SetBool("IsDead", true); //죽는 모션 트리거
+
         currentTimer = 0;
 
     }
@@ -36,6 +38,9 @@ public class EnemyDeadState : EnemyState
     }
     public override void Exit()
     {
+        Debug.Log("죽는 모션 해제");
+        context.CharacterAnimator.SetBool("IsDead", false);
+
     }
 
 
