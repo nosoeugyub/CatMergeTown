@@ -11,6 +11,9 @@ public class WaveInfo : ScriptableObject
 [System.Serializable]
 public class SpawnInfo
 {
+    public bool isDisable; // 이 스폰 정보가 비활성화되어 있는지 여부
+
+
     [Header("스폰될 시간 (Wave 시작 기준 초)")]
     public float spawnTime;
 

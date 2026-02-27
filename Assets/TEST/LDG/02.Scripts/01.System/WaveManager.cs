@@ -67,6 +67,9 @@ public class WaveManager
         while (spawnQueue.Count > 0 && spawnQueue.Peek().spawnTime <= currentWaveTime)
         {
             SpawnInfo infoToSpawn = spawnQueue.Dequeue();
+
+            if (infoToSpawn.isDisable) continue;
+
             ActivateSpawnTask(infoToSpawn);
         }
     }

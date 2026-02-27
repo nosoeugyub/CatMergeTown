@@ -107,7 +107,7 @@ public class SimpleMovement : MonoBehaviour
     private void StopMovement()
     {
         // 물리 속도를 부드럽게 줄임 (마찰력 효과)
-        rb.velocity = Vector3.Lerp(rb.velocity, new Vector3(0, rb.velocity.y, 0), Time.fixedDeltaTime * 5f);
+        //rb.velocity = Vector3.Lerp(rb.velocity, new Vector3(0, rb.velocity.y, 0), Time.fixedDeltaTime * 5f);
     }
 
     private void UpdateAnimator()

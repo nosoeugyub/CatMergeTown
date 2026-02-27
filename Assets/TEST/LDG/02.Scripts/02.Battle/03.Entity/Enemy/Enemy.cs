@@ -149,7 +149,7 @@ public class Enemy : Combatant, IConditionListener
             return;
         }
 
-        // 데미지 + 피격 효과 처리
+        // 데미지 + 피격 효과 처리(무기가 없는 경우)
         if (target.TryGetComponent<IHitReceiver>(out var hitReceiver))
         {
             HitEffectData hitEffectData = new HitEffectData();
@@ -157,6 +157,8 @@ public class Enemy : Combatant, IConditionListener
             HitContext hitContext = new HitContext { damage = characterStats.GetStatValue(StatType.AttackPower), effectData = hitEffectData };
             hitReceiver.OnHit(hitContext);
         }
+
+        BattleEventBus.Instance.Publish(new CameraShakeEvent(this.transform.position, ShakePriority.Low, 0.1f, 0.08f));
 
     }
 

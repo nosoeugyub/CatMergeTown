@@ -15,7 +15,7 @@ public class HitKnockback : MonoBehaviour
         if (agent == null) agent = GetComponent<NavMeshAgent>();
     }
 
-    private void OnDisable() => StopKnockback();
+    //private void OnDisable() => StopKnockback();
 
     public void Play(HitEffectData data, Vector3 hitDirection)
     {

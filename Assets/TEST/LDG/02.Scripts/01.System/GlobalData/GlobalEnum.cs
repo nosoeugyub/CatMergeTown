@@ -112,4 +112,17 @@ public static class GlobalEnum
         Feet = 4,       // 발 밑 (오라, 장판 스킬)
     }
     #endregion
+
+    #region 카메라쉐이크 우선도
+    public enum ShakePriority
+    {
+        None = 0, //카메라 쉐이크 효과 없음
+        Low, //플레이어 공격시 연출(짧고 미세하게) 
+        Medium, //일반적인 피격이나 작은 폭발(예: 적의 일반 공격) 
+        High, //강력한 공격이나 큰 폭발(예: 보스의 강력한 스킬)
+        Environmental, //지진이나 대규모 폭발 등 환경적 요인(반드시 다른 효과보다 우선적으로 적용되며 중첩될 수 없음)
+    }
+
+    #endregion
+
 }

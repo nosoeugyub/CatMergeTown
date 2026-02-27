@@ -183,3 +183,25 @@ public struct EnemyMergeEvent : IBattleEvent
 //    double killCount; //처리 횟수
 //}
 #endregion
+
+#region 카메라 이벤트
+
+//카메라 쉐이킹
+public struct CameraShakeEvent : IBattleEvent
+{
+    public Vector3 senderPos; //이벤트 발행자의 위치정보(너무 멀 경우 쉐이킹 X)
+    
+    public ShakePriority priority; //흔들림 우선도
+    public float intensity; //흔들림 강도
+    public float duration; //흔들림 지속 시간
+
+    public CameraShakeEvent(Vector3 senderPos, ShakePriority priority, float intensity, float duration)
+    {
+        this.senderPos = senderPos;
+
+        this.priority = priority;
+        this.intensity = intensity;
+        this.duration = duration;
+    }
+}
+#endregion
