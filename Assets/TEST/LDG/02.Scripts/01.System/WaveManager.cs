@@ -19,12 +19,12 @@ public class WaveManager
 
     private EnemySpawner enemySpawner;
     private MonoBehaviour monoBehaviour;
-    private TimeScaleProvider timeProvider; // 시간을 가져올 참조처
+    private BattleProgress timeProvider; // 시간을 가져올 참조처
 
     private float totalTime; // 이 웨이브가 종료되어야 하는 절대 시간 (또는 상대 시간)
     private float waveStartTime; // 웨이브가 시작된 시점의 기록
 
-    public WaveManager(WaveInfo waveInfo, Transform player, TimeScaleProvider timeProvider, MonoBehaviour monoBehaviour)
+    public WaveManager(WaveInfo waveInfo, Transform player, BattleProgress timeProvider, MonoBehaviour monoBehaviour)
     {
         this.waveInfo = waveInfo;
         this.timeProvider = timeProvider;

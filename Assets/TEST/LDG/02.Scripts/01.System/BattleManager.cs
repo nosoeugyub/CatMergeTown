@@ -7,9 +7,13 @@ using UnityEngine.UI;
 
 public class BattleManager : Singleton<BattleManager>
 {
+    #region 시간관리
 
-    [field: SerializeField] public TimeScaleProvider timeScaleProvider { get; private set; } = new TimeScaleProvider();
+    [field: SerializeField] public float GameTimeScale { get; private set; } = 1f; // 게임 전체의 시간 배율
+    
+    [field: SerializeField] public BattleProgress timeScaleProvider { get; private set; } = new BattleProgress();
 
+    #endregion
     #region 웨이브 관리
     [field: SerializeField] public WaveInfo waveInfo { get; private set; }
     [SerializeField]private WaveManager waveManager;

@@ -2,7 +2,7 @@
 using UnityEngine;
 
 [System.Serializable]
-public class TimeScaleProvider
+public class BattleProgress
 {
     [Header("Session Settings")]
     [SerializeField] private float targetSessionMinutes = 15.0f; // 기준 목표 시간
@@ -23,7 +23,7 @@ public class TimeScaleProvider
     public float ElapsedTime => _elapsedTime;
     public float TotalMinutes => _elapsedTime / 60.0f;
 
-    public TimeScaleProvider()
+    public BattleProgress()
     {
         _elapsedTime = 0f;
     }
