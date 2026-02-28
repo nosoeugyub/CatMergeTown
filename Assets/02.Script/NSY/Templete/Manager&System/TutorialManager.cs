@@ -80,30 +80,6 @@ public class TutorialManager : Singleton<TutorialManager>
     /// </summary>
     public void Init_Tutorial()
     {
-        // 2. ⭐️ 0번 튜토리얼(완전 처음)인지 확인
-        if (DataManager.User.TutorialCount == 0)
-        {
-            // 3. ⭐️ 완전 처음 유저 -> "최초 조작 가이드" 코루틴 실행
-            Debug.Log("[TutorialManager] 최초 접속 유저입니다. 조작 가이드 시퀀스를 시작합니다.");
-
-            // (이전에 실행중인 게 있다면 중지)
-            if (_firstGuideCoroutine != null)
-            {
-                StopCoroutine(_firstGuideCoroutine);
-            }
-            _firstGuideCoroutine = StartCoroutine(FirstTimeGuideSequence());
-        }
-        else
-        {
-            // 4. ⭐️ 기존 유저 -> "일반 튜토리얼" 즉시 시작
-            Debug.Log($"[TutorialManager] 기존 유저입니다. {DataManager.User.TutorialCount}번 튜토리얼부터 이어서 시작합니다.");
-            StartRegularTutorialFlow();
-        }
-
-
-    
-
-
     }
 
     /// <summary>
@@ -141,11 +117,6 @@ public class TutorialManager : Singleton<TutorialManager>
     /// </summary>
     private void StartRegularTutorialFlow()
     {
-        if (DataManager.User.TutorialCount >= 10)
-        {
-            return; //튜토리얼 진행안함
-        }
-
         // 1. ⭐️ GameInfo.tutorialDatas(Dictionary)를 allTutorials(List)로 변환
         LoadTutorialData();
 
@@ -219,27 +190,6 @@ public class TutorialManager : Singleton<TutorialManager>
     // (기존 코드와 동일)
     private void StartCurrentTutorial()
     {
-        if (DataManager.User.TutorialCount < 0 || DataManager.User.TutorialCount >= allTutorials.Count)
-        {
-            Debug.Log("--- 모든 튜토리얼 완료 ---");
-            OnAllTutorialsCompleted?.Invoke();
-            currentTutorial = null;
-            return;
-        }
-
-        currentTutorial = allTutorials[DataManager.User.TutorialCount];
-        Debug.Log($"--- 튜토리얼 시작 ({currentTutorial.TutorialNumber}): {currentTutorial.TitleKR} ---");
-
-        OnTutorialStarted?.Invoke(currentTutorial);
-
-        if (currentTutorial.TutorialStartOptions != null)
-        {
-            if (_startOptionCoroutine != null)
-            {
-                StopCoroutine(_startOptionCoroutine);
-            }
-            _startOptionCoroutine = StartCoroutine(HandleStartOptionsWithDelay(currentTutorial.TutorialStartOptions));
-        }
     }
 
     private void CompleteCurrentTutorial()
@@ -270,9 +220,6 @@ public class TutorialManager : Singleton<TutorialManager>
         {
             OnGiveReward?.Invoke(currentTutorial.RewardType, currentTutorial.RewardCount);
         }
-
-        DataManager.User.TutorialCount++;
-
         StartCurrentTutorial();
     }
 
@@ -312,13 +259,6 @@ public class TutorialManager : Singleton<TutorialManager>
     public void ResetTutorials()
     {
         Debug.LogWarning("--- [TutorialManager] 튜토리얼 진행 상황을 0번으로 초기화합니다. ---");
-
-        // 1. 저장된 인덱스를 0으로 덮어씁니다.
-
-
-        // 2. 현재 실행 중인 인덱스를 0으로 설정합니다.
-        DataManager.User.TutorialCount = 0;
-
         // 3. ⭐️ 0번 튜토리얼을 "다시" 시작합니다. (Init_Tutorial을 다시 호출)
         // -> Init_Tutorial이 인덱스 0을 확인하고, "최초 조작 가이드"부터 다시 시작할 것입니다.
         Init_Tutorial();

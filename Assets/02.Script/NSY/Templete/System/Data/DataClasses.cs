@@ -119,17 +119,6 @@ public class User: DBClass
         set => moneyIndex = value;
     }
 
-    private int tutorialCount;
-    public int TutorialCount
-    {
-        get => tutorialCount;
-        set
-        {
-            tutorialCount = value;
-            NotifyChanged();
-        }
-    }
-
     public void SetMoney(double value, int unitIndex)
     {
         moneyValue = value;

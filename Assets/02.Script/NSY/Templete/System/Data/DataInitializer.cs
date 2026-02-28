@@ -18,7 +18,6 @@ namespace DB
         {
             user.SelectedStage = Stage.Test_blue02;
             user.SetMoney(160, 0);
-            user.TutorialCount = 0;
         }
 
         /// <summary>

@@ -91,14 +91,7 @@ public class MissionManager : Singleton<MissionManager>
         }
         else
         {
-            if (DataManager.User.TutorialCount < 8)
-            {
-                MainMissionSceneUI.gameObject.SetActive(false);
-            }
-            else
-            {
-                MainMissionSceneUI.gameObject.SetActive(true);
-            }
+            
         }
     }
 

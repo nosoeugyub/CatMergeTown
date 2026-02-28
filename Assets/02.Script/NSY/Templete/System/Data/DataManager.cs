@@ -46,8 +46,6 @@ namespace DB
         public static void SaveAll()
         {
             _userData?.Save();
-            _tutorialData?.Save();
-            _stageMissionData?.Save();
         }
 
         //세이브 데이터 로드
