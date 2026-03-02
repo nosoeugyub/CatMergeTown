@@ -54,18 +54,15 @@ public class HolyAreaEffect : BasePlayerWeapon
     // 실제 데미지 주는 로직 (Attack 메서드가 아니라 별도로 분리)
     private void DealDamage()
     {
-        // 범위 스탯 가져오기
-        float range = weaponData.GetStat(currentLevel).AttackRange;
         float damage = CalculateDamage();
 
-        // 범위 내 적 감지 (NonAlloc으로 가비지 최소화)
-        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, range, hitColliders, 1 << EnemyLayer);
+        UpdateValidTargets(sortTargets: false);
 
-        for (int i = 0; i < hitCount; i++)
+        // 2. validTargets 순회
+        foreach (var target in validTargets)
         {
-            Collider hit = hitColliders[i];
-
-            if (hit.TryGetComponent(out IHitReceiver receiver))
+            // 이미 살아있는지 확인했으므로 바로 HitReceiver만 가져오면 됨
+            if (target.TryGetComponent(out IHitReceiver receiver))
             {
                 HitContext hitContext = new HitContext { damage = damage, effectData = weaponData.hitEffectData };
                 receiver.OnHit(hitContext);

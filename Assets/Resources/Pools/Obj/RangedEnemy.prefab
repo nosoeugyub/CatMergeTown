@@ -3054,6 +3054,7 @@ MonoBehaviour:
   baseMoveSpeed: 2
   baseAttackCoolDown: 3
   baseAttackRange: 10
+  baseDeathDuration: 0.4
 --- !u!114 &3943070013208156464
 MonoBehaviour:
   m_ObjectHideFlags: 0

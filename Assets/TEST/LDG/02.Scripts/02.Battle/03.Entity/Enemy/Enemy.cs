@@ -32,6 +32,9 @@ public class Enemy : Combatant, IConditionListener
     public float CurrentAttackRange => characterStats.GetStatValue(StatType.AttackRange);
     public float CurrentAttackCoolTime => characterStats.GetStatValue(StatType.AttackCoolDown);
 
+    public float CurrentDeathDuration => characterStats.GetStatValue(StatType.DeathDuration);
+
+
     protected override void Awake()
     {
         base.Awake();

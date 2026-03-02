@@ -9,13 +9,15 @@ public class EnemyDeadState : EnemyState
     }
     public override void Enter()
     {
-        //죽는 모션 있으면 여기서 실행
+        //죽는 처리 시 공격에 영향을 받지 않도록 수정해야 함 또한 플레이어 또한 감지하지 않도록
+
+
 
         EnemySlayedEvent enemySlayed = new EnemySlayedEvent(context.enemyType, context);
 
         BattleEventBus.Instance.Publish(enemySlayed);
 
-        context.CharacterAnimator.SetBool("IsDead", true); //죽는 모션 트리거
+        context.CharacterAnimator.SetTrigger("Death"); //죽는 모션 트리거
 
         currentTimer = 0;
 
@@ -25,8 +27,10 @@ public class EnemyDeadState : EnemyState
         // 1. 시간 누적
         currentTimer += Time.deltaTime;
         // 2. 지정된 시간이 지났는지 체크
-        if (currentTimer >= GlobalData.ReturnTime)
+        if (currentTimer >= context.CurrentDeathDuration)
         {
+            Debug.Log(context.enemyType + " , " + context.CurrentDeathDuration);
+
             currentTimer = 0;
 
             // 3. 풀로 반환

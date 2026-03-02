@@ -12,8 +12,9 @@ GameObject:
   - component: {fileID: 5365864116417616367}
   - component: {fileID: 4193467352523639743}
   - component: {fileID: 2692969473782625554}
+  - component: {fileID: 7249202152032356133}
   m_Layer: 5
-  m_Name: FireWork
+  m_Name: FireWork_Blue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88,7 +89,7 @@ Animator:
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 5a44ec15bcd4c0643a3cd6373148d60b, type: 2}
   m_CullingMode: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
@@ -97,3 +98,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7249202152032356133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5906476414335328045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e67ea54be2245774e9b15691f247cfa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rectTransform: {fileID: 0}
+  animator: {fileID: 0}
+  startPos: {x: -700, y: -700}
+  targetPos: {x: -700, y: 0}
+  duration: 0.5
+  moveEase: 9

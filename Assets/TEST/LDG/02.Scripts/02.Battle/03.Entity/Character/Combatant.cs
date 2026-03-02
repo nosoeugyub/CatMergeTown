@@ -22,6 +22,8 @@ public abstract class Combatant : BaseCharacter, IDamageable
 
 
     protected bool isDead = false;
+    public bool IsDead => isDead;
+
     [SerializeField] protected float currentHP;
 
     public Vector3 Position => transform.position;

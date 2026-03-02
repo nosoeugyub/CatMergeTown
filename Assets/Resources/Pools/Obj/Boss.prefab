@@ -1298,10 +1298,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5
-  m_Height: 5.1881685
+  m_Radius: 1.3204248
+  m_Height: 4.390707
   m_Direction: 1
-  m_Center: {x: 0, y: 2.0940843, z: 0}
+  m_Center: {x: 0, y: 2, z: 0}
 --- !u!54 &7402463892421555042
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1484,6 +1484,7 @@ MonoBehaviour:
   baseMoveSpeed: 3
   baseAttackCoolDown: 3
   baseAttackRange: 10
+  baseDeathDuration: 4
 --- !u!114 &8103818969160677880
 MonoBehaviour:
   m_ObjectHideFlags: 0

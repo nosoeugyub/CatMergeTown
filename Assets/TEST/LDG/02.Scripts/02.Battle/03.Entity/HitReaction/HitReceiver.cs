@@ -22,6 +22,9 @@ public class HitReceiver : MonoBehaviour, IHitReceiver
     }
     public void OnHit(HitContext context)
     {
+        if (_damageable != null && _damageable.IsDead)
+            return;
+
         //公利 惑怕老 矫 公矫
         if (invincibilityModule != null && invincibilityModule.IsInvincible)
             return;

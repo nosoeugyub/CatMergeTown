@@ -7,7 +7,7 @@ using static GlobalData;
 using static GlobalEnum;
 
 public class HomingMissile : BasePlayerWeapon
-{ 
+{
     //투사체 발사 
 
     //투사체 데미지 + 날리는 투사체 수 + 투사체 날리는 쿨타임
@@ -15,14 +15,8 @@ public class HomingMissile : BasePlayerWeapon
     public override void Attack()
     {
         float damage = CalculateDamage();
-        int hitCount = Physics.OverlapSphereNonAlloc(owner.transform.position, weaponData.GetStat(currentLevel).AttackRange, hitColliders, 1 << EnemyLayer);
         int projectileCount = weaponData.GetStat(currentLevel).ProjectileCount;
-
-        distanceComparer.center = owner.transform.position;
-        if (hitCount > 0)
-        {
-            Array.Sort(hitColliders, 0, hitCount, distanceComparer);
-        }
+        UpdateValidTargets(true);
 
         float spreadAngle = 30f; // 적이 없을 때 부채꼴로 퍼질 전체 각도
         float jitterSize = 0.5f; // 적을 때릴 때 목표 지점의 랜덤 오차 범위
@@ -39,12 +33,12 @@ public class HomingMissile : BasePlayerWeapon
             Vector3 startPos = anchor.GetAnchorPosition(BodyPoint.Center);
             ProjectileData data = new ProjectileData(startPos, weaponData.hitEffectData, damage);
 
-            if (hitCount > 0)
+            if (validTargets.Count > 0)
             {
                 // [적이 있을 때]
                 // 나머지 연산(%)으로 적 인덱스 순환 (균등 분배 + 우선순위 재할당)
-                int targetIndex = i % hitCount;
-                Collider target = hitColliders[targetIndex];
+                int targetIndex = i % validTargets.Count;
+                Collider target = validTargets[targetIndex];
 
                 if (target != null)
                 {

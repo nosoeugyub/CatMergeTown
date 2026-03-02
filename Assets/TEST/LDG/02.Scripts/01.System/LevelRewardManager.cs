@@ -10,6 +10,8 @@ public class LevelRewardManager : MonoBehaviour
     [SerializeField] private LevelRewardPanel levelRewardPanel = new LevelRewardPanel();
 
     private LevelSystem levelSystem;
+    private UIEffectManager uiEffectManager;
+
 
     //현재 보유하고 있는 아이템(무기, 장신구)(키 : ID, 값 : 현재 아이템 레벨) 이것도 플레이어 데이터에서 받아올 예정
     private Dictionary<int, int> currentBattleInventory = new Dictionary<int, int>();
@@ -30,7 +32,7 @@ public class LevelRewardManager : MonoBehaviour
 
         // 2. 이벤트 연결 (구독)
         levelSystem.OnLevelUpSequenceStart += ShowRewardSlot;
-
+        uiEffectManager = GetComponent<UIEffectManager>();
 
         // 3. UI 내부 초기화
         levelRewardPanel.ClosedPanel += ClosePanel;
@@ -103,6 +105,8 @@ public class LevelRewardManager : MonoBehaviour
         }
         levelRewardPanel.SetSlotUI(ApplySlotItems); //실제 아이템에 대한 데이터를 슬롯에다 전달해주는 코드
 
+        uiEffectManager.PlayRewardEffect();
+
         Time.timeScale = 0f;
     }
 
@@ -134,6 +138,7 @@ public class LevelRewardManager : MonoBehaviour
     private void ClosePanel()
     {
         RewardPanel.SetActive(false);
+        uiEffectManager.StopRewardEffect();
         BattleEventBus.Instance.Publish<RewardSelectEndEvent>(new RewardSelectEndEvent());
     }
 

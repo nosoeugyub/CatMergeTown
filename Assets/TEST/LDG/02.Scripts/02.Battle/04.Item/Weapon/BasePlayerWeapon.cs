@@ -1,13 +1,19 @@
-using UnityEngine;
-using FMODUnity;
 using FMOD.Studio;
+using FMODUnity;
+using System.Collections.Generic;
+using UnityEngine;
 
 using static Utill_Standard;
+using static GlobalData;
+
 
 public abstract class BasePlayerWeapon : MonoBehaviour
 {
     [field: SerializeField] public WeaponDataSO weaponData {get; private set; }
     [SerializeField] private Color gizmoColor = Color.red;
+
+    protected List<Collider> validTargets = new List<Collider>(); //감지된 타겟 리스트(보관용)
+
 
     //이펙트(파티클 또는 메쉬)
     [SerializeField] protected GameObject effectVisual;
@@ -29,7 +35,6 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     protected Transform effectPoint; //현재 무기의 이펙트를 설정할 위치
 
     protected IGetAnchorPosition anchor;
-
     
     protected DistanceComparer distanceComparer = new DistanceComparer(); //거리 별 타겟팅을 위한 비교자 클래스
 
@@ -171,6 +176,41 @@ public abstract class BasePlayerWeapon : MonoBehaviour
     {
         return weaponData.GetStat(currentLevel).Attack;
     }
+
+    protected void UpdateValidTargets(bool sortTargets = true)
+    {
+        validTargets.Clear(); // 리스트 초기화
+
+        // 현재 레벨의 범위 가져오기
+        float range = weaponData.GetStat(currentLevel).AttackRange;
+
+        // 1. 범위 내 콜라이더 감지
+        int hitCount = Physics.OverlapSphereNonAlloc(owner.position, range, hitColliders, 1 << EnemyLayer);
+
+        // 2. 필터링 (죽은 적 제외)
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider col = hitColliders[i];
+
+            // IDamageable이 있고, 죽지 않은 경우에만 리스트에 추가
+            if (col.TryGetComponent(out IDamageable damageable))
+            {
+                if (!damageable.IsDead)
+                {
+                    validTargets.Add(col);
+                }
+            }
+        }
+
+        // 3. 거리순 정렬 (옵션)
+        if (sortTargets && validTargets.Count > 0)
+        {
+            distanceComparer.center = owner.position;
+            validTargets.Sort(distanceComparer);
+        }
+    }
+
+
 
     /// <summary>
     /// 0부터 시작하지만 실제 레벨은 +1된 값으로 반환
