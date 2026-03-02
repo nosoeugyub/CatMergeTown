@@ -1,5 +1,6 @@
 
 using FMODUnity;
+using RPGStatSystem;
 using System;
 using UnityEngine;
 
@@ -72,4 +73,15 @@ public abstract class Combatant : BaseCharacter, IDamageable
         }
         
     }
+
+    public void TakeHeal(float healAmount)
+    {
+        if (!isDead)
+        {
+            currentHP += healAmount;
+            if (currentHP > characterStats.GetStatValue(StatType.MaxHealth))
+                currentHP = characterStats.GetStatValue(StatType.MaxHealth);
+        }
+    }
+
 }

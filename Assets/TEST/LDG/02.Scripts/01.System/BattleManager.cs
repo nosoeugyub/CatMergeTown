@@ -143,7 +143,7 @@ public class BattleManager : Singleton<BattleManager>
 
     private void HandleExpGiven(Vector3 pos, double amount)
     {
-        ExpOrb orb = ItemSpawner.SpawnItem("EXP_ITEM", pos).GetComponent<ExpOrb>();
+        ExpOrb orb = ItemSpawner.SpawnItem("EXP_ITEM", pos).GetComponentInChildren<ExpOrb>();
         orb.SetExp(amount);
     }
 

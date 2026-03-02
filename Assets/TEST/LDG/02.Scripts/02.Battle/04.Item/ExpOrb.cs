@@ -1,8 +1,9 @@
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using FMODUnity;
 using UnityEngine;
 
-public class ExpOrb : MonoBehaviour
+public class ExpOrb : MonoBehaviour, IMagnetCollectible
 {
     [SerializeField] public double expValue { get; private set; } = 10.0; //기본적으로는 2이지만 엘리트 몹이나 보스 몹은 10
 
@@ -22,6 +23,18 @@ public class ExpOrb : MonoBehaviour
 
         ObjectPool.Instance.ReturnObjectToPool(this.gameObject);
     }
+
+    public void StartCollection(Transform target)
+    {
+        // 물리 끄기
+        //rb.isKinematic = true;
+
+        // 플레이어 위치로 0.5초 동안 곡선(EaseIn)을 그리며 이동하고 도착 시 파괴
+        transform.DOMove(target.position, 0.5f)
+                 .SetEase(Ease.InBack)
+                 .OnComplete(() => Destroy(gameObject));
+    }
+
 
     private void OnTriggerEnter(Collider other)
     {
