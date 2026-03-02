@@ -420,7 +420,7 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 60
+  field of view: 90
   orthographic: 0
   orthographic size: 10
   m_Depth: -1
@@ -1229,7 +1229,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -70}
+  m_AnchoredPosition: {x: 0, y: -50}
   m_SizeDelta: {x: 500, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1641018254
@@ -2211,7 +2211,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5683512656909180094, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1920
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 5683512656909180094, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
       propertyPath: m_SizeDelta.y
@@ -2251,7 +2251,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5683512656909180094, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -200
+      value: -150
       objectReference: {fileID: 0}
     - target: {fileID: 5683512656909180094, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2269,6 +2269,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemyHPUI_Head
       objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_Spacing.x
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_Spacing.y
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_CellSize.x
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_CellSize.y
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_Constraint
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_ChildAlignment
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470536472389240129, guid: 997dcd8daf9abd34ebb238a7e0dfed13, type: 3}
+      propertyPath: m_ConstraintCount
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2284,7 +2312,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -7876050735864409905, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Lens.FieldOfView
-      value: 60
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 2075625283681359791, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_BindingMode
@@ -2316,7 +2344,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4411477249200621176, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Lens.FieldOfView
-      value: 60
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 7512487108781493255, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_BindingMode
@@ -2332,7 +2360,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7525515226986719520, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Lens.FieldOfView
-      value: 60
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_SplineCurvature
@@ -2340,7 +2368,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_Lens.FieldOfView
-      value: 60
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 8667738797566536288, guid: d24f27a15775f0e49b41dd8dcd30908c, type: 3}
       propertyPath: m_XAxis.m_MaxSpeed

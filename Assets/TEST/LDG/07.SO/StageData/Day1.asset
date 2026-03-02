@@ -18,8 +18,8 @@ MonoBehaviour:
     spawnTime: 5
     monsterName: Boss
     count: 1
-    loopSpawn: 0
-    loopInterval: 5
+    loopSpawn: 1
+    loopInterval: 10
     endLoopTime: 0
   - isDisable: 1
     spawnTime: 10
