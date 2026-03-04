@@ -28,14 +28,14 @@ public class BattleManager : Singleton<BattleManager>
 
     //경험치 출력
     public ExperienceGiver experienceGiver { get; private set; } = new ExperienceGiver();
-    public ItemSpawner ItemSpawner { get; private set; } = new ItemSpawner();
     public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
 
     //파티클
     private CombatEffectManager effectPlayer;
     [SerializeField] private ParticleDataBase particleDataBase;
 
-
+    //아이템 스포너(임시)
+    [field: SerializeField] public ItemSpawner ItemSpawner { get; private set; }
 
     //효과음 사운드 + BGM
     [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
@@ -65,9 +65,6 @@ public class BattleManager : Singleton<BattleManager>
         //할당한 이벤트 제거
         battleSoundManager.OnDisable();
         cursorControl.OnDisable();
-
-        experienceGiver.OnExpGiven -= HandleExpGiven;
-
     }
 
 
@@ -79,7 +76,6 @@ public class BattleManager : Singleton<BattleManager>
         
         //경험치 관리자
         experienceGiver.Init(this);
-        experienceGiver.OnExpGiven += HandleExpGiven;
 
         //공유 파티클 플레이어
         effectPlayer = new CombatEffectManager(particleDataBase);
@@ -96,6 +92,7 @@ public class BattleManager : Singleton<BattleManager>
             itemDataDic.Add(itemDataList.Datas[i].ID, itemDataList.Datas[i]);
         }
 
+
         //플레이어 스폰위치에 생성
         GameObject player = ObjectPool.instance.GetObjectFromPool("AttackTestPlayer");
         player.gameObject.SetActive(true);
@@ -107,6 +104,8 @@ public class BattleManager : Singleton<BattleManager>
         freeLookCamera.LookAt = character.CameraRoot.transform;
         freeLookCamera.Follow = character.CameraRoot.transform;
 
+
+        ItemSpawner = new ItemSpawner(player.transform);
 
         //웨이브 시작
         waveManager = new WaveManager(waveInfo, player.transform, timeScaleProvider, this);
@@ -142,12 +141,6 @@ public class BattleManager : Singleton<BattleManager>
 
         // 결과 UI 표시
         // 다음 스테이지 로드 등
-    }
-
-    private void HandleExpGiven(Vector3 pos, double amount)
-    {
-        ExpOrb orb = ItemSpawner.SpawnItem("EXP_ITEM", pos).GetComponentInChildren<ExpOrb>();
-        orb.SetExp(amount);
     }
 
 }

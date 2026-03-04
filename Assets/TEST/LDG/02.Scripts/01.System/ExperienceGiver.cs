@@ -33,7 +33,7 @@ public class ExperienceGiver
         double finalExp = timeScaledExp * finalMultiplier;
 
         // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
-        OnExpGiven?.Invoke(giveExpEvent.context.Position, finalExp);
+        battleManager.ItemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
     }
 
     private double GetTierMultiplier(EnemyType type)

@@ -3,7 +3,7 @@ using DG.Tweening;
 using FMODUnity;
 using UnityEngine;
 
-public class ExpOrb : MonoBehaviour, IMagnetCollectible
+public class ExpOrb : MonoBehaviour, IMagnetCollectible, ISpawnableItem
 {
     [SerializeField] public double expValue { get; private set; } = 10.0; //기본적으로는 2이지만 엘리트 몹이나 보스 몹은 10
 
@@ -11,7 +11,16 @@ public class ExpOrb : MonoBehaviour, IMagnetCollectible
 
     //경험치 오브 색깔
 
-    public void SetExp(double exp)
+
+    public void OnSpawn(object data)
+    {
+        if (data is double amount) // 데이터가 double이면 경험치로 설정
+        {
+            SetExp(amount);
+        }
+    }
+
+    private void SetExp(double exp)
     {
         expValue = exp;
     }

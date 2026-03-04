@@ -39,7 +39,9 @@ public class HolyAreaEffect : BasePlayerWeapon
         weaponEffect.PlayEffect();
 
         // 2. 켜지자마자 즉시 데미지 한 번 주고 시작 (선택 사항)
-        DealDamage();
+        //DealDamage();
+        isActiveDuration = true;
+
         tickTimer = 0f; // 타이머 초기화
     }
 
