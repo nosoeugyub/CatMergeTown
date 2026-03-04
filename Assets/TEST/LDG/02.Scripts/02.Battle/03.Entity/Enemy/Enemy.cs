@@ -157,7 +157,7 @@ public class Enemy : Combatant, IConditionListener
         {
             HitEffectData hitEffectData = new HitEffectData();
 
-            HitContext hitContext = new HitContext { damage = characterStats.GetStatValue(StatType.AttackPower), effectData = hitEffectData };
+            HitContext hitContext = new HitContext { damage = characterStats.GetStatValue(StatType.AttackPower), effectData = hitEffectData, hitPoint = target.transform.position };
             hitReceiver.OnHit(hitContext);
         }
 

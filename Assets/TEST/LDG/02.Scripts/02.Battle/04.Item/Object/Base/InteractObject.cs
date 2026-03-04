@@ -35,7 +35,7 @@ public abstract class InteractObject : MonoBehaviour, Battle.IInteractable
     {
         if(other.TryGetComponent(out IItemGetter getter))
         {
-            Interact(other);
+            Interact(other.transform);
         }
     }
 

@@ -7,7 +7,7 @@ public class HitFlash : MonoBehaviour
 
     // 내부 변수
     private MaterialPropertyBlock _propBlock;
-    private static readonly int EmissionColorID = Shader.PropertyToID("_EmissionColor");
+    private static readonly int EmissionColorID = Shader.PropertyToID("_Emissive_Color"); // 일반적으로 "_EmissionColor"이지만, 툰쉐이더상에서는 해당 이름으로 설정되어 변경
     private Color _originalEmissionColor;
     private float _timer;
     private float _duration;

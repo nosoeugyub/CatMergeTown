@@ -281,6 +281,7 @@ MonoBehaviour:
   flashModule: {fileID: 0}
   knockbackModule: {fileID: 0}
   textModule: {fileID: 0}
+  particleModule: {fileID: 0}
 --- !u!114 &4583642553571296140
 MonoBehaviour:
   m_ObjectHideFlags: 0

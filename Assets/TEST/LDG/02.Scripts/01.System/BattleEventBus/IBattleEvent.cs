@@ -129,6 +129,7 @@ public struct BossDefeatEvent : IBattleEvent
     }
 }
 
+//적 사망
 public struct EnemySlayedEvent : IBattleEvent
 {
     public EnemyType type;
@@ -140,6 +141,19 @@ public struct EnemySlayedEvent : IBattleEvent
         this.context = context;
     }
 
+}
+
+//적 피격시 효과(이펙트, 위치 전달)
+public struct HitEffectEvent : IBattleEvent
+{
+    public HitParticleType particleType;
+    public Vector3 position;
+
+    public HitEffectEvent(HitParticleType particleType, Vector3 position)
+    {
+        this.particleType = particleType;
+        this.position = position;
+    }
 }
 
 

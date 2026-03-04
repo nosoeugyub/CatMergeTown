@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.AI;
 using static GlobalEnum;
@@ -10,6 +11,7 @@ public class HitFeedBack : MonoBehaviour, IHitEffectReceiver
     [SerializeField] private HitFlash flashModule;
     [SerializeField] private HitKnockback knockbackModule;
     [SerializeField] private HitText textModule;
+    [SerializeField] private HitParticle particleModule;
 
     // 현재 실행 중인 이펙트의 우선순위 기록
     private HitEffectPriority _currentPriority = HitEffectPriority.None; // None은 0이나 가장 낮은 값 가정
@@ -19,7 +21,7 @@ public class HitFeedBack : MonoBehaviour, IHitEffectReceiver
         if(flashModule == null)     flashModule = GetComponent<HitFlash>();
         if(knockbackModule == null) knockbackModule = GetComponent<HitKnockback>();
         if(textModule == null)      textModule = GetComponent<HitText>();
-
+        if(particleModule == null)   particleModule = GetComponent<HitParticle>();
     }
 
     private void OnEnable()
@@ -46,6 +48,11 @@ public class HitFeedBack : MonoBehaviour, IHitEffectReceiver
 
         if (knockbackModule != null)
             knockbackModule.Play(context.effectData, transform.forward); // 피격 방향 필요 시 수정 가능
+
+        if (particleModule != null)
+        {
+            particleModule.Play(context.effectData, context.hitPoint);
+        }
     }
 
     private bool CanOverride(HitEffectPriority incoming)

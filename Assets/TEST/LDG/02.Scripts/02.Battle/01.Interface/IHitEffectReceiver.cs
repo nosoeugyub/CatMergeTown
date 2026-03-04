@@ -12,47 +12,43 @@ public interface IHitEffectReceiver
 }
 
 
-
-
 [System.Serializable]
-public class HitEffectData
+public struct HitEffectData
 {
-    // ===== 우선순위 =====
-    public HitEffectPriority priority = HitEffectPriority.Low;
+    // ===== 우선순위 및 타입 =====
+    public HitEffectPriority priority;
+    public HitParticleType particleType; // 이전에 논의한 파티클 타입
+    public float effectScale;            // 크기 조절용
 
     // ===== 넉백 =====
     public float knockbackForce;
     public float knockbackDuration;
 
     // ===== 데미지 팝업 =====
-    public bool showDamagePopup = true;
-    public float popupLifetime = 0.6f;
-    public Vector2 popupRandomOffset = new Vector2(0.2f, 0.1f);
+    public bool showDamagePopup;
+    public float popupLifetime;
+    public Vector2 popupRandomOffset;
 
-    //// ===== 플래쉬 =====
-    //public bool useFlash;
+    // ===== 플래쉬 (필요 시 주석 해제하여 사용) =====
     public Color flashColor;
     public float flashDuration;
 
-    //// ===== 카메라 (확장용) =====
-    //public bool useCameraShake;
-    //public float cameraShakeIntensity;
-    //public float cameraShakeDuration;
-
-    // ===== 기본 최소 연출 =====
-    public HitEffectData()
+    // --- Static Default Property ---
+    // 코드 내에서 "HitEffectData.Default"라고 치면 아래 설정값이 즉시 반환됩니다.
+    public static HitEffectData Default => new HitEffectData
     {
-        priority = HitEffectPriority.Low;
+        priority = HitEffectPriority.Low,
+        particleType = HitParticleType.Default,
+        effectScale = 1f,
 
-        knockbackForce = 1f;
-        knockbackDuration = 0.1f;
+        knockbackForce = 1f,
+        knockbackDuration = 0.1f,
 
-        //useFlash = false;
-        //flashColor = Color.white;
-        //flashDuration = 0.05f;
+        showDamagePopup = true,
+        popupLifetime = 0.6f,
+        popupRandomOffset = new Vector2(0.2f, 0.1f),
 
-        //useCameraShake = false;
-        //cameraShakeIntensity = 0.1f;
-        //cameraShakeDuration = 0.1f;
-    }
+        flashColor = Color.white,
+        flashDuration = 0.05f
+    };
 }

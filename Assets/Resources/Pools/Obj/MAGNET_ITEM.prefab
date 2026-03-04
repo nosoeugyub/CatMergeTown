@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6776880664317983946}
+  - component: {fileID: 2081401582656470829}
+  - component: {fileID: 6563137486647806520}
   m_Layer: 0
   m_Name: MAGNET_ITEM
   m_TagString: Untagged
@@ -32,6 +34,44 @@ Transform:
   - {fileID: 8414204922397979701}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &2081401582656470829
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5807318993203588104}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6563137486647806520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5807318993203588104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244bb3ff5511a0c43ad4adfa18b0c24f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactMessage: "\uBC94\uC704 \uB0B4\uC758 \uACBD\uD5D8\uCE58 \uC624\uBE0C\uC81D\uD2B8\uB97C
+    \uB04C\uC5B4\uC635\uB2C8\uB2E4."
+  expLayer:
+    serializedVersion: 2
+    m_Bits: 512
 --- !u!1 &7239221153762244322
 GameObject:
   m_ObjectHideFlags: 0
@@ -43,8 +83,6 @@ GameObject:
   - component: {fileID: 8414204922397979701}
   - component: {fileID: 4174894611650383805}
   - component: {fileID: 4616424567084941252}
-  - component: {fileID: 7860942852635830040}
-  - component: {fileID: 6735753892743968206}
   m_Layer: 0
   m_Name: MAGNET_ITEM
   m_TagString: Untagged
@@ -117,41 +155,3 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &7860942852635830040
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7239221153762244322}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.5000001
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &6735753892743968206
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7239221153762244322}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 244bb3ff5511a0c43ad4adfa18b0c24f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  interactMessage: "\uBC94\uC704 \uB0B4\uC758 \uACBD\uD5D8\uCE58 \uC624\uBE0C\uC81D\uD2B8\uB97C
-    \uB04C\uC5B4\uC635\uB2C8\uB2E4."
-  expLayer:
-    serializedVersion: 2
-    m_Bits: 512

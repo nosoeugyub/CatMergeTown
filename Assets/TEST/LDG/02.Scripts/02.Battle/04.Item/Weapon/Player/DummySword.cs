@@ -26,7 +26,7 @@ public class DummySword : BasePlayerWeapon
             {
                 if (hit.TryGetComponent(out IHitReceiver receiver))
                 {
-                    HitContext hitContext = new HitContext { damage = currentDamage, effectData = weaponData.hitEffectData };
+                    HitContext hitContext = new HitContext { damage = currentDamage, effectData = weaponData.hitEffectData, hitPoint = hit.ClosestPoint(owner.position) };
                     receiver.OnHit(hitContext);
                 }
             }

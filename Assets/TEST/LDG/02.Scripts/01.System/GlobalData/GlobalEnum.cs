@@ -68,6 +68,19 @@ public static class GlobalEnum
         Fatal = 50
     }
 
+    [System.Flags] // 여러 개를 중복 선택할 수 있게 해주는 속성
+    public enum HitParticleType
+    {
+        None = 0,           // 0000 0000
+        Default = 1 << 0,      // 0000 0001 (1)
+        Slash = 1 << 1,      // 0000 0010 (2)
+        Blunt = 1 << 2,      // 0000 0100 (4)
+        Fire = 1 << 3,      // 0000 1000 (8)
+        Electric = 1 << 4,      // 0001 0000 (16)
+        Critical = 1 << 5,      // 0010 0000 (32)
+        Projectile = 1 << 6       // 0100 0000 (64)
+    }
+
     public enum EnemyType
     {
         Normal =0,

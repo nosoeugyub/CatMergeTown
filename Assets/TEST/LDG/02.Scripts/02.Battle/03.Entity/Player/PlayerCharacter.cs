@@ -4,7 +4,7 @@ using UnityEngine;
 using RPGStatSystem;
 
 
-public class PlayerCharacter : Combatant , IExperienceReceiver
+public class PlayerCharacter : Combatant , IExperienceReceiver, IItemGetter
 {
     LevelSystem levelSystem;
 

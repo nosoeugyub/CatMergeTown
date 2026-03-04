@@ -32,7 +32,10 @@ public class BattleManager : Singleton<BattleManager>
     public EnemyConditionChecker enemyConditionChecker { get; private set; } = new EnemyConditionChecker();
 
     //파티클
-    private EffectPlayer effectPlayer;
+    private CombatEffectManager effectPlayer;
+    [SerializeField] private ParticleDataBase particleDataBase;
+
+
 
     //효과음 사운드 + BGM
     [field: SerializeField] public FMODSoundStorage sfxSoundStorage { get; private set; }
@@ -79,7 +82,7 @@ public class BattleManager : Singleton<BattleManager>
         experienceGiver.OnExpGiven += HandleExpGiven;
 
         //공유 파티클 플레이어
-        effectPlayer = new EffectPlayer();
+        effectPlayer = new CombatEffectManager(particleDataBase);
 
         //(효과음)사운드 인보커 초기화
         battleSoundManager = new FMODSoundManager();

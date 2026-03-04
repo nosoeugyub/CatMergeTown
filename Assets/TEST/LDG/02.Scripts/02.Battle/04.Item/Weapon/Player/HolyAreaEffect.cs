@@ -64,7 +64,7 @@ public class HolyAreaEffect : BasePlayerWeapon
             // 이미 살아있는지 확인했으므로 바로 HitReceiver만 가져오면 됨
             if (target.TryGetComponent(out IHitReceiver receiver))
             {
-                HitContext hitContext = new HitContext { damage = damage, effectData = weaponData.hitEffectData };
+                HitContext hitContext = new HitContext { damage = damage, effectData = weaponData.hitEffectData, hitPoint = target.ClosestPoint(owner.position) };
                 receiver.OnHit(hitContext);
             }
         }
