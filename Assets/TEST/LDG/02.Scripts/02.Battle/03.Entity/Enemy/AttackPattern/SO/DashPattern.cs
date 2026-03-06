@@ -12,7 +12,9 @@ public class DashPattern : AttackPatternSO
     /// </summary>
     public float dashRadius = 10f;
 
+    public float maxDashDistance = 50f;
 
+    public LayerMask obstacleMask;
 
 
     // 실행 조건 체크

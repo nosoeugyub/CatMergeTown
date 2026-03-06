@@ -247,11 +247,11 @@ MonoBehaviour:
   weaponPrefab: {fileID: 1865735443027973337, guid: 053a23beeee664d48b28db79788bde96, type: 3}
   hitSound:
     Guid:
-      Data1: 2082073529
-      Data2: 1295426800
-      Data3: -651876470
-      Data4: 781477434
-    Path: event:/SFX/Hit/BeAttacked
+      Data1: 1099559228
+      Data2: 1210081494
+      Data3: 943598256
+      Data4: 795316767
+    Path: event:/SFX/Hit/BeAttacked_Player_Dummy
   deadSound:
     Guid:
       Data1: -571125494

@@ -161,7 +161,7 @@ public class Enemy : Combatant, IConditionListener
             hitReceiver.OnHit(hitContext);
         }
 
-        BattleEventBus.Instance.Publish(new CameraShakeEvent(this.transform.position, ShakePriority.Low, 0.1f, 0.08f));
+        BattleEventBus.Instance.Publish(new CameraShakeEvent(this.transform.position, ShakePriority.Low, 0.3f, 0.2f));
 
     }
 

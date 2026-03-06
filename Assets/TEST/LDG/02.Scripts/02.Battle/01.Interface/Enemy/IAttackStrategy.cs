@@ -15,4 +15,5 @@ public interface IAttackStrategy
 
     EnemyCondition IgnoreCondition { get; }
 
+
 }

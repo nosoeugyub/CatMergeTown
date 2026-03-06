@@ -48,7 +48,7 @@ public static class GlobalEnum
 
     #endregion
 
-    #region 기타 전투 관련 Enum
+    #region 전투 관련 Enum
     public enum WeaponType
     {
         None = 0,
@@ -105,26 +105,48 @@ public static class GlobalEnum
 
         LockCondition = 1 << 7, //상태 고정
 
+        Groggy = 1 << 8, // 그로기 (일정 시간 동안 행동 불능 상태)(예: 체력이 일정 이하로 떨어졌을 때, 패턴을 일정횟수 실행한 후)
+
+
+
+
         Stop = 1 << 10, //정지(일시 정지 상태)
 
         All = ~0
     }
 
+
+    #endregion
+
+    #region Telegraph
+
+    public enum TelegraphPositionMode
+    {
+        Owner,      // 시전자 위치
+        Target,     // 타겟 위치
+        Midpoint,   // 시전자와 타겟 사이
+        Fixed       // 고정된 특정 위치 (Enter에서 계산한 위치)
+    }
+
+    #endregion
+
+    #region 앵커
     /// <summary>
     /// 앵커로 설정할 위치
     /// </summary>
     public enum BodyPoint
     {
-        Center =0,     // 몸통 중앙 (피격 기본)
+        Center = 0,     // 몸통 중앙 (피격 기본)
 
         Head,       // 머리 (헤드샷, 스턴 효과)
-        
+
         LeftHand,   // 무기 발사 위치 등
         RightHand,
 
         Feet = 4,       // 발 밑 (오라, 장판 스킬)
     }
     #endregion
+
 
     #region 카메라쉐이크 우선도
     public enum ShakePriority

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{176f5592-6f6e-4918-a520-a024a46a6fb4}">
+		<property name="assetPath">
+			<value>ribhavagrawal-achievement-video-game-type-1-230515.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.1755102040816328</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{7fa7899a-1e20-4fb2-9800-a22dd42d3295}</destination>
+		</relationship>
+	</object>
+</objects>

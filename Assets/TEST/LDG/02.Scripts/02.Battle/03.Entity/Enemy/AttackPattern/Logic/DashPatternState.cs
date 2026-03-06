@@ -13,6 +13,9 @@ public class DashPatternState : BossPatternState
     private bool _hasSpawnedEffect;
     private HashSet<int> _hitTargets; // 돌진 중 중복 피격 방지용
 
+    private Vector3 _targetDashPosition; // 최종 돌진 목표 지점
+
+
     public DashPatternState(Enemy context, DashPattern data) : base(context, data)
     {
         _data = data;
@@ -31,10 +34,8 @@ public class DashPatternState : BossPatternState
         if (context.Target != null)
         {
             Vector3 dir = (context.Target.position - context.transform.position);
-            dir.y = 0; // 높이 차이 무시 (수평 돌진)
+            dir.y = 0;
             _dashDirection = dir.normalized;
-
-            // (선택) 돌진 방향으로 보스 회전
             context.transform.rotation = Quaternion.LookRotation(_dashDirection);
         }
         else
@@ -42,7 +43,24 @@ public class DashPatternState : BossPatternState
             _dashDirection = context.transform.forward;
         }
 
-        // 2. 범위 표시(Telegraph) 실행 (ObjectPool 사용)
+        int enemyLayerMask = 1 << context.gameObject.layer;
+        int collisionMask = ~enemyLayerMask; // Enemy 레이어만 제외하고 모두 포함
+
+        // 3. 거리 계산 (Raycast)
+        float finalDistance = _data.maxDashDistance;
+        Vector3 rayStart = context.transform.position + Vector3.up * 0.5f;
+
+        // Raycast를 쏠 때 위에서 만든 collisionMask를 적용합니다.
+        if (Physics.Raycast(rayStart, _dashDirection, out RaycastHit hit, _data.maxDashDistance, _data.obstacleMask))
+        {
+            // 장애물에 부딪힌 경우에만 해당 지점까지의 거리 적용
+            finalDistance = Mathf.Max(0, hit.distance - 0.5f);
+        }
+
+        // 4. 최종 목표 지점 확정
+        _targetDashPosition = context.transform.position + (_dashDirection * finalDistance);
+
+        // 5. 범위 표시 실행
         if (!string.IsNullOrEmpty(_data.telegraphData.effectPrefabName))
         {
             var obj = ObjectPool.Instance.GetObjectFromPool(_data.telegraphData.effectPrefabName);
@@ -52,10 +70,31 @@ public class DashPatternState : BossPatternState
                 if (_visualizer != null)
                 {
                     _visualizer.gameObject.SetActive(true);
-                    _visualizer.Initialize(_data.telegraphData, _data.telegraphData.rotationOffset, context.transform, context.Target);
+
+                    // 스케일 계산: Z축(길이)을 계산된 거리로 조절
+                    Vector3 dynamicScale = _data.telegraphData.baseScale;
+                    dynamicScale.y = finalDistance;
+
+                    _visualizer.Initialize(_data.telegraphData, dynamicScale, context.transform.eulerAngles, context.transform, context.Target);
                 }
             }
         }
+
+
+        //// 2. 범위 표시(Telegraph) 실행 (ObjectPool 사용)
+        //if (!string.IsNullOrEmpty(_data.telegraphData.effectPrefabName))
+        //{
+        //    var obj = ObjectPool.Instance.GetObjectFromPool(_data.telegraphData.effectPrefabName);
+        //    if (obj != null)
+        //    {
+        //        _visualizer = obj.GetComponent<TelegraphVisualizer>();
+        //        if (_visualizer != null)
+        //        {
+        //            _visualizer.gameObject.SetActive(true);
+        //            _visualizer.Initialize(_data.telegraphData, _data.telegraphData.rotationOffset, context.transform, context.Target);
+        //        }
+        //    }
+        //}
     }
 
     public override void Execute()
@@ -78,7 +117,11 @@ public class DashPatternState : BossPatternState
         }
 
         // 3. 실제 돌진 이동 (Transform 이동)
-        context.transform.position += _dashDirection * _data.dashSpeed * Time.deltaTime;
+        context.transform.position = Vector3.MoveTowards(
+         context.transform.position,
+         _targetDashPosition,
+         _data.dashSpeed * Time.deltaTime
+     );
 
         // 4. 공격 판정 수행 (PerformAttack 분리) - 돌진은 이동 중에 계속 판정
         PerformAttack();
@@ -110,28 +153,69 @@ public class DashPatternState : BossPatternState
     // AoEPatternState와 동일한 구조의 메서드 (돌진 특성에 맞춰 지속 체크)
     protected override void PerformAttack()
     {
-        Collider[] hits = Physics.OverlapSphere(context.transform.position, _data.dashRadius, _data.attackData.targetLayer);
+        // 1. 박스 판정의 설정값 (데이터에서 가져오거나 상수로 지정)
+        float dashWidth = 2.0f;  // 보스의 좌우 공격 너비
+        float dashHeight = 2.0f; // 공격 높이
+        float dashForward = 1.5f; // 보스 앞쪽으로 얼마나 더 멀리 판정을 잡을지
+
+        // 2. 박스의 중심점 (보스의 위치에서 약간 앞쪽으로 보정)
+        Vector3 boxCenter = context.transform.position + (context.transform.forward * (dashForward * 0.5f));
+
+        // 3. 박스의 크기 (HalfExtents이므로 실제 크기의 절반값 전달)
+        Vector3 halfExtents = new Vector3(dashWidth * 0.5f, dashHeight * 0.5f, dashForward * 0.5f);
+
+        // 4. 박스 회전 (보스의 현재 회전값과 일치)
+        Quaternion boxRotation = context.transform.rotation;
+
+        // 5. 판정 실행
+        Collider[] hits = Physics.OverlapBox(boxCenter, halfExtents, boxRotation, _data.attackData.targetLayer);
+
         foreach (var hit in hits)
         {
             int id = hit.GetInstanceID();
-            // 이미 이번 돌진에서 맞은 대상은 제외
             if (!_hitTargets.Contains(id))
             {
                 _hitTargets.Add(id);
-                Debug.Log($"[Dash Hit] {hit.name}에게 {_data.attackData.damage} 데미지");
 
-
-                // 데미지 + 피격 효과 처리
                 if (hit.TryGetComponent<IHitReceiver>(out var hitReceiver))
                 {
-                    HitContext hitContext = new HitContext { damage = _data.attackData.damage, effectData = _data.hitEffectData, hitPoint = hit.transform.position };
+                    HitContext hitContext = new HitContext
+                    {
+                        damage = _data.attackData.damage,
+                        effectData = _data.hitEffectData,
+                        hitPoint = hit.ClosestPoint(context.transform.position) // 가장 가까운 충돌 지점
+                    };
                     hitReceiver.OnHit(hitContext);
                 }
-
-
+                Debug.Log($"[Dash Hit] {hit.name} 피격!");
             }
         }
     }
+
+    //protected override void PerformAttack()
+    //{
+    //    Collider[] hits = Physics.OverlapSphere(context.transform.position, _data.dashRadius, _data.attackData.targetLayer);
+    //    foreach (var hit in hits)
+    //    {
+    //        int id = hit.GetInstanceID();
+    //        // 이미 이번 돌진에서 맞은 대상은 제외
+    //        if (!_hitTargets.Contains(id))
+    //        {
+    //            _hitTargets.Add(id);
+    //            Debug.Log($"[Dash Hit] {hit.name}에게 {_data.attackData.damage} 데미지");
+
+
+    //            // 데미지 + 피격 효과 처리
+    //            if (hit.TryGetComponent<IHitReceiver>(out var hitReceiver))
+    //            {
+    //                HitContext hitContext = new HitContext { damage = _data.attackData.damage, effectData = _data.hitEffectData, hitPoint = hit.transform.position };
+    //                hitReceiver.OnHit(hitContext);
+    //            }
+
+
+    //        }
+    //    }
+    //}
 
     public override void Exit()
     {

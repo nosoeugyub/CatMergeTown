@@ -23,7 +23,7 @@ MonoBehaviour:
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   <hitEffectData>k__BackingField:
     priority: 20
-    particleType: 4
+    particleType: 1
     effectScale: 0
     knockbackForce: 1.5
     knockbackDuration: 0.2
@@ -37,7 +37,7 @@ MonoBehaviour:
     <AttackRange>k__BackingField: 6
     <AttackCoolTime>k__BackingField: 1.5
     <ProjectileCount>k__BackingField: 0
-    <HitInterval>k__BackingField: 1
+    <HitInterval>k__BackingField: 0.5
     <AttackDuration>k__BackingField: 5
   - <Attack>k__BackingField: 3
     <AttackRange>k__BackingField: 6

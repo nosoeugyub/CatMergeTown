@@ -22,7 +22,10 @@ public class ExplosionVisuals : MonoBehaviour
             if (_currentVisualizer != null)
             {
                 obj.SetActive(true);
-                _currentVisualizer.Initialize(telegraphData, telegraphData.rotationOffset, owner);
+
+                Vector3 finalScale = telegraphData.baseScale;
+
+                _currentVisualizer.Initialize(telegraphData, finalScale, telegraphData.rotationOffset, owner);
                 obj.transform.position = owner.position;
                 obj.transform.localScale = Vector3.one * radius; // 크기 조절 예시
             }

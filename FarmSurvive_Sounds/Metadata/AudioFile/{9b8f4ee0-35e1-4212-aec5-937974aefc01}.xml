@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{9b8f4ee0-35e1-4212-aec5-937974aefc01}">
+		<property name="assetPath">
+			<value>freesound_community-game-start-6104.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>24</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.8799999999999999</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{7fa7899a-1e20-4fb2-9800-a22dd42d3295}</destination>
+		</relationship>
+	</object>
+</objects>

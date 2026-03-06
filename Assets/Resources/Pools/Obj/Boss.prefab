@@ -1484,7 +1484,7 @@ MonoBehaviour:
   baseAttackPower: 10
   baseDefense: 5
   baseMoveSpeed: 3
-  baseAttackCoolDown: 3
+  baseAttackCoolDown: 1.5
   baseAttackRange: 10
   baseDeathDuration: 4
 --- !u!114 &8103818969160677880

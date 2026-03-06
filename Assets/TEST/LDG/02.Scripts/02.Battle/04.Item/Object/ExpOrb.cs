@@ -3,9 +3,11 @@ using DG.Tweening;
 using FMODUnity;
 using UnityEngine;
 
-public class ExpOrb : MonoBehaviour, IMagnetCollectible, ISpawnableItem
+public class ExpOrb : InteractObject, IMagnetCollectible, ISpawnableItem
 {
     [SerializeField] public double expValue { get; private set; } = 10.0; //기본적으로는 2이지만 엘리트 몹이나 보스 몹은 10
+
+    public override bool autoInteract => true;
 
     [SerializeField] private EventReference collectSound;
 
@@ -45,7 +47,7 @@ public class ExpOrb : MonoBehaviour, IMagnetCollectible, ISpawnableItem
     }
 
 
-    private void OnTriggerEnter(Collider other)
+    protected override void OnTriggerEnter(Collider other)
     {
         // 실제 수집 - IExperienceReceiver 인터페이스 확인
         IExperienceReceiver expReceiver = other.GetComponent<IExperienceReceiver>();
