@@ -88,9 +88,28 @@ public struct RewardSelectStartEvent : IBattleEvent { }
 public struct RewardSelectEndEvent : IBattleEvent { }
 #endregion
 
+#region 웨이브
+
+public struct WaveStartedEvent : IBattleEvent
+{
+    public WaveInfo waveInfo;
+    public WaveStartedEvent(WaveInfo waveInfo) => this.waveInfo = waveInfo;
+}
+
+public struct WaveFinishedEvent : IBattleEvent { }
+
+#endregion
+
 #region 적 관련 이벤트
-//적 등장(일단 지금은 보스만 사용할거임)
-// 1. 보스 등장 (초기화 + ID 등록)
+//적 등장
+public struct EnemySpawnRequestEvent : IBattleEvent
+{
+    public SpawnInfo info;
+    public EnemySpawnRequestEvent(SpawnInfo info) => this.info = info;
+}
+
+
+//보스 등장 (초기화 + ID 등록)
 public struct BossSpawnEvent : IBattleEvent
 {
     public int instanceId; // [중요] 누가 나타났는가?

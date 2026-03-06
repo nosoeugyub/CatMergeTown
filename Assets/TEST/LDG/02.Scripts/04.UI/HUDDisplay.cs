@@ -9,14 +9,21 @@ public class HUDDisplay : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playerCurrentHp;
     [SerializeField] private Image expViewer;
 
+    private LevelSystem levelSystem;
+
+    public void Init(LevelSystem levelSystem)
+    {
+        this.levelSystem = levelSystem;
+    }
+
     private void OnEnable()
     {
-        BattleManager.Instance.levelSystem.OnExpChanged += IncreaseValue;
+        levelSystem.OnExpChanged += IncreaseValue;
     }
 
     private void OnDisable()
     {
-        BattleManager.Instance.levelSystem.OnExpChanged -= IncreaseValue;
+        levelSystem.OnExpChanged -= IncreaseValue;
     }
 
     private void Update()

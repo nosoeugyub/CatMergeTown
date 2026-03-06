@@ -20,7 +20,7 @@ public class PlayerCharacter : Combatant , IExperienceReceiver, IItemGetter
     {
         base.Start();
 
-        levelSystem = BattleManager.Instance.levelSystem;
+        levelSystem = ServiceLocator.Get<LevelSystem>();
 
         anchor = GetComponent<IGetAnchorPosition>();
 
@@ -65,7 +65,7 @@ public class PlayerCharacter : Combatant , IExperienceReceiver, IItemGetter
         }
 
         //신규 무기 장착
-        GameObject newWeaponOBJ = BattleManager.Instance.itemDataDic[getEvent.battleItemID].itemPrefab;
+        GameObject newWeaponOBJ = ServiceLocator.Get<ItemRepository>()._itemDataDic[getEvent.battleItemID].itemPrefab;
         SetWeapon(newWeaponOBJ);
 
     }

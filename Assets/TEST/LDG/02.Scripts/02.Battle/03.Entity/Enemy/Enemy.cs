@@ -176,7 +176,7 @@ public class Enemy : Combatant, IConditionListener
         //넉백 + 색변환
         isAttacked = true;
 
-        BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
+        ServiceLocator.Get<EnemyConditionChecker>().ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
     }
     public override void Die()
     {
@@ -184,7 +184,7 @@ public class Enemy : Combatant, IConditionListener
         isDead = true;
 
         //인게임 데이터 저장소에 킬 수 추가
-        BattleManager.Instance.InGameDataStorage.AddData(InGameDataKeys.TotalKills, 1);
+        ServiceLocator.Get<InGameDataStorage>().AddData(InGameDataKeys.TotalKills, 1);
 
         GetCondition(EnemyCondition.Dead);
     }

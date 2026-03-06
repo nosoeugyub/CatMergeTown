@@ -12,7 +12,7 @@ public class StageClearInvoker
     public void TriggerClear()
     {
         ClearData clearData = new ClearData();
-        var storage = BattleManager.Instance.InGameDataStorage;
+        var storage = ServiceLocator.Get<InGameDataStorage>();
 
         foreach (var key in exportKeys)
         {

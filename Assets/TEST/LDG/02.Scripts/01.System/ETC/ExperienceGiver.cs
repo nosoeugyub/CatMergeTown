@@ -4,7 +4,7 @@ using static GlobalEnum;
 
 public class ExperienceGiver
 {
-    private BattleManager battleManager;
+    private BattleProgress timeScaleProvider;
 
     [Header("Tier Multipliers")]
     [SerializeField] private double eliteMultiplier = 5.0;
@@ -13,9 +13,9 @@ public class ExperienceGiver
     // 경험치 구슬 생성 등을 위한 이벤트
     public event Action<Vector3, double> OnExpGiven;
 
-    public void Init(BattleManager battleManager)
+    public void Init(BattleProgress timeScaleProvider)
     {
-        this.battleManager = battleManager;
+        this.timeScaleProvider = timeScaleProvider;
 
         // 이벤트 버스 구독
         BattleEventBus.Instance.Subscribe<GiveExpEvent>(OnEnemyKilled);
@@ -24,7 +24,7 @@ public class ExperienceGiver
     private void OnEnemyKilled(GiveExpEvent giveExpEvent)
     {
         // 1. TimeScaleProvider로부터 시간 보정된 베이스 경험치를 가져옴
-        double timeScaledExp = battleManager.timeScaleProvider.GetCurrentBaseExp();
+        double timeScaledExp = timeScaleProvider.GetCurrentBaseExp();
 
         // 2. 적 등급에 따른 최종 배율 결정
         double finalMultiplier = GetTierMultiplier(giveExpEvent.type);
@@ -33,7 +33,8 @@ public class ExperienceGiver
         double finalExp = timeScaledExp * finalMultiplier;
 
         // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
-        battleManager.ItemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
+        //battleManager.ItemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
+        //아이템 스폰 이벤트
     }
 
     private double GetTierMultiplier(EnemyType type)
