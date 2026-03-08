@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static GlobalEnum;
 
 public class ExperienceGiver
@@ -33,8 +34,10 @@ public class ExperienceGiver
         double finalExp = timeScaledExp * finalMultiplier;
 
         // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
-        //battleManager.ItemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
-        //아이템 스폰 이벤트
+        var spawner = ServiceLocator.Get<ItemSpawner>();
+        spawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
+
+        //아니면 아이템 생성 이벤트로도 가능
     }
 
     private double GetTierMultiplier(EnemyType type)

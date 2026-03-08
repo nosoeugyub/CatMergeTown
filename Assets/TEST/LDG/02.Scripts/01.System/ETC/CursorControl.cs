@@ -2,15 +2,26 @@ using System;
 using Unity.VisualScripting;
 using UnityEngine;
 
+[RegisterService(priority: 5)]
 public class CursorControl
 {
     // 현재 잠금 상태 확인용 프로퍼티
     public bool IsLocked { get; private set; }
 
+
+    public CursorControl()
+    {
+        SetCursorState(true);
+
+        BattleEventBus.Instance.Subscribe<RewardSelectStartEvent>(OnRewardSelectStart);
+        BattleEventBus.Instance.Subscribe<RewardSelectEndEvent>(OnRewardSelectEnd);
+    }
+
     /// <summary>
     /// 생성자: 인스턴스가 생성될 때 초기 상태를 지정합니다.
     /// </summary>
     /// <param name="startLocked">true면 시작하자마자 커서를 잠급니다.</param>
+    /// 
     public CursorControl(bool startLocked = true)
     {
         SetCursorState(startLocked);

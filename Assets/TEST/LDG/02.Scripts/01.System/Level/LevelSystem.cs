@@ -4,6 +4,7 @@ using static GlobalEnum;
 using static Utill_Standard;
 
 [System.Serializable]
+[RegisterService(priority: 2)]
 public class LevelSystem
 {
     [Header("Level Settings")]

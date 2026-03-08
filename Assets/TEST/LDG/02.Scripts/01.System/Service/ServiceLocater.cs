@@ -14,6 +14,15 @@ public static class ServiceLocator
         }
     }
 
+    public static void Register(Type type, object service)
+    {
+        if (!services.ContainsKey(type))
+        {
+            services[type] = service;
+        }
+    }
+
+
     // 시스템 가져오기
     public static T Get<T>()
     {
@@ -31,4 +40,10 @@ public static class ServiceLocator
         // IDisposable을 상속받은 시스템이 있다면 여기서 메모리 해제 처리 가능
         services.Clear();
     }
+
+    public static bool IsRegistered<T>()
+    {
+        return services.ContainsKey(typeof(T));
+    }
+
 }

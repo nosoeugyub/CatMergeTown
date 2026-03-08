@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static GlobalEnum;
 
+[RegisterService(priority: 4)]
 public class EnemyConditionChecker
 {
     private List<ActiveCondition> activeConditions = new List<ActiveCondition>();

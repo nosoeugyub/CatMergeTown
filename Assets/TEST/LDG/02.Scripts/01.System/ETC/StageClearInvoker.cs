@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RegisterService(priority: 6)]
 public class StageClearInvoker
 {
     [SerializeField] private List<string> exportKeys;
