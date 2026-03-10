@@ -3,7 +3,7 @@ using static GlobalEnum;
 using RPGStatSystem;
 
 [RequireComponent(typeof(SimpleMovement))]
-public class Enemy : Combatant, IConditionListener
+public class Enemy : Combatant, IConditionListener, IHitResponse
 {
     [field: SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
 
@@ -22,6 +22,8 @@ public class Enemy : Combatant, IConditionListener
 
     protected IAttackStrategy attackStrategy;
     public IAttackStrategy AttackStrategy => attackStrategy;
+
+    public HitContext LastHitContext { get; private set; }
 
     protected SimpleMovement movement; //�̵�����
 
@@ -176,7 +178,7 @@ public class Enemy : Combatant, IConditionListener
         //넉백 + 색변환
         isAttacked = true;
 
-        ServiceLocator.Get<EnemyConditionChecker>().ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
+        //ServiceLocator.Get<EnemyConditionChecker>().ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
     }
     public override void Die()
     {
@@ -200,7 +202,6 @@ public class Enemy : Combatant, IConditionListener
 
     public void StopMove()
     {
-        if (!isAttacked)
             movement.Stop();
     }
 
@@ -228,5 +229,18 @@ public class Enemy : Combatant, IConditionListener
             isAttacked = false;
         }
 
+    }
+
+    public void RespondToHit(HitContext context)
+    {
+        if (isDead) return;
+
+        // 1. 데이터 저장 (넉백 등에 사용)
+        this.LastHitContext = context;
+        this.isAttacked = true;
+
+        // 2. HSM을 위한 상태 플래그 설정
+        GetCondition(EnemyCondition.Hit);
+        Debug.Log("적이 피격 상태가 되었습니다. CurrentCondition: " + CurrentCondition);
     }
 }

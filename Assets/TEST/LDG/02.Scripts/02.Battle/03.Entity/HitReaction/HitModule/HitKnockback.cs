@@ -6,7 +6,14 @@ public class HitKnockback : MonoBehaviour
     [SerializeField] private Rigidbody rb;
     [SerializeField] private NavMeshAgent agent;
 
+    [Header("Knockback Settings")]
+    [Tooltip("기본 넉백 힘에 곱해질 보정 배율")]
+    [SerializeField] private float forceMultiplier = 1.5f;
+
     private float _timer;
+    private float _duration;
+    private float _knockbackForce;
+    private Vector3 _knockbackDirection;
     private bool _isKnockedBack;
 
     private void Awake()
@@ -15,38 +22,47 @@ public class HitKnockback : MonoBehaviour
         if (agent == null) agent = GetComponent<NavMeshAgent>();
     }
 
-    //private void OnDisable() => StopKnockback();
-
-    public void Play(HitEffectData data, Vector3 hitDirection)
+    public void Play(HitEffectData data, Vector3 hitPoint)
     {
-        // 넉백 데이터가 없거나 0이면 실행 안 함
         if (data.knockbackForce <= 0) return;
 
-        _timer = data.knockbackDuration;
+        // 1. 데이터 설정
+        _duration = data.knockbackDuration;
+        _timer = 0f;
+        _knockbackForce = data.knockbackForce * forceMultiplier;
 
-        // 상태 전환: NavMesh 끄기 -> 물리 켜기
+        // 2. 방향 계산 (공격 지점의 반대 방향)
+        Vector3 pushDir = (transform.position - hitPoint).normalized;
+        pushDir.y = 0;
+        _knockbackDirection = pushDir;
+
+        // 3. 컴포넌트 제어: NavMesh 중단 및 물리 활성화
         if (agent != null) agent.enabled = false;
+
         if (rb != null)
         {
-            rb.isKinematic = false;
-            rb.velocity = Vector3.zero; // 기존 힘 초기화
-
-            // 넉백 방향 계산 (자신이 보는 방향의 반대 or 타격의 반대 등 상황에 맞춰 조정)
-            // 여기서는 원본 코드대로 자신의 뒤쪽으로 설정
-            Vector3 forceDir = -transform.forward;
-            rb.AddForce(forceDir * data.knockbackForce, ForceMode.Impulse);
+            rb.isKinematic = false; // 물리 연산 허용
+            rb.velocity = Vector3.zero; // 기존 속도 초기화
         }
 
         _isKnockedBack = true;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (!_isKnockedBack) return;
 
-        _timer -= Time.deltaTime;
+        _timer += Time.fixedDeltaTime;
 
-        if (_timer <= 0f)
+        if (rb != null)
+        {
+            // 커브 없이 일정한 속도를 유지합니다.
+            // 물리 공식: $$\vec{v} = \vec{direction} \times force$$
+            rb.velocity = _knockbackDirection * _knockbackForce;
+        }
+
+        // 지속 시간이 지나면 정지
+        if (_timer >= _duration)
         {
             StopKnockback();
         }
@@ -56,17 +72,15 @@ public class HitKnockback : MonoBehaviour
     {
         _isKnockedBack = false;
 
-        // 물리 끄기
         if (rb != null)
         {
             rb.velocity = Vector3.zero;
-            rb.isKinematic = true;
+            rb.isKinematic = true; // 다시 키네마틱으로 전환하여 AI 제어 준비
         }
 
-        // NavMesh 복귀
         if (agent != null)
         {
-            // 가까운 NavMesh 위치 찾기
+            // 가장 가까운 NavMesh 위로 위치 보정 후 복귀
             if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
             {
                 transform.position = hit.position;
@@ -75,12 +89,8 @@ public class HitKnockback : MonoBehaviour
             }
             else
             {
-                // 못 찾았을 때의 예외처리 (강제 활성화)
                 agent.enabled = true;
             }
         }
-
-        // 컨트롤러에게 "나 넉백 끝났어"라고 알려주면 더 완벽함 (우선순위 초기화 등)
-        // GetComponent<HitReactionController>()?.ResetPriority(); 
     }
 }

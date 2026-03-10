@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using static GlobalEnum;
 
 public class EnemyRootState : RootState<Enemy>
@@ -38,6 +37,16 @@ public class EnemyRootState : RootState<Enemy>
             return; // 사망 시 아래 로직 무시
         }
 
+        if (context.CurrentCondition.HasFlag(EnemyCondition.Hit))
+        {
+            if (!(currentSubState is EnemyHitState))
+            {
+                ChangeSubState(new EnemyHitState(context, context.LastHitContext));
+            }
+            return;
+        }
+
+
         // 정지(스턴) 체크
         if (context.CurrentCondition.HasFlag(EnemyCondition.Stop))
         {
@@ -59,13 +68,21 @@ public class EnemyRootState : RootState<Enemy>
             ignoreMask = enemyState.GetIgnoreCondition();
         }
 
+
+       
+
+
+
         if (context.CurrentCondition.HasFlag(EnemyCondition.Attack))
         {
             ChangeSubState(new EnemyAttackState(context));
             return;
         }
 
-        ChangeSubState(new EnemyChaseState(context));
+        if (!(currentSubState is EnemyChaseState))
+        {
+            ChangeSubState(new EnemyChaseState(context));
+        }
 
         //현재 변경하려는 상태가 동일한 상태라면 무시
     }
