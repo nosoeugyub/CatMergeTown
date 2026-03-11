@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[RegisterService(priority: 3)]
+[AutoRegister(priority: 3)]
 public class InGameDataStorage
 {
     //관련 기능들을 담은 딕셔너리

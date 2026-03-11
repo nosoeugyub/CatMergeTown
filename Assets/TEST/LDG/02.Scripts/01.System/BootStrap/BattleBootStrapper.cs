@@ -33,6 +33,9 @@ public class BattleBootstrapper : MonoBehaviour
 
     private void Start()
     {
+        //풀이 전부 로드 될 때까지 대기
+
+
         // 3. 게임 월드 구성
         SpawnSetup();
 
@@ -40,15 +43,15 @@ public class BattleBootstrapper : MonoBehaviour
         if (hudDisplay != null)
         {
             hudDisplay.Init(
-                ServiceLocator.Get<LevelSystem>(),
-                ServiceLocator.Get<IBattleStatus>()
+                ServiceLocator.Instance.Get<LevelSystem>(),
+                ServiceLocator.Instance.Get<IBattleStatus>()
             );
         }
 
         if(levelRewardManager != null)
         {
             levelRewardManager.Init(
-                ServiceLocator.Get<LevelSystem>()
+                ServiceLocator.Instance.Get<LevelSystem>()
             );
         }
 
@@ -58,34 +61,38 @@ public class BattleBootstrapper : MonoBehaviour
     private void RegisterAndAssemble()
     {
         // 기초 데이터 등록
-        ServiceLocator.Register(particleDataBase);
-        ServiceLocator.Register(new ItemRepository(battleItems));
-        ServiceLocator.Register(new CursorControl());
-        ServiceLocator.Register(new InGameDataStorage());
+        ServiceLocator.Instance.Register(particleDataBase);
+        ServiceLocator.Instance.Register(new ItemRepository(battleItems));
+        ServiceLocator.Instance.Register(new CursorControl());
+        ServiceLocator.Instance.Register(new InGameDataStorage());
 
         // 사운드 시스템
         var soundManager = new FMODSoundManager();
         soundManager.Init(sfxSoundStorage);
         soundManager.PlayBGM(bgm);
-        ServiceLocator.Register(soundManager);
+        ServiceLocator.Instance.Register(soundManager);
 
         // 핵심 로직 조립 (BattleManager의 WaveInfo 활용)
-        var progress = ServiceLocator.Get<BattleProgress>();
+        var progress = ServiceLocator.Instance.Get<BattleProgress>();
         var waveManager = new WaveManager(battleManager.waveInfo, progress);
 
         // WaveManager를 클래스 타입과 인터페이스 타입 두 가지로 등록
-        ServiceLocator.Register(waveManager);
-        ServiceLocator.Register<IBattleStatus>(waveManager);
+        ServiceLocator.Instance.Register(waveManager);
+        ServiceLocator.Instance.Register<IBattleStatus>(waveManager);
 
         // 경험치 시스템 (의존성 주입)
         var expGiver = new ExperienceGiver();
-        expGiver.Init(progress);
-        ServiceLocator.Register(expGiver);
+        expGiver.Init(ServiceLocator.Instance);
+        ServiceLocator.Instance.Register(expGiver);
     }
 
+    //생성과 관련된 클래스들을 생성 및 서비스로케이터에 등록합니다.
     private void SpawnSetup()
     {
         GameObject player = ObjectPool.Instance.GetObjectFromPool(spawnPlayerName);
+
+        InjectToAll(player);
+
         player.SetActive(true);
         player.transform.position = spawnPos;
 
@@ -96,18 +103,29 @@ public class BattleBootstrapper : MonoBehaviour
         }
 
         // 스포너들은 플레이어 Transform이 필요하므로 여기서 생성/등록
-        ServiceLocator.Register(new ItemSpawner(player.transform));
-        ServiceLocator.Register(new EnemySpawner(player.transform, ServiceLocator.Get<BattleProgress>()));
+        ServiceLocator.Instance.Register(new ItemSpawner(player.transform));
+        ServiceLocator.Instance.Register(new EnemySpawner(player.transform, ServiceLocator.Instance.Get<BattleProgress>()));
     }
 
     private void OnDestroy()
     {
-        if (ServiceLocator.IsRegistered<FMODSoundManager>())
-            ServiceLocator.Get<FMODSoundManager>().OnDisable();
+        if (ServiceLocator.Instance.IsRegistered<FMODSoundManager>())
+            ServiceLocator.Instance.Get<FMODSoundManager>().OnDisable();
 
-        if (ServiceLocator.IsRegistered<CursorControl>())
-            ServiceLocator.Get<CursorControl>().OnDisable();
+        if (ServiceLocator.Instance.IsRegistered<CursorControl>())
+            ServiceLocator.Instance.Get<CursorControl>().OnDisable();
 
-        ServiceLocator.Clear();
+        ServiceLocator.Instance.Clear();
     }
+
+    private void InjectToAll(GameObject target)
+    {
+        var injectables = target.GetComponentsInChildren<IDependencyInjectable>(true);
+        foreach (var injectable in injectables)
+        {
+            injectable.InjectDependencies(ServiceLocator.Instance);
+        }
+    }
+
+
 }

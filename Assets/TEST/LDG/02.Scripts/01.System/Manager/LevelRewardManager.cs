@@ -88,7 +88,7 @@ public class LevelRewardManager : MonoBehaviour
         _cachedCandidateList.Clear();
         ApplySlotItems.Clear();
 
-        var itemDataDictionary = ServiceLocator.Get<ItemRepository>();
+        var itemDataDictionary = ServiceLocator.Instance.Get<ItemRepository>();
 
         //필터링하고 필터링 한 리스트에서 아이템 데이터 찾기
         foreach (var itemData in itemDataDictionary._itemDataDic)

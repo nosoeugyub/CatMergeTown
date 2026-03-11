@@ -11,7 +11,7 @@ public class ResultUI : MonoBehaviour
 
     private void Awake()
     {
-        stageClearInvoker = ServiceLocator.Get<StageClearInvoker>();
+        stageClearInvoker = ServiceLocator.Instance.Get<StageClearInvoker>();
     }
 
     private void OnEnable()

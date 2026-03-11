@@ -7,14 +7,14 @@ public class CoreBattleInstaller : IInstaller
     public void Install()
     {
         var time = new BattleProgress();
-        ServiceLocator.Register(time);
+        ServiceLocator.Instance.Register(time);
 
         var level = new LevelSystem();
-        ServiceLocator.Register(level);
+        ServiceLocator.Instance.Register(level);
 
         var exp = new ExperienceGiver();
         exp.Init(time);
-        ServiceLocator.Register(exp);
+        ServiceLocator.Instance.Register(exp);
     }
 }
 
@@ -35,6 +35,6 @@ public class MediaInstaller : IInstaller
         var sound = new FMODSoundManager();
         sound.Init(_sfx);
         sound.PlayBGM(_bgm);
-        ServiceLocator.Register(sound);
+        ServiceLocator.Instance.Register(sound);
     }
 }

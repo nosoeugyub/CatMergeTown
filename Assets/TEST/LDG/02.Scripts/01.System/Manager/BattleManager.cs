@@ -12,9 +12,9 @@ public class BattleManager : MonoBehaviour
     private void Start()
     {
         // 로케이터에서 조립된 부품들을 가져옵니다.
-        _timeScaleProvider = ServiceLocator.Get<BattleProgress>();
-        _enemyConditionChecker = ServiceLocator.Get<EnemyConditionChecker>();
-        _waveManager = ServiceLocator.Get<WaveManager>();
+        _timeScaleProvider = ServiceLocator.Instance.Get<BattleProgress>();
+        _enemyConditionChecker = ServiceLocator.Instance.Get<EnemyConditionChecker>();
+        _waveManager = ServiceLocator.Instance.Get<WaveManager>();
 
         // 전투 시작
         _waveManager.StartWave();

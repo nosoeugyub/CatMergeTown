@@ -7,6 +7,11 @@ using UnityEngine;
 public class EnemySpawner : BaseSpawner, IDisposable
 {
     private const float baseSpawnDistance = 20f;
+
+    //생성 되는 적들에게 진영 정보도 전달하기
+    private Faction targetFaction = Faction.Enemy;
+
+
     private BattleProgress timeProvider;
     private CancellationTokenSource cts = new CancellationTokenSource();
 
@@ -57,10 +62,11 @@ public class EnemySpawner : BaseSpawner, IDisposable
             if (obj != null)
             {
                 Enemy enemy = obj.GetComponent<Enemy>();
-                enemy.SetTartget(player);
+                enemy.SetDefaultTarget(player);
+
 
                 // 스테이터스 설정 (멀티플라이어 적용)
-                float multiplier = ServiceLocator.Get<BattleProgress>().GetStatMultiplier();
+                float multiplier = ServiceLocator.Instance.Get<BattleProgress>().GetStatMultiplier();
                 var modifier = new StatModifier(multiplier - 1f, StatModifierType.PercentMult, enemy);
 
                 enemy.IncreaseCurrentStatus(StatType.MaxHealth, modifier);

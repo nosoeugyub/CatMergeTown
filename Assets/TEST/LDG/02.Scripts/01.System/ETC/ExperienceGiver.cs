@@ -6,6 +6,7 @@ using static GlobalEnum;
 public class ExperienceGiver
 {
     private BattleProgress timeScaleProvider;
+    private ItemSpawner itemSpawner;
 
     [Header("Tier Multipliers")]
     [SerializeField] private double eliteMultiplier = 5.0;
@@ -14,9 +15,10 @@ public class ExperienceGiver
     // 경험치 구슬 생성 등을 위한 이벤트
     public event Action<Vector3, double> OnExpGiven;
 
-    public void Init(BattleProgress timeScaleProvider)
+    public void Init(IServiceResolver serviceResolver)
     {
-        this.timeScaleProvider = timeScaleProvider;
+        timeScaleProvider = serviceResolver.Get<BattleProgress>();
+        itemSpawner = serviceResolver.Get<ItemSpawner>();
 
         // 이벤트 버스 구독
         BattleEventBus.Instance.Subscribe<GiveExpEvent>(OnEnemyKilled);
@@ -34,8 +36,7 @@ public class ExperienceGiver
         double finalExp = timeScaledExp * finalMultiplier;
 
         // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
-        var spawner = ServiceLocator.Get<ItemSpawner>();
-        spawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
+        itemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
 
         //아니면 아이템 생성 이벤트로도 가능
     }

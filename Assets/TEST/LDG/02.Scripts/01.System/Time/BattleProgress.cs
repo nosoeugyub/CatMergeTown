@@ -2,7 +2,7 @@
 using UnityEngine;
 
 [System.Serializable]
-[RegisterService(priority: 1)]
+[AutoRegister(priority: 1)]
 public class BattleProgress
 {
     [Header("Session Settings")]

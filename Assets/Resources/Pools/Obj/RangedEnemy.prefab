@@ -2842,6 +2842,7 @@ GameObject:
   - component: {fileID: 1846948042271182802}
   - component: {fileID: 3943070013208156464}
   - component: {fileID: -2818182585986849974}
+  - component: {fileID: 5970113258903299508}
   m_Layer: 8
   m_Name: RangedEnemy
   m_TagString: Untagged
@@ -2901,6 +2902,7 @@ MonoBehaviour:
   currentHP: 0
   <enemyType>k__BackingField: 0
   <CurrentCondition>k__BackingField: 0
+  defaultTarget: {fileID: 0}
 --- !u!114 &6948772344059289613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3021,6 +3023,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
+  forceMultiplier: 1.5
 --- !u!114 &9013459676833741414
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3091,6 +3094,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8aab7a74d92a0e4aa72972e1c5d920d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &5970113258903299508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7795296186234653112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87cd94f7ea4d39e4e82d71ea8930f615, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetFaction: 0
+  myPriorities: 0500000000000000
 --- !u!1 &7909651058863890607
 GameObject:
   m_ObjectHideFlags: 0

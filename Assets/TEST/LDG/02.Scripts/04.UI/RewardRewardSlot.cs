@@ -51,7 +51,7 @@ public class RewardRewardSlot : MonoBehaviour
     {
         if(repository == null)
         {
-            repository = ServiceLocator.Get<ItemRepository>();
+            repository = ServiceLocator.Instance.Get<ItemRepository>();
         }
 
         BattleItemData itemData = repository.GetItem(id);

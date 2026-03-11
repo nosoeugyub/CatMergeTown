@@ -16,6 +16,9 @@ public abstract class Combatant : BaseCharacter, IDamageable
 
     [SerializeField] protected LayerMask attackableLayer;
 
+    protected TargetManagement targetManagement;
+
+
     protected bool canAttack = true;
     public bool CanAttack => canAttack;
 
@@ -32,11 +35,20 @@ public abstract class Combatant : BaseCharacter, IDamageable
     protected override void Awake()
     {
         base.Awake();
+
+       
     }
 
     protected override void OnEnable()
     {
         base.OnEnable();
+
+        if(targetManagement == null)
+        {
+            targetManagement = ServiceLocator.Instance.Get<TargetManagement>();
+        }
+        
+
     }
 
     protected override void OnDisable()

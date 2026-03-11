@@ -1,49 +1,53 @@
 using System;
 using System.Collections.Generic;
 
-public static class ServiceLocator
+public class ServiceLocator : IServiceResolver
 {
-    private static readonly Dictionary<Type, object> services = new Dictionary<Type, object>();
+    // 정적 인스턴스를 통해 어디서든 접근 가능하게 유지
+    private static ServiceLocator _instance;
+    public static ServiceLocator Instance => _instance ??= new ServiceLocator();
 
-    // 시스템 등록
-    public static void Register<T>(T service)
+    private readonly Dictionary<Type, object> _services = new Dictionary<Type, object>();
+
+    // 시스템 등록 (인스턴스 메서드)
+    public void Register<T>(T service)
     {
-        if (!services.ContainsKey(typeof(T)))
+        var type = typeof(T);
+        if (!_services.ContainsKey(type))
         {
-            services[typeof(T)] = service;
+            _services[type] = service;
         }
     }
 
-    public static void Register(Type type, object service)
+    public void Register(Type type, object service)
     {
-        if (!services.ContainsKey(type))
+        if (!_services.ContainsKey(type))
         {
-            services[type] = service;
+            _services[type] = service;
         }
     }
 
-
-    // 시스템 가져오기
-    public static T Get<T>()
+    // 시스템 가져오기 (IServiceResolver 구현)
+    public T Get<T>()
     {
-        if (services.TryGetValue(typeof(T), out var service))
+        if (_services.TryGetValue(typeof(T), out var service))
         {
             return (T)service;
         }
         throw new Exception($"{typeof(T)}가 ServiceLocator에 등록되지 않았습니다.");
     }
 
+    public bool IsRegistered<T>()
+    {
+        return _services.ContainsKey(typeof(T));
+    }
+
     // 씬 전환 시 할당 해제
-    public static void Clear()
+    public void Clear()
     {
-        var disposableServices = new List<IDisposable>();
-        // IDisposable을 상속받은 시스템이 있다면 여기서 메모리 해제 처리 가능
-        services.Clear();
+        _services.Clear();
     }
 
-    public static bool IsRegistered<T>()
-    {
-        return services.ContainsKey(typeof(T));
-    }
-
+    // 기존 static 호출 방식을 유지하고 싶을 때를 위한 래퍼 (선택 사항)
+    public static T Resolve<T>() => Instance.Get<T>();
 }

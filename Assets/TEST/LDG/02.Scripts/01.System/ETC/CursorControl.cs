@@ -2,7 +2,7 @@ using System;
 using Unity.VisualScripting;
 using UnityEngine;
 
-[RegisterService(priority: 5)]
+[AutoRegister(priority: 5)]
 public class CursorControl
 {
     // 현재 잠금 상태 확인용 프로퍼티

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RegisterService(priority: 6)]
+[AutoRegister(priority: 6)]
 public class StageClearInvoker
 {
     [SerializeField] private List<string> exportKeys;
@@ -13,7 +13,7 @@ public class StageClearInvoker
     public void TriggerClear()
     {
         ClearData clearData = new ClearData();
-        var storage = ServiceLocator.Get<InGameDataStorage>();
+        var storage = ServiceLocator.Instance.Get<InGameDataStorage>();
 
         foreach (var key in exportKeys)
         {
