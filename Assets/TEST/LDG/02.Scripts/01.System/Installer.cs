@@ -13,7 +13,7 @@ public class CoreBattleInstaller : IInstaller
         ServiceLocator.Instance.Register(level);
 
         var exp = new ExperienceGiver();
-        exp.Init(time);
+        exp.Init(ServiceLocator.Instance);
         ServiceLocator.Instance.Register(exp);
     }
 }

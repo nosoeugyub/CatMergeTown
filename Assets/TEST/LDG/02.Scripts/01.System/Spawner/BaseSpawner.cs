@@ -1,8 +1,10 @@
 
 using UnityEngine;
 
-public abstract class BaseSpawner
+public abstract class BaseSpawner : IDependencyInjectable
 {
+    protected IServiceResolver _serviceResolver;
+
     protected Transform player;
     protected GroundChecker groundChecker = new GroundChecker();
 
@@ -60,5 +62,10 @@ public abstract class BaseSpawner
         if (roll < 60f) return Random.Range(1.0f, 1.3f);
         else if (roll < 90f) return Random.Range(1.3f, 1.7f);
         return Random.Range(1.7f, 2.0f);
+    }
+
+    public virtual void InjectDependencies(IServiceResolver resolver)
+    {
+        _serviceResolver = resolver;
     }
 }

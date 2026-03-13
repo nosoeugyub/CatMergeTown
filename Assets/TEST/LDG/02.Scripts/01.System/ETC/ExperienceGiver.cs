@@ -1,44 +1,44 @@
 using System;
 using UnityEngine;
-using UnityEngine.UIElements;
 using static GlobalEnum;
 
 public class ExperienceGiver
 {
-    private BattleProgress timeScaleProvider;
-    private ItemSpawner itemSpawner;
+    private IServiceResolver _resolver;
+    private BattleProgress _timeScaleProvider;
+    private ItemSpawner _itemSpawner;
 
     [Header("Tier Multipliers")]
     [SerializeField] private double eliteMultiplier = 5.0;
     [SerializeField] private double bossMultiplier = 30.0;
 
-    // 경험치 구슬 생성 등을 위한 이벤트
     public event Action<Vector3, double> OnExpGiven;
 
     public void Init(IServiceResolver serviceResolver)
     {
-        timeScaleProvider = serviceResolver.Get<BattleProgress>();
-        itemSpawner = serviceResolver.Get<ItemSpawner>();
+        _resolver = serviceResolver;
 
-        // 이벤트 버스 구독
+        // 즉시 사용 가능한 서비스만 먼저 캐싱
+        _timeScaleProvider = _resolver.Get<BattleProgress>();
+
         BattleEventBus.Instance.Subscribe<GiveExpEvent>(OnEnemyKilled);
     }
 
     private void OnEnemyKilled(GiveExpEvent giveExpEvent)
     {
-        // 1. TimeScaleProvider로부터 시간 보정된 베이스 경험치를 가져옴
-        double timeScaledExp = timeScaleProvider.GetCurrentBaseExp();
+        // 지연 참조: 실제 사용 시점에 스포너가 캐싱되어 있지 않다면 그때 가져옴
+        if (_itemSpawner == null)
+        {
+            _itemSpawner = _resolver.Get<ItemSpawner>();
+        }
 
-        // 2. 적 등급에 따른 최종 배율 결정
+        double timeScaledExp = _timeScaleProvider.GetCurrentBaseExp();
         double finalMultiplier = GetTierMultiplier(giveExpEvent.type);
-
-        // 3. 최종 경험치 산출
         double finalExp = timeScaledExp * finalMultiplier;
 
-        // 4. 경험치 지급 이벤트 발생 (구슬 스폰 등)
-        itemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
+        _itemSpawner.SpawnItem("EXP_ITEM", giveExpEvent.context.Position, finalExp);
 
-        //아니면 아이템 생성 이벤트로도 가능
+        OnExpGiven?.Invoke(giveExpEvent.context.Position, finalExp);
     }
 
     private double GetTierMultiplier(EnemyType type)

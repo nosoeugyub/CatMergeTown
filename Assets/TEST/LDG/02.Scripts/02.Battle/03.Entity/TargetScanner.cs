@@ -1,9 +1,11 @@
-using UnityEngine;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering.VirtualTexturing;
 
 // 타겟을 찾고 관리하는 기능만 전담하는 컴포넌트입니다.
-public class TargetScanner : MonoBehaviour
+//이미 Combatant에서 타겟 매니지먼트가 주입되고 있어서 거기서 가져올 수 있도록 설정
+public class TargetScanner : MonoBehaviour, IDependencyInjectable
 {
     private TargetManagement targetManagement;
     
@@ -109,5 +111,13 @@ public class TargetScanner : MonoBehaviour
         {
             currentTarget.OnDeath -= HandleTargetDeath;
         }
+    }
+
+    public void InjectDependencies(IServiceResolver resolver)
+    {
+        targetManagement = resolver.Get<TargetManagement>();
+
+        // 주입 직후 즉시 타겟 탐색 (비활성화 상태에서도 가능)
+        FindNewTarget();
     }
 }

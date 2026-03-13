@@ -6,7 +6,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(HitReceiver))]
 [RequireComponent(typeof(HitFeedBack))]
-public abstract class Combatant : BaseCharacter, IDamageable
+public abstract class Combatant : BaseCharacter, IDamageable, IDependencyInjectable
 {
     [SerializeField] protected Transform weaponObj_Parent;
     [SerializeField] protected GameObject weaponPrefab;
@@ -31,30 +31,6 @@ public abstract class Combatant : BaseCharacter, IDamageable
     [SerializeField] protected float currentHP;
 
     public Vector3 Position => transform.position;
-
-    protected override void Awake()
-    {
-        base.Awake();
-
-       
-    }
-
-    protected override void OnEnable()
-    {
-        base.OnEnable();
-
-        if(targetManagement == null)
-        {
-            targetManagement = ServiceLocator.Instance.Get<TargetManagement>();
-        }
-        
-
-    }
-
-    protected override void OnDisable()
-    {
-        base.OnDisable();
-    }
 
     public abstract void Attack();
 
@@ -96,4 +72,8 @@ public abstract class Combatant : BaseCharacter, IDamageable
         }
     }
 
+    public virtual void InjectDependencies(IServiceResolver locator)
+    {
+        targetManagement = locator.Get<TargetManagement>();
+    }
 }

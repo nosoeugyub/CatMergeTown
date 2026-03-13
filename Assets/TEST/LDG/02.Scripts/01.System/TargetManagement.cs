@@ -9,8 +9,8 @@ using UnityEngine;
 [AutoRegister(priority:200)]
 public class TargetManagement
 {
-    // 현재 필드에 활성화된 모든 타겟들
-    private List<ITargetable> activeTargets = new List<ITargetable>();
+    // 모든 활성 타겟을 관리하는 리스트
+    private readonly List<ITargetable> activeTargets = new List<ITargetable>();
 
     // --- 이벤트 ---
     public event Action<ITargetable> OnTargetRegistered;
@@ -18,20 +18,24 @@ public class TargetManagement
     public event Action<ITargetable> OnForcedTargetSpawned; // 강제 도발 타겟 등장 알림
 
     // --- 등록 및 해제 ---
-    public void RegisterTarget(ITargetable newTarget)
+    public void RegisterTarget(ITargetable target)
     {
-        if (newTarget != null && !activeTargets.Contains(newTarget))
+        if (target == null) return;
+
+        // 1. 중복 등록 방지
+        if (activeTargets.Contains(target))
         {
-            activeTargets.Add(newTarget);
-            newTarget.OnDeath += HandleTargetDeath;
+            // Debug.LogWarning($"[TargetManagement] 이미 등록된 타겟입니다: {target.TargetTransform.name}");
+            return;
+        }
 
-            OnTargetRegistered?.Invoke(newTarget);
+        // 2. 리스트에 추가
+        activeTargets.Add(target);
 
-            // 강제 추적 대상(도발 허수아비 등)이 스폰되었다면 긴급 방송을 날립니다.
-            if (newTarget.IsForcedTarget)
-            {
-                OnForcedTargetSpawned?.Invoke(newTarget);
-            }
+        // 3. 강제 타겟(도발 등)일 경우 이벤트 발생
+        if (target.IsForcedTarget)
+        {
+            OnForcedTargetSpawned?.Invoke(target);
         }
     }
 

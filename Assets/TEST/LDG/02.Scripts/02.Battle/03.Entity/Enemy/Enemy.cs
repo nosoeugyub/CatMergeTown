@@ -56,12 +56,11 @@ public class Enemy : Combatant, IConditionListener, IHitResponse, ITargetable, I
     #endregion
 
     // 1. 의존성 주입 (IServiceResolver 활용)
-    public void InjectDependencies(IServiceResolver resolver)
+    public override void InjectDependencies(IServiceResolver resolver)
     {
-        _ingameDataStorage = resolver.Get<InGameDataStorage>();
+        base.InjectDependencies(resolver);
 
-        // 만약 TargetScanner나 SimpleMovement도 주입이 필요하다면 
-        // 여기서 그들에게 주입을 전파하거나, Bootstrapper가 직접 그들에게 주입하도록 설계합니다.
+        _ingameDataStorage = resolver.Get<InGameDataStorage>();
     }
 
     protected override void Awake()
@@ -102,22 +101,12 @@ public class Enemy : Combatant, IConditionListener, IHitResponse, ITargetable, I
 
         currentHP = characterStats.GetStatValue(StatType.MaxHealth);
 
-        if (targetScanner != null)
-        {
-            targetScanner.OnEnableScanner();
-        }
-
         enemyRootState.Enter();
     }
 
     protected override void OnDisable()
     {
         enemyRootState.Exit();
-
-        if (targetScanner != null)
-        {
-            targetScanner.OnDisableScanner();
-        }
 
         characterStats.RemoveAllModifiersFromSource(this);
     }

@@ -22,8 +22,12 @@ public class BattleBootstrapper : MonoBehaviour
     [SerializeField] private FMODSoundStorage sfxSoundStorage;
     [SerializeField] private EventReference bgm;
 
+    private IServiceResolver serviceResolver;
+
     private void Awake()
     {
+        serviceResolver = ServiceLocator.Instance;
+
         // 1. 자동 등록 서비스 로드 (BattleProgress 등)
         ServiceAutoLoader.LoadAllServices();
 
@@ -39,19 +43,22 @@ public class BattleBootstrapper : MonoBehaviour
         // 3. 게임 월드 구성
         SpawnSetup();
 
-        // 4. UI 초기화 (모든 서비스가 등록된 후)
+        // 4. 씬 내에 존재하는 모든 ITargetable 등록(생성된 개체 중)
+        RegisterExistingTargets();
+
+        // 5. UI 초기화 (모든 서비스가 등록된 후)
         if (hudDisplay != null)
         {
             hudDisplay.Init(
-                ServiceLocator.Instance.Get<LevelSystem>(),
-                ServiceLocator.Instance.Get<IBattleStatus>()
+                serviceResolver.Get<LevelSystem>(),
+                serviceResolver.Get<IBattleStatus>()
             );
         }
 
         if(levelRewardManager != null)
         {
             levelRewardManager.Init(
-                ServiceLocator.Instance.Get<LevelSystem>()
+                serviceResolver.Get<LevelSystem>()
             );
         }
 
@@ -73,7 +80,7 @@ public class BattleBootstrapper : MonoBehaviour
         ServiceLocator.Instance.Register(soundManager);
 
         // 핵심 로직 조립 (BattleManager의 WaveInfo 활용)
-        var progress = ServiceLocator.Instance.Get<BattleProgress>();
+        var progress = serviceResolver.Get<BattleProgress>();
         var waveManager = new WaveManager(battleManager.waveInfo, progress);
 
         // WaveManager를 클래스 타입과 인터페이스 타입 두 가지로 등록
@@ -91,7 +98,7 @@ public class BattleBootstrapper : MonoBehaviour
     {
         GameObject player = ObjectPool.Instance.GetObjectFromPool(spawnPlayerName);
 
-        InjectToAll(player);
+        player.InjectDependencies(serviceResolver);
 
         player.SetActive(true);
         player.transform.position = spawnPos;
@@ -102,30 +109,51 @@ public class BattleBootstrapper : MonoBehaviour
             freeLookCamera.Follow = character.CameraRoot.transform;
         }
 
+        ItemSpawner itemSpawner = new ItemSpawner(player.transform);
+        EnemySpawner enemySpawner = new EnemySpawner(player.transform, serviceResolver.Get<BattleProgress>());
+
+        itemSpawner.InjectDependencies(serviceResolver);
+        enemySpawner.InjectDependencies(serviceResolver);
+
         // 스포너들은 플레이어 Transform이 필요하므로 여기서 생성/등록
-        ServiceLocator.Instance.Register(new ItemSpawner(player.transform));
-        ServiceLocator.Instance.Register(new EnemySpawner(player.transform, ServiceLocator.Instance.Get<BattleProgress>()));
+        ServiceLocator.Instance.Register(itemSpawner);
+        ServiceLocator.Instance.Register(enemySpawner);
     }
+
+    /// <summary>
+    /// 씬에 이미 배치되어 있는 모든 ITargetable 객체들을 찾아 TargetManagement에 등록합니다.
+    /// </summary>
+    private void RegisterExistingTargets()
+    {
+        var targetManager = serviceResolver.Get<TargetManagement>();
+
+        // 1. 씬 내의 모든 MonoBehaviour 중 ITargetable을 구현한 것들을 찾습니다.
+        // (FindObjectsInactive.Exclude를 사용하여 활성화된 대상만 찾거나, 필요 시 Include로 변경 가능)
+        var existingTargets = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+
+        int registerCount = 0;
+        foreach (var mono in existingTargets)
+        {
+            if (mono is ITargetable target)
+            {
+                targetManager.RegisterTarget(target);
+                registerCount++;
+            }
+        }
+
+        Debug.Log($"<color=cyan><b>[Bootstrapper]</b> {registerCount}개의 기존 타겟 등록 완료</color>");
+    }
+
 
     private void OnDestroy()
     {
-        if (ServiceLocator.Instance.IsRegistered<FMODSoundManager>())
-            ServiceLocator.Instance.Get<FMODSoundManager>().OnDisable();
+        if (serviceResolver.IsRegistered<FMODSoundManager>())
+            serviceResolver.Get<FMODSoundManager>().OnDisable();
 
-        if (ServiceLocator.Instance.IsRegistered<CursorControl>())
-            ServiceLocator.Instance.Get<CursorControl>().OnDisable();
+        if (serviceResolver.IsRegistered<CursorControl>())
+            serviceResolver.Get<CursorControl>().OnDisable();
 
         ServiceLocator.Instance.Clear();
     }
-
-    private void InjectToAll(GameObject target)
-    {
-        var injectables = target.GetComponentsInChildren<IDependencyInjectable>(true);
-        foreach (var injectable in injectables)
-        {
-            injectable.InjectDependencies(ServiceLocator.Instance);
-        }
-    }
-
 
 }

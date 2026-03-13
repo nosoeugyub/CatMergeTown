@@ -3,7 +3,7 @@ using System;
 using System.Threading;
 using UnityEngine;
 
-public class ItemSpawner : BaseSpawner, IDisposable
+public class ItemSpawner : BaseSpawner, IDisposable, IDependencyInjectable
 {
     private GameObject uniqueItem;
     private const float baseSpawnDistance = 15f;

@@ -28,8 +28,10 @@ public class PlayerCharacter : Combatant, IExperienceReceiver, IItemGetter, ITar
     #endregion
 
     // 1. 의존성 주입 (활성화 전 호출됨)
-    public void InjectDependencies(IServiceResolver resolver)
+    public override void InjectDependencies(IServiceResolver resolver)
     {
+        base.InjectDependencies(resolver);
+
         _levelSystem = resolver.Get<LevelSystem>();
         _itemRepository = resolver.Get<ItemRepository>();
 
@@ -50,26 +52,6 @@ public class PlayerCharacter : Combatant, IExperienceReceiver, IItemGetter, ITar
         }
 
         BattleEventBus.Instance.Subscribe<ItemGetEvent>(OnItemGet);
-    }
-
-    protected override void OnEnable()
-    {
-        base.OnEnable();
-
-        if (targetManagement != null)
-        {
-            targetManagement.RegisterTarget(this);
-        }
-    }
-
-    protected override void OnDisable()
-    {
-        base.OnDisable();
-
-        if (targetManagement != null)
-        {
-            targetManagement.UnregisterTarget(this);
-        }
     }
 
     protected virtual void SetWeapon(GameObject weaponPrefab)
