@@ -24,11 +24,22 @@ public class RewardRewardSlot : MonoBehaviour
     // 비어있을 때 보여줄 스프라이트 (예: 검은색/회색 네모)
     [SerializeField] private Sprite inactiveLevelSprite;
 
+
+    private ItemRepository repository;
+
     private int currentItemID;           // 선택 시 전달할 ID값
     private int currentLevel;
     //private Action<int, int> onSelectCallback; // 선택 시 실행할 함수(대리자) 이벤트 버스로 대체
     private Action onCloseCallback;
     private ItemGetEvent getEvent;
+
+    private void Awake()
+    {
+        //애니메이션 UnscaledTime으로 설정
+
+        
+    }
+
 
     /// <summary>
     /// 슬롯의 데이터를 설정하고 화면을 갱신하는 함수
@@ -38,7 +49,12 @@ public class RewardRewardSlot : MonoBehaviour
     /// <param name="onSelect">클릭 시 실행될 콜백 함수</param>
     public void SetItem(int id, int nextLevel)
     {
-        BattleItemData itemData = BattleManager.Instance.itemDataDic[id];
+        if(repository == null)
+        {
+            repository = ServiceLocator.Instance.Get<ItemRepository>();
+        }
+
+        BattleItemData itemData = repository.GetItem(id);
 
         getEvent = new ItemGetEvent(id, nextLevel);
 

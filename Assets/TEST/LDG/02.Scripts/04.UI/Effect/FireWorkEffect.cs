@@ -18,16 +18,16 @@ public class FireWorkEffect : UIEffectBase
         rectTransform.anchoredPosition = startPos;
         Debug.Log(rectTransform.anchoredPosition);
 
-        
+        if (animator != null)
+        {
+            animator.SetTrigger("Wait");
+        }
     }
 
     public override Sequence GetEffectSequence()
     {
         Sequence seq = DOTween.Sequence();
-        if (animator != null)
-        {
-            animator.SetTrigger("Wait");
-        }
+        
         // 1. 목표 지점으로 이동
         seq.Append(rectTransform.DOAnchorPos(targetPos, duration).SetEase(moveEase))
            // 2. 도착 즉시 애니메이터 트리거 실행
@@ -36,6 +36,9 @@ public class FireWorkEffect : UIEffectBase
                if (animator != null)
                     animator.SetTrigger("Apply");
            });
+
+        float clipLength = GetAnimationLength("FireWork");
+        seq.AppendInterval(clipLength);
 
         return seq
             .SetUpdate(UpdateType.Normal, true) //UnscaledTime으로 업데이트(시간 영향 X)

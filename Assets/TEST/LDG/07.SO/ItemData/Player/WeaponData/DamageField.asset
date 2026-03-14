@@ -23,13 +23,15 @@ MonoBehaviour:
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   <hitEffectData>k__BackingField:
     priority: 20
+    particleType: 1
+    effectScale: 0
     knockbackForce: 1.5
     knockbackDuration: 0.2
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
-    flashColor: {r: 0, g: 0, b: 0, a: 0}
-    flashDuration: 0
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    flashDuration: 0.1
   statsPerLevel:
   - <Attack>k__BackingField: 2
     <AttackRange>k__BackingField: 6

@@ -1,5 +1,6 @@
 // 1. 공격 범위 표시에 필요한 데이터를 정의하는 클래스 (직렬화 가능)
 using UnityEngine;
+using static GlobalEnum;
 
 // 1. 공격 범위 표시에 필요한 데이터를 정의하는 클래스 (직렬화 가능)
 [System.Serializable]
@@ -11,7 +12,7 @@ public class TelegraphData
     [Tooltip("공격 준비 시간 (이펙트가 유지되는 시간)")]
     public float duration = 1.0f;
     [Tooltip("공격 범위의 크기 (반지름 또는 스케일)")]
-    public Vector3 scale = Vector3.one;
+    public Vector3 baseScale = Vector3.one;
 
     [Header("시각적 연출")]
     [Tooltip("사용할 메테리얼 (비워두면 프리팹 기본값 사용)")]
@@ -38,4 +39,8 @@ public class TelegraphData
     public bool trackTarget = false;
     [Tooltip("목표물을 바라볼 때 위아래 기울기를 무시하고 수평 유지 (바닥 장판용)")]
     public bool lockYAxis = true;
+
+    [Header("위치 설정")]
+    public TelegraphPositionMode positionMode = TelegraphPositionMode.Owner;
+
 }

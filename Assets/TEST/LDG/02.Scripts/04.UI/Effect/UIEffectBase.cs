@@ -27,4 +27,23 @@ public abstract class UIEffectBase : MonoBehaviour
             animator = GetComponent<Animator>();
             animator.updateMode = AnimatorUpdateMode.UnscaledTime; // 애니메이터가 시간에 영향을 받지 않도록 설정
     }
+
+    protected float GetAnimationLength(string stateName)
+    {
+        if (animator == null) return 0f;
+
+        // 현재 애니메이터에 등록된 클립들을 순회하며 길이를 찾음
+        RuntimeAnimatorController ac = animator.runtimeAnimatorController;
+        foreach (AnimationClip clip in ac.animationClips)
+        {
+            if (clip.name.Contains(stateName)) // 클립 이름에 'Apply'가 포함되어 있다면
+            {
+                return clip.length;
+            }
+        }
+        return 0f;
+    }
+
+
+
 }

@@ -1,21 +1,25 @@
+﻿using RPGStatSystem;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using static GlobalEnum;
-using RPGStatSystem;
 
 [RequireComponent(typeof(SimpleMovement))]
-public class Enemy : Combatant, IConditionListener
+[RequireComponent(typeof(TargetScanner))]
+public class Enemy : Combatant, IConditionListener, IHitResponse, ITargetable, IDependencyInjectable
 {
-    [field: SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
+    // 의존성 주입을 통해 관리할 서비스
+    private InGameDataStorage _ingameDataStorage;
 
+    #region FSM
     protected EnemyRootState enemyRootState;
     public EnemyRootState EnemyRootState => enemyRootState;
+    #endregion
 
-
-    //현재 적 상태 (공격, 피격, 사망, 정지 등등)
+    [field: SerializeField] public EnemyType enemyType { get; protected set; } = EnemyType.Normal;
     [field: SerializeField] public EnemyCondition CurrentCondition { get; protected set; } = EnemyCondition.None;
 
-
-    //����
+    #region 무기/공격/이동 참조
     private GameObject weaponObj;
     private IEnemyWeapon currentWeapon;
     public IEnemyWeapon CurrentWeapon => currentWeapon;
@@ -23,14 +27,41 @@ public class Enemy : Combatant, IConditionListener
     protected IAttackStrategy attackStrategy;
     public IAttackStrategy AttackStrategy => attackStrategy;
 
-    protected SimpleMovement movement; //�̵�����
+    public HitContext LastHitContext { get; private set; }
+    protected SimpleMovement movement;
+    protected TargetScanner targetScanner;
+    #endregion
 
-    //�����ʿ��� ������ ����
-    protected Transform target;
-    public Transform Target => target;
+    #region 타겟
+    [SerializeField] protected Transform defaultTarget;
+    public Transform Target => targetScanner?.Target ?? defaultTarget;
+    #endregion
 
+    #region ITargetable 구현부
+    public Transform TargetTransform => transform;
+    public Faction TargetFaction => Faction.Enemy;
+    public bool IsAlive => !isDead;
+    public bool IsStructure => false;
+    public bool IsBoss => enemyType == EnemyType.Boss;
+    public bool IsForcedTarget => false;
+    public float CurrentHealth => currentHP;
+
+    public event Action<ITargetable> OnDeath;
+    #endregion
+
+    #region 참조용 스텟정보
     public float CurrentAttackRange => characterStats.GetStatValue(StatType.AttackRange);
     public float CurrentAttackCoolTime => characterStats.GetStatValue(StatType.AttackCoolDown);
+    public float CurrentDeathDuration => characterStats.GetStatValue(StatType.DeathDuration);
+    #endregion
+
+    // 1. 의존성 주입 (IServiceResolver 활용)
+    public override void InjectDependencies(IServiceResolver resolver)
+    {
+        base.InjectDependencies(resolver);
+
+        _ingameDataStorage = resolver.Get<InGameDataStorage>();
+    }
 
     protected override void Awake()
     {
@@ -38,6 +69,8 @@ public class Enemy : Combatant, IConditionListener
 
         animator ??= GetComponentInChildren<Animator>();
         movement = GetComponent<SimpleMovement>();
+        targetScanner = GetComponent<TargetScanner>();
+
         enemyRootState = new EnemyRootState(this);
 
         if (weaponPrefab != null && weaponObj == null)
@@ -47,47 +80,36 @@ public class Enemy : Combatant, IConditionListener
         }
     }
 
-
     protected override void Start()
     {
         base.Start();
 
-        //속도 설정
         if (movement != null && characterStats != null)
         {
             movement.ChangeSpeed(characterStats.GetStatValue(StatType.MoveSpeed));
         }
     }
 
-    //풀링 오브젝트라서 활성화가 된 경우에 기본적인 셋팅 값 적용
     protected override void OnEnable()
     {
         isDead = false;
         isAttacked = false;
         CurrentCondition = EnemyCondition.None;
 
-        //무기를 착용했을 경우 무기 스테이터스 적용(추가)
         RefreshWeaponStats();
-
-        //공격 전략 초기화(쿨타임 등)
         InitAttackStrategy();
 
-        //체력 설정
         currentHP = characterStats.GetStatValue(StatType.MaxHealth);
 
-       
-
-        //FSM 시작
         enemyRootState.Enter();
     }
 
     protected override void OnDisable()
     {
         enemyRootState.Exit();
-        //오브젝트 풀링으로 인해 증가된 수치 초기화
+
         characterStats.RemoveAllModifiersFromSource(this);
     }
-
 
     protected override void Update()
     {
@@ -95,19 +117,14 @@ public class Enemy : Combatant, IConditionListener
         UpdateAI();
     }
 
-    public void EnemyInitialize(CharacterStats status, Transform target)
+    public void EnemyInitialize(CharacterStats status)
     {
-        //��Ÿ ���� ������ �־���
-
         enemyType = EnemyType.Normal;
-        this.target = target;
-
     }
-    public void SetTartget(Transform target)
+
+    public void SetDefaultTarget(Transform newDefaultTarget)
     {
-        isDead = false;
-        this.target = target;
-        ChaseTarget(target);
+        this.defaultTarget = newDefaultTarget;
     }
 
     protected virtual void RefreshWeaponStats()
@@ -120,97 +137,77 @@ public class Enemy : Combatant, IConditionListener
         characterStats.SetBaseStatValue(StatType.AttackCoolDown, status.AttackCoolTime);
     }
 
-
-
     protected virtual void UpdateAI()
     {
         enemyRootState.Execute();
-        //stateMachine.Update();
     }
 
     public virtual void InitAttackStrategy()
     {
         float coolTime = characterStats.GetStatValue(StatType.AttackCoolDown);
-
-        Debug.Log(coolTime);
-
         attackStrategy = new NormalAttackStrategy(coolTime);
     }
-
 
     public override void Attack()
     {
         CharacterAnimator.SetTrigger("Attack");
 
-        // 무기가 있으면 무기 공격
         if (currentWeapon != null)
         {
             currentWeapon.Attack();
             return;
         }
 
-        // 데미지 + 피격 효과 처리(무기가 없는 경우)
-        if (target.TryGetComponent<IHitReceiver>(out var hitReceiver))
+        if (targetScanner.CurrentTarget != null && targetScanner.Target.TryGetComponent<IHitReceiver>(out var hitReceiver))
         {
-            HitEffectData hitEffectData = new HitEffectData();
-
-            HitContext hitContext = new HitContext { damage = characterStats.GetStatValue(StatType.AttackPower), effectData = hitEffectData };
+            HitContext hitContext = new HitContext
+            {
+                damage = characterStats.GetStatValue(StatType.AttackPower),
+                effectData = new HitEffectData(),
+                hitPoint = targetScanner.Target.position
+            };
             hitReceiver.OnHit(hitContext);
         }
 
-        BattleEventBus.Instance.Publish(new CameraShakeEvent(this.transform.position, ShakePriority.Low, 0.1f, 0.08f));
-
-    }
-
-    public void ChaseTarget(Transform _target)
-    {
-        //���� ���� ���¿����� ���� �б�
-        //StateMachine.ChangeState(new MoveState());
+        BattleEventBus.Instance.Publish(new CameraShakeEvent(this.transform.position, ShakePriority.Low, 0.3f, 0.2f));
     }
 
     public override void BeAttacked(float damage)
     {
-        //넉백 + 색변환
         isAttacked = true;
-
-        BattleManager.Instance.enemyConditionChecker.ApplyTimedCondition(this, EnemyCondition.Hit, characterStats.GetStatValue(StatType.InvicibleTime));
     }
+
     public override void Die()
     {
         if (isDead) { return; }
         isDead = true;
 
-        //인게임 데이터 저장소에 킬 수 추가
-        BattleManager.Instance.InGameDataStorage.AddData(InGameDataKeys.TotalKills, 1);
+        OnDeath?.Invoke(this);
+
+        // 2. 주입받은 필드 참조를 사용하여 데이터 기록
+        _ingameDataStorage?.AddData(InGameDataKeys.TotalKills, 1);
 
         GetCondition(EnemyCondition.Dead);
     }
 
     public override void Move()
     {
-       
-
-        if (!isAttacked)
-
-            movement.MoveTo(target.transform.position);
+        if (!isAttacked && targetScanner.Target != null && targetScanner.CurrentTarget.IsAlive)
+        {
+            movement.MoveTo(targetScanner.Target.position);
+        }
     }
 
     public void StopMove()
     {
-        if (!isAttacked)
-            movement.Stop();
+        movement.Stop();
     }
-
 
     public void IncreaseCurrentStatus(StatType type, StatModifier modifier)
     {
-        Debug.Log("캐릭터 스테이터스 증가\n" + "증가량 : " + modifier.Value);
         characterStats.AddStatModifier(type, modifier);
     }
 
-
-    //FSM 상태 전환 메서드
-    //======================================================
     public void GetCondition(EnemyCondition condition)
     {
         CurrentCondition |= condition;
@@ -219,11 +216,17 @@ public class Enemy : Combatant, IConditionListener
     public void LoseCondition(EnemyCondition condition)
     {
         CurrentCondition &= ~condition;
-
         if (condition == EnemyCondition.Hit)
         {
             isAttacked = false;
         }
+    }
 
+    public void RespondToHit(HitContext context)
+    {
+        if (isDead) return;
+        this.LastHitContext = context;
+        this.isAttacked = true;
+        GetCondition(EnemyCondition.Hit);
     }
 }

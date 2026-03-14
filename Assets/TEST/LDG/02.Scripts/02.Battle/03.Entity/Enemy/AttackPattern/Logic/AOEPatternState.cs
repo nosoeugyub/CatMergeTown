@@ -34,8 +34,12 @@ public class AoEPatternState : BossPatternState
                 _visualizer = obj.GetComponent<TelegraphVisualizer>();
                 if (_visualizer != null)
                 {
+                    float diameter = _data.explosionRadius * 2f;
+                    Vector3 finalScale = new Vector3(diameter, diameter, diameter);
+
                     _visualizer.gameObject.SetActive(true);
-                    _visualizer.Initialize(_data.telegraphData, _data.telegraphData.rotationOffset, context.transform, context.Target);
+                    _visualizer.transform.position = new Vector3(_targetPos.x, 0.1f, _targetPos.z); // 약간 띄워서 표시
+                    _visualizer.Initialize(_data.telegraphData, finalScale, _data.telegraphData.rotationOffset, context.transform, context.Target);
                 }
             }
         }
@@ -109,7 +113,7 @@ public class AoEPatternState : BossPatternState
             // 데미지 + 피격 효과 처리
             if (hit.TryGetComponent<IHitReceiver>(out var hitReceiver))
             {
-                HitContext hitContext = new HitContext { damage = _data.attackData.damage, effectData = _data.hitEffectData };
+                HitContext hitContext = new HitContext { damage = _data.attackData.damage, effectData = _data.hitEffectData, hitPoint = hit.transform.position };
                 hitReceiver.OnHit(hitContext);
             }
 

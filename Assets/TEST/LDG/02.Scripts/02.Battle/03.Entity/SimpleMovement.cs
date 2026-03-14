@@ -44,7 +44,6 @@ public class SimpleMovement : MonoBehaviour
             StopMovement();
             return;
         }
-
         ApplySwarmMovement();
     }
 

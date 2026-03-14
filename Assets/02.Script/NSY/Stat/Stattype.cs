@@ -40,6 +40,9 @@ namespace RPGStatSystem
         InvicibleTime,   //무적 시간(피격 시 적용)
 
         AttackRange,     //공격 범위
+
+        DeathDuration,  //죽는 모션 지속 시간
+
     }
 
     /// <summary>

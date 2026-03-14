@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   waveLevel: 1
   spawnList:
-  - isDisable: 0
+  - isDisable: 1
     spawnTime: 5
     monsterName: Boss
     count: 1
     loopSpawn: 0
-    loopInterval: 5
+    loopInterval: 10
     endLoopTime: 0
-  - isDisable: 1
-    spawnTime: 10
+  - isDisable: 0
+    spawnTime: 5
     monsterName: MeleeEnemy
-    count: 10
-    loopSpawn: 1
-    loopInterval: 5
+    count: 2
+    loopSpawn: 0
+    loopInterval: 10
     endLoopTime: 0
   - isDisable: 1
     spawnTime: 30

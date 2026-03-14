@@ -35,6 +35,7 @@ namespace RPGStatSystem
         [SerializeField] private float baseAttackCoolDown = 2f;
         [SerializeField] private float baseAttackRange = 3f;
 
+        [SerializeField] private float baseDeathDuration = 3f; // 사망 처리까지의 걸리는 시간(예: 사망 애니메이션 재생 시간)
 
         private bool isDead = false;
         public bool IsDead => isDead;
@@ -79,6 +80,7 @@ namespace RPGStatSystem
                 case StatType.Level: return 1f;
                 case StatType.AttackCoolDown: return baseAttackCoolDown;
                 case StatType.AttackRange: return baseAttackRange;
+                case StatType.DeathDuration: return baseDeathDuration;
 
                 default: return 0f;
             }

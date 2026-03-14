@@ -1,9 +1,10 @@
-using UnityEngine;
-using System.Collections;
-using System;
 using Cysharp.Threading.Tasks;
-using System.Threading;
+using System;
+using System.Collections;
 using System.Linq.Expressions; // UniTask 네임스페이스 추가
+using System.Threading;
+using UnityEngine;
+using static GlobalEnum;
 
 [RequireComponent(typeof(Renderer))]
 public class TelegraphVisualizer : MonoBehaviour
@@ -45,7 +46,7 @@ public class TelegraphVisualizer : MonoBehaviour
     /// 오브젝트 풀에서 꺼낸 후 초기화할 때 호출합니다.
     /// </summary>
     /// <param name="onReturnToPool">종료 시 풀로 반환하는 로직 (예: () => pool.Release(this))</param>
-    public void Initialize(TelegraphData data, Vector3 baseRotation, Transform owner = null, Transform aimTarget = null, Action onComplete = null, Action onReturnToPool = null)
+    public void Initialize(TelegraphData data, Vector3 targetScale, Vector3 baseRotation, Transform owner = null, Transform aimTarget = null, Vector3? fixedPos = null, Action onComplete = null, Action onReturnToPool = null)
     {
         CancelAndDisposeToken();
 
@@ -62,28 +63,50 @@ public class TelegraphVisualizer : MonoBehaviour
         gameObject.SetActive(true);
 
         // 1. 스케일 적용
-        transform.localScale = _data.scale;
+        transform.localScale = targetScale;
 
-        // 2. 위치 설정
-        if(data.lookAtTarget && owner != null && aimTarget != null)
+        // 위치 결정 로직
+        switch (data.positionMode)
         {
-            Vector3 center = (owner.position + aimTarget.position) * 0.5f;
-            Vector3 finalPosition = center + Vector3.up * _data.yOffset;
-            transform.position = finalPosition;
-        }
-        else if(aimTarget != null)
-        {
-            transform.position = aimTarget.position;
+            case TelegraphPositionMode.Midpoint:
+                if (owner != null && aimTarget != null)
+                {
+                    Vector3 center = (owner.position + aimTarget.position) * 0.5f;
+                    transform.position = center + Vector3.up * data.yOffset;
+                }
+                break;
+
+            case TelegraphPositionMode.Target:
+                if (aimTarget != null)
+                {
+                    transform.position = aimTarget.position + Vector3.up * data.yOffset;
+                }
+                break;
+
+            case TelegraphPositionMode.Fixed:
+                if (fixedPos.HasValue)
+                {
+                    transform.position = fixedPos.Value + Vector3.up * data.yOffset;
+                }
+                break;
+
+            case TelegraphPositionMode.Owner:
+            default:
+                if (owner != null)
+                {
+                    transform.position = owner.position + Vector3.up * data.yOffset;
+                }
+                break;
         }
 
 
-           
+
 
         // 3. 회전 설정
         if (_data.lookAtTarget && _aimTarget != null)
         {
-            Quaternion lookRot = GetLookRotation(_aimTarget.position);
-            transform.rotation = lookRot * Quaternion.Euler(_data.rotationOffset);
+           
+            transform.rotation = GetLookRotation(_aimTarget.position) * Quaternion.Euler(_data.rotationOffset);
         }
         else
         {

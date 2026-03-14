@@ -26,7 +26,8 @@ public class ExplosionCaster : MonoBehaviour
                 HitContext hitContext = new HitContext
                 {
                     damage = this.damage,
-                    effectData = this.hitEffectData
+                    effectData = this.hitEffectData,
+                    hitPoint = hit.transform.position,
                 };
 
                 hitReceiver.OnHit(hitContext);

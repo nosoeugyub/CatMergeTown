@@ -18,8 +18,8 @@ MonoBehaviour:
     duration: 3
   telegraphData:
     effectPrefabName: TelegraphDash
-    duration: 1.2
-    scale: {x: 10, y: 20, z: 1}
+    duration: 1.5
+    baseScale: {x: 3, y: 3, z: 1}
     overrideMaterial: {fileID: 2100000, guid: 5ce4ac15412effb4e8e9fa2f6f4bf0b3, type: 2}
     startColor: {r: 0.5849056, g: 0.38901743, b: 0.38901743, a: 0.2}
     endColor: {r: 1, g: 0, b: 0, a: 0.8}
@@ -53,6 +53,7 @@ MonoBehaviour:
     lookAtTarget: 1
     trackTarget: 0
     lockYAxis: 1
+    positionMode: 2
   attackData:
     damage: 10
     targetLayer:
@@ -63,13 +64,19 @@ MonoBehaviour:
     effectPrefabName: 
   <hitEffectData>k__BackingField:
     priority: 20
+    particleType: 0
+    effectScale: 0
     knockbackForce: 4
     knockbackDuration: 0.2
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
-    flashColor: {r: 0, g: 0, b: 0, a: 0}
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
     flashDuration: 0
   ignoreConditons: 14
   dashSpeed: 40
   dashRadius: 5
+  maxDashDistance: 15
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0

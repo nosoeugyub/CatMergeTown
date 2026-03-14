@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,20 +10,31 @@ public class HUDDisplay : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playerCurrentHp;
     [SerializeField] private Image expViewer;
 
-    private void OnEnable()
+    private LevelSystem _levelSystem;
+    private IBattleStatus _battleStatus;
+    private bool _isInitialized = false; // 초기화 여부 확인
+
+    public void Init(LevelSystem levelSystem, IBattleStatus battleStatus)
     {
-        BattleManager.Instance.levelSystem.OnExpChanged += IncreaseValue;
+        _levelSystem = levelSystem;
+        _battleStatus = battleStatus;
+
+        // 데이터가 들어온 시점에 이벤트 구독
+        _levelSystem.OnExpChanged += IncreaseValue;
+        _isInitialized = true;
     }
 
     private void OnDisable()
     {
-        BattleManager.Instance.levelSystem.OnExpChanged -= IncreaseValue;
+        if (_levelSystem != null)
+            _levelSystem.OnExpChanged -= IncreaseValue;
     }
 
     private void Update()
     {
-        // GameManager가 싱글톤이라면 이렇게 값만 읽어오는 게 가장 효율적
-        float lefttime = BattleManager.Instance.GetLeftTime();
+        if (!_isInitialized) return;
+
+        float lefttime = _battleStatus.GetLeftTime();
         TimeSpan time = TimeSpan.FromSeconds(lefttime);
         timerText.text = $"{time.Minutes:D2} : {time.Seconds:D2}";
     }

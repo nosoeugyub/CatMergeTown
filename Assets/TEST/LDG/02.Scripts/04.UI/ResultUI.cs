@@ -7,14 +7,21 @@ public class ResultUI : MonoBehaviour
     [SerializeField] private GameObject statTextPrefab; // 텍스트 프리팹
     [SerializeField] private Transform contentParent;   // 스크롤뷰나 패널의 부모
 
+    private StageClearInvoker stageClearInvoker;
+
+    private void Awake()
+    {
+        stageClearInvoker = ServiceLocator.Instance.Get<StageClearInvoker>();
+    }
+
     private void OnEnable()
     {
-        BattleManager.Instance.StageClearInvoker.OnStageCleared += OpenResultPopup;
+        stageClearInvoker.OnStageCleared += OpenResultPopup;
     }
 
     private void OnDisable()
     {
-        BattleManager.Instance.StageClearInvoker.OnStageCleared -= OpenResultPopup;
+        stageClearInvoker.OnStageCleared -= OpenResultPopup;
     }
 
     private void OpenResultPopup(ClearData snapshot)

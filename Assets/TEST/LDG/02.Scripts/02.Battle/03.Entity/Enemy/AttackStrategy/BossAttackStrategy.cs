@@ -54,6 +54,9 @@ public class BossAttackStrategy : IAttackStrategy
         {
             Timer += Time.deltaTime;
 
+            RotateTowardsTarget(context);
+
+
             // 대기 시간이 지났는지 확인
             if (Timer >= WaitTime)
             {
@@ -106,4 +109,23 @@ public class BossAttackStrategy : IAttackStrategy
 
         context.LoseCondition(EnemyCondition.Attack);
     }
+    public void RotateTowardsTarget(Enemy context)
+    {
+        if (context.Target == null) return;
+
+        Vector3 direction = (context.Target.position - context.transform.position).normalized;
+        direction.y = 0; // Y축 회전 방지
+
+        if (direction != Vector3.zero)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            context.transform.rotation = Quaternion.Slerp(
+                context.transform.rotation,
+                targetRotation,
+                Time.deltaTime * 2f
+            );
+        }
+    }
+
+
 }

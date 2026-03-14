@@ -247,11 +247,11 @@ MonoBehaviour:
   weaponPrefab: {fileID: 1865735443027973337, guid: 6e664d8f657e1a946b0060d35bd7c5ef, type: 3}
   hitSound:
     Guid:
-      Data1: 2082073529
-      Data2: 1295426800
-      Data3: -651876470
-      Data4: 781477434
-    Path: event:/SFX/Hit/BeAttacked
+      Data1: 1099559228
+      Data2: 1210081494
+      Data3: 943598256
+      Data4: 795316767
+    Path: event:/SFX/Hit/BeAttacked_Player_Dummy
   deadSound:
     Guid:
       Data1: -571125494
@@ -281,6 +281,7 @@ MonoBehaviour:
   flashModule: {fileID: 0}
   knockbackModule: {fileID: 0}
   textModule: {fileID: 0}
+  particleModule: {fileID: 0}
 --- !u!114 &4583642553571296140
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349,6 +350,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
+  knockbackCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &4996700083109206563
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -384,6 +409,7 @@ MonoBehaviour:
   baseMoveSpeed: 5
   baseAttackCoolDown: 2
   baseAttackRange: 3
+  baseDeathDuration: 3
 --- !u!1 &2768385869476924406
 GameObject:
   m_ObjectHideFlags: 0

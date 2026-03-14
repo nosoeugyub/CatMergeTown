@@ -809,6 +809,8 @@ GameObject:
   - component: {fileID: 8610925870364906441}
   - component: {fileID: 2506693482468798540}
   - component: {fileID: 4903176502956117958}
+  - component: {fileID: 2038752211810926179}
+  - component: {fileID: 1642628827282558800}
   m_Layer: 8
   m_Name: ExplodeEnemy
   m_TagString: Untagged
@@ -897,6 +899,7 @@ MonoBehaviour:
   flashModule: {fileID: 0}
   knockbackModule: {fileID: 0}
   textModule: {fileID: 0}
+  particleModule: {fileID: 0}
 --- !u!114 &2096565785714168227
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -911,6 +914,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
   agent: {fileID: 0}
+  forceMultiplier: 1.5
 --- !u!114 &220241985737567241
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1001,6 +1005,7 @@ MonoBehaviour:
   currentHP: 0
   <enemyType>k__BackingField: 0
   <CurrentCondition>k__BackingField: 0
+  defaultTarget: {fileID: 0}
   speedReferenceName: _Speed
   currentSpeed: 1
 --- !u!114 &1214431752458011810
@@ -1022,6 +1027,8 @@ MonoBehaviour:
     m_Bits: 4294967295
   hitEffectData:
     priority: 10
+    particleType: 0
+    effectScale: 0
     knockbackForce: 2
     knockbackDuration: 0.1
     showDamagePopup: 1
@@ -1044,7 +1051,7 @@ MonoBehaviour:
   telegraphData:
     effectPrefabName: TelegraphAoE
     duration: 2
-    scale: {x: 3, y: 3, z: 3}
+    baseScale: {x: 1, y: 1, z: 1}
     overrideMaterial: {fileID: 0}
     startColor: {r: 1, g: 0, b: 0, a: 0.2}
     endColor: {r: 1, g: 0, b: 0, a: 0.8}
@@ -1078,6 +1085,7 @@ MonoBehaviour:
     lookAtTarget: 0
     trackTarget: 0
     lockYAxis: 1
+    positionMode: 0
   explosionEffectName: Explosion_Effect
 --- !u!114 &8610925870364906441
 MonoBehaviour:
@@ -1114,6 +1122,7 @@ MonoBehaviour:
   baseMoveSpeed: 7
   baseAttackCoolDown: 1.5
   baseAttackRange: 3
+  baseDeathDuration: 0.2
 --- !u!114 &4903176502956117958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1136,6 +1145,32 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 256
+--- !u!114 &2038752211810926179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2337399988977306824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8aab7a74d92a0e4aa72972e1c5d920d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1642628827282558800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2337399988977306824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87cd94f7ea4d39e4e82d71ea8930f615, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetFaction: 0
+  myPriorities: 0500000000000000
 --- !u!1 &2554017284176184960
 GameObject:
   m_ObjectHideFlags: 0

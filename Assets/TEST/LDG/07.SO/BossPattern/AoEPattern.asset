@@ -19,10 +19,10 @@ MonoBehaviour:
   telegraphData:
     effectPrefabName: TelegraphAoE
     duration: 2
-    scale: {x: 5, y: 5, z: 5}
+    baseScale: {x: 1, y: 1, z: 1}
     overrideMaterial: {fileID: 2100000, guid: fa365501aab506040b87d82e4bc8c2f3, type: 2}
-    startColor: {r: 0, g: 0, b: 0, a: 0.2}
-    endColor: {r: 0, g: 0, b: 0, a: 0.8}
+    startColor: {r: 1, g: 0, b: 0, a: 0.2}
+    endColor: {r: 1, g: 0, b: 0, a: 0.8}
     progressCurve:
       serializedVersion: 2
       m_Curve:
@@ -53,6 +53,7 @@ MonoBehaviour:
     lookAtTarget: 0
     trackTarget: 0
     lockYAxis: 1
+    positionMode: 1
   attackData:
     damage: 10
     targetLayer:
@@ -63,12 +64,14 @@ MonoBehaviour:
     effectPrefabName: AoE_Effect
   <hitEffectData>k__BackingField:
     priority: 20
+    particleType: 0
+    effectScale: 0
     knockbackForce: 6
     knockbackDuration: 0.2
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
-    flashColor: {r: 0, g: 0, b: 0, a: 0}
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
     flashDuration: 0
   ignoreConditons: 14
-  explosionRadius: 5
+  explosionRadius: 2

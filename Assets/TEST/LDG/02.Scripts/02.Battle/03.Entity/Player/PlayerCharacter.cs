@@ -1,60 +1,76 @@
-
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using RPGStatSystem;
 
-
-public class PlayerCharacter : Combatant , IExperienceReceiver
+public class PlayerCharacter : Combatant, IExperienceReceiver, IItemGetter, ITargetable, IDependencyInjectable
 {
-    LevelSystem levelSystem;
+    // 의존성 주입을 통해 할당받을 서비스들
+    private LevelSystem _levelSystem;
+    private ItemRepository _itemRepository;
 
-    [field: SerializeField] public GameObject CameraRoot; //Follow 설정
+    [field: SerializeField] public GameObject CameraRoot;
 
-    List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>(); //더미 무기 종류 무기를 몇개 착용할 수 있는지 그런 정보도 나중에 필요
-    [SerializeField] private IGetAnchorPosition anchor;
+    private List<BasePlayerWeapon> weapons = new List<BasePlayerWeapon>();
+    private IGetAnchorPosition _anchor;
     [SerializeField] private EffectPointContainer effectPoints;
 
+    #region ITargetable 구현부
+    public Transform TargetTransform => transform;
+    public Faction TargetFaction => Faction.Player;
+    public bool IsAlive => !isDead;
+    public bool IsStructure => false;
+    public bool IsBoss => false;
+    public bool IsForcedTarget => false;
+    public float CurrentHealth => currentHP;
 
+    public event Action<ITargetable> OnDeath;
+    #endregion
+
+    // 1. 의존성 주입 (활성화 전 호출됨)
+    public override void InjectDependencies(IServiceResolver resolver)
+    {
+        base.InjectDependencies(resolver);
+
+        _levelSystem = resolver.Get<LevelSystem>();
+        _itemRepository = resolver.Get<ItemRepository>();
+
+        // 만약 부모 클래스인 Combatant도 주입이 필요하다면 여기서 호출 가능
+    }
 
     protected override void Start()
     {
         base.Start();
 
-        levelSystem = BattleManager.Instance.levelSystem;
-
-        anchor = GetComponent<IGetAnchorPosition>();
-
+        // 2. 내부 컴포넌트만 초기화
+        _anchor = GetComponent<IGetAnchorPosition>();
         currentHP = characterStats.GetStatValue(StatType.MaxHealth);
+
         if (weaponPrefab != null)
         {
-            SetWeapon(weaponPrefab); //지금은 일단 원래 있는 무기로 설정
+            SetWeapon(weaponPrefab);
         }
 
-       
-
-        //이벤트 구독
         BattleEventBus.Instance.Subscribe<ItemGetEvent>(OnItemGet);
-
     }
 
-    //무기 장착(생성)
     protected virtual void SetWeapon(GameObject weaponPrefab)
     {
         if (weaponPrefab != null)
         {
             this.weaponPrefab = weaponPrefab;
+            var instance = Instantiate(weaponPrefab, weaponObj_Parent);
 
-            Instantiate(weaponPrefab, weaponObj_Parent).TryGetComponent(out BasePlayerWeapon weapon);
-
-            //무기에 현재 플레이어의 트랜스폼 및 타입별 이펙트에 대한 위치 설정
-            weapon.Initialize(this.transform, anchor, effectPoints.GetParticlePoint(weapon.weaponData.W_Type)); 
-            weapons.Add(weapon);
+            if (instance.TryGetComponent(out BasePlayerWeapon weapon))
+            {
+                weapon.Initialize(this.transform, _anchor, effectPoints.GetParticlePoint(weapon.weaponData.W_Type));
+                weapons.Add(weapon);
+            }
         }
     }
+
     public void OnItemGet(ItemGetEvent getEvent)
     {
-        //아이템 획득 또는 기존 아이템 업그레이드 인벤토리 없어서 지금은 단순 무기만
-
         for (int i = 0; i < weapons.Count; i++)
         {
             if (getEvent.battleItemID == weapons[i].weaponData.ID)
@@ -64,16 +80,18 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
             }
         }
 
-        //신규 무기 장착
-        GameObject newWeaponOBJ = BattleManager.Instance.itemDataDic[getEvent.battleItemID].itemPrefab;
-        SetWeapon(newWeaponOBJ);
-
+        // 3. 주입받은 리포지토리를 통해 아이템 데이터 접근
+        if (_itemRepository != null && _itemRepository._itemDataDic.TryGetValue(getEvent.battleItemID, out var itemData))
+        {
+            SetWeapon(itemData.itemPrefab);
+        }
     }
 
     public override void Die()
     {
-        //사망 애니메이션 출력
-        //게임 오버 이벤트
+        if (isDead) return;
+        isDead = true;
+        OnDeath?.Invoke(this);
     }
 
     public override void BeAttacked(float damage)
@@ -81,16 +99,14 @@ public class PlayerCharacter : Combatant , IExperienceReceiver
         isAttacked = true;
     }
 
-    public bool CanReceiveExperience => levelSystem.CanGetExp;
+    // 4. 주입받은 LevelSystem 활용
+    public bool CanReceiveExperience => _levelSystem != null && _levelSystem.CanGetExp;
 
     public void AddExperience(double amount)
     {
-        levelSystem.AddExp(amount);
+        _levelSystem?.AddExp(amount);
     }
-    //자동 공격이라 의미 없음
-    public override void Attack()
-    {}
-    //이동 로직 별도.
-    public override void Move()
-    {}
+
+    public override void Attack() { }
+    public override void Move() { }
 }

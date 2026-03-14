@@ -23,8 +23,10 @@ MonoBehaviour:
   <EvolutionWeapon>k__BackingField: {fileID: 0}
   <hitEffectData>k__BackingField:
     priority: 20
+    particleType: -1
+    effectScale: 0
     knockbackForce: 4
-    knockbackDuration: 0.2
+    knockbackDuration: 0.3
     showDamagePopup: 1
     popupLifetime: 0.6
     popupRandomOffset: {x: 0.2, y: 0.1}
