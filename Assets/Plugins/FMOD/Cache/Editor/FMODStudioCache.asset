@@ -177,7 +177,11 @@ MonoBehaviour:
   Name: Master.strings
   StudioPath: bank:/Master.strings
 <<<<<<< HEAD
+<<<<<<< HEAD
   lastModified: 639090960842643067
+=======
+  lastModified: 639054673650527760
+>>>>>>> parent of af05be8 (캐릭터 수정)
 =======
   lastModified: 639054673650527760
 >>>>>>> parent of af05be8 (캐릭터 수정)
@@ -247,7 +251,11 @@ MonoBehaviour:
   - {fileID: -3634135412777686781}
   cacheVersion: 131856
 <<<<<<< HEAD
+<<<<<<< HEAD
   cacheTime: 639090960842693144
+=======
+  cacheTime: 639054673650540561
+>>>>>>> parent of af05be8 (캐릭터 수정)
 =======
   cacheTime: 639054673650540561
 >>>>>>> parent of af05be8 (캐릭터 수정)
@@ -337,7 +345,11 @@ MonoBehaviour:
   Name: SFX
   StudioPath: bank:/SFX
 <<<<<<< HEAD
+<<<<<<< HEAD
   lastModified: 639090960842693144
+=======
+  lastModified: 639054673650540561
+>>>>>>> parent of af05be8 (캐릭터 수정)
 =======
   lastModified: 639054673650540561
 >>>>>>> parent of af05be8 (캐릭터 수정)
@@ -464,7 +476,11 @@ MonoBehaviour:
   Name: BGM
   StudioPath: bank:/BGM
 <<<<<<< HEAD
+<<<<<<< HEAD
   lastModified: 639090960842590437
+=======
+  lastModified: 639054673650517372
+>>>>>>> parent of af05be8 (캐릭터 수정)
 =======
   lastModified: 639054673650517372
 >>>>>>> parent of af05be8 (캐릭터 수정)
