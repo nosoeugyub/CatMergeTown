@@ -3,50 +3,71 @@
 > 이 문서는 Claude와 GPT가 번갈아 작업할 때 공유하는 **단일 진실 소스**다.
 > 작업을 마치면 맨 아래 **작업 로그**에 한 줄 추가하고, 구조를 바꿨다면 해당 섹션도 갱신한다.
 
-## 1. 게임 루프 (현재 구현)
+## 1. 컨셉 / 게임 루프 — "냥이 원정대" (세븐나이츠 키우기 스타일)
 
-용병단(기사·궁수)이 마을 입구에서 적을 **자동 공격** → 처치 시 **골드/나무** 획득 → 다음 지역(스테이지)으로 진행.
-- 골드: 기사/궁수 **강화** (공격력 증가, 비용은 레벨마다 증가)
-- 나무: **여관 복구**(공격 속도 x1.25), **작업장 복구**(처치 골드 x1.5) — 폐허 → 건물로 바뀌며 상태 저장
-- **연계 스킬** 버튼: 쿨다운 8초, 큰 데미지
-- 5 스테이지마다 **보스**(HP x3, 보상 x3)
-- **방치 보상**: 마지막 접속 이후 시간(최대 8시간) × 분당 골드/나무
-- 진행 상황은 `PlayerPrefs`의 `IdleRpg_Save_v1` 키에 JSON으로 자동 저장(10초마다 + 일시정지/종료 시)
+플레이어 캐릭터인 **고양이(Suriyun Pspsps Chibi_Cat)** 5마리 원정대가 **투구 쓴 왕국 경비대(Castle Guard)**를 뚫고 진격한다.
+
+- **자동 전진 → 웨이브 조우 → 자동 전투**가 끝없이 반복 (무한 스크롤 길)
+- 적 처치 시 **골드** + **처치 게이지** 상승 → 게이지가 차면 **보스 도전**
+  - 자동 보스 ON이면 웨이브 정리 후 자동 도전, OFF면 `보스 도전` 버튼
+  - 보스: 제한 시간 40초, 졸개 2마리 동반. 처치 시 다음 스테이지(`1-1` → `1-2` …), 골드 + 보석
+  - **실패**(시간 초과/전멸) 시 자동 보스가 꺼지고 같은 스테이지 반복 사냥 → 성장 후 재도전
+- **진형**: 전열(전사·탱커) / 후열(궁수·마법사·힐러), 적은 가까운 영웅을 노리고 탱커 스킬로 어그로
+- **스킬**: 영웅별 1개, 쿨다운, **자동 스킬** 토글 또는 하단 스킬 버튼으로 수동 시전
+  - Strike(단일 강타) / AreaBlast(적 전체) / HealAll(아군 전체 회복) / Guard(보호막 + 도발)
+- **성장**: 골드로 영웅 **레벨업**(공격/체력 +12%/Lv), 골드로 **영웅 영입**(까망 300 / 루나 1,500 / 모찌 4,000)
+- 웨이브 클리어 시 생존 영웅 25% 회복, 쓰러진 영웅 30% 부활. 전멸 시 2초 후 전원 부활하고 재진격
+- **x2 배속**, **방치 보상**(접속 종료 시간 × 분당 6마리 처치 골드, 최대 8시간)
+- 저장: `PlayerPrefs` `IdleRpg_Save_v2` (JSON, 10초마다 + 일시정지/종료 시)
+
+### 영웅
+
+| ID | 이름 | 직업 | 모델 | 스킬 | 시작 |
+|---|---|---|---|---|---|
+| cheese | 치즈 | 전사 | Chibi_Cat_01 (플레이어 캐릭터) + 나무 몽둥이 | 냥냥 펀치 (Strike) | O |
+| calico | 삼색 | 궁수 | Chibi_Cat_03 | 화살비 (AreaBlast) | O |
+| kkamang | 까망 | 탱커 | Chibi_Cat_02 + 프라이팬 | 냥철벽 (Guard) | 영입 |
+| luna | 루나 | 마법사 | Chibi_Cat_05 | 별똥별 (AreaBlast) | 영입 |
+| mochi | 모찌 | 힐러 | Chibi_Cat_07 | 츄르 파티 (HealAll) | 영입 |
+
+### 적
+- 왕국 창병 `Castle Guard/M02` (근접), 왕국 궁병 `Castle Guard Archer/M03` (원거리), 보스 경비대장 `Dragoon/F02`
 
 ## 2. 실행 방법
 
-1. Unity에서 메뉴 **`IdleRpg > Build Main Scene`** 실행 → `Assets/01.Scene/Main.unity`가 열리고 계층이 생성·저장된다.
-2. Play.
-3. 세이브 초기화: 메뉴 **`IdleRpg > Delete Save Data`** 또는 GameManager 컴포넌트 우클릭 → `Debug/Reset Save`.
-4. 치트: GameManager 컴포넌트 우클릭 → `Debug/+1000 Gold +100 Wood` (Play 중).
+1. Unity 메뉴 **`IdleRpg > Build Main Scene`** → `Assets/01.Scene/Main.unity` 생성·저장
+2. **Game 뷰 해상도를 1080x1920(세로)** 로 설정 (또는 Device Simulator). 가로 화면에선 UI가 겹친다.
+3. Play
+4. 세이브 초기화: **`IdleRpg > Delete Save Data`** / GameManager 우클릭 → `Debug/Reset Save`
+5. 치트(Play 중 GameManager 우클릭): `Debug/+10000 Gold`, `Debug/Fill Boss Gauge`
+6. 밸런스/영웅 데이터를 기본값으로: **`IdleRpg > Reset Balance and Hero Data`**
 
-> ⚠️ 빌더는 `[Systems]`, `[World]`, `[UI]` 루트를 **지우고 다시 만든다**. 씬에서 손으로 배치한 내용은 재빌드 시 사라지므로,
-> 배치를 확정하고 싶으면 빌더 코드(`IdleRpgSceneBuilder.cs`)의 좌표를 수정하거나, 더 이상 빌더를 돌리지 않는다.
-> 밸런스 에셋(`IdleBalance.asset`)은 이미 있으면 **덮어쓰지 않는다**.
+> ⚠️ 빌더는 `[Systems]`, `[World]`, `[UI]` 루트를 **지우고 다시 만든다**. 씬에서 손으로 바꾼 배치는 사라진다.
+> `IdleBalance.asset`(dataVersion 2 이상), `HeroDatabase.asset`은 이미 있으면 **덮어쓰지 않는다** — 수치 조정은 에셋에서.
+> 프로젝트 설정(화면 방향 등)은 MainScene과 공유라 건드리지 않았다.
 
 ## 3. 씬 계층 (Main.unity)
 
 ```
-Main Camera / Directional Light      (빌더가 위치·각도만 조정)
+Main Camera                          BattleCamera (파티 x축 추적), 자식 Backdrop(먼 산)
+Directional Light
 [Systems]
   └ GameManager                      IdleGameManager + BattleController
 [World]
-  ├ Environment                      Ground, Road, Village Path, Nature(나무·덤불·돌), Props
-  ├ Village
-  │   ├ Building - 여관              BuildingSlot (Ruined / Restored 자식 토글)
-  │   └ Building - 작업장            BuildingSlot
-  ├ Party
-  │   ├ Knight                       Suriyun M02 + UnitAnimator + HeroUnit
-  │   └ Archer                       Suriyun M03 + UnitAnimator + HeroUnit
+  ├ Environment                      ScrollingGround + Segment 0~3 (길/풀밭/나무/바위, 지나가면 앞으로 재배치)
   └ Battlefield
-      ├ EnemySpawnPoint
-      └ Enemies                      (런타임에 적 생성)
+      ├ PartyAnchor                  진형 기준점 (전진하며 이동)
+      ├ Heroes                       (런타임 생성)
+      └ Enemies                      (런타임 생성)
 [UI]
-  ├ HUD Canvas                       IdleHud (1600x900 기준, ScreenSpaceOverlay)
-  │   ├ Damage Popups                DamagePopupSpawner
-  │   ├ Top Bar                      타이틀 / 지역 / 골드 / 나무
-  │   ├ Enemy Panel                  이름 / HP바
-  │   └ Bottom Panel                 파티 정보 / 상태 메시지 / 버튼 5개
+  ├ HUD Canvas                       IdleHud (1080x1920, ScreenSpaceOverlay)
+  │   ├ HP Bars / Popups             HpBarLayer, DamagePopupSpawner
+  │   ├ Top Bar                      골드 / 보석 / 전투력
+  │   ├ Stage Panel                  스테이지명, 처치 게이지, 자동 보스, 보스 도전
+  │   ├ Boss Panel                   보스 HP / 남은 시간 (보스전에만 표시)
+  │   ├ Speed / Auto Skill           우측 토글
+  │   ├ Banner                       "1-1 클리어!" 등 중앙 배너
+  │   └ Bottom Panel                 상태 메시지 / 스킬 버튼 5 / 영웅 행 5 (레벨업·영입)
   └ EventSystem
 ```
 
@@ -54,68 +75,63 @@ Main Camera / Directional Light      (빌더가 위치·각도만 조정)
 
 | 폴더 | 파일 | 역할 |
 |---|---|---|
-| Core | `IdleGameManager.cs` | 진입점. 세이브 데이터 소유, 재화·강화·건물 규칙, `StateChanged`/`Message` 이벤트 |
-| Core | `IdleBalanceConfig.cs` | 밸런스 ScriptableObject (`Assets/10.SO/IdleRpg/IdleBalance.asset`) |
-| Core | `IdleSaveData.cs` | 저장 데이터 + `IdleSaveSystem`(PlayerPrefs JSON) |
+| Core | `IdleGameManager.cs` | 진입점. 세이브 소유, 골드/보석/레벨업/영입/스테이지/토글 규칙, `StateChanged`·`Message`·`Banner` 이벤트 |
+| Core | `IdleBalanceConfig.cs` | 밸런스 SO (`Assets/10.SO/IdleRpg/IdleBalance.asset`) |
+| Core | `HeroDatabase.cs` | 영웅 SO (`Assets/10.SO/IdleRpg/HeroDatabase.asset`) + `HeroDefinition`/`SkillDefinition`/`EnemyDefinition` |
+| Core | `IdleSaveData.cs` | 저장 데이터 + `IdleSaveSystem` |
 | Core | `OfflineReward.cs` | 방치 보상 계산(순수 함수) |
-| Battle | `BattleController.cs` | 적 스폰, 영웅 자동 공격, 스킬, 처치 이벤트 |
-| Battle | `HeroUnit.cs` / `EnemyUnit.cs` | 유닛 단위 연출·HP |
-| Battle | `UnitAnimator.cs` | 상태 이름으로 애니 재생 (`Idle/Attack/Shoot/Skill/Hit/Die/Victory`) |
-| Battle | `ArrowFx.cs` | 임시 화살 연출 |
-| Village | `BuildingSlot.cs` | 폐허/복구 비주얼 토글 |
-| UI | `IdleHud.cs` / `DamagePopupSpawner.cs` | HUD 바인딩, 데미지 숫자 |
-| Common | `PrototypeVisuals.cs` | 머티리얼 생성, 높이 맞추기(FitToHeight) |
-| Editor | `IdleRpgSceneBuilder.cs` | 씬/애니메이터/밸런스 에셋 생성 |
+| Battle | `BattleController.cs` | 페이즈(Advancing/Fighting/Boss/Regrouping), 진형, 타겟팅, 웨이브/보스 스폰, 스킬 시전 |
+| Battle | `CombatUnit.cs` | 영웅·적 공용 유닛: 이동, 평타(치명타 12%), 피격, 보호막, 회복, 사망/부활 |
+| Battle | `UnitAnimator.cs` | 상태 이름 재생 + `Moving` 파라미터 |
+| Battle | `BattleCamera.cs` / `ScrollingGround.cs` | 카메라 추적 / 무한 길 |
+| Battle | `ArrowFx.cs` | 임시 화살·마법구 투사체 |
+| UI | `IdleHud.cs` / `HpBarLayer.cs` / `DamagePopupSpawner.cs` | HUD 바인딩 / 머리 위 HP바 / 데미지·회복·스킬명 팝업 |
+| Common | `PrototypeVisuals.cs` | 머티리얼 생성, FitToHeight |
+| Editor | `IdleRpgSceneBuilder.cs` | 씬, 애니메이터 2종, 데이터 에셋 생성 |
 
-**의존 방향 (지킬 것):** `UI → Core ← Battle/Village`. 
-- 상태 변경은 반드시 `IdleGameManager` API를 통해서만 (`UpgradeHero`, `Repair`, `UseSkill`, `HandleEnemyKilled`).
-- UI는 이벤트를 구독해서 **표시만** 한다. UI에서 `Data`를 직접 수정하지 않는다.
-- 수치는 코드에 하드코딩하지 말고 `IdleBalanceConfig`에 필드를 추가한다.
+**의존 방향 (지킬 것):** `UI → Core ↔ Battle`
+- 재화/레벨/진행 변경은 반드시 `IdleGameManager` API로 (`LevelUp`, `Recruit`, `ChallengeBoss`, `Handle*`).
+- 전투 내 상태(유닛 HP, 페이즈)는 `BattleController`가 소유. UI는 이벤트를 구독해 **표시만** 한다.
+- 수치는 하드코딩하지 말고 `IdleBalanceConfig` / `HeroDatabase`에 필드를 추가한다.
+- HUD 영웅 행/스킬 버튼은 `HeroDatabase.heroes` **순서(인덱스)** 에 대응 (현재 5칸).
 
-**생성되는 에셋**
-- `Assets/12.Animator/IdleRpg/IdleUnit.controller` — Suriyun `Animations_v3` 클립으로 만든 단순 컨트롤러 (빌드할 때마다 재생성).
-  원본 `Animations_check.controller`는 int 파라미터 방식이라 코드에서 다루기 어려워 사용하지 않음.
-- `Assets/05.Materials/IdleRpg/*.mat` — 지면/길/폐허 임시 머티리얼
+**생성 에셋**
+- `Assets/12.Animator/IdleRpg/IdleCat.controller` (Pspsps `Anim_Chibi@*`), `IdleSD.controller` (`AnimSD@*`) — 빌드 때마다 재생성
+  - 상태: `Idle`↔`Run`(Moving bool), 원샷 `Attack/Shoot/Skill/Hit/Victory` → Idle 복귀, `Die`
+- `Assets/05.Materials/IdleRpg/*.mat`
 
-## 5. 사용 에셋
+## 5. 협업 규칙 (Claude / GPT 공통)
 
-- 영웅: `Suriyun/Characters/Castle Guard/M02`(기사), `Castle Guard Archer/M03`(궁수)
-- 적: `RedKnight/M05`(숲 도적), `RedMage/F05`(붉은 마법사), 보스 `Dragoon/F02`(용기병 두목)
-- 건물: `Suntail Village/Prefabs/Buildings/House_2`(여관), `House_4`(작업장)
-- 자연/소품: `Suntail Village/Prefabs/Nature/*`, `Environment/*`, `Props/*`
-- 폰트: `Assets/07.Asset/Font/NotoSansCJKkr-Black.otf` (UGUI Text, 한글 TMP 폰트 에셋이 없어서 Legacy Text 사용)
-- 에셋 스케일이 제각각이라 빌더/스폰 시 `PrototypeVisuals.FitToHeight`로 높이를 맞춘다 (영웅 1.6, 건물 4.5).
+1. **작업 범위**: 이 폴더와 `Main.unity`만. `MainScene.unity`와 기존 농장 게임 코드(`02.Script/NSY`, `TEST/` 등)는 건드리지 않는다. (`AttackTestPlayer` 등 기존 플레이어 프리팹은 게임플레이 스크립트가 많이 붙어 있어 쓰지 않고 원본 Pspsps 모델을 사용)
+2. **씬 파일 동시 편집 금지**: 씬 구조 변경은 **빌더 코드로** 하고 씬은 빌더로 재생성한다.
+3. **한 번에 한 AI가 한 영역**: 작업 전 아래 "진행 중"에 담당/영역을 적는다.
+4. 새 스크립트는 `namespace IdleRpg`, MonoBehaviour는 **파일명 = 클래스명**.
+5. 컴파일 확인 후 커밋, 메시지 접두어 `[Proto]`.
+6. 세이브 구조(`IdleSaveData`) 필드는 추가만, 이름 변경/삭제 금지 — 필요하면 키 버전을 올린다(현재 `v2`).
 
-## 6. 협업 규칙 (Claude / GPT 공통)
-
-1. **작업 범위**: 이 폴더(`Assets/02.Script/Prototype/`)와 `Main.unity`만. `MainScene.unity`와 기존 농장 게임 코드(`02.Script/NSY` 등)는 건드리지 않는다.
-2. **씬 파일 동시 편집 금지**: `Main.unity`는 머지가 거의 불가능하다. 씬 구조 변경은 가능한 한 **빌더 코드로** 하고, 씬은 빌더로 재생성한다.
-3. **한 번에 한 AI가 한 영역**: 작업 시작 전 아래 "진행 중" 칸에 담당/영역을 적는다. 겹치면 먼저 적은 쪽 우선.
-4. 새 스크립트는 `namespace IdleRpg` 안에, 적절한 하위 폴더에 둔다.
-5. 컴파일 확인 후 커밋. 커밋 메시지에 `[Proto]` 접두어.
-6. 세이브 구조(`IdleSaveData`)에 필드를 추가할 때는 기본값이 안전해야 한다(구 세이브 호환). 필드 이름 변경/삭제 금지 — 필요하면 키 버전을 `v2`로 올린다.
-
-## 7. 진행 중
+## 6. 진행 중
 
 | 담당 | 영역 | 상태 |
 |---|---|---|
 | - | - | - |
 
-## 8. 다음 작업 후보
+## 7. 다음 작업 후보
 
-- [ ] Unity에서 빌드 후 Game 뷰 확인 (16:9, 좁은 화면). 카메라/UI 위치 미세 조정 — 빌더 `ConfigureCameraAndLight`, `BuildHud`
-- [ ] 영웅 공격 시 앞으로 살짝 돌진했다가 복귀하는 연출
-- [ ] 적이 영웅을 반격(영웅 HP, 패배 시 이전 지역으로 후퇴)
-- [ ] 히트 이펙트 교체 (`Hovl Studio` 파티클), 화살 프리팹 교체 (`Castle Guard Archer/Prefab/ArrowMG`)
-- [ ] 방치 보상 팝업 UI (지금은 하단 메시지로만 표시)
-- [ ] 용병 추가 (`RedKnight`, `Archbishop`, `Nana` 등) + 고용 버튼
-- [ ] 건물 레벨(복구 이후 추가 업그레이드)
-- [ ] 큰 숫자 표기 (`02.Script/NSY/Templete/Common/LargeNumber.cs` 재사용 검토)
-- [ ] 세로(포트레이트) 모바일 레이아웃 여부 결정 — 현재 가로 1600x900 기준
+- [ ] Unity에서 빌드 후 1080x1920 Game 뷰 확인 — 카메라(`CameraOffset`, 각도 27°), 캐릭터 크기(`heroHeight`, 적 `height`), 무기 위치/각도 조정
+- [ ] 밸런스 1차 튜닝 (1-1 보스가 레벨업 2~4회 후 깨지는지)
+- [ ] 소환(가챠): 보석으로 영웅 획득 + 중복 시 별(성급) 상승 — 지금은 보석이 쌓이기만 함
+- [ ] 스킬 컷인 연출(초상화 + 스킬명 띠), 히트 이펙트(`Hovl Studio`)
+- [ ] 영웅 장비/훈련(공격·체력 별도 강화) 탭, 하단 메뉴 탭화
+- [ ] 레벨업 x1/x10/MAX 일괄 버튼
+- [ ] 방치 보상 팝업(상자 수령 UI)
+- [ ] 큰 숫자 표기(1.2만, 3.4억) — `02.Script/NSY/Templete/Common/LargeNumber.cs` 재사용 검토
+- [ ] 6번째 이상 영웅 지원 (HUD 행 스크롤)
 
-## 9. 작업 로그
+## 8. 작업 로그
 
 | 날짜 | 작업자 | 내용 |
 |---|---|---|
 | 2026-10-17 | GPT | 단일 스크립트 `IdleRpgPrototype.cs`로 런타임 생성 프로토타입 작성 |
-| 2026-10-17 | Claude | 역할별 스크립트로 분리(Core/Battle/Village/UI), 에디터 빌더로 씬 계층을 실제 저장하도록 변경, 세이브/방치보상/보스/작업장/스킬 쿨다운/데미지 숫자/전용 애니메이터 추가. 기존 `IdleRpgPrototype.cs`, `IdleRpgPrototypeBuilder.cs` 삭제 |
+| 2026-10-17 | Claude | 역할별 스크립트로 분리, 에디터 빌더로 씬 계층 저장, 세이브/방치보상/보스/스킬 쿨다운/데미지 숫자/전용 애니메이터 추가 |
+| 2026-10-17 | GPT | Unity `IdleRpgSceneBuilder.Build` 실행, `Main.unity`에 월드·파티·전투·HUD 계층 생성 및 저장 |
+| 2026-10-17 | Claude | **컨셉 변경**: 마을 방어 → "냥이 원정대"(세븐나이츠 키우기 스타일). 영웅=플레이어 고양이 5종, 적=투구 경비대. 5인 진형, 자동 전진/웨이브/처치 게이지/보스 도전(제한시간), 적 반격·전멸/부활, 스킬 4종+자동 스킬, 레벨업/영입, x2 배속, HP바, 세로 1080x1920 HUD, 무한 스크롤 지형. `HeroUnit`/`EnemyUnit`/`BuildingSlot` 삭제 → `CombatUnit`, 세이브 키 v2 |

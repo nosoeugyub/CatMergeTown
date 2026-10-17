@@ -2,65 +2,69 @@ using UnityEngine;
 
 namespace IdleRpg
 {
-    /// <summary>프로토타입 밸런스 수치. 기획 조정은 이 에셋에서만 한다.</summary>
+    /// <summary>전투/성장 밸런스 수치. 기획 조정은 이 에셋(Assets/10.SO/IdleRpg/IdleBalance.asset)에서 한다.</summary>
     [CreateAssetMenu(menuName = "IdleRpg/Balance Config", fileName = "IdleBalance")]
     public sealed class IdleBalanceConfig : ScriptableObject
     {
-        [Header("시작 재화")]
-        public int startGold = 30;
-        public int startWood = 0;
+        [HideInInspector] public int dataVersion;
 
-        [Header("영웅")]
-        public int heroBaseDamage = 5;
-        public int heroDamagePerLevel = 2;
-        public float heroAttackInterval = 1.2f;
-        public int upgradeBaseCost = 20;
-        public float upgradeCostGrowth = 1.35f;
+        [Header("시작")]
+        public int startGold = 100;
+        public int startGems = 0;
 
-        [Header("적 / 스테이지")]
-        public int enemyBaseHp = 30;
-        public int enemyHpPerStage = 12;
-        public int goldRewardBase = 12;
-        public int goldRewardPerStage = 3;
-        public int woodRewardPerKill = 2;
-        public float respawnDelay = 0.8f;
-        [Tooltip("N 스테이지마다 보스")]
-        public int bossEveryStages = 5;
-        public float bossHpMultiplier = 3f;
+        [Header("영웅 성장")]
+        [Tooltip("레벨당 공격력/체력 증가율")]
+        public float heroStatGrowth = 0.12f;
+        public int levelUpBaseCost = 10;
+        public float levelUpCostGrowth = 1.11f;
 
-        [Header("스킬")]
-        public int skillBaseDamage = 18;
-        public int skillDamagePerLevel = 3;
-        public float skillCooldown = 8f;
+        [Header("스테이지")]
+        [Tooltip("보스 도전까지 필요한 처치 수")]
+        public int killsToBoss = 12;
+        public int stagesPerChapter = 10;
+        public int minEnemiesPerWave = 2;
+        public int maxEnemiesPerWave = 4;
+        public float waveSpacing = 9f;
+        public float advanceSpeed = 2.6f;
 
-        [Header("건물")]
-        public int innRepairWoodCost = 8;
-        [Tooltip("여관 복구 시 영웅 공격 속도 배율")]
-        public float innAttackSpeedBonus = 1.25f;
-        public int workshopRepairWoodCost = 20;
-        [Tooltip("작업장 복구 시 처치 보상 골드 배율")]
-        public float workshopGoldBonus = 1.5f;
+        [Header("적 스케일링")]
+        public float enemyHpGrowth = 1.17f;
+        public float enemyAtkGrowth = 1.14f;
+
+        [Header("보스")]
+        public float bossHpMultiplier = 14f;
+        public float bossAtkMultiplier = 2.2f;
+        public float bossTimeLimit = 40f;
+        public int bossGemReward = 10;
+
+        [Header("보상")]
+        public int goldPerKillBase = 4;
+        public float goldGrowth = 1.13f;
+        public float bossGoldMultiplier = 15f;
+
+        [Header("회복")]
+        [Tooltip("웨이브 클리어 시 생존 영웅 회복 비율")]
+        public float waveClearHeal = 0.25f;
+        [Tooltip("웨이브 클리어 시 쓰러진 영웅 부활 체력 비율")]
+        public float waveClearRevive = 0.3f;
+        public float wipeRetryDelay = 2f;
 
         [Header("방치 보상")]
         public int offlineCapSeconds = 28800;
-        public int offlineGoldPerMinute = 12;
-        public int offlineWoodPerMinute = 1;
+        [Tooltip("방치 중 분당 처치 수로 환산")]
+        public float offlineKillsPerMinute = 6f;
 
-        public int UpgradeCost(int level) => Mathf.RoundToInt(upgradeBaseCost * Mathf.Pow(upgradeCostGrowth, level - 1));
-        public int HeroDamage(int level) => heroBaseDamage + heroDamagePerLevel * (level - 1);
-        public int SkillDamage(int level) => skillBaseDamage + skillDamagePerLevel * level;
-        public bool IsBossStage(int stage) => bossEveryStages > 0 && stage % bossEveryStages == 0;
+        public float LevelScale(int level) => 1f + heroStatGrowth * (level - 1);
+        public int LevelUpCost(int level) => Mathf.RoundToInt(levelUpBaseCost * Mathf.Pow(levelUpCostGrowth, level - 1));
+        public float EnemyHpScale(int stage) => Mathf.Pow(enemyHpGrowth, stage - 1);
+        public float EnemyAtkScale(int stage) => Mathf.Pow(enemyAtkGrowth, stage - 1);
+        public int GoldPerKill(int stage) => Mathf.RoundToInt(goldPerKillBase * Mathf.Pow(goldGrowth, stage - 1));
 
-        public int EnemyHp(int stage)
+        public string StageLabel(int stage)
         {
-            int hp = enemyBaseHp + enemyHpPerStage * (stage - 1);
-            return IsBossStage(stage) ? Mathf.RoundToInt(hp * bossHpMultiplier) : hp;
-        }
-
-        public int GoldReward(int stage)
-        {
-            int gold = goldRewardBase + goldRewardPerStage * stage;
-            return IsBossStage(stage) ? gold * 3 : gold;
+            int chapter = (stage - 1) / stagesPerChapter + 1;
+            int sub = (stage - 1) % stagesPerChapter + 1;
+            return chapter + "-" + sub;
         }
     }
 }
