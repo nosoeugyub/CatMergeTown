@@ -159,7 +159,7 @@ public static class IdleRpgSceneBuilder
         database.heroes.Add(Hero("cheese", "치즈", HeroClass.Warrior, "Chibi_Cat_01", "Baton_wood", new Color(1f, 0.75f, 0.3f),
             14f, 160f, 1.0f, 1.4f, false, "냥냥 펀치", SkillType.Strike, 4f, 8f, true, 0, 0));
         database.heroes.Add(Hero("calico", "삼색", HeroClass.Archer, "Chibi_Cat_03", null, new Color(0.55f, 0.85f, 0.45f),
-            12f, 90f, 1.1f, 6f, true, "화살비", SkillType.AreaBlast, 1.8f, 10f, true, 0, 2));
+            12f, 90f, 1.1f, 6f, true, "화살비", SkillType.AreaBlast, 1.8f, 10f, false, 100, 2));
         database.heroes.Add(Hero("kkamang", "까망", HeroClass.Tank, "Chibi_Cat_02", "Pan", new Color(0.55f, 0.6f, 0.75f),
             7f, 320f, 1.3f, 1.4f, false, "냥철벽", SkillType.Guard, 8f, 12f, false, 300, 1));
         database.heroes.Add(Hero("luna", "루나", HeroClass.Mage, "Chibi_Cat_05", null, new Color(0.7f, 0.5f, 1f),

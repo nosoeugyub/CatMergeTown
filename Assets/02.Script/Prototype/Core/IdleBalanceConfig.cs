@@ -22,7 +22,7 @@ namespace IdleRpg
         [Tooltip("보스 도전까지 필요한 처치 수")]
         public int killsToBoss = 12;
         public int stagesPerChapter = 10;
-        public int minEnemiesPerWave = 2;
+        public int minEnemiesPerWave = 1;
         public int maxEnemiesPerWave = 4;
         public float waveSpacing = 9f;
         public float advanceSpeed = 2.6f;
@@ -32,8 +32,8 @@ namespace IdleRpg
         public float enemyAtkGrowth = 1.14f;
 
         [Header("보스")]
-        public float bossHpMultiplier = 14f;
-        public float bossAtkMultiplier = 2.2f;
+        public float bossHpMultiplier = 8f;
+        public float bossAtkMultiplier = 1.6f;
         public float bossTimeLimit = 40f;
         public int bossGemReward = 10;
 

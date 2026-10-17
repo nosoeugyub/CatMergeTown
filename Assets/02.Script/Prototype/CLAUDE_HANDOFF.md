@@ -1,7 +1,7 @@
 # Idle RPG 프로토타입 — AI 협업 핸드오프 (Claude ↔ GPT)
 
 > 이 문서는 Claude와 GPT가 번갈아 작업할 때 공유하는 **단일 진실 소스**다.
-> 작업을 마치면 맨 아래 **작업 로그**에 한 줄 추가하고, 구조를 바꿨다면 해당 섹션도 갱신한다.
+> 작업을 마칠 때마다 맨 아래 **작업 로그**에 날짜·작업자·변경 내용을 한 줄 추가한다. 씬/에셋만 수정한 작업과 플레이 스타일 조정도 예외 없이 기록하며, 컨셉·구조·실행 방법이 달라졌다면 관련 섹션도 함께 갱신한다.
 
 ## 1. 컨셉 / 게임 루프 — "냥이 원정대" (세븐나이츠 키우기 스타일)
 
@@ -15,7 +15,7 @@
 - **진형**: 전열(전사·탱커) / 후열(궁수·마법사·힐러), 적은 가까운 영웅을 노리고 탱커 스킬로 어그로
 - **스킬**: 영웅별 1개, 쿨다운, **자동 스킬** 토글 또는 하단 스킬 버튼으로 수동 시전
   - Strike(단일 강타) / AreaBlast(적 전체) / HealAll(아군 전체 회복) / Guard(보호막 + 도발)
-- **성장**: 골드로 영웅 **레벨업**(공격/체력 +12%/Lv), 골드로 **영웅 영입**(까망 300 / 루나 1,500 / 모찌 4,000)
+- **성장**: 골드로 영웅 **레벨업**(공격/체력 +12%/Lv), 골드로 **영웅 영입**(삼색 100 / 까망 300 / 루나 1,500 / 모찌 4,000). **치즈 1마리로 시작**, 웨이브 크기는 파티 인원에 맞춰 늘어남
 - 웨이브 클리어 시 생존 영웅 25% 회복, 쓰러진 영웅 30% 부활. 전멸 시 2초 후 전원 부활하고 재진격
 - **x2 배속**, **방치 보상**(접속 종료 시간 × 분당 6마리 처치 골드, 최대 8시간)
 - 저장: `PlayerPrefs` `IdleRpg_Save_v2` (JSON, 10초마다 + 일시정지/종료 시)
@@ -25,7 +25,7 @@
 | ID | 이름 | 직업 | 모델 | 스킬 | 시작 |
 |---|---|---|---|---|---|
 | cheese | 치즈 | 전사 | Chibi_Cat_01 (플레이어 캐릭터) + 나무 몽둥이 | 냥냥 펀치 (Strike) | O |
-| calico | 삼색 | 궁수 | Chibi_Cat_03 | 화살비 (AreaBlast) | O |
+| calico | 삼색 | 궁수 | Chibi_Cat_03 | 화살비 (AreaBlast) | 영입 100 |
 | kkamang | 까망 | 탱커 | Chibi_Cat_02 + 프라이팬 | 냥철벽 (Guard) | 영입 |
 | luna | 루나 | 마법사 | Chibi_Cat_05 | 별똥별 (AreaBlast) | 영입 |
 | mochi | 모찌 | 힐러 | Chibi_Cat_07 | 츄르 파티 (HealAll) | 영입 |
@@ -49,7 +49,7 @@
 ## 3. 씬 계층 (Main.unity)
 
 ```
-Main Camera                          BattleCamera (파티 x축 추적), 자식 Backdrop(먼 산)
+Main Camera                          BattleCamera (전투 중 영웅+적이 모두 보이게 중심/줌 자동), 자식 Backdrop(먼 산)
 Directional Light
 [Systems]
   └ GameManager                      IdleGameManager + BattleController
@@ -83,7 +83,7 @@ Directional Light
 | Battle | `BattleController.cs` | 페이즈(Advancing/Fighting/Boss/Regrouping), 진형, 타겟팅, 웨이브/보스 스폰, 스킬 시전 |
 | Battle | `CombatUnit.cs` | 영웅·적 공용 유닛: 이동, 평타(치명타 12%), 피격, 보호막, 회복, 사망/부활 |
 | Battle | `UnitAnimator.cs` | 상태 이름 재생 + `Moving` 파라미터 |
-| Battle | `BattleCamera.cs` / `ScrollingGround.cs` | 카메라 추적 / 무한 길 |
+| Battle | `BattleCamera.cs` / `ScrollingGround.cs` | 전투 범위 프레이밍 카메라 / 무한 길 |
 | Battle | `ArrowFx.cs` | 임시 화살·마법구 투사체 |
 | UI | `IdleHud.cs` / `HpBarLayer.cs` / `DamagePopupSpawner.cs` | HUD 바인딩 / 머리 위 HP바 / 데미지·회복·스킬명 팝업 |
 | Common | `PrototypeVisuals.cs` | 머티리얼 생성, FitToHeight |
@@ -108,6 +108,7 @@ Directional Light
 4. 새 스크립트는 `namespace IdleRpg`, MonoBehaviour는 **파일명 = 클래스명**.
 5. 컴파일 확인 후 커밋, 메시지 접두어 `[Proto]`.
 6. 세이브 구조(`IdleSaveData`) 필드는 추가만, 이름 변경/삭제 금지 — 필요하면 키 버전을 올린다(현재 `v2`).
+7. **모든 작업 완료 시 이 문서의 작업 로그를 갱신한다.** 코드 변경이 없어도 씬, 에셋, UI/플레이 스타일만 변경했다면 기록한다. 다음 작업자가 현재 상태를 알 수 있도록 바뀐 대상과 결과를 구체적으로 적는다.
 
 ## 6. 진행 중
 
@@ -135,3 +136,5 @@ Directional Light
 | 2026-10-17 | Claude | 역할별 스크립트로 분리, 에디터 빌더로 씬 계층 저장, 세이브/방치보상/보스/스킬 쿨다운/데미지 숫자/전용 애니메이터 추가 |
 | 2026-10-17 | GPT | Unity `IdleRpgSceneBuilder.Build` 실행, `Main.unity`에 월드·파티·전투·HUD 계층 생성 및 저장 |
 | 2026-10-17 | Claude | **컨셉 변경**: 마을 방어 → "냥이 원정대"(세븐나이츠 키우기 스타일). 영웅=플레이어 고양이 5종, 적=투구 경비대. 5인 진형, 자동 전진/웨이브/처치 게이지/보스 도전(제한시간), 적 반격·전멸/부활, 스킬 4종+자동 스킬, 레벨업/영입, x2 배속, HP바, 세로 1080x1920 HUD, 무한 스크롤 지형. `HeroUnit`/`EnemyUnit`/`BuildingSlot` 삭제 → `CombatUnit`, 세이브 키 v2 |
+| 2026-10-17 | GPT | 최신 냥이 원정대 씬 빌더 실행, 세로형 전투·무한 스크롤 환경·5인 파티 HUD 구성을 `Main.unity`에 재생성 |
+| 2026-10-17 | Claude | 폴리싱: ① 치즈 1마리로 시작(삼색은 영입 100), 웨이브 크기·보스 졸개 수를 파티 인원에 맞춤, 보스 배율 HP 14→8 / 공격 2.2→1.6 (`HeroDatabase.asset`, `IdleBalance.asset`도 같이 수정) ② 유닛별 애니 속도·시작 위치를 무작위로 해서 동기화 해소, Animator 컬링 끔 ③ 카메라가 전투 중인 영웅+적 x범위를 담도록 중심·줌 자동 조정(`BattleCamera`, `BattleController.TryGetCombatBounds`), 조우 거리 9→6. **기존 세이브는 삼색이 이미 영입된 상태라 `IdleRpg > Delete Save Data` 필요, 씬은 재빌드 필요** |

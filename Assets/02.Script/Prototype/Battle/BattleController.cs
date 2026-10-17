@@ -47,7 +47,7 @@ namespace IdleRpg
 
         [Header("연출")]
         [SerializeField] private float heroHeight = 1.5f;
-        [SerializeField] private float engageDistance = 9f;
+        [SerializeField] private float engageDistance = 6f;
         [SerializeField] private float enemyAggroDistance = 8f;
 
         private IdleGameManager game;
@@ -62,6 +62,38 @@ namespace IdleRpg
         public float BossTimeRemaining => Phase == BattlePhase.Boss ? Mathf.Max(0f, phaseTimer) : 0f;
         public IReadOnlyList<CombatUnit> Heroes => heroes;
         public Vector3 FocusPoint => partyAnchor != null ? partyAnchor.position + Vector3.right * 2.2f : Vector3.zero;
+
+        /// <summary>
+        /// 카메라가 담아야 할 x 범위. 살아있는 영웅 + 전투 중이면 화면에 들어온 적까지.
+        /// 아직 화면 밖에서 걸어오는 적은 넣지 않아 카메라가 미리 당겨지지 않게 한다.
+        /// </summary>
+        public bool TryGetCombatBounds(out float minX, out float maxX)
+        {
+            minX = float.MaxValue;
+            maxX = float.MinValue;
+            foreach (CombatUnit h in heroes)
+            {
+                if (h == null || !h.IsAlive) continue;
+                minX = Mathf.Min(minX, h.transform.position.x);
+                maxX = Mathf.Max(maxX, h.transform.position.x);
+            }
+            if (minX > maxX) return false;
+
+            bool combat = Phase == BattlePhase.Fighting || Phase == BattlePhase.Boss;
+            if (combat)
+            {
+                float heroFront = maxX;
+                foreach (CombatUnit f in foes)
+                {
+                    if (f == null || !f.IsAlive) continue;
+                    float x = f.transform.position.x;
+                    if (x - heroFront > enemyAggroDistance + 2f) continue;
+                    minX = Mathf.Min(minX, x);
+                    maxX = Mathf.Max(maxX, x);
+                }
+            }
+            return true;
+        }
 
         public event Action<CombatUnit> UnitSpawned;
         public event Action<CombatUnit, float, bool> UnitDamaged;
@@ -193,7 +225,8 @@ namespace IdleRpg
         private void SpawnWave()
         {
             int stage = game.Data.stage;
-            int count = UnityEngine.Random.Range(game.Balance.minEnemiesPerWave, game.Balance.maxEnemiesPerWave + 1);
+            // 파티 규모에 맞춰 웨이브 크기를 정한다 (1마리로 시작하므로 초반엔 1~2마리)
+            int count = Mathf.Clamp(heroes.Count + UnityEngine.Random.Range(0, 2), game.Balance.minEnemiesPerWave, game.Balance.maxEnemiesPerWave);
             waveX = partyAnchor.position.x + engageDistance + game.Balance.waveSpacing * 0.5f;
             for (int i = 0; i < count; i++)
             {
@@ -227,7 +260,8 @@ namespace IdleRpg
             }
             waveX = partyAnchor.position.x + engageDistance - 1f;
             BossUnit = SpawnEnemy(boss, new Vector3(waveX + 1f, 0f, 0f), stage, true);
-            for (int i = 0; i < bossAdds && enemies.Count > 0; i++)
+            int adds = Mathf.Min(bossAdds, heroes.Count - 1);
+            for (int i = 0; i < adds && enemies.Count > 0; i++)
                 SpawnEnemy(enemies[i % enemies.Count], new Vector3(waveX, 0f, i == 0 ? 1.6f : -1.6f), stage, false);
             phaseTimer = game.Balance.bossTimeLimit;
             SetPhase(BattlePhase.Boss);
@@ -470,10 +504,13 @@ namespace IdleRpg
             if (animator != null)
             {
                 animator.applyRootMotion = false;
+                // 화면 가장자리에서 걸어 들어올 때도 멈춰 보이지 않게
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 if (controller != null) animator.runtimeAnimatorController = controller;
             }
             UnitAnimator anim = go.AddComponent<UnitAnimator>();
             anim.SetAnimator(animator);
+            anim.Desync();
             return anim;
         }
 
