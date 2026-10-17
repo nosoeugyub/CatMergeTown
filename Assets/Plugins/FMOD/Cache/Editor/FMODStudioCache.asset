@@ -1,417 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-7763357934688696510
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Attack/Attack
-  m_EditorClassIdentifier: 
-  Path: event:/Attack/Attack
-  Guid:
-    Data1: -202342783
-    Data2: 1237690209
-    Data3: -167970683
-    Data4: -1215421130
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters:
-  - {fileID: 8211425240340650585}
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-6331399116734075778
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/Btn_Click
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/Btn_Click
-  Guid:
-    Data1: 1515369417
-    Data2: 1240280238
-    Data3: -119292265
-    Data4: -1538968147
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-5403310758352478715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/Hit/Death
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/Hit/Death
-  Guid:
-    Data1: -571125494
-    Data2: 1314232659
-    Data3: -575719241
-    Data4: 1955511198
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-4046646326467782382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/BGM/Battle
-  m_EditorClassIdentifier: 
-  Path: event:/BGM/Battle
-  Guid:
-    Data1: -11655205
-    Data2: 1186359984
-    Data3: 187225765
-    Data4: -1128509926
-  Banks:
-  - {fileID: 8448515597648105534}
-  IsStream: 1
-  Is3D: 0
-  IsOneShot: 1
-  Parameters:
-  - {fileID: 1276493562343352454}
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 295235
---- !u!114 &-4039479718630628925
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
-  m_Name: parameter:/Battle 2/IsPaused
-  m_EditorClassIdentifier: 
-  Name: IsPaused
-  StudioPath: 
-  Min: 0
-  Max: 1
-  Default: 0
-  ID:
-    data1: 2354399559
-    data2: 1250249431
-  Type: 0
-  IsGlobal: 0
-  Labels: []
-  Exists: 1
---- !u!114 &-3973777669531531925
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/Hit/BeAttacked_Player_Dummy
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/Hit/BeAttacked_Player_Dummy
-  Guid:
-    Data1: 1099559228
-    Data2: 1210081494
-    Data3: 943598256
-    Data4: 795316767
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-3634135412777686781
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/Master.strings.bank
-  m_EditorClassIdentifier: 
-  Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
-  Name: Master.strings
-  StudioPath: bank:/Master.strings
-<<<<<<< HEAD
-<<<<<<< HEAD
-  lastModified: 639090960842643067
-=======
-  lastModified: 639054673650527760
->>>>>>> parent of af05be8 (캐릭터 수정)
-=======
-  lastModified: 639054673650527760
->>>>>>> parent of af05be8 (캐릭터 수정)
-  FileSizes:
-  - Name: Desktop
-    Value: 1334
-  Exists: 1
---- !u!114 &-259489185374075884
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/BGM/Battle 2
-  m_EditorClassIdentifier: 
-  Path: event:/BGM/Battle 2
-  Guid:
-    Data1: 789144507
-    Data2: 1221647407
-    Data3: 1569488770
-    Data4: -1491361249
-  Banks:
-  - {fileID: 8448515597648105534}
-  IsStream: 1
-  Is3D: 0
-  IsOneShot: 1
-  Parameters:
-  - {fileID: -4039479718630628925}
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 202736
---- !u!114 &11400000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d32cf7c32a3ed8347bac48ef5ed56d82, type: 3}
-  m_Name: FMODStudioCache
-  m_EditorClassIdentifier: 
-  EditorBanks:
-  - {fileID: -3634135412777686781}
-  - {fileID: 8448515597648105534}
-  - {fileID: 8355433814626753785}
-  - {fileID: 2410675824292672319}
-  EditorEvents:
-  - {fileID: -259489185374075884}
-  - {fileID: -4046646326467782382}
-  - {fileID: -5403310758352478715}
-  - {fileID: 7024372848875898539}
-  - {fileID: -7763357934688696510}
-  - {fileID: 2026875369242809647}
-  - {fileID: 5065315760076637795}
-  - {fileID: -6331399116734075778}
-  - {fileID: -3973777669531531925}
-  EditorParameters: []
-  MasterBanks:
-  - {fileID: 8355433814626753785}
-  StringsBanks:
-  - {fileID: -3634135412777686781}
-  cacheVersion: 131856
-<<<<<<< HEAD
-<<<<<<< HEAD
-  cacheTime: 639090960842693144
-=======
-  cacheTime: 639054673650540561
->>>>>>> parent of af05be8 (캐릭터 수정)
-=======
-  cacheTime: 639054673650540561
->>>>>>> parent of af05be8 (캐릭터 수정)
-  SerializableEventsDict:
-  - key: event:/BGM/Battle 2
-    index: 0
-  - key: event:/BGM/Battle
-    index: 1
-  - key: event:/SFX/Hit/Death
-    index: 2
-  - key: event:/SFX/LevelUP
-    index: 3
-  - key: event:/Attack/Attack
-    index: 4
-  - key: event:/SFX/GetEXP
-    index: 5
-  - key: event:/SFX/Hit/BeAttacked
-    index: 6
-  - key: event:/SFX/Btn_Click
-    index: 7
-  - key: event:/SFX/Hit/BeAttacked_Player_Dummy
-    index: 8
---- !u!114 &1276493562343352454
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
-  m_Name: parameter:/Battle/IsPaused
-  m_EditorClassIdentifier: 
-  Name: IsPaused
-  StudioPath: 
-  Min: 0
-  Max: 1
-  Default: 0
-  ID:
-    data1: 2354399559
-    data2: 1250249431
-  Type: 0
-  IsGlobal: 0
-  Labels: []
-  Exists: 1
---- !u!114 &2026875369242809647
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/GetEXP
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/GetEXP
-  Guid:
-    Data1: 1375993242
-    Data2: 1166545896
-    Data3: 693785217
-    Data4: -1097417425
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &2410675824292672319
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/SFX.bank
-  m_EditorClassIdentifier: 
-  Path: FarmSurvive_Sounds/Build/Desktop/SFX.bank
-  Name: SFX
-  StudioPath: bank:/SFX
-<<<<<<< HEAD
-<<<<<<< HEAD
-  lastModified: 639090960842693144
-=======
-  lastModified: 639054673650540561
->>>>>>> parent of af05be8 (캐릭터 수정)
-=======
-  lastModified: 639054673650540561
->>>>>>> parent of af05be8 (캐릭터 수정)
-  FileSizes:
-  - Name: Desktop
-    Value: 118528
-  Exists: 1
---- !u!114 &5065315760076637795
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/Hit/BeAttacked
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/Hit/BeAttacked
-  Guid:
-    Data1: 2082073529
-    Data2: 1295426800
-    Data3: -651876470
-    Data4: 781477434
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &7024372848875898539
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/LevelUP
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/LevelUP
-  Guid:
-    Data1: -1142428654
-    Data2: 1277801590
-    Data3: 54830481
-    Data4: 1661994203
-  Banks:
-  - {fileID: 2410675824292672319}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &8211425240340650585
+--- !u!114 &-8573170732524241731
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -440,7 +29,34 @@ MonoBehaviour:
   - AoE
   - Buff
   Exists: 1
---- !u!114 &8355433814626753785
+--- !u!114 &-8233024580264657194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Btn_Click
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/Btn_Click
+  Guid:
+    Data1: 1515369417
+    Data2: 1240280238
+    Data3: -119292265
+    Data4: -1538968147
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-6930723781508440552
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -460,7 +76,285 @@ MonoBehaviour:
   - Name: Desktop
     Value: 1074
   Exists: 1
---- !u!114 &8448515597648105534
+--- !u!114 &-6729581230543227110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Attack/Attack
+  m_EditorClassIdentifier: 
+  Path: event:/Attack/Attack
+  Guid:
+    Data1: -202342783
+    Data2: 1237690209
+    Data3: -167970683
+    Data4: -1215421130
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters:
+  - {fileID: -8573170732524241731}
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-6602594232573080901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BGM/Battle 2
+  m_EditorClassIdentifier: 
+  Path: event:/BGM/Battle 2
+  Guid:
+    Data1: 789144507
+    Data2: 1221647407
+    Data3: 1569488770
+    Data4: -1491361249
+  Banks:
+  - {fileID: 5682731427863703363}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 1
+  Parameters:
+  - {fileID: -4899126671887764373}
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 202736
+--- !u!114 &-5457519200507909367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Hit/BeAttacked
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/Hit/BeAttacked
+  Guid:
+    Data1: 2082073529
+    Data2: 1295426800
+    Data3: -651876470
+    Data4: 781477434
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-4899126671887764373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Battle 2/IsPaused
+  m_EditorClassIdentifier: 
+  Name: IsPaused
+  StudioPath: 
+  Min: 0
+  Max: 1
+  Default: 0
+  ID:
+    data1: 2354399559
+    data2: 1250249431
+  Type: 0
+  IsGlobal: 0
+  Labels: []
+  Exists: 1
+--- !u!114 &-3199430806104653131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/GetEXP
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/GetEXP
+  Guid:
+    Data1: 1375993242
+    Data2: 1166545896
+    Data3: 693785217
+    Data4: -1097417425
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-1513124240336818611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/LevelUP
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/LevelUP
+  Guid:
+    Data1: -1142428654
+    Data2: 1277801590
+    Data3: 54830481
+    Data4: 1661994203
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d32cf7c32a3ed8347bac48ef5ed56d82, type: 3}
+  m_Name: FMODStudioCache
+  m_EditorClassIdentifier: 
+  EditorBanks:
+  - {fileID: 2774688427751057950}
+  - {fileID: 5682731427863703363}
+  - {fileID: -6930723781508440552}
+  - {fileID: 2542584594019725588}
+  EditorEvents:
+  - {fileID: -6602594232573080901}
+  - {fileID: 7126543178632435209}
+  - {fileID: 6135924329256196587}
+  - {fileID: -1513124240336818611}
+  - {fileID: 8649763269849345632}
+  - {fileID: -6729581230543227110}
+  - {fileID: -3199430806104653131}
+  - {fileID: -5457519200507909367}
+  - {fileID: -8233024580264657194}
+  EditorParameters: []
+  MasterBanks:
+  - {fileID: -6930723781508440552}
+  StringsBanks:
+  - {fileID: 2774688427751057950}
+  cacheVersion: 131856
+  cacheTime: 639091005757782392
+  SerializableEventsDict:
+  - key: event:/BGM/Battle 2
+    index: 0
+  - key: event:/BGM/Battle
+    index: 1
+  - key: event:/SFX/Hit/Death
+    index: 2
+  - key: event:/SFX/LevelUP
+    index: 3
+  - key: event:/SFX/Hit/BeAttacked_Player_Dummy
+    index: 4
+  - key: event:/Attack/Attack
+    index: 5
+  - key: event:/SFX/GetEXP
+    index: 6
+  - key: event:/SFX/Hit/BeAttacked
+    index: 7
+  - key: event:/SFX/Btn_Click
+    index: 8
+--- !u!114 &1990522401854271855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Battle/IsPaused
+  m_EditorClassIdentifier: 
+  Name: IsPaused
+  StudioPath: 
+  Min: 0
+  Max: 1
+  Default: 0
+  ID:
+    data1: 2354399559
+    data2: 1250249431
+  Type: 0
+  IsGlobal: 0
+  Labels: []
+  Exists: 1
+--- !u!114 &2542584594019725588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/SFX.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/SFX.bank
+  Name: SFX
+  StudioPath: bank:/SFX
+  lastModified: 639091005757782392
+  FileSizes:
+  - Name: Desktop
+    Value: 118528
+  Exists: 1
+--- !u!114 &2774688427751057950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Master.strings.bank
+  m_EditorClassIdentifier: 
+  Path: FarmSurvive_Sounds/Build/Desktop/Master.strings.bank
+  Name: Master.strings
+  StudioPath: bank:/Master.strings
+  lastModified: 639091005757758004
+  FileSizes:
+  - Name: Desktop
+    Value: 1334
+  Exists: 1
+--- !u!114 &5682731427863703363
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -475,16 +369,90 @@ MonoBehaviour:
   Path: FarmSurvive_Sounds/Build/Desktop/BGM.bank
   Name: BGM
   StudioPath: bank:/BGM
-<<<<<<< HEAD
-<<<<<<< HEAD
-  lastModified: 639090960842590437
-=======
-  lastModified: 639054673650517372
->>>>>>> parent of af05be8 (캐릭터 수정)
-=======
-  lastModified: 639054673650517372
->>>>>>> parent of af05be8 (캐릭터 수정)
+  lastModified: 639091005757758004
   FileSizes:
   - Name: Desktop
     Value: 8016128
   Exists: 1
+--- !u!114 &6135924329256196587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Hit/Death
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/Hit/Death
+  Guid:
+    Data1: -571125494
+    Data2: 1314232659
+    Data3: -575719241
+    Data4: 1955511198
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &7126543178632435209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BGM/Battle
+  m_EditorClassIdentifier: 
+  Path: event:/BGM/Battle
+  Guid:
+    Data1: -11655205
+    Data2: 1186359984
+    Data3: 187225765
+    Data4: -1128509926
+  Banks:
+  - {fileID: 5682731427863703363}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 1
+  Parameters:
+  - {fileID: 1990522401854271855}
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 295235
+--- !u!114 &8649763269849345632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Hit/BeAttacked_Player_Dummy
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/Hit/BeAttacked_Player_Dummy
+  Guid:
+    Data1: 1099559228
+    Data2: 1210081494
+    Data3: 943598256
+    Data4: 795316767
+  Banks:
+  - {fileID: 2542584594019725588}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
