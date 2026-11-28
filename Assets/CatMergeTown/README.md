@@ -53,6 +53,12 @@
 - 씬: 메뉴 `CatMergeTown/Setup/Add Merge Board To Main Scene` (메인 씬에 `MergeBoard` 가 없으면 에디터 로드 시 자동 추가).
   `MergeBoard` 의 `villageId`(기본 V01) 마을로 플레이 시 보드를 만든다. 아트 연결 전에는 색 칸 + 이름 글자로 표시.
 
+## 주문 대사 (T-024, 콘텐츠 §2-2·§2-4)
+- 데이터: `Data/Tables/npcs.csv` (npc_id,name,species,village_id,role), `Data/Tables/order_dialogues.csv` (village_id,order_no,npc_id,request,thanks — 쉼표가 들어가므로 따옴표로 감싼다).
+- 에셋: `Data/DialogueDataSource.asset` — 메뉴 `CatMergeTown/Data/Create or Relink Dialogue Assets` (없으면 에디터 로드 시 자동 생성). `Art/Characters/Nxx_이름_기본|웃음.png` 를 주민 스탠딩으로 연결한다. 검증: `CatMergeTown/Data/Validate Dialogue`.
+- 코드: `Scripts/Runtime/Dialogue/` — `OrderDialogueDirector`(OrderService 열림→요청, 납품→감사 대사 대기열. 감사가 다음 주문 요청보다 먼저), `NpcDialogueView`(스탠딩 + 이름표 + 대사, 누르면 다음 줄. 스탠딩이 없으면 어두운 실루엣 + 이름표).
+- 씬: 메뉴 `CatMergeTown/Setup/Add Npc Dialogue To Main Scene` → `NpcDialogue`. 게임 코드에서 `view.Bind(orderService)` 후 `StartVillage()`.
+
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.
