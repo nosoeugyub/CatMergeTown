@@ -64,6 +64,10 @@ namespace CatMergeTown.Data
         [Tooltip("cap_gold_up — 골드 증가 합(%)")]
         [Range(50f, 200f)] public float capGoldUpPct = 100f;
 
+        [Header("레벨 규칙 (레벨 §2)")]
+        [Tooltip("N — 마지막 복구율 증강 기준을 넘은 뒤 남아야 하는 필수 주문 수 (컨셉 §2 완료 직전 증강 방지, 레벨 §2 N=2)")]
+        [Min(0)] public int minOrdersAfterLastAugment = 2;
+
         [Header("M8 광고")]
         [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
         [Range(0, 10)] public int adDailyLimit = 5;

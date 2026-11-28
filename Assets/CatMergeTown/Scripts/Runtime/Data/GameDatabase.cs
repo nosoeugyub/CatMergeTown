@@ -268,6 +268,24 @@ namespace CatMergeTown.Data
         public int GetCooldownSec(GeneratorRow gen) =>
             gen.CooldownSec ?? (Config != null ? Config.genCooldownSec : 0);
 
+        // ───────── 레벨 계산 (메커닉 §3 공식) ─────────
+
+        /// <summary>필요 생산 횟수 = 2^(단계-1) × 수량 (증강·확률 없음, M2).</summary>
+        public static int RequiredProductions(ItemCount ic) =>
+            ic.Item.Tier < 1 ? 0 : (1 << (ic.Item.Tier - 1)) * ic.Count;
+
+        /// <summary>주문 1개의 필요 생산 횟수 (요구 아이템 합).</summary>
+        public static int RequiredProductions(OrderRow order) =>
+            order == null ? 0 : order.Req.Sum(ic => RequiredProductions(ic));
+
+        /// <summary>마을 총 생산 횟수 = Σ 필수 주문의 필요 생산 횟수.</summary>
+        public int GetVillageProductions(string villageId) =>
+            GetOrders(villageId).Sum(o => RequiredProductions(o));
+
+        /// <summary>이 마을에서 생산기를 해금하는 주문 (없으면 null = 시작 배치이거나 해금 안 됨).</summary>
+        public OrderRow GetUnlockOrder(string villageId, string genId) =>
+            GetOrders(villageId).FirstOrDefault(o => o.UnlockGen == genId);
+
         /// <summary>현재 보드 크기 (GameConfig 에서 매번 읽는다).</summary>
         public Vector2Int BoardSize => Config != null ? Config.BoardSize : Vector2Int.zero;
 
