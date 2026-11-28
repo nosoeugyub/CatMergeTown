@@ -1,0 +1,318 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CatMergeTown.Data;
+using CatMergeTown.Generators;
+using CatMergeTown.Orders;
+using CatMergeTown.Restore;
+
+namespace CatMergeTown.Augments
+{
+    /// <summary>증강 선택 결과.</summary>
+    public enum AugmentSelectResult
+    {
+        Selected,
+
+        /// <summary>augments.csv 에 없는 aug_id.</summary>
+        Unknown,
+
+        /// <summary>이번 마을에서 이미 고른 증강 (M7 제외 규칙).</summary>
+        AlreadySelected,
+
+        /// <summary>다른 마을 전용 풀의 증강 (이 마을 풀 또는 대체 풀만 고를 수 있다).</summary>
+        WrongPool,
+    }
+
+    /// <summary>상한(cap_group)을 합산하는 범위 (메커닉 §3: 생산기별 / 합).</summary>
+    public enum AugmentCapScope
+    {
+        /// <summary>상한 없음 또는 알 수 없는 effect_type.</summary>
+        None,
+
+        /// <summary>마을 전체 1개 합 (gold_up·stage_gold_up).</summary>
+        Global,
+
+        /// <summary>생산기별 합 (cooldown_down·capacity_up·bonus_output·extra_recipe).</summary>
+        Generator,
+
+        /// <summary>체인별 합 (merge_luck — target 이 체인 ID 또는 *).</summary>
+        Chain,
+    }
+
+    /// <summary>
+    /// 메커닉 M7 증강 — 마을 1개 범위의 선택 상태와 효과 합산.
+    /// - 선택한 증강 목록·남은 리롤을 보관하고 바뀔 때마다 저장한다 (마을을 떠나면 ClearSaved).
+    /// - 같은 효과 종류는 중첩된다. 합은 범위(생산기별·체인별·전체)마다 따로 세고, cap_group 상한(GameConfig §3)에서 자른다.
+    /// - IsCapped / HasEffect: "상한에 걸려 효과가 더 생기지 않는 증강" 판정 (후보 제외용).
+    /// - 속도·수익 효과 4종을 보정 인터페이스로 내준다: cooldown_down·capacity_up(생산기), gold_up(주문), stage_gold_up(마을 완료).
+    /// - 증강은 에너지를 지급하지 않는다 — 에너지 보정 경로가 없다 (M7, 컨셉 §6).
+    /// 효율 효과 5종(bonus_output 등)의 실제 동작은 다른 작업에서 이 합산 함수를 읽어 붙인다.
+    /// </summary>
+    public sealed class AugmentService : IGeneratorModifiers, IOrderRewardModifiers, IStageRewardModifiers
+    {
+        public const string GlobalScopeKey = "*";
+        private const string MostUsedTarget = "most_used";
+
+        private readonly GameDatabase _db;
+        private readonly IAugmentStateStore _store;
+        private readonly VillageAugmentState _state;
+        private readonly List<string> _villageGenerators;
+        private readonly List<string> _villageChains;
+
+        public string VillageId { get; }
+
+        /// <summary>선택·리롤 상태가 바뀌었다.</summary>
+        public event Action Changed;
+
+        public AugmentService(GameDatabase db, string villageId, IAugmentStateStore store = null)
+        {
+            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _store = store ?? new MemoryAugmentStateStore();
+            VillageId = villageId;
+
+            _villageGenerators = BuildVillageGenerators(db, villageId);
+            _villageChains = _villageGenerators
+                .Select(g => db.GetGenerator(g)?.ChainId)
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            if (_store.TryLoad(villageId, out var saved) && saved != null)
+            {
+                _state = saved.Clone();
+                _state.villageId = villageId;
+                _state.selectedIds = _state.selectedIds
+                    .Where(id => id != null && _db.GetAugment(id) != null)
+                    .Distinct()
+                    .ToList();
+                _state.rerollsLeft = Math.Max(0, _state.rerollsLeft);
+            }
+            else
+            {
+                _state = new VillageAugmentState
+                {
+                    villageId = villageId,
+                    rerollsLeft = db.Config != null ? Math.Max(0, db.Config.rerollPerVillage) : 0,
+                };
+            }
+            Persist();
+        }
+
+        // ───────── 상태 ─────────
+
+        public IReadOnlyList<string> SelectedIds => _state.selectedIds;
+
+        public List<AugmentRow> Selected => _state.selectedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+
+        public int RerollsLeft => _state.rerollsLeft;
+
+        public bool IsSelected(string augId) => augId != null && _state.selectedIds.Contains(augId);
+
+        /// <summary>이 마을에서 생산기별 상한을 셀 생산기 (시작 배치 + 주문 해금).</summary>
+        public IReadOnlyList<string> VillageGenerators => _villageGenerators;
+
+        /// <summary>저장용 사본.</summary>
+        public VillageAugmentState GetState() => _state.Clone();
+
+        /// <summary>증강을 고른다. 상한에 걸린 증강도 고를 수는 있다 (효과는 상한에서 잘린다) — 후보에서 빼는 것은 HasEffect 로 한다.</summary>
+        public AugmentSelectResult Select(string augId)
+        {
+            var aug = augId != null ? _db.GetAugment(augId) : null;
+            if (aug == null) return AugmentSelectResult.Unknown;
+            if (!aug.IsFallback && !string.Equals(aug.Pool, VillageId, StringComparison.Ordinal))
+                return AugmentSelectResult.WrongPool;
+            if (IsSelected(augId)) return AugmentSelectResult.AlreadySelected;
+
+            _state.selectedIds.Add(augId);
+            Persist();
+            Changed?.Invoke();
+            return AugmentSelectResult.Selected;
+        }
+
+        /// <summary>리롤 1회 사용 (마을당 rerollPerVillage 회). 남은 횟수가 없으면 false.</summary>
+        public bool TryUseReroll()
+        {
+            if (_state.rerollsLeft <= 0) return false;
+            _state.rerollsLeft--;
+            Persist();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>
+        public void ClearSaved() => _store.Clear(VillageId);
+
+        // ───────── 합산·상한 ─────────
+
+        public static AugmentCapScope ScopeOf(string effectType)
+        {
+            switch (effectType)
+            {
+                case EffectTypes.CooldownDown:
+                case EffectTypes.CapacityUp:
+                case EffectTypes.BonusOutput:
+                case EffectTypes.ExtraRecipe:
+                    return AugmentCapScope.Generator;
+                case EffectTypes.MergeLuck:
+                    return AugmentCapScope.Chain;
+                case EffectTypes.GoldUp:
+                case EffectTypes.StageGoldUp:
+                    return AugmentCapScope.Global;
+                default:
+                    return AugmentCapScope.None;
+            }
+        }
+
+        /// <summary>
+        /// 증강이 효과를 주는 범위 키 (생산기 ID / 체인 ID / "*").
+        /// target "*" 는 이 마을의 모든 생산기(또는 그 체인). 범위가 없는 효과(order_discount 등)는 빈 목록.
+        /// </summary>
+        public List<string> TargetScopes(AugmentRow aug)
+        {
+            var result = new List<string>();
+            if (aug == null) return result;
+            string target = (aug.Target ?? "").Trim();
+            switch (ScopeOf(aug.EffectType))
+            {
+                case AugmentCapScope.Global:
+                    result.Add(GlobalScopeKey);
+                    break;
+                case AugmentCapScope.Generator:
+                {
+                    if (aug.EffectType == EffectTypes.ExtraRecipe)
+                    {
+                        int gt = target.IndexOf('>');
+                        if (gt > 0) target = target.Substring(0, gt).Trim();
+                    }
+                    if (target == AugmentRow.Wildcard) result.AddRange(_villageGenerators);
+                    else if (target.Length > 0) result.Add(target);
+                    break;
+                }
+                case AugmentCapScope.Chain:
+                    if (target == AugmentRow.Wildcard || target == MostUsedTarget) result.AddRange(_villageChains);
+                    else if (target.Length > 0) result.Add(target);
+                    break;
+            }
+            return result;
+        }
+
+        /// <summary>cap_group 의 상한 (GameConfig §3). cap_group 이 비었거나 모르면 false = 상한 없음.</summary>
+        public bool TryGetCap(AugmentRow aug, out float cap)
+        {
+            cap = 0f;
+            return aug != null && !string.IsNullOrEmpty(aug.CapGroup) && _db.Config != null &&
+                   _db.Config.TryGetCap(aug.CapGroup, out cap);
+        }
+
+        /// <summary>선택한 증강 중 effect_type 이 같고 scopeKey 에 효과가 있는 value 합 (상한 적용 전).</summary>
+        public float GetRawSum(string effectType, string scopeKey)
+        {
+            float sum = 0f;
+            foreach (var a in Selected)
+            {
+                if (a.EffectType != effectType || a.Value <= 0f) continue;
+                if (TargetScopes(a).Contains(scopeKey)) sum += a.Value;
+            }
+            return sum;
+        }
+
+        /// <summary>
+        /// 실제 적용되는 합 = min(합, 상한). 상한은 그 효과를 주는 선택 증강의 cap_group 에서 읽는다
+        /// (같은 effect_type 이면 cap_group 도 같다 — GameConfig.TryGetCap). cap_group 이 없으면 자르지 않는다.
+        /// </summary>
+        public float GetEffectiveSum(string effectType, string scopeKey)
+        {
+            float raw = GetRawSum(effectType, scopeKey);
+            foreach (var a in Selected)
+            {
+                if (a.EffectType != effectType || !TargetScopes(a).Contains(scopeKey)) continue;
+                if (TryGetCap(a, out float cap)) return Math.Min(raw, cap);
+            }
+            return raw;
+        }
+
+        /// <summary>
+        /// 상한에 걸려 이 증강을 골라도 효과가 더 생기지 않는가 (M7 후보 제외 규칙).
+        /// 효과 범위가 여러 개(target "*")면 모든 범위가 상한에 닿았을 때만 true. 상한이 없는 증강은 항상 false.
+        /// </summary>
+        public bool IsCapped(AugmentRow aug)
+        {
+            if (!TryGetCap(aug, out float cap)) return false;
+            var scopes = TargetScopes(aug);
+            if (scopes.Count == 0) return false;
+            foreach (var key in scopes)
+            {
+                // 같은 cap_group 의 선택 합
+                float sum = 0f;
+                foreach (var a in Selected)
+                    if (a.CapGroup == aug.CapGroup && a.Value > 0f && TargetScopes(a).Contains(key)) sum += a.Value;
+                if (sum < cap) return false;
+            }
+            return true;
+        }
+
+        public bool IsCapped(string augId) => IsCapped(_db.GetAugment(augId));
+
+        /// <summary>
+        /// 판정 함수: 이 증강을 지금 고르면 효과가 생기는가. 상한에 걸렸거나(IsCapped) 값이 0 이하면 false = "효과 없음".
+        /// 이미 고른 증강인지는 따로 IsSelected 로 본다.
+        /// </summary>
+        public bool HasEffect(AugmentRow aug) => aug != null && aug.Value > 0f && !IsCapped(aug);
+
+        public bool HasEffect(string augId) => HasEffect(_db.GetAugment(augId));
+
+        // ───────── 속도 효과 (생산기) ─────────
+
+        /// <summary>쿨타임 감소율(%) — 생산기별 합, cap_cooldown_down 에서 자름.</summary>
+        public float GetCooldownDownPct(string genId) =>
+            Clamp(GetEffectiveSum(EffectTypes.CooldownDown, genId), 0f, 100f);
+
+        /// <summary>충전량 증가(회) — 생산기별 합, cap_capacity_up 에서 자름.</summary>
+        public int GetCapacityUp(string genId) =>
+            (int)Math.Round(Math.Max(0f, GetEffectiveSum(EffectTypes.CapacityUp, genId)), MidpointRounding.AwayFromZero);
+
+        public double ModifyCooldownSec(string genId, double baseSec) =>
+            Math.Max(0d, baseSec * (100d - GetCooldownDownPct(genId)) / 100d);
+
+        public int ModifyCapacity(string genId, int baseCapacity) => baseCapacity + GetCapacityUp(genId);
+
+        // ───────── 수익 효과 (골드) ─────────
+
+        /// <summary>주문 골드 증가율(%) — 합, cap_gold_up 에서 자름.</summary>
+        public float GetGoldUpPct() => Math.Max(0f, GetEffectiveSum(EffectTypes.GoldUp, GlobalScopeKey));
+
+        /// <summary>마을 완료 골드 증가율(%) — 합. augments.csv 에 cap_group 이 없어 상한 없음.</summary>
+        public float GetStageGoldUpPct() => Math.Max(0f, GetEffectiveSum(EffectTypes.StageGoldUp, GlobalScopeKey));
+
+        /// <summary>주문별로 골드를 올리고 반올림한다 (ApplyPercentUp).</summary>
+        public int ModifyOrderGold(OrderRow order, int baseGold) => ApplyPercentUp(baseGold, GetGoldUpPct());
+
+        public int ModifyStageGold(string villageId, int baseGold) => ApplyPercentUp(baseGold, GetStageGoldUpPct());
+
+        /// <summary>
+        /// 골드 반올림 규칙 (주문 골드·완료 골드 공통): base × (100 + pct) / 100 을 소수 첫째 자리에서 반올림(0.5 는 올림).
+        /// 예: 15 골드 +30% = 19.5 → 20.
+        /// </summary>
+        public static int ApplyPercentUp(int baseValue, float pct)
+        {
+            if (baseValue <= 0) return Math.Max(0, baseValue);
+            double v = baseValue * (100d + Math.Max(0f, pct)) / 100d;
+            return (int)Math.Round(v, MidpointRounding.AwayFromZero);
+        }
+
+        // ───────── 내부 ─────────
+
+        private static float Clamp(float v, float min, float max) => v < min ? min : (v > max ? max : v);
+
+        private static List<string> BuildVillageGenerators(GameDatabase db, string villageId)
+        {
+            var ids = new List<string>();
+            var village = db.GetVillage(villageId);
+            if (village != null) ids.AddRange(village.BoardLayout.Select(p => p.GenId));
+            ids.AddRange(db.GetOrders(villageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen));
+            return ids.Where(id => !string.IsNullOrEmpty(id) && db.GetGenerator(id) != null).Distinct().ToList();
+        }
+
+        private void Persist() => _store.Save(_state);
+    }
+}

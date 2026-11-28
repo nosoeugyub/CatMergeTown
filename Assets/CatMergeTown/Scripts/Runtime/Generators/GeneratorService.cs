@@ -50,6 +50,18 @@ namespace CatMergeTown.Generators
     }
 
     /// <summary>
+    /// 생산기 충전량·쿨타임 보정 (M7 속도 증강 capacity_up·cooldown_down). 증강 서비스가 구현한다.
+    /// </summary>
+    public interface IGeneratorModifiers
+    {
+        /// <summary>보정한 충전량. baseCapacity = generators.csv capacity.</summary>
+        int ModifyCapacity(string genId, int baseCapacity);
+
+        /// <summary>보정한 쿨타임(게임 초). baseSec = generators.csv cooldown_sec.</summary>
+        double ModifyCooldownSec(string genId, double baseSec);
+    }
+
+    /// <summary>
     /// 메커닉 M3 생산기 (마을 1개 범위).
     /// - 탭: 에너지 1 을 쓰고 생산기에서 가장 가까운 빈칸에 해당 체인 1단계 아이템 1개 (출력 1단계 100%).
     /// - 빈칸 없음: 생산하지 않고 에너지·생산량 차감 없음, BoardFull 이벤트("보드가 가득 찼어요").
@@ -83,6 +95,12 @@ namespace CatMergeTown.Generators
 
         public string VillageId { get; }
 
+        /// <summary>
+        /// 증강 보정 (M7). null 이면 데이터 값 그대로.
+        /// 충전량은 다음에 다시 찰 때(쿨타임 종료·광고·해금)부터, 쿨타임은 다음에 들어가는 쿨타임부터 적용된다.
+        /// </summary>
+        public IGeneratorModifiers Modifiers { get; set; }
+
         /// <summary>생산 성공 (gen_id, 놓은 칸, 아이템).</summary>
         public event Action<string, Vector2Int, ItemRef> Produced;
 
@@ -108,8 +126,9 @@ namespace CatMergeTown.Generators
         public event Action<string> StateChanged;
 
         public GeneratorService(GameDatabase db, BoardModel board, EnergyService energy, Func<double> now,
-            string villageId, IGeneratorStateStore store = null)
+            string villageId, IGeneratorStateStore store = null, IGeneratorModifiers modifiers = null)
         {
+            Modifiers = modifiers;
             _db = db ?? throw new ArgumentNullException(nameof(db));
             _board = board ?? throw new ArgumentNullException(nameof(board));
             _energy = energy ?? throw new ArgumentNullException(nameof(energy));
@@ -152,10 +171,22 @@ namespace CatMergeTown.Generators
             return Math.Max(0d, s.cooldownEndGameSeconds - _now());
         }
 
+        /// <summary>충전량 (증강 capacity_up 반영). 모르는 생산기면 0.</summary>
         public int GetCapacity(string genId)
         {
             var row = _db.GetGenerator(genId);
-            return row != null ? _db.GetCapacity(row) : 0;
+            if (row == null) return 0;
+            int baseCapacity = _db.GetCapacity(row);
+            return Modifiers != null ? Math.Max(0, Modifiers.ModifyCapacity(genId, baseCapacity)) : baseCapacity;
+        }
+
+        /// <summary>쿨타임 길이(게임 초, 증강 cooldown_down 반영). 모르는 생산기면 0.</summary>
+        public double GetCooldownSec(string genId)
+        {
+            var row = _db.GetGenerator(genId);
+            if (row == null) return 0d;
+            double baseSec = Math.Max(0, _db.GetCooldownSec(row));
+            return Modifiers != null ? Math.Max(0d, Modifiers.ModifyCooldownSec(genId, baseSec)) : baseSec;
         }
 
         /// <summary>상태 사본 (저장·표시용, 쿨타임 종료 반영 후).</summary>
@@ -224,7 +255,7 @@ namespace CatMergeTown.Generators
             if (s.remaining <= 0)
             {
                 s.remaining = 0;
-                s.cooldownEndGameSeconds = _now() + Math.Max(0, _db.GetCooldownSec(row));
+                s.cooldownEndGameSeconds = _now() + GetCooldownSec(genId);
             }
             _states[genId] = s;
             Persist();

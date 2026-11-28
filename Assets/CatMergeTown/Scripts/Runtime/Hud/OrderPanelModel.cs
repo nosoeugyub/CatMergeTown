@@ -54,7 +54,7 @@ namespace CatMergeTown.Hud
                 {
                     OrderNo = order.OrderNo,
                     NpcId = order.NpcId,
-                    Gold = order.Gold,
+                    Gold = orders.GetRewardGold(order), // 증강 gold_up 반영 (받을 골드)
                     Energy = order.Energy,
                     CanDeliver = orders.CanDeliver(order.OrderNo),
                 };

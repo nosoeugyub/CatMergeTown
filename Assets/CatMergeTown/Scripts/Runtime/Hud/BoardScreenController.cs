@@ -1,3 +1,4 @@
+using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Dialogue;
 using CatMergeTown.Economy;
@@ -34,6 +35,9 @@ namespace CatMergeTown.Hud
         public GoldWallet Gold { get; private set; }
         public OrderService Orders { get; private set; }
         public RestoreService Restore { get; private set; }
+
+        /// <summary>이번 마을의 증강 상태·효과 (M7).</summary>
+        public AugmentService Augments { get; private set; }
 
         public BoardView Board
         {
@@ -117,8 +121,12 @@ namespace CatMergeTown.Hud
             if (_generators != null && _generators.Energy == null) _generators.Energy = EnergyService.CreateDefault(db.Config);
             var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
 
-            Orders = new OrderService(db, board.VillageId, model, energy, Gold);
-            Restore = new RestoreService(db, Orders);
+            // 증강(M7): 마을마다 새로 만든다. 선택 화면은 증강 선택 작업에서 Augments.Select 로 연결한다.
+            Augments = new AugmentService(db, board.VillageId, new PlayerPrefsAugmentStateStore());
+            if (_generators != null) _generators.Modifiers = Augments;
+
+            Orders = new OrderService(db, board.VillageId, model, energy, Gold) { RewardModifiers = Augments };
+            Restore = new RestoreService(db, Orders) { StageRewardModifiers = Augments };
             Orders.OrderCompleted += OnOrderCompleted;
             Restore.VillageCompleted += OnVillageCompleted;
 
@@ -162,6 +170,7 @@ namespace CatMergeTown.Hud
             if (Orders != null) Orders.OrderCompleted -= OnOrderCompleted;
             Restore = null;
             Orders = null;
+            Augments = null;
         }
     }
 }

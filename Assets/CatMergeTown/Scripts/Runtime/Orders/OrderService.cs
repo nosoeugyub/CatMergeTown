@@ -69,13 +69,30 @@ namespace CatMergeTown.Orders
         public bool HasUnlock => !string.IsNullOrEmpty(UnlockGen);
     }
 
+    /// <summary>주문 보상 골드 보정 (M7 수익 증강 gold_up). 증강 서비스가 구현한다. 에너지 보정은 없다.</summary>
+    public interface IOrderRewardModifiers
+    {
+        int ModifyOrderGold(OrderRow order, int baseGold);
+    }
+
     /// <summary>
     /// 메커닉 M5 주문: 열린 주문 관리, 납품 가능 판정, 납품(보드 아이템 소모), 보상 지급.
     /// 납품 판정은 보드(BoardModel) 위 아이템만 센다 — 마을 인벤토리(M9)의 아이템은 포함하지 않는다.
-    /// 보상 양은 orders.csv gold·energy 를 그대로 쓴다 (증강 보정은 증강 작업에서 연결).
+    /// 보상 양은 orders.csv gold·energy. 골드만 RewardModifiers(증강 gold_up)로 보정한다 (증강은 에너지를 주지 않는다).
     /// </summary>
     public sealed class OrderService
     {
+        /// <summary>증강 골드 보정 (M7). null 이면 orders.csv gold 그대로.</summary>
+        public IOrderRewardModifiers RewardModifiers { get; set; }
+
+        /// <summary>이 주문을 지금 납품하면 받을 골드 (증강 반영).</summary>
+        public int GetRewardGold(OrderRow order)
+        {
+            if (order == null) return 0;
+            int baseGold = Math.Max(0, order.Gold);
+            return RewardModifiers != null ? Math.Max(0, RewardModifiers.ModifyOrderGold(order, baseGold)) : baseGold;
+        }
+
         private readonly BoardModel _board;
         private readonly EnergyService _energy;
         private readonly GoldWallet _gold;
@@ -142,7 +159,8 @@ namespace CatMergeTown.Orders
                 foreach (Vector2Int c in cells) _board.Remove(c);
             }
 
-            _gold.Add(order.Gold);
+            int gold = GetRewardGold(order);
+            _gold.Add(gold);
             _energy.Grant(order.Energy);
 
             int before = Progress.RestorePct;
@@ -152,7 +170,7 @@ namespace CatMergeTown.Orders
             Progress.Complete(orderNo);
             Progress.Opened -= collect;
 
-            completed = new OrderCompletedEvent(VillageId, order, Math.Max(0, order.Gold), Math.Max(0, order.Energy),
+            completed = new OrderCompletedEvent(VillageId, order, gold, Math.Max(0, order.Energy),
                 before, Progress.RestorePct, Progress.AllCompleted, newly);
             OrderCompleted?.Invoke(completed);
             return DeliverResult.Delivered;

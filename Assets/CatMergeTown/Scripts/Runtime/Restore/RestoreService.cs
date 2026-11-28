@@ -46,6 +46,12 @@ namespace CatMergeTown.Restore
         }
     }
 
+    /// <summary>마을 완료 골드 보정 (M7 수익 증강 stage_gold_up). 증강 서비스가 구현한다. 에너지 보정은 없다.</summary>
+    public interface IStageRewardModifiers
+    {
+        int ModifyStageGold(string villageId, int baseGold);
+    }
+
     /// <summary>
     /// 메커닉 M6 마을 복구.
     /// 복구율 = 완료한 필수 주문의 restore_pct 합 (OrderProgress.RestorePct 를 그대로 읽는다 → 따로 누적하지 않아 항상 일치).
@@ -78,6 +84,21 @@ namespace CatMergeTown.Restore
 
         /// <summary>마을 완료 이벤트를 이미 보냈다 (또는 완료 상태로 복원되어 다시 보내지 않는다).</summary>
         public bool CompletionRaised { get; private set; }
+
+        /// <summary>증강 완료 골드 보정 (M7). null 이면 villages.csv stage_gold 그대로.</summary>
+        public IStageRewardModifiers StageRewardModifiers { get; set; }
+
+        /// <summary>마을 완료 시 받을 골드 (증강 stage_gold_up 반영).</summary>
+        public int StageGold
+        {
+            get
+            {
+                int baseGold = _village != null ? Math.Max(0, _village.StageGold) : 0;
+                return StageRewardModifiers != null
+                    ? Math.Max(0, StageRewardModifiers.ModifyStageGold(VillageId, baseGold))
+                    : baseGold;
+            }
+        }
 
         public event Action<RestoreStageChange> StageChanged;
         public event Action<VillageCompletedEvent> VillageCompleted;
@@ -134,7 +155,7 @@ namespace CatMergeTown.Restore
             {
                 CompletionRaised = true;
                 VillageCompleted?.Invoke(new VillageCompletedEvent(VillageId,
-                    _village != null ? _village.StageGold : 0, _village != null ? _village.StageEnergy : 0));
+                    StageGold, _village != null ? _village.StageEnergy : 0));
             }
         }
     }

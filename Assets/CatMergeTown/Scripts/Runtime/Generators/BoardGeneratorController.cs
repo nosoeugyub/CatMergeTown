@@ -36,6 +36,19 @@ namespace CatMergeTown.Generators
         /// <summary>에너지 서비스 (HUD 등과 같은 인스턴스를 쓰려면 마을 시작 전에 넣는다).</summary>
         public EnergyService Energy { get; set; }
 
+        private IGeneratorModifiers _modifiers;
+
+        /// <summary>증강 보정 (M7 cooldown_down·capacity_up). 넣으면 지금 서비스와 이후 만드는 서비스에 적용된다.</summary>
+        public IGeneratorModifiers Modifiers
+        {
+            get => _modifiers;
+            set
+            {
+                _modifiers = value;
+                if (Service != null) Service.Modifiers = value;
+            }
+        }
+
         /// <summary>쿨타임 중 탭 → 광고 버튼 노출 (M8 광고 작업이 구독한다).</summary>
         public event Action<GeneratorCooldownInfo> AdButtonShown;
 
@@ -90,7 +103,7 @@ namespace CatMergeTown.Generators
             if (Energy == null) Energy = EnergyService.CreateDefault(view.Database.Config);
 
             Service = new GeneratorService(view.Database, view.Model, Energy, () => GameTime.Now,
-                view.VillageId, new PlayerPrefsGeneratorStateStore());
+                view.VillageId, new PlayerPrefsGeneratorStateStore(), _modifiers);
             Service.BoardFull += OnBoardFull;
             Service.CooldownTapped += OnCooldownTapped;
             Service.EnergyShortage += OnEnergyShortage;
