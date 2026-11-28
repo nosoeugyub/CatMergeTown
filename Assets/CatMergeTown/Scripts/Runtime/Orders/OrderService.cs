@@ -75,6 +75,19 @@ namespace CatMergeTown.Orders
         int ModifyOrderGold(OrderRow order, int baseGold);
     }
 
+    /// <summary>주문 요구 수량 보정 (M7 효율 증강 order_discount). 결과는 OrderService 가 최소 1로 자른다.</summary>
+    public interface IOrderRequirementModifiers
+    {
+        int ModifyRequiredCount(OrderRow order, ItemRef item, int baseCount);
+    }
+
+    /// <summary>납품 시 돌려받는 아이템 (M7 효율 증강 return_on_deliver).</summary>
+    public interface IDeliverReturnModifiers
+    {
+        /// <param name="delivered">실제로 낸 아이템 (요구량 감소 반영, 같은 아이템 합산).</param>
+        List<ItemCount> GetDeliverReturns(OrderRow order, IReadOnlyList<ItemCount> delivered);
+    }
+
     /// <summary>
     /// 메커닉 M5 주문: 열린 주문 관리, 납품 가능 판정, 납품(보드 아이템 소모), 보상 지급.
     /// 납품 판정은 보드(BoardModel) 위 아이템만 센다 — 마을 인벤토리(M9)의 아이템은 포함하지 않는다.
@@ -91,6 +104,42 @@ namespace CatMergeTown.Orders
             if (order == null) return 0;
             int baseGold = Math.Max(0, order.Gold);
             return RewardModifiers != null ? Math.Max(0, RewardModifiers.ModifyOrderGold(order, baseGold)) : baseGold;
+        }
+
+        /// <summary>요구 수량 보정 (M7 order_discount). null 이면 orders.csv req 그대로.</summary>
+        public IOrderRequirementModifiers RequirementModifiers { get; set; }
+
+        /// <summary>납품 반환 (M7 return_on_deliver). null 이면 돌려받지 않는다.</summary>
+        public IDeliverReturnModifiers ReturnModifiers { get; set; }
+
+        /// <summary>납품 반환 아이템을 보드에 놓았다 (칸, 아이템). 연출용.</summary>
+        public event Action<Vector2Int, ItemRef> ItemReturned;
+
+        /// <summary>보드가 가득 차 반환 아이템을 놓지 못했다 (놓지 못한 아이템).</summary>
+        public event Action<ItemRef> ReturnDropped;
+
+        /// <summary>
+        /// 이 주문의 실제 요구 아이템 (같은 아이템 합산, req 순서 유지, order_discount 반영, 최소 1).
+        /// 주문 패널 표시와 납품 판정이 모두 이 값을 쓴다.
+        /// </summary>
+        public List<ItemCount> GetRequirements(OrderRow order)
+        {
+            var result = new List<ItemCount>();
+            if (order == null) return result;
+            foreach (var r in order.Req)
+            {
+                if (r.Count <= 0) continue;
+                int i = result.FindIndex(ic => ic.Item.Equals(r.Item));
+                if (i >= 0) result[i] = new ItemCount(r.Item, result[i].Count + r.Count);
+                else result.Add(r);
+            }
+            if (RequirementModifiers == null) return result;
+            for (int i = 0; i < result.Count; i++)
+            {
+                int n = RequirementModifiers.ModifyRequiredCount(order, result[i].Item, result[i].Count);
+                result[i] = new ItemCount(result[i].Item, Math.Max(1, n));
+            }
+            return result;
         }
 
         private readonly BoardModel _board;
@@ -133,7 +182,7 @@ namespace CatMergeTown.Orders
         {
             if (Progress.GetStatus(orderNo) != OrderStatus.Open) return false;
             var order = Progress.GetOrder(orderNo);
-            return order != null && RequiredTotals(order).All(kv => CountOnBoard(kv.Key) >= kv.Value);
+            return order != null && GetRequirements(order).All(r => CountOnBoard(r.Item) >= r.Count);
         }
 
         /// <summary>
@@ -149,14 +198,20 @@ namespace CatMergeTown.Orders
             if (!CanDeliver(orderNo)) return DeliverResult.MissingItems;
 
             var order = Progress.GetOrder(orderNo);
-            foreach (var kv in RequiredTotals(order))
+            var delivered = GetRequirements(order);
+            Vector2Int? firstCell = null;
+            foreach (var req in delivered)
             {
                 var cells = _board.Pieces()
-                    .Where(p => p.Value.IsItem && p.Value.Item.Equals(kv.Key))
+                    .Where(p => p.Value.IsItem && p.Value.Item.Equals(req.Item))
                     .Select(p => p.Key)
-                    .Take(kv.Value)
+                    .Take(req.Count)
                     .ToList();
-                foreach (Vector2Int c in cells) _board.Remove(c);
+                foreach (Vector2Int c in cells)
+                {
+                    if (!firstCell.HasValue) firstCell = c;
+                    _board.Remove(c);
+                }
             }
 
             int gold = GetRewardGold(order);
@@ -173,20 +228,33 @@ namespace CatMergeTown.Orders
             completed = new OrderCompletedEvent(VillageId, order, gold, Math.Max(0, order.Energy),
                 before, Progress.RestorePct, Progress.AllCompleted, newly);
             OrderCompleted?.Invoke(completed);
+
+            // 반환은 주문 완료 처리(생산기 해금 배치 등) 뒤에 놓는다 — 해금 생산기가 빈칸을 먼저 쓴다.
+            PlaceReturns(order, delivered, firstCell ?? new Vector2Int(_board.Width / 2, _board.Height / 2));
             return DeliverResult.Delivered;
         }
 
-        /// <summary>같은 아이템이 req 에 두 번 적혀도 합쳐서 센다.</summary>
-        private static Dictionary<ItemRef, int> RequiredTotals(OrderRow order)
+        /// <summary>return_on_deliver: 납품한 칸(첫 아이템 자리)에서 가장 가까운 빈칸부터 놓는다. 빈칸이 없으면 놓지 못한다.</summary>
+        private void PlaceReturns(OrderRow order, List<ItemCount> delivered, Vector2Int origin)
         {
-            var totals = new Dictionary<ItemRef, int>();
-            foreach (var r in order.Req)
+            var returns = ReturnModifiers?.GetDeliverReturns(order, delivered);
+            if (returns == null) return;
+            foreach (var ret in returns)
             {
-                if (r.Count <= 0) continue;
-                totals.TryGetValue(r.Item, out int n);
-                totals[r.Item] = n + r.Count;
+                for (int i = 0; i < ret.Count; i++)
+                {
+                    if (_board.TryFindNearestEmpty(origin, out var cell) &&
+                        _board.TryPlace(BoardPiece.CreateItem(ret.Item), cell))
+                    {
+                        ItemReturned?.Invoke(cell, ret.Item);
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[CatMergeTown] 보드가 가득 차 납품 반환 '{ret.Item}' 를 놓지 못했다");
+                        ReturnDropped?.Invoke(ret.Item);
+                    }
+                }
             }
-            return totals;
         }
     }
 }

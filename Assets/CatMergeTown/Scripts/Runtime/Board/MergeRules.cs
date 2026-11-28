@@ -1,4 +1,5 @@
 using System;
+using CatMergeTown.Common;
 using CatMergeTown.Data;
 using UnityEngine;
 
@@ -25,6 +26,13 @@ namespace CatMergeTown.Board
         MaxTier,
     }
 
+    /// <summary>머지 결과 보정 (M7 효율 증강 merge_luck). 증강 서비스가 구현한다.</summary>
+    public interface IMergeModifiers
+    {
+        /// <summary>이 체인 머지가 한 단계 더 올라갈 확률(%) — 상한 적용 후.</summary>
+        float GetMergeLuckPct(string chainId);
+    }
+
     /// <summary>
     /// 머지 판정 (M2). 같은 체인·같은 단계 아이템 2개 → 다음 단계 1개 (2 → 1).
     /// 체인 최고 단계는 items.csv 에서 읽는다 (GameDatabase.GetMaxTier) — 하드코딩하지 않는다.
@@ -46,6 +54,24 @@ namespace CatMergeTown.Board
         }
 
         public int MaxTier(string chainId) => _maxTier(chainId);
+
+        /// <summary>머지 행운 보정 (M7 merge_luck). null 이면 항상 다음 단계.</summary>
+        public IMergeModifiers Modifiers { get; set; }
+
+        /// <summary>확률 판정 난수. 테스트에서는 시드를 고정한 SeededRandom 을 넣는다.</summary>
+        public IRandomSource Random { get; set; } = new SeededRandom();
+
+        /// <summary>
+        /// 실제 머지 결과를 정한다 (BoardModel.Drop 이 머지할 때 1번 부른다).
+        /// merge_luck 확률로 한 단계 더 올라간다 (next+1). 체인 최고 단계는 넘지 않는다.
+        /// 행운 확률이 0 이면 난수를 쓰지 않는다.
+        /// </summary>
+        public ItemRef RollResult(ItemRef next)
+        {
+            if (Modifiers == null || next.Tier >= _maxTier(next.ChainId)) return next;
+            float pct = Modifiers.GetMergeLuckPct(next.ChainId);
+            return Random.RollPercent(pct) ? new ItemRef(next.ChainId, next.Tier + 1) : next;
+        }
 
         /// <summary>dragged 를 target 위에 놓았을 때 머지되는지. 되면 result = 다음 단계 아이템.</summary>
         public bool CanMerge(BoardPiece dragged, BoardPiece target, out ItemRef result) =>
@@ -99,6 +125,9 @@ namespace CatMergeTown.Board
 
         /// <summary>머지 재료 아이템 (체인:단계).</summary>
         public ItemRef Source => Dragged.Item;
+
+        /// <summary>머지 행운(M7 merge_luck)으로 한 단계 더 올라갔다.</summary>
+        public bool Lucky => Result.Item.Tier > Source.Tier + 1;
 
         public override string ToString() => $"merge {Source}×2 @({Cell.x},{Cell.y}) → {Result.Item}";
     }

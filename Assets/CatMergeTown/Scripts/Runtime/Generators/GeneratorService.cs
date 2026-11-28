@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CatMergeTown.Board;
+using CatMergeTown.Common;
 using CatMergeTown.Data;
 using CatMergeTown.Energy;
 using UnityEngine;
@@ -62,6 +63,19 @@ namespace CatMergeTown.Generators
     }
 
     /// <summary>
+    /// 생산 결과 보정 (M7 효율 증강 bonus_output·extra_recipe). 증강 서비스가 구현한다.
+    /// GeneratorService.Modifiers 가 이 인터페이스도 구현하면 자동으로 쓴다.
+    /// </summary>
+    public interface IGeneratorOutputModifiers
+    {
+        /// <summary>한 단계 높은 아이템(2단계)이 나올 확률(%) — 생산기별 합, 상한 적용 후.</summary>
+        float GetBonusOutputPct(string genId);
+
+        /// <summary>보조 레시피 체인 (생산기 자기 체인 제외, 상한 cap_extra_recipe 이하).</summary>
+        IReadOnlyList<string> GetExtraRecipeChains(string genId);
+    }
+
+    /// <summary>
     /// 메커닉 M3 생산기 (마을 1개 범위).
     /// - 탭: 에너지 1 을 쓰고 생산기에서 가장 가까운 빈칸에 해당 체인 1단계 아이템 1개 (출력 1단계 100%).
     /// - 빈칸 없음: 생산하지 않고 에너지·생산량 차감 없음, BoardFull 이벤트("보드가 가득 찼어요").
@@ -100,6 +114,18 @@ namespace CatMergeTown.Generators
         /// 충전량은 다음에 다시 찰 때(쿨타임 종료·광고·해금)부터, 쿨타임은 다음에 들어가는 쿨타임부터 적용된다.
         /// </summary>
         public IGeneratorModifiers Modifiers { get; set; }
+
+        /// <summary>생산 결과 보정 (bonus_output·extra_recipe). 따로 정하지 않으면 Modifiers 가 구현한 경우 그것을 쓴다.</summary>
+        public IGeneratorOutputModifiers OutputModifiers
+        {
+            get => _outputModifiers ?? Modifiers as IGeneratorOutputModifiers;
+            set => _outputModifiers = value;
+        }
+
+        private IGeneratorOutputModifiers _outputModifiers;
+
+        /// <summary>확률 판정 난수. 테스트에서는 시드를 고정한 SeededRandom 을 넣는다.</summary>
+        public IRandomSource Random { get; set; } = new SeededRandom();
 
         /// <summary>생산 성공 (gen_id, 놓은 칸, 아이템).</summary>
         public event Action<string, Vector2Int, ItemRef> Produced;
@@ -238,7 +264,7 @@ namespace CatMergeTown.Generators
                 return ProduceResult.BoardFull;
             }
 
-            var item = new ItemRef(row.ChainId, OutputTier);
+            var item = RollOutput(genId);
             if (!_db.HasItem(item))
             {
                 Debug.LogWarning($"[CatMergeTown] 생산기 '{genId}' 의 출력 '{item}' 가 items.csv 에 없다");
@@ -265,6 +291,50 @@ namespace CatMergeTown.Generators
             StateChanged?.Invoke(genId);
             if (s.IsCoolingDown) CooldownStarted?.Invoke(genId, s.cooldownEndGameSeconds);
             return ProduceResult.Produced;
+        }
+
+        // ───────── 생산 결과 (M7 효율 증강) ─────────
+
+        /// <summary>
+        /// 이 생산기가 낼 수 있는 체인: [자기 체인, 보조 레시피...]. 보조 레시피는 items.csv 에 1단계가 있는 체인만.
+        /// </summary>
+        public List<string> GetRecipeChains(string genId)
+        {
+            var result = new List<string>();
+            var row = _db.GetGenerator(genId);
+            if (row == null) return result;
+            result.Add(row.ChainId);
+            var extras = OutputModifiers?.GetExtraRecipeChains(genId);
+            if (extras == null) return result;
+            foreach (var chain in extras)
+            {
+                if (string.IsNullOrEmpty(chain) || result.Contains(chain)) continue;
+                if (!_db.HasItem(new ItemRef(chain, OutputTier))) continue;
+                result.Add(chain);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// 한 번 생산할 때 나올 아이템을 정한다 (TapAt 이 쓰는 판정 그대로 — 시뮬레이션·테스트용으로 공개).
+        /// 1) 레시피 체인(자기 + 보조) 중 하나를 같은 확률로 고른다.
+        /// 2) bonus_output 확률로 한 단계 높은 아이템(2단계)이 된다 (그 체인에 2단계가 있을 때).
+        /// 증강이 없으면 난수를 쓰지 않고 자기 체인 1단계.
+        /// </summary>
+        public ItemRef RollOutput(string genId)
+        {
+            var chains = GetRecipeChains(genId);
+            if (chains.Count == 0) return default;
+            string chain = chains.Count > 1 ? chains[Random.Next(chains.Count)] : chains[0];
+            var item = new ItemRef(chain, OutputTier);
+
+            float bonus = OutputModifiers?.GetBonusOutputPct(genId) ?? 0f;
+            if (bonus > 0f)
+            {
+                var upper = new ItemRef(chain, OutputTier + 1);
+                if (_db.HasItem(upper) && Random.RollPercent(bonus)) item = upper;
+            }
+            return item;
         }
 
         // ───────── 광고 (M8 쿨타임 초기화) ─────────

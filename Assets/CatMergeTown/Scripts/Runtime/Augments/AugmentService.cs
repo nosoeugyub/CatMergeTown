@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Generators;
 using CatMergeTown.Orders;
@@ -46,9 +47,11 @@ namespace CatMergeTown.Augments
     /// - IsCapped / HasEffect: "상한에 걸려 효과가 더 생기지 않는 증강" 판정 (후보 제외용).
     /// - 속도·수익 효과 4종을 보정 인터페이스로 내준다: cooldown_down·capacity_up(생산기), gold_up(주문), stage_gold_up(마을 완료).
     /// - 증강은 에너지를 지급하지 않는다 — 에너지 보정 경로가 없다 (M7, 컨셉 §6).
-    /// 효율 효과 5종(bonus_output 등)의 실제 동작은 다른 작업에서 이 합산 함수를 읽어 붙인다.
+    /// - 효율 효과 5종도 보정 인터페이스로 내준다: bonus_output·extra_recipe(생산기 출력), merge_luck(머지),
+    ///   order_discount(주문 요구 수량), return_on_deliver(납품 반환). 확률 판정(난수)은 각 서비스가 한다.
     /// </summary>
-    public sealed class AugmentService : IGeneratorModifiers, IOrderRewardModifiers, IStageRewardModifiers
+    public sealed class AugmentService : IGeneratorModifiers, IOrderRewardModifiers, IStageRewardModifiers,
+        IGeneratorOutputModifiers, IMergeModifiers, IOrderRequirementModifiers, IDeliverReturnModifiers
     {
         public const string GlobalScopeKey = "*";
         private const string MostUsedTarget = "most_used";
@@ -298,6 +301,117 @@ namespace CatMergeTown.Augments
             if (baseValue <= 0) return Math.Max(0, baseValue);
             double v = baseValue * (100d + Math.Max(0f, pct)) / 100d;
             return (int)Math.Round(v, MidpointRounding.AwayFromZero);
+        }
+
+        // ───────── 효율 효과: 생산기 출력 (bonus_output·extra_recipe) ─────────
+
+        /// <summary>한 단계 높은 아이템이 나올 확률(%) — 생산기별 합, cap_bonus_output 에서 자름.</summary>
+        public float GetBonusOutputPct(string genId) =>
+            Clamp(GetEffectiveSum(EffectTypes.BonusOutput, genId), 0f, 100f);
+
+        /// <summary>
+        /// 보조 레시피 체인 (고른 순서). target = "gen_id&gt;chain_id" (gen_id 가 "*" 면 모든 생산기).
+        /// 자기 체인·중복은 빼고, 생산기 1개당 cap_extra_recipe 개까지만.
+        /// 잠긴 생산기에도 값을 돌려준다 — 생산기가 해금되어 생산할 때부터 실제로 쓰인다.
+        /// </summary>
+        public IReadOnlyList<string> GetExtraRecipeChains(string genId)
+        {
+            var result = new List<string>();
+            string own = _db.GetGenerator(genId)?.ChainId;
+            foreach (var a in Selected)
+            {
+                if (a.EffectType != EffectTypes.ExtraRecipe || a.Value <= 0f) continue;
+                if (!TargetScopes(a).Contains(genId)) continue;
+                string target = a.Target ?? "";
+                int gt = target.IndexOf('>');
+                if (gt < 0) continue;
+                string chain = target.Substring(gt + 1).Trim();
+                if (chain.Length == 0 || chain == own || result.Contains(chain)) continue;
+                if (TryGetCap(a, out float cap) && result.Count >= (int)cap) break;
+                result.Add(chain);
+            }
+            return result;
+        }
+
+        // ───────── 효율 효과: 머지 (merge_luck) ─────────
+
+        /// <summary>머지가 한 단계 더 올라갈 확률(%) — 체인별 합, cap_merge_luck 에서 자름.</summary>
+        public float GetMergeLuckPct(string chainId) =>
+            Clamp(GetEffectiveSum(EffectTypes.MergeLuck, chainId), 0f, 100f);
+
+        // ───────── 효율 효과: 주문 (order_discount·return_on_deliver) ─────────
+
+        /// <summary>
+        /// order_discount: target 아이템(체인:단계)이고 valid_orders 에 든 이 마을 주문이면 수량 -value.
+        /// 최소 1 은 OrderService.GetRequirements 가 보장하지만 여기서도 1 아래로 내리지 않는다.
+        /// </summary>
+        public int ModifyRequiredCount(OrderRow order, ItemRef item, int baseCount)
+        {
+            if (order == null || baseCount <= 1) return baseCount;
+            float off = 0f;
+            foreach (var a in Selected)
+            {
+                if (a.EffectType != EffectTypes.OrderDiscount || a.Value <= 0f) continue;
+                if (!ItemRef.TryParse(a.Target, out var target) || !target.Equals(item)) continue;
+                if (!a.AllOrdersValid && !a.ValidOrders.Contains(order.OrderNo)) continue;
+                if (!a.IsFallback && !string.Equals(a.Pool, order.VillageId, StringComparison.Ordinal)) continue;
+                off += a.Value;
+            }
+            int n = baseCount - (int)Math.Round(off, MidpointRounding.AwayFromZero);
+            return Math.Max(1, n);
+        }
+
+        /// <summary>
+        /// return_on_deliver: 납품한 아이템에 target 체인이 들어 있으면 그 체인 1단계 value 개.
+        /// target "*" = 납품한 체인마다, "most_used" = 이 주문에서 필요 생산 횟수가 가장 많은 체인 (같으면 req 앞쪽).
+        /// </summary>
+        public List<ItemCount> GetDeliverReturns(OrderRow order, IReadOnlyList<ItemCount> delivered)
+        {
+            var result = new List<ItemCount>();
+            if (delivered == null || delivered.Count == 0) return result;
+            var chains = delivered.Select(d => d.Item.ChainId).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+
+            foreach (var a in Selected)
+            {
+                if (a.EffectType != EffectTypes.ReturnOnDeliver || a.Value <= 0f) continue;
+                int count = (int)Math.Round(a.Value, MidpointRounding.AwayFromZero);
+                if (count <= 0) continue;
+                string target = (a.Target ?? "").Trim();
+
+                var hit = new List<string>();
+                if (target == AugmentRow.Wildcard) hit.AddRange(chains);
+                else if (target == MostUsedTarget) { string m = MostUsedChain(delivered); if (m != null) hit.Add(m); }
+                else if (chains.Contains(target)) hit.Add(target);
+
+                foreach (var chain in hit)
+                {
+                    var item = new ItemRef(chain, GeneratorService.OutputTier);
+                    if (!_db.HasItem(item)) continue;
+                    int i = result.FindIndex(r => r.Item.Equals(item));
+                    if (i >= 0) result[i] = new ItemCount(item, result[i].Count + count);
+                    else result.Add(new ItemCount(item, count));
+                }
+            }
+            return result;
+        }
+
+        private static string MostUsedChain(IReadOnlyList<ItemCount> delivered)
+        {
+            string best = null;
+            int bestN = 0;
+            var totals = new Dictionary<string, int>();
+            var order = new List<string>();
+            foreach (var d in delivered)
+            {
+                if (string.IsNullOrEmpty(d.Item.ChainId)) continue;
+                if (!totals.ContainsKey(d.Item.ChainId)) { totals[d.Item.ChainId] = 0; order.Add(d.Item.ChainId); }
+                totals[d.Item.ChainId] += GameDatabase.RequiredProductions(d);
+            }
+            foreach (var c in order)
+            {
+                if (totals[c] > bestN) { bestN = totals[c]; best = c; }
+            }
+            return best;
         }
 
         // ───────── 내부 ─────────

@@ -170,7 +170,7 @@ namespace CatMergeTown.Board
 
             if (target != null && MergeRules != null && MergeRules.CanMerge(piece, target, out var next))
             {
-                var result = BoardPiece.CreateItem(next);
+                var result = BoardPiece.CreateItem(MergeRules.RollResult(next)); // merge_luck (M7)
                 result.Id = _nextId++;
                 _cells[fi] = null;
                 _cells[ti] = result;

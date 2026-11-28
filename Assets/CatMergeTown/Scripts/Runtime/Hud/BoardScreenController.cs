@@ -1,5 +1,6 @@
 using CatMergeTown.Augments;
 using CatMergeTown.Board;
+using CatMergeTown.Common;
 using CatMergeTown.Dialogue;
 using CatMergeTown.Economy;
 using CatMergeTown.Energy;
@@ -29,8 +30,19 @@ namespace CatMergeTown.Hud
         [Tooltip("선택: 주문 요청·감사 대사 (T-024). 있으면 주문 카드의 주민 이름도 여기서 읽는다")]
         [SerializeField] private NpcDialogueView dialogue;
 
+        [Tooltip("확률 판정(증강 bonus_output·extra_recipe·merge_luck) 난수 시드. 0 이면 고정하지 않는다 (재현·QA 용)")]
+        [SerializeField] private int randomSeed;
+
         private BoardGeneratorController _generators;
+        private MergeRules _mergeRules;
         private bool _subscribed;
+
+        /// <summary>난수 시드 (0 = 고정 안 함). 다음 마을 연결부터 적용된다.</summary>
+        public int RandomSeed
+        {
+            get => randomSeed;
+            set => randomSeed = value;
+        }
 
         public GoldWallet Gold { get; private set; }
         public OrderService Orders { get; private set; }
@@ -123,9 +135,23 @@ namespace CatMergeTown.Hud
 
             // 증강(M7): 마을마다 새로 만든다. 선택 화면은 증강 선택 작업에서 Augments.Select 로 연결한다.
             Augments = new AugmentService(db, board.VillageId, new PlayerPrefsAugmentStateStore());
-            if (_generators != null) _generators.Modifiers = Augments;
+            if (_generators != null) _generators.Modifiers = Augments; // 속도 + 출력(bonus_output·extra_recipe)
+            if (model.MergeRules == null) model.MergeRules = new MergeRules(db);
+            _mergeRules = model.MergeRules;
+            _mergeRules.Modifiers = Augments; // merge_luck
+            if (randomSeed != 0)
+            {
+                _mergeRules.Random = new SeededRandom(randomSeed);
+                if (_generators != null && _generators.Service != null)
+                    _generators.Service.Random = new SeededRandom(unchecked(randomSeed + 1));
+            }
 
-            Orders = new OrderService(db, board.VillageId, model, energy, Gold) { RewardModifiers = Augments };
+            Orders = new OrderService(db, board.VillageId, model, energy, Gold)
+            {
+                RewardModifiers = Augments,
+                RequirementModifiers = Augments, // order_discount
+                ReturnModifiers = Augments, // return_on_deliver
+            };
             Restore = new RestoreService(db, Orders) { StageRewardModifiers = Augments };
             Orders.OrderCompleted += OnOrderCompleted;
             Restore.VillageCompleted += OnVillageCompleted;
@@ -168,6 +194,8 @@ namespace CatMergeTown.Hud
                 Restore.Dispose();
             }
             if (Orders != null) Orders.OrderCompleted -= OnOrderCompleted;
+            if (_mergeRules != null && ReferenceEquals(_mergeRules.Modifiers, Augments)) _mergeRules.Modifiers = null;
+            _mergeRules = null;
             Restore = null;
             Orders = null;
             Augments = null;

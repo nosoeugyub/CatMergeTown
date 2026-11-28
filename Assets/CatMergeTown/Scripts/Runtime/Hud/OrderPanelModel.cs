@@ -58,16 +58,9 @@ namespace CatMergeTown.Hud
                     Energy = order.Energy,
                     CanDeliver = orders.CanDeliver(order.OrderNo),
                 };
-                var totals = new List<KeyValuePair<ItemRef, int>>();
-                foreach (var r in order.Req)
-                {
-                    if (r.Count <= 0) continue;
-                    int i = totals.FindIndex(kv => kv.Key.Equals(r.Item));
-                    if (i >= 0) totals[i] = new KeyValuePair<ItemRef, int>(r.Item, totals[i].Value + r.Count);
-                    else totals.Add(new KeyValuePair<ItemRef, int>(r.Item, r.Count));
-                }
-                foreach (var kv in totals)
-                    card.Reqs.Add(new OrderReqView(kv.Key, kv.Value, orders.CountOnBoard(kv.Key)));
+                // 같은 아이템 합산 + 증강 order_discount 반영 (납품 판정과 같은 값)
+                foreach (var r in orders.GetRequirements(order))
+                    card.Reqs.Add(new OrderReqView(r.Item, r.Count, orders.CountOnBoard(r.Item)));
                 cards.Add(card);
             }
             return cards;
