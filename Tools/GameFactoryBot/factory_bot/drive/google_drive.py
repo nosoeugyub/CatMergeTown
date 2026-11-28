@@ -367,5 +367,41 @@ class GoogleDriveService:
     async def game_folders(self, game: str) -> dict[str, str]:
         return await asyncio.to_thread(self._game_folders_sync, game)
 
+    # ── 폴더 목록 / 파일 내려받기 (아트 총괄용) ──
+    def _list_children_sync(self, folder_id: str, folders_only: bool = False) -> list[dict[str, Any]]:
+        q = f"'{folder_id}' in parents and trashed=false"
+        if folders_only:
+            q += " and mimeType='application/vnd.google-apps.folder'"
+        out, token = [], None
+        try:
+            while True:
+                res = self._service().files().list(
+                    q=q, fields="nextPageToken, files(id, name, mimeType, size)", pageSize=200, pageToken=token,
+                    supportsAllDrives=True, includeItemsFromAllDrives=True,
+                ).execute()
+                out += res.get("files", [])
+                token = res.get("nextPageToken")
+                if not token:
+                    return out
+        except HttpError as e:
+            raise _http_error(e, "폴더 목록 조회") from e
+
+    def _download_bytes_sync(self, file_id: str) -> bytes:
+        buf = io.BytesIO()
+        try:
+            dl = MediaIoBaseDownload(buf, self._service().files().get_media(fileId=file_id, supportsAllDrives=True))
+            done = False
+            while not done:
+                _, done = dl.next_chunk()
+        except HttpError as e:
+            raise _http_error(e, "파일 내려받기") from e
+        return buf.getvalue()
+
+    async def list_children(self, folder_id: str, folders_only: bool = False) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(self._list_children_sync, folder_id, folders_only)
+
+    async def download_bytes(self, file_id: str) -> bytes:
+        return await asyncio.to_thread(self._download_bytes_sync, file_id)
+
     async def list_planning_docs(self, limit: int = 25) -> list[tuple[str, str]]:
         return await asyncio.to_thread(self._list_sync, limit)
