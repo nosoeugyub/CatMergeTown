@@ -28,7 +28,7 @@ namespace CatMergeTown.Board
             }
 
             var village = db.GetVillage(villageId);
-            var board = new BoardModel(size);
+            var board = new BoardModel(size) { MergeRules = new MergeRules(db) };
             if (village == null)
             {
                 Report(issues, 0, "village_id", $"마을 '{villageId}' 가 villages.csv 에 없다");

@@ -47,11 +47,8 @@ namespace CatMergeTown.Board
             if (!IsDragging) return;
             IsDragging = false;
             _group.blocksRaycasts = true;
-            // 판정은 손가락(포인터) 위치 기준. 화면 밖·보드 밖이면 null → 원래 칸으로.
-            Vector2? drop = _board.ScreenToBoardLocal(eventData.position, eventData.pressEventCamera, out var local)
-                ? local
-                : (Vector2?)null;
-            _board.DropPiece(Piece, drop);
+            // 판정은 손가락(포인터) 위치 기준. 인벤토리 칸 위면 보관(M9), 화면 밖·보드 밖이면 원래 칸으로.
+            _board.DropPieceAtScreen(Piece, eventData.position, eventData.pressEventCamera);
         }
 
         /// <summary>탭 (드래그 없이 누르고 뗌). 드래그가 시작되면 EventSystem 이 클릭을 보내지 않는다.</summary>

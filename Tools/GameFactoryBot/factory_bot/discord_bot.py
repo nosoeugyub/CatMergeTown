@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +13,7 @@ import discord
 from discord import app_commands
 
 from .ai.router import AIRouter
-from .discord_utils import as_file, clip, send_long
+from .discord_utils import as_file, clip, send_long, split_text
 from .docparse import attachment_to_text
 from .drive import DriveDoc, DriveService
 from .drive.base import DATA_EXT, GAME_SUBFOLDERS
@@ -20,7 +22,8 @@ from . import usage
 from .pipeline import (
     build_baseline_report, build_review_report, format_task, run_edit, run_review, run_task_planning, unified_diff,
 )
-from .settings import DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
+from . import art, devpipe, gitcare, schedule
+from .settings import BOT_ROOT, CONFIG_DIR, DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
 from .store import TASK_STATUSES, Store, now_iso
 from .usage import set_job
 
@@ -85,11 +88,19 @@ class FactoryBot(discord.Client):
         self.drive = drive
         self.tree = app_commands.CommandTree(self)
         self._doc_locks: dict[str, asyncio.Lock] = {}
+        self._dev_lock = asyncio.Lock()  # 개발 작업은 한 번에 하나 (요금제 사용량·Unity 검증 충돌 방지)
+        self._bg: set[asyncio.Task] = set()
+        self._restart_pending = False
+        self._resumed = False
         self._register_commands()
         self.tree.on_error = self._on_tree_error
 
     # ───────────── 공통 ─────────────
     async def setup_hook(self) -> None:
+        self._bg.add(asyncio.create_task(self._inbox_loop(), name="inbox"))
+        self._bg.add(asyncio.create_task(self._daily_loop(), name="daily"))
+        self._bg.add(asyncio.create_task(self._restart_watch(), name="restart"))
+        self._bg.add(asyncio.create_task(self._gitcare_loop(), name="gitcare"))
         if self.settings.guild_id:
             guild = discord.Object(id=self.settings.guild_id)
             self.tree.copy_global_to(guild=guild)
@@ -289,6 +300,90 @@ class FactoryBot(discord.Client):
             interaction: discord.Interaction, 요청: str, 문서: str | None = None, 재검토: bool = False
         ) -> None:
             await self.cmd_edit(interaction, 요청.strip(), (문서 or "").strip(), 재검토)
+
+        @tree.command(name="개발시작", description="DEV 에이전트가 작업(T-xxx)을 기획서대로 구현하고 작업 브랜치에 올립니다")
+        @app_commands.describe(작업="작업 ID (예: T-001)", 메모="에이전트에게 추가로 전할 말 (선택)", 강제="선행 작업이 안 끝났어도 시작")
+        async def dev_start_cmd(interaction: discord.Interaction, 작업: str, 메모: str = "", 강제: bool = False) -> None:
+            await self.cmd_dev(interaction, 작업.strip().upper(), "start", 메모.strip(), 강제)
+
+        @tree.command(name="개발수정", description="작업 브랜치의 결과물을 요청대로 DEV 에이전트가 고칩니다")
+        @app_commands.describe(작업="작업 ID (예: T-001)", 요청="고칠 내용")
+        async def dev_fix_cmd(interaction: discord.Interaction, 작업: str, 요청: str) -> None:
+            await self.cmd_dev(interaction, 작업.strip().upper(), "fix", 요청.strip(), False)
+
+        @tree.command(name="개발컨펌", description="작업 결과를 승인 → 검증(Unity 컴파일·테스트·완료 기준) 통과 시 main 에 반영")
+        @app_commands.describe(작업="작업 ID (예: T-001)", 강제="완료 기준 점검이 '보완 필요'여도 반영 (컴파일·테스트 실패는 반영 안 됨)")
+        async def dev_confirm_cmd(interaction: discord.Interaction, 작업: str, 강제: bool = False) -> None:
+            await self.cmd_dev(interaction, 작업.strip().upper(), "confirm", "", 강제)
+
+        async def art_set_autocomplete(_: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+            try:
+                game = (self._bundle()[0].get("game")) or "CatMergeTown"
+                folders = await self.drive.game_folders(game)
+                names = sorted(f["name"] for f in await self.drive.list_children(folders["assets"], folders_only=True))
+            except Exception:  # noqa: BLE001
+                names = []
+            return [app_commands.Choice(name=n, value=n) for n in names if current in n][:25]
+
+        @tree.command(name="아트반영", description="🎨 아트 총괄: 아트 리소스를 Unity 프로젝트(Assets/CatMergeTown/Art)에 넣고 main 에 커밋")
+        @app_commands.describe(
+            세트="Drive 05_자료 의 아트 세트 폴더 (예: 아이콘_v1)", 파일="세트 대신 이 파일 하나를 반영",
+            분류="파일을 넣을 폴더 (Items·Characters·UI·Effects·Audio …, 파일 반영 시)",
+        )
+        @app_commands.autocomplete(세트=art_set_autocomplete)
+        async def art_cmd(
+            interaction: discord.Interaction, 세트: str | None = None, 파일: discord.Attachment | None = None, 분류: str = "",
+        ) -> None:
+            self._guard(interaction, needs_permission=True)
+            if not 세트 and not 파일:
+                raise InputError("`세트` 또는 `파일` 중 하나를 지정하세요.")
+            await interaction.response.defer(thinking=True)
+            files = [art.ArtFile(파일.filename, await 파일.read())] if 파일 else None
+            name = 세트 or f"{(분류 or 'Misc')}_첨부"
+            self._spawn(self._art_job(name, files, interaction.user.mention, 분류 if 파일 else ""), "dev:ART")
+            await interaction.followup.send(f"🎨 아트 총괄에게 맡겼습니다: `{name}` → 진행 상황은 `#아트-리소스` 에서")
+
+        @tree.command(name="깃정리", description="🧹 지금 바로 Git 정리 (반영된 작업 브랜치 삭제·로컬 main 동기화) — 평소엔 1시간마다 자동")
+        async def gitcare_cmd(interaction: discord.Interaction) -> None:
+            self._guard(interaction, needs_permission=True)
+            await interaction.response.send_message("🧹 Git 정리를 시작했습니다 (진행 중인 개발 단계가 끝나면 실행) → `#개발-작업`")
+            self._spawn(self._gitcare_once(interaction.user.mention, always_report=True), "gitcare-now")
+
+        @tree.command(name="일정", description="📅 마일스톤별 진행률·예상 완료·지연 여부")
+        async def schedule_cmd(interaction: discord.Interaction) -> None:
+            self._guard(interaction, needs_permission=False)
+            await interaction.response.defer(thinking=True)
+            for part in split_text(schedule.report(self.store)):
+                await interaction.followup.send(part)
+
+        @tree.command(name="일정생성", description="📅 일정 관리 AI가 작업을 마일스톤으로 묶고 목표 일정을 짭니다 (요금제 사용)")
+        async def schedule_gen_cmd(interaction: discord.Interaction) -> None:
+            self._guard(interaction, needs_permission=True)
+            await interaction.response.send_message("📅 일정 생성을 시작했습니다 → `#개발-작업`")
+            self._spawn(self._schedule_job(interaction.user.mention), "sched")
+
+        @tree.command(name="일정추가", description="📅 일정과 함께 새 일감을 넣으면 작업으로 나눠 마일스톤에 넣고 자동 진행합니다")
+        @app_commands.describe(내용="해야 할 일 / 추가 기획 내용", 마감="마감 (예: 12/5, 12/5 18:00)", 파일="기획 내용 파일 (.md/.txt/.docx, 선택)")
+        async def work_add_cmd(
+            interaction: discord.Interaction, 내용: str = "", 마감: str = "", 파일: discord.Attachment | None = None,
+        ) -> None:
+            self._guard(interaction, needs_permission=True)
+            text = 내용
+            if 파일:
+                text += "\n\n[첨부 기획 내용]\n" + attachment_to_text(파일.filename, await 파일.read())
+            if not text.strip():
+                raise InputError("`내용` 이나 `파일` 을 넣어 주세요.")
+            await interaction.response.send_message("📥 일감을 일정 관리 AI에게 넘겼습니다 → `#개발-작업`")
+            self._spawn(self._work_job(text, 마감, interaction.user.mention), "sched")
+
+        @tree.command(name="자동진행", description="개발 작업을 자동으로 계속 진행 (개발 → 검증 → main 반영 → 다음 작업)")
+        @app_commands.describe(설정="켜기 / 끄기")
+        @app_commands.choices(설정=[app_commands.Choice(name="켜기", value="on"), app_commands.Choice(name="끄기", value="off")])
+        async def autopilot_cmd(interaction: discord.Interaction, 설정: app_commands.Choice[str]) -> None:
+            self._guard(interaction, needs_permission=True)
+            await interaction.response.defer(thinking=True)
+            msg = await self._autopilot_toggle(설정.value == "on", interaction.user.mention)
+            await interaction.followup.send(clip(msg, 1900))
 
         @tree.command(name="상태", description="검토·제작 중인 문서와 작업 진행 상태를 보여줍니다")
         @app_commands.describe(문서="특정 문서만 자세히 보기 (이름 일부 또는 링크)")
@@ -797,6 +892,564 @@ class FactoryBot(discord.Client):
         )
         await doc_thread.send(msg)
         await interaction.followup.send(msg if interaction.channel and interaction.channel.id == doc_thread.id else f"v{no} 확정 완료 → {doc_thread.mention}")
+
+    # ───────────── 개발 파이프라인 (/개발시작 · /개발수정 · /개발컨펌) ─────────────
+    async def cmd_dev(self, interaction: discord.Interaction, task_id: str, mode: str, text: str, force: bool) -> None:
+        self._guard(interaction, needs_permission=True)
+        t, cfg = self._dev_validate(task_id, mode, text, force)
+        await interaction.response.defer(thinking=True)
+        thread = await self._task_thread(interaction, t)
+        label, queued = await self._dev_enqueue(t, thread, mode, text, force, cfg, interaction.user.mention)
+        await interaction.followup.send(
+            f"🏭 {t['id']} {label} → {thread.mention}" + (f"\n⏳ 앞에 {queued}개 작업이 있어 대기열에 넣었습니다. 순서대로 자동 진행합니다." if queued else "")
+        )
+
+    async def _dev_enqueue(
+        self, t: dict[str, Any], thread: discord.Thread, mode: str, text: str, force: bool, cfg: devpipe.DevConfig, who: str
+    ) -> tuple[str, int]:
+        label = {"start": "개발 시작", "fix": "수정 요청", "confirm": "컨펌 → 검증"}[mode]
+        queued = sum(1 for j in self._bg if j.get_name().startswith("dev:"))
+        if queued:
+            await thread.send(f"⏳ 대기열 {queued + 1}번째 — 앞 작업이 끝나면 자동으로 시작합니다.")
+        await thread.send(f"**{label}** — {who}" + (f"\n> {clip(text, 1500)}" if text else ""))
+        job = asyncio.create_task(
+            self._dev_job(thread, t["id"], mode, text, force, cfg, auto=who.startswith("🤖")), name=f"dev:{t['id']}"
+        )
+        self._bg.add(job)
+        job.add_done_callback(self._bg.discard)
+        return label, queued
+
+    async def _inbox_loop(self) -> None:
+        """data/inbox/*.json 요청을 처리한다 (Claude Code 등 콘솔에서 `python -m factory_bot dev <작업> <모드>` 로 넣음)."""
+        await self.wait_until_ready()
+        inbox = self.settings.data_dir / "inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        while not self.is_closed():
+            for f in sorted(inbox.glob("*.json")):
+                try:
+                    req = json.loads(f.read_text(encoding="utf-8"))
+                    f.unlink()
+                    if req.get("cmd") == "status":
+                        await self._inbox_status(req)
+                        continue
+                    if req.get("cmd") == "autopilot":
+                        await self._autopilot_toggle(bool(req.get("on")), req.get("by", "콘솔"))
+                        continue
+                    if req.get("cmd") == "restart":
+                        self._restart_pending = True
+                        log.info("재시작 예약: 진행 중인 작업이 끝나면 종료")
+                        continue
+                    if req.get("cmd") == "gitcare":
+                        self._spawn(self._gitcare_once(req.get("by", "콘솔"), always_report=True), "gitcare-now")
+                        continue
+                    if req.get("cmd") == "schedule":
+                        self._spawn(self._schedule_job(req.get("by", "콘솔")), "sched")
+                        continue
+                    if req.get("cmd") == "art":
+                        self._spawn(self._art_job(req["set"], None, req.get("by", "콘솔")), "dev:ART")
+                        continue
+                    t, cfg = self._dev_validate(str(req["task"]).upper(), req.get("mode", "start"), req.get("text", ""), bool(req.get("force")))
+                    thread = await self._task_thread(None, t)  # type: ignore[arg-type]
+                    await self._dev_enqueue(t, thread, req.get("mode", "start"), req.get("text", ""), bool(req.get("force")), cfg,
+                                            f"{req.get('by', '콘솔')} (콘솔 요청)")
+                    log.info("inbox 처리: %s", req)
+                except FactoryError as e:
+                    log.warning("inbox 요청 거절 %s: %s", f.name, e.message)
+                    (self.settings.data_dir / "inbox_rejected.log").open("a", encoding="utf-8").write(f"{now_iso()} {f.name}: {e.message}\n")
+                except Exception:  # noqa: BLE001
+                    log.exception("inbox 처리 오류 %s", f.name)
+            await asyncio.sleep(5)
+
+    async def _autopilot_toggle(self, on: bool, by: str) -> str:
+        self._set_autopilot(on)
+        ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+        if not on:
+            msg = f"⏸️ **자동 진행 꺼짐** ({by}) — 지금 진행 중인 단계까지만 하고 멈춥니다. 다시 켜려면 `/자동진행 켜기`"
+            await ch.send(msg)
+            return msg
+        started = await self._auto_start_ready()
+        msg = (f"▶️ **자동 진행 켜짐** ({by}) — 개발 → 검증 → main 반영 → 다음 작업을 멈출 때까지 계속합니다.\n"
+               f"대기열에 넣은 작업: {', '.join(started) or '없음 (진행 중인 작업이 끝나면 이어서)'}\n"
+               "같은 작업에서 4번 넘게 막히면 그 작업만 멈추고 보고합니다. 멈추려면 `/자동진행 끄기`")
+        await ch.send(msg)
+        return msg
+
+    async def _inbox_status(self, req: dict[str, Any]) -> None:
+        """콘솔 요청으로 작업 상태를 여러 개 바꾸고, 제작 스레드에 한 번에 알린다."""
+        status, note = req["status"], req.get("note", "")
+        if status not in TASK_STATUSES:
+            raise InputError(f"알 수 없는 상태: {status}")
+        done, threads = [], {}
+        for tid in req["tasks"]:
+            t = self.store.task(tid)
+            if not t:
+                continue
+            await self.store.update_task_status(t["id"], status, by=req.get("by", "콘솔"), note=note)
+            done.append(f"{t['id']} {t['title']}")
+            base = ((self.store.doc(t["doc_id"]) or {}).get("baselines") or [{}])[t["baseline_no"] - 1]
+            if base.get("thread_id"):
+                threads.setdefault(base["thread_id"], []).append(done[-1])
+        for th_id, items in threads.items():
+            th = await self._existing_thread(th_id)
+            if th:
+                await send_long(th, f"🔄 작업 상태 → **{status}** ({req.get('by', '콘솔')})" + (f" — {note}" if note else "")
+                                + "\n" + "\n".join(f"- {x}" for x in items))
+        log.info("inbox 상태 변경: %s → %s", done, status)
+
+    def _dev_validate(self, task_id: str, mode: str, text: str, force: bool) -> tuple[dict[str, Any], devpipe.DevConfig]:
+        t = self.store.task(task_id)
+        if not t:
+            raise InputError(f"`{task_id}` 작업을 찾지 못했습니다.", "작업 ID 를 확인하세요 (예: T-001). `/상태` 로 목록을 볼 수 있습니다.")
+        if t["track"] != "개발":
+            raise InputError(f"{t['id']} 는 아트 작업입니다.", "아트 작업은 직접(Unity MCP) 진행하고 `/작업변경` 으로 상태를 바꾸세요.")
+        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        dev = t.get("dev") or {}
+        if mode == "start":
+            if dev.get("state") in ("검토 대기", "개발 중", "검증 중"):
+                raise InputError(f"{t['id']} 는 이미 진행 중입니다 (상태: {dev['state']}).", "고칠 점은 `/개발수정`, 반영은 `/개발컨펌` 을 쓰세요.")
+            if t["status"] == "완료":
+                raise InputError(f"{t['id']} 는 이미 완료된 작업입니다.")
+            waiting = [d for d in t.get("depends_on", []) if (self.store.task(d) or {}).get("status") != "완료"]
+            if waiting and not force:
+                raise InputError(
+                    f"선행 작업이 아직 끝나지 않았습니다: {', '.join(waiting)}",
+                    "선행 작업을 먼저 하거나, 알고 진행하려면 `강제:True` 를 붙이세요.",
+                )
+        elif mode == "fix":
+            if not dev.get("worktree"):
+                raise InputError(f"{t['id']} 는 아직 개발을 시작하지 않았습니다.", f"`/개발시작 작업:{t['id']}` 를 먼저 실행하세요.")
+            if not text:
+                raise InputError("고칠 내용을 `요청` 에 적어 주세요.")
+        elif mode == "confirm":
+            if dev.get("state") != "검토 대기":
+                raise InputError(f"{t['id']} 는 컨펌할 결과가 없습니다 (상태: {dev.get('state', '시작 전')}).")
+        if any(j.get_name() == f"dev:{t['id']}" for j in self._bg):
+            raise BusyError(f"{t['id']} 는 이미 처리 중이거나 대기열에 있습니다.")
+        return t, cfg
+
+    async def _task_thread(self, interaction: discord.Interaction, t: dict[str, Any]) -> discord.Thread:
+        th = await self._existing_thread((t.get("dev") or {}).get("thread_id"))
+        if th is None:
+            th = await self._create_thread(interaction, f"[{t['id']}] {t['title']}", self.settings.task_channel_id)
+            await self.store.update_task_dev(t["id"], thread_id=th.id)
+            await send_long(th, format_task(t))
+        return th
+
+    def _spec_path(self, t: dict[str, Any]) -> Path:
+        d = self.store.doc(t["doc_id"]) or {}
+        return self.settings.data_dir / d["baselines"][t["baseline_no"] - 1]["snapshot"]
+
+    def _dev_prompt(self, cfg: devpipe.DevConfig, t: dict[str, Any], extra: str) -> str:
+        done = [x for x in self.store.tasks_for(t["doc_id"]) if x["status"] == "완료"]
+        tpl = (CONFIG_DIR / "prompts" / "dev_agent.md").read_text(encoding="utf-8")
+        values = {
+            "unity_version": str(self.settings.ai.get("dev", {}).get("unity_version", "")),
+            "branch": cfg.branch(t["id"]), "spec_path": str(self._spec_path(t)), "code_root": cfg.code_root,
+            "done_tasks": "\n".join(f"- {x['id']} {x['title']}" for x in done) or "- 없음 (첫 작업)",
+            "task": format_task(t), "extra": extra,
+        }
+        for k, v in values.items():
+            tpl = tpl.replace("{" + k + "}", v)
+        return tpl
+
+    async def _dev_job(
+        self, thread: discord.Thread, task_id: str, mode: str, text: str, force: bool, cfg: devpipe.DevConfig, auto: bool = False
+    ) -> None:
+        async with self._dev_lock:
+            if self._restart_pending:
+                return  # 재시작 대기 중: 대기열 작업은 재시작 후 자동 진행이 다시 넣는다
+            if auto and not self._autopilot():
+                await thread.send(f"⏸️ 자동 진행이 꺼져 있어 {task_id} {mode} 를 건너뜁니다.")
+                return
+            try:
+                if mode == "confirm":
+                    await self._dev_verify(thread, task_id, force, cfg)
+                else:
+                    extra = f"\n## 추가 메모\n{text}" if (mode == "start" and text) else ""
+                    if mode == "fix":
+                        extra = f"\n## 수정 요청 (이미 이 브랜치에 구현된 결과를 고친다)\n{text}"
+                    await self._dev_build(thread, task_id, extra, cfg, mode)
+            except Exception as e:  # noqa: BLE001
+                await self.store.update_task_dev(task_id, state="오류")
+                if isinstance(e, FactoryError):
+                    await thread.send(e.to_discord())
+                else:
+                    log.exception("개발 작업 오류")
+                    await thread.send(f"**[알 수 없는 오류]** `{type(e).__name__}: {clip(str(e), 300)}` — data/bot.log 를 확인하세요.")
+                if self._autopilot():
+                    await self.store.update_task_dev(task_id, auto_stopped=True)
+                    await thread.send("🛑 자동 진행: 이 작업은 오류로 멈추고 다른 작업을 계속합니다.")
+                    await self._auto_start_ready()
+
+    async def _dev_build(self, thread: discord.Thread, task_id: str, extra: str, cfg: devpipe.DevConfig, mode: str) -> None:
+        t = self.store.task(task_id)
+        wt = await devpipe.ensure_worktree(cfg, task_id)
+        await self.store.update_task_dev(task_id, branch=cfg.branch(task_id), worktree=str(wt), state="개발 중")
+        if t["status"] != "진행":
+            await self.store.update_task_status(task_id, "진행", by="bot", note=f"/개발{'시작' if mode == 'start' else '수정'}")
+        await thread.send(f"🛠️ DEV 에이전트 작업 중… (보통 5~30분, Claude 요금제 사용 · API 크레딧 0원)\n브랜치 `{cfg.branch(task_id)}`")
+        res = await devpipe.run_agent_waiting(
+            cfg, wt, self._dev_prompt(cfg, t, extra), _sender(thread), add_dirs=[self._spec_path(t).parent]
+        )
+        await self.store.update_task_dev(task_id, add_run={"mode": mode, "ok": res.ok, "turns": res.turns, "session": res.session_id})
+        if not res.ok:
+            await self.store.update_task_dev(task_id, state="개발 실패")
+            await send_long(thread, "❌ DEV 에이전트가 작업을 끝내지 못했습니다.\n" + clip(res.text, 3500))
+            if self._autopilot():
+                await self._auto(task_id, "fix", "이전 시도가 끝까지 완료되지 않았다. git diff 로 지금 상태를 보고 작업을 완성하라.\n" + clip(res.text, 1500))
+                return
+            await thread.send(f"다시 하려면 `/개발수정 작업:{task_id} 요청:<무엇을 하라>`")
+            return
+        msg = f"[{task_id}] {t['title']}" if mode == "start" else f"[{task_id}] 수정: {clip(extra.split(chr(10))[-1], 60)}"
+        sha = await devpipe.commit_and_push(cfg, wt, task_id, msg)
+        if sha is None:
+            await self.store.update_task_dev(task_id, state="개발 실패")
+            await send_long(thread, "⚠️ 에이전트가 파일을 바꾸지 않았습니다.\n" + clip(res.text, 3000))
+            if self._autopilot():
+                if (t.get("dev") or {}).get("last_commit"):  # 이미 커밋이 있는 수정 요청이면 그대로 다시 검증
+                    await self.store.update_task_dev(task_id, state="검토 대기")
+                    await self._auto(task_id, "confirm")
+                else:
+                    await self._auto(task_id, "fix", "이전 시도에서 파일이 하나도 바뀌지 않았다. 작업 내용을 실제로 구현하라.")
+            return
+        stat = await devpipe.changed_stat(wt)
+        await self.store.update_task_dev(task_id, state="검토 대기", last_commit=sha)
+        await self.store.update_task_status(task_id, "검토", by="bot", note=f"커밋 {sha}")
+        await send_long(thread, f"## ✅ Git DEV: 브랜치에 올림 — 커밋 `{sha}`\n🔗 {cfg.branch_url(task_id)}\n```\n{clip(stat, 1500)}\n```")
+        await send_long(thread, res.text)
+        if self._autopilot():
+            await thread.send("🤖 자동 진행: 바로 검증(컨펌)으로 넘어갑니다. 멈추려면 `/자동진행 끄기`")
+            await self._auto(task_id, "confirm")
+            return
+        await thread.send(
+            f"👉 확인 후 **`/개발컨펌 작업:{task_id}`** → 검증(Unity 컴파일·테스트·완료 기준) 통과 시 main 반영\n"
+            f"고칠 점은 **`/개발수정 작업:{task_id} 요청:...`**"
+        )
+
+    # ───────────── 자동 진행 ─────────────
+    AUTO_MAX_ATTEMPTS = 4
+
+    def _autopilot(self) -> bool:
+        p = self.settings.data_dir / "autopilot.json"
+        try:
+            return bool(json.loads(p.read_text(encoding="utf-8")).get("on"))
+        except (OSError, ValueError):
+            return False
+
+    def _set_autopilot(self, on: bool) -> None:
+        (self.settings.data_dir / "autopilot.json").write_text(json.dumps({"on": on, "at": now_iso()}), encoding="utf-8")
+
+    def _ready_tasks(self) -> list[dict[str, Any]]:
+        queued = {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
+        out = []
+        for t in sorted(self.state_tasks(), key=lambda x: (schedule.milestone_of(self.store, x["id"]), int(x["id"][2:]))):
+            if t["track"] != "개발" or t["status"] != "대기" or t["id"] in queued:
+                continue
+            if (t.get("dev") or {}).get("auto_stopped"):
+                continue
+            if all((self.store.task(d) or {}).get("status") == "완료" for d in t.get("depends_on", [])):
+                out.append(t)
+        return out
+
+    def state_tasks(self) -> list[dict[str, Any]]:
+        return list(self.store.state["tasks"].values())
+
+    async def _auto(self, task_id: str, mode: str, text: str = "") -> None:
+        """자동 진행: 같은 작업의 다음 단계를 대기열에 넣는다 (시도 횟수 제한)."""
+        if not self._autopilot():
+            return
+        t = self.store.task(task_id)
+        dev = t.get("dev") or {}
+        attempts = int(dev.get("auto_attempts", 0)) + (1 if mode in ("confirm", "fix") else 0)
+        thread = await self._task_thread(None, t)  # type: ignore[arg-type]
+        if attempts > self.AUTO_MAX_ATTEMPTS:
+            await self.store.update_task_dev(task_id, auto_stopped=True)
+            await thread.send(f"🛑 자동 진행 중단 — {task_id} 가 {self.AUTO_MAX_ATTEMPTS}번 넘게 막혔습니다. 사람이 확인해 주세요. (다른 작업은 계속 진행)")
+            await self._auto_start_ready()
+            return
+        await self.store.update_task_dev(task_id, auto_attempts=attempts)
+        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        await self._dev_enqueue(t, thread, mode, text, False, cfg, "🤖 자동 진행")
+
+    async def _auto_start_ready(self) -> list[str]:
+        if not self._autopilot():
+            return []
+        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        started = []
+        for t in self._ready_tasks():
+            thread = await self._task_thread(None, t)  # type: ignore[arg-type]
+            await self._dev_enqueue(t, thread, "start", "", False, cfg, "🤖 자동 진행")
+            started.append(t["id"])
+        return started
+
+    async def _dev_verify(self, thread: discord.Thread, task_id: str, force: bool, cfg: devpipe.DevConfig) -> None:
+        t = self.store.task(task_id)
+        wt = Path(t["dev"]["worktree"])
+        await self.store.update_task_dev(task_id, state="검증 중")
+        await thread.send("🔍 검증 시작: ① 최신 main 합치기 ② Unity 컴파일·EditMode 테스트 ③ 완료 기준 점검 → 통과 시 main 반영\n(첫 검증은 Unity 에셋 불러오기로 10~20분 걸릴 수 있습니다)")
+        ok, conflict = await devpipe.prepare_branch(cfg, wt)
+        if not ok:
+            await self.store.update_task_dev(task_id, state="검토 대기")
+            await send_long(thread, f"❌ ① 최신 main 과 충돌이 납니다. main 에 반영하지 않았습니다.\n```\n{clip(conflict, 1500)}\n```")
+            if self._autopilot():
+                await self.store.update_task_dev(task_id, auto_stopped=True)
+                await thread.send("🛑 자동 진행: 충돌은 자동으로 풀지 않습니다. 이 작업은 멈추고 다른 작업을 계속합니다.")
+                await self._auto_start_ready()
+            return
+        await thread.send("✅ ① 최신 main 합치기")
+        vr = await devpipe.unity_verify(cfg, wt)
+        await thread.send("\n".join(vr.steps))
+        if not vr.ok:
+            await send_long(thread, f"```\n{clip(vr.detail, 3000)}\n```\n🔧 DEV 에이전트가 이 오류를 고칩니다 (자동 1회)…")
+            await self._dev_build(thread, task_id, f"\n## 검증 실패 — 아래 오류를 고친다\n```\n{clip(vr.detail, 4000)}\n```", cfg, "fix")
+            if not self._autopilot():
+                await thread.send("고친 결과를 확인하고 다시 `/개발컨펌` 하세요.")
+            return
+        await devpipe.commit_and_push(cfg, wt, task_id, f"[{task_id}] Unity 생성 파일 추가 (.meta·씬·에셋)") if vr.meta_files else None
+        await devpipe.git(wt, "push", "-u", "origin", f"HEAD:{cfg.branch(task_id)}", "--force-with-lease")
+
+        if cfg.check_criteria:
+            await thread.send("📋 ③ 완료 기준 점검 중… (Claude 요금제 사용)")
+            tpl = (CONFIG_DIR / "prompts" / "criteria_check.md").read_text(encoding="utf-8")
+            prompt = tpl.replace("{spec_path}", str(self._spec_path(t))).replace("{task}", format_task(t))
+            chk = await devpipe.run_agent_waiting(cfg, wt, prompt, _sender(thread), add_dirs=[self._spec_path(t).parent], readonly=True)
+            await send_long(thread, chk.text)
+            verdict = re.search(r"## 종합\s*\n-?\s*(통과|보완 필요)", chk.text)
+            if (not chk.ok or (verdict and verdict.group(1) == "보완 필요")) and not force:
+                await self.store.update_task_dev(task_id, state="검토 대기")
+                if self._autopilot():
+                    await thread.send("🤖 자동 진행: 완료 기준 점검 결과 **보완 필요** → DEV 에이전트에게 위 지적을 고치도록 맡깁니다.")
+                    await self._auto(task_id, "fix", "완료 기준 점검에서 아래 지적을 받았다. ❌·⚠️ 항목을 모두 고친다.\n" + clip(chk.text, 3500))
+                    return
+                await thread.send(
+                    f"⚠️ 완료 기준 점검 결과 **보완 필요** — main 에 반영하지 않았습니다.\n"
+                    f"고치려면 `/개발수정 작업:{task_id} 요청:...` · 그래도 반영하려면 `/개발컨펌 작업:{task_id} 강제:True`"
+                )
+                return
+        sha = await devpipe.merge_to_main(cfg, wt)
+        await devpipe.remove_worktree(cfg, wt)  # 디스크 절약: 반영 끝난 작업 복사본 삭제
+        await self.store.update_task_dev(task_id, state="완료", merged_commit=sha, worktree="")
+        await self.store.update_task_status(task_id, "완료", by="bot", note=f"main 반영 {sha}")
+        nxt = [x["id"] for x in self.store.tasks_for(t["doc_id"]) if task_id in x.get("depends_on", []) and x["status"] == "대기"]
+        await thread.send(
+            f"## 🎉 main 반영 완료 — `{sha}`\n{cfg.github_url}/commit/{sha}\n"
+            "로컬 Unity 프로젝트에서 보려면 GitHub Desktop 에서 **Pull** 하세요."
+            + (f"\n이제 시작할 수 있는 작업: {', '.join(nxt)}" if nxt else "")
+        )
+        await self._milestone_check()
+        started = await self._auto_start_ready()
+        if started:
+            await thread.send(f"🤖 자동 진행: 다음 작업을 대기열에 넣었습니다 → {', '.join(started)}")
+        elif self._autopilot() and not any(j.get_name().startswith("dev:") and j is not asyncio.current_task() for j in self._bg):
+            left = [x["id"] for x in self.state_tasks() if x["track"] == "개발" and x["status"] != "완료"]
+            await thread.send("🤖 자동 진행: 지금 시작할 수 있는 개발 작업이 없습니다." + (f" 남은 작업: {', '.join(left)}" if left else " 🎉 개발 작업을 모두 끝냈습니다."))
+
+    # ───────────── 공통: 백그라운드 작업 / 재시작 / 복구 ─────────────
+    def _spawn(self, coro, name: str) -> asyncio.Task:
+        job = asyncio.create_task(coro, name=name)
+        self._bg.add(job)
+        job.add_done_callback(self._bg.discard)
+        return job
+
+    async def _restart_watch(self) -> None:
+        while not self.is_closed():
+            await asyncio.sleep(5)
+            if self._restart_pending and not self._dev_lock.locked():
+                ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+                await ch.send("🔁 봇을 업데이트하기 위해 재시작합니다 — 자동 진행은 재시작 뒤 이어서 합니다.")
+                await self.close()
+
+    async def _resume_autopilot(self) -> None:
+        """재시작 뒤: 끊긴 개발 작업을 이어서 대기열에 다시 넣는다."""
+        if self._resumed or not self._autopilot():
+            return
+        self._resumed = True
+        resumed = []
+        for t in sorted(self.state_tasks(), key=lambda x: (schedule.milestone_of(self.store, x["id"]), int(x["id"][2:]))):
+            dev = t.get("dev") or {}
+            if t["track"] != "개발" or t["status"] == "완료" or dev.get("auto_stopped") or not dev.get("worktree"):
+                continue
+            state = dev.get("state")
+            if state in ("검토 대기", "검증 중"):
+                await self._auto(t["id"], "confirm")
+            elif state in ("개발 중", "개발 실패", "오류"):
+                await self._auto(t["id"], "fix", "봇 재시작으로 이전 작업이 중간에 끊겼다. git status/diff 로 상태를 보고 작업을 완성하라.")
+            else:
+                continue
+            resumed.append(t["id"])
+        started = await self._auto_start_ready()
+        if resumed or started:
+            ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+            await ch.send(f"▶️ 재시작 후 자동 진행 재개 — 이어서: {', '.join(resumed) or '없음'} · 새로 시작: {', '.join(started) or '없음'}")
+
+    async def _daily_loop(self) -> None:
+        await self.wait_until_ready()
+        await self._resume_autopilot()
+        while not self.is_closed():
+            try:
+                now = datetime.now().astimezone()
+                s = self.store.schedule()
+                today = now.strftime("%Y-%m-%d")
+                if s.get("milestones") and now.hour >= 9 and (s.get("reported") or {}).get("daily") != today:
+                    s.setdefault("reported", {})["daily"] = today
+                    await self.store.set_schedule(s)
+                    ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+                    await send_long(ch, "☀️ **오늘의 일정 보고** (일정 관리 AI)\n" + schedule.report(self.store))
+            except Exception:  # noqa: BLE001
+                log.exception("일일 보고 오류")
+            await asyncio.sleep(600)
+
+    # ───────────── 🧹 Git 정리 (1시간마다) ─────────────
+    async def _gitcare_once(self, who: str = "자동", always_report: bool = False) -> None:
+        active = {k for k, v in self.store.state["tasks"].items() if (v.get("dev") or {}).get("state") not in (None, "완료")}
+        active |= {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
+        async with self._dev_lock:  # 작업 복사본·브랜치를 만지는 개발 작업과 겹치지 않게
+            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+            r = await gitcare.run(cfg, active)
+        log.info("Git 정리(%s): 원격 %d 로컬 %d 복사본 %d main %s", who, len(r.deleted_remote), len(r.deleted_local),
+                 len(r.removed_worktrees), r.main_synced or "-")
+        if r.changed or always_report:
+            ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+            await send_long(ch, gitcare.report(r) + (f"\n(요청: {who})" if who != "자동" else ""))
+
+    async def _gitcare_loop(self) -> None:
+        await self.wait_until_ready()
+        await asyncio.sleep(120)
+        while not self.is_closed():
+            try:
+                await self._gitcare_once()
+            except Exception:  # noqa: BLE001
+                log.exception("Git 정리 오류")
+            await asyncio.sleep(3600)
+
+    async def _milestone_check(self) -> None:
+        s = self.store.schedule()
+        if not s.get("milestones"):
+            return
+        rep = s.setdefault("reported", {}).setdefault("ms", [])
+        newly = [m for m in s["milestones"] if m["id"] not in rep and (lambda p: p[0] == p[1])(schedule.progress(self.store, m))]
+        if not newly:
+            return
+        rep += [m["id"] for m in newly]
+        await self.store.set_schedule(s)
+        ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+        for m in newly:
+            await ch.send(f"🏁 **마일스톤 {m['id']} {m['name']} 완료!** — {m['goal']}")
+        await send_long(ch, schedule.report(self.store))
+
+    def _bundle(self) -> tuple[dict[str, Any], int]:
+        d = next((x for x in self.store.docs() if x["doc_id"].startswith("bundle:")), None)
+        if not d:
+            raise InputError("확정된 제작 기준이 없습니다.", "기획서를 `/기획확정` 한 뒤에 쓰세요.")
+        return d, len(d["baselines"])
+
+    def _bundle_spec(self) -> Path:
+        d, no = self._bundle()
+        return self.settings.data_dir / d["baselines"][no - 1]["snapshot"]
+
+    # ───────────── 📅 일정 관리 AI ─────────────
+    async def _schedule_job(self, who: str) -> None:
+        ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+        await ch.send(f"📅 일정 관리 AI가 마일스톤과 일정을 짜는 중… ({who} · Claude 요금제 사용, 1~3분)")
+        try:
+            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+            await schedule.generate(self.store, cfg, self._bundle_spec(), _sender(ch))
+            await send_long(ch, schedule.report(self.store))
+            await ch.send("자동 진행은 이제 이 일정의 앞 마일스톤 작업부터 고릅니다. 새 일감은 `/일정추가 내용:... 마감:12/5`")
+        except FactoryError as e:
+            await ch.send(e.to_discord())
+        except Exception as e:  # noqa: BLE001
+            log.exception("일정 생성 오류")
+            await ch.send(f"**[일정 생성 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    async def _work_job(self, request: str, due_text: str, who: str) -> None:
+        ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+        due = schedule.parse_due(due_text)
+        await ch.send(f"📥 **새 일감** ({who}) — 마감 {due.replace('T', ' ') or '미지정'}\n> {clip(request, 1500)}\n📅 일정 관리 AI가 작업으로 나누는 중… (Claude 요금제)")
+        try:
+            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+            plan = await schedule.plan_work(self.store, cfg, self._bundle_spec(), request, due, _sender(ch))
+            tasks = [t for t in plan.get("tasks", []) if isinstance(t, dict) and t.get("title")]
+            if not tasks:
+                await ch.send("작업으로 나눌 내용이 없었습니다.\n" + "\n".join(f"- {q}" for q in plan.get("open_questions", [])))
+                return
+            for i, t in enumerate(tasks, 1):
+                t.setdefault("key", f"N{i}")
+                for f in ("inputs", "deliverables", "done_criteria", "depends_on"):
+                    if not isinstance(t.get(f), list):
+                        t[f] = [t[f]] if t.get(f) else []
+            d, no = self._bundle()
+            created = await self.store.add_extra_tasks(d["doc_id"], no, tasks, source=f"/일정추가 {now_iso()[:16]}")
+            mid = await schedule.attach_to_schedule(self.store, created, plan, due)
+            await send_long(ch, f"## ✅ 일감 {len(created)}개 추가 → 마일스톤 {mid}\n" + "\n\n".join(format_task(t) for t in created))
+            if plan.get("open_questions"):
+                await send_long(ch, "## ❓ 확인이 필요한 점\n" + "\n".join(f"- {q}" for q in plan["open_questions"]))
+            started = await self._auto_start_ready()
+            if started:
+                await ch.send(f"🤖 자동 진행: 대기열에 넣음 → {', '.join(started)}")
+            elif not self._autopilot():
+                await ch.send("자동 진행이 꺼져 있습니다. `/자동진행 켜기` 또는 `/개발시작` 으로 진행하세요.")
+        except FactoryError as e:
+            await ch.send(e.to_discord())
+        except Exception as e:  # noqa: BLE001
+            log.exception("일감 추가 오류")
+            await ch.send(f"**[일감 추가 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    # ───────────── 🎨 아트 총괄 ─────────────
+    async def _art_channel(self) -> discord.abc.Messageable:
+        for g in self.guilds:
+            ch = discord.utils.get(g.text_channels, name="아트-리소스")
+            if ch:
+                return ch
+        return await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+
+    async def _art_job(self, set_name: str, files: list[art.ArtFile] | None, who: str, category: str = "") -> None:
+        ch = await self._art_channel()
+        cat = category or art.category_for(set_name)
+        art_id = art.safe_id(set_name if not category else f"{category}")
+        await ch.send(f"🎨 **아트 총괄**: `{set_name}` → `Assets/CatMergeTown/Art/{cat}/` 프로젝트 반영 대기 ({who})\n"
+                      "(개발 작업과 같은 줄에서 순서대로 처리합니다 — Unity 검증이 겹치지 않게)")
+        async with self._dev_lock:
+            try:
+                cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+                if files is None:
+                    game = (self._bundle()[0].get("game")) or "CatMergeTown"
+                    folders = await self.drive.game_folders(game)
+                    sets = {f["name"]: f["id"] for f in await self.drive.list_children(folders["assets"], folders_only=True)}
+                    if set_name not in sets:
+                        raise InputError(f"Drive `05_자료/{set_name}` 폴더가 없습니다.", "있는 세트: " + ", ".join(sorted(sets)))
+                    items = [f for f in await self.drive.list_children(sets[set_name]) if not f["mimeType"].startswith("application/vnd.google-apps")]
+                    files = [art.ArtFile(f["name"], await self.drive.download_bytes(f["id"])) for f in items]
+                wt = await art.ensure_art_worktree(cfg, art_id)
+                put, skipped = art.place_files(cfg, wt, cat, files)
+                if not put:
+                    await ch.send("넣을 파일이 없습니다 (이미지·사운드·모델 파일만 반영, 모아보기 시트는 제외).")
+                    return
+                await ch.send(f"📦 {len(put)}개 복사 → Unity 검증 중… (컴파일·테스트·.meta 생성)")
+                await devpipe.commit_and_push(cfg, wt, art_id, f"[아트] {set_name} → Art/{cat} ({len(put)}개)")
+                vr = await devpipe.unity_verify(cfg, wt)
+                await ch.send("\n".join(vr.steps))
+                if not vr.ok:
+                    await send_long(ch, f"❌ Unity 검증 실패 — main 에 반영하지 않았습니다.\n```\n{clip(vr.detail, 2500)}\n```")
+                    return
+                if vr.meta_files:
+                    await devpipe.commit_and_push(cfg, wt, art_id, f"[아트] {set_name} Unity .meta")
+                ok, conflict = await devpipe.prepare_branch(cfg, wt)
+                if not ok:
+                    await send_long(ch, f"❌ 최신 main 과 충돌 — 반영하지 않았습니다.\n```\n{clip(conflict, 1500)}\n```")
+                    return
+                sha = await devpipe.merge_to_main(cfg, wt)
+                await devpipe.remove_worktree(cfg, wt)
+                await ch.send(
+                    f"## ✅ 아트 반영 완료 — `{set_name}` → `Assets/CatMergeTown/Art/{cat}/` · main `{sha}`\n"
+                    f"{cfg.github_url}/commit/{sha}\n{len(put)}개" + (f" · 제외 {len(skipped)}개(모아보기 등)" if skipped else "")
+                    + "\n개발 에이전트가 이후 화면 작업에서 이 리소스를 씁니다. 로컬은 GitHub Desktop 에서 Pull."
+                )
+            except FactoryError as e:
+                await ch.send(e.to_discord())
+            except Exception as e:  # noqa: BLE001
+                log.exception("아트 반영 오류")
+                await ch.send(f"**[아트 반영 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── /상태 ─────────────
     async def cmd_status(self, interaction: discord.Interaction, query: str | None) -> None:

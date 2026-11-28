@@ -153,6 +153,12 @@ namespace CatMergeTown.Data
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
                     else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 entry / after_order:n / 복구율 숫자 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("restore_stages")))
+                {
+                    if (int.TryParse(token.TrimEnd('%'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pct))
+                        v.RestoreStages.Add(pct);
+                    else AddFormatIssue(t, r, "restore_stages", $"'{token}' 는 복구율 숫자가 아니다");
+                }
                 Villages.Add(v);
             }
         }

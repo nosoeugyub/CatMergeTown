@@ -93,3 +93,20 @@ pipeline:
     skip_task_kinds: [컨셉, 볼륨]
   # 모델에 넘기는 기획 문서 최대 길이(문자). 넘으면 잘라내지 않고 오류로 안내합니다.
   max_document_chars: 120000
+
+# 개발 파이프라인 (/개발시작 · /개발수정 · /개발컨펌)
+# DEV 에이전트 = Claude Code CLI (Claude 계정 요금제 로그인, API 키는 실행 환경에서 제거됨)
+# Git DEV = 봇의 git 명령. main 반영은 Discord 컨펌 + 검증 통과 후에만.
+dev:
+  repo: ../..                                  # 이 봇 폴더 기준 Unity 프로젝트(git 저장소) 경로
+  worktree_root: ../../../_factory_worktrees   # 작업별 복사본(worktree) 위치 — 프로젝트 폴더 밖
+  claude_exe: ~/.local/bin/claude.exe
+  unity_exe: C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe
+  unity_version: 2022.3.62f3
+  github_url: https://github.com/nosoeugyub/CatMergeTown
+  code_root: Assets/CatMergeTown
+  model: ""                  # 비우면 Claude Code 기본 모델
+  agent_timeout_sec: 3600
+  unity_timeout_sec: 3600
+  run_tests: true            # EditMode 테스트 실행
+  check_criteria: true       # 컨펌 후 완료 기준 점검 (Claude Code, 요금제 사용)

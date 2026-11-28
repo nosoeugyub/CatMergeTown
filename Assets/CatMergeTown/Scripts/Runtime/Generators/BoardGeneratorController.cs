@@ -51,7 +51,7 @@ namespace CatMergeTown.Generators
         {
             _view.ModelBound += OnModelBound;
             _view.PieceTapped += OnPieceTapped;
-            if (_view.Model != null && Service == null) OnModelBound(_view);
+            if (_view.Model != null && Service == null) OnModelBound(null, _view.Model);
         }
 
         private void OnDisable()
@@ -71,8 +71,9 @@ namespace CatMergeTown.Generators
                 _toast.gameObject.SetActive(false);
         }
 
-        private void OnModelBound(BoardView view)
+        private void OnModelBound(BoardModel previous, BoardModel model)
         {
+            var view = _view;
             DisposeService();
             if (view.Model == null || view.Database == null) return;
             if (Energy == null && view.Database.Config == null)

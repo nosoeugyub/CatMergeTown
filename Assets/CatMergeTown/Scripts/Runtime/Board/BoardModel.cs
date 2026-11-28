@@ -15,6 +15,9 @@ namespace CatMergeTown.Board
 
         /// <summary>보드 밖·같은 칸·빈 칸에서 시작 등으로 아무것도 바뀌지 않았다 (원래 칸으로 돌아간다).</summary>
         Returned,
+
+        /// <summary>같은 체인·단계 아이템 위에 놓아 두 조각이 사라지고 놓은 칸에 다음 단계 1개가 생겼다 (M2).</summary>
+        Merged,
     }
 
     /// <summary>
@@ -33,6 +36,12 @@ namespace CatMergeTown.Board
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
         public event Action Changed;
+
+        /// <summary>머지 성공 (M2). Changed 보다 먼저 호출된다 — 연출·로그·증강 효과 연결용.</summary>
+        public event Action<MergeEvent> Merged;
+
+        /// <summary>머지 판정. null 이면 머지하지 않고 M1 이동·자리 바꾸기만 한다.</summary>
+        public MergeRules MergeRules { get; set; }
 
         public BoardModel(int width, int height)
         {
@@ -149,7 +158,7 @@ namespace CatMergeTown.Board
         /// - to 가 빈칸 → 이동 (Moved)
         /// - to 에 다른 조각 → 두 조각 자리 바꾸기 (Swapped)
         /// - to 가 보드 밖 / from == to / from 이 비었음 → 변화 없음 (Returned, 원래 칸으로 돌아간다)
-        /// 같은 체인·단계 머지(M2)는 이 단계에서 처리하지 않는다 (머지 작업에서 이 앞에 끼워 넣는다).
+        /// - to 에 같은 체인·단계 아이템 (MergeRules 가 있을 때) → 머지 (Merged, M2)
         /// </summary>
         public BoardMoveResult Drop(Vector2Int from, Vector2Int to)
         {
@@ -158,6 +167,18 @@ namespace CatMergeTown.Board
 
             int fi = Index(from), ti = Index(to);
             var target = _cells[ti];
+
+            if (target != null && MergeRules != null && MergeRules.CanMerge(piece, target, out var next))
+            {
+                var result = BoardPiece.CreateItem(next);
+                result.Id = _nextId++;
+                _cells[fi] = null;
+                _cells[ti] = result;
+                Merged?.Invoke(new MergeEvent(from, to, piece, target, result));
+                Changed?.Invoke();
+                return BoardMoveResult.Merged;
+            }
+
             _cells[ti] = piece;
             _cells[fi] = target;
             Changed?.Invoke();
