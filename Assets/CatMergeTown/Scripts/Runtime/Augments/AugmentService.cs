@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CatMergeTown.Board;
+using CatMergeTown.Common;
 using CatMergeTown.Data;
 using CatMergeTown.Generators;
 using CatMergeTown.Orders;
@@ -89,6 +90,10 @@ namespace CatMergeTown.Augments
                     .Distinct()
                     .ToList();
                 _state.rerollsLeft = Math.Max(0, _state.rerollsLeft);
+                _state.pendingCandidateIds = (_state.pendingCandidateIds ?? new List<string>())
+                    .Where(id => id != null && _db.GetAugment(id) != null)
+                    .Distinct()
+                    .ToList();
             }
             else
             {
@@ -127,12 +132,13 @@ namespace CatMergeTown.Augments
             if (IsSelected(augId)) return AugmentSelectResult.AlreadySelected;
 
             _state.selectedIds.Add(augId);
+            _state.pendingCandidateIds.Clear(); // 고르면 증강 화면이 닫힌다
             Persist();
             Changed?.Invoke();
             return AugmentSelectResult.Selected;
         }
 
-        /// <summary>리롤 1회 사용 (마을당 rerollPerVillage 회). 남은 횟수가 없으면 false.</summary>
+        /// <summary>리롤 1회 사용 (마을당 rerollPerVillage 회). 남은 횟수가 없으면 false. 후보는 바꾸지 않는다 — 후보까지 새로 뽑으려면 TryReroll.</summary>
         public bool TryUseReroll()
         {
             if (_state.rerollsLeft <= 0) return false;
@@ -140,6 +146,60 @@ namespace CatMergeTown.Augments
             Persist();
             Changed?.Invoke();
             return true;
+        }
+
+        // ───────── 후보 추첨·리롤 (T-014) ─────────
+
+        /// <summary>대기 중 증강 화면 후보 (표시 순서). 비어 있으면 증강 화면이 없다.</summary>
+        public IReadOnlyList<string> PendingCandidateIds => _state.pendingCandidateIds;
+
+        public bool HasPendingCandidates => _state.pendingCandidateIds.Count > 0;
+
+        public List<AugmentRow> PendingCandidates =>
+            _state.pendingCandidateIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+
+        private int CandidateCount => _db.Config != null ? Math.Max(1, _db.Config.augmentCandidateCount) : 3;
+
+        /// <summary>
+        /// 증강 화면을 연다: 후보를 뽑아 저장한다 (AugmentDraw 규칙).
+        /// 이미 대기 중 후보가 있으면 다시 뽑지 않고 그대로 돌려준다 (앱 재시작 복원 — 메커닉 §저장).
+        /// 연속 선택: 앞 증강을 Select 하면 후보가 비워지므로, 다음 DrawCandidates 는 앞 증강을 적용한 상태로 뽑는다.
+        /// </summary>
+        public List<AugmentRow> DrawCandidates(IEnumerable<int> remainingOrderNos, IRandomSource random)
+        {
+            if (HasPendingCandidates) return PendingCandidates;
+            return Redraw(remainingOrderNos, random);
+        }
+
+        /// <summary>
+        /// 리롤: 남은 리롤을 1 줄이고 후보 전체를 새로 뽑는다 (직전 후보도 다시 나올 수 있다).
+        /// 남은 리롤이 없거나 대기 중 후보가 없으면 false 이고 아무것도 바꾸지 않는다.
+        /// </summary>
+        public bool TryReroll(IEnumerable<int> remainingOrderNos, IRandomSource random, out List<AugmentRow> candidates)
+        {
+            candidates = PendingCandidates;
+            if (_state.rerollsLeft <= 0 || !HasPendingCandidates) return false;
+            _state.rerollsLeft--;
+            candidates = Redraw(remainingOrderNos, random);
+            return true;
+        }
+
+        /// <summary>대기 중 후보를 지운다 (증강 화면 취소·마을 이동 등).</summary>
+        public void ClearPendingCandidates()
+        {
+            if (!HasPendingCandidates) return;
+            _state.pendingCandidateIds.Clear();
+            Persist();
+            Changed?.Invoke();
+        }
+
+        private List<AugmentRow> Redraw(IEnumerable<int> remainingOrderNos, IRandomSource random)
+        {
+            var drawn = AugmentDraw.Draw(_db, this, remainingOrderNos, random, CandidateCount);
+            _state.pendingCandidateIds = drawn.Select(a => a.AugId).ToList();
+            Persist();
+            Changed?.Invoke();
+            return drawn;
         }
 
         /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>

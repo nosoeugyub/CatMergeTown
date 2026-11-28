@@ -48,6 +48,9 @@ namespace CatMergeTown.Data
         [Tooltip("reroll_per_village — 마을당 리롤 (컨셉 고정)")]
         [Min(0)] public int rerollPerVillage = 1;
 
+        [Tooltip("증강 후보 수 (M7: 후보 3장 중 1장, 컨셉 고정)")]
+        [Min(1)] public int augmentCandidateCount = 3;
+
         [Header("M7 증강 상한 (cap_group)")]
         [Tooltip("cap_extra_recipe — 생산기 1개당 보조 레시피 수")]
         [Range(1, 3)] public int capExtraRecipe = 2;

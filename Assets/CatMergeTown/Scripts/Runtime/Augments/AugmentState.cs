@@ -9,7 +9,7 @@ namespace CatMergeTown.Augments
     /// 마을 데이터라서 마을을 떠나면 지운다 (M6 마을 완료 처리 4번, 컨셉 §3 "선택한 증강, 남은 리롤 = 삭제").
     /// - selectedIds: 고른 증강 aug_id (고른 순서).
     /// - rerollsLeft: 남은 리롤 (시작 = GameConfig.rerollPerVillage).
-    /// 대기 중 증강 화면 후보(후보 ID 3개·순서)는 증강 선택 화면 작업에서 이 구조에 더한다.
+    /// - pendingCandidateIds: 대기 중 증강 화면 후보 ID (표시 순서). 비어 있으면 증강 화면이 없다 (메커닉 §저장).
     /// </summary>
     [Serializable]
     public sealed class VillageAugmentState
@@ -17,12 +17,14 @@ namespace CatMergeTown.Augments
         public string villageId;
         public List<string> selectedIds = new List<string>();
         public int rerollsLeft;
+        public List<string> pendingCandidateIds = new List<string>();
 
         public VillageAugmentState Clone() => new VillageAugmentState
         {
             villageId = villageId,
             selectedIds = new List<string>(selectedIds ?? new List<string>()),
             rerollsLeft = rerollsLeft,
+            pendingCandidateIds = new List<string>(pendingCandidateIds ?? new List<string>()),
         };
     }
 
