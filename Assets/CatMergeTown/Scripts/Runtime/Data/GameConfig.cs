@@ -1,0 +1,96 @@
+using UnityEngine;
+
+namespace CatMergeTown.Data
+{
+    /// <summary>
+    /// 메커닉 §3 수치 표의 조정 변수. 값은 에셋(Assets/CatMergeTown/Data/GameConfig.asset)에서 읽는다.
+    /// 필드 초기값은 에셋을 처음 만들 때만 쓰이는 §3 기본값이고, [Range] 는 §3 "범위" 열이다
+    /// (DataValidator 가 이 범위를 읽어 검사한다).
+    /// 런타임 코드는 값을 복사해 두지 말고 매번 이 에셋에서 읽는다 → 에셋 값만 바꾸면 동작이 바뀐다.
+    /// </summary>
+    [CreateAssetMenu(fileName = "GameConfig", menuName = "CatMergeTown/Game Config")]
+    public class GameConfig : ScriptableObject
+    {
+        [Header("M1 보드")]
+        [Tooltip("board_w — 보드 가로 칸 수")]
+        [Range(6, 7)] public int boardWidth = 7;
+
+        [Tooltip("board_h — 보드 세로 칸 수")]
+        [Range(8, 10)] public int boardHeight = 9;
+
+        [Header("M4 에너지")]
+        [Tooltip("energy_max — 자연 회복 상한 (컨셉 고정)")]
+        [Min(1)] public int energyMax = 5;
+
+        [Tooltip("energy_regen_sec — 자연 회복 주기(초) (컨셉 고정)")]
+        [Min(1)] public int energyRegenSec = 120;
+
+        [Tooltip("energy_start_first — 첫 마을 시작 에너지")]
+        [Range(10, 40)] public int energyStartFirst = 20;
+
+        [Header("M3 생산기 (generators.csv 칸이 비었을 때 쓰는 기본값)")]
+        [Tooltip("gen_capacity — 생산기 생산량(충전량)")]
+        [Range(6, 20)] public int genCapacity = 10;
+
+        [Tooltip("gen_cooldown_sec — 생산기 쿨타임(초)")]
+        [Range(60, 600)] public int genCooldownSec = 180;
+
+        [Header("M9 인벤토리 / M5 주문 / M7 리롤")]
+        [Tooltip("village_inventory_base — 마을 인벤토리 기본 칸")]
+        [Range(2, 8)] public int villageInventoryBase = 4;
+
+        [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
+        [Range(1, 3)] public int openOrdersMax = 2;
+
+        [Tooltip("reroll_per_village — 마을당 리롤 (컨셉 고정)")]
+        [Min(0)] public int rerollPerVillage = 1;
+
+        [Header("M7 증강 상한 (cap_group)")]
+        [Tooltip("cap_extra_recipe — 생산기 1개당 보조 레시피 수")]
+        [Range(1, 3)] public int capExtraRecipe = 2;
+
+        [Tooltip("cap_bonus_output — 생산기 1개당 확률 출력 합(%)")]
+        [Range(30f, 75f)] public float capBonusOutputPct = 50f;
+
+        [Tooltip("cap_merge_luck — 머지 행운 합(%)")]
+        [Range(10f, 50f)] public float capMergeLuckPct = 30f;
+
+        [Tooltip("cap_cooldown_down — 쿨타임 감소 합(%), 생산기별")]
+        [Range(30f, 70f)] public float capCooldownDownPct = 50f;
+
+        [Tooltip("cap_capacity_up — 충전량 증가 합(회), 생산기별")]
+        [Range(4, 20)] public int capCapacityUp = 10;
+
+        [Tooltip("cap_gold_up — 골드 증가 합(%)")]
+        [Range(50f, 200f)] public float capGoldUpPct = 100f;
+
+        [Header("M8 광고")]
+        [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
+        [Range(0, 10)] public int adDailyLimit = 5;
+
+        [Header("개발·QA 빌드")]
+        [Tooltip("time_scale — 에너지 회복·쿨타임 시간 배율. 개발·QA(Debug) 빌드에서만 적용, 출시 빌드는 1 고정")]
+        [Range(1f, 60f)] public float devTimeScale = 10f;
+
+        public Vector2Int BoardSize => new Vector2Int(boardWidth, boardHeight);
+        public int BoardCellCount => boardWidth * boardHeight;
+
+        /// <summary>실제로 적용할 시간 배율. 출시(비 Debug) 빌드는 항상 1.</summary>
+        public float EffectiveTimeScale => Debug.isDebugBuild ? devTimeScale : 1f;
+
+        /// <summary>augments.csv cap_group 값 → 상한. cap_group 이름은 effect_type 과 같다.</summary>
+        public bool TryGetCap(string capGroup, out float cap)
+        {
+            switch (capGroup)
+            {
+                case EffectTypes.ExtraRecipe: cap = capExtraRecipe; return true;
+                case EffectTypes.BonusOutput: cap = capBonusOutputPct; return true;
+                case EffectTypes.MergeLuck: cap = capMergeLuckPct; return true;
+                case EffectTypes.CooldownDown: cap = capCooldownDownPct; return true;
+                case EffectTypes.CapacityUp: cap = capCapacityUp; return true;
+                case EffectTypes.GoldUp: cap = capGoldUpPct; return true;
+                default: cap = 0f; return false;
+            }
+        }
+    }
+}
