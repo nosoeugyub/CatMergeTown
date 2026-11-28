@@ -1,0 +1,310 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CatMergeTown.Tests
+{
+    /// <summary>
+    /// T-005 완료 기준: 머지 보드(M1) 7×9 칸, 마을 데이터 시작 배치, 드래그 이동·자리 바꾸기·보드 밖 복귀, 잠긴 칸 없음.
+    /// </summary>
+    public class BoardTests
+    {
+        private const string VillagesHeader = "village_id,board_layout,start_items,augment_thresholds,name,stage_gold,stage_energy\n";
+
+        private GameConfig _config;
+        private readonly List<Object> _cleanup = new List<Object>();
+
+        [SetUp]
+        public void SetUp() => _config = ScriptableObject.CreateInstance<GameConfig>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_config);
+            foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
+            _cleanup.Clear();
+        }
+
+        private static string ReadTable(string file) =>
+            File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
+
+        private GameDatabase Load(string villages = null) =>
+            GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+                villages ?? ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+
+        private BoardModel StartVillage1(out List<DataIssue> issues)
+        {
+            issues = new List<DataIssue>();
+            var board = BoardSetup.CreateForVillage(Load(), "V01", issues);
+            Assert.IsNotNull(board);
+            return board;
+        }
+
+        private static Vector2Int V(int x, int y) => new Vector2Int(x, y);
+
+        // ───────── 완료 기준 1: 마을 1 시작 = 63칸 + 밀 바구니 1 + 밀 2 ─────────
+
+        [Test]
+        public void Village1_BoardIs7x9_63Cells()
+        {
+            var board = StartVillage1(out var issues);
+            CollectionAssert.IsEmpty(issues, string.Join("\n", issues));
+            Assert.AreEqual(7, board.Width);
+            Assert.AreEqual(9, board.Height);
+            Assert.AreEqual(63, board.CellCount);
+            Assert.AreEqual(63, board.AllCells().Count());
+        }
+
+        [Test]
+        public void Village1_StartPieces_WheatBasket1_Wheat2()
+        {
+            var board = StartVillage1(out _);
+            var pieces = board.Pieces().Select(p => p.Value).ToList();
+            Assert.AreEqual(3, pieces.Count);
+
+            var gens = pieces.Where(p => p.IsGenerator).ToList();
+            Assert.AreEqual(1, gens.Count);
+            Assert.AreEqual("wheat_basket", gens[0].GenId);
+
+            var items = pieces.Where(p => p.IsItem).ToList();
+            Assert.AreEqual(2, items.Count);
+            Assert.IsTrue(items.All(i => i.Item.Equals(new ItemRef("A", 1))), "시작 아이템은 밀(A:1) 2개");
+            Assert.AreEqual(60, board.EmptyCount);
+        }
+
+        [Test]
+        public void Village1_StartPositions_FollowDataPlacementRule()
+        {
+            // villages.csv V01: board_layout = wheat_basket (좌표 없음) → 가운데 (3,4).
+            // start_items = A:1x2 → 생산기에서 가장 가까운 빈칸 (거리 1, 위 줄→왼쪽 순) = (3,3), (2,4).
+            var board = StartVillage1(out _);
+            Assert.AreEqual("wheat_basket", board.Get(V(3, 4))?.GenId);
+            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(3, 3))?.Item);
+            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(2, 4))?.Item);
+        }
+
+        [Test]
+        public void ExplicitPosition_InBoardLayout_IsUsed()
+        {
+            var db = Load(VillagesHeader + "V01,\"wheat_basket@0,8\",A:1x2,after_order:1;50,t,50,10\n");
+            CollectionAssert.IsEmpty(db.LoadIssues);
+            var issues = new List<DataIssue>();
+            var board = BoardSetup.CreateForVillage(db, "V01", issues);
+            CollectionAssert.IsEmpty(issues);
+            Assert.AreEqual("wheat_basket", board.Get(V(0, 8))?.GenId);
+            Assert.IsTrue(board.Get(V(0, 7))?.IsItem ?? false);
+            Assert.IsTrue(board.Get(V(1, 8))?.IsItem ?? false);
+        }
+
+        [Test]
+        public void PositionOutsideBoard_IsReported()
+        {
+            var db = Load(VillagesHeader + "V01,\"wheat_basket@7,0\",,entry,t,50,10\n");
+            var issues = new List<DataIssue>();
+            var board = BoardSetup.CreateForVillage(db, "V01", issues);
+            Assert.AreEqual(1, issues.Count);
+            StringAssert.Contains("밖", issues[0].Message);
+            Assert.AreEqual(63, board.EmptyCount);
+        }
+
+        [Test]
+        public void Village2_StartsWithFruitBasketOnly()
+        {
+            var board = BoardSetup.CreateForVillage(Load(), "V02", new List<DataIssue>());
+            var pieces = board.Pieces().Select(p => p.Value).ToList();
+            Assert.AreEqual(1, pieces.Count);
+            Assert.AreEqual("fruit_basket", pieces[0].GenId);
+        }
+
+        [Test]
+        public void BoardSize_IsReadFromConfig()
+        {
+            _config.boardWidth = 6;
+            _config.boardHeight = 8;
+            var board = StartVillage1(out _);
+            Assert.AreEqual(48, board.CellCount);
+            Assert.AreEqual("wheat_basket", board.Get(V(3, 4))?.GenId);
+        }
+
+        // ───────── 완료 기준 2: 빈칸 → 이동, 아이템 위 → 자리 바꾸기 ─────────
+
+        [Test]
+        public void Drop_OnEmptyCell_Moves()
+        {
+            var board = StartVillage1(out _);
+            var wheat = board.Get(V(3, 3));
+            Assert.AreEqual(BoardMoveResult.Moved, board.Drop(V(3, 3), V(0, 0)));
+            Assert.AreSame(wheat, board.Get(V(0, 0)));
+            Assert.IsTrue(board.IsEmpty(V(3, 3)));
+            Assert.AreEqual(60, board.EmptyCount);
+        }
+
+        [Test]
+        public void Drop_OnOtherPiece_Swaps()
+        {
+            var board = StartVillage1(out _);
+            board.Drop(V(3, 3), V(0, 0));
+            var a = board.Get(V(0, 0));
+            var basket = board.Get(V(3, 4));
+            Assert.AreEqual(BoardMoveResult.Swapped, board.Drop(V(0, 0), V(3, 4)));
+            Assert.AreSame(a, board.Get(V(3, 4)));
+            Assert.AreSame(basket, board.Get(V(0, 0)));
+        }
+
+        [Test]
+        public void Drop_ItemOnItem_Swaps()
+        {
+            var board = new BoardModel(7, 9);
+            var bread = BoardPiece.CreateItem(new ItemRef("A", 2));
+            var wood = BoardPiece.CreateItem(new ItemRef("B", 1));
+            board.TryPlace(bread, V(1, 1));
+            board.TryPlace(wood, V(5, 7));
+            Assert.AreEqual(BoardMoveResult.Swapped, board.Drop(V(1, 1), V(5, 7)));
+            Assert.AreSame(wood, board.Get(V(1, 1)));
+            Assert.AreSame(bread, board.Get(V(5, 7)));
+        }
+
+        [Test]
+        public void Drop_RaisesChanged()
+        {
+            var board = StartVillage1(out _);
+            int n = 0;
+            board.Changed += () => n++;
+            board.Drop(V(3, 3), V(6, 8));
+            Assert.AreEqual(1, n);
+        }
+
+        // ───────── 완료 기준 3: 보드 밖 → 원래 칸 ─────────
+
+        [Test]
+        public void Drop_OutsideBoard_Returns()
+        {
+            var board = StartVillage1(out _);
+            var wheat = board.Get(V(3, 3));
+            int changed = 0;
+            board.Changed += () => changed++;
+
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(3, 3), (Vector2Int?)null));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(3, 3), V(-1, 0)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(3, 3), V(7, 0)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(3, 3), V(0, 9)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(3, 3), V(3, 3)));
+
+            Assert.AreSame(wheat, board.Get(V(3, 3)));
+            Assert.AreEqual(0, changed);
+        }
+
+        [Test]
+        public void Drop_FromEmptyCell_Returns()
+        {
+            var board = StartVillage1(out _);
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 0), V(1, 0)));
+        }
+
+        // ───────── 완료 기준 4: 잠긴 칸 없음 ─────────
+
+        [Test]
+        public void NoLockedCells_EveryEmptyCellAcceptsAPiece()
+        {
+            var board = StartVillage1(out _);
+            var start = V(3, 3);
+            var piece = board.Get(start);
+            int visited = 0;
+            foreach (var cell in board.AllCells().Where(board.IsEmpty).ToList())
+            {
+                board.TryFind(piece, out var from);
+                Assert.AreEqual(BoardMoveResult.Moved, board.Drop(from, cell), $"{cell} 에 놓을 수 없다");
+                visited++;
+            }
+            Assert.AreEqual(60, visited, "빈칸 60개 모두 사용 가능해야 한다");
+            Assert.AreEqual(60, board.EmptyCount);
+        }
+
+        // ───────── 보조: 가장 가까운 빈칸, 화면 좌표 변환 ─────────
+
+        [Test]
+        public void NearestEmpty_FullBoard_ReturnsFalse()
+        {
+            var board = new BoardModel(2, 2);
+            foreach (var c in board.AllCells()) board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), c);
+            Assert.IsFalse(board.TryFindNearestEmpty(V(0, 0), out _));
+        }
+
+        [Test]
+        public void GridLayout_CellCenterRoundTrips_AndTopRowIsY0()
+        {
+            var layout = new BoardGridLayout(new Vector2(1000f, 1000f), 7, 9);
+            Assert.AreEqual(1000f / 9f, layout.CellSize, 0.001f);
+            for (int y = 0; y < 9; y++)
+                for (int x = 0; x < 7; x++)
+                    Assert.AreEqual(V(x, y), layout.CellAt(layout.CellCenter(V(x, y))));
+
+            Assert.Greater(layout.CellCenter(V(0, 0)).y, layout.CellCenter(V(0, 8)).y, "y=0 이 위 줄");
+            Assert.Less(layout.CellCenter(V(0, 0)).x, layout.CellCenter(V(6, 0)).x, "x=0 이 왼쪽");
+        }
+
+        [Test]
+        public void GridLayout_OutsideGrid_IsNull()
+        {
+            var layout = new BoardGridLayout(new Vector2(700f, 900f), 7, 9); // 칸 100
+            Assert.IsNull(layout.CellAt(new Vector2(-351f, 0f)));
+            Assert.IsNull(layout.CellAt(new Vector2(351f, 0f)));
+            Assert.IsNull(layout.CellAt(new Vector2(0f, 451f)));
+            Assert.IsNull(layout.CellAt(new Vector2(0f, -451f)));
+            Assert.AreEqual(V(3, 4), layout.CellAt(Vector2.zero));
+        }
+
+        // ───────── 뷰: 칸·조각 생성과 놓기 ─────────
+
+        private BoardView CreateView(BoardModel model, GameDatabase db)
+        {
+            var go = new GameObject("BoardViewTest", typeof(RectTransform));
+            _cleanup.Add(go);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+            var view = go.AddComponent<BoardView>();
+            view.Bind(db, model);
+            return view;
+        }
+
+        [Test]
+        public void View_Builds63Cells_And3Pieces()
+        {
+            var db = Load();
+            var view = CreateView(BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>()), db);
+            Assert.AreEqual(63, view.CellImages.Count);
+            Assert.AreEqual(3, view.PieceViews.Count);
+        }
+
+        [Test]
+        public void View_DropOnCell_Moves_DropOutside_SnapsBack()
+        {
+            var db = Load();
+            var model = BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>());
+            var view = CreateView(model, db);
+            var layout = view.Layout;
+            var wheat = model.Get(V(3, 3));
+            var wheatRt = (RectTransform)view.PieceViews[wheat.Id].transform;
+
+            // 보드 밖 → 원래 칸 위치로
+            wheatRt.anchoredPosition = new Vector2(5000f, 5000f);
+            Assert.AreEqual(BoardMoveResult.Returned, view.DropPiece(wheat, new Vector2(5000f, 5000f)));
+            Assert.AreEqual(layout.CellCenter(V(3, 3)), wheatRt.anchoredPosition);
+            Assert.AreEqual(BoardMoveResult.Returned, view.DropPiece(wheat, null));
+
+            // 빈칸 (0,0) → 이동, 표시도 그 칸으로
+            Assert.AreEqual(BoardMoveResult.Moved, view.DropPiece(wheat, layout.CellCenter(V(0, 0))));
+            Assert.AreSame(wheat, model.Get(V(0, 0)));
+            Assert.AreEqual(layout.CellCenter(V(0, 0)), wheatRt.anchoredPosition);
+
+            // 생산기 위 → 자리 바꾸기
+            var basket = model.Get(V(3, 4));
+            Assert.AreEqual(BoardMoveResult.Swapped, view.DropPiece(wheat, layout.CellCenter(V(3, 4))));
+            Assert.AreEqual(layout.CellCenter(V(0, 0)), ((RectTransform)view.PieceViews[basket.Id].transform).anchoredPosition);
+            Assert.AreEqual(layout.CellCenter(V(3, 4)), wheatRt.anchoredPosition);
+        }
+    }
+}

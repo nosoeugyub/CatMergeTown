@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using CatMergeTown.Data;
+using UnityEngine;
+
+namespace CatMergeTown.Board
+{
+    /// <summary>
+    /// 마을 데이터(villages.csv board_layout·start_items)로 시작 보드를 만든다 (M1 시작 배치).
+    ///
+    /// 배치 규칙
+    /// 1. board_layout 의 "gen_id@x,y" → 그 칸 (좌표는 BoardModel 기준, y=0 이 맨 위 줄).
+    /// 2. 좌표 없는 "gen_id" → 보드 가운데 칸 (Width/2, Height/2) 에서 가장 가까운 빈칸.
+    /// 3. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
+    ///    M3 "생산기 근처 가장 가까운 빈칸" 과 같은 규칙이다.
+    /// 잠긴 칸은 만들지 않는다 (M1 [제안] 첫 테스트 미사용).
+    /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
+    /// </summary>
+    public static class BoardSetup
+    {
+        public static BoardModel CreateForVillage(GameDatabase db, string villageId, List<DataIssue> issues = null)
+        {
+            if (db == null) throw new System.ArgumentNullException(nameof(db));
+            var size = db.BoardSize;
+            if (size.x <= 0 || size.y <= 0)
+            {
+                Report(issues, 0, "board", $"보드 크기가 잘못됐다 ({size.x}×{size.y}). GameConfig 를 확인할 것");
+                return null;
+            }
+
+            var village = db.GetVillage(villageId);
+            var board = new BoardModel(size);
+            if (village == null)
+            {
+                Report(issues, 0, "village_id", $"마을 '{villageId}' 가 villages.csv 에 없다");
+                return board;
+            }
+
+            Fill(board, db, village, issues);
+            return board;
+        }
+
+        public static Vector2Int CenterCell(BoardModel board) => new Vector2Int(board.Width / 2, board.Height / 2);
+
+        private static void Fill(BoardModel board, GameDatabase db, VillageRow village, List<DataIssue> issues)
+        {
+            Vector2Int? anchor = null;
+
+            // 1) 좌표 지정 생산기 먼저 → 2) 좌표 없는 생산기
+            foreach (bool positioned in new[] { true, false })
+            {
+                foreach (var p in village.BoardLayout)
+                {
+                    if (p.HasPosition != positioned) continue;
+                    if (db.GetGenerator(p.GenId) == null)
+                    {
+                        Report(issues, village.Line, "board_layout", $"생산기 '{p.GenId}' 가 generators.csv 에 없다");
+                        continue;
+                    }
+
+                    Vector2Int cell;
+                    if (positioned)
+                    {
+                        cell = new Vector2Int(p.X, p.Y);
+                        if (!board.IsEmpty(cell))
+                        {
+                            Report(issues, village.Line, "board_layout",
+                                board.InBounds(cell)
+                                    ? $"'{p.GenId}@{p.X},{p.Y}' 칸이 이미 차 있다"
+                                    : $"'{p.GenId}@{p.X},{p.Y}' 는 보드({board.Width}×{board.Height}) 밖이다");
+                            continue;
+                        }
+                    }
+                    else if (!board.TryFindNearestEmpty(CenterCell(board), out cell))
+                    {
+                        Report(issues, village.Line, "board_layout", $"'{p.GenId}' 를 놓을 빈칸이 없다");
+                        continue;
+                    }
+
+                    board.TryPlace(BoardPiece.CreateGenerator(p.GenId), cell);
+                    if (!anchor.HasValue) anchor = cell;
+                }
+            }
+
+            var origin = anchor ?? CenterCell(board);
+            foreach (var ic in village.StartItems)
+            {
+                if (!db.HasItem(ic.Item))
+                {
+                    Report(issues, village.Line, "start_items", $"아이템 '{ic.Item}' 가 items.csv 에 없다");
+                    continue;
+                }
+                for (int i = 0; i < ic.Count; i++)
+                {
+                    if (!board.TryFindNearestEmpty(origin, out var cell))
+                    {
+                        Report(issues, village.Line, "start_items", $"'{ic.Item}' 를 놓을 빈칸이 없다");
+                        break;
+                    }
+                    board.TryPlace(BoardPiece.CreateItem(ic.Item), cell);
+                }
+            }
+        }
+
+        private static void Report(List<DataIssue> issues, int line, string column, string message)
+        {
+            var issue = new DataIssue(IssueSeverity.Error, GameDatabase.VillagesTable, line, column, message);
+            if (issues != null) issues.Add(issue);
+            else Debug.LogWarning(issue.ToString());
+        }
+    }
+}

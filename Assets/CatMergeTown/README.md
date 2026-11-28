@@ -43,6 +43,16 @@
 | augments.valid_orders | 주문 번호, 범위, `;` 구분, 전부 = `*` (대체 증강은 `*` 만) | `1-6`, `4`, `*` |
 | augments.cap_group | 상한 이름 = effect_type (`extra_recipe`, `bonus_output`, `merge_luck`, `cooldown_down`, `capacity_up`, `gold_up`) 또는 빈칸 | `bonus_output` |
 
+## 머지 보드 M1 (T-005)
+- 코드: `Scripts/Runtime/Board/` — `BoardModel`(칸 상태·이동), `BoardSetup`(마을 시작 배치), `BoardGridLayout`(칸↔화면 좌표), `BoardView`/`BoardPieceView`(표시·드래그).
+- 좌표: x = 0(왼쪽)~6, y = 0(맨 위 줄)~8. 보드 크기는 `GameConfig` board_w × board_h.
+- 시작 배치: `gen_id@x,y` 는 그 칸 (CSV 에서는 쉼표 때문에 `"wheat_basket@3,4"` 처럼 따옴표로 감싼다),
+  좌표 없는 `gen_id` 는 가운데 칸 (Width/2, Height/2), `start_items` 는 첫 생산기에서 가장 가까운 빈칸부터 (맨해튼 거리, 같으면 위 줄→왼쪽).
+  마을 1 = 밀 바구니 (3,4), 밀 (3,3)·(2,4).
+- 놓기: 빈칸 → 이동, 다른 조각(아이템·생산기) 위 → 자리 바꾸기, 보드 밖·같은 칸 → 원래 칸. 잠긴 칸 없음.
+- 씬: 메뉴 `CatMergeTown/Setup/Add Merge Board To Main Scene` (메인 씬에 `MergeBoard` 가 없으면 에디터 로드 시 자동 추가).
+  `MergeBoard` 의 `villageId`(기본 V01) 마을로 플레이 시 보드를 만든다. 아트 연결 전에는 색 칸 + 이름 글자로 표시.
+
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.
