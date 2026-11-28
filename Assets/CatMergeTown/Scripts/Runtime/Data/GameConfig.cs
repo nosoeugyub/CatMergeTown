@@ -88,6 +88,15 @@ namespace CatMergeTown.Data
         [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
         [Range(0, 10)] public int adDailyLimit = 5;
 
+        [Tooltip("에너지 충전 광고 보상 (M8 표: 에너지 +5). 상한을 넘어도 그대로 보유한다")]
+        [Min(1)] public int adEnergyReward = 5;
+
+        [Tooltip("보상 2배 광고 배수 (M8 표: 스테이지 보상 2배)")]
+        [Min(1)] public int adStageRewardMultiplier = 2;
+
+        [Tooltip("가짜 광고 대기 시간(실제 초). SDK 연동 전 테스트용 (M8: 3초 대기 화면)")]
+        [Min(0.1f)] public float fakeAdSeconds = 3f;
+
         [Header("개발·QA 빌드")]
         [Tooltip("time_scale — 에너지 회복·쿨타임 시간 배율. 개발·QA(Debug) 빌드에서만 적용, 출시 빌드는 1 고정")]
         [Range(1f, 60f)] public float devTimeScale = 10f;

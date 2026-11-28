@@ -38,7 +38,7 @@ namespace CatMergeTown.Generators
         /// <summary>쿨타임 남은 시간 (게임 초 = GameTime 기준).</summary>
         public readonly double RemainingSec;
 
-        /// <summary>광고(쿨타임 초기화) 버튼을 보여줄지. 광고 횟수 제한(M8)은 광고 작업에서 붙인다 — 지금은 항상 true.</summary>
+        /// <summary>광고(쿨타임 초기화) 버튼을 보여줄지 (항상 true). 하루 횟수 제한(M8)에 따른 비활성은 BoardGeneratorController.CooldownAdAvailable 이 정한다.</summary>
         public readonly bool ShowAdButton;
 
         public GeneratorCooldownInfo(string genId, double remainingSec, bool showAdButton)

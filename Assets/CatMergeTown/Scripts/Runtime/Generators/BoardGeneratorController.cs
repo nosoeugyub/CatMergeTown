@@ -39,8 +39,14 @@ namespace CatMergeTown.Generators
         /// <summary>쿨타임 중 탭 → 광고 버튼 노출 (M8 광고 작업이 구독한다).</summary>
         public event Action<GeneratorCooldownInfo> AdButtonShown;
 
-        /// <summary>광고 버튼을 눌렀다 (gen_id). 광고 시청 성공 시 Service.RefillNow 를 부르면 된다.</summary>
+        /// <summary>광고 버튼을 눌렀다 (gen_id). AdPopupController 가 광고 확인 팝업을 띄운다.</summary>
         public event Action<string> AdRequested;
+
+        /// <summary>에너지가 모자라 생산하지 못했다 (gen_id). AdPopupController 가 에너지 부족 팝업을 띄운다.</summary>
+        public event Action<string> EnergyShortageTapped;
+
+        /// <summary>쿨타임 광고 버튼을 누를 수 있는가 (오늘 남은 횟수). 비어 있으면 항상 누를 수 있다.</summary>
+        public Func<bool> CooldownAdAvailable { get; set; }
 
         private void Awake()
         {
@@ -109,8 +115,12 @@ namespace CatMergeTown.Generators
 
         private void OnBoardFull(string message) => ShowToast(message, null);
 
-        // 에너지 0 팝업(기다리기·광고)은 M8 광고 작업에서 만든다.
-        private void OnEnergyShortage(string genId) => Debug.Log($"[CatMergeTown] 에너지 부족으로 생산 안 됨: {genId}");
+        // 에너지 0 팝업(기다리기·광고)은 AdPopupController 가 이 이벤트를 받아 띄운다 (T-017).
+        private void OnEnergyShortage(string genId)
+        {
+            if (EnergyShortageTapped != null) EnergyShortageTapped.Invoke(genId);
+            else Debug.Log($"[CatMergeTown] 에너지 부족으로 생산 안 됨: {genId}");
+        }
 
         private void OnCooldownTapped(GeneratorCooldownInfo info)
         {
@@ -133,6 +143,7 @@ namespace CatMergeTown.Generators
             _toastText.text = message;
             _adGenId = adGenId;
             _adButton.SetActive(adGenId != null);
+            _adButton.GetComponent<Button>().interactable = adGenId != null && (CooldownAdAvailable?.Invoke() ?? true);
             _toast.gameObject.SetActive(true);
             _toast.SetAsLastSibling();
             _toastHideAt = Time.unscaledTime + toastSeconds * (adGenId != null ? 2f : 1f);
@@ -141,6 +152,7 @@ namespace CatMergeTown.Generators
         private void OnAdButton()
         {
             if (_adGenId == null) return;
+            if (CooldownAdAvailable != null && !CooldownAdAvailable()) return;
             var id = _adGenId;
             _toast.gameObject.SetActive(false);
             if (AdRequested != null) AdRequested.Invoke(id);

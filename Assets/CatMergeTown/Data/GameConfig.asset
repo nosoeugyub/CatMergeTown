@@ -30,4 +30,7 @@ MonoBehaviour:
   capGoldUpPct: 100
   minOrdersAfterLastAugment: 2
   adDailyLimit: 5
+  adEnergyReward: 5
+  adStageRewardMultiplier: 2
+  fakeAdSeconds: 3
   devTimeScale: 10

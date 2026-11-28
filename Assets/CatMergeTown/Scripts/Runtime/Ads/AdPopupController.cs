@@ -1,0 +1,413 @@
+using System;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Energy;
+using CatMergeTown.Generators;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Ads
+{
+    /// <summary>
+    /// 메커닉 M8 광고 화면 흐름 (볼륨 §2 UI: 광고 확인 팝업·에너지 부족 팝업).
+    /// - 에너지 부족 팝업: 에너지 0 에서 생산기 탭 → [기다리기] [광고 보기 +5]. 상점 버튼은 없다 (첫 테스트 제외, M4).
+    /// - 광고 확인 팝업: 에너지 바 [+] 또는 쿨타임 생산기의 광고 버튼 → 보상·오늘 남은 횟수 안내 후 [광고 보기] [닫기].
+    /// - 가짜 광고 화면: 전체 화면 대기(fakeAdSeconds) + 닫기 버튼. 시간 전에 닫으면 보상·횟수 변화 없음.
+    /// - 오늘 횟수를 다 쓴 종류의 광고 버튼은 비활성(ui_btn_disabled).
+    /// 캔버스 바로 아래(전체 화면)에 붙인다. UI 는 처음 필요할 때 코드로 만든다 (씬에는 빈 오브젝트만 저장).
+    /// 수치는 GameConfig(adDailyLimit, adEnergyReward, fakeAdSeconds)에서 읽는다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class AdPopupController : MonoBehaviour
+    {
+        public const string FakeAdObjectName = "FakeAdScreen";
+        public const string ConfirmPopupName = "AdConfirmPopup";
+        public const string EnergyShortagePopupName = "EnergyShortagePopup";
+
+        [Tooltip("생산기 탭 처리 (에너지 부족·쿨타임 광고 버튼 이벤트, 에너지 서비스)")]
+        [SerializeField] private BoardGeneratorController generatorController;
+
+        [Tooltip("M8 수치 (GameDataSource 의 GameConfig)")]
+        [SerializeField] private GameConfig config;
+
+        [Header("UI 아트 (T-038/T-039) — 비어 있으면 단색")]
+        [SerializeField] private Sprite popupSprite;
+        [SerializeField] private Sprite primaryButtonSprite;
+        [SerializeField] private Sprite secondaryButtonSprite;
+        [SerializeField] private Sprite disabledButtonSprite;
+        [SerializeField] private Sprite closeButtonSprite;
+
+        private static readonly Color PrimaryFallback = new Color(1f, 0.8f, 0.3f);
+        private static readonly Color SecondaryFallback = new Color(0.85f, 0.85f, 0.85f);
+        private static readonly Color PopupFallback = new Color(1f, 0.97f, 0.9f);
+
+        private EnergyService _energy;
+        private GeneratorService _generators;
+        private bool _connected;
+
+        // UI
+        private RectTransform _dim;
+        private GameObject _confirm;
+        private Text _confirmTitle, _confirmBody, _confirmRemaining;
+        private Button _confirmWatch;
+        private GameObject _shortage;
+        private Text _shortageTimer, _shortageRemaining;
+        private Button _shortageWait, _shortageAd;
+        private GameObject _fakeAd;
+        private Text _fakeAdText;
+        private Button _fakeAdClose;
+
+        private AdType _confirmType;
+        private string _confirmGenId;
+
+        // ───────── 연결 ─────────
+
+        public BoardGeneratorController GeneratorController
+        {
+            get => generatorController;
+            set => generatorController = value;
+        }
+
+        public GameConfig Config
+        {
+            get
+            {
+                if (config != null) return config;
+                var view = generatorController != null ? generatorController.GetComponent<BoardView>() : null;
+                return view != null && view.Database != null ? view.Database.Config : null;
+            }
+            set => config = value;
+        }
+
+        /// <summary>에너지 서비스 (지정하지 않으면 생산기 컨트롤러의 것 = HUD·생산과 같은 인스턴스).</summary>
+        public EnergyService Energy
+        {
+            get => _energy ?? (generatorController != null ? generatorController.Energy : null);
+            set => _energy = value;
+        }
+
+        /// <summary>생산기 서비스 (지정하지 않으면 생산기 컨트롤러의 현재 마을 서비스).</summary>
+        public GeneratorService Generators
+        {
+            get => _generators ?? (generatorController != null ? generatorController.Service : null);
+            set => _generators = value;
+        }
+
+        public AdRewardService Rewards { get; private set; }
+
+        /// <summary>가짜 광고 (Rewards 를 기본으로 만들었을 때). SDK 로 바꾸면 null.</summary>
+        public FakeAdService FakeAds { get; private set; }
+
+        /// <summary>광고 보상 흐름을 끼운다 (테스트·실제 SDK). fakeAds 가 있으면 가짜 광고 화면을 그 상태로 그린다.</summary>
+        public void Initialize(AdRewardService rewards, FakeAdService fakeAds)
+        {
+            if (FakeAds != null)
+            {
+                FakeAds.Started -= OnFakeAdStarted;
+                FakeAds.Finished -= OnFakeAdFinished;
+            }
+            Rewards = rewards;
+            FakeAds = fakeAds;
+            if (FakeAds != null)
+            {
+                FakeAds.Started += OnFakeAdStarted;
+                FakeAds.Finished += OnFakeAdFinished;
+            }
+        }
+
+        /// <summary>기본 흐름(가짜 광고 + 기기 저장 일일 횟수)을 만든다. 설정이 없으면 false.</summary>
+        public bool EnsureRewards()
+        {
+            if (Rewards != null) return true;
+            var cfg = Config;
+            if (cfg == null) return false;
+            var fake = new FakeAdService(() => cfg.fakeAdSeconds);
+            Initialize(new AdRewardService(cfg, fake, AdDailyLimits.CreateDefault(cfg)), fake);
+            return true;
+        }
+
+        /// <summary>이 종류 광고 버튼을 켤지 (오늘 남은 횟수, 재생 중 아님).</summary>
+        public bool CanWatch(AdType type) => EnsureRewards() && Rewards.CanWatch(type);
+
+        private void OnEnable() => ConnectToGenerators();
+
+        private void OnDisable()
+        {
+            if (!_connected || generatorController == null) return;
+            generatorController.EnergyShortageTapped -= HandleEnergyShortage;
+            generatorController.AdRequested -= HandleCooldownAdRequested;
+            generatorController.CooldownAdAvailable = null;
+            _connected = false;
+        }
+
+        /// <summary>생산기 컨트롤러 이벤트에 연결한다 (EditMode 테스트에서는 직접 부른다).</summary>
+        public void ConnectToGenerators()
+        {
+            if (_connected || generatorController == null) return;
+            generatorController.EnergyShortageTapped += HandleEnergyShortage;
+            generatorController.AdRequested += HandleCooldownAdRequested;
+            generatorController.CooldownAdAvailable = () => CanWatch(AdType.CooldownReset);
+            _connected = true;
+        }
+
+        private void Update()
+        {
+            if (FakeAds != null && FakeAds.IsShowing) FakeAds.Tick(Time.unscaledDeltaTime);
+            RefreshUi();
+        }
+
+        // ───────── 진입점 ─────────
+
+        /// <summary>에너지가 모자라 생산 못 함 → 에너지 부족 팝업.</summary>
+        public void HandleEnergyShortage(string genId) => OpenEnergyShortage();
+
+        /// <summary>쿨타임 생산기의 광고 버튼 → 광고 확인 팝업 (쿨타임 초기화).</summary>
+        public void HandleCooldownAdRequested(string genId) => OpenAdConfirm(AdType.CooldownReset, genId);
+
+        public bool IsEnergyShortageOpen => _shortage != null && _shortage.activeSelf;
+        public bool IsConfirmOpen => _confirm != null && _confirm.activeSelf;
+        public bool IsFakeAdOpen => _fakeAd != null && _fakeAd.activeSelf;
+
+        public GameObject EnergyShortagePopup => _shortage;
+        public GameObject ConfirmPopup => _confirm;
+        public GameObject FakeAdScreen => _fakeAd;
+        public Button ShortageWaitButton => _shortageWait;
+        public Button ShortageAdButton => _shortageAd;
+        public Button ConfirmWatchButton => _confirmWatch;
+        public Button FakeAdCloseButton => _fakeAdClose;
+        public AdType ConfirmType => _confirmType;
+
+        public void OpenEnergyShortage()
+        {
+            BuildUi();
+            HideAll();
+            _shortage.SetActive(true);
+            ShowDim(true);
+            RefreshUi();
+        }
+
+        public void OpenAdConfirm(AdType type, string genId = null)
+        {
+            BuildUi();
+            HideAll();
+            _confirmType = type;
+            _confirmGenId = genId;
+            _confirmTitle.text = "광고 보기";
+            _confirm.SetActive(true);
+            ShowDim(true);
+            RefreshUi();
+        }
+
+        public void CloseAll()
+        {
+            if (_dim == null) return;
+            HideAll();
+            ShowDim(false);
+        }
+
+        // ───────── 버튼 ─────────
+
+        private void OnShortageWait() => CloseAll(); // 기다리기: 팝업만 닫는다 (자연 회복)
+
+        private void OnShortageAd()
+        {
+            if (!CanWatch(AdType.EnergyRefill)) return;
+            var energy = Energy;
+            if (energy == null) return;
+            CloseAll();
+            Rewards.WatchEnergy(energy, outcome =>
+            {
+                // 중간에 닫았는데 여전히 에너지가 없으면 팝업으로 돌아간다.
+                if (outcome == AdWatchOutcome.Cancelled && energy.Current <= 0) OpenEnergyShortage();
+                LogOutcome(AdType.EnergyRefill, outcome);
+            });
+        }
+
+        private void OnConfirmWatch()
+        {
+            var type = _confirmType;
+            if (!CanWatch(type)) return;
+            CloseAll();
+            switch (type)
+            {
+                case AdType.EnergyRefill:
+                    if (Energy != null) Rewards.WatchEnergy(Energy, o => LogOutcome(type, o));
+                    break;
+                case AdType.CooldownReset:
+                    if (Generators != null) Rewards.WatchCooldownReset(Generators, _confirmGenId, o => LogOutcome(type, o));
+                    break;
+                default:
+                    // 보상 2배는 마을 완료 보상 화면이 Rewards.WatchDoubleStageReward 를 직접 부른다.
+                    Debug.Log("[CatMergeTown] 보상 2배 광고는 마을 완료 화면에서 연결한다");
+                    break;
+            }
+        }
+
+        private void OnConfirmClose() => CloseAll();
+
+        private void OnFakeAdClose() => FakeAds?.Close();
+
+        private static void LogOutcome(AdType type, AdWatchOutcome outcome) =>
+            Debug.Log($"[CatMergeTown] 광고 {type}: {outcome}");
+
+        private void OnFakeAdStarted(AdType type)
+        {
+            BuildUi();
+            _fakeAd.SetActive(true);
+            _fakeAd.transform.SetAsLastSibling();
+            RefreshUi();
+        }
+
+        private void OnFakeAdFinished(AdType type, AdResult result)
+        {
+            if (_fakeAd != null) _fakeAd.SetActive(false);
+        }
+
+        // ───────── 표시 갱신 ─────────
+
+        /// <summary>남은 시간·남은 횟수·버튼 활성을 다시 그린다 (매 프레임, 테스트에서는 직접).</summary>
+        public void RefreshUi()
+        {
+            if (_dim == null) return;
+            bool hasRewards = EnsureRewards();
+            int limit = hasRewards ? Rewards.Limits.Limit : 0;
+
+            if (_shortage.activeSelf)
+            {
+                var energy = Energy;
+                _shortageTimer.text = energy == null ? "" :
+                    energy.IsRegenPaused ? "에너지가 가득 찼어요" : "다음 에너지까지 " + AdUi.FormatTime(energy.SecondsUntilNextRegen);
+                int remain = hasRewards ? Rewards.GetRemaining(AdType.EnergyRefill) : 0;
+                _shortageRemaining.text = $"오늘 남은 광고 {remain}/{limit}";
+                AdUi.SetEnabled(_shortageAd, hasRewards && Rewards.CanWatch(AdType.EnergyRefill) && energy != null,
+                    primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+                SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
+            }
+
+            if (_confirm.activeSelf)
+            {
+                _confirmBody.text = ConfirmBody();
+                int remain = hasRewards ? Rewards.GetRemaining(_confirmType) : 0;
+                _confirmRemaining.text = $"오늘 남은 횟수 {remain}/{limit}";
+                bool targetOk = _confirmType != AdType.CooldownReset ||
+                                (Generators != null && Generators.IsCoolingDown(_confirmGenId));
+                AdUi.SetEnabled(_confirmWatch, hasRewards && Rewards.CanWatch(_confirmType) && targetOk,
+                    primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+            }
+
+            if (_fakeAd.activeSelf && FakeAds != null)
+                _fakeAdText.text = $"광고 (테스트)\n\n{Mathf.CeilToInt(FakeAds.RemainingSec)}초";
+        }
+
+        private string ConfirmBody()
+        {
+            bool has = Rewards != null;
+            switch (_confirmType)
+            {
+                case AdType.EnergyRefill:
+                    return $"광고를 끝까지 보면\n에너지 +{(has ? Rewards.EnergyReward : 0)}";
+                case AdType.CooldownReset:
+                    var gen = Generators;
+                    double left = gen != null ? gen.GetCooldownRemainingSec(_confirmGenId) : 0d;
+                    return left > 0d
+                        ? $"광고를 끝까지 보면\n생산기가 바로 가득 차요\n(충전까지 {AdUi.FormatTime(left)})"
+                        : "생산기가 이미 충전됐어요";
+                default:
+                    return $"광고를 끝까지 보면\n마을 완료 보상 {(has ? Rewards.StageRewardMultiplier : 2)}배";
+            }
+        }
+
+        private static void SetLabel(Button b, string text)
+        {
+            var t = b != null ? b.GetComponentInChildren<Text>(true) : null;
+            if (t != null) t.text = text;
+        }
+
+        private void HideAll()
+        {
+            _confirm.SetActive(false);
+            _shortage.SetActive(false);
+        }
+
+        private void ShowDim(bool on)
+        {
+            _dim.gameObject.SetActive(on);
+            if (on) _dim.SetAsLastSibling();
+            if (_fakeAd.activeSelf) _fakeAd.transform.SetAsLastSibling();
+        }
+
+        // ───────── UI 만들기 ─────────
+
+        /// <summary>팝업·가짜 광고 화면을 만든다 (한 번만).</summary>
+        public void BuildUi()
+        {
+            if (_dim != null) return;
+            var root = transform;
+
+            _dim = AdUi.Stretch("AdPopupDim", root);
+            AdUi.Image(_dim, null, new Color(0f, 0f, 0f, 0.55f)); // 뒤쪽 탭을 막는다
+
+            // 에너지 부족 팝업: 기다리기 · 광고 (상점 없음)
+            _shortage = NewPopup(EnergyShortagePopupName, _dim, "에너지가 없어요", out _);
+            _shortageTimer = AdUi.Text(AdUi.Rect("Timer", _shortage.transform, new Vector2(0.05f, 0.52f), new Vector2(0.95f, 0.72f)),
+                "", 40, Color.black);
+            _shortageRemaining = AdUi.Text(AdUi.Rect("Remaining", _shortage.transform, new Vector2(0.05f, 0.36f), new Vector2(0.95f, 0.5f)),
+                "", 32, new Color(0.3f, 0.3f, 0.3f));
+            _shortageWait = AdUi.Button("WaitButton", _shortage.transform, new Vector2(0.06f, 0.08f), new Vector2(0.47f, 0.3f),
+                secondaryButtonSprite, SecondaryFallback, "기다리기", 36, OnShortageWait, out _);
+            _shortageAd = AdUi.Button("AdButton", _shortage.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
+                primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnShortageAd, out _);
+
+            // 광고 확인 팝업
+            _confirm = NewPopup(ConfirmPopupName, _dim, "광고 보기", out _confirmTitle);
+            _confirmBody = AdUi.Text(AdUi.Rect("Body", _confirm.transform, new Vector2(0.05f, 0.48f), new Vector2(0.95f, 0.78f)),
+                "", 38, Color.black);
+            _confirmRemaining = AdUi.Text(AdUi.Rect("Remaining", _confirm.transform, new Vector2(0.05f, 0.34f), new Vector2(0.95f, 0.46f)),
+                "", 32, new Color(0.3f, 0.3f, 0.3f));
+            AdUi.Button("CloseButton", _confirm.transform, new Vector2(0.06f, 0.08f), new Vector2(0.47f, 0.3f),
+                secondaryButtonSprite, SecondaryFallback, "닫기", 36, OnConfirmClose, out _);
+            _confirmWatch = AdUi.Button("WatchButton", _confirm.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
+                primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnConfirmWatch, out _);
+
+            // 가짜 광고 화면 (전체 화면)
+            var ad = AdUi.Stretch(FakeAdObjectName, root);
+            AdUi.Image(ad, null, new Color(0.08f, 0.08f, 0.1f, 1f));
+            _fakeAdText = AdUi.Text(AdUi.Rect("Text", ad, new Vector2(0.1f, 0.35f), new Vector2(0.9f, 0.65f)), "", 56, Color.white);
+            _fakeAdClose = AdUi.Button("CloseButton", ad, new Vector2(0.84f, 0.85f), new Vector2(0.97f, 0.91f), // 오른쪽 위 DBG 버튼을 피해 조금 아래
+                closeButtonSprite, new Color(0.9f, 0.9f, 0.9f), closeButtonSprite != null ? "" : "X", 40, OnFakeAdClose, out _);
+            _fakeAd = ad.gameObject;
+
+            _confirm.SetActive(false);
+            _shortage.SetActive(false);
+            _fakeAd.SetActive(FakeAds != null && FakeAds.IsShowing);
+            _dim.gameObject.SetActive(false);
+        }
+
+        private GameObject NewPopup(string name, Transform parent, string title, out Text titleText)
+        {
+            var rt = AdUi.Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            rt.sizeDelta = new Vector2(780f, 620f);
+            AdUi.Image(rt, popupSprite, PopupFallback);
+            titleText = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(0.05f, 0.78f), new Vector2(0.95f, 0.95f)), title, 48, Color.black);
+            titleText.fontStyle = FontStyle.Bold;
+            return rt.gameObject;
+        }
+
+        /// <summary>에디터 셋업이 UI 아트를 넣는다.</summary>
+        public void SetArt(Sprite popup, Sprite primary, Sprite secondary, Sprite disabled, Sprite close)
+        {
+            popupSprite = popup;
+            primaryButtonSprite = primary;
+            secondaryButtonSprite = secondary;
+            disabledButtonSprite = disabled;
+            closeButtonSprite = close;
+        }
+
+        private void OnDestroy()
+        {
+            if (FakeAds == null) return;
+            FakeAds.Started -= OnFakeAdStarted;
+            FakeAds.Finished -= OnFakeAdFinished;
+        }
+    }
+}

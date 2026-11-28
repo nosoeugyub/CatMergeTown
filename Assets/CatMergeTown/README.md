@@ -72,6 +72,17 @@
   - `RestoreArtSet` (`Data/RestoreArtSet.asset`) — 마을별 단계 그림. `Art/Restore/ch1_*` → V01, `ch2_*` → V02 (파일 이름 순 = 단계 0·1·2).
 - 씬: 메뉴 `CatMergeTown/Setup/Add Restore Area To Main Scene` (아트셋 다시 연결 포함). 메인 씬에 `RestoreArea` 가 없으면 에디터 로드 시 자동 추가.
 
+## 보상형 광고 M8 (T-017)
+- 코드: `Scripts/Runtime/Ads/`
+  - `IAdService` — 광고 SDK 경계 ("끝까지 봤는가"만 돌려준다). `FakeAdService` — SDK 연동 전 가짜 광고. `GameConfig.fakeAdSeconds`(3초)가 지나면 Completed, 그 전에 닫으면 Closed.
+  - `AdDailyLimits` — 종류별(에너지 충전·쿨타임 초기화·보상 2배) 하루 횟수 `adDailyLimit`(5). 기기 현지 날짜가 바뀌면 0. PlayerPrefs `CatMergeTown.Ads.Daily` 에 날짜와 함께 저장.
+  - `AdRewardService` — 횟수 확인 → 광고 → **끝까지 봤을 때만** 보상과 횟수 +1. 에너지 +`adEnergyReward`(5, 상한 무시), 쿨타임 생산기 즉시 충전, 스테이지 보상 ×`adStageRewardMultiplier`(2).
+  - `AdPopupController` — 에너지 부족 팝업(기다리기·광고, 상점 없음), 광고 확인 팝업, 가짜 광고 화면. 오늘 다 본 종류의 광고 버튼은 비활성.
+  - `EnergyBarView` — 상단 에너지 숫자 + 다음 회복 시간 + [+](에너지 광고 확인 팝업). HUD 정식 배치 전 임시 위치.
+- 진입: 에너지 0 에서 생산기 탭 → 에너지 부족 팝업 / 쿨타임 생산기 탭 → 안내의 광고 버튼 → 광고 확인 팝업 / 에너지 바 [+] → 광고 확인 팝업.
+  보상 2배는 마을 완료 화면이 `Rewards.WatchDoubleStageReward` 를 부른다 (화면은 마을 흐름 작업).
+- 씬: 메뉴 `CatMergeTown/Setup/Add Ads And Energy Bar To Main Scene` → 캔버스 아래 `AdPopups`, SafeAreaRoot 아래 `EnergyBar`. 없으면 에디터 로드 시 자동 추가.
+
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.

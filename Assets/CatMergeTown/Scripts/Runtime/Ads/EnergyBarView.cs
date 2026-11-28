@@ -1,0 +1,88 @@
+using CatMergeTown.Energy;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Ads
+{
+    /// <summary>
+    /// 상단 에너지 바 (메커닉 §5 "에너지(숫자 + 다음 회복까지 남은 시간)") + 에너지 충전 광고 진입 [+] 버튼 (M8 노출 위치).
+    /// [+] → 광고 확인 팝업(에너지 충전). 오늘 에너지 광고를 다 보면 [+] 가 비활성화된다.
+    /// HUD 정식 배치 작업 전 임시 위치다. UI 는 처음 필요할 때 코드로 만든다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class EnergyBarView : MonoBehaviour
+    {
+        [SerializeField] private AdPopupController popups;
+
+        [Header("UI 아트 (T-038) — 비어 있으면 단색")]
+        [SerializeField] private Sprite backgroundSprite;
+        [SerializeField] private Sprite adButtonSprite;
+        [SerializeField] private Sprite disabledButtonSprite;
+
+        private static readonly Color AdFallback = new Color(1f, 0.8f, 0.3f);
+
+        private Text _value;
+        private Text _timer;
+        private Button _adButton;
+
+        public AdPopupController Popups
+        {
+            get => popups;
+            set => popups = value;
+        }
+
+        public Button AdButton => _adButton;
+        public Text ValueText => _value;
+        public Text TimerText => _timer;
+
+        public void SetArt(Sprite background, Sprite adButton, Sprite disabled)
+        {
+            backgroundSprite = background;
+            adButtonSprite = adButton;
+            disabledButtonSprite = disabled;
+        }
+
+        private void Update() => Refresh();
+
+        /// <summary>숫자·남은 시간·[+] 활성을 다시 그린다.</summary>
+        public void Refresh()
+        {
+            BuildUi();
+            EnergyService energy = popups != null ? popups.Energy : null;
+            if (energy == null)
+            {
+                _value.text = "-";
+                _timer.text = "";
+            }
+            else
+            {
+                _value.text = energy.Current.ToString();
+                _timer.text = energy.IsRegenPaused ? "" : AdUi.FormatTime(energy.SecondsUntilNextRegen);
+            }
+            bool can = popups != null && energy != null && popups.CanWatch(AdType.EnergyRefill);
+            AdUi.SetEnabled(_adButton, can, adButtonSprite, disabledButtonSprite, AdFallback);
+        }
+
+        private void OnAdButton()
+        {
+            if (popups == null || !popups.CanWatch(AdType.EnergyRefill)) return;
+            popups.OpenAdConfirm(AdType.EnergyRefill);
+        }
+
+        public void BuildUi()
+        {
+            if (_value != null) return;
+            var root = (RectTransform)transform;
+            var bg = AdUi.Stretch("Background", root);
+            AdUi.Image(bg, backgroundSprite, new Color(1f, 1f, 1f, 0.85f));
+            bg.GetComponent<Image>().raycastTarget = false;
+
+            _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.08f, 0f), new Vector2(0.45f, 1f)), "-", 44, Color.black);
+            _value.fontStyle = FontStyle.Bold;
+            _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.45f, 0f), new Vector2(0.75f, 1f)), "", 32,
+                new Color(0.3f, 0.3f, 0.3f));
+            _adButton = AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f),
+                adButtonSprite, AdFallback, "+", 44, OnAdButton, out _);
+        }
+    }
+}
