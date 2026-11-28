@@ -163,6 +163,12 @@ namespace CatMergeTown.Data
         public List<AugmentThreshold> AugmentThresholds = new List<AugmentThreshold>();
         public int StageGold;
         public int StageEnergy;
+
+        /// <summary>
+        /// 복구 연출 단계 기준 복구율 (M6, 레벨 §4). 표기 = "0;40;100" → 단계 0(복구 전)·1(중간)·2(복구 후).
+        /// 열이 없거나 비면 빈 목록 (DataValidator 가 보고).
+        /// </summary>
+        public List<int> RestoreStages = new List<int>();
     }
 
     public sealed class OrderRow

@@ -8,7 +8,7 @@ namespace CatMergeTown.Board
     /// <summary>
     /// 머지 보드 화면 (M1). 이 RectTransform 영역 안에 칸 배경과 조각(생산기·아이템)을 런타임에 만든다.
     /// 시작 시 dataSource + villageId 로 BoardSetup 을 실행해 시작 배치를 만든다.
-    /// 드래그 놓기 판정은 BoardModel.Drop 에 맡긴다 (빈칸 → 이동, 조각 위 → 자리 바꾸기, 보드 밖 → 원래 칸).
+    /// 드래그 놓기 판정은 BoardModel.Drop 에 맡긴다 (빈칸 → 이동, 같은 체인·단계 아이템 위 → 머지(M2), 다른 조각 위 → 자리 바꾸기, 보드 밖 → 원래 칸).
     /// 아트(T-038 보드 UI, T-029~031 아이콘)가 연결되기 전까지는 색 칸 + 이름 글자로 표시한다.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
@@ -39,6 +39,12 @@ namespace CatMergeTown.Board
 
         public BoardModel Model { get; private set; }
         public GameDatabase Database { get; private set; }
+
+        /// <summary>머지 성공 (M2). 연출(머지 팝·효과음)·증강 효과가 여기에 연결한다.</summary>
+        public event System.Action<MergeEvent> Merged;
+
+        [Tooltip("머지 성공을 콘솔에 기록한다")]
+        [SerializeField] private bool logMerges = true;
 
         public GameDataSource DataSource
         {
@@ -99,21 +105,38 @@ namespace CatMergeTown.Board
         /// <summary>모델을 연결하고 칸·조각 표시를 다시 만든다.</summary>
         public void Bind(GameDatabase db, BoardModel model)
         {
-            if (Model != null) Model.Changed -= Refresh;
+            if (Model != null)
+            {
+                Model.Changed -= Refresh;
+                Model.Merged -= OnModelMerged;
+            }
             var previous = Model;
             Database = db;
             Model = model;
             Highlighted = null;
+            if (Model != null && Model.MergeRules == null && db != null) Model.MergeRules = new MergeRules(db);
             BuildCells();
             ClearPieces();
-            if (Model != null) Model.Changed += Refresh;
+            if (Model != null)
+            {
+                Model.Changed += Refresh;
+                Model.Merged += OnModelMerged;
+            }
             Refresh();
             ModelBound?.Invoke(previous, model);
         }
 
         private void OnDestroy()
         {
-            if (Model != null) Model.Changed -= Refresh;
+            if (Model == null) return;
+            Model.Changed -= Refresh;
+            Model.Merged -= OnModelMerged;
+        }
+
+        private void OnModelMerged(MergeEvent e)
+        {
+            if (logMerges) Debug.Log($"[CatMergeTown] {e}");
+            Merged?.Invoke(e);
         }
 
         private void OnRectTransformDimensionsChange()

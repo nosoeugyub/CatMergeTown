@@ -126,7 +126,29 @@ namespace CatMergeTown.Data
                     if (th.Kind == AugmentTriggerKind.RestorePct && (th.Value <= 0 || th.Value > 100))
                         Err(issues, T, v.Line, "augment_thresholds", $"복구율 기준은 1~100 이어야 한다 ({th.Value})");
                 }
+
+                ValidateRestoreStages(v, issues);
             }
+        }
+
+        /// <summary>
+        /// 복구 연출 단계 (M6, 레벨 §4): 0 으로 시작, 100 으로 끝, 오름차순, 2단계 이상.
+        /// </summary>
+        private static void ValidateRestoreStages(VillageRow v, List<DataIssue> issues)
+        {
+            const string T = GameDatabase.VillagesTable;
+            const string C = "restore_stages";
+            var s = v.RestoreStages;
+            if (s.Count < 2)
+            {
+                Err(issues, T, v.Line, C, $"복구 단계 기준이 2개 이상 있어야 한다 (예: 0;40;100), 지금 {s.Count}개");
+                return;
+            }
+            if (s[0] != 0) Err(issues, T, v.Line, C, $"첫 단계(복구 전)는 0 이어야 한다 ({s[0]})");
+            if (s[s.Count - 1] != 100) Err(issues, T, v.Line, C, $"마지막 단계(복구 후)는 100 이어야 한다 ({s[s.Count - 1]})");
+            for (int i = 1; i < s.Count; i++)
+                if (s[i] <= s[i - 1])
+                    Err(issues, T, v.Line, C, $"단계 기준은 오름차순이어야 한다 ({string.Join(";", s)})");
         }
 
         // ───────── orders ─────────

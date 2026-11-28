@@ -211,6 +211,54 @@ class Store:
             self._save()
             self._audit("baseline_update", doc_id=doc_id, baseline_no=baseline_no, **fields)
 
+    # ── 일정 ──
+    def schedule(self) -> dict[str, Any]:
+        return self.state.get("schedule") or {}
+
+    async def set_schedule(self, schedule: dict[str, Any]) -> None:
+        async with self._lock:
+            self.state["schedule"] = schedule
+            self._save()
+            self._audit("schedule", milestones=[m.get("id") for m in schedule.get("milestones", [])])
+
+    async def add_extra_tasks(self, doc_id: str, baseline_no: int, tasks: list[dict[str, Any]], source: str) -> list[dict[str, Any]]:
+        """확정 이후 추가 일감(/일정추가)을 같은 제작 기준에 덧붙인다. depends_on 은 로컬 key 또는 기존 T-ID."""
+        async with self._lock:
+            key_to_id: dict[str, str] = {}
+            for t in tasks:
+                self.state["counters"]["task"] += 1
+                key_to_id[str(t.get("key", ""))] = f"T-{self.state['counters']['task']:03d}"
+            created = []
+            for t in tasks:
+                tid = key_to_id[str(t.get("key", ""))]
+                deps = [key_to_id.get(str(k), str(k).upper()) for k in t.get("depends_on", [])]
+                rec = {
+                    "id": tid, "key": str(t.get("key", "")), "doc_id": doc_id, "baseline_no": baseline_no,
+                    "title": t.get("title", ""), "track": t.get("track", "개발"), "role": t.get("role", ""),
+                    "goal": t.get("goal", ""), "inputs": list(t.get("inputs", [])), "deliverables": list(t.get("deliverables", [])),
+                    "done_criteria": list(t.get("done_criteria", [])), "depends_on": deps, "status": "대기", "source": source,
+                    "history": [{"at": now_iso(), "status": "대기", "by": "일정 AI"}],
+                }
+                self.state["tasks"][tid] = rec
+                created.append(rec)
+            self.state["docs"][doc_id]["baselines"][baseline_no - 1].setdefault("task_ids", []).extend(t["id"] for t in created)
+            self._save()
+            self._audit("tasks_added", doc_id=doc_id, source=source, task_ids=[t["id"] for t in created])
+            return created
+
+    async def update_task_dev(self, task_id: str, **fields: Any) -> dict[str, Any]:
+        """개발 파이프라인 상태(브랜치, worktree, 스레드, 실행 기록)를 task['dev'] 에 저장."""
+        async with self._lock:
+            t = self.state["tasks"][task_id.upper()]
+            dev = t.setdefault("dev", {"runs": []})
+            run = fields.pop("add_run", None)
+            dev.update(fields)
+            if run:
+                dev["runs"].append({"at": now_iso(), **run})
+            self._save()
+            self._audit("task_dev", task_id=t["id"], **{k: v for k, v in fields.items()}, run=run)
+            return t
+
     async def update_task_status(self, task_id: str, status: str, by: str, note: str = "") -> dict[str, Any]:
         async with self._lock:
             t = self.state["tasks"][task_id.upper()]

@@ -108,3 +108,6 @@ InitTestScene*.unity*
 /Tools/GameFactoryBot/secrets/
 /Tools/GameFactoryBot/data/
 /Tools/GameFactoryBot/.venv/
+
+# 개인 임시 폴더
+/tmp/

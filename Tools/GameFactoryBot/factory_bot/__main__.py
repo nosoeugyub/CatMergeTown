@@ -209,6 +209,64 @@ def main(argv: list[str]) -> int:
             return cmd_post_templates(settings)
         if cmd == "drive-login":
             return cmd_drive_login(settings)
+        if cmd in ("restart", "schedule", "art", "gitcare"):
+            # python -m factory_bot restart | schedule | art <세트이름>
+            import json
+            import uuid
+
+            req = {"cmd": cmd, "by": "Claude Code"}
+            if cmd == "art":
+                req["set"] = argv[1]
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print("요청을 넣었습니다:", req)
+            return 0
+        if cmd == "autopilot":
+            # python -m factory_bot autopilot on|off
+            import json
+            import uuid
+
+            on = (argv[1:] or ["on"])[0].lower() in ("on", "켜기", "1", "true")
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({"cmd": "autopilot", "on": on, "by": "Claude Code"}), encoding="utf-8")
+            print("자동 진행", "켜기" if on else "끄기", "요청을 넣었습니다.")
+            return 0
+        if cmd == "status":
+            # python -m factory_bot status 완료 T-029 T-030 ... [--note 메모]
+            import json
+            import uuid
+
+            args = argv[1:]
+            note = ""
+            if "--note" in args:
+                i = args.index("--note")
+                note, args = " ".join(args[i + 1:]), args[:i]
+            req = {"cmd": "status", "status": args[0], "tasks": [a.upper() for a in args[1:]], "note": note, "by": "Claude Code"}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print(f"요청을 넣었습니다: {req}")
+            return 0
+        if cmd == "dev":
+            # python -m factory_bot dev T-001 [start|fix|confirm] [요청 내용] [--force]
+            import json
+            import uuid
+
+            args = argv[1:]
+            force = "--force" in args
+            args = [a for a in args if a != "--force"]
+            if not args:
+                print("사용법: python -m factory_bot dev T-001 [start|fix|confirm] [요청] [--force]")
+                return 2
+            req = {"task": args[0].upper(), "mode": args[1] if len(args) > 1 else "start",
+                   "text": " ".join(args[2:]), "force": force, "by": "Claude Code"}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print(f"요청을 넣었습니다: {req} — 실행 중인 봇이 5초 안에 처리합니다.")
+            return 0
         if cmd == "selftest":
             args = argv[1:]
             if "--mock" in args:
