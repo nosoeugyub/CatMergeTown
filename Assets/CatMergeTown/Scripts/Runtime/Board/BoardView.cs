@@ -28,6 +28,7 @@ namespace CatMergeTown.Board
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
         [SerializeField] private Color itemColor = new Color(1f, 0.97f, 0.90f);
         [Range(0.5f, 1f)] [SerializeField] private float pieceScale = 0.86f;
+        [SerializeField] private Color highlightColor = new Color(1f, 0.6f, 0.1f);
 
         private RectTransform _rect;
         private RectTransform _cellsRoot;
@@ -57,6 +58,21 @@ namespace CatMergeTown.Board
         public IReadOnlyList<Image> CellImages => _cellImages;
         public IReadOnlyDictionary<int, BoardPieceView> PieceViews => _pieceViews;
 
+        /// <summary>새 모델이 연결되면 호출된다 (이전 모델, 새 모델). 마을 시작·이동 때 다른 화면이 따라 바뀐다.</summary>
+        public event System.Action<BoardModel, BoardModel> ModelBound;
+
+        /// <summary>조각을 탭(드래그 없이 클릭)하면 호출된다 (M9 선택).</summary>
+        public event System.Action<BoardPiece> PieceClicked;
+
+        /// <summary>
+        /// 드래그를 놓을 때 보드보다 먼저 묻는다 (조각, 화면 좌표, 카메라). true 를 돌려주면 처리된 것으로 보고 보드 판정을 건너뛴다.
+        /// 마을 인벤토리 칸 위에 놓기(M9)에 쓴다.
+        /// </summary>
+        public System.Func<BoardPiece, Vector2, Camera, bool> ExternalDropHandler { get; set; }
+
+        /// <summary>선택 표시할 조각 (없으면 null).</summary>
+        public BoardPiece Highlighted { get; private set; }
+
         private void Start()
         {
             if (Model != null) return;
@@ -84,12 +100,15 @@ namespace CatMergeTown.Board
         public void Bind(GameDatabase db, BoardModel model)
         {
             if (Model != null) Model.Changed -= Refresh;
+            var previous = Model;
             Database = db;
             Model = model;
+            Highlighted = null;
             BuildCells();
             ClearPieces();
             if (Model != null) Model.Changed += Refresh;
             Refresh();
+            ModelBound?.Invoke(previous, model);
         }
 
         private void OnDestroy()
@@ -120,7 +139,35 @@ namespace CatMergeTown.Board
         /// 조각을 보드 로컬 좌표(가운데 원점)에 놓는다. localPoint == null 이면 보드 밖.
         /// 결과와 상관없이 모든 조각을 칸 위치로 다시 맞춘다 (Returned 이면 원래 칸으로 돌아감).
         /// </summary>
-        public BoardMoveResult DropPiece(BoardPiece piece, Vector2? localPoint)
+        public BoardMoveResult DropPiece(BoardPiece piece, Vector2? localPoint) => DropPieceInternal(piece, localPoint);
+
+        /// <summary>드래그 놓기 (화면 좌표). 먼저 ExternalDropHandler 에 묻고, 처리되지 않았으면 보드 판정을 한다.</summary>
+        internal void DropPieceAtScreen(BoardPiece piece, Vector2 screen, Camera cam)
+        {
+            if (ExternalDropHandler != null && ExternalDropHandler(piece, screen, cam))
+            {
+                Refresh();
+                return;
+            }
+            Vector2? drop = ScreenToBoardLocal(screen, cam, out var local) ? local : (Vector2?)null;
+            DropPieceInternal(piece, drop);
+        }
+
+        internal void NotifyClicked(BoardPiece piece) => PieceClicked?.Invoke(piece);
+
+        /// <summary>화면 좌표가 가리키는 보드 칸 (보드 밖이면 null).</summary>
+        public Vector2Int? CellAtScreen(Vector2 screen, Camera cam) =>
+            Model != null && ScreenToBoardLocal(screen, cam, out var local) ? Layout.CellAt(local) : null;
+
+        /// <summary>선택 표시를 바꾼다 (null 이면 끔).</summary>
+        public void SetHighlight(BoardPiece piece)
+        {
+            if (Highlighted == piece) return;
+            Highlighted = piece;
+            Refresh();
+        }
+
+        private BoardMoveResult DropPieceInternal(BoardPiece piece, Vector2? localPoint)
         {
             var result = BoardMoveResult.Returned;
             if (Model != null && piece != null && Model.TryFind(piece, out var from))
@@ -220,6 +267,7 @@ namespace CatMergeTown.Board
                     view = CreatePieceView(piece);
                     _pieceViews[piece.Id] = view;
                 }
+                ApplyHighlight(view, piece == Highlighted);
                 if (view.IsDragging) continue;
                 var rt = (RectTransform)view.transform;
                 rt.sizeDelta = Vector2.one * (layout.CellSize * pieceScale);
@@ -234,6 +282,23 @@ namespace CatMergeTown.Board
                 if (_pieceViews[id] != null) DestroySafe(_pieceViews[id].gameObject);
                 _pieceViews.Remove(id);
             }
+        }
+
+        private void ApplyHighlight(BoardPieceView view, bool on)
+        {
+            var outline = view.GetComponent<Outline>();
+            if (!on)
+            {
+                if (outline != null) outline.enabled = false;
+                return;
+            }
+            if (outline == null)
+            {
+                outline = view.gameObject.AddComponent<Outline>();
+                outline.effectDistance = new Vector2(6f, -6f);
+            }
+            outline.effectColor = highlightColor;
+            outline.enabled = true;
         }
 
         private BoardPieceView CreatePieceView(BoardPiece piece)
@@ -263,7 +328,8 @@ namespace CatMergeTown.Board
             return view;
         }
 
-        private string DisplayName(BoardPiece piece)
+        /// <summary>조각 이름 (아트 연결 전 글자 표시·인벤토리 칸·확인 팝업에 쓴다).</summary>
+        public string DisplayName(BoardPiece piece)
         {
             if (piece.IsGenerator)
             {
@@ -276,7 +342,7 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>items.csv sprite 칸 = Resources 경로. 비었거나 없으면 null (글자로 표시).</summary>
-        private Sprite LoadSprite(BoardPiece piece)
+        public Sprite LoadSprite(BoardPiece piece)
         {
             if (piece.IsGenerator || Database == null) return null;
             if (!Database.TryGetItem(piece.Item, out var row) || string.IsNullOrEmpty(row.Sprite)) return null;

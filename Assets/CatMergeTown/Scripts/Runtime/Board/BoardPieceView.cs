@@ -7,7 +7,7 @@ namespace CatMergeTown.Board
     /// 보드 조각 1개의 표시와 드래그 입력. 놓은 위치의 판정은 BoardView.DropPiece → BoardModel.Drop 이 한다.
     /// </summary>
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
-    public class BoardPieceView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public class BoardPieceView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private BoardView _board;
         private CanvasGroup _group;
@@ -47,11 +47,14 @@ namespace CatMergeTown.Board
             if (!IsDragging) return;
             IsDragging = false;
             _group.blocksRaycasts = true;
-            // 판정은 손가락(포인터) 위치 기준. 화면 밖·보드 밖이면 null → 원래 칸으로.
-            Vector2? drop = _board.ScreenToBoardLocal(eventData.position, eventData.pressEventCamera, out var local)
-                ? local
-                : (Vector2?)null;
-            _board.DropPiece(Piece, drop);
+            // 판정은 손가락(포인터) 위치 기준. 인벤토리 칸 위면 보관(M9), 화면 밖·보드 밖이면 원래 칸으로.
+            _board.DropPieceAtScreen(Piece, eventData.position, eventData.pressEventCamera);
+        }
+
+        // 드래그가 시작되면 Unity 가 클릭을 보내지 않으므로 탭일 때만 온다.
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (_board != null && !IsDragging) _board.NotifyClicked(Piece);
         }
 
         private void OnDisable()
