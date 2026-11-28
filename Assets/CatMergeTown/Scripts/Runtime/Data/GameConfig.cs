@@ -42,6 +42,9 @@ namespace CatMergeTown.Data
         [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
         [Range(1, 3)] public int openOrdersMax = 2;
 
+        [Tooltip("마을 시작 시 열리는 필수 주문 수 (레벨 §2: 마을 1은 주문 1만 열리고 주문 2부터 동시 2개). open_orders_max 를 넘지 않는다")]
+        [Range(1, 3)] public int openOrdersAtVillageStart = 1;
+
         [Tooltip("reroll_per_village — 마을당 리롤 (컨셉 고정)")]
         [Min(0)] public int rerollPerVillage = 1;
 

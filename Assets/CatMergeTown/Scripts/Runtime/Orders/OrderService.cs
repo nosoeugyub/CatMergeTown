@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Economy;
+using CatMergeTown.Energy;
+using UnityEngine;
+
+namespace CatMergeTown.Orders
+{
+    /// <summary>납품 시도 결과.</summary>
+    public enum DeliverResult
+    {
+        Delivered,
+
+        /// <summary>열린 주문이 아니다 (잠김·완료·없는 번호).</summary>
+        NotOpen,
+
+        /// <summary>보드에 요구 아이템이 모자란다.</summary>
+        MissingItems,
+    }
+
+    /// <summary>
+    /// 주문 완료 이벤트. 복구율(M6)·생산기 해금(M3)·증강 등장(M7)·감사 대사 연결용.
+    /// 골드·에너지는 이미 지급된 뒤에 호출된다.
+    /// </summary>
+    public readonly struct OrderCompletedEvent
+    {
+        public readonly string VillageId;
+        public readonly OrderRow Order;
+        public readonly int GoldGranted;
+        public readonly int EnergyGranted;
+
+        /// <summary>이 주문의 복구 기여도.</summary>
+        public readonly int RestorePctGained;
+
+        /// <summary>완료 후 마을 복구율.</summary>
+        public readonly int RestorePctAfter;
+
+        /// <summary>완료 전 마을 복구율 (복구율 기준 증강 "도달" 판정용).</summary>
+        public readonly int RestorePctBefore;
+
+        /// <summary>해금되는 생산기 ID (없으면 빈 문자열).</summary>
+        public readonly string UnlockGen;
+
+        /// <summary>마을의 모든 필수 주문을 마쳤다 (마을 완료).</summary>
+        public readonly bool VillageCompleted;
+
+        /// <summary>이번 완료로 새로 열린 주문.</summary>
+        public readonly IReadOnlyList<OrderRow> NewlyOpened;
+
+        public OrderCompletedEvent(string villageId, OrderRow order, int gold, int energy,
+            int pctBefore, int pctAfter, bool villageCompleted, IReadOnlyList<OrderRow> newlyOpened)
+        {
+            VillageId = villageId;
+            Order = order;
+            GoldGranted = gold;
+            EnergyGranted = energy;
+            RestorePctGained = order.RestorePct;
+            RestorePctBefore = pctBefore;
+            RestorePctAfter = pctAfter;
+            UnlockGen = order.UnlockGen ?? "";
+            VillageCompleted = villageCompleted;
+            NewlyOpened = newlyOpened;
+        }
+
+        public int OrderNo => Order.OrderNo;
+        public bool HasUnlock => !string.IsNullOrEmpty(UnlockGen);
+    }
+
+    /// <summary>
+    /// 메커닉 M5 주문: 열린 주문 관리, 납품 가능 판정, 납품(보드 아이템 소모), 보상 지급.
+    /// 납품 판정은 보드(BoardModel) 위 아이템만 센다 — 마을 인벤토리(M9)의 아이템은 포함하지 않는다.
+    /// 보상 양은 orders.csv gold·energy 를 그대로 쓴다 (증강 보정은 증강 작업에서 연결).
+    /// </summary>
+    public sealed class OrderService
+    {
+        private readonly BoardModel _board;
+        private readonly EnergyService _energy;
+        private readonly GoldWallet _gold;
+
+        public OrderProgress Progress { get; }
+        public string VillageId => Progress.VillageId;
+
+        /// <summary>주문 완료 (보상 지급 후).</summary>
+        public event Action<OrderCompletedEvent> OrderCompleted;
+
+        /// <summary>주문이 새로 열림.</summary>
+        public event Action<OrderRow> OrderOpened;
+
+        public OrderService(GameDatabase db, string villageId, BoardModel board, EnergyService energy, GoldWallet gold)
+        {
+            if (db == null) throw new ArgumentNullException(nameof(db));
+            _board = board ?? throw new ArgumentNullException(nameof(board));
+            _energy = energy ?? throw new ArgumentNullException(nameof(energy));
+            _gold = gold ?? throw new ArgumentNullException(nameof(gold));
+            Progress = new OrderProgress(db.Config, villageId, db.GetOrders(villageId));
+            Progress.Opened += o => OrderOpened?.Invoke(o);
+        }
+
+        public List<OrderRow> OpenOrders => Progress.OpenOrders;
+
+        /// <summary>마을 시작: 시작 주문을 연다 (마을 1 = 주문 1).</summary>
+        public void StartVillage() => Progress.StartVillage();
+
+        /// <summary>보드 위 아이템 수 (생산기 제외).</summary>
+        public int CountOnBoard(ItemRef item) =>
+            _board.Pieces().Count(p => p.Value.IsItem && p.Value.Item.Equals(item));
+
+        /// <summary>요구 아이템 1종이 보드에 요구 수량만큼 있는가 (주문 패널 "보드에 있음" 체크용).</summary>
+        public bool HasOnBoard(ItemCount req) => CountOnBoard(req.Item) >= req.Count;
+
+        /// <summary>열린 주문이고 요구 아이템이 모두 보드에 있으면 true ("납품" 버튼 활성).</summary>
+        public bool CanDeliver(int orderNo)
+        {
+            if (Progress.GetStatus(orderNo) != OrderStatus.Open) return false;
+            var order = Progress.GetOrder(orderNo);
+            return order != null && RequiredTotals(order).All(kv => CountOnBoard(kv.Key) >= kv.Value);
+        }
+
+        /// <summary>
+        /// 납품: 요구 수량만큼 보드에서 아이템을 지우고 골드·에너지를 지급한 뒤 주문을 완료한다.
+        /// 같은 아이템이 여러 개면 위 줄 → 왼쪽 칸 순서로 지운다.
+        /// </summary>
+        public DeliverResult TryDeliver(int orderNo) => TryDeliver(orderNo, out _);
+
+        public DeliverResult TryDeliver(int orderNo, out OrderCompletedEvent completed)
+        {
+            completed = default;
+            if (Progress.GetStatus(orderNo) != OrderStatus.Open) return DeliverResult.NotOpen;
+            if (!CanDeliver(orderNo)) return DeliverResult.MissingItems;
+
+            var order = Progress.GetOrder(orderNo);
+            foreach (var kv in RequiredTotals(order))
+            {
+                var cells = _board.Pieces()
+                    .Where(p => p.Value.IsItem && p.Value.Item.Equals(kv.Key))
+                    .Select(p => p.Key)
+                    .Take(kv.Value)
+                    .ToList();
+                foreach (Vector2Int c in cells) _board.Remove(c);
+            }
+
+            _gold.Add(order.Gold);
+            _energy.Grant(order.Energy);
+
+            int before = Progress.RestorePct;
+            var newly = new List<OrderRow>();
+            Action<OrderRow> collect = o => newly.Add(o);
+            Progress.Opened += collect;
+            Progress.Complete(orderNo);
+            Progress.Opened -= collect;
+
+            completed = new OrderCompletedEvent(VillageId, order, Math.Max(0, order.Gold), Math.Max(0, order.Energy),
+                before, Progress.RestorePct, Progress.AllCompleted, newly);
+            OrderCompleted?.Invoke(completed);
+            return DeliverResult.Delivered;
+        }
+
+        /// <summary>같은 아이템이 req 에 두 번 적혀도 합쳐서 센다.</summary>
+        private static Dictionary<ItemRef, int> RequiredTotals(OrderRow order)
+        {
+            var totals = new Dictionary<ItemRef, int>();
+            foreach (var r in order.Req)
+            {
+                if (r.Count <= 0) continue;
+                totals.TryGetValue(r.Item, out int n);
+                totals[r.Item] = n + r.Count;
+            }
+            return totals;
+        }
+    }
+}
