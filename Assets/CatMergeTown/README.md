@@ -78,10 +78,20 @@
   - `AdDailyLimits` — 종류별(에너지 충전·쿨타임 초기화·보상 2배) 하루 횟수 `adDailyLimit`(5). 기기 현지 날짜가 바뀌면 0. PlayerPrefs `CatMergeTown.Ads.Daily` 에 날짜와 함께 저장.
   - `AdRewardService` — 횟수 확인 → 광고 → **끝까지 봤을 때만** 보상과 횟수 +1. 에너지 +`adEnergyReward`(5, 상한 무시), 쿨타임 생산기 즉시 충전, 스테이지 보상 ×`adStageRewardMultiplier`(2).
   - `AdPopupController` — 에너지 부족 팝업(기다리기·광고, 상점 없음), 광고 확인 팝업, 가짜 광고 화면. 오늘 다 본 종류의 광고 버튼은 비활성.
-  - `EnergyBarView` — 상단 에너지 숫자 + 다음 회복 시간 + [+](에너지 광고 확인 팝업). HUD 정식 배치 전 임시 위치.
+  - `EnergyBarView` — 상단 에너지 숫자 + 다음 회복 시간 + [+](에너지 광고 확인 팝업). 위치는 T-020 HUD 배치(`BoardScreenLayoutConfig.hudEnergyX`).
 - 진입: 에너지 0 에서 생산기 탭 → 에너지 부족 팝업 / 쿨타임 생산기 탭 → 안내의 광고 버튼 → 광고 확인 팝업 / 에너지 바 [+] → 광고 확인 팝업.
   보상 2배는 마을 완료 화면이 `Rewards.WatchDoubleStageReward` 를 부른다 (화면은 마을 흐름 작업).
 - 씬: 메뉴 `CatMergeTown/Setup/Add Ads And Energy Bar To Main Scene` → 캔버스 아래 `AdPopups`, SafeAreaRoot 아래 `EnergyBar`. 없으면 에디터 로드 시 자동 추가.
+
+## 머지 보드 화면 HUD·주문 패널·생산기 표시 (T-020, 메커닉 §5·레벨 §4)
+- 코드: `Scripts/Runtime/Hud/`
+  - `BoardScreenLayoutConfig` (`Data/BoardScreenLayoutConfig.asset`) — 안전 영역 높이 비율로 아래→위 영역 경계: 보드 → 마을 인벤토리 → 주문 패널 → 마을 대표 장소 → 상단 HUD. HUD 안 에너지·골드·복구율 가로 위치.
+  - `BoardScreenLayoutApplier` (SafeAreaRoot) — Awake 에서 영역 앵커를 에셋 값대로 맞춘다. `BoardScreenLayout` 이 순수 계산(테스트용).
+  - `BoardScreenController` (SafeAreaRoot) — 마을이 보드에 연결되면 `OrderService`·`RestoreService`·골드를 만들고 HUD·주문 패널·대표 장소·대사에 연결. 주문 완료 → 생산기 해금.
+  - `TopHudView` — 골드(즉시 갱신)·복구율 바. 에너지는 기존 `EnergyBar`(숫자 + 다음 회복 시간, 상한 이상이면 시간 표시 없음).
+  - `OrderPanelView` — 열린 주문 최대 `openOrdersMax` 장. 요구 아이템 칸에 보드 개수/요구 개수, 보드에 요구 수량이 있으면 초록 체크. [납품] 은 모두 있을 때만 켜진다.
+  - `GeneratorStatusOverlay` (MergeBoard) — 생산기 조각 아래쪽 띠에 남은 생산량, 쿨타임 중이면 시계(`ui_badge_timer`) + 남은 시간.
+- 씬: 메뉴 `CatMergeTown/Setup/Add Board Screen HUD To Main Scene` → `TopHud`·`HudGold`·`HudRestore`·`OrderPanel` 추가, 기존 영역 재배치. 없으면 에디터 로드 시 자동 추가.
 
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.

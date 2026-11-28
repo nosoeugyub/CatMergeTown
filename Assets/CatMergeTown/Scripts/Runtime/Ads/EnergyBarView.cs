@@ -57,7 +57,7 @@ namespace CatMergeTown.Ads
             else
             {
                 _value.text = energy.Current.ToString();
-                _timer.text = energy.IsRegenPaused ? "" : AdUi.FormatTime(energy.SecondsUntilNextRegen);
+                _timer.text = Hud.HudFormat.EnergyTimer(energy); // 상한 이상이면 표시하지 않음 (M4 일시정지)
             }
             bool can = popups != null && energy != null && popups.CanWatch(AdType.EnergyRefill);
             AdUi.SetEnabled(_adButton, can, adButtonSprite, disabledButtonSprite, AdFallback);

@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using CatMergeTown.Ads;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Orders;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Hud
+{
+    /// <summary>
+    /// 주문 패널 (메커닉 §5 "열린 주문 최대 2개, 요구 아이템 아이콘에 '보드에 있음' 체크", M5 "납품" 버튼).
+    /// 카드 수 = open_orders_max (GameConfig). 열린 주문이 없는 카드는 숨긴다.
+    /// 보드가 바뀌거나(이동·머지·생산) 주문이 열리고 완료될 때 즉시 다시 그린다.
+    /// UI 는 처음 필요할 때 코드로 만든다 (씬에는 빈 영역만 저장).
+    /// </summary>
+    [RequireComponent(typeof(RectTransform))]
+    public class OrderPanelView : MonoBehaviour
+    {
+        [Header("UI 아트 (T-038) — 비어 있으면 단색")]
+        [SerializeField] private Sprite cardSprite;
+        [SerializeField] private Sprite slotSprite;
+        [SerializeField] private Sprite deliverSprite;
+        [SerializeField] private Sprite disabledSprite;
+
+        [Header("임시 표시 (아트 연결 전)")]
+        [SerializeField] private Color cardColor = new Color(1f, 0.97f, 0.9f, 0.95f);
+        [SerializeField] private Color slotColor = new Color(0.95f, 0.91f, 0.83f);
+        [SerializeField] private Color checkColor = new Color(0.3f, 0.75f, 0.35f);
+        [SerializeField] private Color deliverColor = new Color(1f, 0.8f, 0.3f);
+
+        [Header("문구")]
+        [SerializeField] private string deliverLabel = "납품";
+        [SerializeField] private string checkLabel = "✓";
+
+        /// <summary>카드 1장의 UI.</summary>
+        public sealed class Card
+        {
+            public GameObject Root;
+            public Text NpcText;
+            public RectTransform ReqRow;
+            public Button DeliverButton;
+            public readonly List<ReqSlot> Slots = new List<ReqSlot>();
+            public int OrderNo;
+        }
+
+        /// <summary>요구 아이템 칸 1개의 UI.</summary>
+        public sealed class ReqSlot
+        {
+            public GameObject Root;
+            public Image Icon;
+            public Text NameText;
+            public Text CountText;
+            public GameObject CheckMark;
+        }
+
+        private readonly List<Card> _cards = new List<Card>();
+        private OrderService _orders;
+        private BoardModel _board;
+        private GameDatabase _db;
+        private Func<string, string> _npcName;
+
+        public IReadOnlyList<Card> Cards => _cards;
+
+        /// <summary>마지막으로 그린 내용.</summary>
+        public List<OrderCardView> Shown { get; private set; } = new List<OrderCardView>();
+
+        public void SetArt(Sprite card, Sprite slot, Sprite deliver, Sprite disabled)
+        {
+            cardSprite = card;
+            slotSprite = slot;
+            deliverSprite = deliver;
+            disabledSprite = disabled;
+        }
+
+        /// <summary>주문·보드에 연결한다. npcName 은 npc_id → 표시 이름 (없으면 npc_id 그대로).</summary>
+        public void Bind(OrderService orders, BoardModel board, GameDatabase db, Func<string, string> npcName = null)
+        {
+            Unbind();
+            _orders = orders;
+            _board = board;
+            _db = db;
+            _npcName = npcName;
+            if (_orders != null)
+            {
+                _orders.OrderOpened += OnOrderOpened;
+                _orders.OrderCompleted += OnOrderCompleted;
+            }
+            if (_board != null) _board.Changed += Refresh;
+            Refresh();
+        }
+
+        public void Unbind()
+        {
+            if (_orders != null)
+            {
+                _orders.OrderOpened -= OnOrderOpened;
+                _orders.OrderCompleted -= OnOrderCompleted;
+            }
+            if (_board != null) _board.Changed -= Refresh;
+            _orders = null;
+            _board = null;
+        }
+
+        private void OnDestroy() => Unbind();
+
+        private void OnOrderOpened(OrderRow _) => Refresh();
+
+        private void OnOrderCompleted(OrderCompletedEvent _) => Refresh();
+
+        /// <summary>"납품" 버튼 (카드 번호). 테스트에서도 부른다.</summary>
+        public DeliverResult Deliver(int cardIndex)
+        {
+            if (_orders == null || cardIndex < 0 || cardIndex >= _cards.Count || !_cards[cardIndex].Root.activeSelf)
+                return DeliverResult.NotOpen;
+            return _orders.TryDeliver(_cards[cardIndex].OrderNo);
+        }
+
+        /// <summary>현재 주문·보드 상태로 카드를 다시 그린다.</summary>
+        public void Refresh()
+        {
+            int max = _orders != null ? _orders.Progress.OpenOrdersMax : 0;
+            EnsureCards(max);
+            Shown = OrderPanelModel.Build(_orders);
+
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                var card = _cards[i];
+                bool on = i < Shown.Count;
+                card.Root.SetActive(on);
+                if (!on) continue;
+                var data = Shown[i];
+                card.OrderNo = data.OrderNo;
+                card.NpcText.text = _npcName != null ? _npcName(data.NpcId) ?? data.NpcId : data.NpcId;
+                EnsureSlots(card, data.Reqs.Count);
+                for (int s = 0; s < card.Slots.Count; s++)
+                {
+                    var slot = card.Slots[s];
+                    bool used = s < data.Reqs.Count;
+                    slot.Root.SetActive(used);
+                    if (used) ApplySlot(slot, data.Reqs[s], data.Reqs.Count);
+                }
+                AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, deliverColor);
+            }
+        }
+
+        private void ApplySlot(ReqSlot slot, OrderReqView req, int count)
+        {
+            // 칸을 가로로 고르게 나눈다
+            int index = slot.Root.transform.GetSiblingIndex();
+            var rt = (RectTransform)slot.Root.transform;
+            float w = 1f / Mathf.Max(1, count);
+            rt.anchorMin = new Vector2(index * w, 0f);
+            rt.anchorMax = new Vector2((index + 1) * w, 1f);
+            rt.offsetMin = new Vector2(6f, 0f);
+            rt.offsetMax = new Vector2(-6f, 0f);
+
+            Sprite sprite = null;
+            string name = req.Item.ToString();
+            if (_db != null && _db.TryGetItem(req.Item, out var row))
+            {
+                if (!string.IsNullOrEmpty(row.Sprite)) sprite = Resources.Load<Sprite>(row.Sprite);
+                if (!string.IsNullOrEmpty(row.Name)) name = $"{row.Name}\n{req.Item.Tier}";
+            }
+            slot.Icon.sprite = sprite;
+            slot.Icon.enabled = sprite != null;
+            slot.NameText.text = sprite == null ? name : "";
+            slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required);
+            slot.CheckMark.SetActive(req.HasOnBoard);
+        }
+
+        // ───────── UI ─────────
+
+        private void EnsureCards(int count)
+        {
+            var root = (RectTransform)transform;
+            while (_cards.Count < count)
+            {
+                int i = _cards.Count;
+                var card = new Card();
+                var rt = AdUi.Rect($"OrderCard_{i}", root, Vector2.zero, Vector2.one);
+                card.Root = rt.gameObject;
+                AdUi.Image(rt, cardSprite, cardColor);
+                card.NpcText = AdUi.Text(AdUi.Rect("Npc", rt, new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.96f)), "", 30,
+                    new Color(0.3f, 0.2f, 0.15f));
+                card.NpcText.fontStyle = FontStyle.Bold;
+                card.ReqRow = AdUi.Rect("Reqs", rt, new Vector2(0.04f, 0.30f), new Vector2(0.96f, 0.76f));
+                card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.2f, 0.05f), new Vector2(0.8f, 0.27f),
+                    deliverSprite, deliverColor, deliverLabel, 30, null, out _);
+                int captured = i;
+                card.DeliverButton.onClick.AddListener(() => Deliver(captured));
+                _cards.Add(card);
+            }
+            // 카드를 가로로 고르게 나눈다
+            int n = Mathf.Max(1, count);
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                var rt = (RectTransform)_cards[i].Root.transform;
+                rt.anchorMin = new Vector2((float)i / n, 0f);
+                rt.anchorMax = new Vector2((float)(i + 1) / n, 1f);
+                rt.offsetMin = new Vector2(8f, 6f);
+                rt.offsetMax = new Vector2(-8f, -6f);
+                if (i >= count) _cards[i].Root.SetActive(false);
+            }
+        }
+
+        private void EnsureSlots(Card card, int count)
+        {
+            while (card.Slots.Count < count)
+            {
+                var slot = new ReqSlot();
+                var rt = AdUi.Rect($"Req_{card.Slots.Count}", card.ReqRow, Vector2.zero, Vector2.one);
+                slot.Root = rt.gameObject;
+                AdUi.Image(rt, slotSprite, slotColor).raycastTarget = false;
+                var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 0.98f));
+                slot.Icon = iconRt.gameObject.AddComponent<Image>();
+                slot.Icon.preserveAspect = true;
+                slot.Icon.raycastTarget = false;
+                slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.98f)), "", 24, Color.black);
+                slot.NameText.resizeTextForBestFit = true;
+                slot.NameText.resizeTextMinSize = 10;
+                slot.NameText.resizeTextMaxSize = 26;
+                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0f, 0f), new Vector2(1f, 0.24f)), "", 24, Color.black);
+
+                // "보드에 있음" 체크: 칸 오른쪽 위 초록 표시
+                var check = AdUi.Rect("Check", rt, new Vector2(0.68f, 0.68f), new Vector2(1f, 1f));
+                AdUi.Image(check, null, checkColor).raycastTarget = false;
+                AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyle.Bold;
+                slot.CheckMark = check.gameObject;
+                slot.CheckMark.SetActive(false);
+                card.Slots.Add(slot);
+            }
+        }
+    }
+}

@@ -1,0 +1,167 @@
+using CatMergeTown.Board;
+using CatMergeTown.Dialogue;
+using CatMergeTown.Economy;
+using CatMergeTown.Energy;
+using CatMergeTown.Generators;
+using CatMergeTown.Orders;
+using CatMergeTown.Restore;
+using UnityEngine;
+
+namespace CatMergeTown.Hud
+{
+    /// <summary>
+    /// 머지 보드 화면 연결 (T-020). 보드에 마을이 연결될 때마다(BoardView.ModelBound):
+    /// - 주문(OrderService)·복구(RestoreService)를 만들고 마을을 시작한다.
+    /// - 에너지는 생산기 컨트롤러와 같은 인스턴스를 쓴다 (HUD 에너지 바·생산·주문 보상이 한 값을 본다).
+    /// - 상단 HUD(골드·복구율), 주문 패널, 대표 장소 복구 연출, 주민 대사를 연결한다.
+    /// - 주문 완료 → 생산기 해금(M3 unlock_gen).
+    /// 골드는 화면이 살아 있는 동안 하나의 지갑을 쓴다 (저장은 저장 작업에서 연결 — GoldWallet 참고).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class BoardScreenController : MonoBehaviour
+    {
+        [SerializeField] private BoardView board;
+        [SerializeField] private TopHudView hud;
+        [SerializeField] private OrderPanelView orderPanel;
+        [SerializeField] private RestoreSceneView restoreView;
+
+        [Tooltip("선택: 주문 요청·감사 대사 (T-024). 있으면 주문 카드의 주민 이름도 여기서 읽는다")]
+        [SerializeField] private NpcDialogueView dialogue;
+
+        private BoardGeneratorController _generators;
+        private bool _subscribed;
+
+        public GoldWallet Gold { get; private set; }
+        public OrderService Orders { get; private set; }
+        public RestoreService Restore { get; private set; }
+
+        public BoardView Board
+        {
+            get => board;
+            set => board = value;
+        }
+
+        public TopHudView Hud
+        {
+            get => hud;
+            set => hud = value;
+        }
+
+        public OrderPanelView OrderPanel
+        {
+            get => orderPanel;
+            set => orderPanel = value;
+        }
+
+        public RestoreSceneView RestoreView
+        {
+            get => restoreView;
+            set => restoreView = value;
+        }
+
+        public NpcDialogueView Dialogue
+        {
+            get => dialogue;
+            set => dialogue = value;
+        }
+
+        public EnergyService Energy => _generators != null ? _generators.Energy : null;
+
+        private void Awake() => EnsureGold();
+
+        private void OnEnable() => Connect();
+
+        private void OnDisable()
+        {
+            if (_subscribed && board != null) board.ModelBound -= OnModelBound;
+            _subscribed = false;
+        }
+
+        private void OnDestroy() => Teardown();
+
+        private void EnsureGold()
+        {
+            if (Gold == null) Gold = new GoldWallet();
+        }
+
+        /// <summary>보드 이벤트에 연결한다. 이미 모델이 있으면 바로 화면을 맞춘다 (EditMode 테스트에서 직접 부른다).</summary>
+        public void Connect()
+        {
+            EnsureGold();
+            if (board == null)
+            {
+                Debug.LogError("[CatMergeTown] BoardScreenController 에 BoardView 가 연결되지 않았다");
+                return;
+            }
+            _generators = board.GetComponent<BoardGeneratorController>();
+            if (!_subscribed)
+            {
+                board.ModelBound += OnModelBound;
+                _subscribed = true;
+            }
+            if (board.Model != null && Orders == null) OnModelBound(null, board.Model);
+        }
+
+        private void OnModelBound(BoardModel previous, BoardModel model)
+        {
+            Teardown();
+            var db = board.Database;
+            if (model == null || db == null) return;
+            if (db.Config == null)
+            {
+                Debug.LogError("[CatMergeTown] GameConfig 가 없어 주문을 시작할 수 없다");
+                return;
+            }
+
+            // 생산기 컨트롤러가 먼저 만들었으면 그것을, 아니면 여기서 만들어 넘긴다 (같은 인스턴스).
+            if (_generators != null && _generators.Energy == null) _generators.Energy = EnergyService.CreateDefault(db.Config);
+            var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
+
+            Orders = new OrderService(db, board.VillageId, model, energy, Gold);
+            Restore = new RestoreService(db, Orders);
+            Orders.OrderCompleted += OnOrderCompleted;
+            Restore.VillageCompleted += OnVillageCompleted;
+
+            if (dialogue != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
+            Orders.StartVillage();
+            Restore.SyncSilently();
+
+            if (restoreView != null) restoreView.Bind(Restore, db.Config);
+            if (hud != null) hud.Bind(Gold, Orders, Restore);
+            if (orderPanel != null) orderPanel.Bind(Orders, model, db, NpcName);
+        }
+
+        private string NpcName(string npcId)
+        {
+            var dialogueDb = dialogue != null ? dialogue.Database : null;
+            return dialogueDb != null ? dialogueDb.GetDisplayName(npcId) : npcId;
+        }
+
+        private void OnOrderCompleted(OrderCompletedEvent e)
+        {
+            if (!e.HasUnlock) return;
+            var service = _generators != null ? _generators.Service : null;
+            if (service != null) service.OnOrderCompleted(e.OrderNo);
+        }
+
+        // 마을 완료 화면·로비 이동은 마을 흐름 작업에서 이 이벤트에 연결한다.
+        private void OnVillageCompleted(VillageCompletedEvent e) =>
+            Debug.Log($"[CatMergeTown] 마을 완료: {e.VillageId} (스테이지 골드 {e.StageGold}, 에너지 {e.StageEnergy})");
+
+        private void Teardown()
+        {
+            if (hud != null) hud.Unbind();
+            if (orderPanel != null) orderPanel.Unbind();
+            if (restoreView != null) restoreView.Unbind();
+            if (dialogue != null) dialogue.Unbind();
+            if (Restore != null)
+            {
+                Restore.VillageCompleted -= OnVillageCompleted;
+                Restore.Dispose();
+            }
+            if (Orders != null) Orders.OrderCompleted -= OnOrderCompleted;
+            Restore = null;
+            Orders = null;
+        }
+    }
+}
