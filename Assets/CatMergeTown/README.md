@@ -24,6 +24,13 @@
 - 에셋 만들기/다시 연결: 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` (없으면 에디터 로드 시 자동 생성).
 - 검증: 메뉴 `CatMergeTown/Data/Validate Tables` → 콘솔에 `[CatMergeTown 데이터] orders.csv 4행 [unlock_gen]: ...` 형식으로 출력.
 
+### 챕터 1·2 레벨 데이터 (T-003)
+- 내용 = 레벨 기획서 §1 체인 표, §2 주문 표·시작 배치·생산기 해금·스테이지 보상·증강 21종. 기대값은 `Tests/Editor/LevelDataTests.cs` 에 기획서 표 그대로 적혀 있다.
+- 계산 도우미: `GameDatabase.RequiredProductions(order)` (= Σ 2^(단계-1)×수량), `GetVillageProductions(village)`, `GetUnlockOrder(village, gen)`.
+- 검증기 레벨 규칙 (`DataValidator.ValidateLevels`): 마을별 복구 기여 합 100, 주문 번호 1부터 연속,
+  요구 체인의 생산기가 그 주문 전에 있음(시작 배치 또는 앞 주문 unlock_gen), unlock_gen 중복·시작 배치와 겹침 금지,
+  마지막 복구율 증강을 넘는 순간 남은 필수 주문 ≥ `GameConfig.minOrdersAfterLastAugment`(N=2, 동시 주문 `openOrdersMax` 기준으로 가능한 완료 순서 전부 확인).
+
 ### 셀 표기
 | 항목 | 표기 | 예 |
 | --- | --- | --- |

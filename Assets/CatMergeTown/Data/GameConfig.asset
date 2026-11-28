@@ -28,5 +28,6 @@ MonoBehaviour:
   capCooldownDownPct: 50
   capCapacityUp: 10
   capGoldUpPct: 100
+  minOrdersAfterLastAugment: 2
   adDailyLimit: 5
   devTimeScale: 10

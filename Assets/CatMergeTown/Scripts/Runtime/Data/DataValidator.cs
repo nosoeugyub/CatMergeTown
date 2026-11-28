@@ -22,6 +22,7 @@ namespace CatMergeTown.Data
             ValidateVillages(db, issues);
             ValidateOrders(db, issues);
             ValidateAugments(db, issues);
+            ValidateLevels(db, issues);
             ValidateConfig(db.Config, issues);
             return issues;
         }
@@ -269,6 +270,121 @@ namespace CatMergeTown.Data
                         Err(issues, T, a.Line, "target", $"골드 증강의 target 은 '*' 또는 빈칸이어야 한다 ('{target}')");
                     break;
             }
+        }
+
+        // ───────── 레벨 규칙 (마을 단위) ─────────
+
+        /// <summary>
+        /// 마을별 레벨 규칙:
+        /// - 필수 주문 복구 기여 합 = 100 (M6), 주문 번호 1부터 연속
+        /// - 요구 아이템 체인의 생산기가 그 주문 전에 있다 (시작 배치 또는 앞 주문의 unlock_gen) → 증강 없이 완료 가능 (레벨 §6)
+        /// - unlock_gen 이 시작 배치와 겹치거나 두 번 해금되지 않는다
+        /// - 마지막 복구율 증강 기준을 넘는 순간, 어떤 순서로 주문을 끝내도 필수 주문이 N개 이상 남는다 (컨셉 §2, 레벨 §6)
+        /// </summary>
+        private static void ValidateLevels(GameDatabase db, List<DataIssue> issues)
+        {
+            const string VT = GameDatabase.VillagesTable;
+            const string OT = GameDatabase.OrdersTable;
+
+            foreach (var v in db.Villages)
+            {
+                if (string.IsNullOrEmpty(v.VillageId)) continue;
+                var orders = db.GetOrders(v.VillageId);
+                if (orders.Count == 0)
+                {
+                    Err(issues, VT, v.Line, "village_id", $"{v.VillageId} 에 필수 주문이 없다");
+                    continue;
+                }
+
+                int restoreSum = orders.Sum(o => o.RestorePct);
+                if (restoreSum != 100)
+                    Err(issues, OT, orders[0].Line, "restore_pct", $"{v.VillageId} 필수 주문 복구 기여 합이 100 이 아니다 ({restoreSum})");
+
+                var nos = orders.Select(o => o.OrderNo).Distinct().OrderBy(n => n).ToList();
+                for (int i = 0; i < nos.Count; i++)
+                {
+                    if (nos[i] == i + 1) continue;
+                    Err(issues, OT, orders[0].Line, "order_no", $"{v.VillageId} 주문 번호가 1부터 이어지지 않는다 ({string.Join(",", nos)})");
+                    break;
+                }
+
+                // 생산기 해금
+                var startGens = new HashSet<string>(v.BoardLayout.Select(p => p.GenId), StringComparer.Ordinal);
+                var unlockedAt = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var o in orders)
+                {
+                    if (string.IsNullOrEmpty(o.UnlockGen)) continue;
+                    if (startGens.Contains(o.UnlockGen))
+                        Err(issues, OT, o.Line, "unlock_gen", $"'{o.UnlockGen}' 는 이미 {v.VillageId} 시작 배치(board_layout)에 있다");
+                    else if (unlockedAt.TryGetValue(o.UnlockGen, out int firstNo))
+                        Err(issues, OT, o.Line, "unlock_gen", $"'{o.UnlockGen}' 는 이미 주문 {firstNo} 에서 해금된다");
+                    else unlockedAt.Add(o.UnlockGen, o.OrderNo);
+                }
+
+                foreach (var o in orders)
+                {
+                    foreach (string chain in o.Req.Select(r => r.Item.ChainId).Distinct())
+                    {
+                        bool producible = db.Generators.Any(g => g.ChainId == chain && g.GenId != null &&
+                            (startGens.Contains(g.GenId) || (unlockedAt.TryGetValue(g.GenId, out int no) && no < o.OrderNo)));
+                        if (!producible)
+                            Err(issues, OT, o.Line, "req",
+                                $"체인 {chain} 을 만드는 생산기가 {v.VillageId} 주문 {o.OrderNo} 전에 없다 (board_layout 또는 앞 주문의 unlock_gen)");
+                    }
+                }
+
+                // 마지막 복구율 증강 뒤 남는 주문 수
+                var pctThresholds = v.AugmentThresholds.Where(t => t.Kind == AugmentTriggerKind.RestorePct).ToList();
+                if (pctThresholds.Count > 0 && db.Config != null && orders.Count <= 24)
+                {
+                    int last = pctThresholds.Max(t => t.Value);
+                    int openMax = Math.Max(1, db.Config.openOrdersMax);
+                    int need = db.Config.minOrdersAfterLastAugment;
+                    int worst = MinOrdersLeftWhenCrossing(orders, last, openMax);
+                    if (worst >= 0 && worst < need)
+                        Err(issues, VT, v.Line, "augment_thresholds",
+                            $"복구율 {last}% 증강 뒤 남는 필수 주문이 {worst}개일 수 있다 (최소 {need}개, 동시 주문 {openMax}개 기준)");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 주문을 열리는 순서(번호 순, 동시에 openMax 개)대로 끝낼 수 있는 모든 경우를 따라가며,
+        /// 복구율이 threshold 를 넘는 순간 남은 필수 주문 수의 최솟값. 넘는 경우가 없으면 -1.
+        /// </summary>
+        public static int MinOrdersLeftWhenCrossing(IList<OrderRow> orders, int threshold, int openMax)
+        {
+            int n = orders.Count;
+            if (n == 0 || n > 30) return -1;
+            var seen = new HashSet<int> { 0 };
+            var queue = new Queue<int>();
+            queue.Enqueue(0);
+            int worst = int.MaxValue;
+
+            while (queue.Count > 0)
+            {
+                int state = queue.Dequeue();
+                int pct = 0, done = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if ((state & (1 << i)) == 0) continue;
+                    pct += orders[i].RestorePct;
+                    done++;
+                }
+
+                int opened = 0;
+                for (int i = 0; i < n && opened < openMax; i++)
+                {
+                    if ((state & (1 << i)) != 0) continue;
+                    opened++;
+                    int after = pct + orders[i].RestorePct;
+                    if (pct < threshold && after >= threshold)
+                        worst = Math.Min(worst, n - done - 1);
+                    int next = state | (1 << i);
+                    if (seen.Add(next)) queue.Enqueue(next);
+                }
+            }
+            return worst == int.MaxValue ? -1 : worst;
         }
 
         // ───────── config ─────────
