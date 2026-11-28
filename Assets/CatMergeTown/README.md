@@ -15,6 +15,27 @@
 메뉴 `CatMergeTown/Setup/Create Folders + Main Scene`.
 씬이 없으면 에디터를 열 때 한 번 자동으로 만든다 (열린 씬에 저장 안 된 변경이 없을 때).
 
+## 데이터 테이블 (메커닉 §3·§4)
+- 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
+  필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`)은 있으면 읽는다.
+- 설정: `Data/GameConfig.asset` — §3 수치(보드 크기, 에너지, 생산기 기본 생산량·쿨타임, 인벤토리, 동시 주문, 리롤, 증강 상한, 광고 횟수, 개발 시간 배율).
+  인스펙터 슬라이더 범위 = §3 "범위" 열. 런타임 코드는 값을 복사하지 않고 이 에셋에서 매번 읽는다.
+- 묶음: `Data/GameDataSource.asset` (CSV 5개 + GameConfig). 코드: `GameDatabase.Load(source)` → `DataValidator.Validate(db)`.
+- 에셋 만들기/다시 연결: 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` (없으면 에디터 로드 시 자동 생성).
+- 검증: 메뉴 `CatMergeTown/Data/Validate Tables` → 콘솔에 `[CatMergeTown 데이터] orders.csv 4행 [unlock_gen]: ...` 형식으로 출력.
+
+### 셀 표기
+| 항목 | 표기 | 예 |
+| --- | --- | --- |
+| 아이템 ID | `체인:단계` | `A:2` (밀가루) |
+| 아이템×수량 (req, start_items) | `체인:단계x수량`, 여러 개는 `;` | `B:2x2;A:3x1` |
+| board_layout | `gen_id` 또는 `gen_id@x,y`, `;` 구분 | `wheat_basket` |
+| augment_thresholds | `entry` / `after_order:n` / 복구율 숫자, `;` 구분 | `after_order:1;50` |
+| augments.pool | `village_id` 또는 `fallback` | `V01` |
+| augments.target | bonus_output·cooldown_down·capacity_up = `gen_id`/`*`, extra_recipe = `gen_id>chain_id`, merge_luck = `chain_id`/`*`, return_on_deliver = `chain_id`/`*`/`most_used`, order_discount = `체인:단계`, gold_up·stage_gold_up = `*` | `tool_box>A` |
+| augments.valid_orders | 주문 번호, 범위, `;` 구분, 전부 = `*` (대체 증강은 `*` 만) | `1-6`, `4`, `*` |
+| augments.cap_group | 상한 이름 = effect_type (`extra_recipe`, `bonus_output`, `merge_luck`, `cooldown_down`, `capacity_up`, `gold_up`) 또는 빈칸 | `bonus_output` |
+
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.

@@ -1,0 +1,3 @@
+village_id,board_layout,start_items,augment_thresholds,name,stage_gold,stage_energy
+V01,wheat_basket,A:1x2,after_order:1;50,바닷가 빵집 마을,50,10
+V02,fruit_basket,,entry;50,과수원 언덕 마을,50,10

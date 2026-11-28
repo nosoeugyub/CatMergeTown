@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using UnityEngine;
+
+namespace CatMergeTown.Data
+{
+    /// <summary>
+    /// 데이터 테이블 5종(items·generators·villages·orders·augments, 메커닉 §4)을 읽어 둔 결과.
+    /// 형식 오류(숫자 아님, 필수 열 없음 등)는 LoadIssues 에 줄 번호와 함께 쌓인다.
+    /// 참조 ID 누락·중복은 DataValidator.Validate 로 검사한다.
+    /// </summary>
+    public sealed class GameDatabase
+    {
+        public const string ItemsTable = "items.csv";
+        public const string GeneratorsTable = "generators.csv";
+        public const string VillagesTable = "villages.csv";
+        public const string OrdersTable = "orders.csv";
+        public const string AugmentsTable = "augments.csv";
+
+        // 메커닉 §4 열 정의 (필수). 그 밖의 열(name, desc 등)은 있으면 읽는다.
+        public static readonly string[] ItemColumns = { "chain_id", "tier", "name", "sprite" };
+        public static readonly string[] GeneratorColumns = { "gen_id", "chain_id", "capacity", "cooldown_sec" };
+        public static readonly string[] VillageColumns = { "village_id", "board_layout", "start_items", "augment_thresholds" };
+        public static readonly string[] OrderColumns = { "village_id", "order_no", "npc_id", "req", "gold", "energy", "restore_pct", "unlock_gen" };
+        public static readonly string[] AugmentColumns = { "aug_id", "pool", "effect_type", "target", "value", "cap_group", "valid_orders" };
+
+        public GameConfig Config { get; }
+
+        public readonly List<ItemRow> Items = new List<ItemRow>();
+        public readonly List<GeneratorRow> Generators = new List<GeneratorRow>();
+        public readonly List<VillageRow> Villages = new List<VillageRow>();
+        public readonly List<OrderRow> Orders = new List<OrderRow>();
+        public readonly List<AugmentRow> Augments = new List<AugmentRow>();
+
+        public readonly List<DataIssue> LoadIssues = new List<DataIssue>();
+
+        // 중복 ID 는 첫 행을 쓴다 (중복 자체는 DataValidator 가 보고).
+        private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
+        private readonly Dictionary<string, GeneratorRow> _generators = new Dictionary<string, GeneratorRow>(StringComparer.Ordinal);
+        private readonly Dictionary<string, VillageRow> _villages = new Dictionary<string, VillageRow>(StringComparer.Ordinal);
+        private readonly Dictionary<string, AugmentRow> _augments = new Dictionary<string, AugmentRow>(StringComparer.Ordinal);
+
+        private GameDatabase(GameConfig config)
+        {
+            Config = config;
+        }
+
+        // ───────── 로드 ─────────
+
+        public static GameDatabase Load(GameDataSource source)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            var db = FromCsv(source.config,
+                source.items != null ? source.items.text : null,
+                source.generators != null ? source.generators.text : null,
+                source.villages != null ? source.villages.text : null,
+                source.orders != null ? source.orders.text : null,
+                source.augments != null ? source.augments.text : null);
+            if (source.config == null)
+                db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
+            return db;
+        }
+
+        public static GameDatabase FromCsv(GameConfig config, string itemsCsv, string generatorsCsv,
+            string villagesCsv, string ordersCsv, string augmentsCsv)
+        {
+            var db = new GameDatabase(config);
+            db.LoadItems(Open(db, ItemsTable, itemsCsv, ItemColumns));
+            db.LoadGenerators(Open(db, GeneratorsTable, generatorsCsv, GeneratorColumns));
+            db.LoadVillages(Open(db, VillagesTable, villagesCsv, VillageColumns));
+            db.LoadOrders(Open(db, OrdersTable, ordersCsv, OrderColumns));
+            db.LoadAugments(Open(db, AugmentsTable, augmentsCsv, AugmentColumns));
+            db.BuildLookups();
+            return db;
+        }
+
+        /// <summary>CSV 를 읽고 필수 열을 확인한다. 필수 열이 없으면 그 테이블은 건너뛴다(null).</summary>
+        private static CsvTable Open(GameDatabase db, string name, string text, string[] required)
+        {
+            if (text == null)
+            {
+                db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, name, 0, null, "테이블 파일이 없다"));
+                return null;
+            }
+            var table = CsvTable.Parse(name, text);
+            var missing = required.Where(c => !table.HasColumn(c)).ToArray();
+            if (missing.Length > 0)
+            {
+                db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, name, table.HeaderLine, null,
+                    "필수 열이 없다: " + string.Join(", ", missing)));
+                return null;
+            }
+            return table;
+        }
+
+        private void LoadItems(CsvTable t)
+        {
+            if (t == null) return;
+            foreach (var r in t.Rows)
+            {
+                Items.Add(new ItemRow
+                {
+                    Line = r.Line,
+                    ChainId = r.Get("chain_id"),
+                    Tier = ReadInt(t, r, "tier", required: true),
+                    Name = r.Get("name"),
+                    Sprite = r.Get("sprite"),
+                });
+            }
+        }
+
+        private void LoadGenerators(CsvTable t)
+        {
+            if (t == null) return;
+            foreach (var r in t.Rows)
+            {
+                Generators.Add(new GeneratorRow
+                {
+                    Line = r.Line,
+                    GenId = r.Get("gen_id"),
+                    ChainId = r.Get("chain_id"),
+                    Name = r.Get("name"),
+                    Capacity = ReadOptionalInt(t, r, "capacity"),
+                    CooldownSec = ReadOptionalInt(t, r, "cooldown_sec"),
+                });
+            }
+        }
+
+        private void LoadVillages(CsvTable t)
+        {
+            if (t == null) return;
+            foreach (var r in t.Rows)
+            {
+                var v = new VillageRow
+                {
+                    Line = r.Line,
+                    VillageId = r.Get("village_id"),
+                    Name = r.Get("name"),
+                    StageGold = ReadInt(t, r, "stage_gold", required: false),
+                    StageEnergy = ReadInt(t, r, "stage_energy", required: false),
+                };
+
+                foreach (var token in SplitList(r.Get("board_layout")))
+                {
+                    if (TryParsePlacement(token, out var p)) v.BoardLayout.Add(p);
+                    else AddFormatIssue(t, r, "board_layout", $"'{token}' 는 gen_id 또는 gen_id@x,y 형식이 아니다");
+                }
+                v.StartItems = ReadItemCounts(t, r, "start_items");
+                foreach (var token in SplitList(r.Get("augment_thresholds")))
+                {
+                    if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
+                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 entry / after_order:n / 복구율 숫자 형식이 아니다");
+                }
+                Villages.Add(v);
+            }
+        }
+
+        private void LoadOrders(CsvTable t)
+        {
+            if (t == null) return;
+            foreach (var r in t.Rows)
+            {
+                Orders.Add(new OrderRow
+                {
+                    Line = r.Line,
+                    VillageId = r.Get("village_id"),
+                    OrderNo = ReadInt(t, r, "order_no", required: true),
+                    NpcId = r.Get("npc_id"),
+                    Req = ReadItemCounts(t, r, "req"),
+                    Gold = ReadInt(t, r, "gold", required: false),
+                    Energy = ReadInt(t, r, "energy", required: false),
+                    RestorePct = ReadInt(t, r, "restore_pct", required: true),
+                    UnlockGen = r.Get("unlock_gen"),
+                });
+            }
+        }
+
+        private void LoadAugments(CsvTable t)
+        {
+            if (t == null) return;
+            foreach (var r in t.Rows)
+            {
+                var a = new AugmentRow
+                {
+                    Line = r.Line,
+                    AugId = r.Get("aug_id"),
+                    Pool = r.Get("pool"),
+                    EffectType = r.Get("effect_type"),
+                    Target = r.Get("target"),
+                    Value = ReadFloat(t, r, "value"),
+                    CapGroup = r.Get("cap_group"),
+                    Name = r.Get("name"),
+                    Desc = r.Get("desc"),
+                };
+
+                string valid = r.Get("valid_orders");
+                if (valid == AugmentRow.Wildcard) a.AllOrdersValid = true;
+                else
+                {
+                    foreach (var token in SplitList(valid))
+                    {
+                        if (!TryParseOrderRange(token, a.ValidOrders))
+                            AddFormatIssue(t, r, "valid_orders", $"'{token}' 는 주문 번호(4), 범위(1-6), 전부(*) 형식이 아니다");
+                    }
+                }
+                Augments.Add(a);
+            }
+        }
+
+        private void BuildLookups()
+        {
+            foreach (var i in Items)
+                if (!_items.ContainsKey(i.Ref)) _items.Add(i.Ref, i);
+            foreach (var g in Generators)
+                if (!string.IsNullOrEmpty(g.GenId) && !_generators.ContainsKey(g.GenId)) _generators.Add(g.GenId, g);
+            foreach (var v in Villages)
+                if (!string.IsNullOrEmpty(v.VillageId) && !_villages.ContainsKey(v.VillageId)) _villages.Add(v.VillageId, v);
+            foreach (var a in Augments)
+                if (!string.IsNullOrEmpty(a.AugId) && !_augments.ContainsKey(a.AugId)) _augments.Add(a.AugId, a);
+        }
+
+        // ───────── 조회 ─────────
+
+        public bool TryGetItem(ItemRef item, out ItemRow row) => _items.TryGetValue(item, out row);
+        public bool HasItem(ItemRef item) => _items.ContainsKey(item);
+        public bool HasChain(string chainId) => Items.Any(i => i.ChainId == chainId);
+
+        /// <summary>체인의 최고 단계 (없으면 0). 최고 단계는 머지할 수 없다 (M2).</summary>
+        public int GetMaxTier(string chainId)
+        {
+            int max = 0;
+            foreach (var i in Items)
+                if (i.ChainId == chainId && i.Tier > max) max = i.Tier;
+            return max;
+        }
+
+        public GeneratorRow GetGenerator(string genId) =>
+            genId != null && _generators.TryGetValue(genId, out var g) ? g : null;
+
+        public VillageRow GetVillage(string villageId) =>
+            villageId != null && _villages.TryGetValue(villageId, out var v) ? v : null;
+
+        public AugmentRow GetAugment(string augId) =>
+            augId != null && _augments.TryGetValue(augId, out var a) ? a : null;
+
+        /// <summary>마을의 주문을 order_no 순으로.</summary>
+        public List<OrderRow> GetOrders(string villageId) =>
+            Orders.Where(o => o.VillageId == villageId).OrderBy(o => o.OrderNo).ToList();
+
+        public OrderRow GetOrder(string villageId, int orderNo) =>
+            Orders.FirstOrDefault(o => o.VillageId == villageId && o.OrderNo == orderNo);
+
+        /// <summary>마을 전용 풀.</summary>
+        public List<AugmentRow> GetVillageAugments(string villageId) =>
+            Augments.Where(a => a.Pool == villageId).ToList();
+
+        /// <summary>대체 풀.</summary>
+        public List<AugmentRow> GetFallbackAugments() =>
+            Augments.Where(a => a.IsFallback).ToList();
+
+        /// <summary>생산기 생산량. CSV 칸이 비었으면 GameConfig.genCapacity (설정을 매번 읽는다).</summary>
+        public int GetCapacity(GeneratorRow gen) =>
+            gen.Capacity ?? (Config != null ? Config.genCapacity : 0);
+
+        /// <summary>생산기 쿨타임(초). CSV 칸이 비었으면 GameConfig.genCooldownSec.</summary>
+        public int GetCooldownSec(GeneratorRow gen) =>
+            gen.CooldownSec ?? (Config != null ? Config.genCooldownSec : 0);
+
+        /// <summary>현재 보드 크기 (GameConfig 에서 매번 읽는다).</summary>
+        public Vector2Int BoardSize => Config != null ? Config.BoardSize : Vector2Int.zero;
+
+        // ───────── 파싱 도우미 ─────────
+
+        public static IEnumerable<string> SplitList(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) yield break;
+            foreach (var part in text.Split(';'))
+            {
+                var s = part.Trim();
+                if (s.Length > 0) yield return s;
+            }
+        }
+
+        private static bool TryParsePlacement(string token, out GeneratorPlacement p)
+        {
+            p = default;
+            int at = token.IndexOf('@');
+            if (at < 0)
+            {
+                p.GenId = token;
+                return true;
+            }
+            p.GenId = token.Substring(0, at).Trim();
+            var xy = token.Substring(at + 1).Split(',');
+            if (p.GenId.Length == 0 || xy.Length != 2) return false;
+            if (!int.TryParse(xy[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out p.X)) return false;
+            if (!int.TryParse(xy[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Y)) return false;
+            p.HasPosition = true;
+            return true;
+        }
+
+        private static bool TryParseOrderRange(string token, List<int> into)
+        {
+            int dash = token.IndexOf('-');
+            if (dash < 0)
+            {
+                if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n)) return false;
+                into.Add(n);
+                return true;
+            }
+            if (!int.TryParse(token.Substring(0, dash).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int from)) return false;
+            if (!int.TryParse(token.Substring(dash + 1).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int to)) return false;
+            if (to < from) return false;
+            for (int i = from; i <= to; i++) into.Add(i);
+            return true;
+        }
+
+        private List<ItemCount> ReadItemCounts(CsvTable t, CsvRow r, string column)
+        {
+            var list = new List<ItemCount>();
+            foreach (var token in SplitList(r.Get(column)))
+            {
+                if (ItemCount.TryParse(token, out var ic)) list.Add(ic);
+                else AddFormatIssue(t, r, column, $"'{token}' 는 체인:단계x수량 형식(예: A:2x1)이 아니다");
+            }
+            return list;
+        }
+
+        private int ReadInt(CsvTable t, CsvRow r, string column, bool required)
+        {
+            string s = r.Get(column);
+            if (s.Length == 0)
+            {
+                if (required) AddFormatIssue(t, r, column, "값이 비어 있다");
+                return 0;
+            }
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) return v;
+            AddFormatIssue(t, r, column, $"'{s}' 는 정수가 아니다");
+            return 0;
+        }
+
+        private int? ReadOptionalInt(CsvTable t, CsvRow r, string column)
+        {
+            string s = r.Get(column);
+            if (s.Length == 0) return null;
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) return v;
+            AddFormatIssue(t, r, column, $"'{s}' 는 정수가 아니다");
+            return null;
+        }
+
+        private float ReadFloat(CsvTable t, CsvRow r, string column)
+        {
+            string s = r.Get(column);
+            if (s.Length == 0)
+            {
+                AddFormatIssue(t, r, column, "값이 비어 있다");
+                return 0f;
+            }
+            if (float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out float v)) return v;
+            AddFormatIssue(t, r, column, $"'{s}' 는 숫자가 아니다");
+            return 0f;
+        }
+
+        private void AddFormatIssue(CsvTable t, CsvRow r, string column, string message) =>
+            LoadIssues.Add(new DataIssue(IssueSeverity.Error, t.Name, r.Line, column, message));
+    }
+}

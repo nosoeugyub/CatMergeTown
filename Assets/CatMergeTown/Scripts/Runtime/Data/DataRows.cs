@@ -1,0 +1,266 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace CatMergeTown.Data
+{
+    /// <summary>
+    /// 아이템 참조. 표기 = "체인ID:단계" (예: A:2 = 밀가루).
+    /// items.csv 에 item_id 열이 없어서 (chain_id, tier) 쌍을 ID 로 쓴다.
+    /// </summary>
+    public readonly struct ItemRef : IEquatable<ItemRef>
+    {
+        public readonly string ChainId;
+        public readonly int Tier;
+
+        public ItemRef(string chainId, int tier)
+        {
+            ChainId = chainId;
+            Tier = tier;
+        }
+
+        public static bool TryParse(string text, out ItemRef value)
+        {
+            value = default;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            int colon = text.IndexOf(':');
+            if (colon <= 0 || colon == text.Length - 1) return false;
+            string chain = text.Substring(0, colon).Trim();
+            if (!int.TryParse(text.Substring(colon + 1).Trim(), NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out int tier)) return false;
+            value = new ItemRef(chain, tier);
+            return chain.Length > 0;
+        }
+
+        public bool Equals(ItemRef other) =>
+            string.Equals(ChainId, other.ChainId, StringComparison.Ordinal) && Tier == other.Tier;
+
+        public override bool Equals(object obj) => obj is ItemRef o && Equals(o);
+        public override int GetHashCode() => ((ChainId ?? "").GetHashCode() * 397) ^ Tier;
+        public override string ToString() => $"{ChainId}:{Tier}";
+    }
+
+    /// <summary>아이템 × 수량. 표기 = "A:2x2" (판자 2개). 여러 개는 ';' 로 구분.</summary>
+    public readonly struct ItemCount
+    {
+        public readonly ItemRef Item;
+        public readonly int Count;
+
+        public ItemCount(ItemRef item, int count)
+        {
+            Item = item;
+            Count = count;
+        }
+
+        public static bool TryParse(string text, out ItemCount value)
+        {
+            value = default;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            text = text.Trim();
+            int x = text.LastIndexOfAny(new[] { 'x', 'X', '×' });
+            int count = 1;
+            string itemPart = text;
+            if (x > 0)
+            {
+                if (!int.TryParse(text.Substring(x + 1).Trim(), NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out count)) return false;
+                itemPart = text.Substring(0, x);
+            }
+            if (!ItemRef.TryParse(itemPart, out var item)) return false;
+            value = new ItemCount(item, count);
+            return true;
+        }
+
+        public override string ToString() => $"{Item}x{Count}";
+    }
+
+    public sealed class ItemRow
+    {
+        public int Line;
+        public string ChainId;
+        public int Tier;
+        public string Name;
+        public string Sprite;
+
+        public ItemRef Ref => new ItemRef(ChainId, Tier);
+    }
+
+    public sealed class GeneratorRow
+    {
+        public int Line;
+        public string GenId;
+        public string ChainId;
+        public string Name;
+
+        /// <summary>CSV capacity 칸 값. 비어 있으면 null → GameConfig.genCapacity 사용.</summary>
+        public int? Capacity;
+
+        /// <summary>CSV cooldown_sec 칸 값. 비어 있으면 null → GameConfig.genCooldownSec 사용.</summary>
+        public int? CooldownSec;
+    }
+
+    /// <summary>보드 시작 배치의 생산기 1개. 표기 = "gen_id" 또는 "gen_id@x,y".</summary>
+    public struct GeneratorPlacement
+    {
+        public string GenId;
+        public bool HasPosition;
+        public int X;
+        public int Y;
+    }
+
+    public enum AugmentTriggerKind
+    {
+        /// <summary>마을 입장 직후 (2번째 마을부터).</summary>
+        Entry,
+
+        /// <summary>특정 주문 완료 직후 (첫 마을 튜토리얼 후).</summary>
+        AfterOrder,
+
+        /// <summary>복구율 n% 도달.</summary>
+        RestorePct,
+    }
+
+    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "50".</summary>
+    public struct AugmentThreshold
+    {
+        public AugmentTriggerKind Kind;
+        public int Value;
+
+        public static bool TryParse(string text, out AugmentThreshold value)
+        {
+            value = default;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            text = text.Trim();
+            if (string.Equals(text, "entry", StringComparison.OrdinalIgnoreCase))
+            {
+                value = new AugmentThreshold { Kind = AugmentTriggerKind.Entry };
+                return true;
+            }
+            const string after = "after_order:";
+            if (text.StartsWith(after, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!int.TryParse(text.Substring(after.Length), NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out int no)) return false;
+                value = new AugmentThreshold { Kind = AugmentTriggerKind.AfterOrder, Value = no };
+                return true;
+            }
+            if (int.TryParse(text.TrimEnd('%'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pct))
+            {
+                value = new AugmentThreshold { Kind = AugmentTriggerKind.RestorePct, Value = pct };
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public sealed class VillageRow
+    {
+        public int Line;
+        public string VillageId;
+        public string Name;
+        public List<GeneratorPlacement> BoardLayout = new List<GeneratorPlacement>();
+        public List<ItemCount> StartItems = new List<ItemCount>();
+        public List<AugmentThreshold> AugmentThresholds = new List<AugmentThreshold>();
+        public int StageGold;
+        public int StageEnergy;
+    }
+
+    public sealed class OrderRow
+    {
+        public int Line;
+        public string VillageId;
+        public int OrderNo;
+        public string NpcId;
+        public List<ItemCount> Req = new List<ItemCount>();
+        public int Gold;
+        public int Energy;
+        public int RestorePct;
+
+        /// <summary>완료 시 해금되는 생산기 ID. 없으면 빈 문자열.</summary>
+        public string UnlockGen;
+    }
+
+    public enum AugmentBranch
+    {
+        Efficiency, // 효율 (초록)
+        Speed,      // 속도 (파랑)
+        Profit,     // 수익 (노랑)
+    }
+
+    /// <summary>메커닉 M7 effect_type 9종과 갈래.</summary>
+    public static class EffectTypes
+    {
+        public const string BonusOutput = "bonus_output";
+        public const string ExtraRecipe = "extra_recipe";
+        public const string MergeLuck = "merge_luck";
+        public const string OrderDiscount = "order_discount";
+        public const string ReturnOnDeliver = "return_on_deliver";
+        public const string CooldownDown = "cooldown_down";
+        public const string CapacityUp = "capacity_up";
+        public const string GoldUp = "gold_up";
+        public const string StageGoldUp = "stage_gold_up";
+
+        private static readonly Dictionary<string, AugmentBranch> Branches =
+            new Dictionary<string, AugmentBranch>(StringComparer.Ordinal)
+            {
+                { BonusOutput, AugmentBranch.Efficiency },
+                { ExtraRecipe, AugmentBranch.Efficiency },
+                { MergeLuck, AugmentBranch.Efficiency },
+                { OrderDiscount, AugmentBranch.Efficiency },
+                { ReturnOnDeliver, AugmentBranch.Efficiency },
+                { CooldownDown, AugmentBranch.Speed },
+                { CapacityUp, AugmentBranch.Speed },
+                { GoldUp, AugmentBranch.Profit },
+                { StageGoldUp, AugmentBranch.Profit },
+            };
+
+        public static IEnumerable<string> All => Branches.Keys;
+        public static bool IsKnown(string effectType) => effectType != null && Branches.ContainsKey(effectType);
+
+        public static bool TryGetBranch(string effectType, out AugmentBranch branch)
+        {
+            branch = default;
+            return effectType != null && Branches.TryGetValue(effectType, out branch);
+        }
+    }
+
+    public sealed class AugmentRow
+    {
+        public const string FallbackPool = "fallback";
+        public const string Wildcard = "*";
+
+        public int Line;
+        public string AugId;
+
+        /// <summary>village_id 또는 "fallback".</summary>
+        public string Pool;
+
+        public string EffectType;
+
+        /// <summary>
+        /// 대상 원문. effect_type 별 표기:
+        /// bonus_output·cooldown_down·capacity_up = gen_id | *,
+        /// extra_recipe = gen_id&gt;chain_id,
+        /// merge_luck = chain_id | *, return_on_deliver = chain_id | * | most_used,
+        /// order_discount = 체인:단계, gold_up·stage_gold_up = * (또는 빈칸).
+        /// </summary>
+        public string Target;
+
+        public float Value;
+        public string CapGroup;
+
+        /// <summary>valid_orders 가 "*" (전부) 이면 true.</summary>
+        public bool AllOrdersValid;
+
+        /// <summary>효과가 있는 주문 번호 (pool 마을의 order_no).</summary>
+        public List<int> ValidOrders = new List<int>();
+
+        public string Name;
+        public string Desc;
+
+        public bool IsFallback => string.Equals(Pool, FallbackPool, StringComparison.OrdinalIgnoreCase);
+
+        public AugmentBranch Branch =>
+            EffectTypes.TryGetBranch(EffectType, out var b) ? b : AugmentBranch.Efficiency;
+    }
+}
