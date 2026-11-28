@@ -41,6 +41,16 @@ namespace CatMergeTown.Board
 
         public static Vector2Int CenterCell(BoardModel board) => new Vector2Int(board.Width / 2, board.Height / 2);
 
+        /// <summary>
+        /// 좌표 없는 생산기 규칙(가운데 칸에서 가장 가까운 빈칸)으로 생산기 1개를 놓는다.
+        /// 주문 완료로 해금된 생산기(M3)를 놓을 때도 쓴다. 빈칸이 없으면 false.
+        /// </summary>
+        public static bool TryPlaceGenerator(BoardModel board, string genId, out Vector2Int cell)
+        {
+            if (!board.TryFindNearestEmpty(CenterCell(board), out cell)) return false;
+            return board.TryPlace(BoardPiece.CreateGenerator(genId), cell);
+        }
+
         private static void Fill(BoardModel board, GameDatabase db, VillageRow village, List<DataIssue> issues)
         {
             Vector2Int? anchor = null;

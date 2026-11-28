@@ -7,7 +7,7 @@ namespace CatMergeTown.Board
     /// 보드 조각 1개의 표시와 드래그 입력. 놓은 위치의 판정은 BoardView.DropPiece → BoardModel.Drop 이 한다.
     /// </summary>
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
-    public class BoardPieceView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public class BoardPieceView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         private BoardView _board;
         private CanvasGroup _group;
@@ -52,6 +52,13 @@ namespace CatMergeTown.Board
                 ? local
                 : (Vector2?)null;
             _board.DropPiece(Piece, drop);
+        }
+
+        /// <summary>탭 (드래그 없이 누르고 뗌). 드래그가 시작되면 EventSystem 이 클릭을 보내지 않는다.</summary>
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (_board == null || IsDragging || eventData.dragging) return;
+            _board.TapPiece(Piece);
         }
 
         private void OnDisable()

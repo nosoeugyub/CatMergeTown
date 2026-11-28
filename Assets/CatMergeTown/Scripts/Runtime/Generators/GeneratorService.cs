@@ -1,0 +1,387 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Energy;
+using UnityEngine;
+
+namespace CatMergeTown.Generators
+{
+    /// <summary>생산기 탭 결과 (M3).</summary>
+    public enum ProduceResult
+    {
+        /// <summary>에너지 1·생산량 1 을 쓰고 가장 가까운 빈칸에 1단계 아이템 1개를 냈다.</summary>
+        Produced,
+
+        /// <summary>보드에 빈칸이 없다. 에너지·생산량 차감 없음 → "보드가 가득 찼어요".</summary>
+        BoardFull,
+
+        /// <summary>에너지가 모자란다. 생산량 차감 없음.</summary>
+        NoEnergy,
+
+        /// <summary>쿨타임 중. 남은 시간과 광고 버튼(M8)을 보여준다.</summary>
+        Cooldown,
+
+        /// <summary>아직 해금되지 않은 생산기 (orders.csv unlock_gen 주문 미완료).</summary>
+        Locked,
+
+        /// <summary>생산기가 아니거나 데이터에 없는 생산기.</summary>
+        Invalid,
+    }
+
+    /// <summary>쿨타임 중 탭 정보 — UI 가 남은 시간과 광고 버튼을 띄운다.</summary>
+    public readonly struct GeneratorCooldownInfo
+    {
+        public readonly string GenId;
+
+        /// <summary>쿨타임 남은 시간 (게임 초 = GameTime 기준).</summary>
+        public readonly double RemainingSec;
+
+        /// <summary>광고(쿨타임 초기화) 버튼을 보여줄지. 광고 횟수 제한(M8)은 광고 작업에서 붙인다 — 지금은 항상 true.</summary>
+        public readonly bool ShowAdButton;
+
+        public GeneratorCooldownInfo(string genId, double remainingSec, bool showAdButton)
+        {
+            GenId = genId;
+            RemainingSec = remainingSec;
+            ShowAdButton = showAdButton;
+        }
+    }
+
+    /// <summary>
+    /// 메커닉 M3 생산기 (마을 1개 범위).
+    /// - 탭: 에너지 1 을 쓰고 생산기에서 가장 가까운 빈칸에 해당 체인 1단계 아이템 1개 (출력 1단계 100%).
+    /// - 빈칸 없음: 생산하지 않고 에너지·생산량 차감 없음, BoardFull 이벤트("보드가 가득 찼어요").
+    /// - 에너지 부족: 생산하지 않고 생산량 차감 없음.
+    /// - 생산량(capacity)을 다 쓰면 쿨타임(cooldown_sec). 쿨타임이 끝나면 생산량이 capacity 로 다시 찬다.
+    /// - 쿨타임 중 탭: CooldownTapped 이벤트(남은 시간·광고 버튼 노출).
+    /// - 해금: orders.csv unlock_gen 생산기는 그 주문이 완료(OnOrderCompleted)되기 전까지 사용 불가이며 보드에 놓지 않는다.
+    ///   해금되면 보드 가운데에서 가장 가까운 빈칸에 놓는다 (BoardSetup 의 좌표 없는 생산기 규칙). 빈칸이 없으면 칸이 날 때 놓는다.
+    /// capacity·cooldown_sec 는 GameDatabase(generators.csv, 비면 GameConfig)에서 필요할 때마다 읽는다.
+    /// 시각은 게임 시계(GameTime.Now)라 시간 배율과 앱 종료 중 경과가 반영된다.
+    /// </summary>
+    public sealed class GeneratorService
+    {
+        /// <summary>탭 1회당 에너지 (컨셉 재화 표 "생산기를 1회 누를 때마다 1개", M3 고정 규칙).</summary>
+        public const int EnergyPerProduction = 1;
+
+        /// <summary>출력 단계 (M3 "출력 확률 1단계 100%". 확률 상위 출력은 증강으로만 생긴다).</summary>
+        public const int OutputTier = 1;
+
+        /// <summary>빈칸이 없을 때 안내 문구 (M3).</summary>
+        public const string BoardFullMessage = "보드가 가득 찼어요";
+
+        private readonly GameDatabase _db;
+        private readonly BoardModel _board;
+        private readonly EnergyService _energy;
+        private readonly Func<double> _now;
+        private readonly IGeneratorStateStore _store;
+        private readonly Dictionary<string, GeneratorState> _states = new Dictionary<string, GeneratorState>(StringComparer.Ordinal);
+        private readonly List<string> _order = new List<string>(); // 저장 순서 고정용
+        private bool _placing;
+
+        public string VillageId { get; }
+
+        /// <summary>생산 성공 (gen_id, 놓은 칸, 아이템).</summary>
+        public event Action<string, Vector2Int, ItemRef> Produced;
+
+        /// <summary>빈칸이 없어 생산하지 않았다. 인자 = 안내 문구 ("보드가 가득 찼어요").</summary>
+        public event Action<string> BoardFull;
+
+        /// <summary>에너지가 모자라 생산하지 않았다 (에너지 0 팝업·광고는 M8 작업에서 연결).</summary>
+        public event Action<string> EnergyShortage;
+
+        /// <summary>쿨타임 중 탭 → 남은 시간·광고 버튼 노출.</summary>
+        public event Action<GeneratorCooldownInfo> CooldownTapped;
+
+        /// <summary>생산량을 다 써서 쿨타임에 들어갔다 (gen_id, 종료 게임 시각).</summary>
+        public event Action<string, double> CooldownStarted;
+
+        /// <summary>생산량이 다시 찼다 (쿨타임 종료 또는 광고 초기화).</summary>
+        public event Action<string> Refilled;
+
+        /// <summary>생산기가 해금됐다 (gen_id).</summary>
+        public event Action<string> Unlocked;
+
+        /// <summary>상태(남은 생산량·쿨타임·해금)가 바뀌었다.</summary>
+        public event Action<string> StateChanged;
+
+        public GeneratorService(GameDatabase db, BoardModel board, EnergyService energy, Func<double> now,
+            string villageId, IGeneratorStateStore store = null)
+        {
+            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _board = board ?? throw new ArgumentNullException(nameof(board));
+            _energy = energy ?? throw new ArgumentNullException(nameof(energy));
+            _now = now ?? throw new ArgumentNullException(nameof(now));
+            _store = store ?? new MemoryGeneratorStateStore();
+            VillageId = villageId;
+
+            BuildInitialStates();
+            if (_store.TryLoad(villageId, out var saved)) ApplySaved(saved);
+            Persist();
+
+            _board.Changed += OnBoardChanged;
+            PlaceUnlockedGenerators();
+        }
+
+        /// <summary>보드 이벤트 구독을 푼다 (마을을 떠날 때).</summary>
+        public void Dispose()
+        {
+            _board.Changed -= OnBoardChanged;
+        }
+
+        // ───────── 조회 ─────────
+
+        /// <summary>이 마을에서 관리하는 생산기 (시작 배치 + 주문 해금).</summary>
+        public IReadOnlyList<string> GeneratorIds => _order;
+
+        public bool Has(string genId) => genId != null && _states.ContainsKey(genId);
+
+        public bool IsUnlocked(string genId) => Has(genId) && _states[genId].unlocked;
+
+        /// <summary>남은 생산량 (쿨타임 종료를 반영한다). 모르는 생산기면 0.</summary>
+        public int GetRemaining(string genId) => TryRefresh(genId, out var s) ? s.remaining : 0;
+
+        public bool IsCoolingDown(string genId) => TryRefresh(genId, out var s) && s.IsCoolingDown;
+
+        /// <summary>쿨타임 남은 게임 초. 쿨타임이 아니면 0.</summary>
+        public double GetCooldownRemainingSec(string genId)
+        {
+            if (!TryRefresh(genId, out var s) || !s.IsCoolingDown) return 0d;
+            return Math.Max(0d, s.cooldownEndGameSeconds - _now());
+        }
+
+        public int GetCapacity(string genId)
+        {
+            var row = _db.GetGenerator(genId);
+            return row != null ? _db.GetCapacity(row) : 0;
+        }
+
+        /// <summary>상태 사본 (저장·표시용, 쿨타임 종료 반영 후).</summary>
+        public GeneratorState GetState(string genId)
+        {
+            TryRefresh(genId, out var s);
+            return s;
+        }
+
+        /// <summary>이 생산기를 지금 탭하면 생산되는가 (보드·에너지 조건 포함).</summary>
+        public bool CanProduce(string genId)
+        {
+            if (!TryRefresh(genId, out var s) || !s.unlocked || s.IsCoolingDown || s.remaining <= 0) return false;
+            return FindGeneratorCell(genId, out _) && _board.HasEmptyCell && _energy.Current >= EnergyPerProduction;
+        }
+
+        // ───────── 탭 ─────────
+
+        /// <summary>보드 조각 탭. 생산기가 아니면 Invalid.</summary>
+        public ProduceResult Tap(BoardPiece piece)
+        {
+            if (piece == null || !piece.IsGenerator) return ProduceResult.Invalid;
+            if (!_board.TryFind(piece, out var cell)) return ProduceResult.Invalid;
+            return TapAt(piece.GenId, cell);
+        }
+
+        /// <summary>보드 위 생산기를 gen_id 로 탭한다 (같은 생산기가 여러 개면 첫 칸).</summary>
+        public ProduceResult Tap(string genId)
+        {
+            if (!FindGeneratorCell(genId, out var cell)) return ProduceResult.Invalid;
+            return TapAt(genId, cell);
+        }
+
+        private ProduceResult TapAt(string genId, Vector2Int genCell)
+        {
+            var row = _db.GetGenerator(genId);
+            if (row == null || !TryRefresh(genId, out var s)) return ProduceResult.Invalid;
+            if (!s.unlocked) return ProduceResult.Locked;
+
+            if (s.IsCoolingDown || s.remaining <= 0)
+            {
+                CooldownTapped?.Invoke(new GeneratorCooldownInfo(genId, GetCooldownRemainingSec(genId), true));
+                return ProduceResult.Cooldown;
+            }
+
+            if (!_board.TryFindNearestEmpty(genCell, out var target))
+            {
+                BoardFull?.Invoke(BoardFullMessage);
+                return ProduceResult.BoardFull;
+            }
+
+            var item = new ItemRef(row.ChainId, OutputTier);
+            if (!_db.HasItem(item))
+            {
+                Debug.LogWarning($"[CatMergeTown] 생산기 '{genId}' 의 출력 '{item}' 가 items.csv 에 없다");
+                return ProduceResult.Invalid;
+            }
+
+            if (!_energy.TrySpend(EnergyPerProduction))
+            {
+                EnergyShortage?.Invoke(genId);
+                return ProduceResult.NoEnergy;
+            }
+
+            s.remaining--;
+            if (s.remaining <= 0)
+            {
+                s.remaining = 0;
+                s.cooldownEndGameSeconds = _now() + Math.Max(0, _db.GetCooldownSec(row));
+            }
+            _states[genId] = s;
+            Persist();
+
+            _board.TryPlace(BoardPiece.CreateItem(item), target);
+            Produced?.Invoke(genId, target, item);
+            StateChanged?.Invoke(genId);
+            if (s.IsCoolingDown) CooldownStarted?.Invoke(genId, s.cooldownEndGameSeconds);
+            return ProduceResult.Produced;
+        }
+
+        // ───────── 광고 (M8 쿨타임 초기화) ─────────
+
+        /// <summary>
+        /// 쿨타임 초기화 광고 보상: 그 생산기 생산량 즉시 충전 (M8).
+        /// 광고 시청 완료 확인·하루 횟수 제한은 광고 작업에서 이 앞에 붙인다. 쿨타임이 아니면 false.
+        /// </summary>
+        public bool RefillNow(string genId)
+        {
+            if (!TryRefresh(genId, out var s) || !s.IsCoolingDown) return false;
+            Refill(genId, ref s);
+            return true;
+        }
+
+        // ───────── 해금 ─────────
+
+        /// <summary>
+        /// 주문 완료 알림 (주문 시스템 M5 가 부른다). 그 주문의 unlock_gen 생산기를 해금하고 보드에 놓는다.
+        /// 해금된 생산기가 있으면 gen_id, 없으면 null.
+        /// </summary>
+        public string OnOrderCompleted(int orderNo)
+        {
+            var order = _db.GetOrder(VillageId, orderNo);
+            if (order == null || string.IsNullOrEmpty(order.UnlockGen)) return null;
+            string genId = order.UnlockGen;
+            if (!_states.TryGetValue(genId, out var s) || s.unlocked) return null;
+
+            s.unlocked = true;
+            s.remaining = GetCapacity(genId);
+            s.cooldownEndGameSeconds = 0d;
+            _states[genId] = s;
+            Persist();
+            PlaceUnlockedGenerators();
+            Unlocked?.Invoke(genId);
+            StateChanged?.Invoke(genId);
+            return genId;
+        }
+
+        /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>
+        public void ClearSaved() => _store.Clear(VillageId);
+
+        // ───────── 내부 ─────────
+
+        private void BuildInitialStates()
+        {
+            var village = _db.GetVillage(VillageId);
+            var unlockGens = new HashSet<string>(
+                _db.GetOrders(VillageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen),
+                StringComparer.Ordinal);
+
+            var ids = new List<string>();
+            if (village != null) ids.AddRange(village.BoardLayout.Select(p => p.GenId));
+            ids.AddRange(unlockGens);
+
+            foreach (var id in ids)
+            {
+                if (string.IsNullOrEmpty(id) || _states.ContainsKey(id) || _db.GetGenerator(id) == null) continue;
+                _states[id] = new GeneratorState
+                {
+                    genId = id,
+                    remaining = GetCapacity(id),
+                    cooldownEndGameSeconds = 0d,
+                    unlocked = !unlockGens.Contains(id),
+                };
+                _order.Add(id);
+            }
+        }
+
+        private void ApplySaved(List<GeneratorState> saved)
+        {
+            if (saved == null) return;
+            foreach (var s in saved)
+            {
+                if (s.genId == null || !_states.ContainsKey(s.genId)) continue;
+                var v = s;
+                if (v.remaining < 0) v.remaining = 0;
+                if (!v.IsCoolingDown && v.remaining <= 0) v.remaining = GetCapacity(v.genId);
+                _states[v.genId] = v;
+            }
+        }
+
+        /// <summary>쿨타임이 끝났으면 생산량을 다시 채운다.</summary>
+        private bool TryRefresh(string genId, out GeneratorState s)
+        {
+            if (genId == null || !_states.TryGetValue(genId, out s))
+            {
+                s = default;
+                return false;
+            }
+            if (s.IsCoolingDown && _now() >= s.cooldownEndGameSeconds) Refill(genId, ref s);
+            return true;
+        }
+
+        private void Refill(string genId, ref GeneratorState s)
+        {
+            s.remaining = GetCapacity(genId);
+            s.cooldownEndGameSeconds = 0d;
+            _states[genId] = s;
+            Persist();
+            Refilled?.Invoke(genId);
+            StateChanged?.Invoke(genId);
+        }
+
+        private bool FindGeneratorCell(string genId, out Vector2Int cell)
+        {
+            foreach (var pair in _board.Pieces())
+            {
+                if (pair.Value.IsGenerator && pair.Value.GenId == genId)
+                {
+                    cell = pair.Key;
+                    return true;
+                }
+            }
+            cell = default;
+            return false;
+        }
+
+        private void OnBoardChanged()
+        {
+            if (_placing) return;
+            PlaceUnlockedGenerators();
+        }
+
+        /// <summary>해금됐는데 보드에 없는 생산기를 놓는다. 잠긴 생산기는 놓지 않는다.</summary>
+        private void PlaceUnlockedGenerators()
+        {
+            if (_placing) return;
+            _placing = true;
+            try
+            {
+                foreach (var id in _order)
+                {
+                    if (!_states[id].unlocked || FindGeneratorCell(id, out _)) continue;
+                    BoardSetup.TryPlaceGenerator(_board, id, out _);
+                }
+            }
+            finally
+            {
+                _placing = false;
+            }
+        }
+
+        private void Persist()
+        {
+            var list = new List<GeneratorState>(_order.Count);
+            foreach (var id in _order) list.Add(_states[id]);
+            _store.Save(VillageId, list);
+        }
+    }
+}

@@ -39,6 +39,12 @@ namespace CatMergeTown.Board
         public BoardModel Model { get; private set; }
         public GameDatabase Database { get; private set; }
 
+        /// <summary>모델이 새로 연결됐다 (마을 시작). 생산기 등 마을 단위 서비스가 여기서 다시 만든다.</summary>
+        public event System.Action<BoardView> ModelBound;
+
+        /// <summary>조각을 탭했다 (드래그 아님). 생산기 탭(M3)은 BoardGeneratorController 가 처리한다.</summary>
+        public event System.Action<BoardPiece> PieceTapped;
+
         public GameDataSource DataSource
         {
             get => dataSource;
@@ -90,6 +96,14 @@ namespace CatMergeTown.Board
             ClearPieces();
             if (Model != null) Model.Changed += Refresh;
             Refresh();
+            ModelBound?.Invoke(this);
+        }
+
+        /// <summary>조각 탭 (BoardPieceView 가 부른다).</summary>
+        public void TapPiece(BoardPiece piece)
+        {
+            if (Model == null || piece == null || !Model.TryFind(piece, out _)) return;
+            PieceTapped?.Invoke(piece);
         }
 
         private void OnDestroy()
