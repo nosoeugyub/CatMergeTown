@@ -25,10 +25,10 @@ namespace IdleRpg
         private static readonly Vector3[] FormationOffsets =
         {
             new Vector3(1.4f, 0f, 0f),      // 0 전열 중앙
-            new Vector3(0.5f, 0f, 1.3f),    // 1 전열 위
-            new Vector3(-0.6f, 0f, -1.3f),  // 2 중열 아래
-            new Vector3(-1.4f, 0f, 0.6f),   // 3 후열 위
-            new Vector3(-2.1f, 0f, -0.3f),  // 4 최후열
+            new Vector3(0.5f, 1.25f, 0f),   // 1 전열 위
+            new Vector3(-0.6f, -1.25f, 0f), // 2 중열 아래
+            new Vector3(-1.4f, 0.65f, 0f),  // 3 후열 위
+            new Vector3(-2.1f, -0.55f, 0f), // 4 최후열
         };
 
         [Header("씬 참조")]
@@ -202,7 +202,7 @@ namespace IdleRpg
                     CombatUnit b = units[j];
                     if (b == null || !b.IsAlive) continue;
                     Vector3 d = a.transform.position - b.transform.position;
-                    d.y = 0f;
+                    d.z = 0f;
                     float m = d.magnitude;
                     if (m >= minDist || m < 0.0001f) continue;
                     Vector3 push = d / m * (minDist - m) * 0.5f;
@@ -231,9 +231,9 @@ namespace IdleRpg
             for (int i = 0; i < count; i++)
             {
                 EnemyDefinition def = enemies.Count > 0 ? enemies[UnityEngine.Random.Range(0, enemies.Count)] : new EnemyDefinition();
-                float z = (i - (count - 1) * 0.5f) * 1.2f;
+                float lane = (i - (count - 1) * 0.5f) * 1.2f;
                 float x = waveX + (def.ranged ? 1.6f : 0f) + UnityEngine.Random.Range(-0.3f, 0.3f);
-                SpawnEnemy(def, new Vector3(x, 0f, z), stage, false);
+                SpawnEnemy(def, new Vector3(x, partyAnchor.position.y + lane, 0f), stage, false);
             }
             SetPhase(BattlePhase.Advancing);
         }
@@ -259,10 +259,10 @@ namespace IdleRpg
                 h.SkillCooldown = Mathf.Min(h.SkillCooldown, 1.5f);
             }
             waveX = partyAnchor.position.x + engageDistance - 1f;
-            BossUnit = SpawnEnemy(boss, new Vector3(waveX + 1f, 0f, 0f), stage, true);
+            BossUnit = SpawnEnemy(boss, new Vector3(waveX + 1f, partyAnchor.position.y, 0f), stage, true);
             int adds = Mathf.Min(bossAdds, heroes.Count - 1);
             for (int i = 0; i < adds && enemies.Count > 0; i++)
-                SpawnEnemy(enemies[i % enemies.Count], new Vector3(waveX, 0f, i == 0 ? 1.6f : -1.6f), stage, false);
+                SpawnEnemy(enemies[i % enemies.Count], new Vector3(waveX, partyAnchor.position.y + (i == 0 ? 1.6f : -1.6f), 0f), stage, false);
             phaseTimer = game.Balance.bossTimeLimit;
             SetPhase(BattlePhase.Boss);
             BossStarted?.Invoke(BossUnit);
@@ -280,13 +280,13 @@ namespace IdleRpg
 
         private CombatUnit SpawnEnemy(EnemyDefinition def, Vector3 pos, int stage, bool isBoss)
         {
-            GameObject go = def.prefab != null
+            GameObject go = def.sprite != null ? MakeSpriteUnit(def.sprite, pos, enemyRoot, def.height, true) : def.prefab != null
                 ? Instantiate(def.prefab, pos, Quaternion.LookRotation(Vector3.left), enemyRoot)
                 : PrototypeVisuals.MakeFallbackUnit(def.displayName, def.fallbackColor, def.height);
             go.transform.SetParent(enemyRoot, true);
-            go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.left));
+            if (def.sprite == null) go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.left));
             go.name = (isBoss ? "Boss - " : "Enemy - ") + def.displayName;
-            PrototypeVisuals.FitToHeight(go, def.height);
+            if (def.sprite == null) PrototypeVisuals.FitToHeight(go, def.height);
 
             UnitAnimator anim = AttachAnimator(go, enemyController);
             CombatUnit unit = go.AddComponent<CombatUnit>();
@@ -403,16 +403,16 @@ namespace IdleRpg
         {
             if (heroes.Exists(h => h.Hero == def)) return;
             Vector3 pos = partyAnchor.position + FormationOffsets[Mathf.Clamp(def.formationSlot, 0, FormationOffsets.Length - 1)] - Vector3.right * 3f;
-            GameObject go = def.prefab != null
+            GameObject go = def.sprite != null ? MakeSpriteUnit(def.sprite, pos, heroRoot, heroHeight, false) : def.prefab != null
                 ? Instantiate(def.prefab, pos, Quaternion.LookRotation(Vector3.right), heroRoot)
                 : PrototypeVisuals.MakeFallbackUnit(def.displayName, def.themeColor, heroHeight);
             go.transform.SetParent(heroRoot, true);
-            go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.right));
+            if (def.sprite == null) go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.right));
             go.name = "Hero - " + def.displayName;
-            PrototypeVisuals.FitToHeight(go, heroHeight);
+            if (def.sprite == null) PrototypeVisuals.FitToHeight(go, heroHeight);
 
             UnitAnimator anim = AttachAnimator(go, heroController);
-            AttachWeapon(go, def.weaponPrefab);
+            if (def.sprite == null) AttachWeapon(go, def.weaponPrefab);
 
             CombatUnit unit = go.AddComponent<CombatUnit>();
             unit.Init(Team.Hero, def.displayName, game.GetHeroMaxHp(def), game.GetHeroAttack(def), def.attackInterval, def.range, def.moveSpeed, def.ranged, heroHeight, anim);
@@ -420,7 +420,7 @@ namespace IdleRpg
             unit.ProjectileColor = def.themeColor;
             unit.ProjectileIsOrb = def.heroClass == HeroClass.Mage || def.heroClass == HeroClass.Healer;
             unit.SkillCooldown = def.skill.cooldown * 0.5f;
-            unit.LaneOffset = FormationOffsets[Mathf.Clamp(def.formationSlot, 0, FormationOffsets.Length - 1)].z * 0.5f;
+            unit.LaneOffset = FormationOffsets[Mathf.Clamp(def.formationSlot, 0, FormationOffsets.Length - 1)].y * 0.5f;
             unit.Damaged += (u, dmg, crit) => UnitDamaged?.Invoke(u, dmg, crit);
             unit.Healed += (u, amount) => UnitHealed?.Invoke(u, amount);
             unit.Died += OnHeroDied;
@@ -512,6 +512,22 @@ namespace IdleRpg
             anim.SetAnimator(animator);
             anim.Desync();
             return anim;
+        }
+
+        private static GameObject MakeSpriteUnit(Sprite sprite, Vector3 position, Transform parent, float height, bool enemy)
+        {
+            GameObject go = new GameObject("2D Unit");
+            go.transform.SetParent(parent, true);
+            go.transform.position = position;
+            GameObject visual = new GameObject("Sprite Visual");
+            visual.transform.SetParent(go.transform, false);
+            SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = Mathf.RoundToInt(-position.y * 10f) + (enemy ? 1 : 0);
+            float spriteHeight = sprite.bounds.size.y;
+            go.transform.localScale = Vector3.one * (height / Mathf.Max(0.01f, spriteHeight));
+            renderer.flipX = enemy;
+            return go;
         }
 
         private static void AttachWeapon(GameObject go, GameObject weaponPrefab)

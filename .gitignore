@@ -102,3 +102,9 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# GameFactoryBot (Discord 봇) — 비밀 값 / 실행 데이터 (Tools/GameFactoryBot/.gitignore 와 이중 보호)
+/Tools/GameFactoryBot/.env
+/Tools/GameFactoryBot/secrets/
+/Tools/GameFactoryBot/data/
+/Tools/GameFactoryBot/.venv/

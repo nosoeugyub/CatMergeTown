@@ -102,13 +102,13 @@ namespace IdleRpg
             if (Target != null && Target.IsAlive)
             {
                 Vector3 to = Target.transform.position - transform.position;
-                to.y = 0f;
+                to.z = 0f;
                 float dist = to.magnitude;
                 if (dist > Range)
                 {
                     if (busyTimer <= 0f)
                     {
-                        Vector3 goal = Target.transform.position - to.normalized * Range * 0.85f + Vector3.forward * LaneOffset;
+                        Vector3 goal = Target.transform.position - to.normalized * Range * 0.85f + Vector3.up * LaneOffset;
                         MoveTowards(goal, dt);
                     }
                 }
@@ -132,7 +132,7 @@ namespace IdleRpg
 
         private void MoveTowards(Vector3 goal, float dt)
         {
-            goal.y = transform.position.y;
+            goal.z = transform.position.z;
             Vector3 delta = goal - transform.position;
             if (delta.sqrMagnitude < 0.0025f)
             {
@@ -155,7 +155,13 @@ namespace IdleRpg
         public void Face(Vector3 worldPosition)
         {
             Vector3 dir = worldPosition - transform.position;
-            dir.y = 0f;
+            dir.z = 0f;
+            SpriteRenderer sprite = GetComponentInChildren<SpriteRenderer>();
+            if (sprite != null)
+            {
+                if (Mathf.Abs(dir.x) > 0.001f) sprite.flipX = dir.x < 0f;
+                return;
+            }
             if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 0.35f);
         }
 

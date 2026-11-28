@@ -42,6 +42,8 @@ namespace IdleRpg
         public string displayName = "영웅";
         public HeroClass heroClass = HeroClass.Warrior;
         public GameObject prefab;
+        [Tooltip("2D 전투에 표시할 캐릭터 스프라이트. 씬 빌더가 3D 원본에서 생성한다.")]
+        public Sprite sprite;
         [Tooltip("손에 들려줄 소품 (선택)")]
         public GameObject weaponPrefab;
         public Color themeColor = Color.white;
@@ -78,6 +80,8 @@ namespace IdleRpg
     {
         public string displayName = "경비병";
         public GameObject prefab;
+        [Tooltip("2D 전투에 표시할 적 스프라이트. 씬 빌더가 3D 원본에서 생성한다.")]
+        public Sprite sprite;
         public float height = 1.6f;
         public float attack = 6f;
         public float maxHp = 60f;

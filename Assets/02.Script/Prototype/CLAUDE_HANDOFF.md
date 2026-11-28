@@ -19,6 +19,7 @@
 - 웨이브 클리어 시 생존 영웅 25% 회복, 쓰러진 영웅 30% 부활. 전멸 시 2초 후 전원 부활하고 재진격
 - **x2 배속**, **방치 보상**(접속 종료 시간 × 분당 6마리 처치 골드, 최대 8시간)
 - 저장: `PlayerPrefs` `IdleRpg_Save_v2` (JSON, 10초마다 + 일시정지/종료 시)
+- **표현 방식: 2D 횡스크롤** — 99.Assets의 고양이·경비병 3D 프리팹을 씬 빌드 때 정면 스프라이트로 굽고, 전투 런타임에는 `SpriteRenderer`를 사용한다. 대형 애니메이션 시트 없이 이동 바운스·공격 리액션·피격 플래시로 2D 모션을 준다.
 
 ### 영웅
 
@@ -35,7 +36,7 @@
 
 ## 2. 실행 방법
 
-1. Unity 메뉴 **`IdleRpg > Build Main Scene`** → `Assets/01.Scene/Main.unity` 생성·저장
+1. Unity 메뉴 **`IdleRpg > Build Main Scene`** → 캐릭터 스프라이트 생성 후 `Assets/01.Scene/Main.unity` 생성·저장
 2. **Game 뷰 해상도를 1080x1920(세로)** 로 설정 (또는 Device Simulator). 가로 화면에선 UI가 겹친다.
 3. Play
 4. 세이브 초기화: **`IdleRpg > Delete Save Data`** / GameManager 우클릭 → `Debug/Reset Save`
@@ -49,16 +50,15 @@
 ## 3. 씬 계층 (Main.unity)
 
 ```
-Main Camera                          BattleCamera (전투 중 영웅+적이 모두 보이게 중심/줌 자동), 자식 Backdrop(먼 산)
-Directional Light
+Main Camera                          BattleCamera (Orthographic, XY 평면 횡스크롤)
 [Systems]
   └ GameManager                      IdleGameManager + BattleController
 [World]
-  ├ Environment                      ScrollingGround + Segment 0~3 (길/풀밭/나무/바위, 지나가면 앞으로 재배치)
+  ├ Environment                      ScrollingGround + 2D 잔디길·나무·꽃 타일, 지나가면 앞으로 재배치
   └ Battlefield
       ├ PartyAnchor                  진형 기준점 (전진하며 이동)
-      ├ Heroes                       (런타임 생성)
-      └ Enemies                      (런타임 생성)
+      ├ Heroes                       SpriteRenderer 캐릭터 (런타임 생성, XY 진형)
+      └ Enemies                      SpriteRenderer 경비병 (런타임 생성)
 [UI]
   ├ HUD Canvas                       IdleHud (1080x1920, ScreenSpaceOverlay)
   │   ├ HP Bars / Popups             HpBarLayer, DamagePopupSpawner
@@ -82,9 +82,9 @@ Directional Light
 | Core | `OfflineReward.cs` | 방치 보상 계산(순수 함수) |
 | Battle | `BattleController.cs` | 페이즈(Advancing/Fighting/Boss/Regrouping), 진형, 타겟팅, 웨이브/보스 스폰, 스킬 시전 |
 | Battle | `CombatUnit.cs` | 영웅·적 공용 유닛: 이동, 평타(치명타 12%), 피격, 보호막, 회복, 사망/부활 |
-| Battle | `UnitAnimator.cs` | 상태 이름 재생 + `Moving` 파라미터 |
-| Battle | `BattleCamera.cs` / `ScrollingGround.cs` | 전투 범위 프레이밍 카메라 / 무한 길 |
-| Battle | `ArrowFx.cs` | 임시 화살·마법구 투사체 |
+| Battle | `UnitAnimator.cs` | 2D 스프라이트 이동 바운스·공격/피격/사망 리액션 |
+| Battle | `BattleCamera.cs` / `ScrollingGround.cs` | Orthographic XY 카메라 / 2D 무한 길 |
+| Battle | `ArrowFx.cs` | 2D 화살·마법구 스프라이트 투사체 |
 | UI | `IdleHud.cs` / `HpBarLayer.cs` / `DamagePopupSpawner.cs` | HUD 바인딩 / 머리 위 HP바 / 데미지·회복·스킬명 팝업 |
 | Common | `PrototypeVisuals.cs` | 머티리얼 생성, FitToHeight |
 | Editor | `IdleRpgSceneBuilder.cs` | 씬, 애니메이터 2종, 데이터 에셋 생성 |
@@ -96,9 +96,9 @@ Directional Light
 - HUD 영웅 행/스킬 버튼은 `HeroDatabase.heroes` **순서(인덱스)** 에 대응 (현재 5칸).
 
 **생성 에셋**
-- `Assets/12.Animator/IdleRpg/IdleCat.controller` (Pspsps `Anim_Chibi@*`), `IdleSD.controller` (`AnimSD@*`) — 빌드 때마다 재생성
-  - 상태: `Idle`↔`Run`(Moving bool), 원샷 `Attack/Shoot/Skill/Hit/Victory` → Idle 복귀, `Die`
+- `Assets/12.Animator/IdleRpg/IdleCat.controller` (Pspsps `Anim_Chibi@*`), `IdleSD.controller` (`AnimSD@*`) — 빌드 때 정면 스프라이트를 캡처할 때만 사용
 - `Assets/05.Materials/IdleRpg/*.mat`
+- `Assets/02.Script/Prototype/Generated2D/*.png` — 고양이·경비병 3D 프리팹에서 빌드 때 생성하는 정면 스프라이트
 
 ## 5. 협업 규칙 (Claude / GPT 공통)
 
@@ -114,11 +114,11 @@ Directional Light
 
 | 담당 | 영역 | 상태 |
 |---|---|---|
-| - | - | - |
+| GPT | 2D 씬 및 SD 캐릭터 애니메이션 | 2D Main 씬 빌드와 기존 캡처 PNG 16종 생성 완료. 새 손그림 SD 애니메이션 시트 8종은 프롬프트 준비 완료(`tmp/imagegen/cat-animation-sheets.jsonl`); API 키는 등록됐지만 생성 요청이 `insufficient_quota`로 거절됨. API 크레딧 충전 후 재개 필요 |
 
 ## 7. 다음 작업 후보
 
-- [ ] Unity에서 빌드 후 1080x1920 Game 뷰 확인 — 카메라(`CameraOffset`, 각도 27°), 캐릭터 크기(`heroHeight`, 적 `height`), 무기 위치/각도 조정
+- [ ] API 크레딧 준비 후 SD 고양이 5종·적 3종 애니메이션 시트 생성, 프레임 분리 및 Unity 전투 상태에 연결; 이후 1080x1920 Game 뷰 시각 확인
 - [ ] 밸런스 1차 튜닝 (1-1 보스가 레벨업 2~4회 후 깨지는지)
 - [ ] 소환(가챠): 보석으로 영웅 획득 + 중복 시 별(성급) 상승 — 지금은 보석이 쌓이기만 함
 - [ ] 스킬 컷인 연출(초상화 + 스킬명 띠), 히트 이펙트(`Hovl Studio`)
@@ -138,3 +138,6 @@ Directional Light
 | 2026-10-17 | Claude | **컨셉 변경**: 마을 방어 → "냥이 원정대"(세븐나이츠 키우기 스타일). 영웅=플레이어 고양이 5종, 적=투구 경비대. 5인 진형, 자동 전진/웨이브/처치 게이지/보스 도전(제한시간), 적 반격·전멸/부활, 스킬 4종+자동 스킬, 레벨업/영입, x2 배속, HP바, 세로 1080x1920 HUD, 무한 스크롤 지형. `HeroUnit`/`EnemyUnit`/`BuildingSlot` 삭제 → `CombatUnit`, 세이브 키 v2 |
 | 2026-10-17 | GPT | 최신 냥이 원정대 씬 빌더 실행, 세로형 전투·무한 스크롤 환경·5인 파티 HUD 구성을 `Main.unity`에 재생성 |
 | 2026-10-17 | Claude | 폴리싱: ① 치즈 1마리로 시작(삼색은 영입 100), 웨이브 크기·보스 졸개 수를 파티 인원에 맞춤, 보스 배율 HP 14→8 / 공격 2.2→1.6 (`HeroDatabase.asset`, `IdleBalance.asset`도 같이 수정) ② 유닛별 애니 속도·시작 위치를 무작위로 해서 동기화 해소, Animator 컬링 끔 ③ 카메라가 전투 중인 영웅+적 x범위를 담도록 중심·줌 자동 조정(`BattleCamera`, `BattleController.TryGetCombatBounds`), 조우 거리 9→6. **기존 세이브는 삼색이 이미 영입된 상태라 `IdleRpg > Delete Save Data` 필요, 씬은 재빌드 필요** |
+| 2026-10-17 | GPT | 2D 횡스크롤 전환 코드 작성: 정면 스프라이트, XY 진형/Orthographic 카메라/2D 배경·투사체/스프라이트 HUD 초상화 적용. Unity 2022 API 오류(`spriteAlignment`)를 `spritePivot`으로 수정하고, Editor 재로드 후 `Main.unity` 빌드 및 기존 캡처 PNG 16종 생성을 완료 |
+| 2026-10-17 | GPT | 첨부 SD 일러스트 스타일을 바탕으로 영웅 5종·적 3종의 4x5 애니메이션 시트 생성 프롬프트 작성. API 키 설정을 확인하고 8종 생성을 시도했으나 계정 잔여 크레딧 없음(`insufficient_quota`)으로 모두 실패; 크레딧 충전 후 `tmp/imagegen/cat-animation-sheets.jsonl`로 재개 |
+| 2026-11-27 | Claude | Unity 외부 도구 추가: `Tools/GameFactoryBot/` (Discord 기획 검토·작업 분해 봇, Python). `Assets/` 밖이라 Unity 프로젝트·씬·에셋에는 영향 없음. 사용법은 해당 폴더 README |

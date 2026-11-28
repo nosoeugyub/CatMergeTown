@@ -1,0 +1,19 @@
+# 비밀 값 — 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*client_secret*.json
+*service_account*.json
+*token*.json
+
+# 실행 중 생성되는 상태 / 기록 / 로그
+data/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/

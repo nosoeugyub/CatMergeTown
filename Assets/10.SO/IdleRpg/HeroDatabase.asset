@@ -17,6 +17,7 @@ MonoBehaviour:
     displayName: "\uCE58\uC988"
     heroClass: 1
     prefab: {fileID: 3128855014192089941, guid: 12348fc04884c514184365cc4df792af, type: 3}
+    sprite: {fileID: 21300000, guid: d6eb152c2e321d5428030702aac76885, type: 3}
     weaponPrefab: {fileID: 4706811380576737367, guid: 552ca013e4538374396cd484c14da1fb, type: 3}
     themeColor: {r: 1, g: 0.75, b: 0.3, a: 1}
     attack: 14
@@ -37,6 +38,7 @@ MonoBehaviour:
     displayName: "\uC0BC\uC0C9"
     heroClass: 2
     prefab: {fileID: 5724769215849139585, guid: 720e20d598733f74699ef0e5413891c8, type: 3}
+    sprite: {fileID: 21300000, guid: da83806ba367f1549a6eb9a7829bd40f, type: 3}
     weaponPrefab: {fileID: 0}
     themeColor: {r: 0.55, g: 0.85, b: 0.45, a: 1}
     attack: 12
@@ -57,6 +59,7 @@ MonoBehaviour:
     displayName: "\uAE4C\uB9DD"
     heroClass: 0
     prefab: {fileID: 8085252723492411181, guid: 824cb3d3a8a9e6b489447271ad157fad, type: 3}
+    sprite: {fileID: 21300000, guid: a270609edf1a23545acf24e241a61b22, type: 3}
     weaponPrefab: {fileID: 1559889742890632970, guid: cd228ecfb3aac5f4394fbcb3111a3218, type: 3}
     themeColor: {r: 0.55, g: 0.6, b: 0.75, a: 1}
     attack: 7
@@ -77,6 +80,7 @@ MonoBehaviour:
     displayName: "\uB8E8\uB098"
     heroClass: 3
     prefab: {fileID: 6901403761132674612, guid: 6bcde8da7d11c3145b1ffa422536ddff, type: 3}
+    sprite: {fileID: 21300000, guid: c41e124f38ba7ef49989bcb553d79f48, type: 3}
     weaponPrefab: {fileID: 0}
     themeColor: {r: 0.7, g: 0.5, b: 1, a: 1}
     attack: 16
@@ -97,6 +101,7 @@ MonoBehaviour:
     displayName: "\uBAA8\uCC0C"
     heroClass: 4
     prefab: {fileID: 6300174817881983559, guid: 2a1777b46cb191d409ae3f72d74cea05, type: 3}
+    sprite: {fileID: 21300000, guid: fb99ae3650c31c041b2f09e272e3c1ea, type: 3}
     weaponPrefab: {fileID: 0}
     themeColor: {r: 1, g: 0.6, b: 0.75, a: 1}
     attack: 8

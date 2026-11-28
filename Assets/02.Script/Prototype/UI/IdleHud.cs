@@ -209,7 +209,13 @@ namespace IdleRpg
             if (def == null) return;
 
             HeroProgress p = game.GetProgress(def);
-            if (row.chip != null) row.chip.color = def.themeColor;
+            if (row.chip != null)
+            {
+                row.chip.sprite = def.sprite;
+                row.chip.type = Image.Type.Simple;
+                row.chip.preserveAspect = true;
+                row.chip.color = p.unlocked ? Color.white : new Color(0.62f, 0.62f, 0.66f, 1f);
+            }
             if (p.unlocked)
             {
                 row.nameText.text = $"{def.displayName}  <size=22>{IdleGameManager.ClassName(def.heroClass)}</size>  Lv.{p.level}";

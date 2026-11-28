@@ -2,23 +2,19 @@ using UnityEngine;
 
 namespace IdleRpg
 {
-    /// <summary>
-    /// 전투에 참여한 영웅과 적이 모두 화면 안에 들어오도록 x 중심과 거리(줌)를 맞추는 카메라.
-    /// 세로 화면은 가로 시야가 좁아서, 적이 멀리 서 있으면 조금 뒤로 빠진다.
-    /// </summary>
+    /// <summary>2D 횡스크롤 전장을 따라가며 세로 화면에 전투 범위를 맞춘다.</summary>
     public sealed class BattleCamera : MonoBehaviour
     {
         [SerializeField] private BattleController battle;
-        [SerializeField] private Vector3 offset = new Vector3(0f, 9f, -22f);
+        [SerializeField] private Vector3 offset = new Vector3(0f, 0f, -20f);
         [SerializeField] private float followSharpness = 3f;
         [Tooltip("화면 좌우 여백 (월드 단위)")]
         [SerializeField] private float margin = 1.4f;
-        [Tooltip("offset 길이 대비 최소/최대 거리 배율")]
-        [SerializeField] private float minZoom = 0.85f;
-        [SerializeField] private float maxZoom = 1.5f;
+        [SerializeField] private float minSize = 8f;
+        [SerializeField] private float maxSize = 15f;
 
         private Camera cam;
-        private float zoom = 1f;
+        private float viewSize = 9.5f;
 
         public void Setup(BattleController target, Vector3 cameraOffset)
         {
@@ -31,23 +27,25 @@ namespace IdleRpg
         private void LateUpdate()
         {
             if (battle == null) return;
+            if (cam == null) cam = GetComponent<Camera>();
+            if (cam == null) return;
+            cam.orthographic = true;
 
             float centerX = battle.FocusPoint.x;
-            float targetZoom = 1f;
-            if (battle.TryGetCombatBounds(out float minX, out float maxX) && cam != null)
+            float targetSize = minSize;
+            if (battle.TryGetCombatBounds(out float minX, out float maxX))
             {
                 centerX = (minX + maxX) * 0.5f;
                 float halfWidth = (maxX - minX) * 0.5f + margin;
-                // 전장 라인(z=0)에서 halfWidth를 보여주려면 필요한 거리
-                float tanHalf = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * cam.aspect;
-                float needed = halfWidth / Mathf.Max(0.01f, tanHalf);
-                targetZoom = Mathf.Clamp(needed / offset.magnitude, minZoom, maxZoom);
+                targetSize = Mathf.Clamp(halfWidth / Mathf.Max(0.2f, cam.aspect) + 1f, minSize, maxSize);
             }
 
             float k = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
-            zoom = Mathf.Lerp(zoom, targetZoom, k);
-            Vector3 goal = new Vector3(centerX, 0f, 0f) + offset * zoom;
+            viewSize = Mathf.Lerp(viewSize, targetSize, k);
+            cam.orthographicSize = viewSize;
+            Vector3 goal = new Vector3(centerX, battle.FocusPoint.y - 4.5f, offset.z);
             transform.position = Vector3.Lerp(transform.position, goal, k);
+            transform.rotation = Quaternion.identity;
         }
     }
 }

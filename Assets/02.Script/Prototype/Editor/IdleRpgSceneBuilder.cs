@@ -33,6 +33,7 @@ public static class IdleRpgSceneBuilder
     private const string Guards = Suriyun + "Characters/";
     private const string Suntail = "Assets/99.Assets/Suntail Village/Prefabs/";
     private const string FontPath = "Assets/07.Asset/Font/NotoSansCJKkr-Black.otf";
+    private const string SpriteDir = "Assets/02.Script/Prototype/Generated2D";
 
     private const int DataVersion = 2;
     private const float SegmentLength = 20f;
@@ -63,6 +64,12 @@ public static class IdleRpgSceneBuilder
         AnimatorController catController = CreateController(CatControllerPath, CatAnimDir, "IdleA", "Run", "NormalATK", "Shoot", "ATK3", "Damage", "DieA", "Victory");
         AnimatorController sdController = CreateController(SdControllerPath, SdAnimDir, "IdleA", "Run", "ATK1", "Shoot", "ATK3", "Damage", "Die1", "Victory");
 
+        // 3D 원본을 정면 2D 캐릭터 이미지로 구워 런타임에서는 SpriteRenderer만 사용한다.
+        foreach (HeroDefinition hero in database.heroes)
+            hero.sprite = BakeSprite(hero.prefab, "Hero_" + hero.id, catController);
+        EditorUtility.SetDirty(database);
+        AssetDatabase.SaveAssets();
+
         // ----- 계층 루트 -----
         GameObject systems = new GameObject("[Systems]");
         GameObject world = new GameObject("[World]");
@@ -71,6 +78,7 @@ public static class IdleRpgSceneBuilder
         Transform environment = Child(world.transform, "Environment");
         Transform battlefield = Child(world.transform, "Battlefield");
         Transform anchor = Child(battlefield, "PartyAnchor");
+        anchor.position = new Vector3(0f, -1.35f, 0f);
         Transform heroRoot = Child(battlefield, "Heroes");
         Transform enemyRoot = Child(battlefield, "Enemies");
 
@@ -90,12 +98,13 @@ public static class IdleRpgSceneBuilder
             so.FindProperty("enemyRoot").objectReferenceValue = enemyRoot;
             so.FindProperty("heroController").objectReferenceValue = catController;
             so.FindProperty("enemyController").objectReferenceValue = sdController;
+            so.FindProperty("heroHeight").floatValue = 2.2f;
 
             SerializedProperty enemies = so.FindProperty("enemies");
             enemies.arraySize = 2;
-            WriteEnemy(enemies.GetArrayElementAtIndex(0), "왕국 창병", Guards + "Castle Guard/Prefab/M02.prefab", 1.75f, 70f, 4f, 1.4f, 1.5f, 2.6f, false);
-            WriteEnemy(enemies.GetArrayElementAtIndex(1), "왕국 궁병", Guards + "Castle Guard Archer/Prefab/M03.prefab", 1.75f, 45f, 5f, 1.8f, 5.5f, 2.4f, true);
-            WriteEnemy(so.FindProperty("boss"), "경비대장", Guards + "Dragoon/Prefab/F02.prefab", 2.8f, 70f, 8f, 1.4f, 1.9f, 2.2f, false);
+            WriteEnemy(enemies.GetArrayElementAtIndex(0), "왕국 창병", Guards + "Castle Guard/Prefab/M02.prefab", "Enemy_GuardMelee", sdController, 1.75f, 70f, 4f, 1.4f, 1.5f, 2.6f, false);
+            WriteEnemy(enemies.GetArrayElementAtIndex(1), "왕국 궁병", Guards + "Castle Guard Archer/Prefab/M03.prefab", "Enemy_GuardArcher", sdController, 1.75f, 45f, 5f, 1.8f, 5.5f, 2.4f, true);
+            WriteEnemy(so.FindProperty("boss"), "경비대장", Guards + "Dragoon/Prefab/F02.prefab", "Enemy_Boss", sdController, 2.8f, 70f, 8f, 1.4f, 1.9f, 2.2f, false);
         });
 
         SetRefs(manager, so =>
@@ -196,10 +205,12 @@ public static class IdleRpgSceneBuilder
         };
     }
 
-    private static void WriteEnemy(SerializedProperty prop, string displayName, string prefabPath, float height, float hp, float atk, float interval, float range, float speed, bool ranged)
+    private static void WriteEnemy(SerializedProperty prop, string displayName, string prefabPath, string spriteName, RuntimeAnimatorController controller, float height, float hp, float atk, float interval, float range, float speed, bool ranged)
     {
         prop.FindPropertyRelative("displayName").stringValue = displayName;
-        prop.FindPropertyRelative("prefab").objectReferenceValue = LoadPrefab(prefabPath);
+        GameObject prefab = LoadPrefab(prefabPath);
+        prop.FindPropertyRelative("prefab").objectReferenceValue = prefab;
+        prop.FindPropertyRelative("sprite").objectReferenceValue = BakeSprite(prefab, spriteName, controller);
         prop.FindPropertyRelative("height").floatValue = height;
         prop.FindPropertyRelative("maxHp").floatValue = hp;
         prop.FindPropertyRelative("attack").floatValue = atk;
@@ -207,6 +218,82 @@ public static class IdleRpgSceneBuilder
         prop.FindPropertyRelative("range").floatValue = range;
         prop.FindPropertyRelative("moveSpeed").floatValue = speed;
         prop.FindPropertyRelative("ranged").boolValue = ranged;
+    }
+
+    private static Sprite BakeSprite(GameObject prefab, string fileName, RuntimeAnimatorController controller)
+    {
+        if (prefab == null) return null;
+        EnsureFolder(SpriteDir);
+        string pngPath = SpriteDir + "/" + fileName + ".png";
+        string absolutePath = Path.GetFullPath(pngPath);
+        GameObject preview = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        preview.hideFlags = HideFlags.HideAndDontSave;
+        preview.transform.position = Vector3.zero;
+        preview.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+        foreach (Animator animator in preview.GetComponentsInChildren<Animator>(true))
+        {
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.Play("Idle", 0, 0.15f);
+            animator.Update(0.1f);
+        }
+        if (!PrototypeVisuals.TryGetBounds(preview, out Bounds bounds) || bounds.size.y < 0.01f)
+        {
+            Object.DestroyImmediate(preview);
+            Debug.LogWarning("[IdleRpg] 2D 스프라이트를 만들 캐릭터 렌더러가 없습니다: " + prefab.name);
+            return null;
+        }
+
+        GameObject cameraGo = new GameObject("Sprite Bake Camera") { hideFlags = HideFlags.HideAndDontSave };
+        Camera camera = cameraGo.AddComponent<Camera>();
+        foreach (Transform item in preview.GetComponentsInChildren<Transform>(true)) item.gameObject.layer = 31;
+        camera.cullingMask = 1 << 31;
+        camera.orthographic = true;
+        camera.orthographicSize = bounds.size.y * 0.64f;
+        camera.aspect = 1f;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        camera.nearClipPlane = 0.01f;
+        camera.farClipPlane = 100f;
+        camera.transform.position = bounds.center + Vector3.back * Mathf.Max(8f, bounds.size.magnitude * 2f);
+        camera.transform.rotation = Quaternion.identity;
+
+        GameObject lightGo = new GameObject("Sprite Bake Light") { hideFlags = HideFlags.HideAndDontSave };
+        Light light = lightGo.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.25f;
+        light.transform.rotation = Quaternion.Euler(28f, -25f, 0f);
+        camera.targetTexture = new RenderTexture(384, 384, 24, RenderTextureFormat.ARGB32);
+        camera.targetTexture.Create();
+        RenderTexture previous = RenderTexture.active;
+        camera.Render();
+        RenderTexture.active = camera.targetTexture;
+        Texture2D image = new Texture2D(384, 384, TextureFormat.RGBA32, false);
+        image.ReadPixels(new Rect(0f, 0f, 384f, 384f), 0, 0);
+        image.Apply();
+        File.WriteAllBytes(absolutePath, image.EncodeToPNG());
+        RenderTexture.active = previous;
+        camera.targetTexture.Release();
+        Object.DestroyImmediate(camera.targetTexture);
+        Object.DestroyImmediate(image);
+        Object.DestroyImmediate(cameraGo);
+        Object.DestroyImmediate(lightGo);
+        Object.DestroyImmediate(preview);
+
+        AssetDatabase.ImportAsset(pngPath, ImportAssetOptions.ForceSynchronousImport);
+        TextureImporter importer = AssetImporter.GetAtPath(pngPath) as TextureImporter;
+        if (importer != null)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePivot = new Vector2(0.5f, 0f);
+            importer.alphaIsTransparency = true;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(pngPath);
     }
 
     // =====================================================================
@@ -284,16 +371,17 @@ public static class IdleRpgSceneBuilder
             camera = camGo.GetComponent<Camera>();
         }
         camera.clearFlags = CameraClearFlags.SolidColor;
-        camera.backgroundColor = new Color(0.62f, 0.82f, 0.95f);
-        camera.fieldOfView = 40f;
+        camera.backgroundColor = new Color(0.64f, 0.84f, 0.98f);
+        camera.orthographic = true;
+        camera.orthographicSize = 9.5f;
         camera.farClipPlane = 300f;
         // 세로 화면 하단 40%를 UI가 덮으므로 전장이 화면 위쪽에 오도록 조금 더 내려다본다
-        camera.transform.position = new Vector3(2.2f, 0f, 0f) + CameraOffset;
-        camera.transform.rotation = Quaternion.Euler(27f, 0f, 0f);
+        camera.transform.position = new Vector3(0f, -5.85f, -20f);
+        camera.transform.rotation = Quaternion.identity;
 
         BattleCamera follow = camera.GetComponent<BattleCamera>();
         if (follow == null) follow = camera.gameObject.AddComponent<BattleCamera>();
-        follow.Setup(battle, CameraOffset);
+        follow.Setup(battle, new Vector3(0f, 0f, -20f));
 
         foreach (Transform child in camera.transform.Cast<Transform>().ToArray())
             if (child.name == "Backdrop") Object.DestroyImmediate(child.gameObject);
@@ -301,22 +389,17 @@ public static class IdleRpgSceneBuilder
         Light sun = Object.FindObjectsOfType<Light>().FirstOrDefault(l => l.type == LightType.Directional);
         if (sun != null)
         {
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            sun.intensity = 1.2f;
-            sun.shadows = LightShadows.Soft;
+            sun.enabled = false;
         }
         return camera;
     }
 
     private static void BuildEnvironment(Transform parent, Transform cameraTransform)
     {
-        Material grass = SavedMaterial("M_Grass", new Color(0.47f, 0.7f, 0.36f));
-        Material dirt = SavedMaterial("M_Road", new Color(0.78f, 0.64f, 0.44f));
-        var rng = new System.Random(11);
-
-        string[] trees = { Voxel + "Tree_A.prefab", Voxel + "Tree_B.prefab", Suriyun + "Pspsps/Prefab/Environment/Tree_A.prefab" };
-        string[] small = { Voxel + "Rock_A.prefab", Voxel + "Rock_B.prefab", Voxel + "Flower_A.prefab", Voxel + "Flower_B.prefab", Voxel + "Mushroom_A.prefab", Suriyun + "Pspsps/Prefab/Environment/Grass_A.prefab" };
-
+        Material soil = TwoDMaterial("M_2D_Ground", new Color(0.57f, 0.37f, 0.24f));
+        Material grass = TwoDMaterial("M_2D_Grass", new Color(0.31f, 0.67f, 0.34f));
+        Material grassLight = TwoDMaterial("M_2D_GrassLight", new Color(0.48f, 0.79f, 0.38f));
+        Material trunk = TwoDMaterial("M_2D_Trunk", new Color(0.39f, 0.24f, 0.15f));
         Transform[] segments = new Transform[SegmentCount];
         for (int s = 0; s < SegmentCount; s++)
         {
@@ -324,47 +407,39 @@ public static class IdleRpgSceneBuilder
             Transform seg = Child(parent, "Segment " + s);
             seg.position = new Vector3(x0, 0f, 0f);
             segments[s] = seg;
-
-            // 조각 원점 기준 로컬 배치 (x: 0~SegmentLength)
-            Block(seg, "Ground", new Vector3(x0 + SegmentLength * 0.5f, -0.5f, 7f), new Vector3(SegmentLength + 0.05f, 1f, 46f), grass);
-            Block(seg, "Road", new Vector3(x0 + SegmentLength * 0.5f, 0.005f, 0f), new Vector3(SegmentLength + 0.05f, 0.02f, 5f), dirt);
-
-            for (int i = 0; i < 4; i++)
+            float center = SegmentLength * 0.5f;
+            Block2D(seg, "Soil", new Vector3(center, -4.25f, 6f), new Vector2(SegmentLength + 0.1f, 5.8f), soil);
+            Block2D(seg, "Grass", new Vector3(center, -1.35f, 5f), new Vector2(SegmentLength + 0.1f, 0.22f), grass);
+            Block2D(seg, "Grass Highlight", new Vector3(center, -1.21f, 4.9f), new Vector2(SegmentLength + 0.1f, 0.08f), grassLight);
+            for (int i = 0; i < 5; i++)
             {
-                float x = x0 + (i + 0.5f) * SegmentLength / 4f + (float)(rng.NextDouble() - 0.5) * 3f;
-                float z = 8f + (float)rng.NextDouble() * 9f;
-                Place(seg, trees[rng.Next(trees.Length)], new Vector3(x, 0f, z), (float)rng.NextDouble() * 360f, 3.2f + (float)rng.NextDouble() * 1.6f);
+                float x = 2f + i * 4f + (s % 2 == 0 ? 0.5f : 1.5f);
+                Block2D(seg, "Flower Stem " + i, new Vector3(x, -1.02f, 3.8f), new Vector2(0.035f, 0.28f), grass);
+                Circle2D(seg, "Flower " + i, new Vector3(x, -0.86f, 3.7f), new Vector2(0.16f, 0.16f), i % 2 == 0 ? new Color(1f, 0.83f, 0.3f) : new Color(1f, 0.65f, 0.73f), 8);
             }
             for (int i = 0; i < 2; i++)
             {
-                float x = x0 + (float)rng.NextDouble() * SegmentLength;
-                Place(seg, trees[rng.Next(trees.Length)], new Vector3(x, 0f, -9.5f - (float)rng.NextDouble() * 3f), (float)rng.NextDouble() * 360f, 2.8f);
+                float x = 5f + i * 10f + (s % 2) * 3f;
+                Block2D(seg, "Tree Trunk " + i, new Vector3(x, -0.16f, 4f), new Vector2(0.3f, 1.7f), trunk);
+                Circle2D(seg, "Tree Canopy A " + i, new Vector3(x, 0.9f, 3.8f), new Vector2(2.2f, 2.1f), new Color(0.25f, 0.58f, 0.3f), 9);
+                Circle2D(seg, "Tree Canopy B " + i, new Vector3(x - 0.55f, 0.62f, 3.7f), new Vector2(1.5f, 1.55f), new Color(0.36f, 0.69f, 0.34f), 10);
             }
-            for (int i = 0; i < 7; i++)
-            {
-                float x = x0 + (float)rng.NextDouble() * SegmentLength;
-                float z = rng.NextDouble() < 0.5 ? 3.2f + (float)rng.NextDouble() * 4f : -3.2f - (float)rng.NextDouble() * 5f;
-                Place(seg, small[rng.Next(small.Length)], new Vector3(x, 0f, z), (float)rng.NextDouble() * 360f, 0.4f + (float)rng.NextDouble() * 0.5f);
-            }
-            for (int i = 0; i < 4; i++)
-                Place(seg, Voxel + "Fence_Wood_A.prefab", new Vector3(x0 + 2.5f + i * 5f, 0f, 3f), 0f, 0.8f);
         }
-
         ScrollingGround scroller = parent.gameObject.AddComponent<ScrollingGround>();
         scroller.Setup(segments, SegmentLength, cameraTransform);
 
-        // 먼 산: 카메라 자식으로 두어 같이 움직인다
         Transform backdrop = new GameObject("Backdrop").transform;
         backdrop.position = cameraTransform.position;
         backdrop.SetParent(cameraTransform, true);
-        for (int i = 0; i < 3; i++)
+        Material hill = TwoDMaterial("M_2D_Hill", new Color(0.39f, 0.72f, 0.42f));
+        Material hillBack = TwoDMaterial("M_2D_HillBack", new Color(0.52f, 0.79f, 0.48f));
+        for (int i = 0; i < 5; i++)
         {
-            Vector3 pos = new Vector3(cameraTransform.position.x - 45f + i * 45f, 0f, 75f + (i % 2) * 10f);
-            GameObject mountain = Place(null, Suntail + "Mountains/Mountain_" + (i + 1) + ".prefab", pos, i * 70f, 22f + i * 4f);
-            if (mountain != null) mountain.transform.SetParent(backdrop, true);
+            float x = -22f + i * 12f;
+            Circle2D(backdrop, "Far Hill " + i, new Vector3(x, 4.6f + (i % 2) * 0.5f, 30f), new Vector2(16f, 7f), hillBack.color, 1);
+            Circle2D(backdrop, "Near Hill " + i, new Vector3(x + 4f, 3.2f + (i % 2) * 0.3f, 28f), new Vector2(14f, 5.5f), hill.color, 2);
         }
     }
-
     // =====================================================================
     // UI (세로 1080x1920)
     // =====================================================================
@@ -460,10 +535,10 @@ public static class IdleRpgSceneBuilder
     {
         RectTransform row = Panel(parent, "Hero Row " + index, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0.06f));
         var view = new HeroRowView { root = row.gameObject };
-        view.chip = Panel(row, "Chip", new Vector2(0f, 0.1f), new Vector2(0f, 0.9f), new Vector2(14f, 0f), new Vector2(16f, 0f), Color.white).GetComponent<Image>();
-        view.nameText = Label(row, "Name", "영웅", 30, TextAnchor.LowerLeft, new Vector2(0f, 0.5f), new Vector2(0.75f, 1f), Color.white, 40f);
+        view.chip = Panel(row, "Chip", new Vector2(0f, 0.1f), new Vector2(0.12f, 0.9f), new Vector2(12f, 0f), new Vector2(-18f, 0f), Color.white).GetComponent<Image>();
+        view.nameText = Label(row, "Name", "영웅", 30, TextAnchor.LowerLeft, new Vector2(0f, 0.5f), new Vector2(0.75f, 1f), Color.white, 132f);
         view.nameText.supportRichText = true;
-        view.statText = Label(row, "Stats", "", 22, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(0.75f, 0.5f), new Color(0.78f, 0.82f, 0.86f), 40f, -4f);
+        view.statText = Label(row, "Stats", "", 22, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(0.75f, 0.5f), new Color(0.78f, 0.82f, 0.86f), 132f, -4f);
         view.action = MakeButton(row, "Action", "레벨업", new Vector2(0.76f, 0.1f), new Vector2(0.99f, 0.9f), 24);
         return view;
     }
@@ -580,6 +655,41 @@ public static class IdleRpgSceneBuilder
         block.GetComponent<Renderer>().sharedMaterial = material;
         Object.DestroyImmediate(block.GetComponent<Collider>());
         return block;
+    }
+
+    private static Material TwoDMaterial(string name, Color color)
+    {
+        Material material = SavedMaterial(name, color);
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader != null) material.shader = shader;
+        material.color = color;
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static void Block2D(Transform parent, string name, Vector3 localPosition, Vector2 size, Material material)
+    {
+        GameObject block = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        block.name = name;
+        block.transform.SetParent(parent, false);
+        block.transform.localPosition = localPosition;
+        block.transform.localScale = new Vector3(size.x, size.y, 1f);
+        block.GetComponent<Renderer>().sharedMaterial = material;
+        Object.DestroyImmediate(block.GetComponent<Collider>());
+    }
+
+    private static void Circle2D(Transform parent, string name, Vector3 localPosition, Vector2 size, Color color, int order)
+    {
+        GameObject shape = new GameObject(name);
+        shape.transform.SetParent(parent, false);
+        shape.transform.localPosition = localPosition;
+        shape.transform.localScale = new Vector3(size.x, size.y, 1f);
+        SpriteRenderer renderer = shape.AddComponent<SpriteRenderer>();
+        renderer.sprite = uiSprite;
+        renderer.color = color;
+        renderer.sortingOrder = order;
     }
 
     private static Transform Child(Transform parent, string name)
