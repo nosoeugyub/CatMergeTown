@@ -19,12 +19,20 @@ namespace CatMergeTown.Augments
         public int rerollsLeft;
         public List<string> pendingCandidateIds = new List<string>();
 
+        /// <summary>충족해 선택 요청을 만든 등장 기준 (villages.csv augment_thresholds 인덱스, 충족 순서). T-015.</summary>
+        public List<int> triggeredThresholds = new List<int>();
+
+        /// <summary>triggeredThresholds 중 앞에서부터 선택을 마친 요청 수. 나머지가 대기 중인 증강 선택 요청 큐다.</summary>
+        public int resolvedRequests;
+
         public VillageAugmentState Clone() => new VillageAugmentState
         {
             villageId = villageId,
             selectedIds = new List<string>(selectedIds ?? new List<string>()),
             rerollsLeft = rerollsLeft,
             pendingCandidateIds = new List<string>(pendingCandidateIds ?? new List<string>()),
+            triggeredThresholds = new List<int>(triggeredThresholds ?? new List<int>()),
+            resolvedRequests = resolvedRequests,
         };
     }
 

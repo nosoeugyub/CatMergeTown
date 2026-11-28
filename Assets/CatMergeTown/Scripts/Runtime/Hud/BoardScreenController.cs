@@ -33,9 +33,29 @@ namespace CatMergeTown.Hud
         [Tooltip("확률 판정(증강 bonus_output·extra_recipe·merge_luck) 난수 시드. 0 이면 고정하지 않는다 (재현·QA 용)")]
         [SerializeField] private int randomSeed;
 
+        [Tooltip("증강 선택 요청이 대기 중이면 보드 입력을 막는다 (M7 입장 증강: 보드 조작 전에 선택). " +
+                 "AugmentSelectionRequested 를 받는 선택 화면이 있을 때만 막는다")]
+        [SerializeField] private bool blockBoardWhileAugmentPending = true;
+
         private BoardGeneratorController _generators;
         private MergeRules _mergeRules;
         private bool _subscribed;
+        private CanvasGroup _boardGroup;
+
+        /// <summary>증강 상태 저장소. null 이면 기기 저장 (PlayerPrefs). 테스트는 메모리 저장소를 넣는다. 다음 마을 연결부터 적용.</summary>
+        public IAugmentStateStore AugmentStore { get; set; }
+
+        /// <summary>증강 등장 시점 트리거·선택 요청 큐 (M7, T-015).</summary>
+        public AugmentTriggerService AugmentTriggers { get; private set; }
+
+        /// <summary>
+        /// 증강 선택 화면을 열어야 한다 (요청이 큐 맨 앞이 됨). 받는 쪽은 AugmentTriggers.OpenCurrent 로 후보를 받고 Choose 로 고른다.
+        /// 마을 연결 중(입장 증강·저장 복원)에도 보내므로, 늦게 붙는 화면은 AugmentTriggers.TryGetCurrent 로 대기 요청을 확인한다.
+        /// </summary>
+        public event System.Action<AugmentRequest> AugmentSelectionRequested;
+
+        /// <summary>지금 증강 선택 때문에 보드 입력이 막혀 있다.</summary>
+        public bool IsBoardBlockedByAugment { get; private set; }
 
         /// <summary>난수 시드 (0 = 고정 안 함). 다음 마을 연결부터 적용된다.</summary>
         public int RandomSeed
@@ -134,7 +154,7 @@ namespace CatMergeTown.Hud
             var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
 
             // 증강(M7): 마을마다 새로 만든다. 선택 화면은 증강 선택 작업에서 Augments.Select 로 연결한다.
-            Augments = new AugmentService(db, board.VillageId, new PlayerPrefsAugmentStateStore());
+            Augments = new AugmentService(db, board.VillageId, AugmentStore ?? new PlayerPrefsAugmentStateStore());
             if (_generators != null) _generators.Modifiers = Augments; // 속도 + 출력(bonus_output·extra_recipe)
             if (model.MergeRules == null) model.MergeRules = new MergeRules(db);
             _mergeRules = model.MergeRules;
@@ -163,6 +183,44 @@ namespace CatMergeTown.Hud
             if (restoreView != null) restoreView.Bind(Restore, db.Config);
             if (hud != null) hud.Bind(Gold, Orders, Restore);
             if (orderPanel != null) orderPanel.Bind(Orders, model, db, NpcName);
+
+            // 증강 등장 시점 (T-015): 주문 완료·복구율 기준은 OrderCompleted 에서, 입장 증강은 여기서 (보드 조작 전).
+            AugmentTriggers = new AugmentTriggerService(db, Orders, Augments);
+            AugmentTriggers.RequestOpened += OnAugmentRequestOpened;
+            AugmentTriggers.RequestResolved += OnAugmentRequestResolved;
+            AugmentTriggers.EnterVillage();
+            UpdateBoardBlock();
+        }
+
+        private void OnAugmentRequestOpened(AugmentRequest request)
+        {
+            UpdateBoardBlock();
+            if (AugmentSelectionRequested == null)
+                Debug.Log($"[CatMergeTown] {request} — 증강 선택 화면이 연결되지 않았다");
+            AugmentSelectionRequested?.Invoke(request);
+        }
+
+        private void OnAugmentRequestResolved(AugmentRequest request, string augId) => UpdateBoardBlock();
+
+        private void UpdateBoardBlock()
+        {
+            bool block = blockBoardWhileAugmentPending && AugmentSelectionRequested != null &&
+                         AugmentTriggers != null && AugmentTriggers.HasPendingRequest;
+            SetBoardBlocked(block);
+        }
+
+        private void SetBoardBlocked(bool block)
+        {
+            IsBoardBlockedByAugment = block;
+            if (board == null) return;
+            if (_boardGroup == null)
+            {
+                if (!block) return;
+                _boardGroup = board.GetComponent<CanvasGroup>();
+                if (_boardGroup == null) _boardGroup = board.gameObject.AddComponent<CanvasGroup>();
+            }
+            _boardGroup.blocksRaycasts = !block;
+            _boardGroup.interactable = !block;
         }
 
         private string NpcName(string npcId)
@@ -188,6 +246,14 @@ namespace CatMergeTown.Hud
             if (orderPanel != null) orderPanel.Unbind();
             if (restoreView != null) restoreView.Unbind();
             if (dialogue != null) dialogue.Unbind();
+            if (AugmentTriggers != null)
+            {
+                AugmentTriggers.RequestOpened -= OnAugmentRequestOpened;
+                AugmentTriggers.RequestResolved -= OnAugmentRequestResolved;
+                AugmentTriggers.Dispose();
+                AugmentTriggers = null;
+            }
+            SetBoardBlocked(false);
             if (Restore != null)
             {
                 Restore.VillageCompleted -= OnVillageCompleted;

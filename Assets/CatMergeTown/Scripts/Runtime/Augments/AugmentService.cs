@@ -23,6 +23,12 @@ namespace CatMergeTown.Augments
 
         /// <summary>다른 마을 전용 풀의 증강 (이 마을 풀 또는 대체 풀만 고를 수 있다).</summary>
         WrongPool,
+
+        /// <summary>대기 중인 증강 선택 요청이 없다 (AugmentTriggerService.Choose).</summary>
+        NoRequest,
+
+        /// <summary>지금 화면의 후보가 아니다 (AugmentTriggerService.Choose).</summary>
+        NotCandidate,
     }
 
     /// <summary>상한(cap_group)을 합산하는 범위 (메커닉 §3: 생산기별 / 합).</summary>
@@ -94,6 +100,11 @@ namespace CatMergeTown.Augments
                     .Where(id => id != null && _db.GetAugment(id) != null)
                     .Distinct()
                     .ToList();
+                _state.triggeredThresholds = (_state.triggeredThresholds ?? new List<int>())
+                    .Where(i => i >= 0)
+                    .Distinct()
+                    .ToList();
+                _state.resolvedRequests = Math.Max(0, Math.Min(_state.resolvedRequests, _state.triggeredThresholds.Count));
             }
             else
             {
@@ -200,6 +211,36 @@ namespace CatMergeTown.Augments
             Persist();
             Changed?.Invoke();
             return drawn;
+        }
+
+        // ───────── 등장 기준·선택 요청 큐 (T-015, AugmentTriggerService 가 쓴다) ─────────
+
+        /// <summary>충족해 선택 요청을 만든 등장 기준 인덱스 (villages.csv augment_thresholds 순서 번호, 충족 순서).</summary>
+        public IReadOnlyList<int> TriggeredThresholds => _state.triggeredThresholds;
+
+        /// <summary>선택을 마친 요청 수. TriggeredThresholds 의 앞에서부터 센다.</summary>
+        public int ResolvedRequestCount => _state.resolvedRequests;
+
+        public bool IsThresholdTriggered(int index) => _state.triggeredThresholds.Contains(index);
+
+        /// <summary>등장 기준을 충족으로 기록해 선택 요청 큐 끝에 넣는다. 이미 기록된 기준이면 false.</summary>
+        public bool MarkThresholdTriggered(int index)
+        {
+            if (index < 0 || IsThresholdTriggered(index)) return false;
+            _state.triggeredThresholds.Add(index);
+            Persist();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>큐 맨 앞 선택 요청을 처리 완료로 표시한다. 대기 중 요청이 없으면 false.</summary>
+        public bool MarkRequestResolved()
+        {
+            if (_state.resolvedRequests >= _state.triggeredThresholds.Count) return false;
+            _state.resolvedRequests++;
+            Persist();
+            Changed?.Invoke();
+            return true;
         }
 
         /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>
