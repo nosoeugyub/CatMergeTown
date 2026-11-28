@@ -1,5 +1,6 @@
 using CatMergeTown.Board;
 using CatMergeTown.Data;
+using CatMergeTown.Generators;
 using CatMergeTown.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -18,7 +19,7 @@ namespace CatMergeTown.Editor
     {
         public const string BoardObjectName = "MergeBoard";
 
-        private const string AutoSessionKey = "CatMergeTown.BoardSceneChecked";
+        private const string AutoSessionKey = "CatMergeTown.BoardSceneChecked.v2"; // v2: 생산기 컨트롤러 추가 (T-008)
 
         // 메인 씬은 있는데 보드가 없으면 에디터 로드 시 한 번 넣는다.
         // 메인 씬을 Additive 로 열어 고치고 닫으므로 지금 열린 씬은 건드리지 않는다.
@@ -44,7 +45,7 @@ namespace CatMergeTown.Editor
 
             bool has = false;
             foreach (var go in scene.GetRootGameObjects())
-                if (go.GetComponentInChildren<BoardView>(true) != null) has = true;
+                if (go.GetComponentInChildren<BoardGeneratorController>(true) != null) has = true; // T-008: 보드 + 생산기 처리
 
             if (!has && AddToScene(scene, CatMergeTownDataAssets.EnsureAssets()) != null)
             {
@@ -114,6 +115,10 @@ namespace CatMergeTown.Editor
             if (view == null) view = boardGo.AddComponent<BoardView>(); // ?? 는 Unity 가짜 null 때문에 쓰지 않는다
             view.DataSource = source;
             EditorUtility.SetDirty(view);
+
+            // 생산기 탭(M3) 처리
+            if (boardGo.GetComponent<BoardGeneratorController>() == null)
+                boardGo.AddComponent<BoardGeneratorController>();
             return view;
         }
     }

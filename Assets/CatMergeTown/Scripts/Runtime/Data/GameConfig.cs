@@ -71,6 +71,19 @@ namespace CatMergeTown.Data
         [Tooltip("N — 마지막 복구율 증강 기준을 넘은 뒤 남아야 하는 필수 주문 수 (컨셉 §2 완료 직전 증강 방지, 레벨 §2 N=2)")]
         [Min(0)] public int minOrdersAfterLastAugment = 2;
 
+        [Header("M6 복구 연출 (콘텐츠 §2-5)")]
+        [Tooltip("복구 단계 전환 연출 길이(초) — 중간 단계(40%) 전환. 콘텐츠 §2-5 = 2초")]
+        [Min(0f)] public float restoreStageTransitionSec = 2f;
+
+        [Tooltip("복구 완료 연출 길이(초) — 마지막 단계(100%). 콘텐츠 §2-5 = 4초")]
+        [Min(0f)] public float restoreCompleteSec = 4f;
+
+        [Tooltip("복구 단계 전환(중간) 연출을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 스킵 없음")]
+        public bool restoreStageSkippable = false;
+
+        [Tooltip("복구 완료(100%) 연출을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
+        public bool restoreCompleteSkippable = true;
+
         [Header("M8 광고")]
         [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
         [Range(0, 10)] public int adDailyLimit = 5;

@@ -17,7 +17,7 @@
 
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
-  필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`)은 있으면 읽는다.
+  필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`, `restore_stages`)은 있으면 읽는다.
 - 설정: `Data/GameConfig.asset` — §3 수치(보드 크기, 에너지, 생산기 기본 생산량·쿨타임, 인벤토리, 동시 주문, 리롤, 증강 상한, 광고 횟수, 개발 시간 배율).
   인스펙터 슬라이더 범위 = §3 "범위" 열. 런타임 코드는 값을 복사하지 않고 이 에셋에서 매번 읽는다.
 - 묶음: `Data/GameDataSource.asset` (CSV 5개 + GameConfig). 코드: `GameDatabase.Load(source)` → `DataValidator.Validate(db)`.
@@ -38,6 +38,7 @@
 | 아이템×수량 (req, start_items) | `체인:단계x수량`, 여러 개는 `;` | `B:2x2;A:3x1` |
 | board_layout | `gen_id` 또는 `gen_id@x,y`, `;` 구분 | `wheat_basket` |
 | augment_thresholds | `entry` / `after_order:n` / 복구율 숫자, `;` 구분 | `after_order:1;50` |
+| villages.restore_stages | 복구 연출 단계 기준 복구율, 0 시작·100 끝·오름차순, `;` 구분 | `0;40;100` |
 | augments.pool | `village_id` 또는 `fallback` | `V01` |
 | augments.target | bonus_output·cooldown_down·capacity_up = `gen_id`/`*`, extra_recipe = `gen_id>chain_id`, merge_luck = `chain_id`/`*`, return_on_deliver = `chain_id`/`*`/`most_used`, order_discount = `체인:단계`, gold_up·stage_gold_up = `*` | `tool_box>A` |
 | augments.valid_orders | 주문 번호, 범위, `;` 구분, 전부 = `*` (대체 증강은 `*` 만) | `1-6`, `4`, `*` |
@@ -58,6 +59,18 @@
 - 에셋: `Data/DialogueDataSource.asset` — 메뉴 `CatMergeTown/Data/Create or Relink Dialogue Assets` (없으면 에디터 로드 시 자동 생성). `Art/Characters/Nxx_이름_기본|웃음.png` 를 주민 스탠딩으로 연결한다. 검증: `CatMergeTown/Data/Validate Dialogue`.
 - 코드: `Scripts/Runtime/Dialogue/` — `OrderDialogueDirector`(OrderService 열림→요청, 납품→감사 대사 대기열. 감사가 다음 주문 요청보다 먼저), `NpcDialogueView`(스탠딩 + 이름표 + 대사, 누르면 다음 줄. 스탠딩이 없으면 어두운 실루엣 + 이름표).
 - 씬: 메뉴 `CatMergeTown/Setup/Add Npc Dialogue To Main Scene` → `NpcDialogue`. 게임 코드에서 `view.Bind(orderService)` 후 `StartVillage()`.
+
+## 마을 복구 M6 (T-010)
+- 코드: `Scripts/Runtime/Restore/`
+  - `RestoreService` — 복구율(= `OrderProgress.RestorePct`, 완료한 필수 주문 restore_pct 합)과 단계 판정.
+    `OrderService.OrderCompleted` 마다 단계를 다시 보고, 바뀌면 `StageChanged`, 모든 필수 주문 완료 시 `VillageCompleted` 를 **1회** 보낸다
+    (저장 복원으로 이미 완료된 마을은 다시 보내지 않는다). 스테이지 보상 지급·로비 이동은 이 이벤트를 받는 쪽(마을 흐름 작업)에서 한다.
+  - `RestorePresentation` — 연출 시간 진행 (순수 로직). 중간 전환 = `GameConfig.restoreStageTransitionSec`(2초)·스킵 없음,
+    완료 = `restoreCompleteSec`(4초)·탭 스킵 (`restoreStageSkippable`/`restoreCompleteSkippable`). 연이어 바뀌면 차례로 재생.
+  - `RestoreSceneView` — 화면 위쪽 대표 장소. 배경 + 이전/다음 단계 레이어를 교차 전환한다. 완료 연출 중에만 전체 화면 탭 영역(`RestoreSkipOverlay`)이 켜진다.
+    `Bind(restoreService, config)` 로 연결. 연출은 `Time.unscaledDeltaTime` 으로 흐른다 (게임 시간 배율 무관).
+  - `RestoreArtSet` (`Data/RestoreArtSet.asset`) — 마을별 단계 그림. `Art/Restore/ch1_*` → V01, `ch2_*` → V02 (파일 이름 순 = 단계 0·1·2).
+- 씬: 메뉴 `CatMergeTown/Setup/Add Restore Area To Main Scene` (아트셋 다시 연결 포함). 메인 씬에 `RestoreArea` 가 없으면 에디터 로드 시 자동 추가.
 
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
