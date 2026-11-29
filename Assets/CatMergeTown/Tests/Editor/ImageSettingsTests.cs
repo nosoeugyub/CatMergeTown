@@ -343,29 +343,78 @@ namespace CatMergeTown.Tests
             }
         }
 
+        /// <summary>씬·에셋을 만드는 준비 단계와 마지막 검사 단계 — 씬 오브젝트(Image)를 만들지 않으므로 다시 조립 테스트에서 뺀다.</summary>
+        private static readonly string[] NonSceneAssemblerSteps = { "씬·폴더", "시간 배율 설정", "데이터 에셋", "대사 에셋", "Image 설정" };
+
+        /// <summary>
+        /// 씬 조립(CatMergeTownSceneAssembler.Steps)의 각 단계를 저장 없이 다시 실행하는 방법. 이름은 Steps 와 같다.
+        /// 메뉴 함수는 씬을 Single 로 열고 저장하므로, 같은 일을 하는 AddToScene(scene, …) 을 열린 씬에 직접 부른다.
+        /// 프리팹 단계는 저장 전 내용(BuildPrefabContents)을 만들어 돌려준다 — 부른 쪽이 검사하고 지운다.
+        /// </summary>
+        private const string PrefabStep = "증강 화면 프리팹";
+
+        private static (string name, Func<Scene, Object> run)[] ReassembleSteps() => new (string, Func<Scene, Object>)[]
+        {
+            ("머지 보드", s => CatMergeTownBoardSceneSetup.AddToScene(s, CatMergeTownDataAssets.EnsureAssets())),
+            ("보드 화면 HUD", s => CatMergeTownBoardScreenSetup.AddToScene(s)),
+            ("마을 인벤토리", s => CatMergeTownInventorySceneSetup.AddToScene(s)),
+            ("광고·에너지 바", s => CatMergeTownAdSceneSetup.AddToScene(s)),
+            (PrefabStep, s => CatMergeTownAugmentScreenSetup.BuildPrefabContents()),
+            ("증강 화면", s => CatMergeTownAugmentScreenSetup.AddToScene(s)),
+            ("복구 장면", s => CatMergeTownRestoreSceneSetup.AddToScene(s, CatMergeTownRestoreSceneSetup.EnsureArtSet(false))),
+            ("기기 저장", s => CatMergeTownSaveSetup.AddToScene(s)),
+            ("타이틀·로비", s => CatMergeTownLobbySceneSetup.AddToScene(s, CatMergeTownLobbySceneSetup.EnsureLayout(false))),
+            ("마을 완료 화면", s => CatMergeTownVillageCompleteSetup.AddToScene(s)),
+            ("오프닝", s => CatMergeTownOpeningSetup.AddToScene(s, CatMergeTownOpeningSetup.EnsureScript(false))),
+            ("주민 대사", s => CatMergeTownDialogueAssets.AddToScene(s, CatMergeTownDialogueAssets.EnsureAssets())),
+            ("튜토리얼", s => CatMergeTownTutorialSetup.AddToScene(s, CatMergeTownTutorialSetup.EnsureScript(false))),
+            ("사운드·이펙트", s => CatMergeTownAudioSetup.AddToScene(s)),
+            ("보드 화면 배경", s => CatMergeTownBoardBackgroundSetup.AddToScene(s)),
+        };
+
+        private static string[] AssemblerStepNames()
+        {
+            var field = typeof(CatMergeTownSceneAssembler).GetField("Steps", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "CatMergeTownSceneAssembler.Steps");
+            var steps = (Array)field.GetValue(null);
+            return steps.Cast<object>().Select(s => (string)s.GetType().GetField("Item1").GetValue(s)).ToArray();
+        }
+
+        [Test]
+        public void ReassembleTest_CoversEveryAssemblerSceneStep()
+        {
+            var expected = AssemblerStepNames().Except(NonSceneAssemblerSteps).ToList();
+            var covered = ReassembleSteps().Select(s => s.name).ToList();
+            CollectionAssert.AreEqual(expected, covered,
+                "씬 조립에 단계를 더하거나 바꾸면 ImageSettingsTests.ReassembleSteps 에도 같은 순서로 넣는다 (다시 조립 테스트 범위)");
+        }
+
         [Test]
         public void MainScene_ReassembleSteps_StillFollowSpec()
         {
             var scene = OpenMainScene();
+            var report = new Report();
             try
             {
-                // 씬 조립 단계 중 Image 를 씬에 저장하는 것들을 다시 실행한다 (저장하지 않음 — 닫을 때 버린다)
-                var steps = new (string name, Func<object> run)[]
+                // 씬 조립 단계 전체를 조립과 같은 순서로 다시 실행한다 (저장하지 않음 — 닫을 때 버린다)
+                foreach (var (name, run) in ReassembleSteps())
                 {
-                    ("광고·에너지 바", () => CatMergeTownAdSceneSetup.AddToScene(scene)),
-                    ("마을 인벤토리", () => CatMergeTownInventorySceneSetup.AddToScene(scene)),
-                    ("보드 화면 HUD", () => CatMergeTownBoardScreenSetup.AddToScene(scene)),
-                    ("마을 완료 화면", () => CatMergeTownVillageCompleteSetup.AddToScene(scene)),
-                    ("사운드·설정 화면", () => CatMergeTownAudioSetup.AddToScene(scene)),
-                    ("보드 화면 배경", () => CatMergeTownBoardBackgroundSetup.AddToScene(scene)),
-                };
-                foreach (var (name, run) in steps)
-                    Assert.IsNotNull(run(), $"조립 단계 '{name}' 실패");
+                    var result = run(scene);
+                    Assert.IsNotNull(result, $"조립 단계 '{name}' 실패");
+                    if (name == PrefabStep && result is GameObject loose)
+                    {
+                        // 프리팹 다시 만들기: 저장할 내용과 그 내용이 만드는 화면을 검사하고 지운다
+                        _cleanup.Add(loose);
+                        Assert.AreEqual(0, CatMergeTownImageSettings.ApplyTo(loose), $"'{name}': 'Image 설정' 단계가 바꿀 것이 없어야 한다");
+                        report.Check(loose, $"다시 만든 프리팹({name})");
+                        BuildRuntimeUi(new[] { loose }, new List<string>());
+                        report.Check(loose, $"다시 만든 프리팹({name}, 만든 화면)");
+                    }
+                }
 
                 Assert.AreEqual(0, CatMergeTownImageSettings.ApplyTo(scene),
                     "조립 코드가 이미 규격대로 만들었으므로 마지막 'Image 설정' 단계가 바꿀 것이 없어야 한다");
 
-                var report = new Report();
                 CheckSceneWithRuntimeUi(scene, report);
                 // 두 번 만들어도 (이미 있으면 그대로) 같은 결과
                 BuildRuntimeUi(scene.GetRootGameObjects(), new List<string>());
@@ -381,12 +430,8 @@ namespace CatMergeTown.Tests
         [Test]
         public void Assembler_EndsWithImageSettingsStep()
         {
-            var field = typeof(CatMergeTownSceneAssembler).GetField("Steps", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.IsNotNull(field, "CatMergeTownSceneAssembler.Steps");
-            var steps = (Array)field.GetValue(null);
-            var last = steps.GetValue(steps.Length - 1);
-            var name = (string)last.GetType().GetField("Item1").GetValue(last);
-            Assert.AreEqual("Image 설정", name, "씬 조립 마지막 단계에서 저장된 Image 를 다시 맞춘다");
+            var names = AssemblerStepNames();
+            Assert.AreEqual("Image 설정", names[names.Length - 1], "씬 조립 마지막 단계에서 저장된 Image 를 다시 맞춘다");
         }
 
         // ───────── 프리팹 ─────────

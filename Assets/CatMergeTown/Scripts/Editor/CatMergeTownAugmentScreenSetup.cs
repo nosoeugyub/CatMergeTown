@@ -97,21 +97,28 @@ namespace CatMergeTown.Editor
             if (existing != null && !rebuild) return existing;
 
             CatMergeTownSceneBuilder.EnsureFolders();
-            var go = new GameObject(ObjectName, typeof(RectTransform));
+            var go = BuildPrefabContents();
             try
             {
-                var rt = (RectTransform)go.transform;
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.offsetMin = rt.offsetMax = Vector2.zero;
-                var view = go.AddComponent<AugmentSelectionView>();
-                ApplyArt(view);
                 return PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
             }
             finally
             {
                 Object.DestroyImmediate(go);
             }
+        }
+
+        /// <summary>프리팹에 저장할 내용(저장 전 오브젝트)을 만든다. 부른 쪽이 지운다. 테스트는 이것으로 "프리팹 다시 만들기"를 저장 없이 확인한다.</summary>
+        public static GameObject BuildPrefabContents()
+        {
+            var go = new GameObject(ObjectName, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var view = go.AddComponent<AugmentSelectionView>();
+            ApplyArt(view);
+            return go;
         }
 
         /// <summary>BoardScreenController 를 찾아 캔버스 아래에 프리팹 인스턴스를 놓고 연결한다. 이미 있으면 연결만 맞춘다.</summary>
