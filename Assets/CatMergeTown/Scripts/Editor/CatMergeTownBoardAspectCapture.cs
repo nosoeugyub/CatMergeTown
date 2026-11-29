@@ -41,6 +41,7 @@ namespace CatMergeTown.Editor
 
         private const string ActiveKey = "CatMergeTown.T048Capture.Active";
         private const string BatchKey = "CatMergeTown.T048Capture.Batch";
+        private const string CountKey = "CatMergeTown.T048Capture.Count";
         private const int WarmupFrames = 120;
         private const int SettleFrames = 6;
         private const int TimeoutFrames = 6000;
@@ -236,6 +237,7 @@ namespace CatMergeTown.Editor
             if (_rt != null) { _rt.Release(); UnityEngine.Object.Destroy(_rt); }
             _cam = null;
             _rt = null;
+            SessionState.SetInt(CountKey, Written.Count); // 플레이 종료 시 도메인 리로드로 static 이 지워져도 남긴다
             Debug.Log($"[CatMergeTown] T-048 캡처 {Written.Count}/{Resolutions.Length} 장 완료");
             EditorApplication.ExitPlaymode();
         }
@@ -243,11 +245,14 @@ namespace CatMergeTown.Editor
         private static void Finish()
         {
             bool batch = SessionState.GetBool(BatchKey, false);
+            int count = SessionState.GetInt(CountKey, 0);
             SessionState.EraseBool(ActiveKey);
             SessionState.EraseBool(BatchKey);
+            SessionState.EraseInt(CountKey);
             RestoreSave();
             AssetDatabase.Refresh();
-            if (batch) EditorApplication.Exit(0);
+            // 배치 실행: 4장을 모두 찍었을 때만 0, 아니면 1 로 끝내 봇이 실패를 알 수 있게 한다
+            if (batch) EditorApplication.Exit(count >= Resolutions.Length ? 0 : 1);
         }
 
         // ───────── 기기 저장 파일 보호 ─────────
