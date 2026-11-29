@@ -69,6 +69,7 @@ namespace CatMergeTown.Tests
             (P("ComingSoon"), "다음 마을 준비 중 띠"),
             (P("LobbySkipOverlay"), "카메라 이동 스킵 탭 영역 (투명)"),
             (P("OpeningRoot"), "텍스트 오프닝 바탕색"),
+            (P("TitleRoot"), "타이틀 배경 그림 미지정(LobbyLayout.titleBackground 없음) → 바탕색"),
             (P("TapCatcher"), "튜토리얼 소개 반투명 덮개"),
             (new Regex(@"(^|/)Highlight/(Top|Bottom|Left|Right)$"), "튜토리얼 강조 테두리 막대"),
             (P(VillageCompleteScreenView.RootName), "마을 완료 화면 뒤 어둡게 깔기"),

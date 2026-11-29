@@ -65,7 +65,10 @@ namespace CatMergeTown.Lobby
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
-            var bg = CmtImage.CreateBackgroundImage(_root, layout != null ? layout.titleBackground : null, new Color(0.99f, 0.93f, 0.80f));
+            // 타이틀 배경: 그림이 있으면 Simple 로 늘려 채우고, 없으면 바탕색 단색 (ImageSettingsTests 단색 예외 "TitleRoot")
+            var bgSprite = layout != null ? layout.titleBackground : null;
+            var bgColor = new Color(0.99f, 0.93f, 0.80f);
+            var bg = bgSprite != null ? CmtImage.CreateBackgroundImage(_root, bgSprite, bgColor) : CmtImage.CreateSolidImage(_root, bgColor);
             // 화면 아무 곳이나 눌러도 시작
             var tapAnywhere = _root.gameObject.AddComponent<Button>();
             tapAnywhere.transition = Selectable.Transition.None;
