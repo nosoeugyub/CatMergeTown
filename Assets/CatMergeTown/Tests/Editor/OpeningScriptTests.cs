@@ -102,6 +102,10 @@ namespace CatMergeTown.Tests
             // T-023 시절 에셋과 같은 모양 (새 필드 없음)
             const string oldJson = "{\"pages\":[{\"speaker\":\"\",\"text\":\"a\"},{\"speaker\":\"모카\",\"text\":\"b\"}],\"skipLabel\":\"스킵\"}";
             var script = New<OpeningScript>();
+            // 에디터의 CreateInstance 는 Reset() 을 불러 5컷 대본·scriptVersion 을 미리 채울 수 있다.
+            // FromJsonOverwrite 는 JSON 에 없는 필드와 기존 목록 원소를 그대로 두므로, 디스크에서 막 읽은 예전 에셋처럼 비운다.
+            script.pages = new List<OpeningScript.Page>();
+            script.scriptVersion = 0;
             JsonUtility.FromJsonOverwrite(oldJson, script);
 
             Assert.AreEqual(2, script.pages.Count);
