@@ -132,6 +132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 60208216}
   - component: {fileID: 60208217}
+  - component: {fileID: 60208225}
   m_Layer: 5
   m_Name: Settings
   m_TagString: Untagged
@@ -232,6 +233,7 @@ GameObject:
   m_Component:
   - component: {fileID: 282190501}
   - component: {fileID: 282190502}
+  - component: {fileID: 282190510}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -424,6 +426,7 @@ GameObject:
   m_Component:
   - component: {fileID: 426676978}
   - component: {fileID: 426676979}
+  - component: {fileID: 426676987}
   m_Layer: 5
   m_Name: Opening
   m_TagString: Untagged
@@ -491,6 +494,7 @@ GameObject:
   m_Component:
   - component: {fileID: 568001575}
   - component: {fileID: 568001576}
+  - component: {fileID: 568001584}
   m_Layer: 5
   m_Name: Lobby
   m_TagString: Untagged
@@ -886,6 +890,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &60208225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60208215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &282190510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282190500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &426676987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 426676977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &568001584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568001574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1122168950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1122168940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1378785297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378785287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1598841754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598841744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3283a729371354b4ba5dd850732fe71e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &935134937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1213,6 +1301,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1122168941}
   - component: {fileID: 1122168942}
+  - component: {fileID: 1122168950}
   m_Layer: 5
   m_Name: TutorialGuide
   m_TagString: Untagged
@@ -1278,6 +1367,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1378785288}
   - component: {fileID: 1378785289}
+  - component: {fileID: 1378785297}
   m_Layer: 5
   m_Name: VillageComplete
   m_TagString: Untagged
@@ -1438,6 +1528,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1598841745}
   - component: {fileID: 1598841746}
+  - component: {fileID: 1598841754}
   m_Layer: 5
   m_Name: AdPopups
   m_TagString: Untagged
