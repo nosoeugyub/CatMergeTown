@@ -128,6 +128,12 @@ namespace CatMergeTown.Data
                 }
 
                 ValidateRestoreStages(v, issues);
+
+                foreach (int no in v.PreviewOrders.Distinct())
+                {
+                    if (db.GetOrder(v.VillageId, no) == null)
+                        Err(issues, T, v.Line, "preview_orders", $"없는 주문 번호 {v.VillageId}-{no}");
+                }
             }
         }
 
@@ -200,6 +206,9 @@ namespace CatMergeTown.Data
                     Err(issues, T, a.Line, "effect_type", $"알 수 없는 effect_type '{a.EffectType}'");
                 else
                     CheckAugmentTarget(db, issues, a);
+
+                if (!string.IsNullOrEmpty(a.RequiresGen) && db.GetGenerator(a.RequiresGen) == null)
+                    Err(issues, T, a.Line, "requires_gen", $"없는 생산기 ID '{a.RequiresGen}'");
 
                 if (!string.IsNullOrEmpty(a.CapGroup) && (db.Config == null || !db.Config.TryGetCap(a.CapGroup, out _)))
                     Err(issues, T, a.Line, "cap_group", $"알 수 없는 cap_group '{a.CapGroup}'");

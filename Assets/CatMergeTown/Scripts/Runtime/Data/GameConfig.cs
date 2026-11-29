@@ -87,6 +87,10 @@ namespace CatMergeTown.Data
         [Tooltip("복구 완료(100%) 연출을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
         public bool restoreCompleteSkippable = true;
 
+        [Header("M7 증강 화면 (콘텐츠 §2-5)")]
+        [Tooltip("증강 획득 연출 길이(초) — 카드를 고른 직후. 콘텐츠 §2-5 = 1초, 스킵 없음")]
+        [Min(0f)] public float augmentAcquireSec = 1f;
+
         [Header("M8 광고")]
         [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
         [Range(0, 10)] public int adDailyLimit = 5;

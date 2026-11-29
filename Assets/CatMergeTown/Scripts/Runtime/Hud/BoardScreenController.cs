@@ -153,7 +153,7 @@ namespace CatMergeTown.Hud
             if (_generators != null && _generators.Energy == null) _generators.Energy = EnergyService.CreateDefault(db.Config);
             var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
 
-            // 증강(M7): 마을마다 새로 만든다. 선택 화면은 증강 선택 작업에서 Augments.Select 로 연결한다.
+            // 증강(M7): 마을마다 새로 만든다. 선택 화면(AugmentSelectionView, T-016)은 AugmentSelectionRequested 로 연결된다.
             Augments = new AugmentService(db, board.VillageId, AugmentStore ?? new PlayerPrefsAugmentStateStore());
             if (_generators != null) _generators.Modifiers = Augments; // 속도 + 출력(bonus_output·extra_recipe)
             if (model.MergeRules == null) model.MergeRules = new MergeRules(db);
@@ -201,6 +201,11 @@ namespace CatMergeTown.Hud
         }
 
         private void OnAugmentRequestResolved(AugmentRequest request, string augId) => UpdateBoardBlock();
+
+        /// <summary>
+        /// 증강 선택 화면이 늦게 연결됐을 때(AugmentSelectionRequested 구독 직후) 보드 입력 막기를 다시 맞춘다 (T-016 AugmentSelectionView).
+        /// </summary>
+        public void RefreshAugmentBoardBlock() => UpdateBoardBlock();
 
         private void UpdateBoardBlock()
         {

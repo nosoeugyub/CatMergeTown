@@ -169,6 +169,12 @@ namespace CatMergeTown.Data
         /// 열이 없거나 비면 빈 목록 (DataValidator 가 보고).
         /// </summary>
         public List<int> RestoreStages = new List<int>();
+
+        /// <summary>
+        /// 입장 증강 화면 미리보기의 대표 주문 번호 (컨셉 §2, 레벨 §2 "대표 주문 = 주문 4·6"). 표기 = "4;6".
+        /// 열이 없거나 비면 빈 목록 (미리보기에 대표 주문을 표시하지 않는다).
+        /// </summary>
+        public List<int> PreviewOrders = new List<int>();
     }
 
     public sealed class OrderRow
@@ -263,6 +269,12 @@ namespace CatMergeTown.Data
 
         public string Name;
         public string Desc;
+
+        /// <summary>
+        /// 이 생산기가 해금되어야 효과가 실제로 쓰인다 (선택 열 requires_gen). 증강 화면에서 그 생산기가 아직 잠겨 있으면
+        /// "{생산기 이름} 해금 후 적용" 을 표시한다 (레벨 §2: A2·A4 = 공구 상자). 비어 있으면 표시 없음.
+        /// </summary>
+        public string RequiresGen;
 
         public bool IsFallback => string.Equals(Pool, FallbackPool, StringComparison.OrdinalIgnoreCase);
 

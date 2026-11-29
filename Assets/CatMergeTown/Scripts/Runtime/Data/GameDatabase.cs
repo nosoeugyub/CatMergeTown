@@ -159,6 +159,12 @@ namespace CatMergeTown.Data
                         v.RestoreStages.Add(pct);
                     else AddFormatIssue(t, r, "restore_stages", $"'{token}' 는 복구율 숫자가 아니다");
                 }
+                foreach (var token in SplitList(r.Get("preview_orders")))
+                {
+                    if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int no))
+                        v.PreviewOrders.Add(no);
+                    else AddFormatIssue(t, r, "preview_orders", $"'{token}' 는 주문 번호가 아니다");
+                }
                 Villages.Add(v);
             }
         }
@@ -199,6 +205,7 @@ namespace CatMergeTown.Data
                     CapGroup = r.Get("cap_group"),
                     Name = r.Get("name"),
                     Desc = r.Get("desc"),
+                    RequiresGen = r.Get("requires_gen"),
                 };
 
                 string valid = r.Get("valid_orders");
