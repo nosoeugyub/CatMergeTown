@@ -75,6 +75,13 @@ namespace CatMergeTown.Editor
                 Debug.LogWarning("[CatMergeTown] T-048 캡처: 플레이 중에는 시작할 수 없다");
                 return;
             }
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                // -nographics 로 열면 화면을 그릴 수 없어 검은 PNG 만 남는다 → 찍지 않고 실패로 끝낸다
+                Debug.LogError("[CatMergeTown] T-048 캡처: 그래픽 장치가 없다 (-nographics 없이 실행해야 한다)");
+                if (batch) EditorApplication.Exit(1);
+                return;
+            }
             if (!batch && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             BackupSave();
             SessionState.SetBool(ActiveKey, true);
