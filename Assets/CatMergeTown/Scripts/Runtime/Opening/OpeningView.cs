@@ -31,7 +31,7 @@ namespace CatMergeTown.Opening
         [Tooltip("보드(0)·로비(50)·마을 완료(60)·가짜 광고(90) 위, 타이틀(100) 아래")]
         [SerializeField] private int sortingOrder = 95;
 
-        private RectTransform _root, _portraitRt;
+        private RectTransform _root, _portraitRt, _textBox;
         private Image _background, _cut, _portrait;
         private TMP_Text _speaker, _body;
         private Button _skipButton;
@@ -103,6 +103,7 @@ namespace CatMergeTown.Opening
             BuildUi();
             Player = new OpeningPlayer(pages, duration, skippable);
             Player.PageChanged += _ => ShowPage();
+            Player.LineChanged += _ => ShowPage();
             Player.Finished += OnPlayerFinished;
             _skipButton.gameObject.SetActive(skippable);
             _root.gameObject.SetActive(true);
@@ -139,13 +140,20 @@ namespace CatMergeTown.Opening
             _cut.gameObject.SetActive(hasCut);
             if (hasCut) _cut.sprite = page.cut;
 
-            bool hasPortrait = !hasCut && page.portrait != null;
+            // 한 컷 안의 대사 줄 (T-081). lines 가 비면 speaker·text·portrait 한 줄.
+            var line = Player.CurrentLine;
+            var portrait = line != null && line.portrait != null ? line.portrait : page.portrait;
+            bool hasPortrait = !hasCut && portrait != null;
             _portraitRt.gameObject.SetActive(hasPortrait);
-            if (hasPortrait) _portrait.sprite = page.portrait;
+            if (hasPortrait) _portrait.sprite = portrait;
 
-            _speaker.text = page.speaker ?? "";
-            _speaker.gameObject.SetActive(!string.IsNullOrEmpty(page.speaker));
-            _body.text = page.text ?? "";
+            string speaker = line != null ? line.speaker ?? "" : "";
+            string text = line != null ? line.text ?? "" : "";
+            _speaker.text = speaker;
+            _speaker.gameObject.SetActive(!string.IsNullOrEmpty(speaker));
+            _body.text = text;
+            // 문구가 없는 컷(⑤ 보드 배경)은 대사 상자를 숨긴다.
+            _textBox.gameObject.SetActive(!string.IsNullOrEmpty(text) || !string.IsNullOrEmpty(speaker));
         }
 
         public void BuildUi()
@@ -181,7 +189,7 @@ namespace CatMergeTown.Opening
             _portraitRt.gameObject.SetActive(false);
 
             // 대사 상자
-            var box = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));
+            var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));
             var boxImg = AdUi.Image(box, script != null ? script.textBoxSprite : null, new Color(1f, 0.97f, 0.90f, 0.95f));
             boxImg.raycastTarget = false;
             _speaker = AdUi.Text(AdUi.Rect("Speaker", box, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f)),

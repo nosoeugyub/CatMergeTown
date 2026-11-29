@@ -4,15 +4,40 @@ using UnityEngine;
 
 namespace CatMergeTown.Opening
 {
+    /// <summary>컷이 시작될 때 앞 컷에서 넘어오는 방식 (T-081).</summary>
+    public enum OpeningTransition
+    {
+        None = 0,
+        Fade = 1,
+        Dissolve = 2,
+    }
+
     /// <summary>
     /// 오프닝 장면·대사와 그림 (T-023, 콘텐츠 §2-3 오프닝·§2-5 오프닝 컷·볼륨 §5 컷 라인 1).
     /// 장면마다 컷 그림(cut)이 있으면 그림을, 없으면 텍스트 오프닝(배경색 + 글 + 선택 스탠딩)을 보여 준다.
-    /// 길이·스킵 여부는 GameConfig(openingMaxSec·openingSkippable) 에서 읽는다.
+    /// T-081: 컷마다 연출 값(길이·줌·흔들림·전환·비)과 한 컷 안에서 차례로 넘어가는 대사 줄(lines)을 넣을 수 있다.
+    /// 전체 길이의 상한·스킵 여부는 GameConfig(openingMaxSec·openingSkippable) 에서 읽는다.
     /// 에셋: Data/OpeningScript.asset — 메뉴 CatMergeTown/Setup/Add Opening To Main Scene 이 만들고 그림(Art/Opening)을 연결한다.
     /// </summary>
     [CreateAssetMenu(menuName = "CatMergeTown/Opening Script", fileName = "OpeningScript")]
     public sealed class OpeningScript : ScriptableObject
     {
+        /// <summary>DefaultPages 대본 판 번호. 에셋의 scriptVersion 이 이보다 낮으면 에디터 셋업이 대본을 새로 채운다.</summary>
+        public const int CurrentScriptVersion = 2;
+
+        /// <summary>한 컷 안의 대사 한 줄 (말하는 사람·문구·표정 스프라이트).</summary>
+        [Serializable]
+        public sealed class Line
+        {
+            [Tooltip("말하는 사람 이름. 비우면 내레이션")]
+            public string speaker;
+
+            [TextArea(2, 4)] public string text;
+
+            [Tooltip("선택: 이 줄의 표정 스탠딩")]
+            public Sprite portrait;
+        }
+
         [Serializable]
         public sealed class Page
         {
@@ -27,8 +52,49 @@ namespace CatMergeTown.Opening
             [Tooltip("선택: 컷 그림이 없을 때 보여 줄 스탠딩")]
             public Sprite portrait;
 
+            [Header("연출 (T-081)")]
+            [Tooltip("컷 길이(초). 0 이면 컷 길이를 쓰지 않고 openingMaxSec 를 컷 수로 똑같이 나눈다 (예전 에셋)")]
+            [Min(0f)] public float duration;
+
+            [Tooltip("컷 시작 확대 배율 (1 = 원래 크기)")]
+            [Min(0.01f)] public float zoomFrom = 1f;
+
+            [Tooltip("컷 끝 확대 배율. zoomFrom 보다 작으면 줌아웃")]
+            [Min(0.01f)] public float zoomTo = 1f;
+
+            [Tooltip("화면 흔들림 세기 (기준 화면 px). 0 = 흔들림 없음")]
+            [Min(0f)] public float shake;
+
+            [Tooltip("앞 컷에서 넘어오는 방식")]
+            public OpeningTransition transitionIn = OpeningTransition.None;
+
+            [Tooltip("비 내림")]
+            public bool rain;
+
+            [Tooltip("선택: 한 컷 안에서 차례로 넘어가는 대사 줄. 비우면 speaker·text·portrait 한 줄로 보여 준다")]
+            public List<Line> lines = new List<Line>();
+
             public bool HasCut => cut != null;
+
+            /// <summary>줌 값이 0 이하(예전 데이터 등)이면 1 로 본다.</summary>
+            public float ZoomFromOrOne => zoomFrom > 0f ? zoomFrom : 1f;
+            public float ZoomToOrOne => zoomTo > 0f ? zoomTo : 1f;
+
+            public bool HasLines => lines != null && lines.Count > 0;
+
+            /// <summary>보여 줄 대사 줄 수 (lines 가 비면 1).</summary>
+            public int LineCount => HasLines ? lines.Count : 1;
+
+            /// <summary>i 번째 대사 줄. lines 가 비면 speaker·text·portrait 로 만든 한 줄.</summary>
+            public Line GetLine(int i)
+            {
+                if (!HasLines) return new Line { speaker = speaker, text = text, portrait = portrait };
+                return lines[Mathf.Clamp(i, 0, lines.Count - 1)];
+            }
         }
+
+        [Tooltip("대본 판 번호 (에디터 셋업이 오래된 대본을 새로 채울 때 쓴다)")]
+        public int scriptVersion;
 
         public List<Page> pages = new List<Page>();
 
@@ -40,17 +106,51 @@ namespace CatMergeTown.Opening
         public Sprite buttonSprite;
         public string skipLabel = "스킵";
 
+        /// <summary>컷 길이 합 (초). 길이가 0 인 컷은 0 으로 센다.</summary>
+        public float TotalDuration => TotalDurationOf(pages);
+
+        public static float TotalDurationOf(IReadOnlyList<Page> list)
+        {
+            if (list == null) return 0f;
+            float sum = 0f;
+            foreach (var p in list) if (p != null) sum += Mathf.Max(0f, p.duration);
+            return sum;
+        }
+
         /// <summary>
-        /// 콘텐츠 §2-3 오프닝 문장을 장면 3개로 나눈 기본 대본 (컷 그림 3장과 짝을 맞춘다).
-        /// 에셋이 없을 때도 이 대본으로 텍스트 오프닝을 재생한다.
+        /// 안 A 개선 인트로 5컷·23초 대본 (T-076 구성안, T-081).
+        /// 그림·표정 스프라이트는 에디터 셋업(CatMergeTownOpeningSetup)이 연결한다. 에셋이 없을 때도 이 대본으로 재생한다.
         /// </summary>
         public static List<Page> DefaultPages() => new List<Page>
         {
-            new Page { speaker = "", text = "태풍이 지나간 바닷가." },
-            new Page { speaker = "", text = "상단 마차가 고장 나 모카 혼자 마을에 남는다." },
-            new Page { speaker = "모카", text = "\"돈이 될 만한 일거리… 아, 여기 다 부서졌네.\"" },
+            // ① 태풍 밤바다 — 흔들림·비
+            new Page { speaker = "", text = "그날 밤, 큰 태풍이 지나갔어요.", duration = 4f, shake = 12f, rain = true },
+            // ② opening_1 아침 망가진 마을 — 페이드인·천천히 줌아웃
+            new Page
+            {
+                speaker = "", text = "아침이 되자… 마을은 엉망이 되었어요.", duration = 5f,
+                transitionIn = OpeningTransition.Fade, zoomFrom = 1.15f, zoomTo = 1f,
+            },
+            // ③ 모카 마을 입구 도착 (놀람)
+            new Page { speaker = "모카", text = "여기가… 할머니가 말한 마을?", duration = 5f },
+            // ④ opening_3 보리의 부탁 — 대사 2줄 (기본 → 웃음)
+            new Page
+            {
+                speaker = "보리", text = "", duration = 6f,
+                lines = new List<Line>
+                {
+                    new Line { speaker = "보리", text = "모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!" },
+                    new Line { speaker = "보리", text = "같이 마을을 고쳐 줄래?" },
+                },
+            },
+            // ⑤ 마을 1 보드 배경으로 디졸브 → 튜토리얼
+            new Page { speaker = "", text = "", duration = 3f, transitionIn = OpeningTransition.Dissolve },
         };
 
-        public void Reset() => pages = DefaultPages();
+        public void Reset()
+        {
+            pages = DefaultPages();
+            scriptVersion = CurrentScriptVersion;
+        }
     }
 }
