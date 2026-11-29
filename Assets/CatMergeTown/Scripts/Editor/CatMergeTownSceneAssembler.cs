@@ -214,6 +214,9 @@ namespace CatMergeTown.Editor
                 SceneManager.MoveGameObjectToScene(CatMergeTownSceneBuilder.CreateCamera(), scene);
             if (FindSingleRoot(scene, LoadingEventSystemName) == null)
                 SceneManager.MoveGameObjectToScene(CatMergeTownSceneBuilder.CreateEventSystem(), scene);
+            // T-075: 켜진 AudioListener 정확히 1개 (카메라에). 로딩 씬엔 소리 내는 오브젝트를 두지 않는다 —
+            // 메인 씬이 Single 로 열리며 이 씬은 통째로 내려가고, 메인 씬의 GameAudio 가 새로 재생을 맡는다.
+            CatMergeTownAudioSetup.EnsureSingleListener(scene);
 
             // Canvas (메인 씬과 같은 1080×1920 기준)
             var canvasGo = FindSingleRoot(scene, LoadingCanvasName);
