@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   boardWidth: 7
-  boardHeight: 9
+  boardHeight: 7
   energyMax: 5
   energyRegenSec: 120
   energyStartFirst: 20

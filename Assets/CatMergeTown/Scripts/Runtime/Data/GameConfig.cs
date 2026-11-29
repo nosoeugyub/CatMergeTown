@@ -15,8 +15,8 @@ namespace CatMergeTown.Data
         [Tooltip("board_w — 보드 가로 칸 수")]
         [Range(6, 7)] public int boardWidth = 7;
 
-        [Tooltip("board_h — 보드 세로 칸 수")]
-        [Range(8, 10)] public int boardHeight = 9;
+        [Tooltip("board_h — 보드 세로 칸 수. 기본 7×7 (성엽님 결정 11-29, 메커닉 §3 [제안] 7×9 대체)")]
+        [Range(6, 8)] public int boardHeight = 7;
 
         [Header("M4 에너지")]
         [Tooltip("energy_max — 자연 회복 상한 (컨셉 고정)")]

@@ -238,7 +238,8 @@ namespace CatMergeTown.Save
 
         /// <summary>
         /// 저장된 보드로 모델을 만든다. 저장본이 없으면 null.
-        /// 크기는 지금 GameConfig(board_w × board_h) 를 따른다 — 보드 밖·데이터에 없는 조각·겹친 칸은 건너뛴다.
+        /// 크기는 지금 GameConfig(board_w × board_h) 를 따른다 — 데이터에 없는 조각·겹친 칸은 건너뛴다.
+        /// 보드가 줄어 보드 밖이 된 조각은 가장 가까운 빈칸에 놓는다 (빈칸이 없으면 건너뛴다).
         /// </summary>
         public BoardModel RestoreBoard(GameDatabase db, string villageId, List<DataIssue> issues = null)
         {
@@ -247,6 +248,7 @@ namespace CatMergeTown.Save
             var size = db.BoardSize;
             if (size.x <= 0 || size.y <= 0) return null;
             var board = new BoardModel(size) { MergeRules = new MergeRules(db) };
+            var outside = new List<(Vector2Int cell, BoardPiece piece)>();
             foreach (var c in v.cells)
             {
                 var cell = new Vector2Int(c.x, c.y);
@@ -260,8 +262,20 @@ namespace CatMergeTown.Save
                     var item = new ItemRef(c.chainId, c.tier);
                     if (db.HasItem(item)) piece = BoardPiece.CreateItem(item);
                 }
+                if (piece != null && !board.InBounds(cell))
+                {
+                    // 보드 크기가 줄어든 저장본 (예: 예전 7×9 → 7×7): 버리지 않고 밖으로 나간 칸은 뒤에서 가장 가까운 빈칸에 놓는다.
+                    outside.Add((cell, piece));
+                    continue;
+                }
                 if (piece == null || !board.TryPlace(piece, cell))
                     Report(issues, $"저장된 보드 칸 ({c.x},{c.y}) {(c.isGenerator ? c.genId : c.chainId + ":" + c.tier)} 를 복원하지 못해 건너뛴다");
+            }
+            foreach (var (cell, piece) in outside)
+            {
+                var near = new Vector2Int(Mathf.Clamp(cell.x, 0, size.x - 1), Mathf.Clamp(cell.y, 0, size.y - 1));
+                if (!board.TryFindNearestEmpty(near, out var empty) || !board.TryPlace(piece, empty))
+                    Report(issues, $"저장된 보드 칸 ({cell.x},{cell.y}) 이 지금 보드({size.x}×{size.y}) 밖이고 빈칸이 없어 건너뛴다");
             }
             return board;
         }

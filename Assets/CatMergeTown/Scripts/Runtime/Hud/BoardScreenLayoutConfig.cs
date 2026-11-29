@@ -5,12 +5,13 @@ namespace CatMergeTown.Hud
     /// <summary>
     /// 머지 보드 화면 영역 배치 (T-020). 레벨 §4 "보드는 화면 아래쪽, 위쪽에 마을 대표 장소" + 메커닉 §5 "상단 HUD·주문 패널".
     /// 값은 안전 영역(SafeAreaRoot) 높이에 대한 비율이며, 아래(0) → 위(1) 순서로 영역 경계를 적는다.
-    ///   0 ~ boardTop            : 머지 보드 (7×9, 칸 크기는 BoardGridLayout 이 영역에 맞춘다)
+    ///   0 ~ boardTop            : 머지 보드 (7×7, 칸 크기는 BoardGridLayout 이 영역에 맞춘다)
     ///   boardTop ~ inventoryTop : 마을 인벤토리 줄 (M9 진입)
     ///   inventoryTop ~ ordersTop: 주문 패널 (M5, 최대 open_orders_max 장)
     ///   ordersTop ~ restoreTop  : 마을 대표 장소 (M6 복구 연출)
     ///   restoreTop ~ 1          : 상단 HUD (에너지·골드·복구율)
     /// 기획서에 정확한 비율이 없어 1080×1920 에서 7×9 보드가 들어가는 가장 단순한 값으로 정했다 (UI 연출 값).
+    /// T-067 에서 보드가 7×7 로 줄었지만 칸 크기는 보드 영역 너비로 정해지므로(1080/7) 같은 값으로 그대로 들어간다.
     /// 수치는 코드에 두지 않고 이 에셋(Assets/CatMergeTown/Data/BoardScreenLayoutConfig.asset)에서 읽는다.
     /// </summary>
     [CreateAssetMenu(fileName = "BoardScreenLayoutConfig", menuName = "CatMergeTown/Board Screen Layout Config")]

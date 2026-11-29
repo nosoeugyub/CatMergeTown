@@ -1,0 +1,88 @@
+using System;
+using CatMergeTown.Data;
+using UnityEngine;
+
+namespace CatMergeTown.Startup
+{
+    /// <summary>
+    /// 기본 시작 검증 단계 목록 (T-065): 원격 manifest 조회 → 앱 버전 → 데이터 테이블 버전 → 번들 확인(자리).
+    /// </summary>
+    public static class StartupSteps
+    {
+        public static StartupSequence CreateDefault(StartupManifest manifest, GameDataSource dataSource)
+        {
+            if (manifest == null) throw new ArgumentNullException(nameof(manifest));
+            return new StartupSequence()
+                .Add(new RemoteManifestFetchStep(manifest))
+                .Add(new AppVersionCheckStep(() => Application.version, () => manifest.minAppVersion))
+                .Add(new DataTableVersionCheckStep(() => manifest.tableVersion,
+                    () => dataSource != null ? dataSource.tableVersion : null))
+                .Add(new BundleCheckStep());
+        }
+    }
+
+    /// <summary>
+    /// 로딩 중에 시작 검증을 돌리는 컴포넌트. 시작 시(또는 Begin 호출 시) 기본 단계 목록을 차례로 실행한다.
+    /// 검증이 성공이 아니면(업데이트 필요·실패) 0.2V 는 경고만 알리고(WarningRaised) 계속 진행한다 → Finished 는 항상 온다.
+    /// 강제 업데이트(진행 막기)는 스토어 출시 때 넣는다.
+    /// </summary>
+    public sealed class StartupRunner : MonoBehaviour
+    {
+        [Tooltip("로드할 데이터 테이블 묶음 (tableVersion 을 읽는다)")]
+        [SerializeField] private GameDataSource dataSource;
+
+        [Tooltip("켜져 있으면 Start 에서 바로 실행")]
+        [SerializeField] private bool runOnStart = true;
+
+        /// <summary>진행률 0~1.</summary>
+        public event Action<float> ProgressChanged;
+
+        /// <summary>검증이 성공이 아닐 때 경고 팝업에 띄울 내용 (상태, 문구).</summary>
+        public event Action<StartupStepStatus, string> WarningRaised;
+
+        /// <summary>검증 끝 (경고가 있었어도 계속 진행).</summary>
+        public event Action<StartupSequenceResult> Finished;
+
+        public float Progress { get; private set; }
+        public StartupSequenceResult Result { get; private set; }
+
+        private bool _started;
+
+        private void Start()
+        {
+            if (runOnStart) Begin();
+        }
+
+        public void Begin()
+        {
+            if (_started) return;
+            _started = true;
+
+            var manifest = StartupManifest.LoadLocal();
+            if (manifest == null)
+            {
+                Debug.LogWarning($"[Startup] 로컬 manifest(Resources/{StartupManifest.ResourcePath}.json)가 없거나 깨졌다. 빈 기준으로 진행");
+                manifest = new StartupManifest();
+            }
+
+            var sequence = StartupSteps.CreateDefault(manifest, dataSource);
+            sequence.ProgressChanged += p => { Progress = p; ProgressChanged?.Invoke(p); };
+            sequence.StepCompleted += (step, r) => Debug.Log($"[Startup] {step.Name}: {r}");
+            StartCoroutine(sequence.Run(OnSequenceDone));
+        }
+
+        private void OnSequenceDone(StartupSequenceResult result)
+        {
+            Result = result;
+            if (!result.IsSuccess)
+            {
+                string text = result.Status == StartupStepStatus.UpdateRequired
+                    ? $"새 버전이 있습니다. 업데이트를 권장합니다.\n({result.Message})"
+                    : $"시작 검증 실패: {result.StoppedAt?.Name}\n({result.Message})";
+                Debug.LogWarning($"[Startup] {text}");
+                WarningRaised?.Invoke(result.Status, text);
+            }
+            Finished?.Invoke(result);
+        }
+    }
+}

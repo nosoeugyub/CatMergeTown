@@ -1,6 +1,7 @@
 using System;
 using CatMergeTown.Ads;
 using CatMergeTown.Hud;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,9 +45,9 @@ namespace CatMergeTown.Villages
         private VillageCompletionResult? _pending;
 
         private RectTransform _root;
-        private Text _title, _villageName, _goldText, _energyText, _remainingText, _claimedText;
+        private TMP_Text _title, _villageName, _goldText, _energyText, _remainingText, _claimedText;
         private Button _doubleButton, _confirmButton;
-        private Text _doubleLabel;
+        private TMP_Text _doubleLabel;
 
         /// <summary>[확인]으로 화면을 닫았다 (인자 = 완료한 마을 ID). 로비가 이어서 열린다.</summary>
         public event Action<string> Closed;
@@ -67,10 +68,10 @@ namespace CatMergeTown.Villages
 
         public bool IsShown => _root != null && _root.gameObject.activeSelf;
 
-        public Text GoldText => _goldText;
-        public Text EnergyText => _energyText;
-        public Text RemainingText => _remainingText;
-        public Text ClaimedText => _claimedText;
+        public TMP_Text GoldText => _goldText;
+        public TMP_Text EnergyText => _energyText;
+        public TMP_Text RemainingText => _remainingText;
+        public TMP_Text ClaimedText => _claimedText;
         public Button DoubleButton => _doubleButton;
         public Button ConfirmButton => _confirmButton;
 
@@ -217,7 +218,7 @@ namespace CatMergeTown.Villages
             AdUi.Image(panel, panelSprite, PanelFallback);
 
             _title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.96f)), "마을 복구 완료!", 60, Color.black);
-            _title.fontStyle = FontStyle.Bold;
+            _title.fontStyle = FontStyles.Bold;
             _villageName = AdUi.Text(AdUi.Rect("VillageName", panel, new Vector2(0.05f, 0.79f), new Vector2(0.95f, 0.86f)), "", 40,
                 new Color(0.35f, 0.25f, 0.2f));
             AdUi.Text(AdUi.Rect("RewardHeader", panel, new Vector2(0.05f, 0.71f), new Vector2(0.95f, 0.78f)), "스테이지 보상", 40,
@@ -227,7 +228,7 @@ namespace CatMergeTown.Villages
             _energyText = RewardRow("EnergyRow", panel, 0.49f, energyIcon, new Color(0.4f, 0.8f, 1f));
 
             _claimedText = AdUi.Text(AdUi.Rect("Claimed", panel, new Vector2(0.05f, 0.30f), new Vector2(0.95f, 0.42f)), "", 44, BonusColor);
-            _claimedText.fontStyle = FontStyle.Bold;
+            _claimedText.fontStyle = FontStyles.Bold;
 
             _doubleButton = AdUi.Button("DoubleRewardButton", panel, new Vector2(0.1f, 0.28f), new Vector2(0.9f, 0.43f),
                 primaryButtonSprite, PrimaryFallback, "", 36, PressDouble, out _doubleLabel);
@@ -240,7 +241,7 @@ namespace CatMergeTown.Villages
             _root.gameObject.SetActive(false);
         }
 
-        private static Text RewardRow(string name, RectTransform panel, float yMin, Sprite icon, Color iconFallback)
+        private static TMP_Text RewardRow(string name, RectTransform panel, float yMin, Sprite icon, Color iconFallback)
         {
             var row = AdUi.Rect(name, panel, new Vector2(0.15f, yMin), new Vector2(0.85f, yMin + 0.09f));
             var iconRt = AdUi.Rect("Icon", row, new Vector2(0f, 0f), new Vector2(0.2f, 1f));

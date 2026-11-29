@@ -1,4 +1,6 @@
 using CatMergeTown.Orders;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,8 +19,8 @@ namespace CatMergeTown.Dialogue
         [Header("선택: 비워 두면 자동 생성")]
         [SerializeField] private GameObject panel;
         [SerializeField] private Image portrait;
-        [SerializeField] private Text nameText;
-        [SerializeField] private Text lineText;
+        [SerializeField] private TMP_Text nameText;
+        [SerializeField] private TMP_Text lineText;
 
         [Header("모양")]
         [SerializeField] private Sprite panelSprite;
@@ -29,7 +31,6 @@ namespace CatMergeTown.Dialogue
 
         private DialogueDatabase _db;
         private OrderDialogueDirector _director;
-        private Font _font;
         private bool _built;
 
         public DialogueDataSource DataSource
@@ -194,6 +195,10 @@ namespace CatMergeTown.Dialogue
                 var area = NewChild("LineArea", box, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.74f));
                 lineText = NewText("Line", area, lineFontSize, TextAnchor.UpperLeft, new Color(0.25f, 0.18f, 0.14f, 1f));
             }
+
+            // 인스펙터로 연결한 글자도 게임 한글 폰트를 쓴다 (T-051)
+            CmtText.Apply(nameText);
+            CmtText.Apply(lineText);
         }
 
         private RectTransform NewChild(string name, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax)
@@ -208,18 +213,11 @@ namespace CatMergeTown.Dialogue
             return rt;
         }
 
-        private Text NewText(string name, RectTransform parent, int size, TextAnchor anchor, Color color)
+        private TMP_Text NewText(string name, RectTransform parent, int size, TextAnchor anchor, Color color)
         {
-            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var rt = NewChild(name, parent, Vector2.zero, Vector2.one);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = _font;
-            t.fontSize = size;
-            t.alignment = anchor;
-            t.color = color;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.raycastTarget = false;
+            var t = CmtText.Add(rt.gameObject, "", size, color, anchor);
+            CmtText.SetTruncate(t);
             return t;
         }
     }

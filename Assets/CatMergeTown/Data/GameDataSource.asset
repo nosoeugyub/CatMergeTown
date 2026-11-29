@@ -18,3 +18,5 @@ MonoBehaviour:
   villages: {fileID: 4900000, guid: 78d303ec47341a94288c2fbfa399c97e, type: 3}
   orders: {fileID: 4900000, guid: 8b82a9d50ae820741973cc5bd72f60bb, type: 3}
   augments: {fileID: 4900000, guid: 4fa547b9ef5868149975bef4a4b816e3, type: 3}
+  tableVersion: 1
+  icons: {fileID: 11400000, guid: 0f12b91fa8a857840add26666b28397b, type: 2}

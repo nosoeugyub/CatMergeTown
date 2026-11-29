@@ -31,7 +31,6 @@ namespace CatMergeTown.Editor
             Root + "/Data",
             Root + "/Prefabs",
             Root + "/Art",
-            Root + "/Art/Sprites",
             Root + "/Art/UI",
             Root + "/Audio",
         };

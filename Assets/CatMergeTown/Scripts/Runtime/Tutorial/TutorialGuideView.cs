@@ -3,6 +3,8 @@ using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Generators;
 using CatMergeTown.Hud;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,8 +40,8 @@ namespace CatMergeTown.Tutorial
         private RectTransform _root;
         private Button _tapCatcher;
         private RectTransform _box;
-        private Text _speaker;
-        private Text _text;
+        private TMP_Text _speaker;
+        private TMP_Text _text;
         private RectTransform _highlight;
         private RectTransform _finger;
 
@@ -373,9 +375,9 @@ namespace CatMergeTown.Tutorial
             {
                 var arrow = AdUi.Text(AdUi.Stretch("Arrow", _finger), "▼", 96, s.highlightColor);
                 arrow.raycastTarget = false;
-                var shadow = arrow.gameObject.AddComponent<Outline>();
-                shadow.effectColor = new Color(0f, 0f, 0f, 0.6f);
-                shadow.effectDistance = new Vector2(3f, -3f);
+                // TMP 글자에는 UI.Outline 이 듣지 않으므로 TMP 외곽선(머티리얼 변형)을 쓴다.
+                arrow.outlineColor = new Color(0f, 0f, 0f, 0.6f);
+                arrow.outlineWidth = 0.2f;
             }
 
             _box = AdUi.Rect("Box", _root, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.52f));
@@ -384,9 +386,7 @@ namespace CatMergeTown.Tutorial
             if (s.boxSprite != null && s.boxSprite.border != Vector4.zero) bg.type = Image.Type.Sliced;
             _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
                 new Color(0.25f, 0.18f, 0.14f, 1f));
-            _text.resizeTextForBestFit = true;
-            _text.resizeTextMinSize = 22;
-            _text.resizeTextMaxSize = 36;
+            CmtText.SetAutoSize(_text, 22, 36);
             _text.raycastTarget = false;
 
             var plate = AdUi.Rect("NamePlate", _box, new Vector2(0.03f, 0.9f), new Vector2(0.4f, 1.3f));

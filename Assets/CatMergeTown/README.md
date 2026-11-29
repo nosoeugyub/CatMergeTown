@@ -8,8 +8,9 @@
 - `Scripts/Runtime/` — 게임 코드 (`CatMergeTown.Runtime`)
 - `Scripts/Editor/` — 에디터 도구 (`CatMergeTown.Editor`)
 - `Data/` — 설정·데이터 테이블 (ScriptableObject/CSV). `ScreenLayoutConfig.asset` = 1080×1920 기준
-- `Prefabs/`, `Art/Sprites/`, `Art/UI/`, `Audio/` — 에셋
+- `Prefabs/`, `Art/UI/`, `Art/Items/` 등 `Art/` 하위, `Audio/` — 에셋
 - `Tests/Editor/` — EditMode 테스트 (`CatMergeTown.Tests.Editor`)
+- `ThirdParty/TextMesh Pro/` — TMP Essential Resources (폰트 설정 메뉴가 가져와 옮긴다)
 
 ## 씬 만들기
 메뉴 `CatMergeTown/Setup/Create Folders + Main Scene`.
@@ -21,6 +22,22 @@
 - 화면 루트 패널 = 씬 루트 Canvas(`UICanvas`) 바로 아래 자식 전부 (`SafeAreaRoot`, `TutorialGuide`, `AugmentSelectionScreen`, `AdPopups`, `Lobby`, `VillageComplete`, `Opening`, `Title`) + 화면 전체로 늘어나는 `Prefabs/` 프리팹 루트. 여기에만 SafeAreaFitter 를 붙인다 (안쪽에 또 붙이면 안전 영역이 두 번 줄어든다).
 - 메뉴 `CatMergeTown/Setup/Apply Portrait Scaler + Safe Area` — 프리팹·메인 씬의 CanvasScaler 를 기준값으로 맞추고 빠진 SafeAreaFitter 를 붙인다. 에디터를 열 때 한 번 자동 실행 (바뀐 것이 있을 때만 저장). 새 화면을 캔버스 아래에 추가했으면 이 메뉴를 다시 실행.
 - 테스트: `Tests/Editor/PortraitScreenStandardTests.cs`.
+
+## 한글 폰트 (T-050·T-051)
+- 모든 글자는 TextMeshPro(`com.unity.textmeshpro`)다. 런타임 글자는 `CatMergeTown.UI.CmtText.Add(...)` 로만 만든다 (예전 `UI.Text`·LegacyRuntime/LiberationSans 기본 폰트 사용 금지 — 테스트가 막는다).
+- 처음 한 번(또는 대사·UI 문구를 바꾼 뒤): 메뉴 `CatMergeTown/Setup/Korean TMP Font (All Steps)`
+  1. TMP Essential Resources 가져오기 → `ThirdParty/TextMesh Pro` 로 옮김 (TMP Settings·셰이더)
+  2. `Art/Fonts/Charset/` KS X 1001 글자 목록 파일 생성 (완성형 한글 2,350자, 1·2행 기호)
+  3. `Art/Fonts/NotoSansCJKkr-Regular.otf` → `Resources/CatMergeTown/Fonts/CatMergeTownKR SDF.asset` (SDF, 정적 아틀라스)
+     글자 = KS X 1001 한글 + ASCII + 기호 + 게임 문구(Data·Resources·Prefabs·Scenes 의 CSV/에셋 + `Scripts/Runtime` 문자열 리터럴. 에디터 코드의 로그 문자열은 제외)
+     빠진 글자는 남은 것만 다시 넣고, 그래도 다 안 들어가면 40pt 4096×2048 → 40pt 4096×4096 → 32pt 4096×4096 → 24pt 4096×4096 순서로 다시 만든다.
+     원본 폰트에 글리프가 없는 글자는 콘솔 경고로 이름을 남긴다. 기호 목록에서 대체 문자(U+FFFD)·사용자 정의 영역(U+E000~F8FF)은 뺀다.
+     KS X 1001 기호 중 원본 폰트에 글리프가 없는 것은 테스트가 로그로만 알린다 (한글·ASCII·게임 문구 글자는 예외 없이 검사).
+  4. TMP Settings 기본 폰트 = 위 에셋, 씬·프리팹에 저장된 TMP_Text 폰트 교체
+- 문구만 바꿨으면 `CatMergeTown/Setup/Korean TMP Font - Rebuild Font Asset Only`.
+- 확인: EditMode `KoreanFontTests` (빠진 글자 0개, 모든 TMP_Text 가 한글 폰트).
+- TMP 는 TMP Settings 가 있어야 동작한다. EditMode 테스트를 돌리면 시작 전에 `CatMergeTownTestSetup` 이 `CatMergeTownFontSetup.EnsureReady()` 로
+  빠진 것(TMP Essentials 를 `ThirdParty/TextMesh Pro` 에 직접 풀기·글자 목록·폰트 에셋·기본 폰트)만 채운다. 폰트 에셋이 있어도 넣을 수 있는 글자가 빠졌으면(문구 변경 등) 다시 만든다.
 
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
@@ -59,10 +76,11 @@
 
 ## 머지 보드 M1 (T-005)
 - 코드: `Scripts/Runtime/Board/` — `BoardModel`(칸 상태·이동), `BoardSetup`(마을 시작 배치), `BoardGridLayout`(칸↔화면 좌표), `BoardView`/`BoardPieceView`(표시·드래그).
-- 좌표: x = 0(왼쪽)~6, y = 0(맨 위 줄)~8. 보드 크기는 `GameConfig` board_w × board_h.
+- 좌표: x = 0(왼쪽)~6, y = 0(맨 위 줄)~6. 보드 크기는 `GameConfig` board_w × board_h — 기본 7×7 (성엽님 결정 11-29, 기획서 [제안] 7×9 대체, 세로 범위 6~8).
+  저장본이 더 큰 보드(예전 7×9)라 보드 밖이 된 조각은 복원 시 가장 가까운 빈칸으로 옮긴다.
 - 시작 배치: `gen_id@x,y` 는 그 칸 (CSV 에서는 쉼표 때문에 `"wheat_basket@3,4"` 처럼 따옴표로 감싼다),
   좌표 없는 `gen_id` 는 가운데 칸 (Width/2, Height/2), `start_items` 는 첫 생산기에서 가장 가까운 빈칸부터 (맨해튼 거리, 같으면 위 줄→왼쪽).
-  마을 1 = 밀 바구니 (3,4), 밀 (3,3)·(2,4).
+  마을 1 = 밀 바구니 (3,3), 밀 (3,2)·(2,3).
 - 놓기: 빈칸 → 이동, 다른 조각(아이템·생산기) 위 → 자리 바꾸기, 보드 밖·같은 칸 → 원래 칸. 잠긴 칸 없음.
 - 씬: 메뉴 `CatMergeTown/Setup/Add Merge Board To Main Scene` (메인 씬에 `MergeBoard` 가 없으면 에디터 로드 시 자동 추가).
   `MergeBoard` 의 `villageId`(기본 V01) 마을로 플레이 시 보드를 만든다. 아트 연결 전에는 색 칸 + 이름 글자로 표시.
@@ -136,6 +154,13 @@
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.
 - 노치 확인은 Game 뷰 대신 Device Simulator(설치됨) 에서 한다.
+
+## 시작 검증 단계 (T-065)
+- `Scripts/Runtime/Startup/`: `IStartupStep`(이름·가중치·결과 Success/Failure/UpdateRequired) → `StartupSequence` 가 넣은 순서대로 실행하고 진행률(0→1)을 알린다. 성공이 아닌 단계에서 멈춘다.
+- 기본 순서(`StartupSteps.CreateDefault`): 원격 manifest 조회 → 앱 버전(`Application.version` ≥ `minAppVersion`) → 데이터 테이블 버전(`GameDataSource.tableVersion` == manifest `tableVersion`) → 번들 확인(자리, 항상 성공, TODO). Addressables 는 쓰지 않는다.
+- 기준값: `Resources/CatMergeTown/StartupManifest.json`. `remoteManifestUrl` 에 정적 JSON(같은 형식) URL 을 넣으면 받아서 덮어쓰고, 비어 있거나 받지 못하면 로컬 값을 쓴다.
+- CSV 를 새로 받으면 `GameDataSource.tableVersion` 과 manifest `tableVersion` 을 함께 올린다.
+- `StartupRunner`(MonoBehaviour): 검증이 성공이 아니면 0.2V 는 `WarningRaised` 로 경고만 알리고 계속 진행한다 (강제 업데이트는 스토어 출시 때).
 
 ## 게임 시간·시간 배율 (T-004)
 - 에너지 회복·생산기 쿨타임은 모두 `CatMergeTown.Timing.GameTime.Now`(Unix 초)로 기준 시각/종료 시각을 저장·비교한다.

@@ -87,22 +87,67 @@ namespace CatMergeTown.Tests
 
             Assert.IsTrue(player.IsFinished);
             Assert.LessOrEqual(t, 30f + 0.01f, "30초 이내에 끝난다");
+            Assert.AreEqual(23f, player.Duration, 0.001f, "안 A 컷 길이 합 23초");
             Assert.AreEqual(1, finished, "끝 이벤트 1회");
             Assert.IsFalse(player.WasSkipped);
-            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, seen, "3장면을 차례로 보여 준다");
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, seen, "5컷을 차례로 보여 준다");
         }
 
         [Test]
-        public void Player_TapAdvancesPages_AndLastTapFinishes()
+        public void Player_TapAdvancesLinesThenPages_AndLastTapFinishes()
         {
             var player = new OpeningPlayer(OpeningScript.DefaultPages(), 30f, true);
             player.Advance();
             Assert.AreEqual(1, player.PageIndex);
             player.Advance();
             Assert.AreEqual(2, player.PageIndex);
+            player.Advance();
+            Assert.AreEqual(3, player.PageIndex);
+            Assert.AreEqual(0, player.LineIndex, "컷 4 첫 줄");
+            player.Advance();
+            Assert.AreEqual(3, player.PageIndex, "컷 4 둘째 줄 (같은 컷)");
+            Assert.AreEqual(1, player.LineIndex);
+            player.Advance();
+            Assert.AreEqual(4, player.PageIndex);
             Assert.IsFalse(player.IsFinished);
             player.Advance();
             Assert.IsTrue(player.IsFinished);
+        }
+
+        [Test]
+        public void Player_UsesPerPageDurations()
+        {
+            var player = new OpeningPlayer(OpeningScript.DefaultPages(), 30f, true);
+            player.Tick(3.9f);
+            Assert.AreEqual(0, player.PageIndex, "컷 1 은 4초");
+            player.Tick(0.2f);
+            Assert.AreEqual(1, player.PageIndex);
+            player.Tick(10f); // 14.1초
+            Assert.AreEqual(3, player.PageIndex, "컷 4 는 14~20초");
+            Assert.AreEqual(0, player.LineIndex);
+            player.Tick(3f); // 17.1초 → 컷 4 안 3.1초 (6초 / 2줄)
+            Assert.AreEqual(3, player.PageIndex);
+            Assert.AreEqual(1, player.LineIndex, "보리 둘째 줄");
+            Assert.AreEqual("같이 마을을 고쳐 줄래?", player.CurrentLine.text);
+            player.Tick(3f); // 20.1초
+            Assert.AreEqual(4, player.PageIndex);
+        }
+
+        [Test]
+        public void Player_ScalesDownWhenPagesExceedMax_AndSplitsEvenlyForLegacyPages()
+        {
+            var pages = OpeningScript.DefaultPages();
+            var capped = new OpeningPlayer(pages, 11.5f, true);
+            Assert.AreEqual(11.5f, capped.Duration, 0.001f, "합이 상한을 넘으면 상한까지 줄인다");
+            Assert.AreEqual(2f, capped.PageDurationAt(0), 0.001f, "비율 유지 (4초 → 2초)");
+
+            var legacy = new List<OpeningScript.Page>
+            {
+                new OpeningScript.Page { text = "a" }, new OpeningScript.Page { text = "b" }, new OpeningScript.Page { text = "c" },
+            };
+            var even = new OpeningPlayer(legacy, 30f, true);
+            Assert.AreEqual(30f, even.Duration, 0.001f, "길이가 없는 예전 에셋: openingMaxSec");
+            Assert.AreEqual(10f, even.PageDurationAt(1), 0.001f, "컷 수로 똑같이 나눈다");
         }
 
         [Test]
@@ -127,17 +172,6 @@ namespace CatMergeTown.Tests
             var player = new OpeningPlayer(OpeningScript.DefaultPages(), 30f, false);
             Assert.IsFalse(player.Skip());
             Assert.IsFalse(player.IsFinished);
-        }
-
-        [Test]
-        public void DefaultPages_UseContentOpeningLine()
-        {
-            var pages = OpeningScript.DefaultPages();
-            Assert.AreEqual(3, pages.Count, "컷 그림 3장과 짝");
-            StringAssert.Contains("태풍이 지나간 바닷가", pages[0].text);
-            StringAssert.Contains("마차가 고장", pages[1].text);
-            StringAssert.Contains("돈이 될 만한 일거리", pages[2].text);
-            Assert.AreEqual("모카", pages[2].speaker);
         }
 
         // ───────── 첫 실행 기록 ─────────
@@ -205,7 +239,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(view.IsShown);
             Assert.IsTrue(view.IsPlaying);
             Assert.IsFalse(view.IsShowingCut, "컷 그림 없음 → 텍스트");
-            StringAssert.Contains("태풍이 지나간 바닷가", view.CurrentText);
+            Assert.AreEqual("그날 밤, 큰 태풍이 지나갔어요.", view.CurrentText);
 
             view.Tick(30f);
             Assert.IsFalse(view.IsShown, "끝나면 닫혀 마을 1 이 보인다");
@@ -250,12 +284,15 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void ShippedOpeningScript_IfPresent_HasThreePagesWithText()
+        public void ShippedOpeningScript_IfUpgraded_HasFiveTimedPages()
         {
             var asset = AssetDatabase.LoadAssetAtPath<OpeningScript>("Assets/CatMergeTown/Data/OpeningScript.asset");
             if (asset == null) Assert.Ignore("OpeningScript.asset 아직 없음 (에디터를 열면 셋업이 만든다)");
-            Assert.AreEqual(3, asset.pages.Count);
-            foreach (var p in asset.pages) Assert.IsFalse(string.IsNullOrEmpty(p.text));
+            if (asset.scriptVersion < OpeningScript.CurrentScriptVersion)
+                Assert.Ignore("OpeningScript.asset 이 아직 예전 대본 (에디터를 열면 셋업이 안 A 5컷으로 바꾼다)");
+            Assert.AreEqual(5, asset.pages.Count);
+            Assert.AreEqual(23f, asset.TotalDuration, 0.001f);
+            Assert.AreEqual(2, asset.pages[3].lines.Count, "보리 대사 2줄");
         }
     }
 }

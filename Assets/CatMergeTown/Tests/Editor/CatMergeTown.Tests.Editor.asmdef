@@ -5,6 +5,7 @@
         "CatMergeTown.Runtime",
         "CatMergeTown.Editor",
         "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

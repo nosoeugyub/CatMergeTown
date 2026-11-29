@@ -118,7 +118,7 @@ namespace CatMergeTown.Tests
             s.Canvas = NewUi<RectTransform>("Canvas");
             var root = NewUi<RectTransform>("SafeAreaRoot", s.Canvas);
             s.Board = NewUi<BoardView>("MergeBoard", root);
-            ((RectTransform)s.Board.transform).sizeDelta = new Vector2(700, 900); // 7×9 → 칸 100
+            ((RectTransform)s.Board.transform).sizeDelta = new Vector2(700, 900); // 7×7 → 칸 100
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             s.Board.gameObject.AddComponent<BoardGeneratorController>().Energy = energy;
             s.Board.VillageId = Village1;

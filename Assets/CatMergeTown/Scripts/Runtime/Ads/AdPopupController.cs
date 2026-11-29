@@ -3,6 +3,7 @@ using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Energy;
 using CatMergeTown.Generators;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -51,13 +52,13 @@ namespace CatMergeTown.Ads
         // UI
         private RectTransform _dim;
         private GameObject _confirm;
-        private Text _confirmTitle, _confirmBody, _confirmRemaining;
+        private TMP_Text _confirmTitle, _confirmBody, _confirmRemaining;
         private Button _confirmWatch;
         private GameObject _shortage;
-        private Text _shortageTimer, _shortageRemaining;
+        private TMP_Text _shortageTimer, _shortageRemaining;
         private Button _shortageWait, _shortageAd;
         private GameObject _fakeAd;
-        private Text _fakeAdText;
+        private TMP_Text _fakeAdText;
         private Button _fakeAdClose;
 
         private AdType _confirmType;
@@ -328,7 +329,7 @@ namespace CatMergeTown.Ads
 
         private static void SetLabel(Button b, string text)
         {
-            var t = b != null ? b.GetComponentInChildren<Text>(true) : null;
+            var t = b != null ? b.GetComponentInChildren<TMP_Text>(true) : null;
             if (t != null) t.text = text;
         }
 
@@ -397,13 +398,13 @@ namespace CatMergeTown.Ads
             _dim.gameObject.SetActive(false);
         }
 
-        private GameObject NewPopup(string name, Transform parent, string title, out Text titleText)
+        private GameObject NewPopup(string name, Transform parent, string title, out TMP_Text titleText)
         {
             var rt = AdUi.Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             rt.sizeDelta = new Vector2(780f, 620f);
             AdUi.Image(rt, popupSprite, PopupFallback);
             titleText = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(0.05f, 0.78f), new Vector2(0.95f, 0.95f)), title, 48, Color.black);
-            titleText.fontStyle = FontStyle.Bold;
+            titleText.fontStyle = FontStyles.Bold;
             return rt.gameObject;
         }
 

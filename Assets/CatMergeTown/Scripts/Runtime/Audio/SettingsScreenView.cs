@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Ads;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,7 +34,7 @@ namespace CatMergeTown.Audio
         private SoundSettings _subscribed;
         private RectTransform _root;
         private RectTransform _panel;
-        private Text _soundLabel;
+        private TMP_Text _soundLabel;
 
         public Sprite ButtonSprite { get => buttonSprite; set => buttonSprite = value; }
         public Sprite PanelSprite { get => panelSprite; set => panelSprite = value; }

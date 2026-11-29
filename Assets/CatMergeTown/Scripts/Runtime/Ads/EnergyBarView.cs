@@ -1,4 +1,5 @@
 using CatMergeTown.Energy;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,8 +22,8 @@ namespace CatMergeTown.Ads
 
         private static readonly Color AdFallback = new Color(1f, 0.8f, 0.3f);
 
-        private Text _value;
-        private Text _timer;
+        private TMP_Text _value;
+        private TMP_Text _timer;
         private Button _adButton;
 
         public AdPopupController Popups
@@ -32,8 +33,8 @@ namespace CatMergeTown.Ads
         }
 
         public Button AdButton => _adButton;
-        public Text ValueText => _value;
-        public Text TimerText => _timer;
+        public TMP_Text ValueText => _value;
+        public TMP_Text TimerText => _timer;
 
         public void SetArt(Sprite background, Sprite adButton, Sprite disabled)
         {
@@ -78,7 +79,7 @@ namespace CatMergeTown.Ads
             bg.GetComponent<Image>().raycastTarget = false;
 
             _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.08f, 0f), new Vector2(0.45f, 1f)), "-", 44, Color.black);
-            _value.fontStyle = FontStyle.Bold;
+            _value.fontStyle = FontStyles.Bold;
             _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.45f, 0f), new Vector2(0.75f, 1f)), "", 32,
                 new Color(0.3f, 0.3f, 0.3f));
             _adButton = AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f),
