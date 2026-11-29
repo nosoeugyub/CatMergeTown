@@ -30,6 +30,9 @@ namespace CatMergeTown.Ads
         [Tooltip("M8 수치 (GameDataSource 의 GameConfig)")]
         [SerializeField] private GameConfig config;
 
+        [Tooltip("가짜 광고 화면 그리는 순서 (로비 50·마을 완료 60 보다 위, 타이틀 100 보다 아래)")]
+        [SerializeField] private int fakeAdSortingOrder = 90;
+
         [Header("UI 아트 (T-038/T-039) — 비어 있으면 단색")]
         [SerializeField] private Sprite popupSprite;
         [SerializeField] private Sprite primaryButtonSprite;
@@ -377,6 +380,11 @@ namespace CatMergeTown.Ads
 
             // 가짜 광고 화면 (전체 화면)
             var ad = AdUi.Stretch(FakeAdObjectName, root);
+            // 별도 Canvas 로 로비·마을 완료 화면(T-022, 보상 2배 광고) 위에 그린다.
+            var adCanvas = ad.gameObject.AddComponent<Canvas>();
+            adCanvas.overrideSorting = true;
+            adCanvas.sortingOrder = fakeAdSortingOrder;
+            ad.gameObject.AddComponent<GraphicRaycaster>();
             AdUi.Image(ad, null, new Color(0.08f, 0.08f, 0.1f, 1f));
             _fakeAdText = AdUi.Text(AdUi.Rect("Text", ad, new Vector2(0.1f, 0.35f), new Vector2(0.9f, 0.65f)), "", 56, Color.white);
             _fakeAdClose = AdUi.Button("CloseButton", ad, new Vector2(0.84f, 0.85f), new Vector2(0.97f, 0.91f), // 오른쪽 위 DBG 버튼을 피해 조금 아래

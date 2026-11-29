@@ -20,12 +20,16 @@ namespace CatMergeTown.Villages
         public List<string> completedIds = new List<string>();
         public string pendingCleanupVillageId = "";
 
+        /// <summary>마을 완료 보상 2배 광고(M8)로 추가 보상을 이미 받은 마을 (마을 1개당 1회, T-022).</summary>
+        public List<string> doubleRewardClaimedIds = new List<string>();
+
         public VillageProgressState Clone() => new VillageProgressState
         {
             currentVillageId = currentVillageId ?? "",
             unlockedIds = new List<string>(unlockedIds ?? new List<string>()),
             completedIds = new List<string>(completedIds ?? new List<string>()),
             pendingCleanupVillageId = pendingCleanupVillageId ?? "",
+            doubleRewardClaimedIds = new List<string>(doubleRewardClaimedIds ?? new List<string>()),
         };
     }
 
@@ -178,6 +182,19 @@ namespace CatMergeTown.Villages
             if (nextVillageId != null && !_state.unlockedIds.Contains(nextVillageId)) _state.unlockedIds.Add(nextVillageId);
             _state.currentVillageId = nextVillageId ?? "";
             _state.pendingCleanupVillageId = villageId;
+            Persist();
+            return true;
+        }
+
+        /// <summary>이 마을의 보상 2배 추가 지급을 이미 받았다 (마을 1개당 1회).</summary>
+        public bool IsDoubleRewardClaimed(string villageId) =>
+            villageId != null && _state.doubleRewardClaimedIds.Contains(villageId);
+
+        /// <summary>보상 2배 추가 지급을 기록하고 저장한다. 완료하지 않은 마을이거나 이미 받은 마을이면 false.</summary>
+        public bool MarkDoubleRewardClaimed(string villageId)
+        {
+            if (!IsCompleted(villageId) || IsDoubleRewardClaimed(villageId)) return false;
+            _state.doubleRewardClaimedIds.Add(villageId);
             Persist();
             return true;
         }

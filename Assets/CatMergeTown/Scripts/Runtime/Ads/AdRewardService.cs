@@ -63,21 +63,28 @@ namespace CatMergeTown.Ads
 
         /// <summary>
         /// 보상 2배 광고 (마을 완료 보상 화면): 이미 한 번 받은 스테이지 보상에 (배수-1)배를 더 준다 → 합계 배수배.
+        /// canApply 가 false 면 광고를 띄우지 않는다 (예: 이 마을은 이미 2배를 받았다). granted 는 추가 지급 직후 불린다
+        /// (같은 처리 안에서 "받음" 기록 → 한 번에 저장).
         /// </summary>
         public void WatchDoubleStageReward(int stageGold, int stageEnergy, GoldWallet gold, EnergyService energy,
-            Action<AdWatchOutcome> done = null)
+            Action<AdWatchOutcome> done = null, Func<bool> canApply = null, Action granted = null)
         {
-            Watch(AdType.DoubleReward, null, () =>
+            Watch(AdType.DoubleReward, canApply, () =>
             {
+                if (canApply != null && !canApply()) return false; // 시청 중 이미 받음 → 횟수도 쓰지 않는다
                 int extra = StageRewardMultiplier - 1;
                 if (extra > 0)
                 {
                     gold?.Add(Math.Max(0, stageGold) * extra);
                     energy?.Grant(Math.Max(0, stageEnergy) * extra);
                 }
+                granted?.Invoke();
                 return true;
             }, done);
         }
+
+        /// <summary>보상 2배 광고로 더 받는 양 = 스테이지 보상 × (배수 - 1).</summary>
+        public int GetDoubleRewardExtra(int stageAmount) => Math.Max(0, stageAmount) * (StageRewardMultiplier - 1);
 
         /// <summary>
         /// 공통 흐름. canApply 가 false 면 광고를 띄우지 않는다. apply 가 false 를 돌려주면(보상 대상이 사라짐) 횟수를 쓰지 않는다.

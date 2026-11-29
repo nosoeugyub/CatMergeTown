@@ -80,7 +80,8 @@
   - `AdPopupController` — 에너지 부족 팝업(기다리기·광고, 상점 없음), 광고 확인 팝업, 가짜 광고 화면. 오늘 다 본 종류의 광고 버튼은 비활성.
   - `EnergyBarView` — 상단 에너지 숫자 + 다음 회복 시간 + [+](에너지 광고 확인 팝업). 위치는 T-020 HUD 배치(`BoardScreenLayoutConfig.hudEnergyX`).
 - 진입: 에너지 0 에서 생산기 탭 → 에너지 부족 팝업 / 쿨타임 생산기 탭 → 안내의 광고 버튼 → 광고 확인 팝업 / 에너지 바 [+] → 광고 확인 팝업.
-  보상 2배는 마을 완료 화면이 `Rewards.WatchDoubleStageReward` 를 부른다 (화면은 마을 흐름 작업).
+  보상 2배는 마을 완료 화면(T-022 `VillageCompleteScreenView`)이 `Rewards.WatchDoubleStageReward` 를 부른다.
+  가짜 광고 화면은 자체 Canvas(sortingOrder 90)로 로비·마을 완료 화면 위에 그린다.
 - 씬: 메뉴 `CatMergeTown/Setup/Add Ads And Energy Bar To Main Scene` → 캔버스 아래 `AdPopups`, SafeAreaRoot 아래 `EnergyBar`. 없으면 에디터 로드 시 자동 추가.
 
 ## 머지 보드 화면 HUD·주문 패널·생산기 표시 (T-020, 메커닉 §5·레벨 §4)
@@ -105,6 +106,18 @@
   - `LobbyLayout` (`Data/LobbyLayout.asset`) — 지도·핀·나비·버튼 그림, 지도 확대 배율, 마을별 핀 위치(지도 정규화 좌표), 문구.
 - 씬: 메뉴 `CatMergeTown/Setup/Add Title And Lobby To Main Scene` → 캔버스 아래 `Lobby`·`Title` (각자 Canvas sortingOrder 50·100 으로 보드 화면 위).
   `GameSave` 의 "로비 없이 다음 마을 바로 시작" 임시 옵션을 끈다. 없으면 에디터 로드 시 자동 추가.
+
+## 마을 완료 화면·보상 2배 광고 (T-022, 메커닉 M6·M8, 볼륨 §2 UI)
+- 흐름: 마지막 납품 → 스테이지 보상 지급·완료 기록 저장(M6 순서 1) → 복구 완료 연출 → 마을 데이터 삭제(`VillageLeft`)
+  → **마을 완료 화면** → [확인] → 로비(카메라 이동). 로비는 `LobbyScreenView.CompleteScreen` 이 닫힐 때까지 기다린다.
+- 코드: `Scripts/Runtime/Villages/`
+  - `VillageCompleteRewardModel` — 스테이지 보상(골드·에너지, stage_gold_up 반영 값) 표시 값, 보상 2배 광고.
+    끝까지 보면 스테이지 보상 × (`adStageRewardMultiplier` - 1) 추가 지급. 중간에 닫기·실패 = 지급·횟수 변화 없음.
+    **마을 1개당 1회**: `VillageProgressState.doubleRewardClaimedIds` 에 기록·저장 (다시 켜도 다시 받지 못함).
+  - `VillageCompleteScreenView` — 화면(Canvas sortingOrder 60): 마을 이름, 스테이지 보상 골드·에너지, [광고 보고 2배 받기] + 오늘 남은 횟수, [확인].
+    광고 재생은 `AdPopupController` 의 광고 흐름(가짜 광고 화면·일일 횟수)을 쓴다.
+- 씬: 메뉴 `CatMergeTown/Setup/Add Village Complete Screen To Main Scene` → 캔버스 아래 `VillageComplete`, 로비에 연결. 없으면 에디터 로드 시 자동 추가.
+- 테스트: `Tests/Editor/VillageCompleteScreenTests.cs`.
 
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.

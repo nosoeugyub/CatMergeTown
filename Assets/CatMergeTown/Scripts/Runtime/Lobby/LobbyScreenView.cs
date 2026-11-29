@@ -32,7 +32,11 @@ namespace CatMergeTown.Lobby
         [Tooltip("보드 화면 위에 그리는 순서 (타이틀보다 낮게)")]
         [SerializeField] private int sortingOrder = 50;
 
+        [Tooltip("선택: 마을 완료 화면 (T-022). 있으면 그 화면을 닫은 뒤에 로비를 연다")]
+        [SerializeField] private VillageCompleteScreenView completeScreen;
+
         private bool _subscribed;
+        private string _waitingVillageId;
         private RectTransform _root, _viewport, _mapContent, _comingSoon, _bubble;
         private Button _skipOverlay;
         private Text _comingSoonText, _bubbleText;
@@ -70,6 +74,23 @@ namespace CatMergeTown.Lobby
             get => config;
             set => config = value;
         }
+
+        /// <summary>마을 완료 화면 (T-022). 연결은 Attach 전에 한다 (Attach 이후에 바꾸면 Detach→Attach).</summary>
+        public VillageCompleteScreenView CompleteScreen
+        {
+            get => completeScreen;
+            set
+            {
+                if (completeScreen == value) return;
+                bool was = _subscribed;
+                if (was) Detach();
+                completeScreen = value;
+                if (was) Attach();
+            }
+        }
+
+        /// <summary>마을 완료 화면이 닫히기를 기다리며 로비 열기를 미루고 있다.</summary>
+        public bool IsWaitingForCompleteScreen => _waitingVillageId != null;
 
         public bool IsShown => _root != null && _root.gameObject.activeSelf;
 
@@ -122,6 +143,7 @@ namespace CatMergeTown.Lobby
             if (screen == null) screen = boot != null && boot.Screen != null ? boot.Screen : FindObjectOfType<BoardScreenController>();
             if (boot != null) boot.LobbyRequested += OnLobbyRequested;
             if (screen != null) screen.VillageLeft += OnVillageLeft;
+            if (completeScreen != null) completeScreen.Closed += OnCompleteScreenClosed;
             _subscribed = boot != null || screen != null;
         }
 
@@ -130,12 +152,30 @@ namespace CatMergeTown.Lobby
             if (!_subscribed) return;
             if (boot != null) boot.LobbyRequested -= OnLobbyRequested;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;
+            if (completeScreen != null) completeScreen.Closed -= OnCompleteScreenClosed;
             _subscribed = false;
         }
 
         private void OnLobbyRequested(string nextVillageId) => ShowOnStart();
 
-        private void OnVillageLeft(string completedVillageId) => ShowAfterCompletion(completedVillageId);
+        private void OnVillageLeft(string completedVillageId)
+        {
+            // 마을 완료 화면(보상·보상 2배 광고)을 먼저 보여 주고, 닫히면 로비를 연다 (T-022).
+            if (completeScreen != null && completeScreen.WillShowFor(completedVillageId))
+            {
+                _waitingVillageId = completedVillageId;
+                return;
+            }
+            ShowAfterCompletion(completedVillageId);
+        }
+
+        private void OnCompleteScreenClosed(string completedVillageId)
+        {
+            if (_waitingVillageId == null) return;
+            string id = _waitingVillageId;
+            _waitingVillageId = null;
+            ShowAfterCompletion(id);
+        }
 
         // ───────── 열기·닫기 ─────────
 
