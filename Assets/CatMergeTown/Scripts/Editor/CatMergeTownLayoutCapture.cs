@@ -42,18 +42,50 @@ namespace CatMergeTown.Editor
 
         private delegate void Builder(LayoutStage stage, Scene main);
 
+        /// <summary>찍은 한 장: 화면 이름·비율·파일·빈 여백(바탕 자홍색이 그대로 보이는) 픽셀 수.</summary>
+        public sealed class Shot
+        {
+            public string Screen;
+            public string Ratio;
+            public string Path;
+            public int GapPixels;
+            public override string ToString() => $"{Screen}_{Ratio}: 빈 여백 {GapPixels}px";
+        }
+
+        /// <summary>마지막 CaptureAll 결과 (테스트·배치 실행이 읽는다).</summary>
+        public static readonly List<Shot> LastShots = new List<Shot>();
+
         [MenuItem("CatMergeTown/QA/Capture Layout Screenshots (4 Ratios)")]
         public static void CaptureFromMenu()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var files = CaptureAll();
-            Debug.Log($"[CatMergeTown] 레이아웃 스크린샷 {files.Count}장 저장: {OutputFolder}");
+            Debug.Log($"[CatMergeTown] 레이아웃 스크린샷 {files.Count}장 저장: {OutputFolder}\n" + string.Join("\n", LastShots));
             if (files.Count > 0) EditorUtility.RevealInFinder(files[0]);
         }
+
+        /// <summary>
+        /// 배치 실행용: Unity.exe -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownLayoutCapture.CaptureBatch -quit
+        /// (그래픽 장치가 필요하므로 -nographics 는 붙이지 않는다). 빈 여백이 있거나 한 장도 못 찍으면 종료 코드 1.
+        /// </summary>
+        public static void CaptureBatch()
+        {
+            var files = CaptureAll();
+            foreach (var shot in LastShots) Debug.Log("[CatMergeTown] " + shot);
+            bool ok = files.Count > 0 && LastShots.TrueForAll(x => x.GapPixels == 0 || !ScreenMustCover(x.Screen));
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>
+        /// 화면 전체를 스스로 덮어야 하는 화면인가. 튜토리얼만 아니다: 보드 화면 위에 얹히는 안내 층이고,
+        /// 뒤 덮개(TapCatcher)는 탭으로 넘기는 단계에서만 켜진다.
+        /// </summary>
+        public static bool ScreenMustCover(string screen) => screen != "tutorial";
 
         /// <summary>모든 화면 × 모든 비율을 찍는다. 저장한 파일 경로 목록.</summary>
         public static List<string> CaptureAll()
         {
+            LastShots.Clear();
             var saved = new List<string>();
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneBuilder.ScenePath) == null)
             {
@@ -76,7 +108,7 @@ namespace CatMergeTown.Editor
                     {
                         try
                         {
-                            Capture(ratio, main, build, Path.Combine(dir, $"{name}_{ratio.Name}.png"), saved);
+                            Capture(ratio, main, build, name, Path.Combine(dir, $"{name}_{ratio.Name}.png"), saved);
                         }
                         catch (Exception e)
                         {
@@ -177,7 +209,7 @@ namespace CatMergeTown.Editor
                         pages = view.Player != null ? view.Player.PageCount : 1;
                         for (int k = 0; k < index; k++) view.Advance();
                         view.Tick(1.5f);
-                    }, Path.Combine(dir, $"opening_{index + 1}_{ratio.Name}.png"), saved);
+                    }, $"opening_{index + 1}", Path.Combine(dir, $"opening_{index + 1}_{ratio.Name}.png"), saved);
                 }
                 catch (Exception e)
                 {
@@ -206,16 +238,26 @@ namespace CatMergeTown.Editor
             return root.GetComponent<T>();
         }
 
-        private static void Capture(LayoutRatio ratio, Scene main, Builder build, string path, List<string> saved)
+        private static void Capture(LayoutRatio ratio, Scene main, Builder build, string screen, string path, List<string> saved)
         {
             using (var stage = new LayoutStage(ratio))
             {
                 build(stage, main);
                 stage.ApplyFullBleed();
                 AddSafeAreaGuide(stage);
-                RenderToPng(stage, path);
+                int gaps = RenderToPng(stage, path);
                 saved.Add(path);
+                LastShots.Add(new Shot { Screen = screen, Ratio = ratio.Name, Path = path, GapPixels = gaps });
             }
+        }
+
+        /// <summary>바탕 자홍색이 그대로 남은 픽셀 수 (반투명 덮개 아래는 색이 섞여 세지 않는다).</summary>
+        public static int CountGapPixels(Color32[] pixels)
+        {
+            int count = 0;
+            foreach (var p in pixels)
+                if (p.r >= 250 && p.g <= 5 && p.b >= 250) count++;
+            return count;
         }
 
         /// <summary>안전 영역 경계선 (캡처에만, 맨 위).</summary>
@@ -251,7 +293,7 @@ namespace CatMergeTown.Editor
             CmtImage.CreateSolidImage(rt, SafeGuideColor).raycastTarget = false;
         }
 
-        private static void RenderToPng(LayoutStage s, string path)
+        private static int RenderToPng(LayoutStage s, string path)
         {
             int w = Mathf.RoundToInt(s.Ratio.Screen.x), h = Mathf.RoundToInt(s.Ratio.Screen.y);
             var camGo = new GameObject("LayoutCaptureCamera");
@@ -281,6 +323,7 @@ namespace CatMergeTown.Editor
                 tex.Apply();
                 RenderTexture.active = prev;
                 File.WriteAllBytes(path, tex.EncodeToPNG());
+                return CountGapPixels(tex.GetPixels32());
             }
             finally
             {
