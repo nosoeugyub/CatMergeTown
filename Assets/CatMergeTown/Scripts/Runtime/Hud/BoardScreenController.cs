@@ -20,7 +20,7 @@ namespace CatMergeTown.Hud
     /// - 에너지는 생산기 컨트롤러와 같은 인스턴스를 쓴다 (HUD 에너지 바·생산·주문 보상이 한 값을 본다).
     /// - 상단 HUD(골드·복구율), 주문 패널, 대표 장소 복구 연출, 주민 대사를 연결한다.
     /// - 주문 완료 → 생산기 해금(M3 unlock_gen).
-    /// 골드는 화면이 살아 있는 동안 하나의 지갑을 쓴다 (저장은 저장 작업에서 연결 — GoldWallet 참고).
+    /// 골드는 화면이 살아 있는 동안 하나의 지갑을 쓴다 (기기 저장 복원은 GameSaveBootstrap 이 SetGold 로 넣는다, T-019).
     /// </summary>
     [DisallowMultipleComponent]
     public class BoardScreenController : MonoBehaviour
@@ -47,6 +47,23 @@ namespace CatMergeTown.Hud
 
         /// <summary>증강 상태 저장소. null 이면 기기 저장 (PlayerPrefs). 테스트는 메모리 저장소를 넣는다. 다음 마을 연결부터 적용.</summary>
         public IAugmentStateStore AugmentStore { get; set; }
+
+        /// <summary>
+        /// 주문 진행 저장소 (T-019). 있으면 마을 연결 때 저장된 진행으로 복원하고, 주문 완료마다 저장한다.
+        /// null 이면 저장하지 않는다 (매번 마을 처음 상태). 다음 마을 연결부터 적용.
+        /// </summary>
+        public IOrderProgressStore OrderStore { get; set; }
+
+        /// <summary>생산기 상태 저장소 (T-019). 앱 재시작 후 삭제 대기 마을 정리에 쓴다. null 이면 플레이 중 PlayerPrefs.</summary>
+        public IGeneratorStateStore GeneratorStore { get; set; }
+
+        /// <summary>
+        /// 골드 지갑을 바꾼다 (T-019 저장 복원). 마을이 연결되기 전에 부른다 — 이미 연결된 HUD 는 다음 마을 연결부터 새 지갑을 본다.
+        /// </summary>
+        public void SetGold(GoldWallet gold)
+        {
+            if (gold != null) Gold = gold;
+        }
 
         /// <summary>증강 등장 시점 트리거·선택 요청 큐 (M7, T-015).</summary>
         public AugmentTriggerService AugmentTriggers { get; private set; }
@@ -169,7 +186,17 @@ namespace CatMergeTown.Hud
             set => dialogue = value;
         }
 
-        public EnergyService Energy => _generators != null ? _generators.Energy : null;
+        private EnergyService _energy;
+
+        /// <summary>
+        /// 에너지 서비스. 생산기 컨트롤러가 있으면 그것과 같은 인스턴스다.
+        /// 넣으면(T-019 저장 복원) 생산기 컨트롤러에 에너지가 아직 없을 때 그 값으로 쓴다. 다음 마을 연결부터 적용.
+        /// </summary>
+        public EnergyService Energy
+        {
+            get => _generators != null && _generators.Energy != null ? _generators.Energy : _energy;
+            set => _energy = value;
+        }
 
         private void Awake() => EnsureGold();
 
@@ -221,8 +248,9 @@ namespace CatMergeTown.Hud
             }
 
             // 생산기 컨트롤러가 먼저 만들었으면 그것을, 아니면 여기서 만들어 넘긴다 (같은 인스턴스).
-            if (_generators != null && _generators.Energy == null) _generators.Energy = EnergyService.CreateDefault(db.Config);
-            var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
+            if (_energy == null && (_generators == null || _generators.Energy == null)) _energy = EnergyService.CreateDefault(db.Config);
+            if (_generators != null && _generators.Energy == null) _generators.Energy = _energy;
+            var energy = _generators != null ? _generators.Energy : _energy;
 
             // 마을 진행 (T-018): 앱이 연출 중 꺼졌던 마을 데이터를 마저 지우고, 완료한 마을은 다시 시작하지 않는다.
             if (_villageProgress == null)
@@ -273,7 +301,12 @@ namespace CatMergeTown.Hud
             if (restoreView != null) restoreView.TransitionFinished += OnRestoreTransitionFinished;
 
             if (dialogue != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
-            Orders.StartVillage();
+            // 저장된 주문 진행이 있으면 그대로 복원한다 (T-019). 복구율은 완료 주문에서 다시 계산된다.
+            if (OrderStore != null && OrderStore.TryLoad(board.VillageId, out var savedCompleted, out var savedOpen))
+                Orders.Progress.Restore(savedCompleted, savedOpen);
+            else
+                Orders.StartVillage();
+            SaveOrders();
             Restore.SyncSilently();
 
             if (restoreView != null) restoreView.Bind(Restore, db.Config);
@@ -342,8 +375,15 @@ namespace CatMergeTown.Hud
             return dialogueDb != null ? dialogueDb.GetDisplayName(npcId) : npcId;
         }
 
+        private void SaveOrders()
+        {
+            if (OrderStore == null || Orders == null) return;
+            OrderStore.Save(Orders.VillageId, Orders.Progress.CompletedOrderNos, Orders.Progress.OpenOrderNos);
+        }
+
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
+            SaveOrders();
             if (!e.HasUnlock) return;
             var service = _generators != null ? _generators.Service : null;
             if (service != null) service.OnOrderCompleted(e.OrderNo);
@@ -389,7 +429,8 @@ namespace CatMergeTown.Hud
                 Augments = Augments,
             });
             if (_generators != null) _generators.ReleaseService();
-            Teardown(); // 주문 진행·증강 서비스 참조를 버린다 (주문은 아직 저장소가 없다)
+            OrderStore?.Clear(villageId);
+            Teardown(); // 주문 진행·증강 서비스 참조를 버린다
             _villageProgress?.MarkCleanupDone(villageId);
             VillageLeft?.Invoke(villageId);
             return true;
@@ -403,9 +444,10 @@ namespace CatMergeTown.Hud
             VillageDataCleaner.Clear(new VillageDataRefs
             {
                 VillageId = id,
-                GeneratorStore = Application.isPlaying ? new PlayerPrefsGeneratorStateStore() : null,
+                GeneratorStore = GeneratorStore ?? (Application.isPlaying ? new PlayerPrefsGeneratorStateStore() : null),
                 AugmentStore = AugmentStore ?? (Application.isPlaying ? new PlayerPrefsAugmentStateStore() : null),
             });
+            OrderStore?.Clear(id);
             _villageProgress.MarkCleanupDone(id);
         }
 

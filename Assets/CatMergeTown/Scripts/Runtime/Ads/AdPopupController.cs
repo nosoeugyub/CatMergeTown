@@ -95,6 +95,9 @@ namespace CatMergeTown.Ads
 
         public AdRewardService Rewards { get; private set; }
 
+        /// <summary>광고 일일 횟수 저장소 (T-019 기기 저장 파일). null 이면 PlayerPrefs. 기본 흐름을 만들기 전에 넣는다.</summary>
+        public IAdDailyStore DailyStore { get; set; }
+
         /// <summary>가짜 광고 (Rewards 를 기본으로 만들었을 때). SDK 로 바꾸면 null.</summary>
         public FakeAdService FakeAds { get; private set; }
 
@@ -122,7 +125,10 @@ namespace CatMergeTown.Ads
             var cfg = Config;
             if (cfg == null) return false;
             var fake = new FakeAdService(() => cfg.fakeAdSeconds);
-            Initialize(new AdRewardService(cfg, fake, AdDailyLimits.CreateDefault(cfg)), fake);
+            var limits = DailyStore != null
+                ? new AdDailyLimits(cfg, () => DateTime.Now, DailyStore)
+                : AdDailyLimits.CreateDefault(cfg);
+            Initialize(new AdRewardService(cfg, fake, limits), fake);
             return true;
         }
 

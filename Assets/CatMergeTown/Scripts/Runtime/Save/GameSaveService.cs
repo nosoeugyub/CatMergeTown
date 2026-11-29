@@ -1,0 +1,583 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CatMergeTown.Ads;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Economy;
+using CatMergeTown.Energy;
+using CatMergeTown.Generators;
+using CatMergeTown.Inventory;
+using CatMergeTown.Orders;
+using CatMergeTown.Villages;
+using UnityEngine;
+
+namespace CatMergeTown.Save
+{
+    /// <summary>
+    /// 기기 로컬 저장 (메커닉 §저장, §4 저장 값). 저장 파일 1개(SaveData)를 메모리에 들고,
+    /// 각 시스템의 저장소 인터페이스(에너지·마을 진행·광고·생산기·증강·주문)를 이 파일의 칸으로 연결한다.
+    /// 보드·골드·마을 인벤토리는 Bind* 로 연결하면 바뀔 때마다 칸을 갱신한다.
+    ///
+    /// 저장 시점: 상태가 바뀌면(생산·머지·이동·납품·증강 선택·리롤·광고 보상·마을 완료 등) 칸을 갱신하고 IsDirty 를 켠다.
+    /// 실제 파일 쓰기는 Flush — GameSaveBootstrap 이 매 프레임 끝(LateUpdate)·앱 일시정지·종료 때 부른다.
+    /// 한 번의 조작(예: 마지막 납품 → 주문 보상·스테이지 보상·완료 기록·다음 마을 해금)이 같은 프레임에 끝나므로
+    /// 그 결과가 파일 1번 쓰기로 "한 번에" 저장된다 (M6 처리 순서 1).
+    /// </summary>
+    public sealed class GameSaveService
+    {
+        public const string DefaultFolderName = "CatMergeTown";
+        public const string DefaultFileName = "save.json";
+
+        private readonly ISaveStorage _storage;
+
+        public SaveData Data { get; private set; }
+
+        /// <summary>파일에 쓰지 않은 변경이 있다.</summary>
+        public bool IsDirty { get; private set; }
+
+        /// <summary>시작할 때 저장본을 읽었다 (false = 처음 실행 또는 저장본이 모두 깨짐).</summary>
+        public bool LoadedFromStorage { get; private set; }
+
+        /// <summary>파일 쓰기에 성공했다.</summary>
+        public event Action Saved;
+
+        public IEnergyStateStore EnergyStore { get; }
+        public IVillageProgressStore ProgressStore { get; }
+        public IAdDailyStore AdStore { get; }
+        public IGeneratorStateStore GeneratorStore { get; }
+        public IAugmentStateStore AugmentStore { get; }
+        public IOrderProgressStore OrderStore { get; }
+
+        public GameSaveService(ISaveStorage storage)
+        {
+            _storage = storage ?? throw new ArgumentNullException(nameof(storage));
+            EnergyStore = new EnergyAdapter(this);
+            ProgressStore = new ProgressAdapter(this);
+            AdStore = new AdAdapter(this);
+            GeneratorStore = new GeneratorAdapter(this);
+            AugmentStore = new AugmentAdapter(this);
+            OrderStore = new OrderAdapter(this);
+            Reload();
+        }
+
+        /// <summary>기기 저장 경로: Application.persistentDataPath/CatMergeTown/save.json</summary>
+        public static string DefaultPath =>
+            System.IO.Path.Combine(Application.persistentDataPath, DefaultFolderName, DefaultFileName);
+
+        public static GameSaveService CreateDefault() => new GameSaveService(new AtomicFileSaveStorage(DefaultPath));
+
+        // ───────── 읽기·쓰기 ─────────
+
+        /// <summary>저장본을 다시 읽는다 (쓰지 않은 변경은 버린다).</summary>
+        public void Reload()
+        {
+            SaveData loaded = null;
+            LoadedFromStorage = _storage.TryRead(text => TryParse(text, out loaded), out _);
+            Data = LoadedFromStorage ? loaded : new SaveData();
+            Normalize(Data);
+            IsDirty = false;
+        }
+
+        /// <summary>저장 파일 내용 확인: JSON 이 온전하고 이 게임의 저장본이면 true.</summary>
+        public static bool TryParse(string text, out SaveData data)
+        {
+            data = null;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            try
+            {
+                data = JsonUtility.FromJson<SaveData>(text);
+            }
+            catch (Exception) // JSON 이 깨짐 (쓰다 만 파일 등)
+            {
+                data = null;
+            }
+            if (data == null || data.magic != SaveData.MagicValue || data.version < 1) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// 파일에 쓴다 (임시 파일 → 바꿔치기). 실패하면 IsDirty 를 유지하고 false (다음 Flush 에서 다시 쓴다).
+        /// </summary>
+        public bool Flush()
+        {
+            Data.saveSeq++;
+            string json = JsonUtility.ToJson(Data);
+            try
+            {
+                _storage.Write(json);
+            }
+            catch (Exception e)
+            {
+                Data.saveSeq--;
+                IsDirty = true;
+                Debug.LogError($"[CatMergeTown] 저장 실패 (이전 저장본 유지): {e.Message}");
+                return false;
+            }
+            IsDirty = false;
+            Saved?.Invoke();
+            return true;
+        }
+
+        public bool FlushIfDirty() => !IsDirty || Flush();
+
+        public void MarkDirty() => IsDirty = true;
+
+        /// <summary>저장본을 모두 지우고 새 게임 상태로 돌린다 (디버그 메뉴).</summary>
+        public void DeleteAll()
+        {
+            _storage.Delete();
+            Data = new SaveData();
+            Normalize(Data);
+            IsDirty = false;
+        }
+
+        private static void Normalize(SaveData d)
+        {
+            if (d.energy == null) d.energy = new EnergySave();
+            if (d.progress == null) d.progress = new VillageProgressState();
+            if (d.ads == null) d.ads = new AdDailyState();
+            if (d.village == null) d.village = new VillageSaveData();
+            NormalizeVillage(d.village);
+            d.gold = Math.Max(0, d.gold);
+            d.purchasedSlots = Math.Max(0, d.purchasedSlots);
+        }
+
+        private static void NormalizeVillage(VillageSaveData v)
+        {
+            if (v.villageId == null) v.villageId = "";
+            if (v.cells == null) v.cells = new List<BoardCellSave>();
+            if (v.generators == null) v.generators = new List<GeneratorState>();
+            if (v.completedOrders == null) v.completedOrders = new List<int>();
+            if (v.openOrders == null) v.openOrders = new List<int>();
+            if (v.augments == null) v.augments = new VillageAugmentState();
+            if (v.inventory == null) v.inventory = new List<ItemSave>();
+        }
+
+        // ───────── 마을 칸 ─────────
+
+        /// <summary>이 마을의 상태 칸. 다른 마을 칸이 남아 있으면 새 마을 칸으로 바꾼다 (진행 중인 마을은 1개).</summary>
+        public VillageSaveData EnsureVillage(string villageId)
+        {
+            if (Data.village.villageId != villageId)
+            {
+                Data.village = new VillageSaveData { villageId = villageId ?? "" };
+                IsDirty = true;
+            }
+            return Data.village;
+        }
+
+        /// <summary>이 마을의 저장 칸 (없으면 null).</summary>
+        public VillageSaveData GetVillage(string villageId) =>
+            !string.IsNullOrEmpty(villageId) && Data.village.villageId == villageId ? Data.village : null;
+
+        /// <summary>마을 데이터 삭제 (M6 처리 순서 4): 보드·생산기·주문·복구율·증강·리롤·후보·인벤토리 내용물. 구매 슬롯 수는 유지.</summary>
+        public void ClearVillage(string villageId)
+        {
+            if (!Data.HasVillage || Data.village.villageId != villageId) return;
+            Data.village = new VillageSaveData();
+            IsDirty = true;
+        }
+
+        /// <summary>복구율 기록 (M6). 값이 바뀌었을 때만 변경으로 친다.</summary>
+        public void SetRestorePct(string villageId, int pct)
+        {
+            var v = GetVillage(villageId);
+            if (v == null || v.restorePct == pct) return;
+            v.restorePct = pct;
+            IsDirty = true;
+        }
+
+        // ───────── 보드 ─────────
+
+        public static List<BoardCellSave> CaptureBoard(BoardModel board)
+        {
+            var list = new List<BoardCellSave>();
+            if (board == null) return list;
+            foreach (var pair in board.Pieces())
+            {
+                var p = pair.Value;
+                list.Add(new BoardCellSave
+                {
+                    x = pair.Key.x,
+                    y = pair.Key.y,
+                    isGenerator = p.IsGenerator,
+                    genId = p.IsGenerator ? p.GenId : "",
+                    chainId = p.IsItem ? p.Item.ChainId : "",
+                    tier = p.IsItem ? p.Item.Tier : 0,
+                });
+            }
+            return list;
+        }
+
+        public void SaveBoard(string villageId, BoardModel board)
+        {
+            if (board == null || string.IsNullOrEmpty(villageId)) return;
+            var v = EnsureVillage(villageId);
+            v.hasBoard = true;
+            v.boardWidth = board.Width;
+            v.boardHeight = board.Height;
+            v.cells = CaptureBoard(board);
+            IsDirty = true;
+        }
+
+        /// <summary>
+        /// 저장된 보드로 모델을 만든다. 저장본이 없으면 null.
+        /// 크기는 지금 GameConfig(board_w × board_h) 를 따른다 — 보드 밖·데이터에 없는 조각·겹친 칸은 건너뛴다.
+        /// </summary>
+        public BoardModel RestoreBoard(GameDatabase db, string villageId, List<DataIssue> issues = null)
+        {
+            var v = GetVillage(villageId);
+            if (db == null || v == null || !v.hasBoard) return null;
+            var size = db.BoardSize;
+            if (size.x <= 0 || size.y <= 0) return null;
+            var board = new BoardModel(size) { MergeRules = new MergeRules(db) };
+            foreach (var c in v.cells)
+            {
+                var cell = new Vector2Int(c.x, c.y);
+                BoardPiece piece = null;
+                if (c.isGenerator)
+                {
+                    if (db.GetGenerator(c.genId) != null) piece = BoardPiece.CreateGenerator(c.genId);
+                }
+                else
+                {
+                    var item = new ItemRef(c.chainId, c.tier);
+                    if (db.HasItem(item)) piece = BoardPiece.CreateItem(item);
+                }
+                if (piece == null || !board.TryPlace(piece, cell))
+                    Report(issues, $"저장된 보드 칸 ({c.x},{c.y}) {(c.isGenerator ? c.genId : c.chainId + ":" + c.tier)} 를 복원하지 못해 건너뛴다");
+            }
+            return board;
+        }
+
+        private BoardModel _boundBoard;
+        private string _boundBoardVillage;
+        private Func<string, bool> _skipVillage;
+
+        /// <summary>
+        /// 보드가 바뀔 때마다(생산·머지·이동·납품·인벤토리 이동) 보드 칸을 저장한다.
+        /// skipVillage 가 true 를 돌려주는 마을(완료한 마을 등)은 저장하지 않는다.
+        /// </summary>
+        public void BindBoard(BoardModel board, string villageId, Func<string, bool> skipVillage = null)
+        {
+            UnbindBoard();
+            if (board == null || string.IsNullOrEmpty(villageId)) return;
+            _boundBoard = board;
+            _boundBoardVillage = villageId;
+            _skipVillage = skipVillage;
+            _boundBoard.Changed += OnBoundBoardChanged;
+            OnBoundBoardChanged();
+        }
+
+        public void UnbindBoard()
+        {
+            if (_boundBoard != null) _boundBoard.Changed -= OnBoundBoardChanged;
+            _boundBoard = null;
+            _boundBoardVillage = null;
+        }
+
+        private void OnBoundBoardChanged()
+        {
+            if (_boundBoard == null) return;
+            if (_skipVillage != null && _skipVillage(_boundBoardVillage)) return;
+            SaveBoard(_boundBoardVillage, _boundBoard);
+        }
+
+        // ───────── 골드 ─────────
+
+        private GoldWallet _boundGold;
+
+        /// <summary>저장된 골드로 지갑을 만들고, 바뀔 때마다 저장한다.</summary>
+        public GoldWallet CreateGoldWallet()
+        {
+            var wallet = new GoldWallet(Data.gold);
+            BindGold(wallet);
+            return wallet;
+        }
+
+        public void BindGold(GoldWallet wallet)
+        {
+            if (_boundGold != null) _boundGold.Changed -= OnGoldChanged;
+            _boundGold = wallet;
+            if (_boundGold != null) _boundGold.Changed += OnGoldChanged;
+        }
+
+        private void OnGoldChanged(int amount)
+        {
+            Data.gold = Math.Max(0, amount);
+            IsDirty = true;
+        }
+
+        // ───────── 마을 인벤토리 ─────────
+
+        private VillageInventory _boundInventory;
+        private string _boundInventoryVillage;
+
+        /// <summary>
+        /// 저장된 구매 슬롯 수와 (이 마을의) 내용물을 인벤토리에 넣고, 바뀔 때마다 저장한다.
+        /// 인벤토리는 비어 있어야 한다 (새 마을 연결 직후).
+        /// </summary>
+        public void BindInventory(VillageInventory inventory, string villageId, GameDatabase db)
+        {
+            UnbindInventory();
+            if (inventory == null || string.IsNullOrEmpty(villageId)) return;
+            inventory.SetPurchasedSlots(Data.purchasedSlots);
+            var v = GetVillage(villageId);
+            if (v != null && v.hasInventory && inventory.Count == 0)
+            {
+                foreach (var it in v.inventory)
+                {
+                    var item = new ItemRef(it.chainId, it.tier);
+                    if (db != null && !db.HasItem(item)) continue;
+                    if (inventory.TryAdd(BoardPiece.CreateItem(item)) != InventoryAddResult.Added) break;
+                }
+            }
+            _boundInventory = inventory;
+            _boundInventoryVillage = villageId;
+            _boundInventory.Changed += OnInventoryChanged;
+            OnInventoryChanged();
+        }
+
+        public void UnbindInventory()
+        {
+            if (_boundInventory != null) _boundInventory.Changed -= OnInventoryChanged;
+            _boundInventory = null;
+            _boundInventoryVillage = null;
+        }
+
+        private void OnInventoryChanged()
+        {
+            if (_boundInventory == null) return;
+            Data.purchasedSlots = _boundInventory.PurchasedSlots;
+            if (_skipVillage != null && _skipVillage(_boundInventoryVillage))
+            {
+                IsDirty = true;
+                return;
+            }
+            var v = EnsureVillage(_boundInventoryVillage);
+            v.hasInventory = true;
+            v.inventory = _boundInventory.Items
+                .Where(p => p != null && p.IsItem)
+                .Select(p => new ItemSave { chainId = p.Item.ChainId, tier = p.Item.Tier })
+                .ToList();
+            IsDirty = true;
+        }
+
+        private static void Report(List<DataIssue> issues, string message)
+        {
+            if (issues != null) issues.Add(new DataIssue(IssueSeverity.Warning, "save", 0, "board", message));
+            else Debug.LogWarning("[CatMergeTown] " + message);
+        }
+
+        // ───────── 저장소 어댑터 (기존 시스템 → 저장 파일 칸) ─────────
+
+        private sealed class EnergyAdapter : IEnergyStateStore
+        {
+            private readonly GameSaveService _s;
+            public EnergyAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(out EnergyState state)
+            {
+                state = default;
+                if (!_s.Data.hasEnergy) return false;
+                state.energy = _s.Data.energy.energy;
+                state.regenProgressSec = _s.Data.energy.regenProgressSec;
+                state.lastUpdateGameSeconds = _s.Data.energy.lastUpdateGameSeconds;
+                return true;
+            }
+
+            public void Save(EnergyState state)
+            {
+                _s.Data.hasEnergy = true;
+                _s.Data.energy = new EnergySave
+                {
+                    energy = state.energy,
+                    regenProgressSec = state.regenProgressSec,
+                    lastUpdateGameSeconds = state.lastUpdateGameSeconds,
+                };
+                _s.IsDirty = true;
+            }
+
+            public void Clear()
+            {
+                _s.Data.hasEnergy = false;
+                _s.Data.energy = new EnergySave();
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class ProgressAdapter : IVillageProgressStore
+        {
+            private readonly GameSaveService _s;
+            public ProgressAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(out VillageProgressState state)
+            {
+                state = _s.Data.hasProgress ? _s.Data.progress.Clone() : null;
+                return state != null;
+            }
+
+            public void Save(VillageProgressState state)
+            {
+                if (state == null) return;
+                _s.Data.hasProgress = true;
+                _s.Data.progress = state.Clone();
+                _s.IsDirty = true;
+            }
+
+            public void Clear()
+            {
+                _s.Data.hasProgress = false;
+                _s.Data.progress = new VillageProgressState();
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class AdAdapter : IAdDailyStore
+        {
+            private readonly GameSaveService _s;
+            public AdAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(out AdDailyState state)
+            {
+                state = null;
+                if (!_s.Data.hasAds) return false;
+                var a = _s.Data.ads;
+                state = new AdDailyState
+                {
+                    date = a.date ?? "",
+                    energyRefill = a.energyRefill,
+                    cooldownReset = a.cooldownReset,
+                    doubleReward = a.doubleReward,
+                };
+                return true;
+            }
+
+            public void Save(AdDailyState state)
+            {
+                if (state == null) return;
+                _s.Data.hasAds = true;
+                _s.Data.ads = new AdDailyState
+                {
+                    date = state.date ?? "",
+                    energyRefill = state.energyRefill,
+                    cooldownReset = state.cooldownReset,
+                    doubleReward = state.doubleReward,
+                };
+                _s.IsDirty = true;
+            }
+
+            public void Clear()
+            {
+                _s.Data.hasAds = false;
+                _s.Data.ads = new AdDailyState();
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class GeneratorAdapter : IGeneratorStateStore
+        {
+            private readonly GameSaveService _s;
+            public GeneratorAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(string villageId, out List<GeneratorState> states)
+            {
+                states = null;
+                var v = _s.GetVillage(villageId);
+                if (v == null || !v.hasGenerators) return false;
+                states = new List<GeneratorState>(v.generators);
+                return true;
+            }
+
+            public void Save(string villageId, List<GeneratorState> states)
+            {
+                if (string.IsNullOrEmpty(villageId)) return;
+                var v = _s.EnsureVillage(villageId);
+                v.hasGenerators = true;
+                v.generators = new List<GeneratorState>(states ?? new List<GeneratorState>());
+                _s.IsDirty = true;
+            }
+
+            public void Clear(string villageId)
+            {
+                var v = _s.GetVillage(villageId);
+                if (v == null) return;
+                v.hasGenerators = false;
+                v.generators = new List<GeneratorState>();
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class AugmentAdapter : IAugmentStateStore
+        {
+            private readonly GameSaveService _s;
+            public AugmentAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(string villageId, out VillageAugmentState state)
+            {
+                state = null;
+                var v = _s.GetVillage(villageId);
+                if (v == null || !v.hasAugments) return false;
+                state = v.augments.Clone();
+                return true;
+            }
+
+            public void Save(VillageAugmentState state)
+            {
+                if (state == null || string.IsNullOrEmpty(state.villageId)) return;
+                var v = _s.EnsureVillage(state.villageId);
+                v.hasAugments = true;
+                v.augments = state.Clone();
+                _s.IsDirty = true;
+            }
+
+            public void Clear(string villageId)
+            {
+                var v = _s.GetVillage(villageId);
+                if (v == null) return;
+                v.hasAugments = false;
+                v.augments = new VillageAugmentState();
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class OrderAdapter : IOrderProgressStore
+        {
+            private readonly GameSaveService _s;
+            public OrderAdapter(GameSaveService s) => _s = s;
+
+            public bool TryLoad(string villageId, out List<int> completed, out List<int> open)
+            {
+                completed = null;
+                open = null;
+                var v = _s.GetVillage(villageId);
+                if (v == null || !v.hasOrders) return false;
+                completed = new List<int>(v.completedOrders);
+                open = new List<int>(v.openOrders);
+                return true;
+            }
+
+            public void Save(string villageId, List<int> completed, List<int> open)
+            {
+                if (string.IsNullOrEmpty(villageId)) return;
+                var v = _s.EnsureVillage(villageId);
+                v.hasOrders = true;
+                v.completedOrders = new List<int>(completed ?? new List<int>());
+                v.openOrders = new List<int>(open ?? new List<int>());
+                _s.IsDirty = true;
+            }
+
+            public void Clear(string villageId)
+            {
+                var v = _s.GetVillage(villageId);
+                if (v == null) return;
+                v.hasOrders = false;
+                v.completedOrders = new List<int>();
+                v.openOrders = new List<int>();
+                _s.IsDirty = true;
+            }
+        }
+    }
+}
