@@ -20,7 +20,25 @@ namespace CatMergeTown.EditorTools
         private const string TablesDir = "Assets/CatMergeTown/Data/Tables";
 
         [MenuItem("CatMergeTown/QA/Run Acceptance Playthrough (T-028)")]
-        public static void Run()
+        public static void Run() => RunTo(Path.Combine(Application.persistentDataPath, "CatMergeTown", "qa"), true);
+
+        /// <summary>
+        /// 배치 모드 실행용: Unity.exe -batchmode -quit -executeMethod CatMergeTown.EditorTools.CatMergeTownQaMenu.RunBatch -qaOut &lt;dir&gt;
+        /// -qaOut 이 없으면 저장소 안 Assets/CatMergeTown/QA/RunRecords/ 에 써서 실행 기록이 커밋되게 한다.
+        /// </summary>
+        public static void RunBatch()
+        {
+            string dir = RunRecordsDir;
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-qaOut") dir = args[i + 1];
+            RunTo(dir, false);
+            AssetDatabase.Refresh();
+        }
+
+        private const string RunRecordsDir = "Assets/CatMergeTown/QA/RunRecords";
+
+        private static void RunTo(string dir, bool reveal)
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>(GameConfigPath);
             bool tempConfig = config == null;
@@ -38,7 +56,6 @@ namespace CatMergeTown.EditorTools
 
                 var now = DateTime.UtcNow;
                 string report = QaAcceptanceScenarios.BuildReport(db, time, now);
-                string dir = Path.Combine(Application.persistentDataPath, "CatMergeTown", "qa");
                 Directory.CreateDirectory(dir);
                 string path = Path.Combine(dir, $"qa_T-028_{now:yyyyMMdd_HHmmss}.md");
                 File.WriteAllText(path, report);
@@ -48,7 +65,7 @@ namespace CatMergeTown.EditorTools
                 var exported = PlaytestLogExporter.Export(campaign.LogData, dir, now);
 
                 Debug.Log($"[CatMergeTown] T-028 QA 실행 기록: {path}\n테스트 로그: {exported.JsonPath}\n{report}");
-                EditorUtility.RevealInFinder(path);
+                if (reveal) EditorUtility.RevealInFinder(path);
             }
             finally
             {
