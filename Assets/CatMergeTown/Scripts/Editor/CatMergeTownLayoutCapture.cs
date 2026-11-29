@@ -49,7 +49,8 @@ namespace CatMergeTown.Editor
             public string Ratio;
             public string Path;
             public int GapPixels;
-            public override string ToString() => $"{Screen}_{Ratio}: 빈 여백 {GapPixels}px";
+            public string Renderer; // gpu = 카메라, cpu = LayoutSoftwareRenderer (그래픽 장치 없음)
+            public override string ToString() => $"{Screen}_{Ratio}: 빈 여백 {GapPixels}px ({Renderer})";
         }
 
         /// <summary>마지막 CaptureAll 결과 (테스트·배치 실행이 읽는다).</summary>
@@ -120,6 +121,15 @@ namespace CatMergeTown.Editor
             }
             finally
             {
+                try
+                {
+                    WriteIndex(dir);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError("[CatMergeTown] 스크린샷 목록 쓰기 실패: " + e);
+                }
+                LayoutSoftwareRenderer.ClearCache();
                 if (main.IsValid()) EditorSceneManager.CloseScene(main, true);
                 bool restorable = setup != null && setup.Length > 0 && Array.TrueForAll(setup, x => !string.IsNullOrEmpty(x.path));
                 if (restorable) EditorSceneManager.RestoreSceneManagerSetup(setup);
@@ -127,6 +137,37 @@ namespace CatMergeTown.Editor
                 AssetDatabase.Refresh();
             }
             return saved;
+        }
+
+        public const string IndexFileName = "_index.md";
+
+        /// <summary>찍은 목록·빈 여백 픽셀 수·그린 방식·대체 그리기 경고를 {OutputFolder}/_index.md 에 쓴다.</summary>
+        private static void WriteIndex(string dir)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("# T-049 화면별 4가지 비율 스크린샷");
+            sb.AppendLine();
+            sb.AppendLine("CatMergeTownLayoutCapture.CaptureAll 이 만든 목록 (EditMode 테스트 LayoutScreenshotTests 또는 메뉴 CatMergeTown/QA/Capture Layout Screenshots).");
+            sb.AppendLine("- 바탕은 자홍색(#FF00FF): 배경이 화면을 다 덮지 못하면 자홍색 띠가 보이고 '빈 여백' 수가 0 보다 크다.");
+            sb.AppendLine("- 하늘색 얇은 선 = 흉내 낸 안전 영역 경계 (게임 화면에는 없다).");
+            sb.AppendLine("- 그린 방식: gpu = 에디터 카메라, cpu = 그래픽 장치 없는 배치 실행용 간이 렌더러(LayoutSoftwareRenderer: 머티리얼·외곽선·파티클·회전 없음, 레이아웃 확인용).");
+            sb.AppendLine("- 튜토리얼은 보드 화면 위에 얹히는 안내 층이라 덮개 검사 대상이 아니다 (자홍색 = 그 아래 보드 화면 자리).");
+            sb.AppendLine();
+            sb.AppendLine("| 화면 | 비율 | 파일 | 빈 여백(px) | 덮개 검사 | 그린 방식 |");
+            sb.AppendLine("|---|---|---|---|---|---|");
+            foreach (var x in LastShots)
+            {
+                bool must = ScreenMustCover(x.Screen);
+                string verdict = !must ? "대상 아님" : x.GapPixels == 0 ? "통과" : "실패";
+                sb.AppendLine($"| {x.Screen} | {x.Ratio} | {Path.GetFileName(x.Path)} | {x.GapPixels} | {verdict} | {x.Renderer} |");
+            }
+            if (LayoutSoftwareRenderer.Warnings.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("## 간이 렌더러 경고");
+                foreach (var w in LayoutSoftwareRenderer.Warnings) sb.AppendLine("- " + w);
+            }
+            File.WriteAllText(Path.Combine(dir, IndexFileName), sb.ToString(), new System.Text.UTF8Encoding(false));
         }
 
         // ───────── 화면 목록 ─────────
@@ -245,9 +286,9 @@ namespace CatMergeTown.Editor
                 build(stage, main);
                 stage.ApplyFullBleed();
                 AddSafeAreaGuide(stage);
-                int gaps = RenderToPng(stage, path);
+                int gaps = RenderToPng(stage, path, out string renderer);
                 saved.Add(path);
-                LastShots.Add(new Shot { Screen = screen, Ratio = ratio.Name, Path = path, GapPixels = gaps });
+                LastShots.Add(new Shot { Screen = screen, Ratio = ratio.Name, Path = path, GapPixels = gaps, Renderer = renderer });
             }
         }
 
@@ -293,7 +334,22 @@ namespace CatMergeTown.Editor
             CmtImage.CreateSolidImage(rt, SafeGuideColor).raycastTarget = false;
         }
 
-        private static int RenderToPng(LayoutStage s, string path)
+        /// <summary>그래픽 장치가 있으면 카메라로, 없으면(-nographics, 봇 검증) LayoutSoftwareRenderer 로 그린다.</summary>
+        private static int RenderToPng(LayoutStage s, string path, out string renderer)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                renderer = "cpu";
+                int w = Mathf.RoundToInt(s.Ratio.Screen.x), h = Mathf.RoundToInt(s.Ratio.Screen.y);
+                var pixels = LayoutSoftwareRenderer.Render(s.Canvas, s.CanvasSize, w, h, GapColor);
+                LayoutSoftwareRenderer.SavePng(pixels, w, h, path);
+                return CountGapPixels(pixels);
+            }
+            renderer = "gpu";
+            return RenderWithCamera(s, path);
+        }
+
+        private static int RenderWithCamera(LayoutStage s, string path)
         {
             int w = Mathf.RoundToInt(s.Ratio.Screen.x), h = Mathf.RoundToInt(s.Ratio.Screen.y);
             var camGo = new GameObject("LayoutCaptureCamera");

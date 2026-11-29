@@ -3,7 +3,7 @@ using System.Linq;
 using CatMergeTown.Editor;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace CatMergeTown.Tests
 {
@@ -34,11 +34,41 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void SoftwareRenderer_DrawsSolidImageInsideItsRect_AndLeavesRestAsBackground()
+        {
+            var go = new GameObject("SwCanvas", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                go.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                var canvas = (RectTransform)go.transform;
+                canvas.pivot = Vector2.zero;
+                canvas.sizeDelta = new Vector2(100, 200);
+                canvas.position = Vector3.zero;
+                var child = new GameObject("Half", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                var rt = (RectTransform)child.transform;
+                rt.SetParent(canvas, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = new Vector2(1f, 0.5f); // 아래 절반
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                child.GetComponent<UnityEngine.UI.Image>().color = Color.white;
+
+                var magenta = new Color32(255, 0, 255, 255);
+                var px = LayoutSoftwareRenderer.Render(canvas, new Vector2(100, 200), 50, 100, magenta);
+                Assert.AreEqual(50 * 100, px.Length);
+                Assert.AreEqual(50 * 50, CatMergeTownLayoutCapture.CountGapPixels(px), "위 절반만 바탕이 남는다");
+                Assert.AreEqual(new Color32(255, 255, 255, 255), px[10 * 50 + 10]);
+                Assert.AreEqual(magenta, px[90 * 50 + 10]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Screenshots_AllScreensAllRatios_Saved_AndBackgroundsLeaveNoGap()
         {
-            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
-                Assert.Ignore("그래픽 장치 없음 (-nographics) — 스크린샷을 그릴 수 없다");
-
+            // 그래픽 장치가 없으면(-nographics, 봇 검증) LayoutSoftwareRenderer 로 그린다 → 어디서 돌려도 PNG 36장이 만들어진다.
             var files = CatMergeTownLayoutCapture.CaptureAll();
             var shots = CatMergeTownLayoutCapture.LastShots;
 
@@ -49,6 +79,9 @@ namespace CatMergeTown.Tests
             Assert.IsEmpty(missing, "못 찍은 화면 (콘솔의 '스크린샷 실패' 로그 참고):\n" + string.Join("\n", missing));
 
             foreach (var f in files) Assert.IsTrue(File.Exists(f), f);
+            Assert.IsTrue(File.Exists(Path.Combine(Path.GetFullPath(CatMergeTownLayoutCapture.OutputFolder), CatMergeTownLayoutCapture.IndexFileName)),
+                "스크린샷 목록(_index.md)");
+            TestContext.WriteLine("[T-049] 스크린샷:\n" + string.Join("\n", shots));
 
             var gaps = shots.Where(x => CatMergeTownLayoutCapture.ScreenMustCover(x.Screen) && x.GapPixels > 0)
                 .Select(x => x.ToString()).ToList();
