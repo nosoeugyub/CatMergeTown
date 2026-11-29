@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb1c618b43dc1384f853815dc6cb039f, type: 3}
+  m_Name: LobbyLayout
+  m_EditorClassIdentifier: 
+  mapSprite: {fileID: 21300000, guid: 74ade967213f16549bdbdc1ff28522db, type: 3}
+  pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
+  pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
+  pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
+  mapZoom: 2
+  pinSize: {x: 160, y: 160}
+  backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
+  pins:
+  - villageId: V01
+    mapPosition: {x: 0.174, y: 0.365}
+  - villageId: V02
+    mapPosition: {x: 0.41, y: 0.517}
+  guideSprite: {fileID: 21300000, guid: 6c612f578ea30744e947b85aba214dcb, type: 3}
+  guideName: "\uB098\uBE44"
+  comingSoonText: "\uB2E4\uC74C \uB9C8\uC744 \uC900\uBE44 \uC911"
+  titleBackground: {fileID: 0}
+  titleText: CatMergeTown
+  startLabel: "\uC2DC\uC791"
+  buttonSprite: {fileID: 21300000, guid: f9eb670d2e724b243a50608c2bd61216, type: 3}
