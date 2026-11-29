@@ -103,6 +103,7 @@ namespace CatMergeTown.Augments
         private readonly List<CardView> _cardViews = new List<CardView>();
         private Button _reroll;
         private Text _rerollLabel;
+        private Text _guide;
         private RectTransform _fx;
         private Image _fxGlow;
         private RectTransform _fxCard;
@@ -164,6 +165,24 @@ namespace CatMergeTown.Augments
 
         /// <summary>획득 연출이 끝나 화면이 닫혔다 (고른 aug_id).</summary>
         public event Action<string> Closed;
+
+        /// <summary>요청 1건의 화면을 열었다 (카드를 채운 뒤). 튜토리얼·입장 안내(T-025)가 SetGuide 로 문구를 넣는다.</summary>
+        public event Action<AugmentRequest> Opened;
+
+        /// <summary>카드 아래 안내 문구 (T-025 튜토리얼·입장 안내). 없으면 숨김.</summary>
+        public Text GuideText => _guide;
+
+        public string ShownGuide => _guide != null && _guide.gameObject.activeSelf ? _guide.text : "";
+
+        /// <summary>안내 문구를 넣는다 (빈 문자열·null = 숨김). 화면이 새 요청으로 열릴 때마다 지워진다.</summary>
+        public void SetGuide(string text)
+        {
+            BuildUi();
+            bool show = !string.IsNullOrEmpty(text);
+            _guide.text = show ? text : "";
+            _guide.gameObject.SetActive(show);
+            _cardArea.anchorMin = new Vector2(0.02f, show ? 0.22f : 0.13f);
+        }
 
         public Color GetBranchColor(AugmentBranch branch)
         {
@@ -235,7 +254,8 @@ namespace CatMergeTown.Augments
             _subscribedController = true;
             // 늦게 붙은 경우: 이미 대기 중인 요청(입장 증강·저장 복원)을 연다.
             controller.RefreshAugmentBoardBlock();
-            if (controller.AugmentTriggers != null && controller.AugmentTriggers.TryGetCurrent(out var pending))
+            if (!controller.IsAugmentScreenHeld && controller.AugmentTriggers != null &&
+                controller.AugmentTriggers.TryGetCurrent(out var pending))
                 OnControllerRequest(pending);
         }
 
@@ -303,8 +323,10 @@ namespace CatMergeTown.Augments
 
             Preview = request.IsEntry ? AugmentScreenModel.BuildEntryPreview(_db, request.VillageId, _orders?.Progress) : null;
             FillPreview(Preview);
+            SetGuide(null);
             FillCards(candidates);
             RefreshReroll();
+            Opened?.Invoke(request);
         }
 
         private void Hide()
@@ -539,6 +561,15 @@ namespace CatMergeTown.Augments
             // 리롤
             _reroll = AdUi.Button("RerollButton", _panel, new Vector2(0.28f, 0.03f), new Vector2(0.72f, 0.1f),
                 primaryButtonSprite, PrimaryFallback, "리롤", 38, () => Reroll(), out _rerollLabel);
+
+            // 안내 문구 (T-025): 카드와 리롤 버튼 사이. 켜면 카드 영역이 위로 줄어든다 (SetGuide).
+            _guide = AdUi.Text(AdUi.Rect("Guide", _panel, new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.21f)), "", 30, Color.black);
+            _guide.fontStyle = FontStyle.Bold;
+            _guide.resizeTextForBestFit = true;
+            _guide.resizeTextMinSize = 20;
+            _guide.resizeTextMaxSize = 30;
+            _guide.raycastTarget = false;
+            _guide.gameObject.SetActive(false);
 
             // 획득 연출
             _fx = AdUi.Stretch(AcquireFxObjectName, _root);

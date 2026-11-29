@@ -10,6 +10,7 @@ using CatMergeTown.Energy;
 using CatMergeTown.Generators;
 using CatMergeTown.Inventory;
 using CatMergeTown.Orders;
+using CatMergeTown.Tutorial;
 using CatMergeTown.Villages;
 using UnityEngine;
 
@@ -50,6 +51,9 @@ namespace CatMergeTown.Save
         public IAugmentStateStore AugmentStore { get; }
         public IOrderProgressStore OrderStore { get; }
 
+        /// <summary>튜토리얼 진행 단계 (T-025) — SaveData.tutorialStep 칸.</summary>
+        public ITutorialProgressStore TutorialStore { get; }
+
         public GameSaveService(ISaveStorage storage)
         {
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
@@ -59,6 +63,7 @@ namespace CatMergeTown.Save
             GeneratorStore = new GeneratorAdapter(this);
             AugmentStore = new AugmentAdapter(this);
             OrderStore = new OrderAdapter(this);
+            TutorialStore = new TutorialAdapter(this);
             Reload();
         }
 
@@ -381,6 +386,21 @@ namespace CatMergeTown.Save
         }
 
         // ───────── 저장소 어댑터 (기존 시스템 → 저장 파일 칸) ─────────
+
+        private sealed class TutorialAdapter : ITutorialProgressStore
+        {
+            private readonly GameSaveService _s;
+            public TutorialAdapter(GameSaveService s) => _s = s;
+
+            public int LoadStep() => _s.Data.tutorialStep;
+
+            public void SaveStep(int step)
+            {
+                if (_s.Data.tutorialStep == step) return;
+                _s.Data.tutorialStep = step;
+                _s.IsDirty = true;
+            }
+        }
 
         private sealed class EnergyAdapter : IEnergyStateStore
         {

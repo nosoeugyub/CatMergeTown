@@ -9,6 +9,7 @@ using CatMergeTown.Inventory;
 using CatMergeTown.Orders;
 using CatMergeTown.Playtest;
 using CatMergeTown.Restore;
+using CatMergeTown.Tutorial;
 using CatMergeTown.Villages;
 using UnityEngine;
 
@@ -76,6 +77,30 @@ namespace CatMergeTown.Hud
 
         /// <summary>지금 증강 선택 때문에 보드 입력이 막혀 있다.</summary>
         public bool IsBoardBlockedByAugment { get; private set; }
+
+        /// <summary>
+        /// 증강 선택 화면 열기를 잠시 미룬다 (T-025 튜토리얼: 납품 → 복구율 연출 → 첫 증강 화면 순서).
+        /// 미루는 동안에도 요청은 큐에 남고 보드 입력은 막힌다. 새 마을이 연결되면 풀린다.
+        /// </summary>
+        public bool IsAugmentScreenHeld { get; private set; }
+
+        /// <summary>증강 화면 열기를 미루거나 푼다. 풀 때 대기 중인 요청이 있으면 AugmentSelectionRequested 를 바로 보낸다.</summary>
+        public void SetAugmentScreenHold(bool hold)
+        {
+            if (IsAugmentScreenHeld == hold) return;
+            IsAugmentScreenHeld = hold;
+            UpdateBoardBlock();
+            if (!hold && AugmentTriggers != null && AugmentTriggers.TryGetCurrent(out var pending))
+                AugmentSelectionRequested?.Invoke(pending);
+        }
+
+        /// <summary>
+        /// 마을 연결이 끝났다 (주문 시작·저장 복원·입장 증강 요청 뒤, 보드 조작 전). 튜토리얼 안내(T-025)가 이 마을 서비스에 붙는다.
+        /// </summary>
+        public event System.Action<BoardScreenController> VillageStarted;
+
+        /// <summary>튜토리얼 진행 단계 저장소 (T-025 기기 저장 파일). null 이면 안내 화면이 정한다 (플레이 중 PlayerPrefs).</summary>
+        public ITutorialProgressStore TutorialStore { get; set; }
 
         /// <summary>난수 시드 (0 = 고정 안 함). 다음 마을 연결부터 적용된다.</summary>
         public int RandomSeed
@@ -331,11 +356,13 @@ namespace CatMergeTown.Hud
 
             AugmentTriggers.EnterVillage();
             UpdateBoardBlock();
+            VillageStarted?.Invoke(this);
         }
 
         private void OnAugmentRequestOpened(AugmentRequest request)
         {
             UpdateBoardBlock();
+            if (IsAugmentScreenHeld) return; // SetAugmentScreenHold(false) 에서 연다
             if (AugmentSelectionRequested == null)
                 Debug.Log($"[CatMergeTown] {request} — 증강 선택 화면이 연결되지 않았다");
             AugmentSelectionRequested?.Invoke(request);
@@ -478,6 +505,7 @@ namespace CatMergeTown.Hud
                 AugmentTriggers.Dispose();
                 AugmentTriggers = null;
             }
+            IsAugmentScreenHeld = false;
             SetBoardBlocked(false);
             if (restoreView != null) restoreView.TransitionFinished -= OnRestoreTransitionFinished;
             if (Completion != null)

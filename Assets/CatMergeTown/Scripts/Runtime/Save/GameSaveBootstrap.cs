@@ -125,6 +125,7 @@ namespace CatMergeTown.Save
                 screen.AugmentStore = save.AugmentStore;
                 screen.OrderStore = save.OrderStore;
                 screen.GeneratorStore = save.GeneratorStore;
+                screen.TutorialStore = save.TutorialStore;
                 screen.SetGold(save.CreateGoldWallet());
                 screen.VillageLeft += OnVillageLeft;
             }

@@ -1,0 +1,408 @@
+using CatMergeTown.Ads;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Generators;
+using CatMergeTown.Hud;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Tutorial
+{
+    /// <summary>
+    /// 마을 1 튜토리얼 안내 화면과 입장 증강 안내 1줄 (T-025, 레벨 §5).
+    /// - 보드 화면 위에 손가락(▼)·강조 테두리·안내 상자를 겹쳐 그린다. 대상: 1 주문 카드 → 2 밀 바구니 → 3 밀 → 4 납품 버튼 → 4-1 복구율 바.
+    /// - 1단계는 안내 상자(화면 전체)를 누르면 다음. 2~4단계는 안내한 조작만 다음으로 넘긴다 (TutorialFlow).
+    ///   납품 단계 전에는 주문 패널을 막는다 (주문을 미리 내 단계를 건너뛰지 않게).
+    /// - 주민 대사(NpcDialogueView)나 증강 화면이 떠 있는 동안에는 안내를 숨기고, 복구율 연출 시간도 흐르지 않는다.
+    /// - 첫 증강 화면: 레벨 §5 안내 문구 + 리롤 설명 1줄. 입장 증강 화면: TutorialScript.entryHints (마을 2 1줄).
+    /// 캔버스 바로 아래(전체 화면, 보드 화면 위)에 둔다. UI 는 처음 쓸 때 코드로 만든다.
+    /// 메뉴 CatMergeTown/Setup/Add Tutorial To Main Scene 이 씬에 넣는다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(RectTransform))]
+    public class TutorialGuideView : MonoBehaviour
+    {
+        public const string OverlayObjectName = "TutorialOverlay";
+
+        [SerializeField] private BoardScreenController controller;
+        [SerializeField] private AugmentSelectionView augmentView;
+        [SerializeField] private TutorialScript script;
+
+        private TutorialFlow _flow;
+        private BoardScreenController _subscribed;
+        private AugmentSelectionView _subscribedAugment;
+        private CanvasGroup _orderPanelGroup;
+        private float _time;
+
+        // UI
+        private RectTransform _root;
+        private Button _tapCatcher;
+        private RectTransform _box;
+        private Text _speaker;
+        private Text _text;
+        private RectTransform _highlight;
+        private RectTransform _finger;
+
+        public BoardScreenController Controller
+        {
+            get => controller;
+            set
+            {
+                if (controller == value) return;
+                Unsubscribe();
+                controller = value;
+                if (isActiveAndEnabled) Subscribe();
+            }
+        }
+
+        public AugmentSelectionView AugmentView
+        {
+            get => augmentView;
+            set
+            {
+                if (augmentView == value) return;
+                Unsubscribe();
+                augmentView = value;
+                if (isActiveAndEnabled) Subscribe();
+            }
+        }
+
+        public TutorialScript Script
+        {
+            get => script != null ? script : TutorialScript.DefaultInstance;
+            set => script = value;
+        }
+
+        /// <summary>지금 마을의 튜토리얼 진행 (튜토리얼 마을이 아니면 IsActive false).</summary>
+        public TutorialFlow Flow => _flow;
+
+        public bool IsOverlayVisible => _root != null && _root.gameObject.activeSelf;
+        public string ShownText => IsOverlayVisible && _text != null ? _text.text : "";
+        public string ShownSpeaker => IsOverlayVisible && _speaker != null ? _speaker.text : "";
+        public bool IsFingerVisible => IsOverlayVisible && _finger != null && _finger.gameObject.activeSelf;
+        public bool IsTapCatcherActive => IsOverlayVisible && _tapCatcher != null && _tapCatcher.gameObject.activeSelf;
+
+        /// <summary>손가락·강조가 가리키는 대상 (없으면 null).</summary>
+        public RectTransform HighlightTarget { get; private set; }
+
+        public RectTransform HighlightRect => _highlight;
+
+        /// <summary>납품 단계 전이라 주문 패널을 막고 있다.</summary>
+        public bool IsOrderPanelBlocked => _orderPanelGroup != null && !_orderPanelGroup.interactable;
+
+        // ───────── 연결 ─────────
+
+        private void OnEnable() => Subscribe();
+
+        private void OnDisable() => Unsubscribe();
+
+        private void OnDestroy()
+        {
+            Unsubscribe();
+            _flow?.Dispose();
+            _flow = null;
+        }
+
+        /// <summary>보드 화면·증강 화면에 연결한다 (EditMode 테스트는 직접 부른다). 이미 시작한 마을이 있으면 바로 붙는다.</summary>
+        public void Subscribe()
+        {
+            if (controller != null && _subscribed != controller)
+            {
+                controller.VillageStarted += OnVillageStarted;
+                _subscribed = controller;
+                if (controller.Orders != null) OnVillageStarted(controller);
+            }
+            if (augmentView != null && _subscribedAugment != augmentView)
+            {
+                augmentView.Opened += OnAugmentOpened;
+                _subscribedAugment = augmentView;
+                if (augmentView.IsOpen) OnAugmentOpened(augmentView.CurrentRequest);
+            }
+        }
+
+        private void Unsubscribe()
+        {
+            if (_subscribed != null) _subscribed.VillageStarted -= OnVillageStarted;
+            _subscribed = null;
+            if (_subscribedAugment != null) _subscribedAugment.Opened -= OnAugmentOpened;
+            _subscribedAugment = null;
+        }
+
+        private void OnVillageStarted(BoardScreenController c)
+        {
+            if (_flow != null)
+            {
+                _flow.StepChanged -= OnStepChanged;
+                _flow.Dispose();
+            }
+            var store = c.TutorialStore ?? (Application.isPlaying
+                ? new PlayerPrefsTutorialProgressStore()
+                : (ITutorialProgressStore)new MemoryTutorialProgressStore());
+            _flow = new TutorialFlow(Script, store) { AugmentHold = c.SetAugmentScreenHold };
+            _flow.StepChanged += OnStepChanged;
+            var board = c.Board;
+            _flow.Bind(board != null ? board.VillageId : null, board != null ? board.Model : null, c.Orders, c.AugmentTriggers,
+                FindGenerators(c));
+            // 마을 연결 중(EnterVillage — 저장 복원)에 증강 화면이 먼저 열렸으면 새 진행 기준으로 안내를 다시 넣는다.
+            if (augmentView != null && augmentView.IsOpen) OnAugmentOpened(augmentView.CurrentRequest);
+            else Refresh();
+        }
+
+        private static GeneratorService FindGenerators(BoardScreenController c)
+        {
+            var gen = c != null && c.Board != null ? c.Board.GetComponent<BoardGeneratorController>() : null;
+            return gen != null ? gen.Service : null;
+        }
+
+        private void OnStepChanged(TutorialStep step) => Refresh();
+
+        // ───────── 증강 화면 안내 ─────────
+
+        private void OnAugmentOpened(AugmentRequest request)
+        {
+            if (augmentView == null) return;
+            string guide = GuideFor(request);
+            if (!string.IsNullOrEmpty(guide)) augmentView.SetGuide(guide);
+            Refresh();
+        }
+
+        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내 + 리롤 설명) 또는 입장 증강 안내 1줄.</summary>
+        public string GuideFor(AugmentRequest request)
+        {
+            if (_flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId)
+            {
+                var config = controller != null && controller.Board != null && controller.Board.Database != null
+                    ? controller.Board.Database.Config
+                    : null;
+                return Script.FormatAugmentIntro(config != null ? config.rerollPerVillage : 1);
+            }
+            return request.IsEntry ? Script.GetEntryHint(request.VillageId) : null;
+        }
+
+        // ───────── 매 프레임 ─────────
+
+        private void Update() => Tick(Time.unscaledDeltaTime);
+
+        /// <summary>안내를 갱신하고 복구율 연출 시간을 흘린다 (Update, 테스트에서는 직접).</summary>
+        public void Tick(float deltaSec)
+        {
+            _time += Mathf.Max(0f, deltaSec);
+            if (_flow != null && _flow.IsActive)
+            {
+                if (_flow.Generators == null) _flow.AttachGenerators(FindGenerators(controller));
+                if (!IsInterrupted()) _flow.Tick(deltaSec);
+            }
+            Refresh();
+        }
+
+        /// <summary>주민 대사·증강 화면이 떠 있다 → 안내를 숨기고 기다린다.</summary>
+        private bool IsInterrupted()
+        {
+            var dialogue = controller != null ? controller.Dialogue : null;
+            if (dialogue != null && dialogue.IsShowing) return true;
+            return augmentView != null && augmentView.IsOpen;
+        }
+
+        /// <summary>1단계 안내 상자를 눌렀다 (화면 전체 탭 영역).</summary>
+        public bool TapIntro() => _flow != null && _flow.ConfirmOrderIntro();
+
+        // ───────── 그리기 ─────────
+
+        public void Refresh()
+        {
+            BuildUi();
+            bool active = _flow != null && _flow.IsActive;
+            ApplyOrderPanelBlock(active && _flow.BlocksDelivery);
+
+            var step = active ? _flow.Step : TutorialStep.Done;
+            bool boardStep = step >= TutorialStep.OrderIntro && step <= TutorialStep.RestoreFx;
+            bool show = active && boardStep && !IsInterrupted();
+            _root.gameObject.SetActive(show);
+            if (!show)
+            {
+                HighlightTarget = null;
+                return;
+            }
+
+            _text.text = _flow.CurrentText;
+            _speaker.text = step == TutorialStep.OrderIntro ? IntroSpeaker() : "";
+            _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
+            _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
+
+            HighlightTarget = FindTarget(step);
+            PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
+            PlaceBox(step);
+        }
+
+        private string IntroSpeaker()
+        {
+            if (!string.IsNullOrEmpty(Script.orderIntroSpeaker)) return Script.orderIntroSpeaker;
+            var order = controller != null && controller.Orders != null ? controller.Orders.Progress.GetOrder(Script.orderNo) : null;
+            if (order == null) return "";
+            var db = controller.Dialogue != null ? controller.Dialogue.Database : null;
+            return db != null ? db.GetDisplayName(order.NpcId) : order.NpcId;
+        }
+
+        private RectTransform FindTarget(TutorialStep step)
+        {
+            if (controller == null) return null;
+            switch (step)
+            {
+                case TutorialStep.OrderIntro: return OrderCard(false);
+                case TutorialStep.Deliver: return OrderCard(true);
+                case TutorialStep.TapGenerator: return PieceView(p => p.IsGenerator && p.GenId == Script.generatorId);
+                case TutorialStep.Merge: return PieceView(p => p.IsItem && p.Item.Tier == 1);
+                case TutorialStep.RestoreFx:
+                    return controller.Hud != null && controller.Hud.RestoreText != null
+                        ? controller.Hud.RestoreText.rectTransform
+                        : null;
+                default: return null;
+            }
+        }
+
+        private RectTransform OrderCard(bool deliverButton)
+        {
+            var panel = controller.OrderPanel;
+            if (panel == null) return null;
+            foreach (var card in panel.Cards)
+            {
+                if (card == null || card.OrderNo != Script.orderNo || card.Root == null || !card.Root.activeInHierarchy) continue;
+                if (deliverButton && card.DeliverButton != null) return (RectTransform)card.DeliverButton.transform;
+                return (RectTransform)card.Root.transform;
+            }
+            return null;
+        }
+
+        private RectTransform PieceView(System.Func<BoardPiece, bool> match)
+        {
+            var board = controller.Board;
+            if (board == null || board.PieceViews == null) return null;
+            RectTransform best = null;
+            int bestId = int.MaxValue;
+            foreach (var kv in board.PieceViews)
+            {
+                var v = kv.Value;
+                if (v == null || v.Piece == null || !match(v.Piece) || v.IsDragging) continue;
+                if (kv.Key < bestId)
+                {
+                    bestId = kv.Key;
+                    best = (RectTransform)v.transform;
+                }
+            }
+            return best;
+        }
+
+        private void PlaceHighlight(RectTransform target, bool showFinger)
+        {
+            bool on = target != null;
+            _highlight.gameObject.SetActive(on);
+            _finger.gameObject.SetActive(on && showFinger);
+            if (!on) return;
+
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 min = _root.InverseTransformPoint(corners[0]);
+            Vector2 max = _root.InverseTransformPoint(corners[2]);
+            float pulse = 1f + 0.06f * Mathf.Sin(_time * 6f);
+            Vector2 center = (min + max) * 0.5f;
+            Vector2 size = (max - min) * pulse + new Vector2(16f, 16f);
+            _highlight.anchorMin = _highlight.anchorMax = new Vector2(0.5f, 0.5f);
+            _highlight.anchoredPosition = center - RootCenterOffset();
+            _highlight.sizeDelta = size;
+
+            float bob = 12f * Mathf.Sin(_time * 5f);
+            _finger.anchorMin = _finger.anchorMax = new Vector2(0.5f, 0.5f);
+            _finger.anchoredPosition = new Vector2(center.x, max.y + 60f + bob) - RootCenterOffset();
+        }
+
+        // anchoredPosition 은 부모 가운데 기준 → InverseTransformPoint(피벗 기준) 와 맞춘다.
+        private Vector2 RootCenterOffset() => _root.rect.center;
+
+        private void PlaceBox(TutorialStep step)
+        {
+            // 보드(아래)·주문 패널을 가리지 않게 화면 가운데쯤. 복구율 단계는 위쪽 대표 장소 아래.
+            float y = step == TutorialStep.RestoreFx ? 0.58f : 0.42f;
+            _box.anchorMin = new Vector2(0.06f, y);
+            _box.anchorMax = new Vector2(0.94f, y + 0.1f);
+            _box.offsetMin = _box.offsetMax = Vector2.zero;
+        }
+
+        private void ApplyOrderPanelBlock(bool block)
+        {
+            var panel = controller != null ? controller.OrderPanel : null;
+            if (panel == null) return;
+            if (_orderPanelGroup == null || _orderPanelGroup.gameObject != panel.gameObject)
+            {
+                if (!block) return;
+                _orderPanelGroup = panel.GetComponent<CanvasGroup>();
+                if (_orderPanelGroup == null) _orderPanelGroup = panel.gameObject.AddComponent<CanvasGroup>();
+            }
+            _orderPanelGroup.interactable = !block;
+            _orderPanelGroup.blocksRaycasts = !block;
+        }
+
+        // ───────── UI 만들기 ─────────
+
+        public void BuildUi()
+        {
+            if (_root != null) return;
+            var s = Script;
+            _root = AdUi.Stretch(OverlayObjectName, transform);
+
+            // 1단계: 화면 전체를 눌러 넘긴다 (거의 투명)
+            _tapCatcher = AdUi.Button("TapCatcher", _root, Vector2.zero, Vector2.one, null, new Color(0f, 0f, 0f, 0.25f), "", 10,
+                () => TapIntro(), out _);
+            _tapCatcher.transition = Selectable.Transition.None;
+
+            _highlight = AdUi.Rect("Highlight", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            const float t = 8f;
+            Bar("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -t), Vector2.zero, s.highlightColor);
+            Bar("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, t), s.highlightColor);
+            Bar("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(t, 0f), s.highlightColor);
+            Bar("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-t, 0f), Vector2.zero, s.highlightColor);
+
+            _finger = AdUi.Rect("Finger", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _finger.sizeDelta = new Vector2(110f, 110f);
+            if (s.fingerSprite != null)
+            {
+                var img = AdUi.Image(_finger, s.fingerSprite, Color.white);
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+            else
+            {
+                var arrow = AdUi.Text(AdUi.Stretch("Arrow", _finger), "▼", 96, s.highlightColor);
+                arrow.raycastTarget = false;
+                var shadow = arrow.gameObject.AddComponent<Outline>();
+                shadow.effectColor = new Color(0f, 0f, 0f, 0.6f);
+                shadow.effectDistance = new Vector2(3f, -3f);
+            }
+
+            _box = AdUi.Rect("Box", _root, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.52f));
+            var bg = AdUi.Image(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f));
+            bg.raycastTarget = false;
+            if (s.boxSprite != null && s.boxSprite.border != Vector4.zero) bg.type = Image.Type.Sliced;
+            _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
+                new Color(0.25f, 0.18f, 0.14f, 1f));
+            _text.resizeTextForBestFit = true;
+            _text.resizeTextMinSize = 22;
+            _text.resizeTextMaxSize = 36;
+            _text.raycastTarget = false;
+
+            var plate = AdUi.Rect("NamePlate", _box, new Vector2(0.03f, 0.9f), new Vector2(0.4f, 1.3f));
+            AdUi.Image(plate, null, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false;
+            _speaker = AdUi.Text(AdUi.Stretch("Name", plate), "", 30, Color.white);
+            _speaker.raycastTarget = false;
+
+            _root.gameObject.SetActive(false);
+        }
+
+        private void Bar(string name, Vector2 aMin, Vector2 aMax, Vector2 offMin, Vector2 offMax, Color color)
+        {
+            var rt = AdUi.Rect(name, _highlight, aMin, aMax);
+            rt.offsetMin = offMin;
+            rt.offsetMax = offMax;
+            AdUi.Image(rt, null, color).raycastTarget = false;
+        }
+    }
+}
