@@ -21,7 +21,12 @@ namespace CatMergeTown.Tests
         [OneTimeSetUp]
         public void PrepareLoadingScene()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneAssembler.LoadingScenePath) != null) return;
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneAssembler.LoadingScenePath) != null)
+            {
+                // 씬 파일이 이미 있어도 빌드 씬 목록 순서(Loading 0번 → 메인 1번)는 항상 맞춘다
+                CatMergeTownSceneAssembler.EnsureBuildSceneOrder();
+                return;
+            }
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneBuilder.ScenePath) == null)
                 Assert.Inconclusive("메인 씬이 없다. 메뉴 CatMergeTown/Setup/Assemble Main Scene (All Steps) 를 먼저 실행할 것.");
 
