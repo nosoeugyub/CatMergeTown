@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Data;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -176,7 +177,7 @@ namespace CatMergeTown.Restore
             var child = transform.Find(childName);
             if (child == null)
             {
-                var go = new GameObject(childName, typeof(RectTransform), typeof(Image));
+                var go = new GameObject(childName, typeof(RectTransform));
                 go.layer = gameObject.layer;
                 child = go.transform;
                 child.SetParent(transform, false);
@@ -185,9 +186,11 @@ namespace CatMergeTown.Restore
                 rt.anchorMax = Vector2.one;
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
             }
-            var img = child.GetComponent<Image>();
-            if (img == null) img = child.gameObject.AddComponent<Image>();
-            img.preserveAspect = true;
+            // 복구 장면 배경·소품: Simple + Preserve Aspect. 그림은 ApplyBackground/SetLayer 가 채운다 (그 전까지 꺼 둔다).
+            var img = CmtImage.GetOrAdd(child.gameObject);
+            if (img.sprite == null) CmtImage.ApplyIcon(img, null);
+            else img.preserveAspect = true;
+            img.type = Image.Type.Simple;
             img.raycastTarget = false;
             return img;
         }

@@ -1,4 +1,5 @@
 using CatMergeTown.Energy;
+using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

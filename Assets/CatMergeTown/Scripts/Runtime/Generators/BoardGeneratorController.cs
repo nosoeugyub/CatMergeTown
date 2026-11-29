@@ -25,6 +25,14 @@ namespace CatMergeTown.Generators
         [Header("임시 안내 표시 (UI 연출 값 — 아트 연결 전)")]
         [Tooltip("안내가 떠 있는 시간(실제 초)")]
         [Min(0.1f)] [SerializeField] private float toastSeconds = 1.6f;
+        [Tooltip("안내의 [광고 보고 바로 충전] 버튼 틀 (ui_btn_primary, 9-slice). 씬 조립이 넣는다 (T-073)")]
+        [SerializeField] private Sprite adButtonSprite;
+
+        public Sprite AdButtonSprite
+        {
+            get => adButtonSprite;
+            set => adButtonSprite = value;
+        }
 
         private BoardView _view;
         private RectTransform _toast;
@@ -184,13 +192,13 @@ namespace CatMergeTown.Generators
         {
             if (_toast != null) return;
 
-            var go = new GameObject(ToastObjectName, typeof(RectTransform), typeof(Image));
+            var go = new GameObject(ToastObjectName, typeof(RectTransform));
             go.layer = gameObject.layer;
             _toast = go.GetComponent<RectTransform>();
             _toast.SetParent(transform, false);
             _toast.anchorMin = _toast.anchorMax = new Vector2(0.5f, 0.5f);
             _toast.sizeDelta = new Vector2(560f, 180f);
-            go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
+            CmtImage.CreateSolidImage(go, new Color(0f, 0f, 0f, 0.75f)); // 안내 바탕 (반투명 단색)
 
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.layer = go.layer;
@@ -201,15 +209,17 @@ namespace CatMergeTown.Generators
             trt.offsetMin = trt.offsetMax = Vector2.zero;
             _toastText = CmtText.Add(textGo, "", 44, Color.white);
 
-            _adButton = new GameObject("AdButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            _adButton = new GameObject("AdButton", typeof(RectTransform));
             _adButton.layer = go.layer;
             var brt = _adButton.GetComponent<RectTransform>();
             brt.SetParent(_toast, false);
             brt.anchorMin = new Vector2(0.2f, 0.08f);
             brt.anchorMax = new Vector2(0.8f, 0.42f);
             brt.offsetMin = brt.offsetMax = Vector2.zero;
-            _adButton.GetComponent<Image>().color = new Color(1f, 0.8f, 0.3f);
-            _adButton.GetComponent<Button>().onClick.AddListener(OnAdButton);
+            var adImg = CmtImage.CreateSlicedImage(_adButton, adButtonSprite, new Color(1f, 0.8f, 0.3f));
+            var adBtn = _adButton.AddComponent<Button>();
+            adBtn.targetGraphic = adImg;
+            adBtn.onClick.AddListener(OnAdButton);
 
             var labelGo = new GameObject("Label", typeof(RectTransform));
             labelGo.layer = go.layer;

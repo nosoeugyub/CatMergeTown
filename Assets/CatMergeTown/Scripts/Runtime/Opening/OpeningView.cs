@@ -7,6 +7,7 @@ using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
 using CatMergeTown.Tutorial;
+using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -368,7 +369,7 @@ namespace CatMergeTown.Opening
             if (!on) return;
 
             var s = Settings;
-            _sparkle.sprite = script.sparkleSprite;
+            CmtImage.ApplyIcon(_sparkle, script.sparkleSprite);
             // 생산기 조각 가운데를 오프닝 화면 좌표로 옮긴다 (같은 캔버스 안).
             Vector3 world = _sparkleTarget.TransformPoint(_sparkleTarget.rect.center);
             _sparkleRt.localPosition = _root.InverseTransformPoint(world);
@@ -433,7 +434,7 @@ namespace CatMergeTown.Opening
             var sprite = CutSpriteFor(page);
             bool hasCut = sprite != null;
             layer.Cut.gameObject.SetActive(hasCut);
-            if (hasCut) layer.Cut.sprite = sprite;
+            if (hasCut) CmtImage.ApplyIcon(layer.Cut, sprite);
             layer.Backdrop.enabled = !hasCut;
 
             // 보드 배경 컷: BoardBackgroundView 와 같이 비율을 지키며 화면을 꽉 채우고(Envelope) 같은 덮개 색을 얹는다 → 보드 첫 프레임과 이음매 없음.
@@ -460,7 +461,7 @@ namespace CatMergeTown.Opening
             else if (page.HasLines && line != null) portrait = line.portrait;
             bool hasPortrait = portrait != null;
             layer.PortraitRt.gameObject.SetActive(hasPortrait);
-            if (hasPortrait) layer.Portrait.sprite = portrait;
+            if (hasPortrait) CmtImage.ApplyIcon(layer.Portrait, portrait);
         }
 
         private void ShowText(OpeningScript.Line line)
@@ -484,7 +485,7 @@ namespace CatMergeTown.Opening
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
             // 맨 뒤 검은 화면 (Fade 는 여기서 페이드인). 탭 = 다음 줄·장면 (tapAdvances 가 켜져 있을 때만).
-            _background = AdUi.Image(_root, null, Color.black);
+            _background = CmtImage.CreateSolidImage(_root, Color.black); // 단색 덮개 (예외 목록: OpeningRoot)
             _tapButton = _root.gameObject.AddComponent<Button>();
             _tapButton.transition = Selectable.Transition.None;
             _tapButton.targetGraphic = _background;
@@ -502,7 +503,7 @@ namespace CatMergeTown.Opening
             _prevLayer.Root.gameObject.SetActive(false);
 
             // 번개 흰 화면·비 (T-083): 컷 그림 위, 대사 상자·스킵 버튼 아래 → 자막 글자를 가리지 않는다. 흔들림과는 따로 화면 전체를 덮는다.
-            _flash = AdUi.Image(AdUi.Stretch("LightningFlash", _root), null, Color.white);
+            _flash = CmtImage.CreateSolidImage(AdUi.Stretch("LightningFlash", _root), Color.white); // 단색 덮개 (예외 목록: LightningFlash)
             _flash.color = new Color(1f, 1f, 1f, 0f);
             _flash.raycastTarget = false;
             _flash.enabled = false;
@@ -511,8 +512,7 @@ namespace CatMergeTown.Opening
             // 첫 생산기 반짝임 (T-084): 컷 층 위 (보드가 드러난 뒤에도 보이게 무대 밖), 대사 상자 아래.
             _sparkleRt = AdUi.Rect("FirstGeneratorSparkle", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _sparkleRt.pivot = new Vector2(0.5f, 0.5f);
-            _sparkle = AdUi.Image(_sparkleRt, null, Color.white);
-            _sparkle.preserveAspect = true;
+            _sparkle = CmtImage.CreateIconImage(_sparkleRt); // ApplySparkle 에서 채운다 (Simple + Preserve Aspect)
             _sparkle.raycastTarget = false;
             _sparkleRt.gameObject.SetActive(false);
 
@@ -542,14 +542,12 @@ namespace CatMergeTown.Opening
             layer.Group.interactable = false;
 
             // 텍스트 오프닝 배경색 (컷 그림이 없을 때)
-            layer.Backdrop = AdUi.Image(layer.Root, null, backColor);
+            layer.Backdrop = CmtImage.CreateSolidImage(layer.Root, backColor); // 단색 덮개 (예외 목록: PrevCut·CurrentCut)
             layer.Backdrop.raycastTarget = false;
 
-            // 컷 그림 (있을 때만)
+            // 컷 그림 (있을 때만, ShowPageOn 에서 채운다)
             var cutRt = AdUi.Stretch("Cut", layer.Root);
-            layer.Cut = AdUi.Image(cutRt, null, Color.white);
-            layer.Cut.color = Color.white;
-            layer.Cut.preserveAspect = true;
+            layer.Cut = CmtImage.CreateIconImage(cutRt);
             layer.Cut.raycastTarget = false;
             layer.CutFitter = cutRt.gameObject.AddComponent<AspectRatioFitter>();
             layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
@@ -558,16 +556,13 @@ namespace CatMergeTown.Opening
 
             // 보드 배경 컷의 덮개 (BoardBackgroundView.Dim 과 같은 색, T-084)
             var dimRt = AdUi.Stretch("Dim", layer.Root);
-            layer.Dim = AdUi.Image(dimRt, null, Color.clear);
-            layer.Dim.color = Color.clear;
+            layer.Dim = CmtImage.CreateSolidImage(dimRt, Color.clear); // 단색 덮개 (예외 목록: PrevCut/Dim·CurrentCut/Dim)
             layer.Dim.raycastTarget = false;
             layer.Dim.enabled = false;
 
             // 스탠딩 (표정)
             layer.PortraitRt = AdUi.Rect("Portrait", layer.Root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));
-            layer.Portrait = AdUi.Image(layer.PortraitRt, null, Color.white);
-            layer.Portrait.color = Color.white;
-            layer.Portrait.preserveAspect = true;
+            layer.Portrait = CmtImage.CreateIconImage(layer.PortraitRt); // ShowPageOn 에서 채운다
             layer.Portrait.raycastTarget = false;
             layer.PortraitRt.gameObject.SetActive(false);
             return layer;

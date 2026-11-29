@@ -172,7 +172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   buttonSprite: {fileID: 21300000, guid: f4d8fa2e03f0e6442840461fd7aa5024, type: 3}
-  panelSprite: {fileID: 0}
+  panelSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   openLabel: "\uC124\uC815"
   titleLabel: "\uC124\uC815"
   soundOnLabel: "\uC18C\uB9AC: \uCF1C\uC9D0"
@@ -1240,6 +1240,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   board: {fileID: 1498004990}
+  panelSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
+  slotSprite: {fileID: 21300000, guid: 098fc2901c07dec479cca2ba5ee037dc, type: 3}
+  buttonSprite: {fileID: 21300000, guid: f4d8fa2e03f0e6442840461fd7aa5024, type: 3}
+  discardButtonSprite: {fileID: 21300000, guid: f9eb670d2e724b243a50608c2bd61216, type: 3}
+  popupSprite: {fileID: 21300000, guid: f013c99cf2520a34abc25ab076f9a0b7, type: 3}
   panelColor: {r: 0.8, g: 0.7, b: 0.56, a: 1}
   slotColor: {r: 0.95, g: 0.91, b: 0.83, a: 1}
   selectedSlotColor: {r: 1, g: 0.8, b: 0.45, a: 1}
@@ -1477,9 +1482,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2caf76d8e72d3ab43950df1ae9c9bc3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   toastSeconds: 1.6
+  adButtonSprite: {fileID: 21300000, guid: f9eb670d2e724b243a50608c2bd61216, type: 3}
 --- !u!114 &1498004990
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -252,12 +252,12 @@ namespace CatMergeTown.Board
 
             foreach (var cell in Model.AllCells())
             {
-                var go = new GameObject($"Cell_{cell.x}_{cell.y}", typeof(RectTransform), typeof(Image));
+                var go = new GameObject($"Cell_{cell.x}_{cell.y}", typeof(RectTransform));
                 go.layer = gameObject.layer;
                 var rt = go.GetComponent<RectTransform>();
                 rt.SetParent(_cellsRoot, false);
-                var img = go.GetComponent<Image>();
-                img.color = (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
+                // 바둑판 칸: 의도적인 단색 (칸 그림 없음)
+                var img = CmtImage.CreateSolidImage(go, (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB);
                 img.raycastTarget = false;
                 _cellImages.Add(img);
             }
@@ -339,21 +339,15 @@ namespace CatMergeTown.Board
 
         private BoardPieceView CreatePieceView(BoardPiece piece)
         {
-            var go = new GameObject($"Piece_{piece.Id}_{piece}", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            var go = new GameObject($"Piece_{piece.Id}_{piece}", typeof(RectTransform), typeof(CanvasGroup));
             go.layer = gameObject.layer;
             var rt = go.GetComponent<RectTransform>();
             rt.SetParent(_piecesRoot, false);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
 
-            var img = go.GetComponent<Image>();
-            img.color = piece.IsGenerator ? generatorColor : itemColor;
+            // 아이템·생산기 아이콘: Simple + Preserve Aspect (규격표 §3). 그림이 없으면 색 칸.
             var sprite = LoadSprite(piece);
-            if (sprite != null)
-            {
-                img.sprite = sprite;
-                img.color = Color.white;
-                img.preserveAspect = true;
-            }
+            CmtImage.CreateIconImage(go, sprite, piece.IsGenerator ? generatorColor : itemColor);
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
 

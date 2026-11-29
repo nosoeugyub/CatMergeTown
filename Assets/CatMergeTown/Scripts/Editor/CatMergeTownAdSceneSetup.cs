@@ -95,6 +95,8 @@ namespace CatMergeTown.Editor
 
             var generators = board.GetComponent<BoardGeneratorController>();
             if (generators == null) generators = board.gameObject.AddComponent<BoardGeneratorController>();
+            generators.AdButtonSprite = Load("ui_btn_primary"); // T-073: 생산기 안내의 광고 버튼 틀 (Sliced)
+            EditorUtility.SetDirty(generators);
 
             var safeRoot = board.transform.parent;
             var canvas = safeRoot.parent != null ? safeRoot.parent : safeRoot;

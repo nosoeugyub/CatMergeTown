@@ -24,7 +24,14 @@ namespace CatMergeTown.Inventory
     {
         [SerializeField] private BoardView board;
 
-        [Header("임시 표시 (아트 연결 전)")]
+        [Header("UI 아트 (T-073: 씬 조립이 넣는다. 9-slice 틀 → Sliced)")]
+        [SerializeField] private Sprite panelSprite;
+        [SerializeField] private Sprite slotSprite;
+        [SerializeField] private Sprite buttonSprite;
+        [SerializeField] private Sprite discardButtonSprite;
+        [SerializeField] private Sprite popupSprite;
+
+        [Header("임시 표시 (아트가 없을 때의 색)")]
         [SerializeField] private Color panelColor = new Color(0.80f, 0.70f, 0.56f);
         [SerializeField] private Color slotColor = new Color(0.95f, 0.91f, 0.83f);
         [SerializeField] private Color selectedSlotColor = new Color(1f, 0.80f, 0.45f);
@@ -58,6 +65,16 @@ namespace CatMergeTown.Inventory
         {
             get => board;
             set => board = value;
+        }
+
+        /// <summary>에디터 셋업이 UI 아트를 넣는다 (panel=ui_panel, slot=ui_slot, button=ui_btn_secondary, discard=ui_btn_primary, popup=ui_popup).</summary>
+        public void SetArt(Sprite panel, Sprite slot, Sprite button, Sprite discardButton, Sprite popup)
+        {
+            panelSprite = panel;
+            slotSprite = slot;
+            buttonSprite = button;
+            discardButtonSprite = discardButton;
+            popupSprite = popup;
         }
 
         public RectTransform SlotsRoot => _slotsRoot;
@@ -226,17 +243,15 @@ namespace CatMergeTown.Inventory
         {
             if (_slotsRoot != null) return;
 
-            var bg = GetComponent<Image>();
-            if (bg == null) bg = gameObject.AddComponent<Image>();
-            bg.color = panelColor;
+            var bg = CmtImage.CreateSlicedImage(gameObject, panelSprite, panelColor);
             bg.raycastTarget = false;
 
             _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.42f), new Vector2(0.98f, 0.98f));
 
             var actions = NewRect("Actions", transform, new Vector2(0.02f, 0.03f), new Vector2(0.98f, 0.38f));
-            _storeButton = NewButton(actions, "StoreButton", storeLabel, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnStoreClicked);
-            _takeOutButton = NewButton(actions, "TakeOutButton", takeOutLabel, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnTakeOutClicked);
-            _discardButton = NewButton(actions, "DiscardButton", discardLabel, discardButtonColor, new Vector2(0.26f, 0f), new Vector2(0.5f, 1f), OnDiscardClicked);
+            _storeButton = NewButton(actions, "StoreButton", storeLabel, buttonSprite, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnStoreClicked);
+            _takeOutButton = NewButton(actions, "TakeOutButton", takeOutLabel, buttonSprite, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnTakeOutClicked);
+            _discardButton = NewButton(actions, "DiscardButton", discardLabel, discardButtonSprite, discardButtonColor, new Vector2(0.26f, 0f), new Vector2(0.5f, 1f), OnDiscardClicked);
             _messageText = NewText(actions, "Message", "", new Vector2(0.52f, 0f), new Vector2(1f, 1f));
             _messageText.alignment = TextAlignmentOptions.Right;
             _messageText.gameObject.SetActive(false);
@@ -250,15 +265,14 @@ namespace CatMergeTown.Inventory
             var canvas = GetComponentInParent<Canvas>();
             Transform parent = canvas != null ? canvas.rootCanvas.transform : transform;
             var dim = NewRect("DiscardConfirmPopup", parent, Vector2.zero, Vector2.one);
-            var dimImg = dim.gameObject.AddComponent<Image>();
-            dimImg.color = dimColor; // 뒤쪽 입력을 막는다
+            CmtImage.CreateSolidImage(dim, dimColor); // 뒤쪽 입력을 막는다 (단색 덮개)
             _popup = dim.gameObject;
 
             var box = NewRect("Box", dim, new Vector2(0.12f, 0.38f), new Vector2(0.88f, 0.62f));
-            box.gameObject.AddComponent<Image>().color = buttonColor;
+            CmtImage.CreateSlicedImage(box, popupSprite, buttonColor);
             _popupText = NewText(box, "Text", "", new Vector2(0.05f, 0.38f), new Vector2(0.95f, 0.95f));
-            NewButton(box, "CancelButton", cancelLabel, slotColor, new Vector2(0.06f, 0.06f), new Vector2(0.47f, 0.32f), OnCancelDiscard);
-            NewButton(box, "ConfirmButton", discardLabel, discardButtonColor, new Vector2(0.53f, 0.06f), new Vector2(0.94f, 0.32f), OnConfirmDiscard);
+            NewButton(box, "CancelButton", cancelLabel, buttonSprite, slotColor, new Vector2(0.06f, 0.06f), new Vector2(0.47f, 0.32f), OnCancelDiscard);
+            NewButton(box, "ConfirmButton", discardLabel, discardButtonSprite, discardButtonColor, new Vector2(0.53f, 0.06f), new Vector2(0.94f, 0.32f), OnConfirmDiscard);
             _popup.SetActive(false);
         }
 
@@ -276,10 +290,9 @@ namespace CatMergeTown.Inventory
                 var slot = NewRect($"Slot_{i}", _slotsRoot, new Vector2(i * w, 0f), new Vector2((i + 1) * w, 1f));
                 slot.offsetMin = new Vector2(6f, 0f);
                 slot.offsetMax = new Vector2(-6f, 0f);
-                var img = slot.gameObject.AddComponent<Image>(); // 칸 배경 = 입력 받는 곳
-                img.color = slotColor;
+                var img = CmtImage.CreateSlicedImage(slot, slotSprite, slotColor); // 칸 배경 = 입력 받는 곳
                 var content = NewRect("Content", slot, Vector2.zero, Vector2.one);
-                content.gameObject.AddComponent<Image>().raycastTarget = false;
+                CmtImage.CreateIconImage(content).raycastTarget = false; // 아이콘: RefreshUi 에서 채운다
                 var label = NewText(content, "Label", "", Vector2.zero, Vector2.one);
                 label.raycastTarget = false;
                 slot.gameObject.AddComponent<InventorySlotView>().Init(this, i, content);
@@ -298,14 +311,14 @@ namespace CatMergeTown.Inventory
             for (int i = 0; i < _slotImages.Count; i++)
             {
                 var piece = Inventory.Get(i);
-                _slotImages[i].color = piece != null && piece == selected ? selectedSlotColor : slotColor;
+                bool isSelected = piece != null && piece == selected;
+                // 칸 그림이 있으면 흰색(원본), 선택하면 선택 색을 곱한다. 그림이 없으면 색 칸.
+                _slotImages[i].color = isSelected ? selectedSlotColor : slotSprite != null ? Color.white : slotColor;
                 var content = _slotContents[i];
                 var icon = content.GetComponent<Image>();
                 var label = content.GetComponentInChildren<TMP_Text>(true);
                 var sprite = piece != null && board != null ? board.LoadSprite(piece) : null;
-                icon.sprite = sprite;
-                icon.preserveAspect = true;
-                icon.enabled = sprite != null;
+                CmtImage.ApplyIcon(icon, sprite); // 아이템·생산기 아이콘: Simple + Preserve Aspect, 없으면 끈다
                 label.text = piece != null && (sprite == null || board.IsFallbackIcon(sprite)) ?(board != null ? board.DisplayName(piece) : piece.ToString()) : "";
             }
 
@@ -355,12 +368,11 @@ namespace CatMergeTown.Inventory
             return t;
         }
 
-        private Button NewButton(Transform parent, string name, string label, Color color, Vector2 anchorMin, Vector2 anchorMax,
+        private Button NewButton(Transform parent, string name, string label, Sprite sprite, Color color, Vector2 anchorMin, Vector2 anchorMax,
             UnityEngine.Events.UnityAction onClick)
         {
             var rt = NewRect(name, parent, anchorMin, anchorMax);
-            var img = rt.gameObject.AddComponent<Image>();
-            img.color = color;
+            var img = CmtImage.CreateSlicedImage(rt, sprite, color);
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.onClick.AddListener(onClick);

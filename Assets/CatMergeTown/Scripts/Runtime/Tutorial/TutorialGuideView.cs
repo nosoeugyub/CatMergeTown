@@ -352,9 +352,13 @@ namespace CatMergeTown.Tutorial
             _root = AdUi.Stretch(OverlayObjectName, transform);
 
             // 1단계: 화면 전체를 눌러 넘긴다 (거의 투명)
-            _tapCatcher = AdUi.Button("TapCatcher", _root, Vector2.zero, Vector2.one, null, new Color(0f, 0f, 0f, 0.25f), "", 10,
-                () => TapIntro(), out _);
+            // 화면 전체 반투명 덮개 + 탭 (단색, 버튼 틀 아님)
+            var tapRt = AdUi.Stretch("TapCatcher", _root);
+            var tapImg = CmtImage.CreateSolidImage(tapRt, new Color(0f, 0f, 0f, 0.25f));
+            _tapCatcher = tapRt.gameObject.AddComponent<Button>();
+            _tapCatcher.targetGraphic = tapImg;
             _tapCatcher.transition = Selectable.Transition.None;
+            _tapCatcher.onClick.AddListener(() => TapIntro());
 
             _highlight = AdUi.Rect("Highlight", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             const float t = 8f;
@@ -367,8 +371,7 @@ namespace CatMergeTown.Tutorial
             _finger.sizeDelta = new Vector2(110f, 110f);
             if (s.fingerSprite != null)
             {
-                var img = AdUi.Image(_finger, s.fingerSprite, Color.white);
-                img.preserveAspect = true;
+                var img = CmtImage.CreateIconImage(_finger, s.fingerSprite, Color.white);
                 img.raycastTarget = false;
             }
             else
@@ -381,16 +384,15 @@ namespace CatMergeTown.Tutorial
             }
 
             _box = AdUi.Rect("Box", _root, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.52f));
-            var bg = AdUi.Image(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f));
+            var bg = CmtImage.CreateSlicedImage(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f)); // ui_panel: Sliced
             bg.raycastTarget = false;
-            if (s.boxSprite != null && s.boxSprite.border != Vector4.zero) bg.type = Image.Type.Sliced;
             _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
                 new Color(0.25f, 0.18f, 0.14f, 1f));
             CmtText.SetAutoSize(_text, 22, 36);
             _text.raycastTarget = false;
 
             var plate = AdUi.Rect("NamePlate", _box, new Vector2(0.03f, 0.9f), new Vector2(0.4f, 1.3f));
-            AdUi.Image(plate, null, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false;
+            CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false; // 이름표 띠 (단색)
             _speaker = AdUi.Text(AdUi.Stretch("Name", plate), "", 30, Color.white);
             _speaker.raycastTarget = false;
 
@@ -402,7 +404,7 @@ namespace CatMergeTown.Tutorial
             var rt = AdUi.Rect(name, _highlight, aMin, aMax);
             rt.offsetMin = offMin;
             rt.offsetMax = offMax;
-            AdUi.Image(rt, null, color).raycastTarget = false;
+            CmtImage.CreateSolidImage(rt, color).raycastTarget = false; // 강조 테두리 막대 (단색)
         }
     }
 }

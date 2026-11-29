@@ -137,9 +137,8 @@ namespace CatMergeTown.Dialogue
         private void ApplyPortrait(Sprite sprite)
         {
             IsSilhouette = sprite == null;
-            portrait.sprite = sprite;
-            portrait.color = IsSilhouette ? silhouetteColor : Color.white;
-            portrait.preserveAspect = !IsSilhouette;
+            if (IsSilhouette) CmtImage.CreateSolidImage(portrait.gameObject, silhouetteColor); // 실루엣 판 (의도적인 단색)
+            else CmtImage.ApplyIcon(portrait, sprite); // 스탠딩: Simple + Preserve Aspect
         }
 
         // ───────── 자동 생성 ─────────
@@ -153,8 +152,7 @@ namespace CatMergeTown.Dialogue
             if (panel == null)
             {
                 panel = NewChild("DialoguePanel", root, Vector2.zero, Vector2.one).gameObject;
-                var bg = panel.AddComponent<Image>();
-                bg.color = new Color(0f, 0f, 0f, 0.001f); // 눌러서 넘기기용 (거의 투명)
+                CmtImage.CreateSolidImage(panel, new Color(0f, 0f, 0f, 0.001f)); // 눌러서 넘기기용 (거의 투명)
                 var button = panel.AddComponent<Button>();
                 button.transition = Selectable.Transition.None;
                 button.onClick.AddListener(Next);
@@ -165,7 +163,7 @@ namespace CatMergeTown.Dialogue
             {
                 // 스탠딩: 아래쪽 대사 상자 위로 올라오게 왼쪽에 크게
                 var rt = NewChild("Portrait", panelRt, new Vector2(0.02f, 0.28f), new Vector2(0.52f, 1f));
-                portrait = rt.gameObject.AddComponent<Image>();
+                portrait = CmtImage.CreateIconImage(rt); // Show 에서 채운다
                 portrait.raycastTarget = false;
             }
 
@@ -173,10 +171,8 @@ namespace CatMergeTown.Dialogue
             if (box == null)
             {
                 box = NewChild("LineBox", panelRt, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.3f));
-                var img = box.gameObject.AddComponent<Image>();
-                img.sprite = panelSprite;
-                img.type = panelSprite != null && panelSprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
-                img.color = panelColor;
+                var img = CmtImage.CreateSlicedImage(box, panelSprite, panelColor);
+                img.color = panelColor; // 대사 상자 틀 색 (그림이 있어도 곱해서 쓴다)
                 img.raycastTarget = false;
             }
 
@@ -184,8 +180,7 @@ namespace CatMergeTown.Dialogue
             {
                 // 이름표: 대사 상자 왼쪽 위
                 var plate = NewChild("NamePlate", box, new Vector2(0.03f, 0.78f), new Vector2(0.45f, 1.12f));
-                var plateImg = plate.gameObject.AddComponent<Image>();
-                plateImg.color = new Color(0.45f, 0.3f, 0.22f, 1f);
+                var plateImg = CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)); // 이름표 띠 (단색)
                 plateImg.raycastTarget = false;
                 nameText = NewText("Name", plate, nameFontSize, TextAnchor.MiddleCenter, Color.white);
             }

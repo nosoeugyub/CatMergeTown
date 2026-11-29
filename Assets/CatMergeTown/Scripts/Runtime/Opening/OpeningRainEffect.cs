@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -50,7 +51,7 @@ namespace CatMergeTown.Opening
             int count = Mathf.Max(0, _settings.rainDropCount);
             for (int i = 0; i < count; i++)
             {
-                var dropGo = new GameObject("Drop", typeof(RectTransform), typeof(Image));
+                var dropGo = new GameObject("Drop", typeof(RectTransform));
                 dropGo.layer = go.layer;
                 var rt = (RectTransform)dropGo.transform;
                 rt.SetParent(Root, false);
@@ -58,8 +59,7 @@ namespace CatMergeTown.Opening
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(_settings.rainDropWidth, _settings.rainDropLength);
                 rt.localEulerAngles = new Vector3(0f, 0f, _settings.rainAngleDeg);
-                var img = dropGo.GetComponent<Image>();
-                img.color = _settings.rainColor;
+                var img = CmtImage.CreateSolidImage(dropGo, _settings.rainColor); // 빗줄기 단색 (예외 목록: Rain/Drop)
                 img.raycastTarget = false;
 
                 // 처음부터 화면 전체에 고르게 흩어 둔다 (세로를 count 칸으로 나눠 칸마다 1개 → 위아래 빈 곳 없음).

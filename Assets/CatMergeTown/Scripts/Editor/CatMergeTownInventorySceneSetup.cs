@@ -105,8 +105,18 @@ namespace CatMergeTown.Editor
             var panel = panelGo.GetComponent<VillageInventoryPanel>();
             if (panel == null) panel = panelGo.AddComponent<VillageInventoryPanel>();
             panel.Board = board;
+            // T-073: 패널·칸·버튼·팝업 틀 (모두 9-slice → Sliced)
+            panel.SetArt(LoadUi("ui_panel"), LoadUi("ui_slot"), LoadUi("ui_btn_secondary"), LoadUi("ui_btn_primary"), LoadUi("ui_popup"));
             EditorUtility.SetDirty(panel);
             return panel;
+        }
+
+        private static Sprite LoadUi(string name)
+        {
+            var path = CatMergeTownSceneBuilder.Root + "/Art/UI/" + name + ".png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) Debug.LogWarning($"[CatMergeTown] 인벤토리 UI 그림이 없다: {path}");
+            return sprite;
         }
     }
 }
