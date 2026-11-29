@@ -390,7 +390,9 @@ namespace CatMergeTown.Augments
             _fxName.text = $"{card.Name}\n획득!";
             ApplyFxAnimation(0f);
 
-            if (acquireSfx != null && Application.isPlaying)
+            // 증강 선택 효과음 (T-026): 씬에 GameAudioDirector 가 있으면 그쪽에서 1회 낸다 (버튼음과 겹치지 않게).
+            bool routed = CatMergeTown.Audio.GameAudio.Play(CatMergeTown.Audio.SfxEvent.AugmentSelect);
+            if (!routed && acquireSfx != null && Application.isPlaying)
             {
                 if (_audio == null) _audio = gameObject.AddComponent<AudioSource>();
                 _audio.PlayOneShot(acquireSfx);
