@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 672ea17880a2bf1418377eaf4f7046e2, type: 3}
+  m_Name: TutorialScript
+  m_EditorClassIdentifier: 
+  villageId: V01
+  orderNo: 1
+  generatorId: wheat_basket
+  orderIntroSpeaker: 
+  orderIntroText: "\uBC00\uAC00\uB8E8\uB97C \uB9CC\uB4E4\uC5B4 \uC8FC\uC138\uC694"
+  tapGeneratorText: "\uBC00 \uBC14\uAD6C\uB2C8\uB97C \uB20C\uB7EC \uBC00\uC744 \uB9CC\uB4E4\uC5B4\uC694.\n\uD55C
+    \uBC88 \uB204\uB97C \uB54C \uC5D0\uB108\uC9C0 {0}\uC744 \uC368\uC694."
+  mergeText: "\uBC00 2\uAC1C\uB97C \uACB9\uCCD0\uC11C \uBC00\uAC00\uB8E8\uB97C \uB9CC\uB4E4\uC5B4\uC694."
+  deliverText: "\uC8FC\uBB38\uC758 \"\uB0A9\uD488\" \uBC84\uD2BC\uC744 \uB20C\uB7EC\uC694."
+  restoreText: "\uBCF5\uAD6C\uC728 {0}%! \uBE75\uC9D1 \uAC04\uD310\uC774 \uB2E4\uC2DC
+    \uAC78\uB838\uC5B4\uC694."
+  augmentIntroText: "\uC774\uBC88 \uB9C8\uC744\uC5D0\uC11C\uB9CC \uC4F0\uC774\uB294
+    \uB2A5\uB825\uC774\uC5D0\uC694. \uD558\uB098\uB97C \uACE8\uB77C \uBCF4\uC138\uC694."
+  rerollHelpText: "\uB9AC\uB864: \uD6C4\uBCF4 \uCE74\uB4DC\uB97C \uBAA8\uB450 \uB2E4\uC2DC
+    \uBF51\uC544\uC694 (\uB9C8\uC744\uB9C8\uB2E4 {0}\uD68C)."
+  entryHints:
+  - villageId: V02
+    text: "\uC99D\uAC15\uC740 \uB9C8\uC744\uC744 \uB5A0\uB098\uBA74 \uC0AC\uB77C\uC838\uC694.
+      \uC774 \uB9C8\uC744\uC758 \uC0DD\uC0B0\uAE30\uB97C \uBCF4\uACE0 \uACE8\uB77C
+      \uBCF4\uC138\uC694."
+  restoreFxSec: 2
+  fingerSprite: {fileID: 0}
+  boxSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
