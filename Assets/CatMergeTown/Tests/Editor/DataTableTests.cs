@@ -206,14 +206,14 @@ namespace CatMergeTown.Tests
         public void Config_BoardSizeChange_ReflectedAtRuntimeWithoutReload()
         {
             var db = LoadTestSet();
-            Assert.AreEqual(new Vector2Int(7, 9), db.BoardSize, "§3 기본값 7×9");
-            Assert.AreEqual(63, db.Config.BoardCellCount);
+            Assert.AreEqual(new Vector2Int(7, 7), db.BoardSize, "기본값 7×7 (성엽님 결정 11-29)");
+            Assert.AreEqual(49, db.Config.BoardCellCount);
 
             _config.boardWidth = 6;
-            _config.boardHeight = 10;
+            _config.boardHeight = 8;
 
-            Assert.AreEqual(new Vector2Int(6, 10), db.BoardSize);
-            Assert.AreEqual(60, db.Config.BoardCellCount);
+            Assert.AreEqual(new Vector2Int(6, 8), db.BoardSize);
+            Assert.AreEqual(48, db.Config.BoardCellCount);
             Assert.IsEmpty(DataValidator.Validate(db));
         }
 

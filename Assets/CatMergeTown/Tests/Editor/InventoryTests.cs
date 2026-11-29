@@ -138,9 +138,9 @@ namespace CatMergeTown.Tests
             var item = PlaceItem(board, V(0, 0), Flour);
             InventoryTransfer.BoardToInventory(board, V(0, 0), inv);
 
-            Assert.AreEqual(TransferResult.Moved, InventoryTransfer.InventoryToBoard(inv, 0, board, V(5, 7)));
-            Assert.AreSame(item, board.Get(V(5, 7)), "같은 아이템(체인·단계)이 지정한 빈칸에 나온다");
-            Assert.AreEqual(Flour, board.Get(V(5, 7)).Item);
+            Assert.AreEqual(TransferResult.Moved, InventoryTransfer.InventoryToBoard(inv, 0, board, V(5, 5)));
+            Assert.AreSame(item, board.Get(V(5, 5)), "같은 아이템(체인·단계)이 지정한 빈칸에 나온다");
+            Assert.AreEqual(Flour, board.Get(V(5, 5)).Item);
             Assert.AreEqual(0, inv.Count);
         }
 

@@ -17,7 +17,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-020 완료 기준: 머지 보드 화면 HUD(에너지·골드·복구율), 주문 패널(최대 2개·"보드에 있음" 체크),
-    /// 생산기 상태(남은 생산량·쿨타임 시계), 1080×1920·1080×2400 에서 7×9 보드와 HUD 가 겹치지 않음.
+    /// 생산기 상태(남은 생산량·쿨타임 시계), 1080×1920·1080×2400 에서 7×7 보드와 HUD 가 겹치지 않음.
     /// 실제 데이터 테이블(마을 1)과 실제 배치 에셋(없으면 기본값)을 쓴다.
     /// </summary>
     public class BoardScreenHudTests
@@ -269,9 +269,9 @@ namespace CatMergeTown.Tests
 
                     var grid = BoardScreenLayout.GetBoardGridRect(layout, safe, _config.boardWidth, _config.boardHeight);
                     Assert.AreEqual(7, _config.boardWidth);
-                    Assert.AreEqual(9, _config.boardHeight);
+                    Assert.AreEqual(7, _config.boardHeight);
                     Assert.Greater(grid.width, 0f);
-                    Assert.IsTrue(BoardScreenLayout.Contains(rects[BoardScreenRegion.Board], grid), $"{at}: 7×9 그리드가 보드 영역 안");
+                    Assert.IsTrue(BoardScreenLayout.Contains(rects[BoardScreenRegion.Board], grid), $"{at}: 7×7 그리드가 보드 영역 안");
 
                     var hudItems = new[]
                     {

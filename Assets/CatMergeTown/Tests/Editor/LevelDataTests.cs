@@ -319,7 +319,7 @@ namespace CatMergeTown.Tests
             var c = AssetDatabase.LoadAssetAtPath<GameConfig>(CatMergeTownDataAssets.GameConfigPath);
             Assert.IsNotNull(c, CatMergeTownDataAssets.GameConfigPath);
             Assert.AreEqual(7, c.boardWidth);
-            Assert.AreEqual(9, c.boardHeight);
+            Assert.AreEqual(7, c.boardHeight, "보드 기본 7×7 (성엽님 결정 11-29)");
             Assert.AreEqual(5, c.energyMax);
             Assert.AreEqual(120, c.energyRegenSec);
             Assert.AreEqual(20, c.energyStartFirst);

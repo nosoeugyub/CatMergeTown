@@ -37,6 +37,8 @@ namespace CatMergeTown.Editor
             ("주민 대사", CatMergeTownDialogueAssets.AddToMainSceneFromMenu),
             ("튜토리얼", CatMergeTownTutorialSetup.AddToMainSceneFromMenu),
             ("사운드·이펙트", CatMergeTownAudioSetup.AddToMainSceneFromMenu),
+            // 마지막에 둔다: UICanvas 첫 자식(형제 순서 0)으로 다시 맞춘다 (T-067)
+            ("보드 화면 배경", CatMergeTownBoardBackgroundSetup.AddToMainSceneFromMenu),
         };
 
         [MenuItem("CatMergeTown/Setup/Assemble Main Scene (All Steps)", priority = 0)]
