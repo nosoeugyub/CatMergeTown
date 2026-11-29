@@ -30,8 +30,15 @@ namespace CatMergeTown.Tests
             {
                 CatMergeTownSceneAssembler.AssembleLoadingScene();
                 CatMergeTownSceneAssembler.EnsureBuildSceneOrder();
-                EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Single);
+                // 저장된 씬을 활성 씬으로 남기지 않는다 — 뒤 테스트가 만드는 임시 오브젝트가 메인 씬을 오염시킨다
+                RestoreUntitledScene();
             }
+        }
+
+        /// <summary>테스트 러너처럼 저장 안 된 빈 Untitled 씬 하나만 열린 상태로 되돌린다.</summary>
+        private static void RestoreUntitledScene()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
         [TearDown]
@@ -66,7 +73,7 @@ namespace CatMergeTown.Tests
             var scene = NewTempScene();
             try
             {
-                var a =new GameObject("CamA", typeof(Camera), typeof(AudioListener));
+                var a = new GameObject("CamA", typeof(Camera), typeof(AudioListener));
                 var b = new GameObject("CamB", typeof(Camera), typeof(AudioListener));
                 b.tag = "MainCamera";
                 SceneManager.MoveGameObjectToScene(a, scene);
@@ -295,7 +302,6 @@ namespace CatMergeTown.Tests
             return go;
         }
 
-        /// <summary>저장된 씬 파일을 Additive 로 열어 검사하고, 이 테스트가 연 것이면 닫는다.</summary>
         /// <summary>
         /// 빈 임시 씬을 Additive 로 연다. 테스트 러너가 남긴 저장 안 된 Untitled 씬이 열려 있으면
         /// Unity 가 Additive NewScene 을 거부하므로, 먼저 저장된 메인 씬을 Single 로 연다.
@@ -305,18 +311,22 @@ namespace CatMergeTown.Tests
             bool hasUntitled = false;
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path)) hasUntitled = true;
-            if (hasUntitled)
-                EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Single);
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            // Untitled 씬이 열려 있으면 Additive 대신 Single 로 새 빈 씬을 만든다 (메인 씬을 활성 씬으로 열어 두지 않는다).
+            // 닫을 때도 빈 Untitled 씬으로 되돌리므로 뒤 테스트의 임시 오브젝트가 저장된 씬에 들어가지 않는다.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,
+                hasUntitled ? NewSceneMode.Single : NewSceneMode.Additive);
             Assert.IsTrue(scene.IsValid(), "임시 씬을 만들지 못했다");
             return scene;
         }
 
         private static void CloseTempScene(Scene scene)
         {
-            if (scene.IsValid() && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+            if (!scene.IsValid()) return;
+            if (SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+            else RestoreUntitledScene(); // 유일한 씬이면 비운다 (테스트 오브젝트를 남기지 않는다)
         }
 
+        /// <summary>저장된 씬 파일을 Additive 로 열어 검사하고, 이 테스트가 연 것이면 닫는다.</summary>
         private static void WithScene(string path, System.Action<Scene> check)
         {
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), $"씬 파일 없음: {path}");
