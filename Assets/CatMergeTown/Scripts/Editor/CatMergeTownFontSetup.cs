@@ -45,6 +45,7 @@ namespace CatMergeTown.Editor
             new AtlasConfig(40, 5, 4096, 2048),
             new AtlasConfig(40, 5, 4096, 4096),
             new AtlasConfig(32, 4, 4096, 4096),
+            new AtlasConfig(24, 3, 4096, 4096),
         };
 
         public readonly struct AtlasConfig
@@ -409,8 +410,17 @@ namespace CatMergeTown.Editor
             font.material.name = FontAssetName + " Material";
             AssetDatabase.AddObjectToAsset(font.material, font);
 
-            var unicodes = chars.Select(c => (uint)c).ToArray();
-            font.TryAddCharacters(unicodes, out _);
+            // 한 번에 다 안 들어가면(아틀라스가 차서 뒤쪽 코드 포인트 — 전각 기호 U+FFxx 등 — 가 빠지면) 남은 글자만 다시 넣는다.
+            // 멀티 아틀라스가 켜져 있으면 다시 넣을 때 새 장이 생긴다. 더 늘지 않으면 멈춘다.
+            var remaining = chars.Select(c => (uint)c).ToArray();
+            for (int attempt = 0; attempt < 4 && remaining.Length > 0; attempt++)
+            {
+                font.TryAddCharacters(remaining, out _);
+                var table = font.characterLookupTable;
+                var next = remaining.Where(u => !table.ContainsKey(u)).ToArray();
+                if (next.Length == remaining.Length) break;
+                remaining = next;
+            }
 
             // 여러 장이 된 아틀라스도 하위 에셋으로 붙인다.
             for (int i = 0; i < font.atlasTextures.Length; i++)

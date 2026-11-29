@@ -62,8 +62,20 @@ namespace CatMergeTown.Editor
         /// <summary>KS X 1001 1·2행 특수 기호 (·…「」※★○→ 등).</summary>
         public static List<int> KsX1001Symbols()
         {
-            var fromFile = ReadCodePointFile(SymbolFile);
+            var fromFile = ReadCodePointFile(SymbolFile).Where(IsStandardSymbol).ToList();
             return fromFile.Count > 0 ? fromFile : DecodeKsX1001(0xA1, 0xA2);
+        }
+
+        /// <summary>
+        /// 표준 기호로 볼 글자인가. 인코딩 표가 빈 칸을 대체 문자(U+FFFD)나 사용자 정의 영역(U+E000~F8FF)으로
+        /// 풀어 주는 경우가 있어, 그런 글자는 KS X 1001 기호 목록에서 뺀다 (어떤 폰트에도 표준 글리프가 없음).
+        /// </summary>
+        public static bool IsStandardSymbol(int cp)
+        {
+            if (!IsDisplayable(cp)) return false;
+            if (cp == 0xFFFD) return false;
+            if (cp >= 0xE000 && cp <= 0xF8FF) return false;
+            return true;
         }
 
         /// <summary>EUC-KR 두 바이트(첫 바이트 rowFirst~rowLast, 둘째 0xA1~0xFE)를 유니코드로 푼다. 없는 칸은 건너뛴다.</summary>
@@ -84,7 +96,7 @@ namespace CatMergeTown.Editor
                 catch (Exception) { continue; }
                 if (s.Length != 1) continue; // 대체 문자·두 글자 = 비어 있는 칸
                 int cp = s[0];
-                if (cp == '?' || cp == 0xFFFD || !IsDisplayable(cp)) continue;
+                if (cp == '?' || !IsStandardSymbol(cp)) continue;
                 list.Add(cp);
             }
             return list;

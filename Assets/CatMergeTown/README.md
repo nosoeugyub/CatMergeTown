@@ -23,8 +23,9 @@
   2. `Art/Fonts/Charset/` KS X 1001 글자 목록 파일 생성 (완성형 한글 2,350자, 1·2행 기호)
   3. `Art/Fonts/NotoSansCJKkr-Regular.otf` → `Resources/CatMergeTown/Fonts/CatMergeTownKR SDF.asset` (SDF, 정적 아틀라스)
      글자 = KS X 1001 한글 + ASCII + 기호 + 게임 문구(Data·Resources·Prefabs·Scenes 의 CSV/에셋 + `Scripts/Runtime` 문자열 리터럴. 에디터 코드의 로그 문자열은 제외)
-     아틀라스 한 장에 다 들어갈 때까지 40pt 4096×2048 → 40pt 4096×4096 → 32pt 4096×4096 순서로 다시 만든다 (TMP 3.0.x 일괄 추가는 넘친 글자를 새 장에 넣지 않음).
-     원본 폰트에 글리프가 없는 글자는 콘솔 경고로 이름을 남긴다.
+     빠진 글자는 남은 것만 다시 넣고, 그래도 다 안 들어가면 40pt 4096×2048 → 40pt 4096×4096 → 32pt 4096×4096 → 24pt 4096×4096 순서로 다시 만든다.
+     원본 폰트에 글리프가 없는 글자는 콘솔 경고로 이름을 남긴다. 기호 목록에서 대체 문자(U+FFFD)·사용자 정의 영역(U+E000~F8FF)은 뺀다.
+     KS X 1001 기호 중 원본 폰트에 글리프가 없는 것은 테스트가 로그로만 알린다 (한글·ASCII·게임 문구 글자는 예외 없이 검사).
   4. TMP Settings 기본 폰트 = 위 에셋, 씬·프리팹에 저장된 TMP_Text 폰트 교체
 - 문구만 바꿨으면 `CatMergeTown/Setup/Korean TMP Font - Rebuild Font Asset Only`.
 - 확인: EditMode `KoreanFontTests` (빠진 글자 0개, 모든 TMP_Text 가 한글 폰트).

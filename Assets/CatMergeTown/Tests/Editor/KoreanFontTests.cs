@@ -146,8 +146,21 @@ namespace CatMergeTown.Tests
             Assert.IsEmpty(missingHangul, "KS X 1001 한글 중 빠진 글자:\n" + Report(missingHangul));
             var missingAscii = MissingIn(font, CatMergeTownFontCharset.AsciiPrintable());
             Assert.IsEmpty(missingAscii, "영문·숫자·기호 중 빠진 글자:\n" + Report(missingAscii));
-            var missingSymbols = MissingIn(font, CatMergeTownFontCharset.KsX1001Symbols());
-            Assert.IsEmpty(missingSymbols, "KS X 1001 기호 중 빠진 글자:\n" + Report(missingSymbols));
+
+            // KS X 1001 기호: 원본 폰트(NotoSansCJKkr)에 글리프가 있는 기호는 모두 있어야 한다.
+            // 원본에 글리프가 없는 기호(인코딩 표마다 다른 몇 칸)는 어떤 설정으로도 넣을 수 없으므로 로그로만 알린다.
+            // 게임 문구에 쓰인 글자는 FontAsset_HasEveryCharacterUsedInGameText 가 예외 없이 확인한다.
+            var symbols = CatMergeTownFontCharset.KsX1001Symbols();
+            Assert.Greater(symbols.Count, 100, "KS X 1001 1·2행 기호 목록");
+            var missingSymbols = MissingIn(font, symbols);
+            var source = AssetDatabase.LoadAssetAtPath<Font>(CatMergeTownFontSetup.SourceFontPath);
+            Assert.IsNotNull(source, "원본 폰트: " + CatMergeTownFontSetup.SourceFontPath);
+            var notInSource = CatMergeTownFontSetup.CharactersMissingInSource(source, missingSymbols);
+            var buildableButMissing = missingSymbols.Where(cp => !notInSource.Contains(cp)).ToList();
+            Assert.IsEmpty(buildableButMissing, "원본 폰트에는 있는데 폰트 에셋에 빠진 KS X 1001 기호:\n" + Report(buildableButMissing));
+            Assert.LessOrEqual(notInSource.Count, symbols.Count / 10, "원본 폰트에 없는 기호가 너무 많다 (원본 폰트 확인):\n" + Report(notInSource));
+            if (notInSource.Count > 0)
+                Debug.Log($"[KoreanFontTests] 원본 폰트에 글리프가 없어 넣지 못한 KS X 1001 기호 {notInSource.Count}개:\n" + Report(notInSource));
         }
 
         [Test]
