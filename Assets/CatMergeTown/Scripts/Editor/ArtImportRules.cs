@@ -22,10 +22,9 @@ namespace CatMergeTown.EditorTools
         void OnPreprocessAudio()
         {
             if (!assetPath.StartsWith(ArtRoot)) return;
-            var ai = (AudioImporter)assetImporter;
-            var s = ai.defaultSampleSettings;
-            s.loadType = assetPath.Contains("/bgm_") ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
-            ai.defaultSampleSettings = s;
+            // T-074: 기본값만 바꾸던 것을 Android·iOS override 와 Preload Audio Data 까지 같은 규칙으로 맞춘다.
+            if (!CatMergeTown.Editor.AudioImportPolicy.IsAudioPath(assetPath)) return;
+            CatMergeTown.Editor.AudioImportPolicy.Apply((AudioImporter)assetImporter);
         }
     }
 }
