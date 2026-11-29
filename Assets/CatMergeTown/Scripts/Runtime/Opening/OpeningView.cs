@@ -161,6 +161,13 @@ namespace CatMergeTown.Opening
 
         /// <summary>지금 컷 층의 확대 배율·알파, 흔들림 오프셋 (테스트·디버그용).</summary>
         public float CurrentScale => _curLayer != null ? _curLayer.Root.localScale.x : 1f;
+
+        /// <summary>지금 컷 그림이 비율을 지키며 화면을 꽉 채우는지 (AspectRatioFitter EnvelopeParent, T-086 — 세로 화면에 빈 띠 없음).</summary>
+        public bool IsCutEnvelope => IsShowingCut && _curLayer.CutFitter.enabled
+            && _curLayer.CutFitter.aspectMode == AspectRatioFitter.AspectMode.EnvelopeParent;
+
+        /// <summary>지금 컷 그림 맞춤 비율 (가로/세로). 컷이 없으면 0.</summary>
+        public float CurrentCutAspect => IsShowingCut ? _curLayer.CutFitter.aspectRatio : 0f;
         public float CurrentCutAlpha => _curLayer != null ? _curLayer.Group.alpha : 0f;
         public float PrevCutAlpha => _prevLayer != null && _prevLayer.Root.gameObject.activeSelf ? _prevLayer.Group.alpha : 0f;
         public Vector2 CurrentShake => _stage != null ? _stage.anchoredPosition : Vector2.zero;
@@ -417,7 +424,9 @@ namespace CatMergeTown.Opening
             // 지금 컷 층: 줌·전환 알파. 줄 번호는 Player(탭으로 넘긴 줄 포함)를 따른다.
             var line = Player.CurrentLine;
             ShowPageOn(_curLayer, page, line);
-            _curLayer.Root.localScale = Vector3.one * frame.Scale;
+            // 흔들림 컷은 흔들려도 가장자리(검은 바탕)가 보이지 않게 그만큼 더 키운다 (T-086).
+            var stageSize = _stage.rect.size;
+            _curLayer.Root.localScale = Vector3.one * (frame.Scale * OpeningTimeline.ShakeCoverScale(page, stageSize));
             _curLayer.Group.alpha = frame.CutAlpha;
 
             // 앞 컷 층: Dissolve 시작 구간에서만 끝 모습(zoomTo·마지막 줄)으로 겹쳐 그린다.
@@ -427,7 +436,7 @@ namespace CatMergeTown.Opening
             if (showPrev)
             {
                 ShowPageOn(_prevLayer, prevPage, prevPage.GetLine(prevPage.LineCount - 1));
-                _prevLayer.Root.localScale = Vector3.one * prevPage.ZoomToOrOne;
+                _prevLayer.Root.localScale = Vector3.one * (prevPage.ZoomToOrOne * OpeningTimeline.ShakeCoverScale(prevPage, stageSize));
                 _prevLayer.Group.alpha = frame.PrevCutAlpha;
             }
 
@@ -460,10 +469,11 @@ namespace CatMergeTown.Opening
             if (hasCut) CmtImage.ApplyIcon(layer.Cut, sprite);
             layer.Backdrop.enabled = !hasCut;
 
-            // 보드 배경 컷: BoardBackgroundView 와 같이 비율을 지키며 화면을 꽉 채우고(Envelope) 같은 덮개 색을 얹는다 → 보드 첫 프레임과 이음매 없음.
+            // 컷 그림은 모두 비율을 지키며 화면을 꽉 채운다(Envelope, 규격표 §5) → 1080x1920 컷이 20:9 화면에서도 위아래 띠 없이 양옆만 잘린다 (T-086).
+            // 보드 배경 컷은 BoardBackgroundView 와 같은 덮개 색도 얹는다 → 보드 첫 프레임과 이음매 없음.
             bool boardStyle = hasCut && page.useBoardBackground;
             var cutRt = (RectTransform)layer.Cut.transform;
-            if (boardStyle)
+            if (hasCut)
             {
                 if (sprite.rect.height > 0f) layer.CutFitter.aspectRatio = sprite.rect.width / sprite.rect.height;
                 layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
