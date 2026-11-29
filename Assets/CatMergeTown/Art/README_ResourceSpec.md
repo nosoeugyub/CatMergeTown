@@ -85,6 +85,7 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 | 보드 자리 | 화면 가운데 약 **1000 x 1000** (7x7 보드). 낮은 채도·낮은 대비로 비워 둔다 |
 | 마을별 | 마을마다 1장 (`bg_board_village01` 빵집 항구, `bg_board_village02` 과수원 언덕) |
 | 화면 맞춤 | AspectRatioFitter Envelope Parent. 남는 부분은 잘린다 |
+| 오프닝 컷 | **1080 x 1920** 세로 전체 화면. 오른쪽 위 약 20%x8%(SKIP 자리)와 아래 22%(자막 자리)에는 중요한 그림을 두지 않는다 |
 
 ## 6. 파일 이름 규칙 (새 파일만)
 
@@ -132,7 +133,8 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 |---|---|
 | Characters (22) | 맞음. 512 정사각, 대사창에서 Preserve Aspect로 쓴다 |
 | Effects (7) | 맞음 |
-| Restore · Lobby · Opening | 맞음 (PPU 200). 인트로 폴리싱은 T-076 결과를 보고 정한다 |
+| Restore · Lobby | 맞음 (PPU 200) |
+| Opening | **다시 그림** (T-080, 안 A): opening_1·2·3을 세로 **1080x1920**으로 다시 그렸다(이름 그대로). 새 컷 `opening_0_storm_night`(T-078)과 `opening_2b_moka_arrive`(T-079)를 추가했다. PPU 200 |
 
 ## 8. 다시 만들기 (도구)
 
