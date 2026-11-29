@@ -16,7 +16,14 @@ pipeline {
         script {
           def remote = [url: params.GIT_URL.trim()]
           if (params.GIT_CREDENTIALS?.trim()) { remote.credentialsId = params.GIT_CREDENTIALS.trim() }
-          checkout([$class: 'GitSCM', branches: [[name: params.GIT_BRANCH.trim()]], userRemoteConfigs: [remote]])
+          // EXCLUDE_PATHS: 빌드에서 뺄 폴더 (쉼표 구분) — 예전 프로젝트 테스트 코드처럼 Android 빌드에서 컴파일되지 않는 폴더
+          def excludes = (params.EXCLUDE_PATHS ?: '').split(',').collect { it.trim() }.findAll { it }
+          def ext = []
+          if (excludes) {
+            def paths = [[path: '/*']] + excludes.collect { [path: '!/' + it.replace('\\', '/').replaceAll('^/+', '').replaceAll('/+$', '') + '/'] }
+            ext << [$class: 'SparseCheckoutPaths', sparseCheckoutPaths: paths]
+          }
+          checkout([$class: 'GitSCM', branches: [[name: params.GIT_BRANCH.trim()]], userRemoteConfigs: [remote], extensions: ext])
           env.CMT_SHA = bat(returnStdout: true, script: '@git rev-parse --short HEAD').trim()
           env.CMT_NAME = "CatMergeTown_${params.FLAVOR}_${env.BUILD_NUMBER}_${env.CMT_SHA}.${params.FORMAT}"
           currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.GIT_BRANCH} ${params.FLAVOR} ${env.CMT_SHA}"

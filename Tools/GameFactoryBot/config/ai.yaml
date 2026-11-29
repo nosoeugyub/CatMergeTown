@@ -123,5 +123,8 @@ build:
   git_credentials: github-catmergetown             # Jenkins 에 등록할 GitHub 자격 증명 ID (비공개 저장소)
   copy_to: D:/Git/IdleRaising-/Builds/Android      # 빌드 결과를 복사할 내 PC 폴더
   unity_exe: C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe
+  exclude_paths: Assets/TEST                       # 빌드에서 뺄 폴더 (예전 프로젝트 테스트 코드 — Android 컴파일 오류)
+  drive_game: CatMergeTown                         # Drive 게임 폴더
+  drive_folder: 빌드/AOS                           # 빌드 성공 시 APK 를 올릴 위치 (게임 폴더 기준, 비우면 안 올림)
   poll_sec: 15
   timeout_min: 180

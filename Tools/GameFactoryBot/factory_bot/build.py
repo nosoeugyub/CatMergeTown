@@ -27,6 +27,7 @@ SETTABLE = {
     "git_branch": "기본 브랜치",
     "git_credentials": "Jenkins 자격 증명 ID",
     "copy_to": "내 PC 복사 폴더",
+    "exclude_paths": "빌드에서 뺄 폴더 (쉼표 구분)",
 }
 DEFAULTS: dict[str, Any] = {
     "jenkins_url": "http://127.0.0.1:8080",
@@ -37,7 +38,10 @@ DEFAULTS: dict[str, Any] = {
     "git_branch": "main",
     "git_credentials": "",
     "copy_to": "D:/Git/IdleRaising-/Builds/Android",
+    "exclude_paths": "Assets/TEST",
     "unity_exe": "C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe",
+    "drive_game": "CatMergeTown",      # Drive 게임 폴더 이름
+    "drive_folder": "빌드/AOS",         # 게임 폴더 안 업로드 위치 (비우면 Drive 업로드 안 함)
     "poll_sec": 15,
     "timeout_min": 180,
 }
@@ -141,6 +145,7 @@ def _param_defaults(cfg: BuildConfig) -> dict[str, str]:
         "GIT_URL": cfg.git_url, "GIT_BRANCH": cfg.git_branch, "GIT_CREDENTIALS": cfg.git_credentials or "",
         "FLAVOR": "dev", "FORMAT": "apk", "UNITY_EXE": str(cfg.unity_exe).replace("/", "\\"),
         "COPY_TO": str(cfg.copy_to or "").replace("/", "\\"), "REQUESTED_BY": "",
+        "EXCLUDE_PATHS": cfg.exclude_paths or "",
     }
 
 
@@ -206,6 +211,7 @@ async def run_build(cfg: BuildConfig, *, branch: str = "", flavor: str = "dev", 
         "GIT_URL": cfg.git_url, "GIT_BRANCH": branch or cfg.git_branch, "GIT_CREDENTIALS": cfg.git_credentials or "",
         "FLAVOR": flavor, "FORMAT": fmt, "UNITY_EXE": str(cfg.unity_exe).replace("/", "\\"),
         "COPY_TO": str(cfg.copy_to or "").replace("/", "\\"), "REQUESTED_BY": by,
+        "EXCLUDE_PATHS": cfg.exclude_paths or "",
     }
     res = BuildResult(params=params)
     async with _client(cfg) as c:
@@ -250,13 +256,62 @@ async def run_build(cfg: BuildConfig, *, branch: str = "", flavor: str = "dev", 
     return res
 
 
-def report(cfg: BuildConfig, r: BuildResult) -> str:
+async def fetch_result(cfg: BuildConfig, number: int) -> BuildResult:
+    """이미 끝난(또는 진행 중인) Jenkins 빌드의 결과를 읽는다 — 끝날 때까지 기다린다."""
+    async with _client(cfg) as c:
+        while True:
+            b = (await c.get(f"{_job_path(cfg)}/{number}/api/json")).json()
+            if not b.get("building") and b.get("result"):
+                break
+            await asyncio.sleep(int(cfg.poll_sec))
+        params: dict[str, str] = {}
+        for a in b.get("actions", []):
+            for p in (a or {}).get("parameters", []) or []:
+                params[p["name"]] = str(p.get("value", ""))
+        r = BuildResult(number=number, url=b.get("url") or f"{cfg.jenkins_url}{_job_path(cfg)}/{number}/",
+                        result=b["result"], duration_sec=int(b.get("duration", 0) / 1000),
+                        artifacts=[a["relativePath"] for a in b.get("artifacts", []) if not a["relativePath"].endswith(".log")],
+                        params={k: params.get(k, "") for k in ("GIT_URL", "GIT_BRANCH", "FLAVOR", "FORMAT", "COPY_TO", "REQUESTED_BY")})
+        r.params["FLAVOR"] = r.params["FLAVOR"] or "dev"
+        r.params["FORMAT"] = r.params["FORMAT"] or "apk"
+        if not r.ok:
+            t = await c.get(f"{_job_path(cfg)}/{number}/consoleText")
+            r.log_tail = "\n".join([ln for ln in t.text.splitlines() if ln.strip()][-40:])
+    return r
+
+
+async def local_artifact(cfg: BuildConfig, r: BuildResult) -> Path | None:
+    """빌드 결과 파일의 로컬 경로 — 내 PC 복사 폴더에 있으면 그걸, 없으면 Jenkins 에서 내려받는다."""
+    if not r.artifacts:
+        return None
+    rel = r.artifacts[0]
+    name = Path(rel).name
+    if r.params.get("COPY_TO"):
+        p = Path(r.params["COPY_TO"]) / name
+        if p.exists():
+            return p
+    out = cfg.data_dir / "builds" / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    async with _client(cfg) as c:
+        async with c.stream("GET", f"{_job_path(cfg)}/{r.number}/artifact/{quote(rel)}", timeout=None) as resp:
+            resp.raise_for_status()
+            with out.open("wb") as f:
+                async for chunk in resp.aiter_bytes(1 << 20):
+                    f.write(chunk)
+    return out
+
+
+def report(cfg: BuildConfig, r: BuildResult, drive_link: str = "", drive_note: str = "") -> str:
     p = r.params
     head = (f"브랜치 `{p['GIT_BRANCH']}` · {'개발·QA' if p['FLAVOR'] == 'dev' else '출시'} · {p['FORMAT'].upper()} "
             f"· [Jenkins #{r.number}]({r.url})")
     if r.ok:
         names = [Path(a).name for a in r.artifacts]
         lines = [f"✅ **AOS 빌드 완료** ({r.duration_sec // 60}분 {r.duration_sec % 60}초) — {head}"]
+        if drive_link:
+            lines.append(f"📁 **Google Drive**: {drive_link}")
+        elif drive_note:
+            lines.append(drive_note)
         for n in names:
             lines.append(f"- 📦 `{n}` — [받기]({r.url}artifact/Builds/Android/{quote(n)})"
                          + (f" · 내 PC: `{p['COPY_TO']}\\{n}`" if p["COPY_TO"] else ""))

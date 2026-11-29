@@ -218,6 +218,17 @@ def main(argv: list[str]) -> int:
 
             print(asyncio.run(build.setup_job(build.load_config(settings.ai, BOT_ROOT, settings.data_dir))))
             return 0
+        if cmd == "build-report":
+            # python -m factory_bot build-report <Jenkins 빌드 번호>  — 끝나면 Drive 업로드 + Discord 보고
+            import json
+            import uuid
+
+            req = {"cmd": "build_report", "number": int(argv[1])}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req), encoding="utf-8")
+            print("빌드 보고 요청을 넣었습니다:", req)
+            return 0
         if cmd == "build":
             # python -m factory_bot build [브랜치] [dev|release] [apk|aab]  — 실행 중인 봇에게 빌드 요청
             import json

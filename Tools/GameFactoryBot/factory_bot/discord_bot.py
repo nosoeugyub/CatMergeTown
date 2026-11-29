@@ -367,12 +367,15 @@ class FactoryBot(discord.Client):
 
         @tree.command(name="빌드설정", description="🏗️ 빌드에 쓸 깃 저장소·브랜치·Jenkins 자격 증명 ID·복사 폴더 (비우면 현재 설정 보기)")
         @app_commands.describe(깃주소="깃 저장소 주소 (예: https://github.com/계정/저장소.git)", 브랜치="기본 브랜치",
-                               인증id="Jenkins 자격 증명 ID (비공개 저장소, '-' 를 넣으면 지움)", 복사폴더="빌드 결과를 복사할 내 PC 폴더 ('-' 를 넣으면 복사 안 함)")
+                               인증id="Jenkins 자격 증명 ID (비공개 저장소, '-' 를 넣으면 지움)", 복사폴더="빌드 결과를 복사할 내 PC 폴더 ('-' 를 넣으면 복사 안 함)",
+                               제외폴더="빌드에서 뺄 폴더, 쉼표 구분 (예: Assets/TEST) — '-' 를 넣으면 다 넣음")
         async def build_settings_cmd(interaction: discord.Interaction, 깃주소: str | None = None, 브랜치: str | None = None,
-                                     인증id: str | None = None, 복사폴더: str | None = None) -> None:
+                                     인증id: str | None = None, 복사폴더: str | None = None,
+                                     제외폴더: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
             changes = {k: ("" if v.strip() == "-" else v) for k, v in
-                       {"git_url": 깃주소, "git_branch": 브랜치, "git_credentials": 인증id, "copy_to": 복사폴더}.items() if v}
+                       {"git_url": 깃주소, "git_branch": 브랜치, "git_credentials": 인증id, "copy_to": 복사폴더,
+                        "exclude_paths": 제외폴더}.items() if v}
             note = ""
             if changes:
                 build.save_overrides(self.settings.data_dir, changes)
@@ -984,6 +987,9 @@ class FactoryBot(discord.Client):
                     if req.get("cmd") == "schedule":
                         self._spawn(self._schedule_job(req.get("by", "콘솔")), "sched")
                         continue
+                    if req.get("cmd") == "build_report":
+                        self._spawn(self._build_report_job(int(req["number"])), "build-report")
+                        continue
                     if req.get("cmd") == "build":
                         self._spawn(self._build_job(req.get("branch", ""), req.get("flavor", "dev"), req.get("format", "apk"),
                                                     req.get("by", "콘솔")), "build")
@@ -1461,6 +1467,33 @@ class FactoryBot(discord.Client):
                 return ch
         return await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
 
+    async def _build_publish(self, ch: discord.abc.Messageable, cfg: build.BuildConfig, r: build.BuildResult) -> None:
+        """빌드 결과 보고 — 성공이면 APK 를 Google Drive <게임>/빌드/AOS 에 올리고 링크를 함께 보낸다."""
+        link, note = "", ""
+        if r.ok and cfg.drive_folder:
+            try:
+                path = await build.local_artifact(cfg, r)
+                if path:
+                    await ch.send(f"📤 `{path.name}` ({path.stat().st_size / 1048576:.0f}MB) → Google Drive `{cfg.drive_game}/{cfg.drive_folder}` 에 올리는 중...")
+                    folders = await self.drive.game_folders(cfg.drive_game)
+                    saved = await self.drive.upload_path(folders["root"], cfg.drive_folder,  # type: ignore[attr-defined]
+                                                         str(path), "application/vnd.android.package-archive")
+                    link = saved.link
+            except Exception as e:  # noqa: BLE001
+                log.exception("빌드 Drive 업로드 오류")
+                note = f"⚠️ Drive 업로드 실패: `{type(e).__name__}: {clip(str(e), 200)}` (Jenkins·내 PC 에는 있음)"
+        await send_long(ch, build.report(cfg, r, link, note))
+
+    async def _build_report_job(self, number: int) -> None:
+        """콘솔에서 시작한 Jenkins 빌드의 결과를 기다렸다가 Drive 업로드 + Discord 보고."""
+        ch = await self._build_channel()
+        cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+        try:
+            await self._build_publish(ch, cfg, await build.fetch_result(cfg, number))
+        except Exception as e:  # noqa: BLE001
+            log.exception("빌드 보고 오류")
+            await ch.send(f"❌ **빌드 보고 오류** (Jenkins #{number}) `{type(e).__name__}: {clip(str(e), 300)}`")
+
     async def _build_job(self, branch: str, flavor: str, fmt: str, who: str) -> None:
         ch = await self._build_channel()
         cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
@@ -1477,7 +1510,7 @@ class FactoryBot(discord.Client):
                               "처음 한 번은 Unity 가 에셋을 전부 가져오느라 오래 걸립니다 (30분 이상).")
 
             r = await build.run_build(cfg, branch=br, flavor=flavor, fmt=fmt, by=who, on_started=started)
-            await send_long(ch, build.report(cfg, r))
+            await self._build_publish(ch, cfg, r)
         except FactoryError as e:
             await ch.send(f"❌ **빌드 요청 실패** ({who})\n{e.to_discord()}")
         except Exception as e:  # noqa: BLE001
