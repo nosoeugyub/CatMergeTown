@@ -147,6 +147,13 @@
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.
 - 노치 확인은 Game 뷰 대신 Device Simulator(설치됨) 에서 한다.
 
+## 시작 검증 단계 (T-065)
+- `Scripts/Runtime/Startup/`: `IStartupStep`(이름·가중치·결과 Success/Failure/UpdateRequired) → `StartupSequence` 가 넣은 순서대로 실행하고 진행률(0→1)을 알린다. 성공이 아닌 단계에서 멈춘다.
+- 기본 순서(`StartupSteps.CreateDefault`): 원격 manifest 조회 → 앱 버전(`Application.version` ≥ `minAppVersion`) → 데이터 테이블 버전(`GameDataSource.tableVersion` == manifest `tableVersion`) → 번들 확인(자리, 항상 성공, TODO). Addressables 는 쓰지 않는다.
+- 기준값: `Resources/CatMergeTown/StartupManifest.json`. `remoteManifestUrl` 에 정적 JSON(같은 형식) URL 을 넣으면 받아서 덮어쓰고, 비어 있거나 받지 못하면 로컬 값을 쓴다.
+- CSV 를 새로 받으면 `GameDataSource.tableVersion` 과 manifest `tableVersion` 을 함께 올린다.
+- `StartupRunner`(MonoBehaviour): 검증이 성공이 아니면 0.2V 는 `WarningRaised` 로 경고만 알리고 계속 진행한다 (강제 업데이트는 스토어 출시 때).
+
 ## 게임 시간·시간 배율 (T-004)
 - 에너지 회복·생산기 쿨타임은 모두 `CatMergeTown.Timing.GameTime.Now`(Unix 초)로 기준 시각/종료 시각을 저장·비교한다.
   기기 UTC 시계 기준이라 앱이 꺼진 동안에도 진행된다 (메커닉 M4). `UnityEngine.Time` 은 쓰지 않는다.

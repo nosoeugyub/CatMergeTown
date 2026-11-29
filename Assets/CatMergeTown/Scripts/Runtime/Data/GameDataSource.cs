@@ -17,6 +17,9 @@ namespace CatMergeTown.Data
         public TextAsset orders;
         public TextAsset augments;
 
+        [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
+        public string tableVersion = "1";
+
         [Tooltip("아이템·생산기 아이콘 묶음 (items.csv / generators.csv sprite 칸의 키 → Sprite)")]
         public IconCatalog icons;
     }
