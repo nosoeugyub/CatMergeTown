@@ -75,6 +75,13 @@ namespace CatMergeTown.Editor
                 Debug.Log("[CMT-BUILD] 서명: Unity 디버그 키 (테스트 설치용)");
             }
 
+            // 작업별 "Add ... To Main Scene" 단계를 모두 실행해 메인 씬을 완성한다 (빈 씬으로 빌드되는 것 방지)
+            if (!CatMergeTownSceneAssembler.Assemble())
+            {
+                Debug.LogError("[CMT-BUILD] 메인 씬 조립 실패 — 게임을 시작시키는 GameSaveBootstrap 이 씬에 없습니다.");
+                return false;
+            }
+
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) scenes = new[] { CatMergeTownSceneBuilder.ScenePath };
             scenes = scenes.Where(File.Exists).ToArray();
