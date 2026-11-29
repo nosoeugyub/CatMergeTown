@@ -266,6 +266,28 @@ namespace CatMergeTown.Tests
             Assert.Less(study.AugmentedAverage, study.BaselineProductions, "효율 증강을 고르면 생산 횟수가 준다");
         }
 
+        // ───────── 완료 기준 2·3·4 묶음 실행 (메뉴·배치·자동 실행과 같은 코드) ─────────
+
+        [Test]
+        public void RunAll_CompletionCriteria2to4_AllPass_AndChecklistHasAutoFillBlocks()
+        {
+            var run = QaAcceptanceScenarios.RunAll(_db, _time);
+            string report = QaAcceptanceScenarios.BuildReport(run, System.DateTime.UtcNow);
+            foreach (var line in report.Replace("\r\n", "\n").Split('\n').Where(l => l.StartsWith("|") || l.StartsWith("- 자동 판정") || l.StartsWith("- 시드별")))
+                Report(line);
+
+            Assert.IsTrue(run.PassNoAugmentNoAd, "완료 기준 2: 증강·광고 없이 두 마을");
+            Assert.IsTrue(run.PassOrderSequences, "완료 기준 3: 주문 순서 2가지 → 남은 필수 주문 2");
+            Assert.IsTrue(run.PassEfficiency, "완료 기준 4: 58회 대비 10% 이상 감소");
+
+            string checklist = File.ReadAllText(CatMergeTown.EditorTools.CatMergeTownQaMenu.ChecklistPath);
+            foreach (var key in new[] { "STATUS", "5-0", "5-1", "5-2", "5-3" })
+            {
+                StringAssert.Contains($"<!-- QA-AUTO:{key} -->", checklist, key);
+                StringAssert.Contains($"<!-- /QA-AUTO:{key} -->", checklist, key);
+            }
+        }
+
         // ───────── 레벨 §6-5: 후보 3장이 가능하면 서로 다른 갈래 ─────────
 
         [TestCase("V01")]
