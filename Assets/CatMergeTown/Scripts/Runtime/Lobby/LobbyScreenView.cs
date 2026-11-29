@@ -24,6 +24,9 @@ namespace CatMergeTown.Lobby
     [DisallowMultipleComponent]
     public class LobbyScreenView : MonoBehaviour
     {
+        public const string RootName = "LobbyRoot";
+        public const string BackdropName = "Backdrop";
+
         [SerializeField] private GameSaveBootstrap boot;
         [SerializeField] private BoardScreenController screen;
         [SerializeField] private LobbyLayout layout;
@@ -216,6 +219,25 @@ namespace CatMergeTown.Lobby
             Present();
         }
 
+        /// <summary>
+        /// QA 캡처·레이아웃 테스트용 (T-049): 저장·카메라 연출 없이 로비를 연다. targetVillageId 가 null 이면 "다음 마을 준비 중".
+        /// 데이터베이스가 연결돼 있으면 핀도 그린다.
+        /// </summary>
+        public void ShowLayoutPreview(string targetVillageId)
+        {
+            BuildUi();
+            TargetVillageId = targetVillageId;
+            RebuildPins();
+            CameraMove = null;
+            CameraPosition = PinPosition(targetVillageId);
+            _root.gameObject.SetActive(true);
+            RefreshUi();
+            ApplyCamera();
+        }
+
+        /// <summary>지도 그림 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
+        public RectTransform MapRect => _mapContent;
+
         public void Hide()
         {
             if (_root != null) _root.gameObject.SetActive(false);
@@ -363,7 +385,7 @@ namespace CatMergeTown.Lobby
             float aspect = 1f; // 높이 / 너비
             var sprite = _mapImage != null ? _mapImage.sprite : null;
             if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
-            var size = new Vector2(vp.x * zoom, vp.x * zoom * aspect);
+            var size = MapSizeFor(vp, zoom, aspect);
             _mapContent.sizeDelta = size;
 
             var offset = new Vector2(-(CameraPosition.x - 0.5f) * size.x, -(CameraPosition.y - 0.5f) * size.y);
@@ -374,20 +396,35 @@ namespace CatMergeTown.Lobby
             _mapContent.anchoredPosition = offset;
         }
 
+        /// <summary>
+        /// 지도 그림 크기: 너비 = 화면 너비 × mapZoom (LobbyLayout). 세로가 긴 화면(20:9 등)에서 지도 높이가 화면보다 낮으면
+        /// 비율을 지키며 키워 위아래까지 덮는다 (T-049: 지도 밖 빈 바탕이 보이지 않게). aspect = 높이 / 너비.
+        /// </summary>
+        public static Vector2 MapSizeFor(Vector2 viewport, float zoom, float aspect)
+        {
+            if (aspect <= 0f) aspect = 1f;
+            float width = viewport.x * Mathf.Max(1f, zoom);
+            if (width * aspect < viewport.y) width = viewport.y / aspect;
+            return new Vector2(width, width * aspect);
+        }
+
         /// <summary>로비 화면을 만든다 (한 번만).</summary>
         public void BuildUi()
         {
             if (_root != null) return;
 
-            _root = AdUi.Stretch("LobbyRoot", transform);
+            _root = AdUi.Stretch(RootName, transform);
             var canvas = _root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
-            // 뒤쪽(보드 화면) 탭을 막는다.
-            CmtImage.CreateSolidImage(_root, layout != null ? layout.backgroundColor : new Color(0.98f, 0.94f, 0.82f)); // 지도 밖 바탕 (단색)
+            // 뒤쪽(보드 화면) 탭을 막는다. 바탕·지도는 노치·홈 바 아래까지 화면 전체를 덮는다 (T-049).
+            var backdrop = AdUi.Stretch(BackdropName, _root);
+            FullBleedRect.Attach(backdrop);
+            CmtImage.CreateSolidImage(backdrop, layout != null ? layout.backgroundColor : new Color(0.98f, 0.94f, 0.82f)); // 지도 밖 바탕 (단색)
 
             _viewport = AdUi.Stretch("MapViewport", _root);
+            FullBleedRect.Attach(_viewport);
             _viewport.gameObject.AddComponent<RectMask2D>();
 
             _mapContent = AdUi.Rect("MapContent", _viewport, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
@@ -405,7 +442,8 @@ namespace CatMergeTown.Lobby
             CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
 
-            _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.38f, 0.20f), new Vector2(0.98f, 0.30f));
+            // 말풍선은 나비(Guide, 오른쪽 끝 0.40) 오른쪽에 둔다 — 겹치지 않게 (T-049)
+            _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.42f, 0.20f), new Vector2(0.98f, 0.30f));
             CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
             _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 48, Color.black);
 
@@ -417,6 +455,7 @@ namespace CatMergeTown.Lobby
 
             // 카메라 이동 중에만 켜지는 전체 화면 탭 영역 (스킵)
             var skip = AdUi.Stretch("LobbySkipOverlay", _root);
+            FullBleedRect.Attach(skip);
             CmtImage.CreateSolidImage(skip, new Color(0f, 0f, 0f, 0f)); // 투명 탭 영역
             _skipOverlay = skip.gameObject.AddComponent<Button>();
             _skipOverlay.transition = Selectable.Transition.None;

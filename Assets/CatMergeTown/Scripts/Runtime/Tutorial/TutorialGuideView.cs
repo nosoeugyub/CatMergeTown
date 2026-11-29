@@ -232,9 +232,37 @@ namespace CatMergeTown.Tutorial
             _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
 
             HighlightTarget = FindTarget(step);
-            PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
-            PlaceBox(step);
+            bool finger = step != TutorialStep.RestoreFx;
+            PlaceHighlight(HighlightTarget, finger);
+            PlaceBox(step, HighlightTarget, finger);
         }
+
+        /// <summary>
+        /// QA 캡처·레이아웃 테스트용 (T-049): 튜토리얼 진행과 상관없이 target 을 강조하고 안내 상자를 배치해 보여 준다.
+        /// restoreStep = 복구율 단계 배치(손가락 없음). 플레이 중에는 다음 Refresh 가 실제 진행 상태로 되돌린다.
+        /// </summary>
+        public void ShowLayoutPreview(string speaker, string text, RectTransform target, bool restoreStep = false)
+        {
+            BuildUi();
+            _root.gameObject.SetActive(true);
+            _text.text = text ?? "";
+            _speaker.text = speaker ?? "";
+            _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
+            _tapCatcher.gameObject.SetActive(true);
+            HighlightTarget = target;
+            bool finger = !restoreStep;
+            PlaceHighlight(target, finger);
+            PlaceBox(restoreStep ? TutorialStep.RestoreFx : TutorialStep.Merge, target, finger);
+        }
+
+        /// <summary>안내 상자 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
+        public RectTransform BoxRect => _box;
+
+        /// <summary>안내 상자 + 이름표 (T-049 레이아웃 확인용).</summary>
+        public RectTransform NamePlateRect => _speaker != null ? (RectTransform)_speaker.transform.parent : null;
+
+        /// <summary>손가락 RectTransform (T-049 레이아웃 확인용).</summary>
+        public RectTransform FingerRect => _finger;
 
         private string IntroSpeaker()
         {
@@ -305,27 +333,45 @@ namespace CatMergeTown.Tutorial
             target.GetWorldCorners(corners);
             Vector2 min = _root.InverseTransformPoint(corners[0]);
             Vector2 max = _root.InverseTransformPoint(corners[2]);
-            float pulse = 1f + 0.06f * Mathf.Sin(_time * 6f);
+            float pulse = 1f + TutorialBoxLayout.HighlightPulse * Mathf.Sin(_time * 6f);
             Vector2 center = (min + max) * 0.5f;
-            Vector2 size = (max - min) * pulse + new Vector2(16f, 16f);
+            Vector2 size = (max - min) * pulse + TutorialBoxLayout.HighlightPadding;
             _highlight.anchorMin = _highlight.anchorMax = new Vector2(0.5f, 0.5f);
             _highlight.anchoredPosition = center - RootCenterOffset();
             _highlight.sizeDelta = size;
 
-            float bob = 12f * Mathf.Sin(_time * 5f);
+            float bob = TutorialBoxLayout.FingerBob * Mathf.Sin(_time * 5f);
             _finger.anchorMin = _finger.anchorMax = new Vector2(0.5f, 0.5f);
-            _finger.anchoredPosition = new Vector2(center.x, max.y + 60f + bob) - RootCenterOffset();
+            _finger.anchoredPosition = new Vector2(center.x, max.y + TutorialBoxLayout.FingerGap + bob) - RootCenterOffset();
         }
 
         // anchoredPosition 은 부모 가운데 기준 → InverseTransformPoint(피벗 기준) 와 맞춘다.
         private Vector2 RootCenterOffset() => _root.rect.center;
 
-        private void PlaceBox(TutorialStep step)
+        /// <summary>대상 사각형 (안전 영역 = 튜토리얼 화면 루트 왼쪽 아래 기준).</summary>
+        private Rect? TargetRectInRoot(RectTransform target)
+        {
+            if (target == null) return null;
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 origin = _root.rect.min;
+            Vector2 min = (Vector2)_root.InverseTransformPoint(corners[0]) - origin;
+            Vector2 max = (Vector2)_root.InverseTransformPoint(corners[2]) - origin;
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private void PlaceBox(TutorialStep step, RectTransform target, bool finger)
         {
             // 보드(아래)·주문 패널을 가리지 않게 화면 가운데쯤. 복구율 단계는 위쪽 대표 장소 아래.
-            float y = step == TutorialStep.RestoreFx ? 0.58f : 0.42f;
-            _box.anchorMin = new Vector2(0.06f, y);
-            _box.anchorMax = new Vector2(0.94f, y + 0.1f);
+            // T-049: 후보 위치 중 강조 대상·손가락과 겹치지 않는 첫 자리 (TutorialScript.boxYBoardSteps / boxYRestoreStep).
+            var s = Script;
+            var candidates = step == TutorialStep.RestoreFx ? s.boxYRestoreStep : s.boxYBoardSteps;
+            var t = TargetRectInRoot(target);
+            Rect? avoid = t.HasValue ? TutorialBoxLayout.AvoidRect(t.Value, finger) : (Rect?)null;
+            float y = TutorialBoxLayout.ChooseY(s, candidates, _root.rect.size, avoid);
+            TutorialBoxLayout.BoxAnchors(s, y, out var min, out var max);
+            _box.anchorMin = min;
+            _box.anchorMax = max;
             _box.offsetMin = _box.offsetMax = Vector2.zero;
         }
 
@@ -354,6 +400,7 @@ namespace CatMergeTown.Tutorial
             // 1단계: 화면 전체를 눌러 넘긴다 (거의 투명)
             // 화면 전체 반투명 덮개 + 탭 (단색, 버튼 틀 아님)
             var tapRt = AdUi.Stretch("TapCatcher", _root);
+            FullBleedRect.Attach(tapRt); // 노치·홈 바 아래까지 덮는다 (T-049)
             var tapImg = CmtImage.CreateSolidImage(tapRt, new Color(0f, 0f, 0f, 0.25f));
             _tapCatcher = tapRt.gameObject.AddComponent<Button>();
             _tapCatcher.targetGraphic = tapImg;
@@ -368,7 +415,7 @@ namespace CatMergeTown.Tutorial
             Bar("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-t, 0f), Vector2.zero, s.highlightColor);
 
             _finger = AdUi.Rect("Finger", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            _finger.sizeDelta = new Vector2(110f, 110f);
+            _finger.sizeDelta = TutorialBoxLayout.FingerSize;
             if (s.fingerSprite != null)
             {
                 var img = CmtImage.CreateIconImage(_finger, s.fingerSprite, Color.white);
@@ -383,7 +430,9 @@ namespace CatMergeTown.Tutorial
                 arrow.outlineWidth = 0.2f;
             }
 
-            _box = AdUi.Rect("Box", _root, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.52f));
+            TutorialBoxLayout.BoxAnchors(s, s.boxYBoardSteps != null && s.boxYBoardSteps.Length > 0 ? s.boxYBoardSteps[0] : 0.42f,
+                out var boxMin, out var boxMax);
+            _box = AdUi.Rect("Box", _root, boxMin, boxMax);
             var bg = CmtImage.CreateSlicedImage(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f)); // ui_panel: Sliced
             bg.raycastTarget = false;
             _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,

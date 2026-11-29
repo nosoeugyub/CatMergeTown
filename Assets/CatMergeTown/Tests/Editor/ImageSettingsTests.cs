@@ -14,6 +14,8 @@ using CatMergeTown.Editor;
 using CatMergeTown.Energy;
 using CatMergeTown.Generators;
 using CatMergeTown.Hud;
+using CatMergeTown.Lobby;
+using CatMergeTown.Opening;
 using CatMergeTown.Orders;
 using CatMergeTown.UI;
 using CatMergeTown.Villages;
@@ -47,9 +49,9 @@ namespace CatMergeTown.Tests
         public static readonly (Regex Path, string Reason)[] SolidFillExceptions =
         {
             (P("AdPopupDim"), "광고 팝업 뒤 어둡게 깔기 (탭 막기)"),
-            (P(AdPopupController.FakeAdObjectName), "가짜 광고 화면 바탕"),
+            (P(AdPopupController.FakeAdObjectName + "/" + AdPopupController.BackdropObjectName), "가짜 광고 화면 바탕 (화면 전체, T-049)"),
             (P("SettingsPanel"), "설정 화면 뒤 어둡게 깔기"),
-            (P(AugmentSelectionView.ScreenObjectName), "증강 화면 뒤 어둡게 깔기"),
+            (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.DimObjectName), "증강 화면 뒤 어둡게 깔기 (화면 전체, T-049)"),
             (P(AugmentSelectionView.PreviewObjectName), "입장 미리보기 구역 옅은 바탕"),
             (new Regex(@"(^|/)Cell_\d+_\d+$"), "보드 바둑판 칸 (칸 그림 없음)"),
             (P("DialoguePanel"), "대사 넘기기 탭 영역 (거의 투명)"),
@@ -63,20 +65,20 @@ namespace CatMergeTown.Tests
             (P(CatMergeTownBoardBackgroundSetup.BackgroundObjectName + "/" + BoardBackgroundView.DimObjectName), "보드 배경 위 반투명 덮개"),
             (P(CatMergeTownRestoreSceneSetup.SkipOverlayName), "복구 연출 스킵 탭 영역 (투명)"),
             (P("DiscardConfirmPopup"), "버리기 확인 팝업 뒤 어둡게 깔기"),
-            (P("LobbyRoot"), "로비 지도 밖 바탕색"),
+            (P(LobbyScreenView.RootName + "/" + LobbyScreenView.BackdropName), "로비 지도 밖 바탕색 (화면 전체, T-049)"),
             (P("NameTag"), "로비 나비 이름표 띠"),
             (P("Bubble"), "로비 말풍선 (말풍선 그림 없음)"),
             (P("ComingSoon"), "다음 마을 준비 중 띠"),
             (P("LobbySkipOverlay"), "카메라 이동 스킵 탭 영역 (투명)"),
-            (P("OpeningRoot"), "오프닝 맨 뒤 검은 화면 (Fade 페이드인 바탕·탭 영역)"),
+            (P(OpeningView.RootName + "/" + OpeningView.BackdropName), "오프닝 맨 뒤 검은 화면 (Fade 페이드인 바탕·탭 영역, 화면 전체 T-049)"),
             (new Regex(@"(^|/)OpeningRoot/Stage/(PrevCut|CurrentCut)$"), "텍스트 오프닝 컷 층 바탕색 (컷 그림이 없을 때)"),
             (new Regex(@"(^|/)OpeningRoot/Stage/(PrevCut|CurrentCut)/Dim$"), "보드 배경 컷 위 덮개 (BoardBackgroundView.Dim 과 같은 색, T-084)"),
             (P("OpeningRoot/LightningFlash"), "번개 흰 화면 (T-083)"),
             (P("Rain/Drop"), "비 빗줄기 (가는 단색 막대, T-083)"),
-            (P("TitleRoot"), "타이틀 배경 그림 미지정(LobbyLayout.titleBackground 없음) → 바탕색"),
+            (P(TitleScreenView.RootName + "/" + TitleScreenView.BackgroundName), "타이틀 바탕색 (배경 그림 밖·그림 미지정) + 화면 전체 탭 영역 (T-049)"),
             (P("TapCatcher"), "튜토리얼 소개 반투명 덮개"),
             (new Regex(@"(^|/)Highlight/(Top|Bottom|Left|Right)$"), "튜토리얼 강조 테두리 막대"),
-            (P(VillageCompleteScreenView.RootName), "마을 완료 화면 뒤 어둡게 깔기"),
+            (P(VillageCompleteScreenView.RootName + "/" + VillageCompleteScreenView.DimName), "마을 완료 화면 뒤 어둡게 깔기 (화면 전체, T-049)"),
             (new Regex(@"(^|/)(GoldRow|EnergyRow)/Icon$"), "골드·에너지 단독 아이콘 아트 없음 → 색 칸 (T-039 메모)"),
         };
 

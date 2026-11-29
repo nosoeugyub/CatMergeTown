@@ -33,6 +33,9 @@ namespace CatMergeTown.Opening
     [DisallowMultipleComponent]
     public class OpeningView : MonoBehaviour
     {
+        public const string RootName = "OpeningRoot";
+        public const string BackdropName = "Backdrop";
+
         [SerializeField] private GameSaveBootstrap boot;
         [SerializeField] private TitleScreenView title;
         [SerializeField] private OpeningScript script;
@@ -108,6 +111,17 @@ namespace CatMergeTown.Opening
 
         /// <summary>지금 컷 층에 그린 그림 (컷 그림 또는 보드 배경). 없으면 null.</summary>
         public Sprite CurrentCutSprite => IsShowingCut ? _cut.sprite : null;
+
+        /// <summary>지금 컷 그림 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
+        public RectTransform CurrentCutRect => _cut != null ? (RectTransform)_cut.transform : null;
+
+        /// <summary>지금 컷 그림을 비율 유지 + 꽉 채움(Envelope)으로 그리고 있다.</summary>
+        public bool IsCutEnvelope => _curLayer != null && _curLayer.CutFitter.enabled &&
+                                     _curLayer.CutFitter.aspectMode == AspectRatioFitter.AspectMode.EnvelopeParent;
+
+        /// <summary>대사 상자·스킵 버튼 (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
+        public RectTransform TextBoxRect => _textBox;
+        public RectTransform SkipButtonRect => _skipButton != null ? (RectTransform)_skipButton.transform : null;
 
         /// <summary>지금 컷을 보드 화면과 같은 방식(꽉 채움 + 덮개)으로 그리고 있다.</summary>
         public bool IsShowingBoardBackground => _curLayer != null && _curLayer.Dim.enabled;
@@ -438,9 +452,10 @@ namespace CatMergeTown.Opening
             layer.Backdrop.enabled = !hasCut;
 
             // 보드 배경 컷: BoardBackgroundView 와 같이 비율을 지키며 화면을 꽉 채우고(Envelope) 같은 덮개 색을 얹는다 → 보드 첫 프레임과 이음매 없음.
+            // T-049: 일반 컷 그림도 같은 방식(비율 유지 + 꽉 채움)으로 그린다 → 16:9~20:9 어느 화면에서도 위아래·좌우 빈 띠가 없다.
             bool boardStyle = hasCut && page.useBoardBackground;
             var cutRt = (RectTransform)layer.Cut.transform;
-            if (boardStyle)
+            if (hasCut)
             {
                 if (sprite.rect.height > 0f) layer.CutFitter.aspectRatio = sprite.rect.width / sprite.rect.height;
                 layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
@@ -478,14 +493,17 @@ namespace CatMergeTown.Opening
         public void BuildUi()
         {
             if (_root != null) return;
-            _root = AdUi.Stretch("OpeningRoot", transform);
+            _root = AdUi.Stretch(RootName, transform);
             var canvas = _root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
             // 맨 뒤 검은 화면 (Fade 는 여기서 페이드인). 탭 = 다음 줄·장면 (tapAdvances 가 켜져 있을 때만).
-            _background = CmtImage.CreateSolidImage(_root, Color.black); // 단색 덮개 (예외 목록: OpeningRoot)
+            // 검은 화면·컷 무대·번개·비는 노치·홈 바 아래까지 화면 전체를 덮는다 (T-049). 대사 상자·스킵 버튼은 안전 영역 안.
+            var backdrop = AdUi.Stretch(BackdropName, _root);
+            FullBleedRect.Attach(backdrop);
+            _background = CmtImage.CreateSolidImage(backdrop, Color.black); // 단색 덮개 (예외 목록: OpeningRoot/Backdrop)
             _tapButton = _root.gameObject.AddComponent<Button>();
             _tapButton.transition = Selectable.Transition.None;
             _tapButton.targetGraphic = _background;
@@ -493,6 +511,7 @@ namespace CatMergeTown.Opening
 
             // 무대 (흔들림 오프셋) 안에 앞 컷 층·지금 컷 층 (지금 컷이 위)
             _stage = AdUi.Stretch("Stage", _root);
+            FullBleedRect.Attach(_stage); // anchoredPosition(흔들림)은 그대로 둔다
             _stageGroup = _stage.gameObject.AddComponent<CanvasGroup>();
             _stageGroup.blocksRaycasts = false;
             _stageGroup.interactable = false;
@@ -503,11 +522,14 @@ namespace CatMergeTown.Opening
             _prevLayer.Root.gameObject.SetActive(false);
 
             // 번개 흰 화면·비 (T-083): 컷 그림 위, 대사 상자·스킵 버튼 아래 → 자막 글자를 가리지 않는다. 흔들림과는 따로 화면 전체를 덮는다.
-            _flash = CmtImage.CreateSolidImage(AdUi.Stretch("LightningFlash", _root), Color.white); // 단색 덮개 (예외 목록: LightningFlash)
+            var flashRt = AdUi.Stretch("LightningFlash", _root);
+            FullBleedRect.Attach(flashRt);
+            _flash = CmtImage.CreateSolidImage(flashRt, Color.white); // 단색 덮개 (예외 목록: LightningFlash)
             _flash.color = new Color(1f, 1f, 1f, 0f);
             _flash.raycastTarget = false;
             _flash.enabled = false;
             _rain = new OpeningRainEffect(_root, Settings);
+            FullBleedRect.Attach(_rain.Root);
 
             // 첫 생산기 반짝임 (T-084): 컷 층 위 (보드가 드러난 뒤에도 보이게 무대 밖), 대사 상자 아래.
             _sparkleRt = AdUi.Rect("FirstGeneratorSparkle", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));

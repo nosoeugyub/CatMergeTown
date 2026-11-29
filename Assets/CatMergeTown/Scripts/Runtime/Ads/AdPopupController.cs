@@ -25,6 +25,8 @@ namespace CatMergeTown.Ads
         public const string FakeAdObjectName = "FakeAdScreen";
         public const string ConfirmPopupName = "AdConfirmPopup";
         public const string EnergyShortagePopupName = "EnergyShortagePopup";
+        public const string DimObjectName = "AdPopupDim";
+        public const string BackdropObjectName = "Backdrop";
 
         [Tooltip("생산기 탭 처리 (에너지 부족·쿨타임 광고 버튼 이벤트, 에너지 서비스)")]
         [SerializeField] private BoardGeneratorController generatorController;
@@ -355,7 +357,8 @@ namespace CatMergeTown.Ads
             if (_dim != null) return;
             var root = transform;
 
-            _dim = AdUi.Stretch("AdPopupDim", root);
+            _dim = AdUi.Stretch(DimObjectName, root);
+            FullBleedRect.Attach(_dim); // 노치·홈 바 아래까지 덮는다 (T-049). 팝업은 가운데 고정 크기라 안전 영역 안에 남는다.
             CmtImage.CreateSolidImage(_dim, new Color(0f, 0f, 0f, 0.55f)); // 뒤쪽 탭을 막는다
 
             // 에너지 부족 팝업: 기다리기 · 광고 (상점 없음)
@@ -387,7 +390,9 @@ namespace CatMergeTown.Ads
             adCanvas.overrideSorting = true;
             adCanvas.sortingOrder = fakeAdSortingOrder;
             ad.gameObject.AddComponent<GraphicRaycaster>();
-            CmtImage.CreateSolidImage(ad, new Color(0.08f, 0.08f, 0.1f, 1f)); // 가짜 광고 화면 바탕
+            var adBackdrop = AdUi.Stretch(BackdropObjectName, ad);
+            FullBleedRect.Attach(adBackdrop); // 바탕은 화면 전체, 닫기 버튼은 안전 영역 안 (T-049)
+            CmtImage.CreateSolidImage(adBackdrop, new Color(0.08f, 0.08f, 0.1f, 1f)); // 가짜 광고 화면 바탕 (탭을 막는다)
             _fakeAdText = AdUi.Text(AdUi.Rect("Text", ad, new Vector2(0.1f, 0.35f), new Vector2(0.9f, 0.65f)), "", 56, Color.white);
             _fakeAdClose = AdUi.Button("CloseButton", ad, new Vector2(0.84f, 0.85f), new Vector2(0.97f, 0.91f), // 오른쪽 위 DBG 버튼을 피해 조금 아래
                 closeButtonSprite, new Color(0.9f, 0.9f, 0.9f), closeButtonSprite != null ? "" : "X", 40, OnFakeAdClose, out _);

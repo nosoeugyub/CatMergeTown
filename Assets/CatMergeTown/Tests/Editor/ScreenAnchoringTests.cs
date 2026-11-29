@@ -1,0 +1,473 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Ads;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Common;
+using CatMergeTown.Data;
+using CatMergeTown.Economy;
+using CatMergeTown.Editor;
+using CatMergeTown.Energy;
+using CatMergeTown.Hud;
+using CatMergeTown.Lobby;
+using CatMergeTown.Opening;
+using CatMergeTown.Orders;
+using CatMergeTown.Tutorial;
+using CatMergeTown.UI;
+using CatMergeTown.Villages;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace CatMergeTown.Tests
+{
+    /// <summary>
+    /// T-049 완료 기준: 보드 화면을 뺀 화면(타이틀·로비·증강·마을 완료·광고 팝업 2종·가짜 광고·튜토리얼·오프닝)이
+    /// 16:9 · 18:9 · 19.5:9 · 20:9 (LayoutRatio.All, 노치·홈 바 안전 영역 포함)에서
+    ///   - 버튼·카드·대사 창이 안전 영역 안에 있고 서로 겹치지 않는다
+    ///   - 증강 카드 3장(테두리 포함)이 화면 가로 안에 다 들어간다
+    ///   - 배경·덮개(FullBleedRect)와 배경 그림(Envelope)이 화면 전체를 빈 여백 없이 덮는다 (스크린샷: CatMergeTown/QA/Capture Layout Screenshots)
+    /// 사각형은 앵커·오프셋으로 계산한다 (SafeAreaMath.RectIn) — Game 뷰 크기·Canvas 갱신과 상관없이 같은 값.
+    /// </summary>
+    public class ScreenAnchoringTests
+    {
+        private const float Eps = 0.5f;
+
+        private readonly List<Object> _cleanup = new List<Object>();
+        private LayoutStage _stage;
+
+        public static IEnumerable<TestCaseData> Ratios() =>
+            LayoutRatio.All.Select(r => new TestCaseData(r).SetName("{m}_" + r.Name));
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage?.Dispose();
+            _stage = null;
+            foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
+            _cleanup.Clear();
+        }
+
+        private LayoutStage Stage(LayoutRatio ratio)
+        {
+            _stage = new LayoutStage(ratio);
+            return _stage;
+        }
+
+        // ───────── 검사 도우미 ─────────
+
+        private static RectTransform Find(Transform root, string path)
+        {
+            var t = root.Find(path);
+            Assert.IsNotNull(t, $"{root.name}/{path} 없음");
+            return (RectTransform)t;
+        }
+
+        private static string Describe(Rect r) => $"({r.xMin:0},{r.yMin:0})~({r.xMax:0},{r.yMax:0})";
+
+        /// <summary>모두 안전 영역 안에 있고 서로 겹치지 않는다.</summary>
+        private static void AssertInsideSafeAndApart(LayoutStage s, string screen, params (string name, RectTransform rt)[] items)
+        {
+            var problems = new List<string>();
+            var rects = items.Select(i => (i.name, rect: s.RectOf(i.rt))).ToList();
+            foreach (var (name, rect) in rects)
+            {
+                if (rect.width <= 0f || rect.height <= 0f) problems.Add($"{name}: 크기 없음 {Describe(rect)}");
+                if (!SafeAreaMath.Contains(s.SafeArea, rect, Eps))
+                    problems.Add($"{name} {Describe(rect)} 가 안전 영역 {Describe(s.SafeArea)} 밖");
+            }
+            for (int i = 0; i < rects.Count; i++)
+                for (int j = i + 1; j < rects.Count; j++)
+                    if (SafeAreaMath.Overlaps(rects[i].rect, rects[j].rect, Eps))
+                        problems.Add($"{rects[i].name} {Describe(rects[i].rect)} ↔ {rects[j].name} {Describe(rects[j].rect)} 겹침");
+            Assert.IsEmpty(problems, $"[{s.Ratio.Name}] {screen}:\n" + string.Join("\n", problems));
+        }
+
+        /// <summary>화면 전체(노치·홈 바 아래 포함)를 덮는다.</summary>
+        private static void AssertCoversScreen(LayoutStage s, string name, RectTransform rt)
+        {
+            var r = s.RectOf(rt);
+            Assert.IsTrue(SafeAreaMath.Contains(r, s.FullScreen, Eps),
+                $"[{s.Ratio.Name}] {name} {Describe(r)} 가 화면 {Describe(s.FullScreen)} 을 다 덮지 못한다 (빈 여백)");
+        }
+
+        private Sprite NewSprite(int w, int h)
+        {
+            var tex = new Texture2D(w, h);
+            _cleanup.Add(tex);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.one * 0.5f);
+            _cleanup.Add(sprite);
+            return sprite;
+        }
+
+        // ───────── 공용 계산 ─────────
+
+        [Test]
+        public void Ratios_CoverSixteenToTwentyByNine_WithSafeAreaInsideScreen()
+        {
+            var ratios = LayoutRatio.All.Select(r => r.Screen.y / r.Screen.x).ToList();
+            Assert.AreEqual(4, ratios.Count);
+            Assert.AreEqual(16f / 9f, ratios.Min(), 0.01f, "가장 낮은 비율 16:9");
+            Assert.AreEqual(20f / 9f, ratios.Max(), 0.01f, "가장 긴 비율 20:9");
+            foreach (var r in LayoutRatio.All)
+                Assert.IsTrue(SafeAreaMath.Contains(new Rect(Vector2.zero, r.Screen), r.SafeArea), r.Name);
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void FullBleedRect_UnderSafeAreaRoot_CoversWholeScreen_AndKeepsAnchoredPosition(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("Screen");
+            var inner = new GameObject("Inner", typeof(RectTransform)).GetComponent<RectTransform>();
+            inner.SetParent(root, false);
+            inner.anchorMin = Vector2.zero;
+            inner.anchorMax = Vector2.one;
+            inner.offsetMin = inner.offsetMax = Vector2.zero;
+            var bleed = new GameObject("Bleed", typeof(RectTransform)).GetComponent<RectTransform>();
+            bleed.SetParent(inner, false);
+            FullBleedRect.Attach(bleed);
+
+            Assert.AreEqual(s.SafeArea.size.y, s.RectOf(root).height, 0.5f, "화면 루트 = 안전 영역");
+            AssertCoversScreen(s, "Bleed", bleed);
+            Assert.AreEqual(s.CanvasSize.x, s.RectOf(bleed).width, 0.5f);
+            Assert.AreEqual(s.CanvasSize.y, s.RectOf(bleed).height, 0.5f);
+
+            // 흔들림 같은 위치 연출(anchoredPosition)은 다시 맞춰도 그대로 남는다.
+            bleed.anchoredPosition = new Vector2(12f, -7f);
+            FullBleedRect.ApplyAll(s.Canvas);
+            Assert.AreEqual(new Vector2(12f, -7f), bleed.anchoredPosition);
+        }
+
+        // ───────── 타이틀 ─────────
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Title_StartButtonAndTitle_InsideSafeArea_BackgroundFillsScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("Title");
+            var layout = ScriptableObject.CreateInstance<LobbyLayout>();
+            _cleanup.Add(layout);
+            layout.titleBackground = NewSprite(9, 16); // 1080×1920 그림 비율
+            var view = root.gameObject.AddComponent<TitleScreenView>();
+            view.Layout = layout;
+            view.Show();
+
+            var t = Find(root, TitleScreenView.RootName);
+            AssertInsideSafeAndApart(s, "타이틀", ("Title", Find(t, "Title")), ("StartButton", Find(t, "StartButton")));
+            AssertCoversScreen(s, "타이틀 바탕", Find(t, TitleScreenView.BackgroundName));
+            AssertCoversScreen(s, "타이틀 배경 그림(Envelope)", Find(t, TitleScreenView.BackgroundName + "/Art"));
+        }
+
+        // ───────── 로비 ─────────
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Lobby_GuideBubbleComingSoon_InsideSafeArea_NotOverlapping_MapFillsScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("Lobby");
+            var view = root.gameObject.AddComponent<LobbyScreenView>();
+            var shipped = AssetDatabase.LoadAssetAtPath<LobbyLayout>(CatMergeTownLobbySceneSetup.LayoutPath);
+            if (shipped != null) view.Layout = shipped;
+
+            view.ShowLayoutPreview("V01");
+            var l = Find(root, LobbyScreenView.RootName);
+            AssertInsideSafeAndApart(s, "로비 (다음 마을 말풍선)", ("Guide", Find(l, "Guide")), ("Bubble", Find(l, "Bubble")));
+            AssertInsideSafeAndApart(s, "로비 (나비 이름표)", ("NameTag", Find(l, "Guide/NameTag")), ("Bubble", Find(l, "Bubble")));
+            AssertInsideSafeAndApart(s, "로비 (다음 마을 준비 중)",
+                ("Guide", Find(l, "Guide")), ("ComingSoon", Find(l, "ComingSoon")));
+            AssertInsideSafeAndApart(s, "로비 (말풍선·준비 중 띠)", ("Bubble", Find(l, "Bubble")), ("ComingSoon", Find(l, "ComingSoon")));
+
+            AssertCoversScreen(s, "로비 바탕", Find(l, LobbyScreenView.BackdropName));
+            AssertCoversScreen(s, "로비 지도 창", Find(l, "MapViewport"));
+            AssertCoversScreen(s, "로비 스킵 탭 영역", Find(l, "LobbySkipOverlay"));
+            AssertCoversScreen(s, "로비 지도 그림", view.MapRect);
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Lobby_MapSize_CoversScreen_ForShippedZoomAndMapAspect(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var layout = AssetDatabase.LoadAssetAtPath<LobbyLayout>(CatMergeTownLobbySceneSetup.LayoutPath);
+            float zoom = layout != null ? layout.mapZoom : 2f;
+            var aspects = new List<float> { 1f, 0.75f, 1.5f };
+            if (layout != null && layout.mapSprite != null) aspects.Add(layout.mapSprite.rect.height / layout.mapSprite.rect.width);
+            foreach (float aspect in aspects)
+            {
+                var size = LobbyScreenView.MapSizeFor(s.CanvasSize, zoom, aspect);
+                Assert.GreaterOrEqual(size.x, s.CanvasSize.x - Eps, $"[{ratio.Name}] 지도 너비 (aspect {aspect})");
+                Assert.GreaterOrEqual(size.y, s.CanvasSize.y - Eps, $"[{ratio.Name}] 지도 높이 (aspect {aspect}) — 위아래 빈 바탕");
+                Assert.AreEqual(aspect, size.y / size.x, 0.001f, "지도 비율 유지");
+            }
+        }
+
+        // ───────── 마을 완료 ─────────
+
+        [TestCaseSource(nameof(Ratios))]
+        public void VillageComplete_PanelButtonsRows_InsideSafeArea_NotOverlapping_DimFillsScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("VillageComplete");
+            var view = root.gameObject.AddComponent<VillageCompleteScreenView>();
+            view.ShowLayoutPreview("마을", "골드 100", "에너지 10", "광고 보고 받기", "오늘 남은 횟수 3/3", null);
+
+            var v = Find(root, VillageCompleteScreenView.RootName);
+            var panel = Find(v, "Panel");
+            AssertInsideSafeAndApart(s, "마을 완료 패널", ("Panel", panel));
+            AssertInsideSafeAndApart(s, "마을 완료 (2배 받기 전)",
+                ("Title", Find(panel, "Title")), ("VillageName", Find(panel, "VillageName")), ("RewardHeader", Find(panel, "RewardHeader")),
+                ("GoldRow", Find(panel, "GoldRow")), ("EnergyRow", Find(panel, "EnergyRow")),
+                ("DoubleRewardButton", Find(panel, "DoubleRewardButton")), ("Remaining", Find(panel, "Remaining")),
+                ("ConfirmButton", Find(panel, "ConfirmButton")));
+            AssertInsideSafeAndApart(s, "마을 완료 (2배 받은 뒤)",
+                ("GoldRow", Find(panel, "GoldRow")), ("EnergyRow", Find(panel, "EnergyRow")),
+                ("Claimed", Find(panel, "Claimed")), ("ConfirmButton", Find(panel, "ConfirmButton")));
+            AssertCoversScreen(s, "마을 완료 덮개", Find(v, VillageCompleteScreenView.DimName));
+        }
+
+        // ───────── 광고 팝업 2종 · 가짜 광고 ─────────
+
+        [TestCaseSource(nameof(Ratios))]
+        public void AdPopups_ButtonsInsideSafeArea_NotOverlapping_DimAndFakeAdFillScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("AdPopups");
+            var view = root.gameObject.AddComponent<AdPopupController>();
+            view.BuildUi();
+
+            var dim = Find(root, AdPopupController.DimObjectName);
+            var shortage = Find(dim, AdPopupController.EnergyShortagePopupName);
+            var confirm = Find(dim, AdPopupController.ConfirmPopupName);
+            AssertInsideSafeAndApart(s, "에너지 부족 팝업", ("Popup", shortage));
+            AssertInsideSafeAndApart(s, "에너지 부족 팝업 안",
+                ("Title", Find(shortage, "Title")), ("Timer", Find(shortage, "Timer")), ("Remaining", Find(shortage, "Remaining")),
+                ("WaitButton", Find(shortage, "WaitButton")), ("AdButton", Find(shortage, "AdButton")));
+            AssertInsideSafeAndApart(s, "광고 확인 팝업", ("Popup", confirm));
+            AssertInsideSafeAndApart(s, "광고 확인 팝업 안",
+                ("Title", Find(confirm, "Title")), ("Body", Find(confirm, "Body")), ("Remaining", Find(confirm, "Remaining")),
+                ("CloseButton", Find(confirm, "CloseButton")), ("WatchButton", Find(confirm, "WatchButton")));
+            AssertCoversScreen(s, "광고 팝업 덮개", dim);
+
+            var fake = Find(root, AdPopupController.FakeAdObjectName);
+            AssertInsideSafeAndApart(s, "가짜 광고 화면", ("Text", Find(fake, "Text")), ("CloseButton", Find(fake, "CloseButton")));
+            AssertCoversScreen(s, "가짜 광고 바탕", Find(fake, AdPopupController.BackdropObjectName));
+        }
+
+        // ───────── 증강 선택 ─────────
+
+        private AugmentSelectionView OpenEntryAugment(RectTransform root, string village)
+        {
+            var config = ScriptableObject.CreateInstance<GameConfig>();
+            _cleanup.Add(config);
+            string Table(string f) => File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", f));
+            var db = GameDatabase.FromCsv(config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"), Table("orders.csv"),
+                Table("augments.csv"));
+            CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
+
+            var board = new BoardModel(config.BoardSize);
+            double now = 1_800_000_000d;
+            var energy = new EnergyService(config, () => now, new MemoryEnergyStateStore());
+            var augments = new AugmentService(db, village, new MemoryAugmentStateStore());
+            var orders = new OrderService(db, village, board, energy, new GoldWallet())
+            {
+                RewardModifiers = augments,
+                RequirementModifiers = augments,
+                ReturnModifiers = augments,
+            };
+            orders.StartVillage();
+            var triggers = new AugmentTriggerService(db, orders, augments);
+            var view = root.gameObject.AddComponent<AugmentSelectionView>();
+            view.Bind(db, orders, augments, triggers, new SeededRandom(7));
+            triggers.RequestOpened += view.HandleRequest;
+            triggers.EnterVillage();
+            Assert.IsTrue(view.IsOpen, "입장 증강 화면이 열린다");
+            return view;
+        }
+
+        private static void AssertAugmentScreen(LayoutStage s, AugmentSelectionView view, RectTransform root, string label, bool guide)
+        {
+            var screen = Find(root, AugmentSelectionView.ScreenObjectName);
+            var panel = Find(screen, "Panel");
+            AssertInsideSafeAndApart(s, label + " 패널", ("Panel", panel));
+            var items = new List<(string, RectTransform)>
+            {
+                ("Title", Find(panel, "Title")), ("Cards", Find(panel, "Cards")), ("RerollButton", Find(panel, "RerollButton")),
+            };
+            if (view.IsPreviewVisible) items.Add(("EntryPreview", view.PreviewRoot));
+            if (guide) items.Add(("Guide", (RectTransform)view.GuideText.transform));
+            AssertInsideSafeAndApart(s, label, items.ToArray());
+
+            var cards = view.CardViews.Where(c => c.Root.gameObject.activeSelf)
+                .Select((c, i) => ("Card" + i, c.Root)).ToArray();
+            Assert.AreEqual(3, cards.Length, "카드 3장");
+            AssertInsideSafeAndApart(s, label + " 카드 3장", cards);
+            AssertCoversScreen(s, label + " 덮개", Find(screen, AugmentSelectionView.DimObjectName));
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Augment_PanelCardsReroll_InsideSafeArea_NotOverlapping_WithAndWithoutGuide(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
+            var view = OpenEntryAugment(root, "V02");
+            Assert.IsTrue(view.IsPreviewVisible, "마을 2 입장 미리보기");
+            AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기)", guide: false);
+
+            view.SetGuide("증강은 마을을 떠나면 사라져요. 이 마을의 생산기를 보고 골라 보세요.");
+            AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기 + 안내 문구)", guide: true);
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Augment_ThreeCards_FitInsideScreenWidth_IncludingBorder(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
+            var view = OpenEntryAugment(root, "V02");
+            var border = AugmentSelectionView.CardBorderDistance;
+
+            var cards = view.CardViews.Where(c => c.Root.gameObject.activeSelf).ToList();
+            Assert.AreEqual(3, cards.Count, "카드 3장");
+            float totalWidth = 0f;
+            foreach (var c in cards)
+            {
+                var r = s.RectOf(c.Root);
+                // Outline 은 effectDistance 만큼 한쪽으로 번진다 → 그만큼 넓혀서 본다.
+                var drawn = Rect.MinMaxRect(r.xMin + Mathf.Min(0f, border.x), r.yMin + Mathf.Min(0f, border.y),
+                    r.xMax + Mathf.Max(0f, border.x), r.yMax + Mathf.Max(0f, border.y));
+                Assert.GreaterOrEqual(drawn.xMin, Mathf.Max(0f, s.SafeArea.xMin) - Eps, $"[{ratio.Name}] {c.Root.name} 왼쪽이 화면 밖");
+                Assert.LessOrEqual(drawn.xMax, Mathf.Min(s.CanvasSize.x, s.SafeArea.xMax) + Eps, $"[{ratio.Name}] {c.Root.name} 오른쪽이 화면 밖");
+                Assert.Greater(r.width, 0f);
+                totalWidth += drawn.width;
+            }
+            Assert.LessOrEqual(totalWidth, s.SafeArea.width + Eps, "카드 3장 너비 합 ≤ 화면 가로");
+        }
+
+        // ───────── 오프닝 ─────────
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Opening_TextBoxAndSkip_InsideSafeArea_CutAndBackdropFillScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("Opening");
+            var script = ScriptableObject.CreateInstance<OpeningScript>();
+            _cleanup.Add(script);
+            script.pages = new List<OpeningScript.Page>
+            {
+                new OpeningScript.Page { text = "그날 밤, 큰 태풍이 지나갔어요.", cut = NewSprite(9, 16) },
+                new OpeningScript.Page { text = "가로로 긴 컷", cut = NewSprite(16, 9) },
+            };
+            var config = ScriptableObject.CreateInstance<GameConfig>();
+            _cleanup.Add(config);
+            var view = root.gameObject.AddComponent<OpeningView>();
+            view.Script = script;
+            view.Config = config;
+            view.Play();
+            Assert.IsTrue(view.IsShowingCut);
+
+            var o = Find(root, OpeningView.RootName);
+            AssertInsideSafeAndApart(s, "오프닝", ("TextBox", view.TextBoxRect), ("SkipButton", view.SkipButtonRect));
+            AssertCoversScreen(s, "오프닝 검은 바탕", Find(o, OpeningView.BackdropName));
+            AssertCoversScreen(s, "오프닝 컷 무대", Find(o, "Stage"));
+            AssertCoversScreen(s, "번개 흰 화면", Find(o, "LightningFlash"));
+            AssertCoversScreen(s, "비", Find(o, "Rain"));
+
+            Assert.IsTrue(view.IsCutEnvelope, "컷 그림은 비율 유지 + 꽉 채움");
+            AssertCoversScreen(s, "세로 컷 그림", view.CurrentCutRect);
+            view.Advance();
+            Assert.IsTrue(view.IsCutEnvelope);
+            AssertCoversScreen(s, "가로 컷 그림", view.CurrentCutRect);
+        }
+
+        // ───────── 튜토리얼 ─────────
+
+        private static TutorialScript ShippedTutorialScript(List<Object> cleanup)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<TutorialScript>(CatMergeTownTutorialSetup.ScriptPath);
+            if (asset != null) return asset;
+            var s = ScriptableObject.CreateInstance<TutorialScript>();
+            cleanup.Add(s);
+            return s;
+        }
+
+        private static BoardScreenLayoutConfig ShippedBoardLayout(List<Object> cleanup)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<BoardScreenLayoutConfig>(CatMergeTownBoardScreenSetup.LayoutConfigPath);
+            if (asset != null) return asset;
+            var c = ScriptableObject.CreateInstance<BoardScreenLayoutConfig>();
+            cleanup.Add(c);
+            return c;
+        }
+
+        /// <summary>튜토리얼이 가리키는 대상 후보: 주문 카드 줄(납품 버튼 포함) · 보드 칸 전부(생산기·밀) · 복구율 표시.</summary>
+        private static IEnumerable<(string name, Rect rect, bool restore)> TutorialTargets(BoardScreenLayoutConfig layout, Vector2 safe,
+            Vector2Int boardSize)
+        {
+            yield return ("주문 패널", BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe), false);
+            var grid = BoardScreenLayout.GetBoardGridRect(layout, safe, boardSize.x, boardSize.y);
+            var cell = new Vector2(grid.width / boardSize.x, grid.height / boardSize.y);
+            for (int x = 0; x < boardSize.x; x++)
+                for (int y = 0; y < boardSize.y; y++)
+                    yield return ($"보드 칸 ({x},{y})", new Rect(grid.min + new Vector2(x * cell.x, y * cell.y), cell), false);
+            yield return ("복구율", BoardScreenLayout.GetHudItemRect(layout, layout.hudRestoreX, safe), true);
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Tutorial_GuideBox_InsideSafeArea_NeverCoversTargetOrFinger(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var script = ShippedTutorialScript(_cleanup);
+            var layout = ShippedBoardLayout(_cleanup);
+            var gameConfig = AssetDatabase.LoadAssetAtPath<GameConfig>(CatMergeTownDataAssets.GameConfigPath);
+            var boardSize = gameConfig != null ? gameConfig.BoardSize : new Vector2Int(7, 7);
+            var safe = s.SafeArea.size;
+            var safeRect = new Rect(Vector2.zero, safe);
+
+            var problems = new List<string>();
+            foreach (var (name, target, restore) in TutorialTargets(layout, safe, boardSize))
+            {
+                var avoid = TutorialBoxLayout.AvoidRect(target, withFinger: !restore);
+                var candidates = restore ? script.boxYRestoreStep : script.boxYBoardSteps;
+                float y = TutorialBoxLayout.ChooseY(script, candidates, safe, avoid);
+                var box = TutorialBoxLayout.BoxBounds(script, y, safe);
+                if (!SafeAreaMath.Contains(safeRect, box, Eps)) problems.Add($"{name}: 상자 {Describe(box)} 가 안전 영역 밖");
+                if (SafeAreaMath.Overlaps(box, avoid, Eps)) problems.Add($"{name}: 상자 {Describe(box)} 가 대상·손가락 {Describe(avoid)} 을 가린다");
+            }
+            Assert.IsEmpty(problems, $"[{ratio.Name}] 튜토리얼 안내 상자:\n" + string.Join("\n", problems));
+        }
+
+        [TestCaseSource(nameof(Ratios))]
+        public void Tutorial_View_PlacesBoxAwayFromTarget_TapCatcherFillsScreen(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var script = ShippedTutorialScript(_cleanup);
+            var layout = ShippedBoardLayout(_cleanup);
+
+            // 보드 화면(SafeAreaRoot) 위 대상: 안내 상자 기본 자리와 겹치는 보드 칸 하나 + 주문 패널
+            var boardRoot = s.AddScreenRoot("SafeAreaRoot");
+            var safe = s.SafeArea.size;
+            float defaultY = script.boxYBoardSteps[0];
+            var cellRect = new Rect(safe.x * 0.45f, safe.y * (defaultY + script.boxHeight * 0.25f), 150f, 150f);
+            var target = new GameObject("TargetCell", typeof(RectTransform)).GetComponent<RectTransform>();
+            target.SetParent(boardRoot, false);
+            target.anchorMin = target.anchorMax = Vector2.zero;
+            target.pivot = Vector2.zero;
+            target.anchoredPosition = cellRect.position;
+            target.sizeDelta = cellRect.size;
+
+            var guideRoot = s.AddScreenRoot(CatMergeTownTutorialSetup.ObjectName);
+            var view = guideRoot.gameObject.AddComponent<TutorialGuideView>();
+            view.Script = script;
+            view.ShowLayoutPreview("빵집 주인", "밀 2개를 겹쳐서 밀가루를 만들어요.", target);
+
+            var box = s.RectOf(view.BoxRect);
+            var plate = s.RectOf(view.NamePlateRect);
+            var targetRect = s.RectOf(target);
+            AssertInsideSafeAndApart(s, "튜토리얼", ("Box", view.BoxRect), ("TargetCell", target));
+            AssertInsideSafeAndApart(s, "튜토리얼 이름표", ("NamePlate", view.NamePlateRect), ("TargetCell", target));
+            Assert.IsFalse(SafeAreaMath.Overlaps(box, s.RectOf(view.FingerRect), Eps), $"[{ratio.Name}] 상자가 손가락을 가린다");
+            Assert.IsFalse(SafeAreaMath.Overlaps(plate, s.RectOf(view.FingerRect), Eps), $"[{ratio.Name}] 이름표가 손가락을 가린다");
+            Assert.IsFalse(SafeAreaMath.Overlaps(box, targetRect, Eps));
+            AssertCoversScreen(s, "튜토리얼 탭 덮개", Find(guideRoot, TutorialGuideView.OverlayObjectName + "/TapCatcher"));
+        }
+    }
+}

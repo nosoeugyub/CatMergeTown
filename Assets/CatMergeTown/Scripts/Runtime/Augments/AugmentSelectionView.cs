@@ -29,6 +29,10 @@ namespace CatMergeTown.Augments
         public const string ScreenObjectName = "AugmentScreen";
         public const string PreviewObjectName = "EntryPreview";
         public const string AcquireFxObjectName = "AcquireFx";
+        public const string DimObjectName = "Dim";
+
+        /// <summary>카드 테두리(Outline) 두께 — 카드가 화면 가로 안에 들어가는지 볼 때 함께 센다.</summary>
+        public static readonly Vector2 CardBorderDistance = new Vector2(6f, -6f);
 
         [Serializable]
         public struct KeyedSprite
@@ -534,7 +538,10 @@ namespace CatMergeTown.Augments
         {
             if (_root != null) return;
             _root = AdUi.Stretch(ScreenObjectName, transform);
-            CmtImage.CreateSolidImage(_root, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽(보드) 탭을 막는다
+            // 뒤쪽(보드) 탭을 막는 덮개 — 노치·홈 바 아래까지 화면 전체 (T-049). 패널·카드는 안전 영역 안(_root 기준).
+            var dim = AdUi.Stretch(DimObjectName, _root);
+            FullBleedRect.Attach(dim);
+            CmtImage.CreateSolidImage(dim, new Color(0f, 0f, 0f, 0.6f));
 
             _panel = AdUi.Rect("Panel", _root, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.95f));
             AdUi.Image(_panel, panelSprite, PanelFallback);
@@ -594,7 +601,7 @@ namespace CatMergeTown.Augments
             cv.Root = AdUi.Rect("Card" + index, _cardArea, Vector2.zero, Vector2.one);
             var bg = CmtImage.CreateSlicedImage(cv.Root, slotSprite, new Color(1f, 1f, 1f, 0.85f)); // 카드 바탕 = 증강 슬롯 틀 (ui_slot)
             cv.Border = cv.Root.gameObject.AddComponent<Outline>();
-            cv.Border.effectDistance = new Vector2(6f, -6f);
+            cv.Border.effectDistance = CardBorderDistance;
             cv.Button = cv.Root.gameObject.AddComponent<Button>();
             cv.Button.targetGraphic = bg;
             int i = index;

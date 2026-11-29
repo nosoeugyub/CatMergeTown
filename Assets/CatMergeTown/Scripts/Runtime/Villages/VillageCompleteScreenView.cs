@@ -20,6 +20,7 @@ namespace CatMergeTown.Villages
     public class VillageCompleteScreenView : MonoBehaviour
     {
         public const string RootName = "VillageCompleteRoot";
+        public const string DimName = "Dim";
 
         [SerializeField] private BoardScreenController screen;
 
@@ -143,6 +144,27 @@ namespace CatMergeTown.Villages
             return true;
         }
 
+        /// <summary>
+        /// QA 캡처·레이아웃 테스트용 (T-049): 보상 모델 없이 화면을 예시 문구로 연다. claimed = 2배를 이미 받은 모습.
+        /// </summary>
+        public void ShowLayoutPreview(string villageName, string goldLine, string energyLine, string doubleLabel, string remaining,
+            string claimedLine)
+        {
+            BuildUi();
+            bool claimed = !string.IsNullOrEmpty(claimedLine);
+            _villageName.text = villageName ?? "";
+            _goldText.text = goldLine ?? "";
+            _energyText.text = energyLine ?? "";
+            _doubleLabel.text = doubleLabel ?? "";
+            _remainingText.text = remaining ?? "";
+            _claimedText.text = claimedLine ?? "";
+            _claimedText.gameObject.SetActive(claimed);
+            _doubleButton.gameObject.SetActive(!claimed);
+            _remainingText.gameObject.SetActive(!claimed);
+            AdUi.SetSprite((Image)_doubleButton.targetGraphic, primaryButtonSprite, PrimaryFallback);
+            _root.gameObject.SetActive(true);
+        }
+
         /// <summary>보상 2배 광고 버튼.</summary>
         public void PressDouble()
         {
@@ -212,7 +234,10 @@ namespace CatMergeTown.Villages
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
-            CmtImage.CreateSolidImage(_root, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽 탭을 막는다
+            // 뒤쪽 탭을 막는 덮개 — 노치·홈 바 아래까지 화면 전체 (T-049). 패널·버튼은 안전 영역 안(_root 기준).
+            var dim = AdUi.Stretch(DimName, _root);
+            FullBleedRect.Attach(dim);
+            CmtImage.CreateSolidImage(dim, new Color(0f, 0f, 0f, 0.6f));
 
             var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(860f, 1100f);

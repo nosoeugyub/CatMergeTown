@@ -15,6 +15,9 @@ namespace CatMergeTown.Lobby
     [DisallowMultipleComponent]
     public class TitleScreenView : MonoBehaviour
     {
+        public const string RootName = "TitleRoot";
+        public const string BackgroundName = "Background";
+
         [SerializeField] private LobbyLayout layout;
 
         [Tooltip("앱을 켜면 타이틀을 보여 준다")]
@@ -59,16 +62,20 @@ namespace CatMergeTown.Lobby
         public void BuildUi()
         {
             if (_root != null) return;
-            _root = AdUi.Stretch("TitleRoot", transform);
+            _root = AdUi.Stretch(RootName, transform);
             var canvas = _root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
-            // 타이틀 배경: 그림이 있으면 Simple 로 늘려 채우고, 없으면 바탕색 단색 (ImageSettingsTests 단색 예외 "TitleRoot")
+            // 타이틀 배경: 그림이 있으면 비율을 지키며 화면을 꽉 채우고(Envelope), 없으면 바탕색 단색 (ImageSettingsTests 단색 예외 "TitleRoot/Background").
+            // 노치·홈 바 아래까지 덮는다 (T-049 FullBleedRect). 글자·버튼은 안전 영역 안(_root 기준)에 둔다.
             var bgSprite = layout != null ? layout.titleBackground : null;
             var bgColor = new Color(0.99f, 0.93f, 0.80f);
-            var bg = bgSprite != null ? CmtImage.CreateBackgroundImage(_root, bgSprite, bgColor) : CmtImage.CreateSolidImage(_root, bgColor);
+            var bgRt = AdUi.Stretch(BackgroundName, _root);
+            FullBleedRect.Attach(bgRt);
+            var bg = CmtImage.CreateSolidImage(bgRt, bgColor); // 그림 밖(그림이 없을 때) 바탕색 + 화면 전체 탭 영역
+            if (bgSprite != null) CmtImage.CreateCoverImage(bgRt, bgSprite).raycastTarget = false;
             // 화면 아무 곳이나 눌러도 시작
             var tapAnywhere = _root.gameObject.AddComponent<Button>();
             tapAnywhere.transition = Selectable.Transition.None;

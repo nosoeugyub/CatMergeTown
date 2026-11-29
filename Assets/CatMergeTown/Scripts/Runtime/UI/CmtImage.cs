@@ -111,6 +111,32 @@ namespace CatMergeTown.UI
             img.enabled = true;
         }
 
+        /// <summary>
+        /// 화면을 비율 유지로 꽉 채우는 배경 그림 (T-049): parent 아래에 자식 "Art" 를 만들고 AspectRatioFitter(EnvelopeParent) 로
+        /// 그림 비율을 지키며 parent 를 빈 곳 없이 덮는다 (16:9~20:9 에서 늘어나거나 위아래 띠가 생기지 않는다. 넘친 쪽은 화면 밖).
+        /// parent 에 FullBleedRect 를 붙이면 노치·홈 바 아래까지 채운다.
+        /// </summary>
+        public static Image CreateCoverImage(RectTransform parent, Sprite sprite, string name = "Art")
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var fitter = go.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = SpriteAspect(sprite);
+            var img = GetOrAdd(go);
+            ApplyBackground(img, sprite, Color.white);
+            return img;
+        }
+
+        /// <summary>그림 가로/세로 비율 (그림이 없으면 기준 화면 1080×1920).</summary>
+        public static float SpriteAspect(Sprite sprite) =>
+            sprite != null && sprite.rect.height > 0f ? sprite.rect.width / sprite.rect.height : 1080f / 1920f;
+
         // ───────── 단색 덮개 ─────────
 
         /// <summary>
