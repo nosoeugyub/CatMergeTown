@@ -15,7 +15,9 @@ namespace CatMergeTown.Opening
     /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀의 [시작] 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
     /// - 그 사이 GameSaveBootstrap 이 마을 1 보드를 이미 열어 두므로, 오프닝이 끝나거나 스킵하면 화면을 닫는 즉시 마을 1 이 보인다.
     /// - 장면마다 컷 그림이 있으면 그림을, 없으면 텍스트(배경색 + 글 + 선택 스탠딩)를 보여 준다 (볼륨 §5 컷 라인 1).
-    /// - 화면 탭 = 다음 장면, [스킵] = 즉시 끝.
+    /// - T-082: 컷마다 duration 만큼 자동 재생하고, 줌(zoomFrom→zoomTo)·흔들림(shake)·전환(Fade = 검은 화면에서 페이드인,
+    ///   Dissolve = 앞 컷과 겹쳐 바뀜)·대사 줄 넘김·줄마다 표정을 OpeningTimeline 값대로 매 프레임 그린다.
+    /// - 화면 탭으로 넘기기는 OpeningScript.Playback.tapAdvances 가 켜져 있을 때만 (결정 전 기본: 자동 재생만). [스킵] = 즉시 끝.
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 보드·로비·완료 화면보다 위, 타이틀보다 아래에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -31,10 +33,21 @@ namespace CatMergeTown.Opening
         [Tooltip("보드(0)·로비(50)·마을 완료(60)·가짜 광고(90) 위, 타이틀(100) 아래")]
         [SerializeField] private int sortingOrder = 95;
 
-        private RectTransform _root, _portraitRt, _textBox;
-        private Image _background, _cut, _portrait;
+        /// <summary>컷 한 장을 그리는 층 (배경색·컷 그림·스탠딩). 전환 중에는 앞 컷 층과 지금 컷 층을 겹친다.</summary>
+        private sealed class Layer
+        {
+            public RectTransform Root, PortraitRt;
+            public CanvasGroup Group;
+            public Image Backdrop, Cut, Portrait;
+        }
+
+        private RectTransform _root, _stage, _textBox;
+        private Image _background;
+        private Layer _prevLayer, _curLayer;
+        private Image _cut;
         private TMP_Text _speaker, _body;
         private Button _skipButton;
+        private Button _tapButton;
 
         public GameSaveBootstrap Boot { get => boot; set => boot = value; }
         public TitleScreenView Title { get => title; set => title = value; }
@@ -49,6 +62,25 @@ namespace CatMergeTown.Opening
         public bool IsShowingCut => _cut != null && _cut.gameObject.activeSelf;
 
         public string CurrentText => _body != null ? _body.text : null;
+
+        /// <summary>지금 보여 주는 스탠딩(표정). 없으면 null.</summary>
+        public Sprite CurrentPortrait =>
+            _curLayer != null && _curLayer.PortraitRt.gameObject.activeSelf ? _curLayer.Portrait.sprite : null;
+
+        /// <summary>지금 컷 층의 확대 배율·알파, 흔들림 오프셋 (테스트·디버그용).</summary>
+        public float CurrentScale => _curLayer != null ? _curLayer.Root.localScale.x : 1f;
+        public float CurrentCutAlpha => _curLayer != null ? _curLayer.Group.alpha : 0f;
+        public float PrevCutAlpha => _prevLayer != null && _prevLayer.Root.gameObject.activeSelf ? _prevLayer.Group.alpha : 0f;
+        public Vector2 CurrentShake => _stage != null ? _stage.anchoredPosition : Vector2.zero;
+
+        /// <summary>재생 설정 (대본 에셋이 없으면 기본값).</summary>
+        public OpeningScript.Playback Settings =>
+            script != null && script.playback != null ? script.playback : DefaultSettings;
+
+        private static readonly OpeningScript.Playback DefaultSettings = new OpeningScript.Playback();
+
+        /// <summary>화면 탭으로 넘기기가 켜져 있다.</summary>
+        public bool TapAdvances => Settings.tapAdvances;
 
         /// <summary>오프닝이 끝났다 (인자 = 스킵했는가). 이때 화면은 이미 닫혀 마을 1 이 보인다.</summary>
         public event Action<bool> Finished;
@@ -101,24 +133,38 @@ namespace CatMergeTown.Opening
                 : OpeningScript.DefaultPages();
 
             BuildUi();
-            Player = new OpeningPlayer(pages, duration, skippable);
-            Player.PageChanged += _ => ShowPage();
-            Player.LineChanged += _ => ShowPage();
+            Player = new OpeningPlayer(pages, duration, skippable, Settings);
             Player.Finished += OnPlayerFinished;
             _skipButton.gameObject.SetActive(skippable);
+            _tapButton.interactable = TapAdvances;
             _root.gameObject.SetActive(true);
-            ShowPage();
+            ApplyFrame();
             if (Player.IsFinished) OnPlayerFinished();
         }
 
         /// <summary>[스킵]: 즉시 닫고 마을 1 로 간다.</summary>
         public bool Skip() => Player != null && Player.Skip();
 
-        /// <summary>화면 탭: 다음 장면.</summary>
-        public void Advance() => Player?.Advance();
+        /// <summary>다음 대사 줄·장면으로 바로 넘긴다 (화면 탭은 tapAdvances 가 켜져 있을 때만 이것을 부른다).</summary>
+        public void Advance()
+        {
+            if (Player == null) return;
+            Player.Advance();
+            if (!Player.IsFinished) ApplyFrame();
+        }
+
+        private void OnTap()
+        {
+            if (TapAdvances) Advance();
+        }
 
         /// <summary>시간 진행 (Update 가 실제 시간으로 부른다 — 테스트는 직접 부른다).</summary>
-        public void Tick(float deltaTime) => Player?.Tick(deltaTime);
+        public void Tick(float deltaTime)
+        {
+            if (Player == null) return;
+            Player.Tick(deltaTime);
+            if (!Player.IsFinished) ApplyFrame();
+        }
 
         private void Update()
         {
@@ -131,22 +177,56 @@ namespace CatMergeTown.Opening
             Finished?.Invoke(Player != null && Player.WasSkipped);
         }
 
-        private void ShowPage()
+        /// <summary>지금 시간의 타임라인 값(컷·줄·줌·흔들림·전환 알파)대로 화면을 맞춘다.</summary>
+        private void ApplyFrame()
         {
-            var page = Player?.CurrentPage;
-            if (page == null || _root == null) return;
+            if (Player == null || _root == null) return;
+            var page = Player.CurrentPage;
+            if (page == null) return;
+            var frame = Player.Frame;
 
-            bool hasCut = page.HasCut;
-            _cut.gameObject.SetActive(hasCut);
-            if (hasCut) _cut.sprite = page.cut;
-
-            // 한 컷 안의 대사 줄 (T-081). lines 가 비면 speaker·text·portrait 한 줄.
+            // 지금 컷 층: 줌·전환 알파. 줄 번호는 Player(탭으로 넘긴 줄 포함)를 따른다.
             var line = Player.CurrentLine;
-            var portrait = line != null && line.portrait != null ? line.portrait : page.portrait;
-            bool hasPortrait = !hasCut && portrait != null;
-            _portraitRt.gameObject.SetActive(hasPortrait);
-            if (hasPortrait) _portrait.sprite = portrait;
+            ShowPageOn(_curLayer, page, line);
+            _curLayer.Root.localScale = Vector3.one * frame.Scale;
+            _curLayer.Group.alpha = frame.CutAlpha;
 
+            // 앞 컷 층: Dissolve 시작 구간에서만 끝 모습(zoomTo·마지막 줄)으로 겹쳐 그린다.
+            var prevPage = frame.PrevCutIndex >= 0 && frame.PrevCutIndex < Player.PageCount ? Player.Pages[frame.PrevCutIndex] : null;
+            bool showPrev = prevPage != null && frame.PrevCutAlpha > 0f;
+            _prevLayer.Root.gameObject.SetActive(showPrev);
+            if (showPrev)
+            {
+                ShowPageOn(_prevLayer, prevPage, prevPage.GetLine(prevPage.LineCount - 1));
+                _prevLayer.Root.localScale = Vector3.one * prevPage.ZoomToOrOne;
+                _prevLayer.Group.alpha = frame.PrevCutAlpha;
+            }
+
+            // 흔들림: 두 층을 담은 무대를 통째로 옮긴다.
+            _stage.anchoredPosition = frame.ShakeOffset;
+
+            ShowText(line);
+        }
+
+        /// <summary>층 하나에 컷 그림(없으면 배경색) + 스탠딩을 맞춘다.</summary>
+        private static void ShowPageOn(Layer layer, OpeningScript.Page page, OpeningScript.Line line)
+        {
+            bool hasCut = page.HasCut;
+            layer.Cut.gameObject.SetActive(hasCut);
+            if (hasCut) layer.Cut.sprite = page.cut;
+            layer.Backdrop.enabled = !hasCut;
+
+            // 스탠딩: 컷 그림이 없으면 줄(없으면 장면) 스탠딩. 컷 그림이 있으면 대사 줄(lines)에 표정이 따로 있을 때만 겹친다 (T-082 표정 바꾸기).
+            Sprite portrait = null;
+            if (!hasCut) portrait = line != null && line.portrait != null ? line.portrait : page.portrait;
+            else if (page.HasLines && line != null) portrait = line.portrait;
+            bool hasPortrait = portrait != null;
+            layer.PortraitRt.gameObject.SetActive(hasPortrait);
+            if (hasPortrait) layer.Portrait.sprite = portrait;
+        }
+
+        private void ShowText(OpeningScript.Line line)
+        {
             string speaker = line != null ? line.speaker ?? "" : "";
             string text = line != null ? line.text ?? "" : "";
             _speaker.text = speaker;
@@ -165,28 +245,20 @@ namespace CatMergeTown.Opening
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
-            // 배경 (텍스트 오프닝 색). 화면 아무 곳 탭 = 다음 장면.
-            _background = AdUi.Image(_root, null, script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f));
-            var tap = _root.gameObject.AddComponent<Button>();
-            tap.transition = Selectable.Transition.None;
-            tap.targetGraphic = _background;
-            tap.onClick.AddListener(Advance);
+            // 맨 뒤 검은 화면 (Fade 는 여기서 페이드인). 탭 = 다음 줄·장면 (tapAdvances 가 켜져 있을 때만).
+            _background = AdUi.Image(_root, null, Color.black);
+            _tapButton = _root.gameObject.AddComponent<Button>();
+            _tapButton.transition = Selectable.Transition.None;
+            _tapButton.targetGraphic = _background;
+            _tapButton.onClick.AddListener(OnTap);
 
-            // 컷 그림 (있을 때만)
-            var cutRt = AdUi.Stretch("Cut", _root);
-            _cut = AdUi.Image(cutRt, null, Color.white);
-            _cut.color = Color.white;
-            _cut.preserveAspect = true;
-            _cut.raycastTarget = false;
-            cutRt.gameObject.SetActive(false);
-
-            // 텍스트 오프닝 스탠딩 (컷 그림이 없을 때만)
-            _portraitRt = AdUi.Rect("Portrait", _root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));
-            _portrait = AdUi.Image(_portraitRt, null, Color.white);
-            _portrait.color = Color.white;
-            _portrait.preserveAspect = true;
-            _portrait.raycastTarget = false;
-            _portraitRt.gameObject.SetActive(false);
+            // 무대 (흔들림 오프셋) 안에 앞 컷 층·지금 컷 층 (지금 컷이 위)
+            _stage = AdUi.Stretch("Stage", _root);
+            var backColor = script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f);
+            _prevLayer = BuildLayer("PrevCut", _stage, backColor);
+            _curLayer = BuildLayer("CurrentCut", _stage, backColor);
+            _cut = _curLayer.Cut;
+            _prevLayer.Root.gameObject.SetActive(false);
 
             // 대사 상자
             var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));
@@ -203,6 +275,36 @@ namespace CatMergeTown.Opening
                 script != null ? script.skipLabel : "스킵", 44, () => Skip(), out _);
 
             _root.gameObject.SetActive(false);
+        }
+
+        private static Layer BuildLayer(string name, RectTransform parent, Color backColor)
+        {
+            var layer = new Layer { Root = AdUi.Stretch(name, parent) };
+            layer.Root.pivot = new Vector2(0.5f, 0.5f);
+            layer.Group = layer.Root.gameObject.AddComponent<CanvasGroup>();
+            layer.Group.blocksRaycasts = false;
+            layer.Group.interactable = false;
+
+            // 텍스트 오프닝 배경색 (컷 그림이 없을 때)
+            layer.Backdrop = AdUi.Image(layer.Root, null, backColor);
+            layer.Backdrop.raycastTarget = false;
+
+            // 컷 그림 (있을 때만)
+            var cutRt = AdUi.Stretch("Cut", layer.Root);
+            layer.Cut = AdUi.Image(cutRt, null, Color.white);
+            layer.Cut.color = Color.white;
+            layer.Cut.preserveAspect = true;
+            layer.Cut.raycastTarget = false;
+            cutRt.gameObject.SetActive(false);
+
+            // 스탠딩 (표정)
+            layer.PortraitRt = AdUi.Rect("Portrait", layer.Root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));
+            layer.Portrait = AdUi.Image(layer.PortraitRt, null, Color.white);
+            layer.Portrait.color = Color.white;
+            layer.Portrait.preserveAspect = true;
+            layer.Portrait.raycastTarget = false;
+            layer.PortraitRt.gameObject.SetActive(false);
+            return layer;
         }
 
         private void OnDestroy()

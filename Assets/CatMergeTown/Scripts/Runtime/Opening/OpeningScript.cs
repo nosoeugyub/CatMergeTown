@@ -93,8 +93,25 @@ namespace CatMergeTown.Opening
             }
         }
 
+        /// <summary>재생 설정 (T-082). 기획서에 값이 없어 가장 단순한 기본값을 두고 에셋에서 바꾼다.</summary>
+        [Serializable]
+        public sealed class Playback
+        {
+            [Tooltip("화면 탭으로 다음 줄·컷으로 넘길지. 끄면 컷 길이대로 자동 재생만 한다 (결정 전 기본: 끔)")]
+            public bool tapAdvances;
+
+            [Tooltip("Fade·Dissolve 전환 길이(초). 컷 길이보다 길면 컷 길이로 줄인다")]
+            [Min(0f)] public float transitionSec = 1f;
+
+            [Tooltip("흔들림 빠르기 (노이즈 진동수, 1초당)")]
+            [Min(0f)] public float shakeFrequency = 18f;
+        }
+
         [Tooltip("대본 판 번호 (에디터 셋업이 오래된 대본을 새로 채울 때 쓴다)")]
         public int scriptVersion;
+
+        [Header("재생 (T-082)")]
+        public Playback playback = new Playback();
 
         public List<Page> pages = new List<Page>();
 
