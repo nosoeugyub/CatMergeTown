@@ -1,0 +1,186 @@
+using CatMergeTown.Hud;
+using CatMergeTown.Lobby;
+using CatMergeTown.Opening;
+using CatMergeTown.Save;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace CatMergeTown.Editor
+{
+    /// <summary>
+    /// 오프닝 (T-023) 을 메인 씬에 넣고, 대본 에셋(OpeningScript)을 만든다.
+    /// 메뉴: CatMergeTown/Setup/Add Opening To Main Scene
+    /// - 캔버스 바로 아래 전체 화면 오브젝트 Opening(OpeningView). 화면은 플레이 시 코드가 만든다.
+    /// - OpeningScript: 콘텐츠 §2-3 대사 3장면 + 컷 그림 3장(Art/Opening, T-043). 그림 파일이 없으면 그 장면은 텍스트로 나온다.
+    /// 에디터를 열 때 한 번 자동으로 확인한다 (마을 완료 화면 셋업 다음).
+    /// </summary>
+    [InitializeOnLoad]
+    public static class CatMergeTownOpeningSetup
+    {
+        public const string ObjectName = "Opening";
+        public const string ScriptPath = CatMergeTownDataAssets.DataFolder + "/OpeningScript.asset";
+
+        private const string AutoSessionKey = "CatMergeTown.OpeningSceneChecked";
+        private const string ArtRoot = "Assets/CatMergeTown/Art/";
+
+        // 장면 순서대로 컷 그림 (T-043) — 없으면 null 로 두고 텍스트 오프닝.
+        private static readonly string[] CutPaths =
+        {
+            "Opening/opening_1_태풍지난바닷가",
+            "Opening/opening_2_고장난마차",
+            "Opening/opening_3_보리의부탁",
+        };
+
+        // 컷 그림이 없을 때 장면별 스탠딩 (모카 표정, T-032). 내레이션 장면은 없음.
+        private static readonly string[] PortraitPaths =
+        {
+            null,
+            "Characters/PC01_모카_놀람",
+            "Characters/PC01_모카_곤란",
+        };
+
+        // 마을 완료 화면 셋업(delayCall 7번) 다음에 실행한다.
+        static CatMergeTownOpeningSetup()
+        {
+            EditorApplication.delayCall += () =>
+                EditorApplication.delayCall += () =>
+                    EditorApplication.delayCall += () =>
+                        EditorApplication.delayCall += () =>
+                            EditorApplication.delayCall += () =>
+                                EditorApplication.delayCall += () =>
+                                    EditorApplication.delayCall += () =>
+                                        EditorApplication.delayCall += () =>
+                                        {
+                                            if (SessionState.GetBool(AutoSessionKey, false)) return;
+                                            SessionState.SetBool(AutoSessionKey, true);
+                                            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                                            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneBuilder.ScenePath) == null) return;
+                                            EnsureInMainScene();
+                                        };
+        }
+
+        public static void EnsureInMainScene()
+        {
+            var scene = SceneManager.GetSceneByPath(CatMergeTownSceneBuilder.ScenePath);
+            bool wasOpen = scene.IsValid() && scene.isLoaded;
+            if (wasOpen && scene.isDirty) return;
+            if (!wasOpen) scene = EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Additive);
+
+            bool has = false;
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.GetComponentInChildren<OpeningView>(true) != null) has = true;
+
+            if (!has && AddToScene(scene, EnsureScript(false)) != null)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[CatMergeTown] 메인 씬에 오프닝을 추가했다");
+            }
+
+            if (!wasOpen && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        [MenuItem("CatMergeTown/Setup/Add Opening To Main Scene")]
+        public static void AddToMainSceneFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneBuilder.ScenePath) == null)
+                CatMergeTownSceneBuilder.Build(openAfterBuild: true);
+
+            var scene = EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Single);
+            var view = AddToScene(scene, EnsureScript(true));
+            if (view == null) return;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Selection.activeObject = view.gameObject;
+            Debug.Log($"[CatMergeTown] 오프닝 추가: {CatMergeTownSceneBuilder.ScenePath}");
+        }
+
+        /// <summary>OpeningScript 에셋을 만들거나 연다. relink 이거나 새로 만들었으면 대사·그림을 다시 채운다.</summary>
+        public static OpeningScript EnsureScript(bool relink)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<OpeningScript>(ScriptPath);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<OpeningScript>();
+                AssetDatabase.CreateAsset(asset, ScriptPath);
+                relink = true;
+            }
+
+            if (relink || asset.pages == null || asset.pages.Count == 0) asset.pages = OpeningScript.DefaultPages();
+            for (int i = 0; i < asset.pages.Count; i++)
+            {
+                var page = asset.pages[i];
+                if (i < CutPaths.Length && (relink || page.cut == null)) page.cut = Load(CutPaths[i]);
+                if (i < PortraitPaths.Length && PortraitPaths[i] != null && (relink || page.portrait == null))
+                    page.portrait = Load(PortraitPaths[i]);
+            }
+            if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");
+            if (relink || asset.buttonSprite == null) asset.buttonSprite = Load("UI/ui_btn_secondary");
+
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        /// <summary>캔버스 아래에 Opening 오브젝트를 만들고 참조를 맞춘다. 이미 있으면 설정만 다시 맞춘다.</summary>
+        public static OpeningView AddToScene(Scene scene, OpeningScript script)
+        {
+            BoardScreenController screen = null;
+            GameSaveBootstrap boot = null;
+            TitleScreenView title = null;
+            foreach (var go in scene.GetRootGameObjects())
+            {
+                if (screen == null) screen = go.GetComponentInChildren<BoardScreenController>(true);
+                if (boot == null) boot = go.GetComponentInChildren<GameSaveBootstrap>(true);
+                if (title == null) title = go.GetComponentInChildren<TitleScreenView>(true);
+            }
+            if (title == null)
+            {
+                CatMergeTownLobbySceneSetup.AddToScene(scene, CatMergeTownLobbySceneSetup.EnsureLayout(false));
+                foreach (var go in scene.GetRootGameObjects())
+                {
+                    if (boot == null) boot = go.GetComponentInChildren<GameSaveBootstrap>(true);
+                    if (title == null) title = go.GetComponentInChildren<TitleScreenView>(true);
+                }
+            }
+            if (boot == null || boot.Screen == null)
+            {
+                Debug.LogError("[CatMergeTown] 보드 화면·기기 저장(GameSave)이 없어 오프닝을 넣지 못했다");
+                return null;
+            }
+            if (screen == null) screen = boot.Screen;
+
+            var safeRoot = screen.transform;
+            var canvas = safeRoot.parent != null ? safeRoot.parent : safeRoot;
+            var source = CatMergeTownDataAssets.EnsureAssets();
+
+            var existing = canvas.Find(ObjectName);
+            var obj = existing != null ? existing.gameObject : new GameObject(ObjectName, typeof(RectTransform));
+            obj.layer = canvas.gameObject.layer;
+            var rt = obj.GetComponent<RectTransform>();
+            rt.SetParent(canvas, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+
+            var view = obj.GetComponent<OpeningView>();
+            if (view == null) view = obj.AddComponent<OpeningView>();
+            view.Boot = boot;
+            view.Title = title;
+            view.Script = script;
+            view.Config = source != null ? source.config : null;
+            EditorUtility.SetDirty(view);
+
+            // 그리는 순서는 Canvas sortingOrder (완료 60 < 오프닝 95 < 타이틀 100). 계층에서는 타이틀 바로 앞에 둔다.
+            if (title != null && title.transform.parent == canvas) rt.SetSiblingIndex(title.transform.GetSiblingIndex());
+            else rt.SetAsLastSibling();
+            return view;
+        }
+
+        private static Sprite Load(string relativeNoExt) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + relativeNoExt + ".png");
+    }
+}

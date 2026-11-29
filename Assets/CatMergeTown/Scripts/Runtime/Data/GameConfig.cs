@@ -94,6 +94,13 @@ namespace CatMergeTown.Data
         [Tooltip("로비 카메라 이동을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
         public bool lobbyCameraSkippable = true;
 
+        [Header("오프닝 연출 (콘텐츠 §2-5)")]
+        [Tooltip("오프닝 컷 전체 길이(초). 장면마다 이 값을 장면 수로 나눠 쓴다. 콘텐츠 §2-5 = 30초 이내")]
+        [Range(1f, 30f)] public float openingMaxSec = 30f;
+
+        [Tooltip("오프닝을 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
+        public bool openingSkippable = true;
+
         [Header("M7 증강 화면 (콘텐츠 §2-5)")]
         [Tooltip("증강 획득 연출 길이(초) — 카드를 고른 직후. 콘텐츠 §2-5 = 1초, 스킵 없음")]
         [Min(0f)] public float augmentAcquireSec = 1f;

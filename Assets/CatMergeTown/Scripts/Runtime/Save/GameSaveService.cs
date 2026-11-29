@@ -124,6 +124,15 @@ namespace CatMergeTown.Save
 
         public void MarkDirty() => IsDirty = true;
 
+        /// <summary>오프닝을 봤다고 기록한다 (T-023 첫 실행 기록). 이미 기록돼 있으면 false.</summary>
+        public bool MarkOpeningSeen()
+        {
+            if (Data.openingSeen) return false;
+            Data.openingSeen = true;
+            IsDirty = true;
+            return true;
+        }
+
         /// <summary>저장본을 모두 지우고 새 게임 상태로 돌린다 (디버그 메뉴).</summary>
         public void DeleteAll()
         {

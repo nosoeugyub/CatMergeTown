@@ -50,6 +50,10 @@ namespace CatMergeTown.Save
         public bool hasAds;
         public AdDailyState ads = new AdDailyState();
 
+        // ───────── 오프닝 (T-023) ─────────
+        /// <summary>오프닝을 한 번 재생했다 (첫 실행 기록). true 면 다음 실행부터 자동 재생하지 않는다.</summary>
+        public bool openingSeen;
+
         // ───────── 마을 상태 (진행 중인 마을 1개) ─────────
         public VillageSaveData village = new VillageSaveData();
 
