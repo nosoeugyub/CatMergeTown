@@ -22,7 +22,7 @@ from . import usage
 from .pipeline import (
     build_baseline_report, build_review_report, format_task, run_edit, run_review, run_task_planning, unified_diff,
 )
-from . import art, devpipe, gitcare, schedule
+from . import art, build, devpipe, gitcare, schedule
 from .settings import BOT_ROOT, CONFIG_DIR, DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
 from .store import TASK_STATUSES, Store, now_iso
 from .usage import set_job
@@ -348,6 +348,48 @@ class FactoryBot(discord.Client):
             self._guard(interaction, needs_permission=True)
             await interaction.response.send_message("🧹 Git 정리를 시작했습니다 (진행 중인 개발 단계가 끝나면 실행) → `#개발-작업`")
             self._spawn(self._gitcare_once(interaction.user.mention, always_report=True), "gitcare-now")
+
+        @tree.command(name="빌드", description="🏗️ Jenkins 로 빌드를 뽑습니다 (AOS = Android APK/AAB, 내 PC 에도 복사)")
+        @app_commands.describe(플랫폼="빌드할 플랫폼", 브랜치="빌드할 브랜치 (비우면 /빌드설정 의 기본 브랜치)",
+                               종류="개발·QA(시간 10배·디버그 메뉴) 또는 출시", 형식="APK(폰 설치) 또는 AAB(구글 플레이)")
+        @app_commands.choices(
+            플랫폼=[app_commands.Choice(name="AOS (Android)", value="aos")],
+            종류=[app_commands.Choice(name="개발·QA", value="dev"), app_commands.Choice(name="출시", value="release")],
+            형식=[app_commands.Choice(name="APK", value="apk"), app_commands.Choice(name="AAB", value="aab")],
+        )
+        async def build_cmd(interaction: discord.Interaction, 플랫폼: str, 브랜치: str | None = None,
+                            종류: str | None = None, 형식: str | None = None) -> None:
+            self._guard(interaction, needs_permission=True)
+            if any(j.get_name() == "build" for j in self._bg):
+                raise BusyError("이미 빌드가 진행 중입니다.", "끝나면 다시 요청하세요 (Jenkins 는 한 번에 하나씩 빌드).")
+            await interaction.response.send_message(f"🏗️ AOS 빌드를 Jenkins 에 요청합니다 → 진행 상황은 빌드 채널(`#빌드`, 없으면 `#개발-작업`)에서")
+            self._spawn(self._build_job(브랜치 or "", 종류 or "dev", 형식 or "apk", interaction.user.mention), "build")
+
+        @tree.command(name="빌드설정", description="🏗️ 빌드에 쓸 깃 저장소·브랜치·Jenkins 자격 증명 ID·복사 폴더 (비우면 현재 설정 보기)")
+        @app_commands.describe(깃주소="깃 저장소 주소 (예: https://github.com/계정/저장소.git)", 브랜치="기본 브랜치",
+                               인증id="Jenkins 자격 증명 ID (비공개 저장소, '-' 를 넣으면 지움)", 복사폴더="빌드 결과를 복사할 내 PC 폴더 ('-' 를 넣으면 복사 안 함)",
+                               제외폴더="빌드에서 뺄 폴더, 쉼표 구분 (예: Assets/TEST) — '-' 를 넣으면 다 넣음")
+        async def build_settings_cmd(interaction: discord.Interaction, 깃주소: str | None = None, 브랜치: str | None = None,
+                                     인증id: str | None = None, 복사폴더: str | None = None,
+                                     제외폴더: str | None = None) -> None:
+            self._guard(interaction, needs_permission=True)
+            changes = {k: ("" if v.strip() == "-" else v) for k, v in
+                       {"git_url": 깃주소, "git_branch": 브랜치, "git_credentials": 인증id, "copy_to": 복사폴더,
+                        "exclude_paths": 제외폴더}.items() if v}
+            note = ""
+            if changes:
+                build.save_overrides(self.settings.data_dir, changes)
+                cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+                try:
+                    if await build.is_up(cfg):
+                        await build.setup_job(cfg)
+                        note = "\n✅ Jenkins 작업 기본값에도 반영했습니다."
+                    else:
+                        note = "\n(Jenkins 가 꺼져 있어 다음 `/빌드` 때 반영됩니다 — 빌드할 때마다 이 설정을 넘깁니다.)"
+                except FactoryError as e:
+                    note = f"\n⚠️ Jenkins 반영 실패: {e.message} (빌드 요청 때는 이 설정이 그대로 쓰입니다)"
+            cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+            await interaction.response.send_message(("✏️ 바꿨습니다.\n" if changes else "") + build.settings_text(cfg) + note, ephemeral=True)
 
         @tree.command(name="일정", description="📅 마일스톤별 진행률·예상 완료·지연 여부")
         async def schedule_cmd(interaction: discord.Interaction) -> None:
@@ -945,6 +987,13 @@ class FactoryBot(discord.Client):
                     if req.get("cmd") == "schedule":
                         self._spawn(self._schedule_job(req.get("by", "콘솔")), "sched")
                         continue
+                    if req.get("cmd") == "build_report":
+                        self._spawn(self._build_report_job(int(req["number"])), "build-report")
+                        continue
+                    if req.get("cmd") == "build":
+                        self._spawn(self._build_job(req.get("branch", ""), req.get("flavor", "dev"), req.get("format", "apk"),
+                                                    req.get("by", "콘솔")), "build")
+                        continue
                     if req.get("cmd") == "art":
                         self._spawn(self._art_job(req["set"], None, req.get("by", "콘솔")), "dev:ART")
                         continue
@@ -1174,13 +1223,19 @@ class FactoryBot(discord.Client):
     async def _auto_start_ready(self) -> list[str]:
         if not self._autopilot():
             return []
+        # 한 작업씩 끝까지(개발 → 검증 → main 반영) — 다음 작업은 최신 main 에서 출발해 충돌을 줄인다.
+        me = asyncio.current_task()
+        pending = [j for j in self._bg if j.get_name().startswith("dev:") and j is not me and not j.done()]
+        in_flight = [t for t in self.state_tasks() if t["track"] == "개발" and (t.get("dev") or {}).get("state") in ("검토 대기", "개발 중", "검증 중")
+                     and not (t.get("dev") or {}).get("auto_stopped")]
+        if pending or in_flight:
+            return []
         cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
-        started = []
-        for t in self._ready_tasks():
+        ready = self._ready_tasks()[:1]
+        for t in ready:
             thread = await self._task_thread(None, t)  # type: ignore[arg-type]
             await self._dev_enqueue(t, thread, "start", "", False, cfg, "🤖 자동 진행")
-            started.append(t["id"])
-        return started
+        return [t["id"] for t in ready]
 
     async def _dev_verify(self, thread: discord.Thread, task_id: str, force: bool, cfg: devpipe.DevConfig) -> None:
         t = self.store.task(task_id)
@@ -1190,13 +1245,22 @@ class FactoryBot(discord.Client):
         ok, conflict = await devpipe.prepare_branch(cfg, wt)
         if not ok:
             await self.store.update_task_dev(task_id, state="검토 대기")
-            await send_long(thread, f"❌ ① 최신 main 과 충돌이 납니다. main 에 반영하지 않았습니다.\n```\n{clip(conflict, 1500)}\n```")
-            if self._autopilot():
-                await self.store.update_task_dev(task_id, auto_stopped=True)
-                await thread.send("🛑 자동 진행: 충돌은 자동으로 풀지 않습니다. 이 작업은 멈추고 다른 작업을 계속합니다.")
-                await self._auto_start_ready()
-            return
-        await thread.send("✅ ① 최신 main 합치기")
+            files = await devpipe.start_conflicted_merge(wt)
+            await thread.send(f"⚔️ ① 최신 main 과 충돌: {', '.join(f'`{f}`' for f in files)} → DEV 에이전트가 두 기능을 합칩니다…")
+            res = await devpipe.run_agent_waiting(
+                cfg, wt, devpipe.CONFLICT_PROMPT.replace("{task}", format_task(t)).replace("{files}", ", ".join(files)),
+                _sender(thread), add_dirs=[self._spec_path(t).parent],
+            )
+            done, why = await devpipe.finish_conflicted_merge(wt, files) if res.ok else (False, clip(res.text, 800))
+            if not done:
+                await self.store.update_task_dev(task_id, state="검토 대기")
+                await send_long(thread, f"❌ 충돌을 풀지 못했습니다 — main 에 반영하지 않았습니다.\n{why}")
+                if self._autopilot():
+                    await self._auto(task_id, "confirm")  # 시도 횟수 안에서 다시
+                return
+            await send_long(thread, "✅ ① 충돌 해결 후 최신 main 합침\n" + clip(res.text, 1200))
+        else:
+            await thread.send("✅ ① 최신 main 합치기")
         vr = await devpipe.unity_verify(cfg, wt)
         await thread.send("\n".join(vr.steps))
         if not vr.ok:
@@ -1394,6 +1458,64 @@ class FactoryBot(discord.Client):
         except Exception as e:  # noqa: BLE001
             log.exception("일감 추가 오류")
             await ch.send(f"**[일감 추가 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    # ───────────── 🏗️ 빌드 (Jenkins) ─────────────
+    async def _build_channel(self) -> discord.abc.Messageable:
+        for g in self.guilds:
+            ch = discord.utils.get(g.text_channels, name="빌드")
+            if ch:
+                return ch
+        return await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+
+    async def _build_publish(self, ch: discord.abc.Messageable, cfg: build.BuildConfig, r: build.BuildResult) -> None:
+        """빌드 결과 보고 — 성공이면 APK 를 Google Drive <게임>/빌드/AOS 에 올리고 링크를 함께 보낸다."""
+        link, note = "", ""
+        if r.ok and cfg.drive_folder:
+            try:
+                path = await build.local_artifact(cfg, r)
+                if path:
+                    await ch.send(f"📤 `{path.name}` ({path.stat().st_size / 1048576:.0f}MB) → Google Drive `{cfg.drive_game}/{cfg.drive_folder}` 에 올리는 중...")
+                    folders = await self.drive.game_folders(cfg.drive_game)
+                    saved = await self.drive.upload_path(folders["root"], cfg.drive_folder,  # type: ignore[attr-defined]
+                                                         str(path), "application/vnd.android.package-archive")
+                    link = saved.link
+            except Exception as e:  # noqa: BLE001
+                log.exception("빌드 Drive 업로드 오류")
+                note = f"⚠️ Drive 업로드 실패: `{type(e).__name__}: {clip(str(e), 200)}` (Jenkins·내 PC 에는 있음)"
+        await send_long(ch, build.report(cfg, r, link, note))
+
+    async def _build_report_job(self, number: int) -> None:
+        """콘솔에서 시작한 Jenkins 빌드의 결과를 기다렸다가 Drive 업로드 + Discord 보고."""
+        ch = await self._build_channel()
+        cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+        try:
+            await self._build_publish(ch, cfg, await build.fetch_result(cfg, number))
+        except Exception as e:  # noqa: BLE001
+            log.exception("빌드 보고 오류")
+            await ch.send(f"❌ **빌드 보고 오류** (Jenkins #{number}) `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    async def _build_job(self, branch: str, flavor: str, fmt: str, who: str) -> None:
+        ch = await self._build_channel()
+        cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+        br = branch or cfg.git_branch
+        try:
+            if not await build.is_up(cfg):
+                await ch.send("🏗️ Jenkins 가 꺼져 있어 켜는 중입니다 (1~2분)...")
+            await build.ensure_running(cfg)
+            await build.setup_job(cfg)  # Jenkinsfile·기본값 최신으로
+
+            async def started(r: build.BuildResult) -> None:
+                await ch.send(f"🏗️ **AOS 빌드 시작** ({who}) — `{cfg.git_url}` 브랜치 `{br}` · "
+                              f"{'개발·QA' if flavor == 'dev' else '출시'} {fmt.upper()} · [Jenkins #{r.number}]({r.url}console)\n"
+                              "처음 한 번은 Unity 가 에셋을 전부 가져오느라 오래 걸립니다 (30분 이상).")
+
+            r = await build.run_build(cfg, branch=br, flavor=flavor, fmt=fmt, by=who, on_started=started)
+            await self._build_publish(ch, cfg, r)
+        except FactoryError as e:
+            await ch.send(f"❌ **빌드 요청 실패** ({who})\n{e.to_discord()}")
+        except Exception as e:  # noqa: BLE001
+            log.exception("빌드 오류")
+            await ch.send(f"❌ **빌드 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── 🎨 아트 총괄 ─────────────
     async def _art_channel(self) -> discord.abc.Messageable:

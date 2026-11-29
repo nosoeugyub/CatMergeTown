@@ -16,7 +16,7 @@ from google.auth.exceptions import GoogleAuthError, RefreshError
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
-from googleapiclient.http import MediaInMemoryUpload, MediaIoBaseDownload
+from googleapiclient.http import MediaFileUpload, MediaInMemoryUpload, MediaIoBaseDownload
 
 from ..errors import DriveError, InputError, NotConfiguredError
 from ..settings import Settings
@@ -366,6 +366,29 @@ class GoogleDriveService:
 
     async def game_folders(self, game: str) -> dict[str, str]:
         return await asyncio.to_thread(self._game_folders_sync, game)
+
+    # ── 큰 파일(빌드 APK 등) 업로드: 폴더 경로를 만들고 나눠 올리기 ──
+    def _upload_path_sync(self, parent_id: str, subpath: str, local_path: str, mime_type: str) -> SavedFile:
+        import os
+
+        try:
+            folder = parent_id
+            for name in [x for x in subpath.replace("\\", "/").split("/") if x]:
+                folder = self._ensure_folder(folder, name)
+            media = MediaFileUpload(local_path, mimetype=mime_type or "application/octet-stream", resumable=True,
+                                    chunksize=16 * 1024 * 1024)
+            body = {"name": os.path.basename(local_path), "parents": [folder]}
+            req = self._service().files().create(body=body, media_body=media, fields="id,name,webViewLink", supportsAllDrives=True)
+            f = None
+            while f is None:
+                _, f = req.next_chunk()
+        except HttpError as e:
+            raise _http_error(e, "빌드 파일 업로드") from e
+        return SavedFile(id=f["id"], name=f["name"], link=f.get("webViewLink", ""))
+
+    async def upload_path(self, parent_id: str, subpath: str, local_path: str, mime_type: str = "") -> SavedFile:
+        """parent_id 아래 subpath(예: '빌드/AOS') 폴더를 (없으면 만들어) local_path 파일을 올린다."""
+        return await asyncio.to_thread(self._upload_path_sync, parent_id, subpath, local_path, mime_type)
 
     # ── 폴더 목록 / 파일 내려받기 (아트 총괄용) ──
     def _list_children_sync(self, folder_id: str, folders_only: bool = False) -> list[dict[str, Any]]:

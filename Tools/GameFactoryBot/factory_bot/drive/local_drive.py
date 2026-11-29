@@ -124,6 +124,17 @@ class LocalDriveService:
     async def game_folders(self, game: str) -> dict[str, str]:
         return await asyncio.to_thread(self._game_folders_sync, game)
 
+    async def upload_path(self, parent_id: str, subpath: str, local_path: str, mime_type: str = "") -> SavedFile:
+        import shutil
+
+        def go() -> SavedFile:
+            dest = Path(parent_id) / subpath
+            dest.mkdir(parents=True, exist_ok=True)
+            out = dest / Path(local_path).name
+            shutil.copy2(local_path, out)
+            return SavedFile(id=str(out), name=out.name, link=out.resolve().as_uri())
+        return await asyncio.to_thread(go)
+
     async def list_planning_docs(self, limit: int = 25) -> list[tuple[str, str]]:
         files = [f for base in (self.output_dir, self.source_dir) if base.is_dir() for f in sorted(base.rglob("*.md"))]
         return [(self._id(f), f.name) for f in files[:limit]]

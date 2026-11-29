@@ -290,6 +290,42 @@ async def prepare_branch(cfg: DevConfig, wt: Path) -> tuple[bool, str]:
     return True, ""
 
 
+async def start_conflicted_merge(wt: Path) -> list[str]:
+    """origin/main 을 합치되 충돌이 나면 되돌리지 않고 충돌 파일 목록을 돌려준다 (에이전트가 해결)."""
+    await git(wt, "fetch", "origin", "main", timeout=600)
+    code, _ = await run(["git", "merge", "--no-edit", "origin/main"], wt, timeout=600)
+    if code == 0:
+        return []
+    out = await git(wt, "diff", "--name-only", "--diff-filter=U")
+    return [l.strip() for l in out.splitlines() if l.strip()]
+
+
+async def finish_conflicted_merge(wt: Path, files: list[str]) -> tuple[bool, str]:
+    """충돌 표시가 남았는지 확인하고, 없으면 병합 커밋을 만든다."""
+    left = []
+    for f in files:
+        p = wt / f
+        if p.exists() and re.search(r"^(<<<<<<<|>>>>>>>) ", p.read_text(encoding="utf-8", errors="replace"), re.M):
+            left.append(f)
+    if left:
+        await run(["git", "merge", "--abort"], wt)
+        return False, "충돌 표시가 남은 파일: " + ", ".join(left)
+    await git(wt, "add", "-A")
+    await git(wt, "commit", "--no-edit", "-q")
+    return True, ""
+
+
+CONFLICT_PROMPT = """너는 CatMergeTown Unity 프로젝트의 개발자다. 이 작업 브랜치에 최신 main 을 합치다가 충돌이 났다.
+충돌 파일의 `<<<<<<<` / `=======` / `>>>>>>>` 표시를 정리해 **두 쪽의 기능이 모두 동작하도록** 합친다.
+- 한쪽을 통째로 버리지 않는다. main 쪽은 이미 검증되어 반영된 다른 작업의 결과다.
+- 이 브랜치의 작업: {task}
+- 충돌 파일: {files}
+- 충돌 표시를 하나도 남기지 않는다. git 명령(add/commit/merge)은 쓰지 않는다 — 봇이 한다.
+- 필요하면 관련 테스트(Tests/Editor)도 두 기능에 맞게 고친다.
+마지막 답변: 어떤 파일을 어떻게 합쳤는지 3~6줄.
+"""
+
+
 async def unity_verify(cfg: DevConfig, wt: Path) -> VerifyResult:
     steps: list[str] = []
     sha = (await git(wt, "rev-parse", "HEAD")).strip()
