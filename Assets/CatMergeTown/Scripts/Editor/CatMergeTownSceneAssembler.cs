@@ -23,7 +23,7 @@ namespace CatMergeTown.Editor
     /// - 빌드(CatMergeTownBuild)는 빌드 직전에 자동으로 실행한다.
     /// 새 화면을 추가하는 작업은 Steps 에 한 줄을 더한다.
     ///
-    /// 로딩 씬 (T-064): 앱을 켜면 맨 처음 열리는 Loading.unity 도 조립한다 (마지막 단계).
+    /// 로딩 씬 (T-064): 앱을 켜면 맨 처음 열리는 Loading.unity 도 조립한다 (메인 씬 Steps 가 모두 끝난 뒤 ExtraSceneSteps 로).
     /// 빌드 목록은 Loading(0번) → 메인 씬(1번) 순서로 맞춘다.
     /// - 메뉴: CatMergeTown/Setup/Assemble Loading Scene
     /// </summary>
@@ -79,7 +79,13 @@ namespace CatMergeTown.Editor
             ("보드 화면 배경", CatMergeTownBoardBackgroundSetup.AddToMainSceneFromMenu),
             // 저장된 Image 를 규격표 §3 에 맞춘다 (Border → Sliced, 아이콘 → Preserve Aspect). 형제 순서는 바꾸지 않는다 (T-073)
             ("Image 설정", CatMergeTownImageSettings.ApplyToMainSceneAndPrefabs),
-            // 별도 씬 (T-064). 메인 씬 단계가 모두 끝난 뒤 연다
+            // 로딩 씬(T-064)은 메인 씬 단계가 아니므로 여기 넣지 않는다 — Assemble() 이 Steps 뒤에 따로 조립한다.
+            // ("Image 설정" 이 마지막 단계여야 한다: ImageSettingsTests.Assembler_EndsWithImageSettingsStep)
+        };
+
+        /// <summary>메인 씬 단계(Steps) 다음에 실행하는 별도 씬 조립 단계.</summary>
+        private static readonly (string name, Action run)[] ExtraSceneSteps =
+        {
             ("로딩 씬", () => AssembleLoadingScene()),
         };
 
@@ -104,7 +110,7 @@ namespace CatMergeTown.Editor
         public static bool Assemble()
         {
             var failed = 0;
-            foreach (var (name, run) in Steps)
+            foreach (var (name, run) in Steps.Concat(ExtraSceneSteps))
             {
                 try
                 {
