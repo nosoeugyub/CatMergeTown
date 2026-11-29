@@ -18,9 +18,10 @@
 
 ## 로딩 씬 (T-064)
 - 메뉴 `CatMergeTown/Setup/Assemble Loading Scene` (전체 조립 `Assemble Main Scene (All Steps)` 의 마지막 단계에도 들어 있다) → `Scenes/Loading.unity`.
-  루트: `Main Camera`, `EventSystem`, `LoadingCanvas`(LoadingSceneView · `Background` · `SafeAreaRoot/Logo` · `SafeAreaRoot/ProgressBar/Fill` · `SafeAreaRoot/ProgressText`), `LoadingController`(StartupRunner · LoadingSceneController). 여러 번 실행해도 이름마다 1개.
+  루트: `Main Camera`, `EventSystem`, `LoadingCanvas`(LoadingSceneView · `Background`(TapAnywhere) · `SafeAreaRoot/Logo` · `SafeAreaRoot/ProgressBar/Fill` · `SafeAreaRoot/ProgressText` · `SafeAreaRoot/TouchPrompt` · `StartupPopup/Panel/{Message, RetryButton, StoreButton}`), `LoadingController`(StartupRunner · LoadingFlowController). 여러 번 실행해도 이름마다 1개.
 - 빌드 씬 목록은 조립이 Loading(0번) → 메인 씬(1번) 으로 맞춘다 (`CatMergeTownSceneAssembler.EnsureBuildSceneOrder`).
-- 흐름: 시작 검증(T-065) 진행률 → 진행 바, 단계 이름 → 진행 문구. 끝나면 버튼 없이 빌드 1번 씬을 불러온다.
+- 흐름 (T-066): 시작 검증(T-065) 진행률 → 진행 바, 단계 이름 → 진행 문구. 성공하면 "화면을 터치하여 시작" 깜빡임 문구 → 화면 아무 곳 터치 1번 → 빌드 1번 씬 (시작 버튼 없음).
+  실패·업데이트 필요이면 터치 문구 대신 안내 팝업 `StartupPopup` ([다시 시도] = 검증 다시, [스토어 이동] = 업데이트 필요일 때만, 주소 `storeUrl` 은 자리). 판단은 `LoadingFlow`(순수 로직).
 - 로고 그림은 아직 없다 → 대체 색 칸. `Logo` Image 에 그림을 넣으면 다시 조립해도 유지된다.
 
 ## 세로 해상도 기준·세이프에어리어 (T-047)
@@ -136,7 +137,7 @@
 
 ## 타이틀·로비 (T-021, 컨셉 §4 마을 완료 루프·콘텐츠 §2-3·§2-5·볼륨 §3)
 - 코드: `Scripts/Runtime/Lobby/`
-  - `TitleScreenView` — 앱을 켜면 맨 위에 뜬다. [시작](또는 화면 아무 곳) → 닫힘. 시작 위치(마을/로비)는 `GameSaveBootstrap` 이 이미 정해 둔다.
+  - `TitleScreenView` — 앱을 켜면 맨 위에 뜬다. 화면 아무 곳 터치(`TapAnywhere`, 시작 버튼 없음 — T-066) → 닫힘. 시작 위치(마을/로비)는 `GameSaveBootstrap` 이 이미 정해 둔다.
   - `LobbyScreenView` — `BoardScreenController.VillageLeft`(복구 완료 연출 → 마을 데이터 삭제) 를 받으면 곧바로 로비를 열고,
     카메라가 완료한 마을 핀 → 다음 해금 마을 핀으로 `GameConfig.lobbyCameraSec`(3초) 이동. `lobbyCameraSkippable` 이면 탭 즉시 도착.
     앱을 로비 상태로 켜면(`GameSaveBootstrap.LobbyRequested`) 카메라 이동 없이 다음 마을을 비춘다.

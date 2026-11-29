@@ -50,7 +50,8 @@ namespace CatMergeTown.Lobby
         [Header("타이틀")]
         public Sprite titleBackground;
         public string titleText = "CatMergeTown";
-        public string startLabel = "시작";
+        [Tooltip("타이틀 화면 안내 문구 (T-066: [시작] 버튼 대신 화면 아무 곳 터치)")]
+        public string tapToStartText = "화면을 터치하여 시작";
         public Sprite buttonSprite;
 
         public VillagePin GetPin(string villageId)

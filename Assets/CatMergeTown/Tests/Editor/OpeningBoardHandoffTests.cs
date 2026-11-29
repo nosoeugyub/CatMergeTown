@@ -83,6 +83,7 @@ namespace CatMergeTown.Tests
             public TutorialGuideView Guide;
             public BoardBackgroundView Background;
             public OpeningView Opening;
+            public TitleScreenView Title;
         }
 
         private static void CallPrivate(object target, string method) =>
@@ -117,7 +118,10 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>앱 실행: 보드 배경 + 보드 화면 + 기기 저장 + 로비 + 튜토리얼 안내 + 오프닝 (메인 씬 구성을 흉내 낸다).</summary>
-        private Session Launch(ISaveStorage storage, OpeningScript script)
+        private Session Launch(ISaveStorage storage, OpeningScript script) => Launch(storage, script, false);
+
+        /// <summary>withTitle = 타이틀 화면을 띄운 채 시작한다 (T-066: 화면 터치로 닫힘, 시작 버튼 없음).</summary>
+        private Session Launch(ISaveStorage storage, OpeningScript script, bool withTitle)
         {
             var s = new Session { Root = new GameObject("Canvas", typeof(RectTransform)) };
             _cleanup.Add(s.Root);
@@ -188,7 +192,16 @@ namespace CatMergeTown.Tests
             ort.offsetMin = ort.offsetMax = Vector2.zero;
             s.Opening = openingGo.AddComponent<OpeningView>();
             s.Opening.Boot = s.Boot;
-            s.Opening.Title = null; // 타이틀 [시작] 뒤 = 바로 재생
+            s.Opening.Title = null; // 타이틀 없음 = 바로 재생
+            if (withTitle)
+            {
+                var titleGo = new GameObject("Title", typeof(RectTransform));
+                titleGo.transform.SetParent(s.Root.transform, false);
+                s.Title = titleGo.AddComponent<TitleScreenView>();
+                s.Title.Layout = _layout;
+                s.Title.Show();
+                s.Opening.Title = s.Title; // 타이틀 화면 터치 뒤 재생
+            }
             s.Opening.Script = script;
             s.Opening.Config = _config;
             s.Opening.Lobby = s.Lobby;
@@ -283,6 +296,46 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(OpeningExitScreen.None, second.Opening.ExitScreen, "오프닝을 재생하지 않았다");
             Assert.AreEqual(Village1, second.View.VillageId, "예전 흐름대로 저장된 마을 1 에서 이어 한다");
             Assert.IsTrue(second.Boot.Plan.RestoreSavedVillage, "마을 저장본 복원");
+            Quit(second);
+        }
+
+        // ───────── 타이틀 화면 터치 뒤 분기 (T-066: 시작 버튼 없음) ─────────
+
+        [Test]
+        public void TitleTouch_FirstLaunch_PlaysOpening()
+        {
+            var s = Launch(new MemorySaveStorage(), NewScript(LoadShippedBackgrounds()), withTitle: true);
+            Assert.IsTrue(s.Title.IsShown, "타이틀이 먼저 뜬다");
+            Assert.IsEmpty(s.Title.GetComponentsInChildren<UnityEngine.UI.Button>(true), "타이틀에 시작 버튼 없음");
+
+            Assert.IsTrue(s.Opening.TryAutoPlay(), "첫 실행 → 오프닝 예약");
+            Assert.IsFalse(s.Opening.IsPlaying, "타이틀을 터치하기 전에는 재생하지 않는다");
+
+            s.Title.TapArea.Tap(); // 화면 아무 곳 터치
+            Assert.IsFalse(s.Title.IsShown, "터치 → 타이틀 닫힘");
+            Assert.IsTrue(s.Opening.IsPlaying, "첫 실행 → 오프닝 재생");
+
+            PlayToEnd(s.Opening);
+            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen, "오프닝 뒤 마을 1 + 튜토리얼 (기존 흐름)");
+            Quit(s);
+        }
+
+        [Test]
+        public void TitleTouch_SecondLaunch_NoOpening_SavedLocation()
+        {
+            var storage = new MemorySaveStorage();
+            var first = Launch(storage, NewScript(LoadShippedBackgrounds()));
+            Assert.IsTrue(first.Opening.TryAutoPlay());
+            PlayToEnd(first.Opening);
+            Quit(first);
+
+            var second = Launch(storage, NewScript(LoadShippedBackgrounds()), withTitle: true);
+            Assert.IsFalse(second.Opening.TryAutoPlay(), "두 번째 실행 → 오프닝 없음");
+            second.Title.TapArea.Tap();
+            Assert.IsFalse(second.Title.IsShown, "터치 → 타이틀 닫힘");
+            Assert.IsFalse(second.Opening.IsPlaying, "터치해도 오프닝을 재생하지 않는다");
+            Assert.IsFalse(second.Opening.IsShown);
+            Assert.AreEqual(Village1, second.View.VillageId, "저장된 마을 1 에서 이어 한다 (기존 분기)");
             Quit(second);
         }
 

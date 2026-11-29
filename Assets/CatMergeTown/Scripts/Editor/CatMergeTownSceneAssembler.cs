@@ -44,6 +44,20 @@ namespace CatMergeTown.Editor
         public const string LoadingProgressFillName = "Fill";
         public const string LoadingProgressTextName = "ProgressText";
 
+        // T-066: 터치하여 시작 · 안내 팝업 (시작 버튼은 만들지 않는다)
+        public const string LoadingTouchPromptName = "TouchPrompt";
+        public const string LoadingPopupName = "StartupPopup";
+        public const string LoadingPopupPanelName = "Panel";
+        public const string LoadingPopupMessageName = "Message";
+        public const string LoadingRetryButtonName = "RetryButton";
+        public const string LoadingStoreButtonName = "StoreButton";
+        private const float TouchPromptTextSize = 56f;
+        private const float PopupTextSize = 44f;
+        private const float PopupButtonTextSize = 44f;
+        private static readonly Color PopupDimColor = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color PopupPanelColor = new Color(1f, 0.97f, 0.90f, 1f);
+        private static readonly Color PopupButtonColor = new Color(1f, 0.80f, 0.35f, 1f);
+
         /// <summary>로딩 씬 루트 오브젝트 이름 전체 (조립을 여러 번 해도 이름마다 1개).</summary>
         public static readonly string[] LoadingRootNames =
             { LoadingCameraName, LoadingEventSystemName, LoadingCanvasName, LoadingControllerName };
@@ -216,10 +230,12 @@ namespace CatMergeTown.Editor
             GetOrAdd<GraphicRaycaster>(canvasGo);
             GetOrAdd<ScreenLayoutApplier>(canvasGo).Config = config;
 
-            // 배경 (안전 영역 밖까지 채움)
+            // 배경 (안전 영역 밖까지 채움). T-066: 화면 아무 곳 터치를 받는다 (시작 버튼 없음)
             var background = Child(canvasGo.transform, LoadingBackgroundName, Vector2.zero, Vector2.one);
-            CmtImage.CreateSolidImage(background, LoadingBackgroundColor).raycastTarget = false;
+            CmtImage.CreateSolidImage(background, LoadingBackgroundColor).raycastTarget = true;
+            var tapArea = GetOrAdd<TapAnywhere>(background.gameObject);
             background.SetSiblingIndex(0);
+            RemoveStartButtons(canvasGo.transform);
 
             // 안전 영역 루트 (T-047)
             var safe = Child(canvasGo.transform, CatMergeTownSceneBuilder.SafeAreaRootName, Vector2.zero, Vector2.one);
@@ -241,12 +257,30 @@ namespace CatMergeTown.Editor
             var textRect = Child(safe, LoadingProgressTextName, new Vector2(0.1f, 0.235f), new Vector2(0.9f, 0.29f));
             TMP_Text text = CmtText.Add(textRect.gameObject, "", ProgressTextSize, ProgressTextColor);
 
+            // "화면을 터치하여 시작" 깜빡임 문구 (검증이 끝나기 전에는 꺼 둔다, T-066)
+            var promptRect = Child(safe, LoadingTouchPromptName, new Vector2(0.1f, 0.30f), new Vector2(0.9f, 0.37f));
+            TMP_Text prompt = CmtText.Add(promptRect.gameObject, "화면을 터치하여 시작", TouchPromptTextSize, ProgressTextColor);
+
+            // 검증 실패·업데이트 필요 안내 팝업 (다시 시도 / 스토어 이동), 처음에는 꺼 둔다
+            var layout = AssetDatabase.LoadAssetAtPath<CatMergeTown.Lobby.LobbyLayout>(CatMergeTownSceneBuilder.Root + "/Data/LobbyLayout.asset");
+            var buttonSprite = layout != null ? layout.buttonSprite : null;
+            var popup = Child(canvasGo.transform, LoadingPopupName, Vector2.zero, Vector2.one);
+            CmtImage.CreateSolidImage(popup, PopupDimColor).raycastTarget = true; // 뒤쪽 터치 막기
+            popup.SetAsLastSibling();
+            var panel = Child(popup, LoadingPopupPanelName, new Vector2(0.08f, 0.33f), new Vector2(0.92f, 0.67f));
+            CmtImage.CreateSlicedImage(panel, null, PopupPanelColor);
+            var messageRect = Child(panel, LoadingPopupMessageName, new Vector2(0.06f, 0.38f), new Vector2(0.94f, 0.94f));
+            TMP_Text message = CmtText.Add(messageRect.gameObject, "", PopupTextSize, ProgressTextColor);
+            var retry = PopupButton(panel, LoadingRetryButtonName, new Vector2(0.06f, 0.08f), new Vector2(0.48f, 0.30f), buttonSprite, "다시 시도");
+            var store = PopupButton(panel, LoadingStoreButtonName, new Vector2(0.52f, 0.08f), new Vector2(0.94f, 0.30f), buttonSprite, "스토어 이동");
+
             var view = GetOrAdd<LoadingSceneView>(canvasGo);
             view.Bind(logo, fill, text);
+            view.BindTouchAndPopup(tapArea, prompt, popup.gameObject, message, retry, store);
             view.SetProgress(0f);
             EditorUtility.SetDirty(view);
 
-            // 시작 검증 + 자동 진입
+            // 시작 검증 → 터치 대기 → 메인 씬 (T-066)
             var controllerGo = FindSingleRoot(scene, LoadingControllerName);
             if (controllerGo == null)
             {
@@ -261,7 +295,7 @@ namespace CatMergeTown.Editor
             so.FindProperty("runOnStart").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            var controller = GetOrAdd<LoadingSceneController>(controllerGo);
+            var controller = GetOrAdd<LoadingFlowController>(controllerGo);
             controller.Bind(runner, view);
             EditorUtility.SetDirty(controller);
 
@@ -270,6 +304,30 @@ namespace CatMergeTown.Editor
         }
 
         // ───────── 도우미 ─────────
+
+        /// <summary>팝업 버튼 (틀 그림 + 글자). 이미 있으면 다시 맞춘다. onClick 은 실행 시 LoadingFlowController 가 붙인다.</summary>
+        private static Button PopupButton(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Sprite sprite, string label)
+        {
+            var rt = Child(parent, name, anchorMin, anchorMax);
+            var img = CmtImage.CreateSlicedImage(rt, sprite, PopupButtonColor);
+            var btn = GetOrAdd<Button>(rt.gameObject);
+            btn.targetGraphic = img;
+            var labelRect = Child(rt, "Label", Vector2.zero, Vector2.one);
+            CmtText.Add(labelRect.gameObject, label, PopupButtonTextSize, ProgressTextColor);
+            return btn;
+        }
+
+        /// <summary>예전 시작 버튼이 남아 있으면 지운다 (T-066: 화면 터치로 시작).</summary>
+        public static int RemoveStartButtons(Transform root)
+        {
+            if (root == null) return 0;
+            var old = root.GetComponentsInChildren<Transform>(true).Where(t => t != root && t.name == StartButtonName).ToList();
+            foreach (var t in old) if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject);
+            return old.Count;
+        }
+
+        /// <summary>예전 시작 버튼 오브젝트 이름 (T-021). 조립 결과에 있으면 안 된다.</summary>
+        public const string StartButtonName = "StartButton";
 
         /// <summary>이름이 같은 루트 오브젝트를 찾고, 2개 이상이면 첫 번째만 남기고 지운다.</summary>
         private static GameObject FindSingleRoot(Scene scene, string name)

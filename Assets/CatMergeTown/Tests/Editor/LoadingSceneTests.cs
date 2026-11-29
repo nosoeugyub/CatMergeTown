@@ -49,7 +49,7 @@ namespace CatMergeTown.Tests
             int main = System.Array.FindIndex(scenes, s => s.path == CatMergeTownSceneBuilder.ScenePath);
             Assert.Greater(main, 0, "메인 씬은 Loading 뒤에 있다");
             Assert.IsTrue(scenes[main].enabled, "메인 씬 켬");
-            Assert.AreEqual(1, main, "메인 씬은 1번 (LoadingSceneController 기본값이 1번을 불러온다)");
+            Assert.AreEqual(1, main, "메인 씬은 1번 (LoadingFlowController 기본값이 1번을 불러온다)");
         }
 
         [Test]
@@ -113,8 +113,8 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(view.Logo.transform.IsChildOf(safe));
 
                 // 시작 검증 + 자동 진입 연결
-                var controller = Roots(scene).SelectMany(g => g.GetComponentsInChildren<LoadingSceneController>(true)).SingleOrDefault();
-                Assert.IsNotNull(controller, "LoadingSceneController");
+                var controller = Roots(scene).SelectMany(g => g.GetComponentsInChildren<LoadingFlowController>(true)).SingleOrDefault();
+                Assert.IsNotNull(controller, "LoadingFlowController");
                 Assert.AreEqual(view, controller.View);
                 Assert.IsNotNull(controller.Runner, "StartupRunner 참조");
                 Assert.AreEqual(1, controller.NextSceneBuildIndex, "검증 뒤 빌드 목록 1번(메인 씬)으로 간다");

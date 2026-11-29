@@ -16,7 +16,7 @@ namespace CatMergeTown.Opening
 {
     /// <summary>
     /// 오프닝 화면 (T-023, 콘텐츠 §2-3·§2-5, 컨셉 §4 최초 진입 "시작 화면 → 주인공과 첫 마을 상황 소개").
-    /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀의 [시작] 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
+    /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀 화면 터치(T-066: 시작 버튼 없음) 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
     /// - 그 사이 GameSaveBootstrap 이 마을 1 보드를 이미 열어 두므로, 오프닝이 끝나거나 스킵하면 화면을 닫는 즉시 마을 1 이 보인다.
     /// - 장면마다 컷 그림이 있으면 그림을, 없으면 텍스트(배경색 + 글 + 선택 스탠딩)를 보여 준다 (볼륨 §5 컷 라인 1).
     /// - T-082: 컷마다 duration 만큼 자동 재생하고, 줌(zoomFrom→zoomTo)·흔들림(shake)·전환(Fade = 검은 화면에서 페이드인,
@@ -171,7 +171,7 @@ namespace CatMergeTown.Opening
             TryAutoPlay();
         }
 
-        /// <summary>첫 실행이면 오프닝을 예약(타이틀이 떠 있으면 [시작] 뒤)하거나 바로 재생한다. 재생하지 않으면 false.</summary>
+        /// <summary>첫 실행이면 오프닝을 예약(타이틀이 떠 있으면 화면 터치 뒤)하거나 바로 재생한다. 재생하지 않으면 false.</summary>
         public bool TryAutoPlay()
         {
             if (boot == null || !boot.IsBooted) return false;
