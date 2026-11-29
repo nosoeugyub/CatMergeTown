@@ -1,0 +1,358 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Common;
+using CatMergeTown.Data;
+using CatMergeTown.Dialogue;
+using CatMergeTown.Economy;
+using CatMergeTown.Energy;
+using CatMergeTown.Orders;
+using CatMergeTown.Playtest;
+using CatMergeTown.Timing;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CatMergeTown.Tests
+{
+    /// <summary>
+    /// T-028 통합 플레이 테스트와 수용 기준 점검 (레벨 §6·콘텐츠 §6·볼륨 §5).
+    /// 실제 데이터 테이블로 두 마을을 처음부터 끝까지 자동 플레이한다 (QaPlaythrough: 화면 없이 실제 서비스,
+    /// 시간 배율 10배 GameTimeService, 테스트 로그 연결, 광고 없음).
+    /// 결과 수치는 TestContext 출력과 에디터 메뉴 CatMergeTown/QA/Run Acceptance Playthrough (T-028) 보고서에 남는다.
+    /// 점검표: Assets/CatMergeTown/QA/T-028_수용기준_점검표.md
+    /// </summary>
+    public class AcceptancePlaythroughTests
+    {
+        private GameConfig _config;
+        private TimeScaleConfig _time;
+        private GameDatabase _db;
+        private readonly List<Object> _cleanup = new List<Object>();
+
+        private static string ReadTable(string file) =>
+            File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
+
+        [SetUp]
+        public void SetUp()
+        {
+            _config = ScriptableObject.CreateInstance<GameConfig>();
+            _time = ScriptableObject.CreateInstance<TimeScaleConfig>();
+            _cleanup.Add(_config);
+            _cleanup.Add(_time);
+            _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+            CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
+            _cleanup.Clear();
+        }
+
+        private static void Report(string line) => TestContext.WriteLine("[T-028] " + line);
+
+        // ───────── 시간 배율 10배 개발·QA 빌드 ─────────
+
+        [Test]
+        public void QaBuild_TimeScale_Is10x()
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<TimeScaleConfig>("Assets/CatMergeTown/Resources/CatMergeTown/TimeScaleConfig.asset");
+            Assert.IsNotNull(shipped, "TimeScaleConfig 에셋");
+            Assert.AreEqual(10f, shipped.devDefaultScale, "개발·QA 빌드 기본 10배 (볼륨 §2)");
+            var play = new QaPlaythrough(_db, _time);
+            Assert.AreEqual(10f, play.Time.Scale);
+            double g0 = play.Time.Now;
+            play.Clock.UtcNowSeconds += 12d;
+            Assert.AreEqual(120d, play.Time.Now - g0, 1e-6, "실제 12초 = 게임 120초 = 에너지 1 회복");
+        }
+
+        // ───────── 레벨 §6-1: 증강·광고 없이 두 마을 끝까지 ─────────
+
+        [Test]
+        public void Level6_1_NoAugmentNoAd_BothVillagesCompleteToEnd()
+        {
+            var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
+
+            Assert.AreEqual(2, campaign.Villages.Count, "프로토타입 마을 2개 (볼륨 §5)");
+            foreach (var v in campaign.Villages)
+            {
+                Report($"{v.VillageId}: 완료={v.Completed} 순서={string.Join("→", v.CompletionOrder)} " +
+                       $"로그 생산={v.LoggedProductions} (레벨 표 {QaAcceptanceScenarios.SpecProductionCount(_db, v.VillageId)}, 시작 아이템 {v.StartItemProductionEquivalent}회분) " +
+                       $"에너지 {v.StartEnergy}→{v.EndEnergy} 에너지 대기 {v.EnergyWaitGameSec:0}s 쿨타임 대기 {v.CooldownWaitGameSec:0}s " +
+                       $"실제 대기(10배) {v.WaitRealSec:0.0}s 로그 에너지0 {v.Log.energyZeroSec:0}s 복구 단계 {string.Join("→", v.RestoreStages)} 다음={v.NextVillageId}");
+
+                Assert.IsTrue(v.Completed, $"{v.VillageId} 막힘: {v.FailReason}");
+                CollectionAssert.IsEmpty(v.SelectedAugments, "증강 없음");
+                Assert.AreEqual(0, v.Log.cooldowns.Sum(c => c.adSkipCount), "광고 없음");
+                Assert.IsTrue(v.Log.completed, "테스트 로그에 완료 기록");
+                Assert.AreEqual(_db.GetOrders(v.VillageId).Count, v.CompletionOrder.Count, "필수 주문 6개 모두 완료");
+
+                int spec = QaAcceptanceScenarios.SpecProductionCount(_db, v.VillageId);
+                Assert.AreEqual(58, spec, "레벨 §2 마을당 생산 58회");
+                Assert.AreEqual(v.SuccessfulTaps, v.LoggedProductions, "로그 생산 횟수 = 실제 탭 성공");
+                Assert.AreEqual(spec - v.StartItemProductionEquivalent, v.LoggedProductions,
+                    "증강 없으면 레벨 표 생산 횟수 - 시작 배치 아이템");
+                Assert.AreEqual(50, v.StageGoldGranted);
+                Assert.AreEqual(10, v.StageEnergyGranted);
+            }
+
+            var v1 = campaign.Villages[0];
+            var v2 = campaign.Villages[1];
+            Assert.AreEqual("V01", v1.VillageId);
+            Assert.AreEqual(_config.energyStartFirst, v1.StartEnergy, "첫 마을 시작 에너지 20");
+            Assert.AreEqual("V02", v1.NextVillageId, "마을 1 완료 → 마을 2 해금");
+            Assert.AreEqual(v1.EndEnergy, v2.StartEnergy, "마을 2 시작 에너지 = 마을 1 남은 에너지 + 스테이지 보상 (유지)");
+            Assert.IsTrue(string.IsNullOrEmpty(v2.NextVillageId), "마을 2 완료 → 다음 마을 준비 중");
+            Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec, 0d, "에너지 대기가 생긴다 (레벨 §3)");
+            Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
+        }
+
+        // ───────── 레벨 §6-2: 주문 순서를 바꿔도 두 번째 증강 뒤 필수 주문 2개 ─────────
+
+        [Test]
+        public void Level6_2_Village1_TwoDifferentOrderSequences_TwoOrdersLeftAfterSecondAugment()
+        {
+            var low = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.LowestFirst, null);
+            var high = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.HighestFirst, null);
+
+            foreach (var r in new[] { low, high })
+            {
+                Assert.IsTrue(r.Completed, r.FailReason);
+                Assert.AreEqual(2, r.AugmentTriggers.Count, "마을 1 증강 2회 (튜토리얼 후 + 50%)");
+                var second = r.AugmentTriggers[1];
+                Report($"V01 순서 {string.Join("→", r.CompletionOrder)}: 두 번째 증강 {second.Trigger} " +
+                       $"복구율 {second.RestorePct}% 완료 [{string.Join(",", second.CompletedOrders)}] 남은 필수 주문 {second.RemainingOrders}");
+                Assert.AreEqual("after_order:1", r.AugmentTriggers[0].Trigger);
+                Assert.AreEqual("50%", second.Trigger);
+                Assert.AreEqual(_config.minOrdersAfterLastAugment, second.RemainingOrders, "N=2");
+                Assert.AreEqual(2, second.RemainingOrders);
+            }
+            CollectionAssert.AreNotEqual(low.CompletionOrder, high.CompletionOrder, "주문 완료 순서 2가지");
+        }
+
+        /// <summary>열린 주문 중 무엇을 먼저 끝내든 가능한 모든 순서를 전부 확인한다 (아이템은 보드에 직접 놓는다).</summary>
+        [TestCase("V01")]
+        [TestCase("V02")]
+        public void Level6_2_EveryPossibleOrderSequence_TwoOrdersLeftAfterLastAugment(string village)
+        {
+            var sequences = new List<List<int>>();
+            Explore(village, new List<int>(), sequences);
+            Assert.GreaterOrEqual(sequences.Count, 2, "가능한 주문 순서가 2가지 이상");
+            Report($"{village}: 가능한 주문 완료 순서 {sequences.Count}가지 — {string.Join(" / ", sequences.Select(s => string.Join("", s)))}");
+
+            foreach (var seq in sequences)
+            {
+                var state = Replay(village, seq, out var remainingAtTrigger);
+                Assert.IsTrue(state.Progress.AllCompleted);
+                Assert.AreEqual(2, remainingAtTrigger.Count, $"{string.Join("", seq)}: 증강 2회");
+                Assert.AreEqual(_config.minOrdersAfterLastAugment, remainingAtTrigger[1],
+                    $"{village} 순서 {string.Join("", seq)}: 마지막 증강 기준 뒤 남은 필수 주문");
+            }
+        }
+
+        private void Explore(string village, List<int> prefix, List<List<int>> results)
+        {
+            var orders = Replay(village, prefix, out _);
+            if (orders.Progress.AllCompleted)
+            {
+                results.Add(new List<int>(prefix));
+                return;
+            }
+            foreach (int no in orders.Progress.OpenOrderNos)
+                Explore(village, new List<int>(prefix) { no }, results);
+        }
+
+        /// <summary>순서대로 납품한다. 증강 기준을 충족할 때마다 그 순간 남은 필수 주문 수를 기록한다.</summary>
+        private OrderService Replay(string village, List<int> sequence, out List<int> remainingAtTrigger)
+        {
+            double now = 1_800_000_000d;
+            var board = BoardSetup.CreateForVillage(_db, village);
+            var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
+            var augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
+            var orders = new OrderService(_db, village, board, energy, new GoldWallet());
+            var triggers = new AugmentTriggerService(_db, orders, augments);
+            var remaining = new List<int>();
+            int seen = 0;
+            void Record()
+            {
+                for (; seen < augments.TriggeredThresholds.Count; seen++)
+                    remaining.Add(orders.Progress.Orders.Count - orders.Progress.CompletedCount);
+            }
+            orders.OrderCompleted += _ => Record();
+            orders.StartVillage();
+            triggers.EnterVillage();
+            Record();
+
+            foreach (int no in sequence)
+            {
+                foreach (var r in orders.GetRequirements(orders.Progress.GetOrder(no)))
+                    for (int i = 0; i < r.Count; i++)
+                    {
+                        Assert.IsTrue(board.TryFindNearestEmpty(Vector2Int.zero, out var cell));
+                        Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(r.Item), cell));
+                    }
+                Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(no), $"주문 {no}");
+                // 다음 납품 전에 남은 아이템을 치워 다른 주문이 실수로 채워지지 않게 한다.
+                foreach (var cell in board.Pieces().Where(p => p.Value.IsItem).Select(p => p.Key).ToList()) board.Remove(cell);
+            }
+            triggers.Dispose();
+            remainingAtTrigger = remaining;
+            return orders;
+        }
+
+        // ───────── 레벨 §6-3: 마을 2 입장 증강 미리보기 ─────────
+
+        [Test]
+        public void Level6_3_Village2EntryPreview_TwoGenerators_TwoRepresentativeOrders()
+        {
+            double now = 1_800_000_000d;
+            var board = BoardSetup.CreateForVillage(_db, "V02");
+            var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
+            var augments = new AugmentService(_db, "V02", new MemoryAugmentStateStore());
+            var orders = new OrderService(_db, "V02", board, energy, new GoldWallet());
+            var triggers = new AugmentTriggerService(_db, orders, augments);
+            AugmentRequest? opened = null;
+            triggers.RequestOpened += r => opened = r;
+            orders.StartVillage();
+            triggers.EnterVillage();
+
+            Assert.IsTrue(opened.HasValue && opened.Value.IsEntry, "입장 직후 증강 화면");
+            var preview = AugmentScreenModel.BuildEntryPreview(_db, "V02", orders.Progress);
+            Assert.AreEqual(2, preview.Generators.Count, "생산기 2개 (과일 바구니, 실타래)");
+            CollectionAssert.AreEquivalent(new[] { "fruit_basket", "yarn" }, preview.Generators.Select(g => g.GenId));
+            Assert.IsTrue(preview.Generators.Single(g => g.GenId == "yarn").Locked, "실타래 🔒 주문 2 후 해금");
+            CollectionAssert.AreEqual(new[] { 4, 6 }, preview.Orders.Select(o => o.OrderNo), "대표 주문 4·6");
+            triggers.Dispose();
+        }
+
+        // ───────── 레벨 §6-4: 효율 증강 2개 → 생산 횟수 10% 이상 감소 (테스트 로그) ─────────
+
+        [Test]
+        public void Level6_4_TwoEfficiencyAugments_ReduceLoggedProductions_AtLeast10Percent_vs58()
+        {
+            var study = QaAcceptanceScenarios.Efficiency(_db, _time, "V01", new[] { "A1", "A4" }, 20);
+            Report($"V01 A1+A4 시드 {study.Seeds}개: 로그 생산 [{string.Join(",", study.AugmentedProductions)}] " +
+                   $"평균 {study.AugmentedAverage:0.00} / 58회 대비 감소 {study.ReductionVsSpec:P1} / " +
+                   $"증강 없음({study.BaselineProductions}) 대비 {study.ReductionVsBaseline:P1} / 최악 시드 58 대비 {study.WorstReductionVsSpec:P1}");
+
+            Assert.AreEqual(58, study.SpecProductions);
+            Assert.AreEqual(56, study.BaselineProductions, "증강 없음 로그 = 58 - 시작 밀 2개");
+            Assert.GreaterOrEqual(study.ReductionVsSpec, 0.10, "58회 대비 10% 이상 감소 (레벨 §6)");
+            Assert.GreaterOrEqual(study.ReductionVsBaseline, 0.10, "같은 빌드 증강 없음 대비도 10% 이상");
+
+            // 같은 시드 1회 플레이의 테스트 로그에 증강 화면·선택이 남는다.
+            var one = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.LowestFirst, new[] { "A1", "A4" });
+            CollectionAssert.AreEqual(new[] { "A1", "A4" }, one.Log.SelectedAugmentIds, "테스트 로그 선택 ID");
+            Assert.AreEqual(2, one.Log.augmentScreens.Count);
+            foreach (var s in one.Log.augmentScreens)
+            {
+                Assert.AreEqual(3, s.candidateIds.Count, "후보 3장 기록");
+                CollectionAssert.Contains(s.candidateIds, s.selectedId, "보인 후보 안에서 골랐다");
+            }
+            Assert.Greater(one.Log.productions.Single(p => p.genId == "wheat_basket").upperTierCount, 0, "A1 밀가루 바로 생산이 로그에 남는다");
+        }
+
+        [Test]
+        public void Level6_4_Reference_A1A3_ProductionReduction()
+        {
+            var study = QaAcceptanceScenarios.Efficiency(_db, _time, "V01", new[] { "A3", "A1" }, 20);
+            Report($"V01 A1+A3 시드 {study.Seeds}개: 평균 {study.AugmentedAverage:0.00} / 58회 대비 {study.ReductionVsSpec:P1} / " +
+                   $"증강 없음({study.BaselineProductions}) 대비 {study.ReductionVsBaseline:P1}");
+            Assert.Less(study.AugmentedAverage, study.BaselineProductions, "효율 증강을 고르면 생산 횟수가 준다");
+        }
+
+        // ───────── 레벨 §6-5: 후보 3장이 가능하면 서로 다른 갈래 ─────────
+
+        [TestCase("V01")]
+        [TestCase("V02")]
+        public void Level6_5_FirstAugmentCandidates_AreThreeDifferentBranches(string village)
+        {
+            double now = 1_800_000_000d;
+            for (int seed = 0; seed < 50; seed++)
+            {
+                var board = BoardSetup.CreateForVillage(_db, village);
+                var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
+                var augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
+                var orders = new OrderService(_db, village, board, energy, new GoldWallet());
+                var triggers = new AugmentTriggerService(_db, orders, augments);
+                orders.StartVillage();
+                triggers.EnterVillage();
+                if (!triggers.HasPendingRequest)
+                {
+                    // 마을 1: 주문 1 납품 직후
+                    var flour = orders.GetRequirements(orders.Progress.GetOrder(1)).Single();
+                    Assert.IsTrue(board.TryFindNearestEmpty(Vector2Int.zero, out var cell));
+                    Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(flour.Item), cell));
+                    Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1));
+                }
+                var candidates = triggers.OpenCurrent(new SeededRandom(seed));
+                Assert.AreEqual(3, candidates.Count);
+                Assert.AreEqual(3, candidates.Select(c => c.Branch).Distinct().Count(),
+                    $"{village} 시드 {seed}: {string.Join(",", candidates.Select(c => c.AugId))}");
+                triggers.Dispose();
+            }
+        }
+
+        // ───────── 레벨 §6-6: 복구 연출 마을마다 3번 (0%·40%·100%) ─────────
+
+        [Test]
+        public void Level6_6_RestoreStages_ChangeThreeTimesPerVillage()
+        {
+            var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
+            foreach (var v in campaign.Villages)
+            {
+                CollectionAssert.AreEqual(new[] { 0, 1, 2 }, v.RestoreStages, $"{v.VillageId}: 복구 전 → 중간(40%) → 복구 후(100%)");
+                CollectionAssert.AreEqual(new[] { 0, 40, 100 }, _db.GetVillage(v.VillageId).RestoreStages);
+            }
+        }
+
+        // ───────── 콘텐츠 §6 (빌드로 확인 가능한 3개) ─────────
+
+        [Test]
+        public void Content6_1_EveryOrderPlayed_HasRequestAndThanksLine()
+        {
+            var dialogue = DialogueDatabase.FromCsv(ReadTable("npcs.csv"), ReadTable("order_dialogues.csv"));
+            CollectionAssert.IsEmpty(dialogue.Issues, string.Join("\n", dialogue.Issues));
+            var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
+            int lines = 0;
+            foreach (var v in campaign.Villages)
+            foreach (int no in v.CompletionOrder)
+            {
+                var row = dialogue.GetDialogue(v.VillageId, no);
+                Assert.IsNotNull(row, $"{v.VillageId}-{no} 대사");
+                Assert.IsFalse(string.IsNullOrWhiteSpace(row.Request), $"{v.VillageId}-{no} 요청");
+                Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
+                lines++;
+            }
+            Assert.AreEqual(12, lines, "대사 데이터 12줄 (주문 12개)");
+        }
+
+        [Test]
+        public void Content6_2_OpeningRestoreCompleteLobby_AreSkippable()
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/CatMergeTown/Data/GameConfig.asset");
+            Assert.IsNotNull(shipped, "GameConfig 에셋");
+            Assert.IsTrue(shipped.openingSkippable, "오프닝 스킵");
+            Assert.IsTrue(shipped.restoreCompleteSkippable, "복구 완료 스킵");
+            Assert.IsTrue(shipped.lobbyCameraSkippable, "로비 카메라 스킵");
+            Assert.IsFalse(shipped.restoreStageSkippable, "복구 2단계 전환은 스킵 없음 (콘텐츠 §2-5 '—')");
+        }
+
+        [Test]
+        public void Content6_3_Village1Complete_NextIsVillage2_LobbyTarget()
+        {
+            var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
+            Assert.AreEqual("V02", campaign.Villages[0].NextVillageId, "로비 카메라 목표 = 마을 2 (LobbyTests 가 카메라 이동 3초를 확인)");
+            // 마을 1 완료 대사가 마을 2를 예고하는지는 데이터로 기록만 남긴다 — 점검표 실패 항목 F-01.
+            var dialogue = DialogueDatabase.FromCsv(ReadTable("npcs.csv"), ReadTable("order_dialogues.csv"));
+            var last = dialogue.GetDialogue("V01", 6);
+            Assert.IsNotNull(last);
+            Report($"V01-6 감사 대사: \"{last.Thanks}\" (과수원 언급: {last.Thanks.Contains("과수원")})");
+        }
+    }
+}

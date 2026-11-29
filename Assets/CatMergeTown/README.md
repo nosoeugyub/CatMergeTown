@@ -135,3 +135,11 @@
   - 출시 = Development Build 꺼짐 또는 스크립팅 심볼 `CMT_RELEASE`. 배율 1 고정(게임 시간 = 실제 시간), 디버그 메뉴 없음.
   - 전환 메뉴: `CatMergeTown/Build Settings/Dev-QA ...`, `CatMergeTown/Build Settings/Release ...`
     (Development Build 체크와 `CMT_RELEASE` 심볼을 현재 선택된 플랫폼에 함께 바꾼다). 빌드 시 종류가 콘솔에 찍힌다.
+
+## 통합 플레이 테스트·수용 기준 점검 (T-028)
+- 점검표: `QA/T-028_수용기준_점검표.md` (메커닉 §6 9개·레벨 §6 6개·콘텐츠 §6·볼륨 §5 — 통과/실패·확인 방법·실패 재현 절차).
+- 자동 플레이: `Scripts/Runtime/Playtest/QaPlaythrough.cs` — 화면 없이 실제 서비스로 두 마을을 끝까지 플레이
+  (10배 `GameTimeService`, 광고 없음, 막히면 기다림, 테스트 로그 연결). 시나리오는 `QaAcceptanceScenarios.cs`.
+- 메뉴 `CatMergeTown/QA/Run Acceptance Playthrough (T-028)`: 증강·광고 없는 두 마을 / 마을 1 주문 순서 2가지 /
+  효율 증강 2개(A1+A4, 시드 20개) 결과 표와 테스트 로그를 `{persistentDataPath}/CatMergeTown/qa/` 에 쓴다.
+- 테스트: `Tests/Editor/AcceptancePlaythroughTests.cs`.
