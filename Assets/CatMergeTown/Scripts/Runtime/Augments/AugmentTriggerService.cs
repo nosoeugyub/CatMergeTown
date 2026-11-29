@@ -79,6 +79,12 @@ namespace CatMergeTown.Augments
         /// <summary>요청 1건의 선택이 끝났다 (선택한 aug_id, 후보가 없어 건너뛰었으면 null).</summary>
         public event Action<AugmentRequest, string> RequestResolved;
 
+        /// <summary>
+        /// 증강 화면에 후보를 보여줬다 (요청, 후보 aug_id 표시 순서, 리롤로 새로 뽑았는가) — 테스트 로그(T-027)용.
+        /// OpenCurrent 는 저장된 후보를 다시 돌려줄 때도 보낸다 (받는 쪽이 같은 화면인지 가린다).
+        /// </summary>
+        public event Action<AugmentRequest, IReadOnlyList<string>, bool> CandidatesPresented;
+
         public AugmentTriggerService(GameDatabase db, OrderService orders, AugmentService augments)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -152,6 +158,10 @@ namespace CatMergeTown.Augments
                 Debug.LogWarning($"[CatMergeTown] {request}: 뽑을 증강 후보가 없어 건너뛴다");
                 Resolve(request, null);
             }
+            else
+            {
+                CandidatesPresented?.Invoke(request, candidates.Select(a => a.AugId).ToList(), false);
+            }
             return candidates;
         }
 
@@ -159,8 +169,10 @@ namespace CatMergeTown.Augments
         public bool TryReroll(IRandomSource random, out List<AugmentRow> candidates)
         {
             candidates = new List<AugmentRow>();
-            if (!HasPendingRequest) return false;
-            return _augments.TryReroll(RemainingOrderNos(), random, out candidates);
+            if (!TryGetCurrent(out var request)) return false;
+            if (!_augments.TryReroll(RemainingOrderNos(), random, out candidates)) return false;
+            CandidatesPresented?.Invoke(request, candidates.Select(a => a.AugId).ToList(), true);
+            return true;
         }
 
         /// <summary>

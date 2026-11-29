@@ -1,3 +1,4 @@
+using CatMergeTown.Playtest;
 using CatMergeTown.Timing;
 using UnityEngine;
 
@@ -109,7 +110,7 @@ namespace CatMergeTown.Debugging
                 if (IsOpen) Close(); else Open();
             }
 
-            if (IsOpen) DrawPanel(service, new Rect(left + 20f, top + 100f, width - 40f, 560f));
+            if (IsOpen) DrawPanel(service, new Rect(left + 20f, top + 100f, width - 40f, 980f));
 
             GUI.matrix = oldMatrix;
         }
@@ -137,10 +138,43 @@ namespace CatMergeTown.Debugging
             if (GUILayout.Button("Max", _button, GUILayout.Height(90f))) service.TrySetScale(service.MaxScale);
             GUILayout.EndHorizontal();
 
+            // 테스트 로그 (T-027)
+            GUILayout.Space(20f);
+            var log = PlaytestLogger.Shared;
+            GUILayout.Label("Playtest log: " + (log != null ? PlaytestLogExporter.Summary(log.Current) : "(off)"), _label);
+            if (!string.IsNullOrEmpty(_lastExport)) GUILayout.Label(_lastExport, _label);
+            GUILayout.BeginHorizontal();
+            GUI.enabled = log != null;
+            if (GUILayout.Button("Export Log", _button, GUILayout.Height(90f))) ExportLog(log);
+            if (GUILayout.Button("Clear Log", _button, GUILayout.Height(90f)))
+            {
+                log.ClearAll();
+                _lastExport = "Log cleared";
+            }
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+
             GUILayout.Space(20f);
             if (GUILayout.Button("Close", _button, GUILayout.Height(90f))) Close();
 
             GUILayout.EndArea();
+        }
+
+        private string _lastExport;
+
+        private void ExportLog(PlaytestLogger log)
+        {
+            try
+            {
+                var result = PlaytestLogExporter.Export(log.Data, null, System.DateTime.UtcNow);
+                _lastExport = "Exported: " + result.Directory;
+                Debug.Log($"[CatMergeTown] 테스트 로그 내보냄: {result.JsonPath}\n{result.RunsCsvPath}\n{result.AugmentsCsvPath}");
+            }
+            catch (System.Exception e)
+            {
+                _lastExport = "Export failed: " + e.Message;
+                Debug.LogWarning("[CatMergeTown] 테스트 로그 내보내기 실패: " + e);
+            }
         }
 #endif
     }

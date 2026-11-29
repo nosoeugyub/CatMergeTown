@@ -6,6 +6,7 @@ using CatMergeTown.Economy;
 using CatMergeTown.Energy;
 using CatMergeTown.Generators;
 using CatMergeTown.Orders;
+using CatMergeTown.Playtest;
 using CatMergeTown.Restore;
 using UnityEngine;
 
@@ -63,6 +64,25 @@ namespace CatMergeTown.Hud
             get => randomSeed;
             set => randomSeed = value;
         }
+
+        private PlaytestLogger _playtestLog;
+        private bool _playtestLogSet;
+
+        /// <summary>
+        /// 테스트 로그 (T-027). 정하지 않으면 PlaytestLogger.Shared (개발·QA 빌드 플레이 중에만 있음). null 을 넣으면 기록하지 않는다.
+        /// 다음 마을 연결부터 적용.
+        /// </summary>
+        public PlaytestLogger PlaytestLog
+        {
+            get => _playtestLogSet ? _playtestLog : PlaytestLogger.Shared;
+            set
+            {
+                _playtestLog = value;
+                _playtestLogSet = true;
+            }
+        }
+
+        private PlaytestLogger _activeLog;
 
         public GoldWallet Gold { get; private set; }
         public OrderService Orders { get; private set; }
@@ -188,6 +208,18 @@ namespace CatMergeTown.Hud
             AugmentTriggers = new AugmentTriggerService(db, Orders, Augments);
             AugmentTriggers.RequestOpened += OnAugmentRequestOpened;
             AugmentTriggers.RequestResolved += OnAugmentRequestResolved;
+
+            // 테스트 로그 (T-027): 입장 증강 화면도 남기도록 EnterVillage 전에 연결한다.
+            _activeLog = PlaytestLog;
+            if (_activeLog != null)
+            {
+                _activeLog.BeginVillage(board.VillageId);
+                _activeLog.AttachGenerators(_generators != null ? _generators.Service : null);
+                _activeLog.AttachEnergy(energy);
+                _activeLog.AttachAugments(AugmentTriggers);
+                _activeLog.AttachRestore(Restore);
+            }
+
             AugmentTriggers.EnterVillage();
             UpdateBoardBlock();
         }
@@ -245,8 +277,21 @@ namespace CatMergeTown.Hud
         private void OnVillageCompleted(VillageCompletedEvent e) =>
             Debug.Log($"[CatMergeTown] 마을 완료: {e.VillageId} (스테이지 골드 {e.StageGold}, 에너지 {e.StageEnergy})");
 
+        private void Update()
+        {
+            if (_activeLog == null) return;
+            // 생산기 서비스가 이 컨트롤러보다 늦게 만들어진 경우에도 붙는다 (같은 인스턴스면 무시).
+            _activeLog.AttachGenerators(_generators != null ? _generators.Service : null);
+            _activeLog.Tick();
+        }
+
         private void Teardown()
         {
+            if (_activeLog != null)
+            {
+                _activeLog.DetachAll();
+                _activeLog = null;
+            }
             if (hud != null) hud.Unbind();
             if (orderPanel != null) orderPanel.Unbind();
             if (restoreView != null) restoreView.Unbind();
