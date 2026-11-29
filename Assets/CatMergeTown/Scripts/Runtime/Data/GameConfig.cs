@@ -87,6 +87,13 @@ namespace CatMergeTown.Data
         [Tooltip("복구 완료(100%) 연출을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
         public bool restoreCompleteSkippable = true;
 
+        [Header("로비 연출 (콘텐츠 §2-5)")]
+        [Tooltip("마을 완료 후 로비 카메라가 다음 마을 핀으로 이동하는 시간(초). 콘텐츠 §2-5 = 3초")]
+        [Min(0f)] public float lobbyCameraSec = 3f;
+
+        [Tooltip("로비 카메라 이동을 탭으로 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
+        public bool lobbyCameraSkippable = true;
+
         [Header("M7 증강 화면 (콘텐츠 §2-5)")]
         [Tooltip("증강 획득 연출 길이(초) — 카드를 고른 직후. 콘텐츠 §2-5 = 1초, 스킵 없음")]
         [Min(0f)] public float augmentAcquireSec = 1f;

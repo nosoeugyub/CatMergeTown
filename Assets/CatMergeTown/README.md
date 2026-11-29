@@ -93,6 +93,19 @@
   - `GeneratorStatusOverlay` (MergeBoard) — 생산기 조각 아래쪽 띠에 남은 생산량, 쿨타임 중이면 시계(`ui_badge_timer`) + 남은 시간.
 - 씬: 메뉴 `CatMergeTown/Setup/Add Board Screen HUD To Main Scene` → `TopHud`·`HudGold`·`HudRestore`·`OrderPanel` 추가, 기존 영역 재배치. 없으면 에디터 로드 시 자동 추가.
 
+## 타이틀·로비 (T-021, 컨셉 §4 마을 완료 루프·콘텐츠 §2-3·§2-5·볼륨 §3)
+- 코드: `Scripts/Runtime/Lobby/`
+  - `TitleScreenView` — 앱을 켜면 맨 위에 뜬다. [시작](또는 화면 아무 곳) → 닫힘. 시작 위치(마을/로비)는 `GameSaveBootstrap` 이 이미 정해 둔다.
+  - `LobbyScreenView` — `BoardScreenController.VillageLeft`(복구 완료 연출 → 마을 데이터 삭제) 를 받으면 곧바로 로비를 열고,
+    카메라가 완료한 마을 핀 → 다음 해금 마을 핀으로 `GameConfig.lobbyCameraSec`(3초) 이동. `lobbyCameraSkippable` 이면 탭 즉시 도착.
+    앱을 로비 상태로 켜면(`GameSaveBootstrap.LobbyRequested`) 카메라 이동 없이 다음 마을을 비춘다.
+    핀: 해금·미완료 = 누르면 `GameSaveBootstrap.EnterVillage`, 완료·미해금 = 버튼 꺼짐. 들어갈 마을이 없으면 "다음 마을 준비 중".
+    왼쪽 아래 동료 나비 스탠딩 + 말풍선(다음 마을 이름, villages.csv `name`).
+  - `LobbyRules` / `LobbyCameraMove` — 핀 상태·다음 마을 판단, 카메라 이동 진행 (순수 로직, 테스트 `Tests/Editor/LobbyTests.cs`).
+  - `LobbyLayout` (`Data/LobbyLayout.asset`) — 지도·핀·나비·버튼 그림, 지도 확대 배율, 마을별 핀 위치(지도 정규화 좌표), 문구.
+- 씬: 메뉴 `CatMergeTown/Setup/Add Title And Lobby To Main Scene` → 캔버스 아래 `Lobby`·`Title` (각자 Canvas sortingOrder 50·100 으로 보드 화면 위).
+  `GameSave` 의 "로비 없이 다음 마을 바로 시작" 임시 옵션을 끈다. 없으면 에디터 로드 시 자동 추가.
+
 ## 화면
 - Canvas Scaler: Scale With Screen Size, 기준 해상도·match 값은 `Data/ScreenLayoutConfig.asset` 에서 읽는다.
 - `SafeAreaRoot` (SafeAreaFitter): `Screen.safeArea` 에 맞춰 앵커를 조정한다. 모든 UI 는 이 아래에 둔다.

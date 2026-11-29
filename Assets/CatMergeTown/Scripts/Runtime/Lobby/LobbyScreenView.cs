@@ -1,0 +1,418 @@
+using System;
+using System.Collections.Generic;
+using CatMergeTown.Ads;
+using CatMergeTown.Data;
+using CatMergeTown.Hud;
+using CatMergeTown.Save;
+using CatMergeTown.Villages;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Lobby
+{
+    /// <summary>
+    /// 로비 지도 화면 (T-021, 컨셉 §4 마을 완료 루프·콘텐츠 §2-3 로비·§2-5 로비 카메라 이동).
+    /// - 마을 완료 → 마을 데이터 삭제(BoardScreenController.VillageLeft) → 곧바로 로비를 열고,
+    ///   카메라가 완료한 마을 핀에서 다음에 해금된 마을 핀으로 GameConfig.lobbyCameraSec(3초) 동안 이동한다. 탭하면 즉시 끝.
+    /// - 앱을 로비 상태로 켰을 때(GameSaveBootstrap.LobbyRequested) 는 카메라 이동 없이 다음 마을을 비춘다.
+    /// - 핀: 해금·미완료 = 누르면 입장(GameSaveBootstrap.EnterVillage), 완료·미해금 = 누를 수 없다.
+    /// - 들어갈 마을이 없으면(마을 2 완료) "다음 마을 준비 중" 문구 (볼륨 §3).
+    /// 화면은 플레이 시 코드가 만든다 (씬에는 빈 오브젝트와 참조만). 별도 Canvas(sortingOrder)로 보드 화면 위에 그린다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class LobbyScreenView : MonoBehaviour
+    {
+        [SerializeField] private GameSaveBootstrap boot;
+        [SerializeField] private BoardScreenController screen;
+        [SerializeField] private LobbyLayout layout;
+
+        [Tooltip("선택: GameSaveBootstrap 에 데이터가 없을 때 쓰는 설정 (로비 카메라 시간·스킵)")]
+        [SerializeField] private GameConfig config;
+
+        [Tooltip("보드 화면 위에 그리는 순서 (타이틀보다 낮게)")]
+        [SerializeField] private int sortingOrder = 50;
+
+        private bool _subscribed;
+        private RectTransform _root, _viewport, _mapContent, _comingSoon, _bubble;
+        private Button _skipOverlay;
+        private Text _comingSoonText, _bubbleText;
+        private Image _mapImage;
+        private readonly Dictionary<string, PinView> _pins = new Dictionary<string, PinView>();
+
+        private sealed class PinView
+        {
+            public RectTransform Rect;
+            public Image Image;
+            public Button Button;
+            public Text Label;
+        }
+
+        public GameSaveBootstrap Boot
+        {
+            get => boot;
+            set => boot = value;
+        }
+
+        public BoardScreenController Screen
+        {
+            get => screen;
+            set => screen = value;
+        }
+
+        public LobbyLayout Layout
+        {
+            get => layout;
+            set => layout = value;
+        }
+
+        public GameConfig Config
+        {
+            get => config;
+            set => config = value;
+        }
+
+        public bool IsShown => _root != null && _root.gameObject.activeSelf;
+
+        /// <summary>지금 재생 중이거나 마지막으로 재생한 카메라 이동 (로비를 열 때 카메라 이동이 없으면 null).</summary>
+        public LobbyCameraMove CameraMove { get; private set; }
+
+        public bool IsCameraMoving => IsShown && CameraMove != null && CameraMove.IsPlaying;
+
+        /// <summary>카메라가 비추는 지도 위치 (정규화).</summary>
+        public Vector2 CameraPosition { get; private set; } = new Vector2(0.5f, 0.5f);
+
+        /// <summary>카메라가 향하는(입장할 수 있는) 다음 마을. 없으면 null = "다음 마을 준비 중".</summary>
+        public string TargetVillageId { get; private set; }
+
+        public bool IsComingSoonShown => IsShown && _comingSoon != null && _comingSoon.gameObject.activeSelf;
+        public string ComingSoonMessage => _comingSoonText != null ? _comingSoonText.text : null;
+
+        /// <summary>핀을 눌러 마을에 들어갔다 (인자 = 마을 ID).</summary>
+        public event Action<string> VillageEntered;
+
+        /// <summary>로비가 열렸다 (카메라 이동 여부와 무관).</summary>
+        public event Action Shown;
+
+        private GameDatabase Database => boot != null ? boot.Database : (screen != null && screen.Board != null ? screen.Board.Database : null);
+        private VillageProgressService Progress => boot != null && boot.Progress != null ? boot.Progress : (screen != null ? screen.VillageProgress : null);
+
+        private GameConfig ActiveConfig
+        {
+            get
+            {
+                var db = Database;
+                return db != null && db.Config != null ? db.Config : config;
+            }
+        }
+
+        // GameSaveBootstrap(DefaultExecutionOrder -500) 의 Start 에서 LobbyRequested 가 나가므로 그 전에 구독한다.
+        private void Awake() => Attach();
+
+        private void OnEnable() => Attach();
+
+        private void OnDisable() => Detach();
+
+        private void OnDestroy() => Detach();
+
+        /// <summary>저장 부트스트랩(LobbyRequested)과 보드 화면(VillageLeft)에 연결한다. EditMode 테스트는 직접 부른다.</summary>
+        public void Attach()
+        {
+            if (_subscribed) return;
+            if (boot == null) boot = FindObjectOfType<GameSaveBootstrap>();
+            if (screen == null) screen = boot != null && boot.Screen != null ? boot.Screen : FindObjectOfType<BoardScreenController>();
+            if (boot != null) boot.LobbyRequested += OnLobbyRequested;
+            if (screen != null) screen.VillageLeft += OnVillageLeft;
+            _subscribed = boot != null || screen != null;
+        }
+
+        public void Detach()
+        {
+            if (!_subscribed) return;
+            if (boot != null) boot.LobbyRequested -= OnLobbyRequested;
+            if (screen != null) screen.VillageLeft -= OnVillageLeft;
+            _subscribed = false;
+        }
+
+        private void OnLobbyRequested(string nextVillageId) => ShowOnStart();
+
+        private void OnVillageLeft(string completedVillageId) => ShowAfterCompletion(completedVillageId);
+
+        // ───────── 열기·닫기 ─────────
+
+        /// <summary>
+        /// 마을 완료 직후 로비 (M6 처리 순서 3): 완료한 마을 핀 → 다음 마을 핀으로 카메라 이동.
+        /// 다음 마을이 없으면 카메라는 완료한 마을에 머물고 "다음 마을 준비 중" 을 보여 준다.
+        /// </summary>
+        public void ShowAfterCompletion(string completedVillageId)
+        {
+            Prepare();
+            var from = PinPosition(completedVillageId);
+            if (TargetVillageId != null)
+            {
+                var cfg = ActiveConfig;
+                float sec = cfg != null ? cfg.lobbyCameraSec : 0f;
+                bool skippable = cfg == null || cfg.lobbyCameraSkippable;
+                CameraMove = new LobbyCameraMove(from, PinPosition(TargetVillageId), sec, skippable);
+                CameraMove.Finished += OnCameraFinished;
+                CameraPosition = CameraMove.Position;
+                if (CameraMove.Duration <= 0f) CameraMove.Tick(0f);
+            }
+            else
+            {
+                CameraMove = null;
+                CameraPosition = from;
+            }
+            Present();
+        }
+
+        /// <summary>앱을 켰을 때 로비 (카메라 이동 없이 다음 마을, 없으면 마지막 완료 마을을 비춘다).</summary>
+        public void ShowOnStart()
+        {
+            Prepare();
+            CameraMove = null;
+            CameraPosition = PinPosition(TargetVillageId ?? LastCompletedVillageId());
+            Present();
+        }
+
+        public void Hide()
+        {
+            if (_root != null) _root.gameObject.SetActive(false);
+        }
+
+        private void Prepare()
+        {
+            BuildUi();
+            TargetVillageId = LobbyRules.FindEnterableVillage(Database, Progress);
+            RebuildPins();
+        }
+
+        private void Present()
+        {
+            _root.gameObject.SetActive(true);
+            RefreshUi();
+            ApplyCamera();
+            Shown?.Invoke();
+        }
+
+        private string LastCompletedVillageId()
+        {
+            var p = Progress;
+            if (p == null || p.CompletedVillageIds.Count == 0) return null;
+            return p.CompletedVillageIds[p.CompletedVillageIds.Count - 1];
+        }
+
+        private Vector2 PinPosition(string villageId)
+        {
+            if (layout != null && layout.TryGetPosition(villageId, out var pos)) return pos;
+            return new Vector2(0.5f, 0.5f);
+        }
+
+        // ───────── 입력 ─────────
+
+        /// <summary>카메라 이동 중 탭 → 즉시 이동이 끝난 상태. 스킵하지 않았으면 false.</summary>
+        public bool TapSkip()
+        {
+            if (!IsCameraMoving) return false;
+            if (!CameraMove.Skip()) return false;
+            CameraPosition = CameraMove.Position;
+            RefreshUi();
+            ApplyCamera();
+            return true;
+        }
+
+        /// <summary>핀 누르기. 해금·미완료 마을이면 입장하고 로비를 닫는다. 카메라 이동 중·완료·미해금이면 false.</summary>
+        public bool TapPin(string villageId)
+        {
+            if (!IsShown || IsCameraMoving) return false;
+            if (LobbyRules.GetPinState(Progress, villageId) != LobbyPinState.Open) return false;
+            if (boot == null || !boot.EnterVillage(villageId)) return false;
+            Hide();
+            VillageEntered?.Invoke(villageId);
+            return true;
+        }
+
+        public LobbyPinState GetPinState(string villageId) => LobbyRules.GetPinState(Progress, villageId);
+
+        /// <summary>핀 버튼이 지금 눌리는가 (화면 표시 기준).</summary>
+        public bool IsPinInteractable(string villageId) =>
+            _pins.TryGetValue(villageId ?? "", out var pin) && pin.Button != null && pin.Button.interactable;
+
+        /// <summary>카메라 연출 진행 (플레이 중 Update 가 부른다. EditMode 테스트는 직접 부른다).</summary>
+        public void Tick(float deltaTime)
+        {
+            if (!IsCameraMoving) return;
+            CameraMove.Tick(deltaTime);
+            CameraPosition = CameraMove.Position;
+            ApplyCamera();
+        }
+
+        private void OnCameraFinished()
+        {
+            CameraPosition = CameraMove != null ? CameraMove.Position : CameraPosition;
+            RefreshUi();
+        }
+
+        private void Update() => Tick(Time.unscaledDeltaTime);
+
+        // 캔버스 크기가 정해진 뒤(첫 프레임)에도 맞도록 매 프레임 지도 위치를 다시 맞춘다.
+        private void LateUpdate()
+        {
+            if (IsShown) ApplyCamera();
+        }
+
+        // ───────── 화면 ─────────
+
+        private void RefreshUi()
+        {
+            if (_root == null) return;
+            bool moving = IsCameraMoving;
+            _skipOverlay.gameObject.SetActive(moving);
+            _skipOverlay.transform.SetAsLastSibling();
+
+            foreach (var kv in _pins)
+            {
+                var state = GetPinState(kv.Key);
+                var pin = kv.Value;
+                Sprite sprite = null;
+                Color fallback = Color.gray;
+                if (layout != null)
+                {
+                    switch (state)
+                    {
+                        case LobbyPinState.Open:
+                            sprite = layout.pinOpen;
+                            fallback = new Color(1f, 0.8f, 0.3f);
+                            break;
+                        case LobbyPinState.Completed:
+                            sprite = layout.pinCompleted;
+                            fallback = new Color(0.5f, 0.8f, 0.4f);
+                            break;
+                        default:
+                            sprite = layout.pinLocked;
+                            break;
+                    }
+                }
+                AdUi.SetSprite(pin.Image, sprite, fallback);
+                pin.Image.preserveAspect = true;
+                pin.Button.interactable = state == LobbyPinState.Open && !moving;
+            }
+
+            bool comingSoon = TargetVillageId == null;
+            _comingSoon.gameObject.SetActive(comingSoon);
+            _comingSoonText.text = layout != null ? layout.comingSoonText : "다음 마을 준비 중";
+
+            _bubble.gameObject.SetActive(!comingSoon);
+            if (!comingSoon) _bubbleText.text = VillageName(TargetVillageId);
+        }
+
+        private string VillageName(string villageId)
+        {
+            var db = Database;
+            var row = db != null ? db.GetVillage(villageId) : null;
+            return row != null && !string.IsNullOrEmpty(row.Name) ? row.Name : villageId;
+        }
+
+        /// <summary>CameraPosition(지도 정규화 좌표)이 화면 가운데 오도록 지도를 옮긴다. 지도 밖이 보이지 않게 가장자리에서 멈춘다.</summary>
+        private void ApplyCamera()
+        {
+            if (_viewport == null || _mapContent == null) return;
+            var vp = _viewport.rect.size;
+            if (vp.x <= 0f || vp.y <= 0f) return;
+            float zoom = layout != null ? Mathf.Max(1f, layout.mapZoom) : 2f;
+            float aspect = 1f; // 높이 / 너비
+            var sprite = _mapImage != null ? _mapImage.sprite : null;
+            if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
+            var size = new Vector2(vp.x * zoom, vp.x * zoom * aspect);
+            _mapContent.sizeDelta = size;
+
+            var offset = new Vector2(-(CameraPosition.x - 0.5f) * size.x, -(CameraPosition.y - 0.5f) * size.y);
+            float maxX = Mathf.Max(0f, (size.x - vp.x) * 0.5f);
+            float maxY = Mathf.Max(0f, (size.y - vp.y) * 0.5f);
+            offset.x = Mathf.Clamp(offset.x, -maxX, maxX);
+            offset.y = Mathf.Clamp(offset.y, -maxY, maxY);
+            _mapContent.anchoredPosition = offset;
+        }
+
+        /// <summary>로비 화면을 만든다 (한 번만).</summary>
+        public void BuildUi()
+        {
+            if (_root != null) return;
+
+            _root = AdUi.Stretch("LobbyRoot", transform);
+            var canvas = _root.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = sortingOrder;
+            _root.gameObject.AddComponent<GraphicRaycaster>();
+            // 뒤쪽(보드 화면) 탭을 막는다.
+            AdUi.Image(_root, null, layout != null ? layout.backgroundColor : new Color(0.98f, 0.94f, 0.82f));
+
+            _viewport = AdUi.Stretch("MapViewport", _root);
+            _viewport.gameObject.AddComponent<RectMask2D>();
+
+            _mapContent = AdUi.Rect("MapContent", _viewport, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _mapContent.pivot = new Vector2(0.5f, 0.5f);
+            _mapContent.sizeDelta = new Vector2(2160f, 2160f);
+            _mapImage = AdUi.Image(AdUi.Stretch("Map", _mapContent), layout != null ? layout.mapSprite : null,
+                new Color(0.95f, 0.9f, 0.7f));
+            _mapImage.preserveAspect = true;
+            _mapImage.raycastTarget = false;
+
+            // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)
+            var guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
+            var guideImg = AdUi.Image(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
+            guideImg.preserveAspect = true;
+            guideImg.raycastTarget = false;
+            var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
+            AdUi.Image(nameTag, null, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false;
+            AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
+
+            _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.38f, 0.20f), new Vector2(0.98f, 0.30f));
+            AdUi.Image(_bubble, null, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false;
+            _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 48, Color.black);
+
+            // "다음 마을 준비 중" (볼륨 §3)
+            _comingSoon = AdUi.Rect("ComingSoon", _root, new Vector2(0.08f, 0.44f), new Vector2(0.92f, 0.56f));
+            AdUi.Image(_comingSoon, null, new Color(0f, 0f, 0f, 0.7f)).raycastTarget = false;
+            _comingSoonText = AdUi.Text(AdUi.Stretch("Text", _comingSoon), "", 64, Color.white);
+            _comingSoon.gameObject.SetActive(false);
+
+            // 카메라 이동 중에만 켜지는 전체 화면 탭 영역 (스킵)
+            var skip = AdUi.Stretch("LobbySkipOverlay", _root);
+            AdUi.Image(skip, null, new Color(0f, 0f, 0f, 0f));
+            _skipOverlay = skip.gameObject.AddComponent<Button>();
+            _skipOverlay.transition = Selectable.Transition.None;
+            _skipOverlay.onClick.AddListener(() => TapSkip());
+            skip.gameObject.SetActive(false);
+
+            _root.gameObject.SetActive(false);
+        }
+
+        /// <summary>villages.csv 의 마을마다 핀을 만든다 (지도 배치가 있는 마을만).</summary>
+        private void RebuildPins()
+        {
+            var db = Database;
+            if (db == null) return;
+            foreach (var v in db.Villages)
+            {
+                if (_pins.ContainsKey(v.VillageId)) continue;
+                if (layout == null || layout.GetPin(v.VillageId) == null)
+                {
+                    Debug.LogWarning($"[CatMergeTown] 로비 지도에 마을 {v.VillageId} 핀 위치가 없다 (LobbyLayout)");
+                    continue;
+                }
+                string id = v.VillageId;
+                var pos = layout.GetPin(id).mapPosition;
+                var rt = AdUi.Rect("Pin_" + id, _mapContent, pos, pos);
+                rt.pivot = new Vector2(0.5f, 0.05f); // 핀 끝이 마을 위치
+                rt.sizeDelta = layout.pinSize;
+                var img = AdUi.Image(rt, layout.pinLocked, Color.gray);
+                var btn = rt.gameObject.AddComponent<Button>();
+                btn.targetGraphic = img;
+                btn.onClick.AddListener(() => TapPin(id));
+                var labelRt = AdUi.Rect("Label", rt, new Vector2(-0.6f, -0.35f), new Vector2(1.6f, 0f));
+                var label = AdUi.Text(labelRt, VillageName(id), 36, new Color(0.35f, 0.25f, 0.2f));
+                _pins[id] = new PinView { Rect = rt, Image = img, Button = btn, Label = label };
+            }
+        }
+    }
+}
