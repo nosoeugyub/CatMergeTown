@@ -80,6 +80,153 @@ namespace CatMergeTown.Editor
             ApplyToSerializedTexts(font);
         }
 
+        /// <summary>
+        /// 한글 폰트 준비가 끝났는지 확인하고, 빠진 단계만 동기로 채운다 (TMP Essentials·글자 목록·폰트 에셋·기본 폰트).
+        /// 새로 받은 복사본에서 배치 모드 -runTests 만 돌려도 폰트가 준비되도록 EditMode 테스트 시작 전에 부른다.
+        /// 이미 다 있으면 아무것도 바꾸지 않는다. 준비가 끝나면 true.
+        /// </summary>
+        public static bool EnsureReady()
+        {
+            if (FindTmpSettings() == null)
+            {
+                ImportTmpEssentialsNow();
+                if (FindTmpSettings() == null)
+                {
+                    Debug.LogError("[CatMergeTown] TMP Essential Resources 를 가져오지 못했다.");
+                    return false;
+                }
+            }
+            MoveEssentialsIntoCatMergeTown();
+
+            if (!File.Exists(CatMergeTownFontCharset.ToFullPath(CatMergeTownFontCharset.HangulFile))
+                || !File.Exists(CatMergeTownFontCharset.ToFullPath(CatMergeTownFontCharset.SymbolFile)))
+            {
+                CatMergeTownFontCharset.WriteKsX1001Files();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            }
+
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            if (font == null)
+            {
+                font = BuildFontAsset();
+                if (font == null) return false;
+                Debug.Log($"[CatMergeTown] 한글 TMP 폰트 에셋 생성: {FontAssetPath} (글자 {font.characterTable.Count}개)");
+            }
+
+            var settings = FindTmpSettings();
+            var prop = settings != null ? new SerializedObject(settings).FindProperty("m_defaultFontAsset") : null;
+            if (prop != null && prop.objectReferenceValue != font) ApplyDefaultFont(font);
+            ApplyToSerializedTexts(font);
+            return true;
+        }
+
+        /// <summary>
+        /// TMP Essential Resources 를 동기로 가져온다. AssetDatabase.ImportPackage 는 끝나는 시점이 보장되지 않아(테스트 실행 중 등),
+        /// .unitypackage(gzip tar)를 바로 CatMergeTown/ThirdParty 아래에 푼다 (패키지에 든 GUID·meta 그대로).
+        /// </summary>
+        private static void ImportTmpEssentialsNow()
+        {
+            string package = EssentialsPackagePath();
+            if (package == null) return;
+            int written = ExtractUnityPackage(package, TmpEssentialsDefaultFolder, TmpEssentialsFolder);
+            Debug.Log($"[CatMergeTown] TMP Essential Resources 직접 풀기: 파일 {written}개 → {TmpEssentialsFolder}");
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static string EssentialsPackagePath()
+        {
+            var info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/" + TmpPackageName);
+            if (info == null)
+            {
+                Debug.LogError($"[CatMergeTown] {TmpPackageName} 패키지가 없다 (Packages/manifest.json 확인).");
+                return null;
+            }
+            string package = Path.Combine(info.resolvedPath, "Package Resources", "TMP Essential Resources.unitypackage");
+            if (File.Exists(package)) return package;
+            Debug.LogError("[CatMergeTown] TMP Essential Resources 패키지 파일이 없다: " + package);
+            return null;
+        }
+
+        /// <summary>
+        /// .unitypackage 를 풀어 프로젝트에 쓴다. 경로가 fromPrefix 로 시작하면 toPrefix 로 바꾼다.
+        /// 항목 형식: {guid}/pathname (에셋 경로), {guid}/asset (내용), {guid}/asset.meta.
+        /// </summary>
+        public static int ExtractUnityPackage(string packagePath, string fromPrefix, string toPrefix)
+        {
+            var entries = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, byte[]>>();
+            using (var file = File.OpenRead(packagePath))
+            using (var gz = new System.IO.Compression.GZipStream(file, System.IO.Compression.CompressionMode.Decompress))
+            {
+                var header = new byte[512];
+                string longName = null;
+                while (ReadExactly(gz, header, 512))
+                {
+                    if (header.All(b => b == 0)) break;
+                    string name = TarString(header, 0, 100);
+                    string prefix = TarString(header, 345, 155);
+                    if (longName != null) name = longName;
+                    else if (prefix.Length > 0) name = prefix + "/" + name;
+                    longName = null;
+                    string sizeText = TarString(header, 124, 12).Trim();
+                    long size = sizeText.Length == 0 ? 0 : Convert.ToInt64(sizeText, 8);
+                    char type = (char)header[156];
+                    var data = new byte[size];
+                    if (!ReadExactly(gz, data, (int)size)) break;
+                    long pad = (512 - size % 512) % 512;
+                    if (pad > 0) ReadExactly(gz, new byte[pad], (int)pad);
+
+                    if (type == 'L') { longName = Encoding.UTF8.GetString(data).TrimEnd('\0'); continue; }
+                    if (type != '0' && type != '\0') continue;
+                    var parts = name.Replace('\\', '/').TrimStart('.', '/').Split('/');
+                    if (parts.Length != 2) continue;
+                    if (!entries.TryGetValue(parts[0], out var e)) entries[parts[0]] = e = new System.Collections.Generic.Dictionary<string, byte[]>();
+                    e[parts[1]] = data;
+                }
+            }
+
+            string projectRoot = Path.GetDirectoryName(Application.dataPath);
+            int written = 0;
+            foreach (var e in entries.Values)
+            {
+                if (!e.TryGetValue("pathname", out var pn)) continue;
+                string assetPath = Encoding.UTF8.GetString(pn).Split('\n')[0].Trim();
+                if (assetPath.StartsWith(fromPrefix, StringComparison.Ordinal)) assetPath = toPrefix + assetPath.Substring(fromPrefix.Length);
+                string full = Path.Combine(projectRoot, assetPath);
+                if (e.TryGetValue("asset", out var content))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(full));
+                    File.WriteAllBytes(full, content);
+                    written++;
+                }
+                else Directory.CreateDirectory(full); // 폴더 항목
+                if (e.TryGetValue("asset.meta", out var meta))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(full));
+                    File.WriteAllBytes(full + ".meta", meta);
+                }
+            }
+            return written;
+        }
+
+        private static bool ReadExactly(Stream s, byte[] buffer, int count)
+        {
+            int read = 0;
+            while (read < count)
+            {
+                int n = s.Read(buffer, read, count - read);
+                if (n <= 0) return false;
+                read += n;
+            }
+            return true;
+        }
+
+        private static string TarString(byte[] header, int offset, int length)
+        {
+            int end = offset;
+            while (end < offset + length && header[end] != 0) end++;
+            return Encoding.ASCII.GetString(header, offset, end - offset);
+        }
+
         private static void ContinueAfterEssentials()
         {
             MoveEssentialsIntoCatMergeTown();
@@ -105,18 +252,8 @@ namespace CatMergeTown.Editor
 
         private static bool ImportTmpEssentials()
         {
-            var info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/" + TmpPackageName);
-            if (info == null)
-            {
-                Debug.LogError($"[CatMergeTown] {TmpPackageName} 패키지가 없다 (Packages/manifest.json 확인).");
-                return false;
-            }
-            string package = Path.Combine(info.resolvedPath, "Package Resources", "TMP Essential Resources.unitypackage");
-            if (!File.Exists(package))
-            {
-                Debug.LogError("[CatMergeTown] TMP Essential Resources 패키지 파일이 없다: " + package);
-                return false;
-            }
+            string package = EssentialsPackagePath();
+            if (package == null) return false;
             SessionState.SetBool(PendingKey, true);
             AssetDatabase.ImportPackage(package, false);
             AssetDatabase.Refresh();
@@ -216,7 +353,8 @@ namespace CatMergeTown.Editor
             {
                 var sb = new StringBuilder();
                 foreach (var cp in missing) sb.Append(CatMergeTownFontCharset.Describe((int)cp)).Append(' ');
-                Debug.LogError($"[CatMergeTown] 원본 폰트에 없는 글자 {missing.Length}개: {sb}");
+                // 경고만 남긴다 (테스트 시작 전 준비 단계에서 불려도 테스트 전체를 막지 않게). 빠진 글자는 KoreanFontTests 가 이름을 들어 실패시킨다.
+                Debug.LogWarning($"[CatMergeTown] 원본 폰트에 없는 글자 {missing.Length}개: {sb}");
             }
             return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
         }

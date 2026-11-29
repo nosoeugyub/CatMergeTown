@@ -26,7 +26,8 @@
   4. TMP Settings 기본 폰트 = 위 에셋, 씬·프리팹에 저장된 TMP_Text 폰트 교체
 - 문구만 바꿨으면 `CatMergeTown/Setup/Korean TMP Font - Rebuild Font Asset Only`.
 - 확인: EditMode `KoreanFontTests` (빠진 글자 0개, 모든 TMP_Text 가 한글 폰트).
-- TMP 는 TMP Settings 가 있어야 동작하므로, 새로 받은 프로젝트는 UI 테스트 전에 위 메뉴를 먼저 실행한다.
+- TMP 는 TMP Settings 가 있어야 동작한다. EditMode 테스트를 돌리면 시작 전에 `CatMergeTownTestSetup` 이 `CatMergeTownFontSetup.EnsureReady()` 로
+  빠진 것(TMP Essentials 를 `ThirdParty/TextMesh Pro` 에 직접 풀기·글자 목록·폰트 에셋·기본 폰트)만 채운다. 이미 있으면 아무것도 바꾸지 않는다.
 
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
