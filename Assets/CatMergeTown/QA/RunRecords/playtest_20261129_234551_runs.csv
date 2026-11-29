@@ -1,0 +1,3 @@
+﻿village_id,run_no,started_utc,completed,play_game_sec,production_total,production_by_gen,upper_tier_outputs,no_energy_taps,energy_zero_sec,energy_zero_count,cooldown_wait_sec,cooldown_by_gen,cooldown_ad_skips,selected_augments,rerolls_used
+V01,1,2027-01-15T08:00:00.0000000Z,1,2820,56,wheat_basket=40 tool_box=16,0,19,2220,22,720,wheat_basket=540s/4 tool_box=180s/1,0,,0
+V02,1,2027-01-15T08:04:42.0000000Z,1,4080,58,fruit_basket=30 yarn=28,0,30,3720,37,720,fruit_basket=360s/3 yarn=360s/2,0,,0
