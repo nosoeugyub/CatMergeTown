@@ -66,9 +66,13 @@ namespace CatMergeTown.Editor
             if (wasOpen && scene.isDirty) return;
             if (!wasOpen) scene = EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Additive);
 
-            bool has = false;
+            bool hasDirector = false, hasSettings = false;
             foreach (var go in scene.GetRootGameObjects())
-                if (go.GetComponentInChildren<GameAudioDirector>(true) != null) has = true;
+            {
+                if (go.GetComponentInChildren<GameAudioDirector>(true) != null) hasDirector = true;
+                if (go.GetComponentInChildren<SettingsScreenView>(true) != null) hasSettings = true;
+            }
+            bool has = hasDirector && hasSettings;
 
             if (!has && AddToScene(scene) != null)
             {
@@ -127,7 +131,39 @@ namespace CatMergeTown.Editor
             director.Title = title;
             director.Opening = opening;
             EditorUtility.SetDirty(director);
+
+            AddSettingsScreen(screen, lobby);
             return director;
+        }
+
+        public const string SettingsObjectName = "Settings";
+
+        /// <summary>설정 화면(소리 끄기, T-046)을 캔버스 바로 아래 전체 화면 오브젝트로 둔다 (있으면 아트만 다시 맞춘다).</summary>
+        public static SettingsScreenView AddSettingsScreen(BoardScreenController screen, LobbyScreenView lobby)
+        {
+            Transform canvas = null;
+            if (lobby != null) canvas = lobby.transform.parent;
+            if (canvas == null && screen != null) canvas = screen.transform.parent != null ? screen.transform.parent : screen.transform;
+            if (canvas == null)
+            {
+                Debug.LogWarning("[CatMergeTown] 캔버스를 찾지 못해 설정 화면을 넣지 못했다");
+                return null;
+            }
+
+            var existing = canvas.Find(SettingsObjectName);
+            var go = existing != null ? existing.gameObject : new GameObject(SettingsObjectName, typeof(RectTransform));
+            go.layer = canvas.gameObject.layer;
+            var rt = go.GetComponent<RectTransform>();
+            rt.SetParent(canvas, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var view = go.GetComponent<SettingsScreenView>();
+            if (view == null) view = go.AddComponent<SettingsScreenView>();
+            view.ButtonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + "UI/ui_btn_secondary.png");
+            rt.SetAsLastSibling(); // 그리는 순서는 Canvas sortingOrder(80)가 정한다
+            EditorUtility.SetDirty(view);
+            return view;
         }
 
         /// <summary>설정 에셋을 만든다. 이미 있으면 비어 있는 클립·그림만 채운다 (rebuild = 기본값으로 모두 다시 넣음).</summary>

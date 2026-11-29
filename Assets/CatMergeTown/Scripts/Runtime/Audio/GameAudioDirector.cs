@@ -24,6 +24,8 @@ namespace CatMergeTown.Audio
     /// - BGM: 타이틀·오프닝·로비 화면이면 로비 곡, 마을 진행 중이면 마을 곡. 화면이 바뀌면 곡을 바꾼다.
     /// 마을이 바뀌면 서비스 인스턴스가 새로 만들어지므로 매 프레임 참조를 비교해 다시 연결한다.
     /// 효과음·이펙트는 프레임 끝(LateUpdate)에 한 번에 정리해 같은 이벤트를 1회만 낸다.
+    /// T-046: 실제 재생은 ISoundPlayer(기본 AudioSourceSoundPlayer)에 맡기고, SoundSettings.Muted(설정 화면 소리 끄기)를
+    /// 재생기에 알려 BGM·SFX 를 함께 끈다. 사운드 ID → 클립 연결표는 AudioFxConfig.
     /// </summary>
     [DisallowMultipleComponent]
     public class GameAudioDirector : MonoBehaviour
@@ -54,12 +56,11 @@ namespace CatMergeTown.Audio
         private RestoreSceneView _restoreView;
         private RestoreService _restoreService;
 
-        // BGM
-        private AudioSource _sfxSource;
-        private AudioSource _bgmSource;
-        private AudioClip _targetBgmClip;
-        private bool _fadingOut;
-        private bool _fadingIn;
+        // 재생기·소리 설정 (T-046)
+        private ISoundPlayer _player;
+        private AudioSourceSoundPlayer _defaultPlayer;
+        private SoundSettings _settings;
+        private SoundSettings _subscribedSettings;
 
         public AudioFxConfig Config
         {
@@ -115,8 +116,39 @@ namespace CatMergeTown.Audio
         /// <summary>배경음을 바꾼 횟수 (테스트용).</summary>
         public int BgmChangeCount { get; private set; }
 
-        public AudioSource BgmSource => _bgmSource;
-        public AudioSource SfxSource => _sfxSource;
+        /// <summary>기본 재생기의 배경음 AudioSource (가짜 재생기를 넣었으면 null).</summary>
+        public AudioSource BgmSource => _defaultPlayer != null ? _defaultPlayer.BgmSource : null;
+        public AudioSource SfxSource => _defaultPlayer != null ? _defaultPlayer.SfxSource : null;
+
+        /// <summary>
+        /// 재생기 (T-046). 비워 두면 AudioSource 기본 재생기를 쓴다. 테스트는 Initialize 전에 가짜 재생기를 넣는다.
+        /// </summary>
+        public ISoundPlayer Player
+        {
+            get
+            {
+                EnsurePlayer();
+                return _player;
+            }
+            set
+            {
+                _player = value;
+                if (_player != null) _player.SetMuted(ActiveSettings.Muted);
+            }
+        }
+
+        /// <summary>소리 설정 (비우면 SoundSettings.Current). 끄면 BGM·SFX 모두 꺼진다.</summary>
+        public SoundSettings Settings
+        {
+            get => ActiveSettings;
+            set
+            {
+                _settings = value;
+                if (_initialized) SubscribeSettings();
+            }
+        }
+
+        private SoundSettings ActiveSettings => _settings ?? SoundSettings.Current;
 
         /// <summary>효과음 1개를 냈다 (재생 클립이 없어도 알린다).</summary>
         public event Action<SfxEvent> SfxPlayed;
@@ -152,7 +184,8 @@ namespace CatMergeTown.Audio
             _initialized = true;
             GameAudio.Active = this;
             _sfx.YieldButton = config == null || config.buttonSfxYieldsToEventSfx;
-            EnsureSources();
+            EnsurePlayer();
+            SubscribeSettings();
             FindMissingRefs();
             Sync();
             RefreshBgm();
@@ -168,23 +201,40 @@ namespace CatMergeTown.Audio
             SetOrders(null);
             SetRestoreView(null);
             SetRestoreService(null);
+            UnsubscribeSettings();
             _fx.Clear();
         }
 
-        private void EnsureSources()
+        private void EnsurePlayer()
         {
-            if (_sfxSource == null)
+            if (_player != null) return;
+            _defaultPlayer = new AudioSourceSoundPlayer(gameObject);
+            _player = _defaultPlayer;
+            _player.SetMuted(ActiveSettings.Muted);
+        }
+
+        private void SubscribeSettings()
+        {
+            var s = ActiveSettings;
+            if (!ReferenceEquals(_subscribedSettings, s))
             {
-                _sfxSource = gameObject.AddComponent<AudioSource>();
-                _sfxSource.playOnAwake = false;
+                UnsubscribeSettings();
+                _subscribedSettings = s;
+                _subscribedSettings.Changed += OnMutedChanged;
             }
-            if (_bgmSource == null)
-            {
-                _bgmSource = gameObject.AddComponent<AudioSource>();
-                _bgmSource.playOnAwake = false;
-                _bgmSource.loop = true;
-                _bgmSource.volume = 0f;
-            }
+            OnMutedChanged(s.Muted);
+        }
+
+        private void UnsubscribeSettings()
+        {
+            if (_subscribedSettings != null) _subscribedSettings.Changed -= OnMutedChanged;
+            _subscribedSettings = null;
+        }
+
+        private void OnMutedChanged(bool muted)
+        {
+            EnsurePlayer();
+            _player.SetMuted(muted);
         }
 
         private void FindMissingRefs()
@@ -319,11 +369,11 @@ namespace CatMergeTown.Audio
         public void FlushSfx()
         {
             if (_sfx.PendingCount == 0) return;
+            EnsurePlayer();
             foreach (var evt in _sfx.Flush())
             {
                 var entry = config != null ? config.GetSfx(evt) : null;
-                if (entry != null && entry.clip != null && _sfxSource != null && Application.isPlaying)
-                    _sfxSource.PlayOneShot(entry.clip, entry.volume);
+                _player.PlaySfx(evt, entry != null ? entry.clip : null, entry != null ? entry.volume : 1f);
                 SfxPlayed?.Invoke(evt);
             }
         }
@@ -364,49 +414,17 @@ namespace CatMergeTown.Audio
         {
             CurrentBgm = track;
             BgmChangeCount++;
-            _targetBgmClip = config != null ? config.GetBgm(track) : null;
-            EnsureSources();
-            float fade = config != null ? config.bgmFadeSec : 0f;
-            if (fade <= 0f || _bgmSource.clip == null || !_bgmSource.isPlaying)
-            {
-                ApplyBgmClip();
-                _bgmSource.volume = BgmVolume;
-                _fadingOut = _fadingIn = false;
-            }
-            else
-            {
-                _fadingOut = true;
-                _fadingIn = false;
-            }
+            EnsurePlayer();
+            // 같은 곡이면 여기까지 오지 않는다 → 같은 BGM 을 두 번 겹쳐 틀지 않는다 (재생기는 AudioSource 1개에서 곡을 바꾼다).
+            _player.PlayBgm(track, config != null ? config.GetBgm(track) : null,
+                config != null ? config.bgmVolume : 1f, config != null ? config.bgmFadeSec : 0f);
             BgmChanged?.Invoke(track);
-        }
-
-        private float BgmVolume => config != null ? config.bgmVolume : 1f;
-
-        private void ApplyBgmClip()
-        {
-            _bgmSource.clip = _targetBgmClip;
-            _bgmSource.loop = true;
-            if (_targetBgmClip != null && Application.isPlaying) _bgmSource.Play();
-            else _bgmSource.Stop();
         }
 
         private void TickBgm(float dt)
         {
-            if (_bgmSource == null || (!_fadingOut && !_fadingIn)) return;
-            float half = Mathf.Max(0.01f, (config != null ? config.bgmFadeSec : 0f) * 0.5f);
-            float step = BgmVolume * dt / half;
-            if (_fadingOut)
-            {
-                _bgmSource.volume = Mathf.Max(0f, _bgmSource.volume - step);
-                if (_bgmSource.volume > 0f) return;
-                ApplyBgmClip();
-                _fadingOut = false;
-                _fadingIn = true;
-                return;
-            }
-            _bgmSource.volume = Mathf.Min(BgmVolume, _bgmSource.volume + step);
-            if (_bgmSource.volume >= BgmVolume) _fadingIn = false;
+            EnsurePlayer();
+            _player.Tick(dt);
         }
     }
 }

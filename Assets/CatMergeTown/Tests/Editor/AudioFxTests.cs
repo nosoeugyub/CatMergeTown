@@ -45,6 +45,7 @@ namespace CatMergeTown.Tests
         private double _now = 1_800_000_000d;
         private readonly List<Object> _cleanup = new List<Object>();
         private GameAudioDirector _director;
+        private FakeSoundPlayer _player; // T-046: 재생 요청을 가짜 재생기로 확인
 
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
@@ -92,6 +93,9 @@ namespace CatMergeTown.Tests
             _director.Config = _fxConfig;
             _director.Screen = screen;
             _director.HookAllButtons = false;
+            _director.Settings = new SoundSettings(new MemorySoundSettingsStore());
+            _player = new FakeSoundPlayer();
+            _director.Player = _player;
             _director.Initialize(); // EditMode 에서는 OnEnable 이 돌지 않는다
             return _director;
         }
@@ -173,11 +177,22 @@ namespace CatMergeTown.Tests
 
         private Dictionary<SfxEvent, int> Flush()
         {
-            var played = new Dictionary<SfxEvent, int>();
-            System.Action<SfxEvent> h = e => played[e] = (played.TryGetValue(e, out var n) ? n : 0) + 1;
+            var notified = new Dictionary<SfxEvent, int>();
+            System.Action<SfxEvent> h = e => notified[e] = (notified.TryGetValue(e, out var n) ? n : 0) + 1;
+            int before = _player.Sfx.Count;
             _director.SfxPlayed += h;
             _director.FlushSfx();
             _director.SfxPlayed -= h;
+
+            // 사운드 서비스(가짜 재생기)가 실제로 받은 재생 요청
+            var played = new Dictionary<SfxEvent, int>();
+            for (int i = before; i < _player.Sfx.Count; i++)
+            {
+                var e = _player.Sfx[i];
+                played[e] = (played.TryGetValue(e, out var n) ? n : 0) + 1;
+                Assert.AreSame(_fxConfig.GetSfx(e).clip, _player.SfxClips[i], $"{e}: 연결표의 클립으로 요청");
+            }
+            CollectionAssert.AreEquivalent(notified, played, "알림과 재생 요청이 같다");
             return played;
         }
 
@@ -460,7 +475,7 @@ namespace CatMergeTown.Tests
             boot.Boot(new GameSaveService(new MemorySaveStorage()), _db, () => GameTime.Now);
             d.Sync();
             Assert.AreEqual(BgmTrack.Village, d.RefreshBgm(), "처음 실행 = 마을 1 보드 → 마을 BGM");
-            Assert.AreSame(_fxConfig.villageBgm, d.BgmSource.clip);
+            Assert.AreSame(_fxConfig.villageBgm, _player.LastBgmClip);
 
             // 마을 1 완료 → 로비
             var orders = screen.Orders;
@@ -475,7 +490,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(screen.LeaveCompletedVillage());
             Assert.IsTrue(lobby.IsShown);
             Assert.AreEqual(BgmTrack.Lobby, d.RefreshBgm(), "로비 → 로비 BGM");
-            Assert.AreSame(_fxConfig.lobbyBgm, d.BgmSource.clip, "재생 중이 아니면 페이드 없이 바로 교체");
+            Assert.AreSame(_fxConfig.lobbyBgm, _player.LastBgmClip, "로비 BGM 클립");
 
             // 로비에서 마을 2 입장
             lobby.TapSkip();
@@ -486,6 +501,7 @@ namespace CatMergeTown.Tests
 
             CollectionAssert.AreEqual(new[] { BgmTrack.Village, BgmTrack.Lobby, BgmTrack.Village }, changes);
             Assert.AreEqual(3, d.BgmChangeCount);
+            CollectionAssert.AreEqual(changes, _player.Bgm, "재생기도 바뀔 때만 1번씩 (같은 BGM 겹쳐 틀지 않음)");
             lobby.Detach();
         }
 
