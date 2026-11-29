@@ -44,9 +44,23 @@ namespace CatMergeTown.Opening
         /// <summary>번개 흰 화면 알파 0~1 (T-083). 번개가 없으면 0.</summary>
         public readonly float FlashAlpha;
 
+        /// <summary>
+        /// 오프닝 화면 전체(컷·검은 바탕) 알파 (T-084). 1 = 오프닝이 화면을 덮음, 0 = 아래 보드 화면이 다 드러남.
+        /// revealBoard 컷의 revealBoardAt 뒤 boardRevealSec 동안 1→0.
+        /// </summary>
+        public readonly float CoverAlpha;
+
+        /// <summary>첫 생산기 반짝임 진행 0~1 (T-084). 재생 중이 아니면 -1.</summary>
+        public readonly float SparkleProgress;
+
+        public bool IsSparkling => SparkleProgress >= 0f;
+
         public OpeningFrame(int cut, int prev, bool finished, float local, float progress, float scale,
-            Vector2 shake, float cutAlpha, float prevAlpha, int line, bool rain = false, float flashAlpha = 0f)
+            Vector2 shake, float cutAlpha, float prevAlpha, int line, bool rain = false, float flashAlpha = 0f,
+            float coverAlpha = 1f, float sparkleProgress = -1f)
         {
+            CoverAlpha = coverAlpha;
+            SparkleProgress = sparkleProgress;
             Rain = rain;
             FlashAlpha = flashAlpha;
             CutIndex = cut;
@@ -72,6 +86,8 @@ namespace CatMergeTown.Opening
     /// - 전환: 컷 시작 transitionSec 동안 Fade = 새 컷 0→1 (앞 컷 안 보임), Dissolve = 앞 컷 1→0·새 컷 0→1.
     /// - 대사 줄: 컷 길이를 줄 수로 똑같이 나눠 차례로 넘긴다.
     /// - T-083 비: 지금 컷의 rain. 번개: lightningTimes 마다 흰 화면 알파를 lightningRiseSec 동안 올렸다가 lightningFallSec 동안 내린다.
+    /// - T-084 보드 드러남: revealBoard 컷의 revealBoardAt 뒤 boardRevealSec 동안 CoverAlpha 1→0.
+    ///   반짝임: sparkle 컷의 sparkleAt 뒤 sparkleDurationSec 동안 SparkleProgress 0→1 (그 밖에는 -1).
     /// </summary>
     public sealed class OpeningTimeline
     {
@@ -200,8 +216,54 @@ namespace CatMergeTown.Opening
 
             bool rain = !finished && page != null && page.rain;
             float flash = finished ? 0f : FlashAlphaAt(cut, local);
+            float cover = CoverAlphaAt(cut, local);
+            float sparkle = finished ? -1f : SparkleProgressAt(cut, local);
             return new OpeningFrame(cut, prev, finished, local, progress, ScaleOf(page, progress),
-                ShakeOf(page, local), cutAlpha, prevAlpha, LineIndexAt(cut, local), rain, flash);
+                ShakeOf(page, local), cutAlpha, prevAlpha, LineIndexAt(cut, local), rain, flash, cover, sparkle);
+        }
+
+        /// <summary>컷 길이가 duration 보다 줄었을 때 컷 안 시각 t 를 같은 비율로 당긴 값 (번개·보드 드러남·반짝임 공용).</summary>
+        private float ScaledLocal(int cut, float t)
+        {
+            var page = Pages[cut];
+            float len = _lengths[cut];
+            float ratio = page != null && page.duration > 0f ? len / page.duration : 1f;
+            return Mathf.Max(0f, t) * ratio;
+        }
+
+        /// <summary>
+        /// 컷 cut 안 local 초의 오프닝 화면 알파 (T-084). revealBoard 컷에서 revealBoardAt(비율 보정) 뒤
+        /// boardRevealSec 동안 1→0, 그 뒤 0. 다른 컷은 1.
+        /// </summary>
+        public float CoverAlphaAt(int cut, float local)
+        {
+            var page = cut >= 0 && cut < CutCount ? Pages[cut] : null;
+            if (page == null || !page.revealBoard) return 1f;
+            float start = ScaledLocal(cut, page.revealBoardAt);
+            if (local < start) return 1f;
+            float len = Mathf.Max(0f, Settings.boardRevealSec);
+            if (len <= 0f) return 0f;
+            return Mathf.Clamp01(1f - (local - start) / len);
+        }
+
+        /// <summary>반짝임 시작 시각 (컷 시작 뒤 초, 비율 보정). 반짝임이 없거나 컷 길이 밖이면 -1.</summary>
+        public float SparkleStartOf(int cut)
+        {
+            var page = cut >= 0 && cut < CutCount ? Pages[cut] : null;
+            if (page == null || !page.sparkle) return -1f;
+            float s = ScaledLocal(cut, page.sparkleAt);
+            return s < _lengths[cut] ? s : -1f;
+        }
+
+        /// <summary>컷 cut 안 local 초의 반짝임 진행 0~1 (T-084). 재생 전·후이면 -1.</summary>
+        public float SparkleProgressAt(int cut, float local)
+        {
+            float start = SparkleStartOf(cut);
+            if (start < 0f || local < start) return -1f;
+            float dur = Mathf.Max(0f, Settings.sparkleDurationSec);
+            if (dur <= 0f) return -1f;
+            float p = (local - start) / dur;
+            return p < 1f ? p : -1f;
         }
 
         /// <summary>

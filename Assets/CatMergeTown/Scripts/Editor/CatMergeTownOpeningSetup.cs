@@ -2,6 +2,7 @@ using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Opening;
 using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -48,6 +49,12 @@ namespace CatMergeTown.Editor
             "Characters/N01_보리_기본",
             null,
         };
+
+        /// <summary>보드 배경 컷(⑤)이 그리는 마을 = 튜토리얼 마을 (마을 1, T-084).</summary>
+        public static string BoardVillageId => TutorialScript.DefaultInstance.villageId;
+
+        /// <summary>첫 생산기 반짝임 그림 (T-041).</summary>
+        private const string SparklePath = "Effects/fx_sparkle";
 
         // 컷 4 (index 3) 보리 대사 2줄의 표정: 기본 → 웃음.
         private const int BoriPageIndex = 3;
@@ -149,6 +156,15 @@ namespace CatMergeTown.Editor
                     for (int l = 0; l < page.lines.Count && l < BoriLinePortraits.Length; l++)
                         if (relink || page.lines[l].portrait == null) page.lines[l].portrait = Load(BoriLinePortraits[l]);
             }
+            // 보드로 이어지기 (T-084): 보드 화면과 같은 배경 세트를 쓰고, 보드 배경 컷의 cut 도 마을 1 보드 배경과 같은 에셋으로 맞춘다.
+            var backgrounds = AssetDatabase.LoadAssetAtPath<BoardBackgroundSet>(CatMergeTownBoardBackgroundSetup.BackgroundSetPath);
+            if (backgrounds == null) backgrounds = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
+            asset.boardBackgrounds = backgrounds;
+            var village1Background = backgrounds != null ? backgrounds.GetBackground(BoardVillageId) : null;
+            foreach (var page in asset.pages)
+                if (page != null && page.useBoardBackground && village1Background != null) page.cut = village1Background;
+            if (relink || asset.sparkleSprite == null) asset.sparkleSprite = Load(SparklePath);
+
             if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");
             if (relink || asset.buttonSprite == null) asset.buttonSprite = Load("UI/ui_btn_secondary");
             // 천둥 효과음 자리 (T-083): 파일이 생기면 연결, 없으면 null → 소리 없이 번쩍임만.
@@ -207,6 +223,12 @@ namespace CatMergeTown.Editor
             view.Title = title;
             view.Script = script;
             view.Config = source != null ? source.config : null;
+            // 오프닝 다음 화면(ExitScreen) 확인용 (T-084). 없으면 플레이 시 씬에서 찾는다.
+            foreach (var go in scene.GetRootGameObjects())
+            {
+                if (view.Lobby == null) view.Lobby = go.GetComponentInChildren<LobbyScreenView>(true);
+                if (view.Tutorial == null) view.Tutorial = go.GetComponentInChildren<TutorialGuideView>(true);
+            }
             EditorUtility.SetDirty(view);
 
             // 그리는 순서는 Canvas sortingOrder (완료 60 < 오프닝 95 < 타이틀 100). 계층에서는 타이틀 바로 앞에 둔다.

@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using CatMergeTown.Ads;
+using CatMergeTown.Board;
 using CatMergeTown.Data;
+using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +23,10 @@ namespace CatMergeTown.Opening
     /// - T-083: rain 컷에서만 비 파티클(OpeningRainEffect)을 켜고, 번개 시각(lightningTimes)에 흰 화면을 짧게 번쩍인다.
     ///   번개마다 천둥 효과음 자리(OpeningScript.thunderClip, 비면 소리 없이 넘어감). 둘 다 대사 상자 아래에 그린다.
     /// - 화면 탭으로 넘기기는 OpeningScript.Playback.tapAdvances 가 켜져 있을 때만 (결정 전 기본: 자동 재생만). [스킵] = 즉시 끝.
+    /// - T-084: useBoardBackground 컷(⑤)은 오프닝이 이어지는 보드 마을의 배경(BoardBackgroundSet, 보드 화면과 같은 에셋)을
+    ///   보드 화면과 같은 방식(AspectRatioFitter Envelope + 덮개 색)으로 그린다. revealBoard 시각부터 오프닝 화면이 투명해져
+    ///   같은 배경 위에 보드 화면(첫 생산기)이 드러나고, sparkle 시각에 첫 생산기(가장 먼저 놓인 생산기 조각) 자리에서
+    ///   fx_sparkle 을 재생한 뒤 닫힌다. 닫히면 로비를 거치지 않고 마을 1 보드 + 튜토리얼 1단계가 보인다 (ExitScreen 으로 확인).
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 보드·로비·완료 화면보다 위, 타이틀보다 아래에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -32,18 +39,31 @@ namespace CatMergeTown.Opening
         [Tooltip("선택: GameSaveBootstrap 에 데이터가 없을 때 쓰는 설정 (오프닝 길이·스킵)")]
         [SerializeField] private GameConfig config;
 
+        [Tooltip("선택: 오프닝이 끝난 뒤 화면(ExitScreen)을 정할 때 보는 로비. 비우면 씬에서 찾는다")]
+        [SerializeField] private LobbyScreenView lobby;
+
+        [Tooltip("선택: 오프닝이 끝난 뒤 화면(ExitScreen)을 정할 때 보는 튜토리얼 안내. 비우면 씬에서 찾는다")]
+        [SerializeField] private TutorialGuideView tutorial;
+
         [Tooltip("보드(0)·로비(50)·마을 완료(60)·가짜 광고(90) 위, 타이틀(100) 아래")]
         [SerializeField] private int sortingOrder = 95;
 
-        /// <summary>컷 한 장을 그리는 층 (배경색·컷 그림·스탠딩). 전환 중에는 앞 컷 층과 지금 컷 층을 겹친다.</summary>
+        /// <summary>컷 한 장을 그리는 층 (배경색·컷 그림·보드 덮개·스탠딩). 전환 중에는 앞 컷 층과 지금 컷 층을 겹친다.</summary>
         private sealed class Layer
         {
             public RectTransform Root, PortraitRt;
             public CanvasGroup Group;
-            public Image Backdrop, Cut, Portrait;
+            public Image Backdrop, Cut, Dim, Portrait;
+            public AspectRatioFitter CutFitter;
         }
 
-        private RectTransform _root, _stage, _textBox;
+        private RectTransform _root, _stage, _textBox, _sparkleRt;
+        private CanvasGroup _stageGroup;
+        private Image _sparkle;
+        private RectTransform _sparkleTarget;
+        private bool _wasSparkling;
+        private BoardBackgroundSet _sceneBackgrounds;
+        private bool _sceneBackgroundsSearched;
         private Image _background;
         private Layer _prevLayer, _curLayer;
         private Image _cut;
@@ -73,6 +93,41 @@ namespace CatMergeTown.Opening
         public TitleScreenView Title { get => title; set => title = value; }
         public OpeningScript Script { get => script; set => script = value; }
         public GameConfig Config { get => config; set => config = value; }
+        public LobbyScreenView Lobby { get => lobby; set => lobby = value; }
+        public TutorialGuideView Tutorial { get => tutorial; set => tutorial = value; }
+
+        /// <summary>
+        /// 오프닝이 끝난 뒤 보이는 화면 (T-084). 끝나기 전·재생하지 않았으면 None.
+        /// 첫 실행에서는 VillageBoardTutorial (마을 1 머지 보드 + 튜토리얼 1단계).
+        /// </summary>
+        public OpeningExitScreen ExitScreen { get; private set; }
+
+        /// <summary>오프닝이 이어지는 보드 (GameSaveBootstrap 의 BoardView). 없으면 null.</summary>
+        public BoardView TargetBoard => boot != null ? boot.Board : null;
+
+        /// <summary>지금 컷 층에 그린 그림 (컷 그림 또는 보드 배경). 없으면 null.</summary>
+        public Sprite CurrentCutSprite => IsShowingCut ? _cut.sprite : null;
+
+        /// <summary>지금 컷을 보드 화면과 같은 방식(꽉 채움 + 덮개)으로 그리고 있다.</summary>
+        public bool IsShowingBoardBackground => _curLayer != null && _curLayer.Dim.enabled;
+
+        /// <summary>지금 컷 층의 보드 덮개 색 (보드 배경 컷이 아니면 투명).</summary>
+        public Color CurrentDimColor => IsShowingBoardBackground ? _curLayer.Dim.color : Color.clear;
+
+        /// <summary>오프닝 화면 전체 알파 (1 = 덮음, 0 = 아래 보드 화면이 다 보임).</summary>
+        public float CoverAlpha => _stageGroup != null ? _stageGroup.alpha : 1f;
+
+        /// <summary>첫 생산기 반짝임이 보이는 중이다.</summary>
+        public bool IsSparkleVisible => _sparkleRt != null && _sparkleRt.gameObject.activeSelf;
+
+        /// <summary>반짝임이 붙은 생산기 조각 (없으면 null).</summary>
+        public RectTransform SparkleTarget => _sparkleTarget;
+
+        /// <summary>반짝임 그림 RectTransform (테스트·디버그용, BuildUi 전에는 null).</summary>
+        public RectTransform SparkleRect => _sparkleRt;
+
+        /// <summary>반짝임을 재생한 횟수 (생산기 자리를 찾아 실제로 띄웠을 때만 센다).</summary>
+        public int SparklePlayCount { get; private set; }
 
         public OpeningPlayer Player { get; private set; }
         public bool IsPlaying => Player != null && !Player.IsFinished;
@@ -109,6 +164,8 @@ namespace CatMergeTown.Opening
         {
             if (boot == null) boot = FindObjectOfType<GameSaveBootstrap>();
             if (title == null) title = FindObjectOfType<TitleScreenView>();
+            if (lobby == null) lobby = FindObjectOfType<LobbyScreenView>();
+            if (tutorial == null) tutorial = FindObjectOfType<TutorialGuideView>();
             if (boot == null || !boot.IsBooted) return;
             TryAutoPlay();
         }
@@ -153,6 +210,9 @@ namespace CatMergeTown.Opening
                 : OpeningScript.DefaultPages();
 
             BuildUi();
+            ExitScreen = OpeningExitScreen.None;
+            _sparkleTarget = null;
+            _wasSparkling = false;
             Player = new OpeningPlayer(pages, duration, skippable, Settings);
             Player.Finished += OnPlayerFinished;
             Player.Lightning += OnLightning;
@@ -217,8 +277,109 @@ namespace CatMergeTown.Opening
         {
             if (_rain != null) _rain.SetVisible(false);
             if (_flash != null) _flash.enabled = false;
+            if (_sparkleRt != null) _sparkleRt.gameObject.SetActive(false);
             if (_root != null) _root.gameObject.SetActive(false);
+            ExitScreen = ResolveExitScreen();
             Finished?.Invoke(Player != null && Player.WasSkipped);
+        }
+
+        /// <summary>지금 화면 상태(로비 표시·보드 마을·튜토리얼 단계)로 오프닝 다음 화면을 정한다 (T-084).</summary>
+        public OpeningExitScreen ResolveExitScreen()
+        {
+            var board = TargetBoard;
+            string tutorialVillage = tutorial != null ? tutorial.Script.villageId : TutorialScript.DefaultInstance.villageId;
+            TutorialStep step;
+            if (tutorial != null && tutorial.Flow != null) step = tutorial.Flow.IsActive ? tutorial.Flow.Step : TutorialStep.Done;
+            else step = boot != null && boot.IsBooted ? (TutorialStep)boot.Save.Data.tutorialStep : TutorialStep.NotStarted;
+            return OpeningRules.ExitScreen(lobby != null && lobby.IsShown, board != null ? board.VillageId : null,
+                board != null && board.Model != null, tutorialVillage, step);
+        }
+
+        // ───────── 보드 배경 컷·첫 생산기 반짝임 (T-084) ─────────
+
+        /// <summary>보드 배경 컷이 쓸 배경 세트: 대본 에셋 → 씬의 BoardBackgroundView 순서.</summary>
+        private BoardBackgroundSet ResolveBackgrounds()
+        {
+            if (script != null && script.boardBackgrounds != null) return script.boardBackgrounds;
+            if (!_sceneBackgroundsSearched)
+            {
+                _sceneBackgroundsSearched = true;
+                var bgView = FindObjectOfType<BoardBackgroundView>();
+                _sceneBackgrounds = bgView != null ? bgView.Backgrounds : null;
+            }
+            return _sceneBackgrounds;
+        }
+
+        /// <summary>
+        /// 장면 page 에 그릴 그림. useBoardBackground 이면 오프닝이 이어지는 보드 마을(보드가 없으면 튜토리얼 마을)의
+        /// 보드 배경(보드 화면과 같은 에셋), 못 찾으면 page.cut.
+        /// </summary>
+        public Sprite CutSpriteFor(OpeningScript.Page page)
+        {
+            if (page == null) return null;
+            if (!page.useBoardBackground) return page.cut;
+            var set = ResolveBackgrounds();
+            var sprite = set != null ? set.GetBackground(BoardBackgroundVillageId) : null;
+            return sprite != null ? sprite : page.cut;
+        }
+
+        /// <summary>보드 배경 컷이 그릴 마을: 보드에 연결된 마을, 없으면 튜토리얼 마을(마을 1).</summary>
+        public string BoardBackgroundVillageId
+        {
+            get
+            {
+                var board = TargetBoard;
+                if (board != null && !string.IsNullOrEmpty(board.VillageId)) return board.VillageId;
+                return tutorial != null ? tutorial.Script.villageId : TutorialScript.DefaultInstance.villageId;
+            }
+        }
+
+        /// <summary>첫 생산기: 보드에서 가장 먼저 놓인(조각 번호가 가장 작은) 생산기 조각. 없으면 null.</summary>
+        public RectTransform FindFirstGenerator()
+        {
+            var board = TargetBoard;
+            if (board == null || board.PieceViews == null) return null;
+            RectTransform best = null;
+            int bestId = int.MaxValue;
+            foreach (var kv in board.PieceViews)
+            {
+                var v = kv.Value;
+                if (v == null || v.Piece == null || !v.Piece.IsGenerator) continue;
+                if (kv.Key < bestId)
+                {
+                    bestId = kv.Key;
+                    best = (RectTransform)v.transform;
+                }
+            }
+            return best;
+        }
+
+        private void ApplySparkle(float progress)
+        {
+            bool on = progress >= 0f && script != null && script.sparkleSprite != null;
+            if (on && !_wasSparkling)
+            {
+                _sparkleTarget = FindFirstGenerator();
+                if (_sparkleTarget != null) SparklePlayCount++;
+            }
+            _wasSparkling = progress >= 0f;
+            on &= _sparkleTarget != null;
+            _sparkleRt.gameObject.SetActive(on);
+            if (!on) return;
+
+            var s = Settings;
+            _sparkle.sprite = script.sparkleSprite;
+            // 생산기 조각 가운데를 오프닝 화면 좌표로 옮긴다 (같은 캔버스 안).
+            Vector3 world = _sparkleTarget.TransformPoint(_sparkleTarget.rect.center);
+            _sparkleRt.localPosition = _root.InverseTransformPoint(world);
+            float size = Mathf.Max(1f, Mathf.Min(_sparkleTarget.rect.width, _sparkleTarget.rect.height) * s.sparkleSizeScale);
+            _sparkleRt.sizeDelta = new Vector2(size, size);
+            float t = Mathf.Clamp01(progress);
+            float ease = 1f - (1f - t) * (1f - t);
+            float scale = Mathf.Lerp(s.sparkleStartScale, s.sparkleEndScale, ease);
+            _sparkleRt.localScale = new Vector3(scale, scale, 1f);
+            _sparkleRt.localEulerAngles = new Vector3(0f, 0f, -s.sparkleSpinDeg * t);
+            _sparkle.color = new Color(1f, 1f, 1f, 1f - t);
         }
 
         /// <summary>지금 시간의 타임라인 값(컷·줄·줌·흔들림·전환 알파)대로 화면을 맞춘다.</summary>
@@ -256,16 +417,42 @@ namespace CatMergeTown.Opening
             _flash.color = fc;
             _flash.enabled = frame.FlashAlpha > 0f;
 
+            // 보드 드러남 (T-084): 컷 층·검은 바탕을 함께 투명하게 → 같은 배경 위의 보드 화면이 보인다.
+            _stageGroup.alpha = frame.CoverAlpha;
+            _background.color = new Color(0f, 0f, 0f, frame.CoverAlpha);
+
+            // 첫 생산기 반짝임 (T-084)
+            ApplySparkle(frame.SparkleProgress);
+
             ShowText(line);
         }
 
-        /// <summary>층 하나에 컷 그림(없으면 배경색) + 스탠딩을 맞춘다.</summary>
-        private static void ShowPageOn(Layer layer, OpeningScript.Page page, OpeningScript.Line line)
+        /// <summary>층 하나에 컷 그림(없으면 배경색) + 스탠딩을 맞춘다. 보드 배경 컷은 보드 화면과 같은 방식으로 그린다.</summary>
+        private void ShowPageOn(Layer layer, OpeningScript.Page page, OpeningScript.Line line)
         {
-            bool hasCut = page.HasCut;
+            var sprite = CutSpriteFor(page);
+            bool hasCut = sprite != null;
             layer.Cut.gameObject.SetActive(hasCut);
-            if (hasCut) layer.Cut.sprite = page.cut;
+            if (hasCut) layer.Cut.sprite = sprite;
             layer.Backdrop.enabled = !hasCut;
+
+            // 보드 배경 컷: BoardBackgroundView 와 같이 비율을 지키며 화면을 꽉 채우고(Envelope) 같은 덮개 색을 얹는다 → 보드 첫 프레임과 이음매 없음.
+            bool boardStyle = hasCut && page.useBoardBackground;
+            var cutRt = (RectTransform)layer.Cut.transform;
+            if (boardStyle)
+            {
+                if (sprite.rect.height > 0f) layer.CutFitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+                layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                layer.CutFitter.enabled = true;
+            }
+            else if (layer.CutFitter.enabled)
+            {
+                layer.CutFitter.enabled = false;
+                BoardBackgroundView.Stretch(cutRt);
+            }
+            var set = boardStyle ? ResolveBackgrounds() : null;
+            layer.Dim.enabled = boardStyle;
+            if (boardStyle) layer.Dim.color = set != null ? set.dimColor : Color.clear;
 
             // 스탠딩: 컷 그림이 없으면 줄(없으면 장면) 스탠딩. 컷 그림이 있으면 대사 줄(lines)에 표정이 따로 있을 때만 겹친다 (T-082 표정 바꾸기).
             Sprite portrait = null;
@@ -305,6 +492,9 @@ namespace CatMergeTown.Opening
 
             // 무대 (흔들림 오프셋) 안에 앞 컷 층·지금 컷 층 (지금 컷이 위)
             _stage = AdUi.Stretch("Stage", _root);
+            _stageGroup = _stage.gameObject.AddComponent<CanvasGroup>();
+            _stageGroup.blocksRaycasts = false;
+            _stageGroup.interactable = false;
             var backColor = script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f);
             _prevLayer = BuildLayer("PrevCut", _stage, backColor);
             _curLayer = BuildLayer("CurrentCut", _stage, backColor);
@@ -317,6 +507,14 @@ namespace CatMergeTown.Opening
             _flash.raycastTarget = false;
             _flash.enabled = false;
             _rain = new OpeningRainEffect(_root, Settings);
+
+            // 첫 생산기 반짝임 (T-084): 컷 층 위 (보드가 드러난 뒤에도 보이게 무대 밖), 대사 상자 아래.
+            _sparkleRt = AdUi.Rect("FirstGeneratorSparkle", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _sparkleRt.pivot = new Vector2(0.5f, 0.5f);
+            _sparkle = AdUi.Image(_sparkleRt, null, Color.white);
+            _sparkle.preserveAspect = true;
+            _sparkle.raycastTarget = false;
+            _sparkleRt.gameObject.SetActive(false);
 
             // 대사 상자
             var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));
@@ -353,7 +551,17 @@ namespace CatMergeTown.Opening
             layer.Cut.color = Color.white;
             layer.Cut.preserveAspect = true;
             layer.Cut.raycastTarget = false;
+            layer.CutFitter = cutRt.gameObject.AddComponent<AspectRatioFitter>();
+            layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            layer.CutFitter.enabled = false;
             cutRt.gameObject.SetActive(false);
+
+            // 보드 배경 컷의 덮개 (BoardBackgroundView.Dim 과 같은 색, T-084)
+            var dimRt = AdUi.Stretch("Dim", layer.Root);
+            layer.Dim = AdUi.Image(dimRt, null, Color.clear);
+            layer.Dim.color = Color.clear;
+            layer.Dim.raycastTarget = false;
+            layer.Dim.enabled = false;
 
             // 스탠딩 (표정)
             layer.PortraitRt = AdUi.Rect("Portrait", layer.Root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));

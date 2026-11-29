@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
 using UnityEngine;
 
 namespace CatMergeTown.Opening
@@ -154,9 +155,41 @@ namespace CatMergeTown.Opening
         }
     }
 
+    /// <summary>오프닝이 끝난 뒤 보이는 화면 (T-084, 화면 흐름 상태 값).</summary>
+    public enum OpeningExitScreen
+    {
+        /// <summary>아직 끝나지 않았거나 재생하지 않았다.</summary>
+        None = 0,
+
+        /// <summary>튜토리얼 마을(마을 1) 머지 보드 + 튜토리얼 진행 중 (첫 실행의 기대 값).</summary>
+        VillageBoardTutorial = 1,
+
+        /// <summary>마을 머지 보드 (튜토리얼 없음).</summary>
+        VillageBoard = 2,
+
+        /// <summary>로비.</summary>
+        Lobby = 3,
+    }
+
     /// <summary>오프닝 자동 재생 판단 (순수 로직).</summary>
     public static class OpeningRules
     {
+        /// <summary>
+        /// 오프닝이 끝난 순간 화면 상태로 다음 화면을 정한다 (T-084).
+        /// 로비가 떠 있으면 Lobby, 보드에 마을이 없으면 None,
+        /// 보드 마을이 튜토리얼 마을이고 튜토리얼이 진행 중(1단계~증강 안내)이면 VillageBoardTutorial, 그 밖에는 VillageBoard.
+        /// </summary>
+        public static OpeningExitScreen ExitScreen(bool lobbyShown, string boardVillageId, bool boardReady,
+            string tutorialVillageId, TutorialStep tutorialStep)
+        {
+            if (lobbyShown) return OpeningExitScreen.Lobby;
+            if (!boardReady || string.IsNullOrEmpty(boardVillageId)) return OpeningExitScreen.None;
+            bool tutorialRunning = tutorialStep >= TutorialStep.OrderIntro && tutorialStep <= TutorialStep.AugmentIntro;
+            return boardVillageId == tutorialVillageId && tutorialRunning
+                ? OpeningExitScreen.VillageBoardTutorial
+                : OpeningExitScreen.VillageBoard;
+        }
+
         /// <summary>
         /// 첫 실행에만 자동 재생한다: 아직 오프닝을 본 기록이 없고, 이번 시작이 첫 마을을 새로 여는 경우.
         /// (저장된 마을을 이어 하거나 로비에서 시작하는 기존 플레이어에게는 자동 재생하지 않는다.)
