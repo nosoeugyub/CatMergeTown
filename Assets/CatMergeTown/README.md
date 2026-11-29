@@ -21,13 +21,15 @@
 - 처음 한 번(또는 대사·UI 문구를 바꾼 뒤): 메뉴 `CatMergeTown/Setup/Korean TMP Font (All Steps)`
   1. TMP Essential Resources 가져오기 → `ThirdParty/TextMesh Pro` 로 옮김 (TMP Settings·셰이더)
   2. `Art/Fonts/Charset/` KS X 1001 글자 목록 파일 생성 (완성형 한글 2,350자, 1·2행 기호)
-  3. `Art/Fonts/NotoSansCJKkr-Regular.otf` → `Resources/CatMergeTown/Fonts/CatMergeTownKR SDF.asset` (SDF, 정적 아틀라스 4096×2048)
-     글자 = KS X 1001 한글 + ASCII + 기호 + 게임 문구(Data·Resources·Prefabs·Scenes 의 CSV/에셋 + 스크립트 문자열 리터럴)
+  3. `Art/Fonts/NotoSansCJKkr-Regular.otf` → `Resources/CatMergeTown/Fonts/CatMergeTownKR SDF.asset` (SDF, 정적 아틀라스)
+     글자 = KS X 1001 한글 + ASCII + 기호 + 게임 문구(Data·Resources·Prefabs·Scenes 의 CSV/에셋 + `Scripts/Runtime` 문자열 리터럴. 에디터 코드의 로그 문자열은 제외)
+     아틀라스 한 장에 다 들어갈 때까지 40pt 4096×2048 → 40pt 4096×4096 → 32pt 4096×4096 순서로 다시 만든다 (TMP 3.0.x 일괄 추가는 넘친 글자를 새 장에 넣지 않음).
+     원본 폰트에 글리프가 없는 글자는 콘솔 경고로 이름을 남긴다.
   4. TMP Settings 기본 폰트 = 위 에셋, 씬·프리팹에 저장된 TMP_Text 폰트 교체
 - 문구만 바꿨으면 `CatMergeTown/Setup/Korean TMP Font - Rebuild Font Asset Only`.
 - 확인: EditMode `KoreanFontTests` (빠진 글자 0개, 모든 TMP_Text 가 한글 폰트).
 - TMP 는 TMP Settings 가 있어야 동작한다. EditMode 테스트를 돌리면 시작 전에 `CatMergeTownTestSetup` 이 `CatMergeTownFontSetup.EnsureReady()` 로
-  빠진 것(TMP Essentials 를 `ThirdParty/TextMesh Pro` 에 직접 풀기·글자 목록·폰트 에셋·기본 폰트)만 채운다. 이미 있으면 아무것도 바꾸지 않는다.
+  빠진 것(TMP Essentials 를 `ThirdParty/TextMesh Pro` 에 직접 풀기·글자 목록·폰트 에셋·기본 폰트)만 채운다. 폰트 에셋이 있어도 넣을 수 있는 글자가 빠졌으면(문구 변경 등) 다시 만든다.
 
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.

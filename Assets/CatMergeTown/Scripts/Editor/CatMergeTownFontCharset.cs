@@ -34,11 +34,14 @@ namespace CatMergeTown.Editor
 
         public static readonly string[] DataExtensions = { ".csv", ".txt", ".json", ".asset", ".prefab", ".unity" };
 
-        /// <summary>코드 안 UI 문구(문자열 리터럴)를 찾는 폴더. 테스트 코드는 화면에 나오지 않으므로 뺀다.</summary>
+        /// <summary>
+        /// 코드 안 UI 문구(문자열 리터럴)를 찾는 폴더. 화면 글자는 모두 런타임 코드(CmtText)가 만든다.
+        /// 테스트·에디터 코드는 화면에 나오지 않으므로 뺀다 (에디터 코드의 로그·QA 보고서 문자열 ⚠✓✗ 등은 게임 문구가 아님.
+        /// 에디터 메뉴가 씬·프리팹·SO 에 저장한 문구는 DataFolders 에서 따로 모은다).
+        /// </summary>
         public static readonly string[] SourceFolders =
         {
             "Assets/CatMergeTown/Scripts/Runtime",
-            "Assets/CatMergeTown/Scripts/Editor",
         };
 
         // ───────── 기본 글자 ─────────

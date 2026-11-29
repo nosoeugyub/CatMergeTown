@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -6,6 +7,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 
 namespace CatMergeTown.Editor
@@ -35,11 +37,28 @@ namespace CatMergeTown.Editor
         public const string ThirdPartyFolder = "Assets/CatMergeTown/ThirdParty";
         public const string TmpEssentialsFolder = ThirdPartyFolder + "/TextMesh Pro";
 
-        // 아틀라스 생성 값 (도구 값 — 게임 수치 아님). 2,700자 안팎이 4096×2048 한 장에 들어가는 크기.
-        public const int SamplingPointSize = 40;
-        public const int AtlasPadding = 5;
-        public const int AtlasWidth = 4096;
-        public const int AtlasHeight = 2048;
+        // 아틀라스 생성 값 (도구 값 — 게임 수치 아님).
+        // TMP 3.0.x 의 TryAddCharacters(uint[]) 는 아틀라스 한 장이 차면 나머지 글자를 새 장에 넣지 않고 '빠진 글자'로 돌려준다.
+        // 그래서 2,700자 안팎이 한 장에 다 들어갈 때까지 아래 순서로 다시 만든다.
+        public static readonly AtlasConfig[] AtlasConfigs =
+        {
+            new AtlasConfig(40, 5, 4096, 2048),
+            new AtlasConfig(40, 5, 4096, 4096),
+            new AtlasConfig(32, 4, 4096, 4096),
+        };
+
+        public readonly struct AtlasConfig
+        {
+            public readonly int PointSize, Padding, Width, Height;
+            public AtlasConfig(int pointSize, int padding, int width, int height)
+            {
+                PointSize = pointSize;
+                Padding = padding;
+                Width = width;
+                Height = height;
+            }
+            public override string ToString() => $"{PointSize}pt/pad {Padding}/{Width}x{Height}";
+        }
 
         private const string PendingKey = "CatMergeTown.FontSetup.PendingAfterImport";
 
@@ -106,11 +125,11 @@ namespace CatMergeTown.Editor
             }
 
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-            if (font == null)
+            if (font == null || IsMissingBuildableCharacters(font))
             {
+                // 없거나, 문구가 바뀌어(또는 예전 빌드가 아틀라스에 다 못 넣어) 넣을 수 있는 글자가 빠졌으면 다시 만든다.
                 font = BuildFontAsset();
                 if (font == null) return false;
-                Debug.Log($"[CatMergeTown] 한글 TMP 폰트 에셋 생성: {FontAssetPath} (글자 {font.characterTable.Count}개)");
             }
 
             var settings = FindTmpSettings();
@@ -118,6 +137,18 @@ namespace CatMergeTown.Editor
             if (prop != null && prop.objectReferenceValue != font) ApplyDefaultFont(font);
             ApplyToSerializedTexts(font);
             return true;
+        }
+
+        /// <summary>원본 폰트에는 있는데 폰트 에셋에 없는 글자(게임 문구·KS X 1001·ASCII)가 있으면 true.</summary>
+        private static bool IsMissingBuildableCharacters(TMP_FontAsset font)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
+            if (source == null) return false;
+            var table = font.characterLookupTable;
+            var absent = CatMergeTownFontCharset.FullCharacterSet().Where(cp => !table.ContainsKey((uint)cp)).ToList();
+            if (absent.Count == 0) return false;
+            var notInSource = CharactersMissingInSource(source, absent);
+            return absent.Any(cp => !notInSource.Contains(cp));
         }
 
         /// <summary>
@@ -311,12 +342,59 @@ namespace CatMergeTown.Editor
             }
 
             var chars = CatMergeTownFontCharset.FullCharacterSet();
+            var notInSource = CharactersMissingInSource(source, chars);
+            if (notInSource.Count > 0)
+            {
+                // 원본 폰트에 글리프가 없는 글자는 어떤 설정으로도 넣을 수 없다. KoreanFontTests 가 글자 이름을 들어 실패시킨다.
+                var sb = new StringBuilder();
+                foreach (var cp in notInSource) sb.Append(CatMergeTownFontCharset.Describe(cp)).Append(' ');
+                Debug.LogWarning($"[CatMergeTown] 원본 폰트({SourceFontPath})에 없는 글자 {notInSource.Count}개: {sb}");
+            }
+            var wanted = chars.Where(cp => !notInSource.Contains(cp)).ToList();
 
+            TMP_FontAsset font = null;
+            foreach (var config in AtlasConfigs)
+            {
+                font = BuildFontAsset(source, wanted, config);
+                if (font == null) return null;
+                var table = font.characterLookupTable;
+                var overflow = wanted.Where(cp => !table.ContainsKey((uint)cp)).ToList();
+                if (overflow.Count == 0)
+                {
+                    Debug.Log($"[CatMergeTown] 한글 TMP 폰트 에셋 생성 ({config}): 글자 {font.characterTable.Count}개, 아틀라스 {font.atlasTextures.Length}장");
+                    break;
+                }
+                Debug.LogWarning($"[CatMergeTown] 아틀라스 {config} 에 글자 {overflow.Count}개가 들어가지 않았다 (첫 글자 {CatMergeTownFontCharset.Describe(overflow[0])}). 다음 설정으로 다시 만든다.");
+            }
+            return font;
+        }
+
+        /// <summary>원본 폰트에 글리프가 없는 글자 (.notdef 로만 그려질 글자).</summary>
+        public static HashSet<int> CharactersMissingInSource(Font source, IEnumerable<int> codePoints)
+        {
+            var missing = new HashSet<int>();
+            FontEngine.InitializeFontEngine();
+            if (FontEngine.LoadFontFace(source, AtlasConfigs[0].PointSize) != FontEngineError.Success)
+            {
+                Debug.LogWarning("[CatMergeTown] 원본 폰트를 FontEngine 으로 열지 못해 글리프 검사를 건너뛴다: " + SourceFontPath);
+                return missing;
+            }
+            foreach (int cp in codePoints)
+            {
+                bool has = FontEngine.TryGetGlyphWithUnicodeValue((uint)cp, GlyphLoadFlags.LOAD_NO_BITMAP, out Glyph glyph) && glyph != null && glyph.index != 0;
+                if (!has && cp == 0xA0) continue; // TMP 는 NBSP 를 공백 글리프로 대신한다
+                if (!has) missing.Add(cp);
+            }
+            return missing;
+        }
+
+        private static TMP_FontAsset BuildFontAsset(Font source, List<int> chars, AtlasConfig config)
+        {
             EnsureFolder(FontAssetFolder);
             if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(FontAssetPath) != null) AssetDatabase.DeleteAsset(FontAssetPath);
 
-            var font = TMP_FontAsset.CreateFontAsset(source, SamplingPointSize, AtlasPadding, GlyphRenderMode.SDFAA,
-                AtlasWidth, AtlasHeight, AtlasPopulationMode.Dynamic, true);
+            var font = TMP_FontAsset.CreateFontAsset(source, config.PointSize, config.Padding, GlyphRenderMode.SDFAA,
+                config.Width, config.Height, AtlasPopulationMode.Dynamic, true);
             if (font == null)
             {
                 Debug.LogError("[CatMergeTown] TMP_FontAsset.CreateFontAsset 실패 (TMP 셰이더가 없으면 Essentials 부터).");
@@ -332,7 +410,7 @@ namespace CatMergeTown.Editor
             AssetDatabase.AddObjectToAsset(font.material, font);
 
             var unicodes = chars.Select(c => (uint)c).ToArray();
-            font.TryAddCharacters(unicodes, out uint[] missing);
+            font.TryAddCharacters(unicodes, out _);
 
             // 여러 장이 된 아틀라스도 하위 에셋으로 붙인다.
             for (int i = 0; i < font.atlasTextures.Length; i++)
@@ -348,14 +426,7 @@ namespace CatMergeTown.Editor
             EditorUtility.SetDirty(font);
             AssetDatabase.SaveAssets();
             AssetDatabase.ImportAsset(FontAssetPath);
-
-            if (missing != null && missing.Length > 0)
-            {
-                var sb = new StringBuilder();
-                foreach (var cp in missing) sb.Append(CatMergeTownFontCharset.Describe((int)cp)).Append(' ');
-                // 경고만 남긴다 (테스트 시작 전 준비 단계에서 불려도 테스트 전체를 막지 않게). 빠진 글자는 KoreanFontTests 가 이름을 들어 실패시킨다.
-                Debug.LogWarning($"[CatMergeTown] 원본 폰트에 없는 글자 {missing.Length}개: {sb}");
-            }
+            // 빠진 글자는 경고만 (테스트 시작 전 준비 단계에서 불려도 테스트 전체를 막지 않게). KoreanFontTests 가 이름을 들어 실패시킨다.
             return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
         }
 
