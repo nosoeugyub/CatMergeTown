@@ -134,16 +134,8 @@ namespace CatMergeTown.Editor
         /// <summary>씬의 SafeAreaRoot 아래(맨 위 그리기 순서)에 화면 전체 크기 대사 UI 를 만든다. 이미 있으면 설정만 맞춘다.</summary>
         public static NpcDialogueView AddToScene(Scene scene, DialogueDataSource source)
         {
-            Transform root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                var fitter = go.GetComponentInChildren<SafeAreaFitter>(true);
-                if (fitter != null)
-                {
-                    root = fitter.transform;
-                    break;
-                }
-            }
+            var safeRoot = CatMergeTownSceneBuilder.FindSafeAreaRoot(scene);
+            Transform root = safeRoot != null ? safeRoot.transform : null;
             if (root == null)
             {
                 Debug.LogError("[CatMergeTown] SafeAreaRoot 가 없다. CatMergeTown/Setup/Create Folders + Main Scene 을 먼저 실행할 것");

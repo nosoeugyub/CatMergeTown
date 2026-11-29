@@ -217,7 +217,9 @@ namespace CatMergeTown.Tests
                 // 씬 조립 코드(저장하지 않음)로 배경을 넣거나 다시 맞춘다
                 var bg = CatMergeTownBoardBackgroundSetup.AddToScene(scene);
                 Assert.IsNotNull(bg);
-                var fitter = scene.GetRootGameObjects().Select(g => g.GetComponentInChildren<SafeAreaFitter>(true)).First(f => f != null);
+                var fitter = CatMergeTownSceneBuilder.FindSafeAreaRoot(scene);
+                Assert.IsNotNull(fitter, "SafeAreaRoot 없음");
+                Assert.IsNull(bg.GetComponent<SafeAreaFitter>(), "전체 화면 배경에는 SafeAreaFitter 를 붙이지 않는다 (노치 아래까지 덮음)");
                 var canvas = fitter.transform.parent;
                 Assert.IsNotNull(canvas.GetComponent<Canvas>());
                 Assert.IsTrue(canvas.GetComponent<Canvas>().isRootCanvas, "루트 캔버스 = 화면 전체");

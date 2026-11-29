@@ -193,6 +193,45 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void ApplyToScene_SkipsFullScreenBackground_AndSafeAreaRootFoundByName()
+        {
+            // 캔버스 첫 자식이 배경·다른 화면이어도 SafeAreaRoot 는 이름으로 찾고, 배경에는 Fitter 를 붙이지 않는다.
+            var config = LoadConfig();
+            var active = SceneManager.GetActiveScene();
+            if (active.path == CatMergeTownSceneBuilder.ScenePath || CatMergeTownSceneBuilder.FindSafeAreaRoot(active) != null)
+                Assert.Inconclusive("활성 씬에 이미 SafeAreaRoot 가 있다 (빈 테스트 씬에서 실행할 것)");
+            var canvasGo = new GameObject(CatMergeTownSceneBuilder.CanvasName, typeof(RectTransform), typeof(Canvas));
+            var scene = canvasGo.scene;
+            try
+            {
+                var bg = new GameObject(CatMergeTownBoardBackgroundSetup.BackgroundObjectName, typeof(RectTransform));
+                bg.transform.SetParent(canvasGo.transform, false);
+                bg.AddComponent<SafeAreaFitter>(); // 이전 실행에서 잘못 붙은 상태
+                var title = new GameObject("Title", typeof(RectTransform));
+                title.transform.SetParent(canvasGo.transform, false);
+                var safe = new GameObject(CatMergeTownSceneBuilder.SafeAreaRootName, typeof(RectTransform));
+                safe.transform.SetParent(canvasGo.transform, false);
+
+                CatMergeTownScreenLayoutSetup.ApplyToScene(scene, config);
+
+                Assert.IsNull(bg.GetComponent<SafeAreaFitter>(), "전체 화면 배경에서 Fitter 를 뗀다");
+                var bgRt = (RectTransform)bg.transform;
+                Assert.AreEqual(Vector2.zero, bgRt.anchorMin);
+                Assert.AreEqual(Vector2.one, bgRt.anchorMax);
+                Assert.IsNotNull(title.GetComponent<SafeAreaFitter>());
+                Assert.IsNotNull(safe.GetComponent<SafeAreaFitter>());
+
+                var found = CatMergeTownSceneBuilder.FindSafeAreaRoot(scene);
+                Assert.IsNotNull(found);
+                Assert.AreSame(safe, found.gameObject, "첫 Fitter(Title) 가 아니라 SafeAreaRoot 를 찾는다");
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvasGo);
+            }
+        }
+
+        [Test]
         public void ScreenRoots_DoNotNestSafeAreaFitter()
         {
             // 안전 영역이 두 번 줄어들지 않도록, 화면 루트 아래에는 SafeAreaFitter 가 또 있으면 안 된다.

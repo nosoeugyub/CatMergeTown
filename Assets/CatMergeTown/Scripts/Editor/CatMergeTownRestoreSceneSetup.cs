@@ -127,16 +127,8 @@ namespace CatMergeTown.Editor
         /// <summary>SafeAreaRoot 아래에 복구 영역과 스킵 탭 영역을 만든다. 이미 있으면 설정만 다시 맞춘다.</summary>
         public static RestoreSceneView AddToScene(Scene scene, RestoreArtSet artSet)
         {
-            Transform root = null;
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                var fitter = go.GetComponentInChildren<SafeAreaFitter>(true);
-                if (fitter != null)
-                {
-                    root = fitter.transform;
-                    break;
-                }
-            }
+            var safeRoot = CatMergeTownSceneBuilder.FindSafeAreaRoot(scene);
+            Transform root = safeRoot != null ? safeRoot.transform : null;
             if (root == null)
             {
                 Debug.LogError("[CatMergeTown] SafeAreaRoot 가 없다. CatMergeTown/Setup/Create Folders + Main Scene 을 먼저 실행할 것");

@@ -139,11 +139,10 @@ namespace CatMergeTown.Editor
         /// <summary>UICanvas 첫 자식으로 배경을 만든다. 이미 있으면 설정만 다시 맞춘다.</summary>
         public static BoardBackgroundView AddToScene(Scene scene)
         {
-            SafeAreaFitter fitter = null;
+            SafeAreaFitter fitter = CatMergeTownSceneBuilder.FindSafeAreaRoot(scene);
             BoardView board = null;
             foreach (var go in scene.GetRootGameObjects())
             {
-                if (fitter == null) fitter = go.GetComponentInChildren<SafeAreaFitter>(true);
                 if (board == null) board = go.GetComponentInChildren<BoardView>(true);
             }
             if (fitter == null || fitter.transform.parent == null)
@@ -164,6 +163,9 @@ namespace CatMergeTown.Editor
             go.layer = canvas.gameObject.layer;
             var rt = (RectTransform)go.transform;
             rt.SetParent(canvas, false);
+            // 배경은 노치·홈 바 아래까지 덮어야 하므로 안전 영역에 맞추지 않는다 (T-047).
+            var strayFitter = go.GetComponent<SafeAreaFitter>();
+            if (strayFitter != null) Object.DestroyImmediate(strayFitter);
             BoardBackgroundView.Stretch(rt);
             rt.SetAsFirstSibling(); // 보드·HUD(SafeAreaRoot) 보다 뒤
 

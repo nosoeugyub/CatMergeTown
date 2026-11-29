@@ -20,6 +20,8 @@
 - 기준: `Data/ScreenLayoutConfig.asset` (1080×1920, Scale With Screen Size, Match Width Or Height, match 0 = 가로 폭 기준). 모든 CanvasScaler 는 이 값만 쓴다.
 - `UI/SafeAreaFitter` — `Screen.safeArea` → RectTransform 앵커 (계산은 `SafeAreaMath`). `ApplySafeArea(safeArea, screen)` 로 임의 기기 값을 넣어 볼 수 있다.
 - 화면 루트 패널 = 씬 루트 Canvas(`UICanvas`) 바로 아래 자식 전부 (`SafeAreaRoot`, `TutorialGuide`, `AugmentSelectionScreen`, `AdPopups`, `Lobby`, `VillageComplete`, `Opening`, `Title`) + 화면 전체로 늘어나는 `Prefabs/` 프리팹 루트. 여기에만 SafeAreaFitter 를 붙인다 (안쪽에 또 붙이면 안전 영역이 두 번 줄어든다).
+- 예외: 보드 배경 `BoardBackground` 는 노치·홈 바 아래까지 덮어야 하므로 Fitter 를 붙이지 않는다 (붙어 있으면 셋업 메뉴가 뗀다).
+- SafeAreaFitter 가 여러 개이므로 보드 화면 루트는 "첫 SafeAreaFitter" 가 아니라 `CatMergeTownSceneBuilder.FindSafeAreaRoot(scene)` (이름 `SafeAreaRoot`) 로 찾는다.
 - 메뉴 `CatMergeTown/Setup/Apply Portrait Scaler + Safe Area` — 프리팹·메인 씬의 CanvasScaler 를 기준값으로 맞추고 빠진 SafeAreaFitter 를 붙인다. 에디터를 열 때 한 번 자동 실행 (바뀐 것이 있을 때만 저장). 새 화면을 캔버스 아래에 추가했으면 이 메뉴를 다시 실행.
 - 테스트: `Tests/Editor/PortraitScreenStandardTests.cs`.
 

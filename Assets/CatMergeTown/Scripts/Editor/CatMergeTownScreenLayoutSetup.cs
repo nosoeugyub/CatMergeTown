@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.Hud;
 using CatMergeTown.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -87,7 +88,17 @@ namespace CatMergeTown.Editor
             return parent == null || parent.GetComponentInParent<Canvas>(true) == null;
         }
 
-        /// <summary>씬 루트 Canvas 의 바로 아래 자식 RectTransform = 화면 루트 패널.</summary>
+        /// <summary>
+        /// 안전 영역 밖(노치·홈 바 아래)까지 화면 전체를 덮어야 하는 배경 (보드 배경, T-067).
+        /// 화면 루트 패널이 아니므로 SafeAreaFitter 를 붙이지 않는다.
+        /// </summary>
+        public static bool IsFullBleedBackground(Transform t)
+        {
+            return t.GetComponent<BoardBackgroundView>() != null
+                || t.name == CatMergeTownBoardBackgroundSetup.BackgroundObjectName;
+        }
+
+        /// <summary>씬 루트 Canvas 의 바로 아래 자식 RectTransform = 화면 루트 패널 (전체 화면 배경은 뺀다).</summary>
         public static List<RectTransform> GetScreenRoots(Scene scene)
         {
             var list = new List<RectTransform>();
@@ -97,7 +108,23 @@ namespace CatMergeTown.Editor
                 {
                     if (!IsRootCanvas(canvas)) continue;
                     foreach (Transform child in canvas.transform)
-                        if (child is RectTransform rt) list.Add(rt);
+                        if (child is RectTransform rt && !IsFullBleedBackground(rt)) list.Add(rt);
+                }
+            }
+            return list;
+        }
+
+        /// <summary>씬 루트 Canvas 바로 아래의 전체 화면 배경들.</summary>
+        public static List<RectTransform> GetFullBleedBackgrounds(Scene scene)
+        {
+            var list = new List<RectTransform>();
+            foreach (var go in scene.GetRootGameObjects())
+            {
+                foreach (var canvas in go.GetComponentsInChildren<Canvas>(true))
+                {
+                    if (!IsRootCanvas(canvas)) continue;
+                    foreach (Transform child in canvas.transform)
+                        if (child is RectTransform rt && IsFullBleedBackground(rt)) list.Add(rt);
                 }
             }
             return list;
@@ -174,6 +201,19 @@ namespace CatMergeTown.Editor
 
             foreach (var root in GetScreenRoots(scene))
                 changed += EnsureFitter(root.gameObject);
+
+            // 이전 실행에서 전체 화면 배경에 붙었던 SafeAreaFitter 는 떼고 다시 화면 전체로 늘린다.
+            foreach (var bg in GetFullBleedBackgrounds(scene))
+            {
+                var stray = bg.GetComponent<SafeAreaFitter>();
+                if (stray == null) continue;
+                Undo.DestroyObjectImmediate(stray);
+                bg.anchorMin = Vector2.zero;
+                bg.anchorMax = Vector2.one;
+                bg.offsetMin = bg.offsetMax = Vector2.zero;
+                EditorUtility.SetDirty(bg);
+                changed++;
+            }
             return changed;
         }
 

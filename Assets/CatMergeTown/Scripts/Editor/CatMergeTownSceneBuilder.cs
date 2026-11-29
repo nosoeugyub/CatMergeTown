@@ -81,6 +81,19 @@ namespace CatMergeTown.Editor
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
 
+        /// <summary>
+        /// 씬의 보드 화면 안전 영역 루트(이름 SafeAreaRoot 인 SafeAreaFitter)를 찾는다.
+        /// T-047 부터 다른 화면 루트 패널(Title·Lobby 등)에도 SafeAreaFitter 가 붙으므로 "첫 SafeAreaFitter" 로 찾으면 안 된다.
+        /// 이름이 같은 것이 없으면 null.
+        /// </summary>
+        public static SafeAreaFitter FindSafeAreaRoot(Scene scene)
+        {
+            foreach (var go in scene.GetRootGameObjects())
+                foreach (var fitter in go.GetComponentsInChildren<SafeAreaFitter>(true))
+                    if (fitter.name == SafeAreaRootName) return fitter;
+            return null;
+        }
+
         public static void EnsureFolders()
         {
             foreach (var folder in Folders)

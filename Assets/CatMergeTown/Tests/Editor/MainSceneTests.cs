@@ -66,10 +66,14 @@ namespace CatMergeTown.Tests
         [Test]
         public void SafeAreaRoot_IsUnderCanvas()
         {
-            var fitter = FindInScene<SafeAreaFitter>();
-            Assert.IsNotNull(fitter, "SafeAreaFitter 없음");
+            // T-047 부터 다른 화면 루트 패널에도 SafeAreaFitter 가 붙으므로 이름으로 찾는다.
+            var fitter = CatMergeTownSceneBuilder.FindSafeAreaRoot(_scene);
+            Assert.IsNotNull(fitter, $"SafeAreaFitter 가 붙은 {CatMergeTownSceneBuilder.SafeAreaRootName} 없음");
             Assert.AreEqual(CatMergeTownSceneBuilder.SafeAreaRootName, fitter.name);
-            Assert.IsNotNull(fitter.transform.parent.GetComponent<Canvas>());
+            Assert.IsNotNull(fitter.transform.parent, "SafeAreaRoot 부모 없음");
+            var canvas = fitter.transform.parent.GetComponent<Canvas>();
+            Assert.IsNotNull(canvas, "SafeAreaRoot 는 Canvas 바로 아래");
+            Assert.AreEqual(CatMergeTownSceneBuilder.CanvasName, canvas.name);
         }
 
         [Test]
