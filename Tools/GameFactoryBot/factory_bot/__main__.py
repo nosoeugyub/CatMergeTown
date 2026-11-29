@@ -218,6 +218,19 @@ def main(argv: list[str]) -> int:
 
             print(asyncio.run(build.setup_job(build.load_config(settings.ai, BOT_ROOT, settings.data_dir))))
             return 0
+        if cmd == "work":
+            # python -m factory_bot work <내용 파일(.md/.txt)> [마감]  — /일정추가 와 같음
+            import json
+            import uuid
+            from pathlib import Path
+
+            req = {"cmd": "work", "text": Path(argv[1]).read_text(encoding="utf-8"),
+                   "due": argv[2] if len(argv) > 2 else "", "by": "성엽 (Claude Code 대리 입력)"}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print("일감 요청을 넣었습니다:", req["text"][:80], "… 마감:", req["due"] or "미지정")
+            return 0
         if cmd == "build-report":
             # python -m factory_bot build-report <Jenkins 빌드 번호>  — 끝나면 Drive 업로드 + Discord 보고
             import json

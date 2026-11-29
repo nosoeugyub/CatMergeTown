@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import json
+import os
 import logging
 import re
 from datetime import datetime
@@ -22,7 +24,7 @@ from . import usage
 from .pipeline import (
     build_baseline_report, build_review_report, format_task, run_edit, run_review, run_task_planning, unified_diff,
 )
-from . import art, build, devpipe, gitcare, schedule
+from . import art, art_feedback, build, devpipe, gitcare, schedule
 from .settings import BOT_ROOT, CONFIG_DIR, DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
 from .store import TASK_STATUSES, Store, now_iso
 from .usage import set_job
@@ -81,7 +83,10 @@ class ConfirmView(discord.ui.View):
 
 class FactoryBot(discord.Client):
     def __init__(self, settings: Settings, store: Store, ai: AIRouter, drive: DriveService) -> None:
-        super().__init__(intents=discord.Intents.default())
+        intents = discord.Intents.default()
+        # /아트피드백 이 채널 메시지 내용·첨부를 읽으려면 필요 (Discord 개발자 포털 → Bot → Message Content Intent 도 켜야 함)
+        intents.message_content = os.getenv("DISCORD_MESSAGE_CONTENT", "").strip().lower() in ("1", "true", "yes")
+        super().__init__(intents=intents)
         self.settings = settings
         self.store = store
         self.ai = ai
@@ -390,6 +395,16 @@ class FactoryBot(discord.Client):
                     note = f"\n⚠️ Jenkins 반영 실패: {e.message} (빌드 요청 때는 이 설정이 그대로 쓰입니다)"
             cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
             await interaction.response.send_message(("✏️ 바꿨습니다.\n" if changes else "") + build.settings_text(cfg) + note, ephemeral=True)
+
+        @tree.command(name="아트피드백", description="🎨 #아트-피드백 에 올린 글·이미지를 모아 레퍼런스 조사 → 개선 방향 + 개선 이미지 (OpenAI 크레딧)")
+        @app_commands.describe(최근개수="처음 정리할 때 가져올 최근 메시지 수 (이후엔 지난 정리 이후 것만)",
+                               이미지수="뽑을 개선 이미지 수 (0 = 이미지 없이 정리만, 기본 3)")
+        async def art_feedback_cmd(interaction: discord.Interaction, 최근개수: int | None = None, 이미지수: int | None = None) -> None:
+            self._guard(interaction, needs_permission=True)
+            if any(j.get_name() == "art-feedback" for j in self._bg):
+                raise BusyError("이미 아트 피드백 정리가 진행 중입니다.")
+            await interaction.response.send_message("🎨 아트 피드백을 모아 정리합니다 (레퍼런스 조사 → 개선 이미지) — 결과는 `#아트-피드백` 스레드에")
+            self._spawn(self._art_feedback_job(interaction.user, 최근개수, 이미지수), "art-feedback")
 
         @tree.command(name="일정", description="📅 마일스톤별 진행률·예상 완료·지연 여부")
         async def schedule_cmd(interaction: discord.Interaction) -> None:
@@ -987,6 +1002,9 @@ class FactoryBot(discord.Client):
                     if req.get("cmd") == "schedule":
                         self._spawn(self._schedule_job(req.get("by", "콘솔")), "sched")
                         continue
+                    if req.get("cmd") == "work":
+                        self._spawn(self._work_job(req["text"], req.get("due", ""), req.get("by", "콘솔")), "sched")
+                        continue
                     if req.get("cmd") == "build_report":
                         self._spawn(self._build_report_job(int(req["number"])), "build-report")
                         continue
@@ -1516,6 +1534,73 @@ class FactoryBot(discord.Client):
         except Exception as e:  # noqa: BLE001
             log.exception("빌드 오류")
             await ch.send(f"❌ **빌드 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    # ───────────── 🎨 아트 피드백 정리 (OpenAI) ─────────────
+    async def _art_feedback_job(self, user: discord.abc.User, recent: int | None, n_images: int | None) -> None:
+        c = art_feedback.cfg_of(self.settings.ai)
+        ch = None
+        for g in self.guilds:
+            ch = discord.utils.get(g.text_channels, name=c["channel_name"])
+            if ch:
+                break
+        if ch is None:
+            fallback = await self._art_channel()
+            await fallback.send(f"❌ `#{c['channel_name']}` 채널을 찾지 못했습니다 (봇에게 보기 권한이 있는지 확인).")
+            return
+        set_job("/아트피드백")
+        try:
+            since = art_feedback.last_seen(self.settings.data_dir, user.id)
+            limit = int(c["max_messages"])
+            hist = ch.history(limit=limit, after=discord.Object(id=since), oldest_first=True) if since and not recent                 else ch.history(limit=min(int(recent or c["first_run_messages"]), limit))
+            msgs: list[art_feedback.FeedbackMessage] = []
+            raw = [m async for m in hist]
+            raw.sort(key=lambda m: m.id)
+            for m in raw:
+                if m.author.id != user.id:
+                    continue
+                imgs = []
+                for a in m.attachments:
+                    if a.filename.lower().endswith(art_feedback.IMAGE_EXT) and (a.size or 0) < 20_000_000:
+                        imgs.append((a.filename, await a.read()))
+                msgs.append(art_feedback.FeedbackMessage(m.id, m.author.display_name, m.content.strip(),
+                                                         m.created_at.astimezone().strftime("%m-%d %H:%M"), imgs))
+            if not msgs:
+                await ch.send(f"{user.mention} 정리할 새 피드백이 없습니다 (지난 정리 이후 올린 글·이미지가 없음).")
+                return
+            if all(not m.text and not m.images for m in msgs):
+                raise NotConfiguredError("메시지 내용·첨부를 읽을 수 없습니다.",
+                                         "Discord 개발자 포털 → Bot → **Message Content Intent** 를 켜고 `.env` 에 `DISCORD_MESSAGE_CONTENT=true` 를 넣은 뒤 봇을 다시 켜세요.")
+            n_img = sum(len(m.images) for m in msgs)
+            thread = await ch.create_thread(name=f"아트 피드백 정리 {datetime.now().strftime('%m-%d %H:%M')}",
+                                            type=discord.ChannelType.public_thread)
+            await thread.send(f"🎨 {user.mention} 피드백 {len(msgs)}개 (이미지 {n_img}장) 수집 → 레퍼런스 조사 중… (OpenAI 웹검색)")
+            rows_before = len(usage.load(self.settings.data_dir))
+            openai_cfg = self.settings.ai.get("providers", {}).get("openai", {})
+            plan, originals, sources = await art_feedback.analyze(self.settings.openai_api_key, openai_cfg, c, self.settings.data_dir, msgs)
+            images: list[tuple[str, bytes]] = []
+            want = int(c["max_images_out"] if n_images is None else max(0, min(n_images, 6)))
+            if want:
+                await thread.send(f"🖌️ 개선 방향 {len(plan.get('items', []))}개 정리 완료 → 개선 이미지 {min(want, len(plan.get('items', [])))}장 생성 중…")
+                images = await art_feedback.make_images(self.settings.openai_api_key, {**c, "max_images_out": want},
+                                                        self.settings.data_dir, plan, originals)
+            usd = sum(r.get("usd", 0) for r in usage.load(self.settings.data_dir)[rows_before:])
+            await send_long(thread, art_feedback.report(plan, sources, usd, float(self.settings.ai.get("usd_krw", 1400))))
+            for name, data in images:
+                await thread.send(file=discord.File(io.BytesIO(data), filename=name))
+            # Drive 05_자료/아트피드백 에도 보관
+            try:
+                folders = await self.drive.game_folders("CatMergeTown")
+                stamp = datetime.now().strftime("%Y%m%d_%H%M")
+                for name, data in images:
+                    await self.drive.upload_file(folders["assets"], f"아트피드백_{stamp}_{name}", data, "image/png")
+            except Exception:  # noqa: BLE001
+                log.exception("아트 피드백 Drive 업로드 오류")
+            art_feedback.set_last_seen(self.settings.data_dir, user.id, msgs[-1].id)
+        except FactoryError as e:
+            await ch.send(f"❌ **아트 피드백 정리 실패**\n{e.to_discord()}")
+        except Exception as e:  # noqa: BLE001
+            log.exception("아트 피드백 오류")
+            await ch.send(f"❌ **아트 피드백 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── 🎨 아트 총괄 ─────────────
     async def _art_channel(self) -> discord.abc.Messageable:
