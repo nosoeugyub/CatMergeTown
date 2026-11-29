@@ -5,9 +5,11 @@ using CatMergeTown.Dialogue;
 using CatMergeTown.Economy;
 using CatMergeTown.Energy;
 using CatMergeTown.Generators;
+using CatMergeTown.Inventory;
 using CatMergeTown.Orders;
 using CatMergeTown.Playtest;
 using CatMergeTown.Restore;
+using CatMergeTown.Villages;
 using UnityEngine;
 
 namespace CatMergeTown.Hud
@@ -83,6 +85,52 @@ namespace CatMergeTown.Hud
         }
 
         private PlaytestLogger _activeLog;
+
+        [Tooltip("마을 완료 후 복구 완료 연출이 끝나면 마을 데이터를 자동으로 지운다 (M6 처리 순서 2→4). " +
+                 "끄면 로비 흐름이 LeaveCompletedVillage 를 부른다")]
+        [SerializeField] private bool autoLeaveAfterCompletion = true;
+
+        [Tooltip("선택: 마을 인벤토리 패널. 비우면 씬에서 찾는다 (마을 완료 시 내용물 삭제)")]
+        [SerializeField] private VillageInventoryPanel inventoryPanel;
+
+        private VillageProgressService _villageProgress;
+
+        /// <summary>
+        /// 마을 해금·완료 기록 (T-018). 정하지 않으면 플레이 중에는 기기 저장(PlayerPrefs), 에디터(테스트)에서는 메모리 저장소로 만든다.
+        /// 다음 마을 연결부터 적용.
+        /// </summary>
+        public VillageProgressService VillageProgress
+        {
+            get => _villageProgress;
+            set => _villageProgress = value;
+        }
+
+        /// <summary>마을 완료 처리기 (보상·완료 기록·다음 마을 해금).</summary>
+        public VillageCompletionService Completion { get; private set; }
+
+        /// <summary>마을 완료 처리(보상·기록·해금 저장)가 끝났다. 완료 화면·로비 연출 연결용.</summary>
+        public event System.Action<VillageCompletionResult> VillageCompletionRecorded;
+
+        /// <summary>마을 데이터를 지우고 마을을 떠났다 (인자 = 떠난 마을 ID). 로비 이동 연결용.</summary>
+        public event System.Action<string> VillageLeft;
+
+        /// <summary>완료 처리는 끝났지만 아직 마을 데이터를 지우지 않았다.</summary>
+        public bool IsAwaitingLeave => _completedVillageId != null;
+
+        private string _completedVillageId;
+        private bool _leaveNextFrame;
+
+        public VillageInventoryPanel InventoryPanel
+        {
+            get => inventoryPanel;
+            set => inventoryPanel = value;
+        }
+
+        public bool AutoLeaveAfterCompletion
+        {
+            get => autoLeaveAfterCompletion;
+            set => autoLeaveAfterCompletion = value;
+        }
 
         public GoldWallet Gold { get; private set; }
         public OrderService Orders { get; private set; }
@@ -161,6 +209,9 @@ namespace CatMergeTown.Hud
         private void OnModelBound(BoardModel previous, BoardModel model)
         {
             Teardown();
+            // 완료한 마을을 떠나기 전에 다른 보드가 연결됨 → 남은 저장본은 FinishPendingCleanup 이 지운다.
+            _completedVillageId = null;
+            _leaveNextFrame = false;
             var db = board.Database;
             if (model == null || db == null) return;
             if (db.Config == null)
@@ -172,6 +223,29 @@ namespace CatMergeTown.Hud
             // 생산기 컨트롤러가 먼저 만들었으면 그것을, 아니면 여기서 만들어 넘긴다 (같은 인스턴스).
             if (_generators != null && _generators.Energy == null) _generators.Energy = EnergyService.CreateDefault(db.Config);
             var energy = _generators != null ? _generators.Energy : EnergyService.CreateDefault(db.Config);
+
+            // 마을 진행 (T-018): 앱이 연출 중 꺼졌던 마을 데이터를 마저 지우고, 완료한 마을은 다시 시작하지 않는다.
+            if (_villageProgress == null)
+                _villageProgress = new VillageProgressService(db, Application.isPlaying
+                    ? new PlayerPrefsVillageProgressStore()
+                    : new MemoryVillageProgressStore());
+            FinishPendingCleanup();
+            if (_villageProgress.IsCompleted(board.VillageId))
+            {
+                Debug.LogWarning($"[CatMergeTown] 완료한 마을 {board.VillageId} 에는 다시 들어갈 수 없다 (컨셉 §4)");
+                var gs = _generators != null ? _generators.Service : null;
+                VillageDataCleaner.Clear(new VillageDataRefs
+                {
+                    VillageId = board.VillageId,
+                    Board = model,
+                    Generators = gs != null && gs.VillageId == board.VillageId ? gs : null,
+                });
+                if (_generators != null) _generators.ReleaseService();
+                return;
+            }
+            if (!_villageProgress.TryEnter(board.VillageId))
+                Debug.LogWarning($"[CatMergeTown] 해금되지 않은 마을 {board.VillageId} 을 직접 시작했다 (디버그·테스트용)");
+            Completion = new VillageCompletionService(_villageProgress, Gold, energy);
 
             // 증강(M7): 마을마다 새로 만든다. 선택 화면(AugmentSelectionView, T-016)은 AugmentSelectionRequested 로 연결된다.
             Augments = new AugmentService(db, board.VillageId, AugmentStore ?? new PlayerPrefsAugmentStateStore());
@@ -194,7 +268,9 @@ namespace CatMergeTown.Hud
             };
             Restore = new RestoreService(db, Orders) { StageRewardModifiers = Augments };
             Orders.OrderCompleted += OnOrderCompleted;
-            Restore.VillageCompleted += OnVillageCompleted;
+            Completion.Attach(Restore); // 마지막 납품 → 스테이지 보상·완료 기록·다음 마을 해금 (M6 순서 1)
+            Completion.Completed += OnCompletionRecorded;
+            if (restoreView != null) restoreView.TransitionFinished += OnRestoreTransitionFinished;
 
             if (dialogue != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
             Orders.StartVillage();
@@ -273,12 +349,69 @@ namespace CatMergeTown.Hud
             if (service != null) service.OnOrderCompleted(e.OrderNo);
         }
 
-        // 마을 완료 화면·로비 이동은 마을 흐름 작업에서 이 이벤트에 연결한다.
-        private void OnVillageCompleted(VillageCompletedEvent e) =>
-            Debug.Log($"[CatMergeTown] 마을 완료: {e.VillageId} (스테이지 골드 {e.StageGold}, 에너지 {e.StageEnergy})");
+        // M6 순서 1 이 끝남 → 2 복구 완료 연출 (RestoreSceneView 가 StageChanged 로 이미 재생) → 3 로비 → 4 데이터 삭제.
+        // 로비·완료 화면은 마을 흐름 작업에서 VillageCompletionRecorded·VillageLeft 에 연결한다.
+        private void OnCompletionRecorded(VillageCompletionResult r)
+        {
+            Debug.Log($"[CatMergeTown] 마을 완료: {r.VillageId} (스테이지 골드 {r.StageGoldGranted}, 에너지 {r.StageEnergyGranted}, " +
+                      $"다음 마을 {(r.HasNextVillage ? r.NextVillageId : "준비 중")})");
+            _completedVillageId = r.VillageId;
+            VillageCompletionRecorded?.Invoke(r);
+            // 복구 완료 연출이 없으면 다음 프레임에 떠난다 (납품 처리 중간 — 반환 아이템 배치 등 — 에 지우지 않도록).
+            if (autoLeaveAfterCompletion && restoreView == null) _leaveNextFrame = true;
+        }
+
+        private void OnRestoreTransitionFinished(RestoreTransition t)
+        {
+            // 연출 콜백 안에서 연출을 해제하지 않도록 다음 프레임에 떠난다.
+            if (t != null && t.IsFinal && autoLeaveAfterCompletion && IsAwaitingLeave) _leaveNextFrame = true;
+        }
+
+        /// <summary>
+        /// 완료한 마을을 떠난다 (M6 순서 4): 보드·주문·생산기 상태·마을 인벤토리 내용물·증강·남은 리롤 삭제.
+        /// 에너지·골드·구매 슬롯 수는 유지한다. 완료 처리 전이면 아무것도 하지 않고 false.
+        /// </summary>
+        public bool LeaveCompletedVillage()
+        {
+            _leaveNextFrame = false;
+            if (!IsAwaitingLeave) return false;
+            string villageId = _completedVillageId;
+            _completedVillageId = null;
+
+            var inventory = inventoryPanel != null ? inventoryPanel : FindObjectOfType<VillageInventoryPanel>();
+            var genService = _generators != null ? _generators.Service : null;
+            VillageDataCleaner.Clear(new VillageDataRefs
+            {
+                VillageId = villageId,
+                Board = board != null ? board.Model : null,
+                Inventory = inventory != null ? inventory.Inventory : null,
+                Generators = genService != null && genService.VillageId == villageId ? genService : null,
+                Augments = Augments,
+            });
+            if (_generators != null) _generators.ReleaseService();
+            Teardown(); // 주문 진행·증강 서비스 참조를 버린다 (주문은 아직 저장소가 없다)
+            _villageProgress?.MarkCleanupDone(villageId);
+            VillageLeft?.Invoke(villageId);
+            return true;
+        }
+
+        /// <summary>지난 실행에서 완료 기록 후 데이터 삭제 전에 꺼진 마을의 저장본을 지운다 (M6 "다시 켰을 때 로비로, 보상은 다시 주지 않는다").</summary>
+        private void FinishPendingCleanup()
+        {
+            if (_villageProgress == null || !_villageProgress.HasPendingCleanup) return;
+            string id = _villageProgress.PendingCleanupVillageId;
+            VillageDataCleaner.Clear(new VillageDataRefs
+            {
+                VillageId = id,
+                GeneratorStore = Application.isPlaying ? new PlayerPrefsGeneratorStateStore() : null,
+                AugmentStore = AugmentStore ?? (Application.isPlaying ? new PlayerPrefsAugmentStateStore() : null),
+            });
+            _villageProgress.MarkCleanupDone(id);
+        }
 
         private void Update()
         {
+            if (_leaveNextFrame) LeaveCompletedVillage();
             if (_activeLog == null) return;
             // 생산기 서비스가 이 컨트롤러보다 늦게 만들어진 경우에도 붙는다 (같은 인스턴스면 무시).
             _activeLog.AttachGenerators(_generators != null ? _generators.Service : null);
@@ -304,11 +437,14 @@ namespace CatMergeTown.Hud
                 AugmentTriggers = null;
             }
             SetBoardBlocked(false);
-            if (Restore != null)
+            if (restoreView != null) restoreView.TransitionFinished -= OnRestoreTransitionFinished;
+            if (Completion != null)
             {
-                Restore.VillageCompleted -= OnVillageCompleted;
-                Restore.Dispose();
+                Completion.Completed -= OnCompletionRecorded;
+                Completion.Dispose();
+                Completion = null;
             }
+            if (Restore != null) Restore.Dispose();
             if (Orders != null) Orders.OrderCompleted -= OnOrderCompleted;
             if (_mergeRules != null && ReferenceEquals(_mergeRules.Modifiers, Augments)) _mergeRules.Modifiers = null;
             _mergeRules = null;

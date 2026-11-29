@@ -109,6 +109,9 @@ namespace CatMergeTown.Generators
             Service.EnergyShortage += OnEnergyShortage;
         }
 
+        /// <summary>마을 데이터 삭제 후 생산기 서비스를 버린다 (T-018: 지운 저장본이 다시 쓰이지 않게). 다음 마을 연결 때 새로 만든다.</summary>
+        public void ReleaseService() => DisposeService();
+
         private void DisposeService()
         {
             if (Service == null) return;
