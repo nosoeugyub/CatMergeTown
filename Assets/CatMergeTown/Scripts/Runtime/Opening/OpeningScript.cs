@@ -23,7 +23,7 @@ namespace CatMergeTown.Opening
     public sealed class OpeningScript : ScriptableObject
     {
         /// <summary>DefaultPages 대본 판 번호. 에셋의 scriptVersion 이 이보다 낮으면 에디터 셋업이 대본을 새로 채운다.</summary>
-        public const int CurrentScriptVersion = 2;
+        public const int CurrentScriptVersion = 3; // 3 = T-083 컷 1 번개 시각 추가
 
         /// <summary>한 컷 안의 대사 한 줄 (말하는 사람·문구·표정 스프라이트).</summary>
         [Serializable]
@@ -68,8 +68,13 @@ namespace CatMergeTown.Opening
             [Tooltip("앞 컷에서 넘어오는 방식")]
             public OpeningTransition transitionIn = OpeningTransition.None;
 
-            [Tooltip("비 내림")]
+            [Tooltip("비 내림 (T-083: 켜진 컷에서만 비 파티클을 보여 준다)")]
             public bool rain;
+
+            [Tooltip("번개 번쩍임 시각 (컷 시작 뒤 초, T-083). 컷 길이가 줄면 같은 비율로 당겨진다. 비우면 번개 없음")]
+            public List<float> lightningTimes = new List<float>();
+
+            public bool HasLightning => lightningTimes != null && lightningTimes.Count > 0;
 
             [Tooltip("선택: 한 컷 안에서 차례로 넘어가는 대사 줄. 비우면 speaker·text·portrait 한 줄로 보여 준다")]
             public List<Line> lines = new List<Line>();
@@ -105,6 +110,32 @@ namespace CatMergeTown.Opening
 
             [Tooltip("흔들림 빠르기 (노이즈 진동수, 1초당)")]
             [Min(0f)] public float shakeFrequency = 18f;
+
+            [Header("비 (T-083)")]
+            [Tooltip("화면에 동시에 떨어지는 빗줄기 수")]
+            [Min(0)] public int rainDropCount = 70;
+
+            [Tooltip("빗줄기 낙하 속도 (기준 화면 px/초)")]
+            [Min(0f)] public float rainSpeed = 2400f;
+
+            [Tooltip("빗줄기 하나의 길이·굵기 (기준 화면 px)")]
+            [Min(1f)] public float rainDropLength = 90f;
+            [Min(1f)] public float rainDropWidth = 4f;
+
+            [Tooltip("빗줄기 기울기 (도, 0 = 수직)")]
+            [Range(-45f, 45f)] public float rainAngleDeg = 12f;
+
+            public Color rainColor = new Color(0.80f, 0.88f, 1f, 0.45f);
+
+            [Header("번개 (T-083)")]
+            [Tooltip("번쩍일 때 흰 화면이 최대로 밝아지는 데 걸리는 시간 (초)")]
+            [Min(0f)] public float lightningRiseSec = 0.05f;
+
+            [Tooltip("최대 밝기에서 사라지는 데 걸리는 시간 (초)")]
+            [Min(0f)] public float lightningFallSec = 0.35f;
+
+            [Tooltip("흰 화면 최대 알파 (0~1)")]
+            [Range(0f, 1f)] public float lightningMaxAlpha = 0.8f;
         }
 
         [Tooltip("대본 판 번호 (에디터 셋업이 오래된 대본을 새로 채울 때 쓴다)")]
@@ -123,6 +154,12 @@ namespace CatMergeTown.Opening
         public Sprite buttonSprite;
         public string skipLabel = "스킵";
 
+        [Header("소리 (T-083)")]
+        [Tooltip("선택: 번개가 번쩍일 때 내는 천둥 효과음. 비우면 소리 없이 번쩍임만 보여 준다")]
+        public AudioClip thunderClip;
+
+        [Range(0f, 1f)] public float thunderVolume = 1f;
+
         /// <summary>컷 길이 합 (초). 길이가 0 인 컷은 0 으로 센다.</summary>
         public float TotalDuration => TotalDurationOf(pages);
 
@@ -140,8 +177,12 @@ namespace CatMergeTown.Opening
         /// </summary>
         public static List<Page> DefaultPages() => new List<Page>
         {
-            // ① 태풍 밤바다 — 흔들림·비
-            new Page { speaker = "", text = "그날 밤, 큰 태풍이 지나갔어요.", duration = 4f, shake = 12f, rain = true },
+            // ① 태풍 밤바다 — 흔들림·비·번개 2번 (T-083)
+            new Page
+            {
+                speaker = "", text = "그날 밤, 큰 태풍이 지나갔어요.", duration = 4f, shake = 12f, rain = true,
+                lightningTimes = new List<float> { 0.8f, 2.6f },
+            },
             // ② opening_1 아침 망가진 마을 — 페이드인·천천히 줌아웃
             new Page
             {

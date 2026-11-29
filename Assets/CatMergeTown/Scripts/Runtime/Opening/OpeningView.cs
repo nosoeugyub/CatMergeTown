@@ -17,6 +17,8 @@ namespace CatMergeTown.Opening
     /// - 장면마다 컷 그림이 있으면 그림을, 없으면 텍스트(배경색 + 글 + 선택 스탠딩)를 보여 준다 (볼륨 §5 컷 라인 1).
     /// - T-082: 컷마다 duration 만큼 자동 재생하고, 줌(zoomFrom→zoomTo)·흔들림(shake)·전환(Fade = 검은 화면에서 페이드인,
     ///   Dissolve = 앞 컷과 겹쳐 바뀜)·대사 줄 넘김·줄마다 표정을 OpeningTimeline 값대로 매 프레임 그린다.
+    /// - T-083: rain 컷에서만 비 파티클(OpeningRainEffect)을 켜고, 번개 시각(lightningTimes)에 흰 화면을 짧게 번쩍인다.
+    ///   번개마다 천둥 효과음 자리(OpeningScript.thunderClip, 비면 소리 없이 넘어감). 둘 다 대사 상자 아래에 그린다.
     /// - 화면 탭으로 넘기기는 OpeningScript.Playback.tapAdvances 가 켜져 있을 때만 (결정 전 기본: 자동 재생만). [스킵] = 즉시 끝.
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 보드·로비·완료 화면보다 위, 타이틀보다 아래에 그린다.
     /// </summary>
@@ -48,6 +50,24 @@ namespace CatMergeTown.Opening
         private TMP_Text _speaker, _body;
         private Button _skipButton;
         private Button _tapButton;
+        private Image _flash;
+        private OpeningRainEffect _rain;
+        private AudioSource _thunderSource;
+
+        /// <summary>비 표시가 켜져 있다 (T-083).</summary>
+        public bool IsRainVisible => _rain != null && _rain.IsVisible;
+
+        /// <summary>비 파티클 (T-083, 테스트·디버그용). BuildUi 전에는 null.</summary>
+        public OpeningRainEffect Rain => _rain;
+
+        /// <summary>번개 흰 화면 지금 알파 (T-083).</summary>
+        public float FlashAlpha => _flash != null && _flash.enabled ? _flash.color.a : 0f;
+
+        /// <summary>천둥 효과음을 실제로 낸 횟수 (클립이 없거나 소리를 껐으면 세지 않는다).</summary>
+        public int ThunderPlayCount { get; private set; }
+
+        /// <summary>번개가 번쩍였다 (천둥 클립 유무와 상관없이, 인자 = 컷 번호).</summary>
+        public event Action<int> LightningStruck;
 
         public GameSaveBootstrap Boot { get => boot; set => boot = value; }
         public TitleScreenView Title { get => title; set => title = value; }
@@ -135,6 +155,7 @@ namespace CatMergeTown.Opening
             BuildUi();
             Player = new OpeningPlayer(pages, duration, skippable, Settings);
             Player.Finished += OnPlayerFinished;
+            Player.Lightning += OnLightning;
             _skipButton.gameObject.SetActive(skippable);
             _tapButton.interactable = TapAdvances;
             _root.gameObject.SetActive(true);
@@ -163,7 +184,28 @@ namespace CatMergeTown.Opening
         {
             if (Player == null) return;
             Player.Tick(deltaTime);
-            if (!Player.IsFinished) ApplyFrame();
+            if (!Player.IsFinished)
+            {
+                ApplyFrame();
+                if (_rain != null) _rain.Tick(deltaTime);
+            }
+        }
+
+        /// <summary>번개: 천둥 효과음 자리. 클립이 없거나 소리를 껐으면 소리 없이 넘어간다 (번쩍임은 타임라인 값으로 그린다).</summary>
+        private void OnLightning(int cut)
+        {
+            LightningStruck?.Invoke(cut);
+            var clip = script != null ? script.thunderClip : null;
+            if (clip == null) return;
+            if (CatMergeTown.Audio.SoundSettings.Current.Muted) return;
+            if (!Application.isPlaying) return;
+            if (_thunderSource == null)
+            {
+                _thunderSource = gameObject.AddComponent<AudioSource>();
+                _thunderSource.playOnAwake = false;
+            }
+            _thunderSource.PlayOneShot(clip, script.thunderVolume);
+            ThunderPlayCount++;
         }
 
         private void Update()
@@ -173,6 +215,8 @@ namespace CatMergeTown.Opening
 
         private void OnPlayerFinished()
         {
+            if (_rain != null) _rain.SetVisible(false);
+            if (_flash != null) _flash.enabled = false;
             if (_root != null) _root.gameObject.SetActive(false);
             Finished?.Invoke(Player != null && Player.WasSkipped);
         }
@@ -204,6 +248,13 @@ namespace CatMergeTown.Opening
 
             // 흔들림: 두 층을 담은 무대를 통째로 옮긴다.
             _stage.anchoredPosition = frame.ShakeOffset;
+
+            // 비·번개 (T-083): 비는 지금 컷(Player, 탭으로 넘긴 컷 포함)이 rain 일 때만, 번개는 타임라인 알파대로.
+            _rain.SetVisible(Player.IsRaining);
+            var fc = _flash.color;
+            fc.a = frame.FlashAlpha;
+            _flash.color = fc;
+            _flash.enabled = frame.FlashAlpha > 0f;
 
             ShowText(line);
         }
@@ -259,6 +310,13 @@ namespace CatMergeTown.Opening
             _curLayer = BuildLayer("CurrentCut", _stage, backColor);
             _cut = _curLayer.Cut;
             _prevLayer.Root.gameObject.SetActive(false);
+
+            // 번개 흰 화면·비 (T-083): 컷 그림 위, 대사 상자·스킵 버튼 아래 → 자막 글자를 가리지 않는다. 흔들림과는 따로 화면 전체를 덮는다.
+            _flash = AdUi.Image(AdUi.Stretch("LightningFlash", _root), null, Color.white);
+            _flash.color = new Color(1f, 1f, 1f, 0f);
+            _flash.raycastTarget = false;
+            _flash.enabled = false;
+            _rain = new OpeningRainEffect(_root, Settings);
 
             // 대사 상자
             var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));

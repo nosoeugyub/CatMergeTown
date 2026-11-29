@@ -11,6 +11,7 @@ namespace CatMergeTown.Opening
     /// 컷·줄이 바뀔 때 이벤트를 보낸다. 길이 합이 maxDuration(GameConfig.openingMaxSec, 콘텐츠 §2-5 "30초 이내")을 넘으면 비율대로 줄인다.
     /// Advance(탭)는 다음 대사 줄(없으면 다음 장면)로 바로 넘긴다(마지막이면 끝). 화면에서 탭을 받을지는 OpeningScript.Playback.tapAdvances.
     /// 스킵하면 즉시 끝난다.
+    /// T-083: IsRaining = 지금 컷이 rain 인가. 컷의 번개 시각(lightningTimes)을 지나면 Lightning 이벤트(천둥 자리)를 1번씩 낸다.
     /// </summary>
     public sealed class OpeningPlayer
     {
@@ -32,6 +33,18 @@ namespace CatMergeTown.Opening
 
         /// <summary>끝까지 봤거나 스킵했다 (1회).</summary>
         public event Action Finished;
+
+        /// <summary>번개가 번쩍였다 (T-083, 인자 = 컷 번호). 천둥 효과음을 내는 자리.</summary>
+        public event Action<int> Lightning;
+
+        /// <summary>지금까지 번쩍인 번개 수 (테스트용).</summary>
+        public int LightningCount { get; private set; }
+
+        /// <summary>비 표시가 켜져 있다 (T-083): 지금 컷이 rain 이고 아직 끝나지 않았다.</summary>
+        public bool IsRaining => !IsFinished && CurrentPage != null && CurrentPage.rain;
+
+        // 지금 컷에서 번개를 확인한 마지막 시각 (컷 시작 뒤 초). 이 시각 뒤의 번개만 낸다.
+        private float _lightningCheckedLocal = -1f;
 
         public OpeningPlayer(IReadOnlyList<OpeningScript.Page> pages, float maxDuration, bool skippable,
             OpeningScript.Playback settings = null)
@@ -75,6 +88,21 @@ namespace CatMergeTown.Opening
                 LineIndex = line;
                 LineChanged?.Invoke(line);
             }
+            FireLightning();
+        }
+
+        /// <summary>지난 확인 시각 뒤 ~ 지금 사이에 든 번개를 낸다.</summary>
+        private void FireLightning()
+        {
+            if (IsFinished || CurrentPage == null || !CurrentPage.HasLightning) return;
+            float local = PageElapsed;
+            foreach (var s in Timeline.LightningTimesOf(PageIndex))
+            {
+                if (s <= _lightningCheckedLocal || s > local) continue;
+                LightningCount++;
+                Lightning?.Invoke(PageIndex);
+            }
+            _lightningCheckedLocal = local;
         }
 
         /// <summary>탭: 다음 대사 줄로 넘긴다. 컷의 마지막 줄이면 다음 장면, 마지막 장면이면 끝낸다.</summary>
@@ -87,6 +115,7 @@ namespace CatMergeTown.Opening
             {
                 LineIndex++;
                 Elapsed = Mathf.Max(Elapsed, Timeline.LineStart(PageIndex, LineIndex));
+                _lightningCheckedLocal = PageElapsed; // 탭으로 건너뛴 번개는 내지 않는다
                 LineChanged?.Invoke(LineIndex);
                 return;
             }
@@ -112,6 +141,7 @@ namespace CatMergeTown.Opening
         {
             PageIndex = page;
             LineIndex = 0;
+            _lightningCheckedLocal = -1f;
             PageChanged?.Invoke(page);
         }
 

@@ -26,6 +26,9 @@ namespace CatMergeTown.Editor
         private const string AutoSessionKey = "CatMergeTown.OpeningSceneChecked";
         private const string ArtRoot = "Assets/CatMergeTown/Art/";
 
+        /// <summary>천둥 효과음 파일 자리 (T-083). 아직 없다 — 있으면 셋업이 OpeningScript.thunderClip 에 연결한다.</summary>
+        public const string ThunderClipPath = ArtRoot + "Audio/sfx_thunder.wav";
+
         // 장면 순서대로 컷 그림 (안 A 5컷, T-078~T-080·T-068) — 없으면 null 로 두고 텍스트 오프닝.
         private static readonly string[] CutPaths =
         {
@@ -148,6 +151,8 @@ namespace CatMergeTown.Editor
             }
             if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");
             if (relink || asset.buttonSprite == null) asset.buttonSprite = Load("UI/ui_btn_secondary");
+            // 천둥 효과음 자리 (T-083): 파일이 생기면 연결, 없으면 null → 소리 없이 번쩍임만.
+            if (relink || asset.thunderClip == null) asset.thunderClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ThunderClipPath);
 
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();

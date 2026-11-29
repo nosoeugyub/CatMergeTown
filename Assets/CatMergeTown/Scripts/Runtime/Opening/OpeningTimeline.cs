@@ -38,9 +38,17 @@ namespace CatMergeTown.Opening
         /// <summary>지금 컷 안의 대사 줄 번호.</summary>
         public readonly int LineIndex;
 
+        /// <summary>지금 컷에 비가 내린다 (rain, T-083). 끝났으면 false.</summary>
+        public readonly bool Rain;
+
+        /// <summary>번개 흰 화면 알파 0~1 (T-083). 번개가 없으면 0.</summary>
+        public readonly float FlashAlpha;
+
         public OpeningFrame(int cut, int prev, bool finished, float local, float progress, float scale,
-            Vector2 shake, float cutAlpha, float prevAlpha, int line)
+            Vector2 shake, float cutAlpha, float prevAlpha, int line, bool rain = false, float flashAlpha = 0f)
         {
+            Rain = rain;
+            FlashAlpha = flashAlpha;
             CutIndex = cut;
             PrevCutIndex = prev;
             IsFinished = finished;
@@ -63,6 +71,7 @@ namespace CatMergeTown.Opening
     /// - 흔들림: shake 세기 × Perlin 노이즈(-1~1). shake 0 이면 항상 (0,0).
     /// - 전환: 컷 시작 transitionSec 동안 Fade = 새 컷 0→1 (앞 컷 안 보임), Dissolve = 앞 컷 1→0·새 컷 0→1.
     /// - 대사 줄: 컷 길이를 줄 수로 똑같이 나눠 차례로 넘긴다.
+    /// - T-083 비: 지금 컷의 rain. 번개: lightningTimes 마다 흰 화면 알파를 lightningRiseSec 동안 올렸다가 lightningFallSec 동안 내린다.
     /// </summary>
     public sealed class OpeningTimeline
     {
@@ -189,8 +198,55 @@ namespace CatMergeTown.Opening
                 }
             }
 
+            bool rain = !finished && page != null && page.rain;
+            float flash = finished ? 0f : FlashAlphaAt(cut, local);
             return new OpeningFrame(cut, prev, finished, local, progress, ScaleOf(page, progress),
-                ShakeOf(page, local), cutAlpha, prevAlpha, LineIndexAt(cut, local));
+                ShakeOf(page, local), cutAlpha, prevAlpha, LineIndexAt(cut, local), rain, flash);
+        }
+
+        /// <summary>
+        /// 컷 cut 의 번개 시각 (컷 시작 뒤 초, T-083). 컷 길이가 duration 보다 줄었으면 같은 비율로 당기고,
+        /// 컷 길이 안(0 이상, 길이 미만)에 드는 것만 오름차순으로 돌려준다.
+        /// </summary>
+        public List<float> LightningTimesOf(int cut)
+        {
+            var result = new List<float>();
+            var page = cut >= 0 && cut < CutCount ? Pages[cut] : null;
+            if (page == null || !page.HasLightning) return result;
+            float len = _lengths[cut];
+            float ratio = page.duration > 0f ? len / page.duration : 1f;
+            foreach (var t in page.lightningTimes)
+            {
+                float s = t * ratio;
+                if (s >= 0f && s < len) result.Add(s);
+            }
+            result.Sort();
+            return result;
+        }
+
+        /// <summary>
+        /// 컷 cut 안 local 초의 번개 흰 화면 알파. 번개 시각마다 lightningRiseSec 동안 0→최대, lightningFallSec 동안 최대→0.
+        /// 여러 번개가 겹치면 큰 값.
+        /// </summary>
+        public float FlashAlphaAt(int cut, float local)
+        {
+            var page = cut >= 0 && cut < CutCount ? Pages[cut] : null;
+            if (page == null || !page.HasLightning) return 0f;
+            float max = Mathf.Clamp01(Settings.lightningMaxAlpha);
+            float rise = Mathf.Max(0f, Settings.lightningRiseSec);
+            float fall = Mathf.Max(0f, Settings.lightningFallSec);
+            float best = 0f;
+            foreach (var s in LightningTimesOf(cut))
+            {
+                float dt = local - s;
+                float a;
+                if (dt < 0f) continue;
+                if (dt < rise) a = dt / rise;
+                else if (dt <= rise + fall) a = fall > 0f ? 1f - (dt - rise) / fall : (dt <= rise ? 1f : 0f);
+                else continue;
+                if (a > best) best = a;
+            }
+            return best * max;
         }
 
         /// <summary>시간 time 에 보여 줄 대사 줄 (말하는 사람·문구·표정).</summary>
