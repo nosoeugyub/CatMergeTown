@@ -137,7 +137,8 @@ namespace CatMergeTown.Editor
             }
         }
 
-        private static void CreateCamera()
+        // 로딩 씬 조립(CatMergeTownSceneAssembler)도 같은 카메라·EventSystem 을 쓴다 (T-064).
+        internal static GameObject CreateCamera()
         {
             var go = new GameObject("Main Camera");
             go.tag = "MainCamera";
@@ -147,9 +148,10 @@ namespace CatMergeTown.Editor
             cam.backgroundColor = Color.black;
             cam.transform.position = new Vector3(0f, 0f, -10f);
             go.AddComponent<AudioListener>();
+            return go;
         }
 
-        private static void CreateEventSystem()
+        internal static GameObject CreateEventSystem()
         {
             var go = new GameObject("EventSystem");
             go.AddComponent<EventSystem>();
@@ -166,6 +168,7 @@ namespace CatMergeTown.Editor
             }
             else
                 go.AddComponent<StandaloneInputModule>();
+            return go;
         }
 
         private static void CreateCanvas(ScreenLayoutConfig config)

@@ -4,7 +4,7 @@
 이 폴더의 코드는 asmdef 로 묶여 있어 기존 코드(Assembly-CSharp)를 참조할 수 없다.
 
 ## 폴더
-- `Scenes/` — `CatMergeTown_Main.unity` (메인 씬)
+- `Scenes/` — `Loading.unity` (앱 시작 로딩 씬, 빌드 0번), `CatMergeTown_Main.unity` (메인 씬, 빌드 1번)
 - `Scripts/Runtime/` — 게임 코드 (`CatMergeTown.Runtime`)
 - `Scripts/Editor/` — 에디터 도구 (`CatMergeTown.Editor`)
 - `Data/` — 설정·데이터 테이블 (ScriptableObject/CSV). `ScreenLayoutConfig.asset` = 1080×1920 기준
@@ -15,6 +15,13 @@
 ## 씬 만들기
 메뉴 `CatMergeTown/Setup/Create Folders + Main Scene`.
 씬이 없으면 에디터를 열 때 한 번 자동으로 만든다 (열린 씬에 저장 안 된 변경이 없을 때).
+
+## 로딩 씬 (T-064)
+- 메뉴 `CatMergeTown/Setup/Assemble Loading Scene` (전체 조립 `Assemble Main Scene (All Steps)` 의 마지막 단계에도 들어 있다) → `Scenes/Loading.unity`.
+  루트: `Main Camera`, `EventSystem`, `LoadingCanvas`(LoadingSceneView · `Background` · `SafeAreaRoot/Logo` · `SafeAreaRoot/ProgressBar/Fill` · `SafeAreaRoot/ProgressText`), `LoadingController`(StartupRunner · LoadingSceneController). 여러 번 실행해도 이름마다 1개.
+- 빌드 씬 목록은 조립이 Loading(0번) → 메인 씬(1번) 으로 맞춘다 (`CatMergeTownSceneAssembler.EnsureBuildSceneOrder`).
+- 흐름: 시작 검증(T-065) 진행률 → 진행 바, 단계 이름 → 진행 문구. 끝나면 버튼 없이 빌드 1번 씬을 불러온다.
+- 로고 그림은 아직 없다 → 대체 색 칸. `Logo` Image 에 그림을 넣으면 다시 조립해도 유지된다.
 
 ## 세로 해상도 기준·세이프에어리어 (T-047)
 - 기준: `Data/ScreenLayoutConfig.asset` (1080×1920, Scale With Screen Size, Match Width Or Height, match 0 = 가로 폭 기준). 모든 CanvasScaler 는 이 값만 쓴다.

@@ -37,6 +37,9 @@ namespace CatMergeTown.Startup
         /// <summary>진행률 0~1.</summary>
         public event Action<float> ProgressChanged;
 
+        /// <summary>검증 단계 실행 시작 (단계 이름). 로딩 화면 단계 문구용 (T-064).</summary>
+        public event Action<string> StepStarted;
+
         /// <summary>검증이 성공이 아닐 때 경고 팝업에 띄울 내용 (상태, 문구).</summary>
         public event Action<StartupStepStatus, string> WarningRaised;
 
@@ -67,7 +70,8 @@ namespace CatMergeTown.Startup
 
             var sequence = StartupSteps.CreateDefault(manifest, dataSource);
             sequence.ProgressChanged += p => { Progress = p; ProgressChanged?.Invoke(p); };
-            sequence.StepCompleted += (step, r) => Debug.Log($"[Startup] {step.Name}: {r}");
+            sequence.StepStarted += (step, i) => StepStarted?.Invoke(step.Name);
+            sequence.StepCompleted +=(step, r) => Debug.Log($"[Startup] {step.Name}: {r}");
             StartCoroutine(sequence.Run(OnSequenceDone));
         }
 
