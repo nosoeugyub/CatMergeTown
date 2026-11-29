@@ -2,6 +2,7 @@ using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Opening;
 using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,7 +14,8 @@ namespace CatMergeTown.Editor
     /// 오프닝 (T-023) 을 메인 씬에 넣고, 대본 에셋(OpeningScript)을 만든다.
     /// 메뉴: CatMergeTown/Setup/Add Opening To Main Scene
     /// - 캔버스 바로 아래 전체 화면 오브젝트 Opening(OpeningView). 화면은 플레이 시 코드가 만든다.
-    /// - OpeningScript: 콘텐츠 §2-3 대사 3장면 + 컷 그림 3장(Art/Opening, T-043). 그림 파일이 없으면 그 장면은 텍스트로 나온다.
+    /// - OpeningScript: 안 A 5컷 대본(T-081) + 컷 그림(Art/Opening·보드 배경)·보리 표정. 그림 파일이 없으면 그 장면은 텍스트로 나온다.
+    ///   에셋의 대본 판(scriptVersion)이 오래되었으면 에디터를 열 때 새 대본으로 바꾼다.
     /// 에디터를 열 때 한 번 자동으로 확인한다 (마을 완료 화면 셋업 다음).
     /// </summary>
     [InitializeOnLoad]
@@ -25,20 +27,41 @@ namespace CatMergeTown.Editor
         private const string AutoSessionKey = "CatMergeTown.OpeningSceneChecked";
         private const string ArtRoot = "Assets/CatMergeTown/Art/";
 
-        // 장면 순서대로 컷 그림 (T-043) — 없으면 null 로 두고 텍스트 오프닝.
+        /// <summary>천둥 효과음 파일 자리 (T-083). 아직 없다 — 있으면 셋업이 OpeningScript.thunderClip 에 연결한다.</summary>
+        public const string ThunderClipPath = ArtRoot + "Audio/sfx_thunder.wav";
+
+        // 장면 순서대로 컷 그림 (안 A 5컷, T-078~T-080·T-068) — 없으면 null 로 두고 텍스트 오프닝.
         private static readonly string[] CutPaths =
         {
+            "Opening/opening_0_storm_night",
             "Opening/opening_1_태풍지난바닷가",
-            "Opening/opening_2_고장난마차",
+            "Opening/opening_2b_moka_arrive",
             "Opening/opening_3_보리의부탁",
+            "Backgrounds/bg_board_village01",
         };
 
-        // 컷 그림이 없을 때 장면별 스탠딩 (모카 표정, T-032). 내레이션 장면은 없음.
+        // 컷 그림이 없을 때 장면별 스탠딩 (T-032·T-033). 내레이션 장면은 없음.
         private static readonly string[] PortraitPaths =
         {
             null,
+            null,
             "Characters/PC01_모카_놀람",
-            "Characters/PC01_모카_곤란",
+            "Characters/N01_보리_기본",
+            null,
+        };
+
+        /// <summary>보드 배경 컷(⑤)이 그리는 마을 = 튜토리얼 마을 (마을 1, T-084).</summary>
+        public static string BoardVillageId => TutorialScript.DefaultInstance.villageId;
+
+        /// <summary>첫 생산기 반짝임 그림 (T-041).</summary>
+        private const string SparklePath = "Effects/fx_sparkle";
+
+        // 컷 4 (index 3) 보리 대사 2줄의 표정: 기본 → 웃음.
+        private const int BoriPageIndex = 3;
+        private static readonly string[] BoriLinePortraits =
+        {
+            "Characters/N01_보리_기본",
+            "Characters/N01_보리_웃음",
         };
 
         // 마을 완료 화면 셋업(delayCall 7번) 다음에 실행한다.
@@ -56,9 +79,19 @@ namespace CatMergeTown.Editor
                                             if (SessionState.GetBool(AutoSessionKey, false)) return;
                                             SessionState.SetBool(AutoSessionKey, true);
                                             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                                            UpgradeScriptIfOld();
                                             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatMergeTownSceneBuilder.ScenePath) == null) return;
                                             EnsureInMainScene();
                                         };
+        }
+
+        /// <summary>이미 있는 OpeningScript.asset 의 대본 판이 오래되었으면 새 대본·그림으로 바꾼다 (T-081). 에셋이 없으면 아무것도 안 한다.</summary>
+        public static void UpgradeScriptIfOld()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<OpeningScript>(ScriptPath);
+            if (asset == null || asset.scriptVersion >= OpeningScript.CurrentScriptVersion) return;
+            EnsureScript(false);
+            Debug.Log($"[CatMergeTown] 오프닝 대본을 판 {OpeningScript.CurrentScriptVersion} (안 A 5컷) 으로 바꿨다");
         }
 
         public static void EnsureInMainScene()
@@ -109,16 +142,33 @@ namespace CatMergeTown.Editor
                 relink = true;
             }
 
+            // 대본 판이 오래되었으면(예: T-023 3장면) 안 A 5컷 대본으로 새로 채운다 (T-081).
+            if (asset.scriptVersion < OpeningScript.CurrentScriptVersion) relink = true;
             if (relink || asset.pages == null || asset.pages.Count == 0) asset.pages = OpeningScript.DefaultPages();
+            asset.scriptVersion = OpeningScript.CurrentScriptVersion;
             for (int i = 0; i < asset.pages.Count; i++)
             {
                 var page = asset.pages[i];
                 if (i < CutPaths.Length && (relink || page.cut == null)) page.cut = Load(CutPaths[i]);
                 if (i < PortraitPaths.Length && PortraitPaths[i] != null && (relink || page.portrait == null))
                     page.portrait = Load(PortraitPaths[i]);
+                if (i == BoriPageIndex && page.lines != null)
+                    for (int l = 0; l < page.lines.Count && l < BoriLinePortraits.Length; l++)
+                        if (relink || page.lines[l].portrait == null) page.lines[l].portrait = Load(BoriLinePortraits[l]);
             }
+            // 보드로 이어지기 (T-084): 보드 화면과 같은 배경 세트를 쓰고, 보드 배경 컷의 cut 도 마을 1 보드 배경과 같은 에셋으로 맞춘다.
+            var backgrounds = AssetDatabase.LoadAssetAtPath<BoardBackgroundSet>(CatMergeTownBoardBackgroundSetup.BackgroundSetPath);
+            if (backgrounds == null) backgrounds = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
+            asset.boardBackgrounds = backgrounds;
+            var village1Background = backgrounds != null ? backgrounds.GetBackground(BoardVillageId) : null;
+            foreach (var page in asset.pages)
+                if (page != null && page.useBoardBackground && village1Background != null) page.cut = village1Background;
+            if (relink || asset.sparkleSprite == null) asset.sparkleSprite = Load(SparklePath);
+
             if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");
             if (relink || asset.buttonSprite == null) asset.buttonSprite = Load("UI/ui_btn_secondary");
+            // 천둥 효과음 자리 (T-083): 파일이 생기면 연결, 없으면 null → 소리 없이 번쩍임만.
+            if (relink || asset.thunderClip == null) asset.thunderClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ThunderClipPath);
 
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
@@ -173,6 +223,12 @@ namespace CatMergeTown.Editor
             view.Title = title;
             view.Script = script;
             view.Config = source != null ? source.config : null;
+            // 오프닝 다음 화면(ExitScreen) 확인용 (T-084). 없으면 플레이 시 씬에서 찾는다.
+            foreach (var go in scene.GetRootGameObjects())
+            {
+                if (view.Lobby == null) view.Lobby = go.GetComponentInChildren<LobbyScreenView>(true);
+                if (view.Tutorial == null) view.Tutorial = go.GetComponentInChildren<TutorialGuideView>(true);
+            }
             EditorUtility.SetDirty(view);
 
             // 그리는 순서는 Canvas sortingOrder (완료 60 < 오프닝 95 < 타이틀 100). 계층에서는 타이틀 바로 앞에 둔다.
