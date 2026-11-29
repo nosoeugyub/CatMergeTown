@@ -36,6 +36,12 @@ namespace CatMergeTown.Data
 
         public readonly List<DataIssue> LoadIssues = new List<DataIssue>();
 
+        /// <summary>
+        /// 아이템·생산기 아이콘 찾기 (items.csv / generators.csv sprite 칸 → Sprite). Load(source) 가 source.icons 로 만든다.
+        /// FromCsv 로만 만든 DB 는 null (화면은 이름 글자로 표시).
+        /// </summary>
+        public IconService Icons { get; set; }
+
         // 중복 ID 는 첫 행을 쓴다 (중복 자체는 DataValidator 가 보고).
         private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
         private readonly Dictionary<string, GeneratorRow> _generators = new Dictionary<string, GeneratorRow>(StringComparer.Ordinal);
@@ -60,6 +66,7 @@ namespace CatMergeTown.Data
                 source.augments != null ? source.augments.text : null);
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
+            db.Icons = new IconService(db, source.icons);
             return db;
         }
 
@@ -122,7 +129,8 @@ namespace CatMergeTown.Data
                     GenId = r.Get("gen_id"),
                     ChainId = r.Get("chain_id"),
                     Name = r.Get("name"),
-                    Capacity = ReadOptionalInt(t, r, "capacity"),
+                    Sprite = r.Get("sprite"),
+                    Capacity =ReadOptionalInt(t, r, "capacity"),
                     CooldownSec = ReadOptionalInt(t, r, "cooldown_sec"),
                 });
             }

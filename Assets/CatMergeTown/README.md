@@ -24,6 +24,12 @@
 - 에셋 만들기/다시 연결: 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` (없으면 에디터 로드 시 자동 생성).
 - 검증: 메뉴 `CatMergeTown/Data/Validate Tables` → 콘솔에 `[CatMergeTown 데이터] orders.csv 4행 [unlock_gen]: ...` 형식으로 출력.
 
+### 아이템·생산기 아이콘 (T-045)
+- 키: `items.csv` sprite 칸, `generators.csv` sprite 칸(선택 열) = `Art/Items` 의 Sprite 이름 (파일 이름에서 `.png` 뺀 것, 예: `item_A1_밀`, `gen_A_밀바구니`).
+- 에셋: `Data/IconCatalog.asset` (Art/Items 의 Sprite 전부 + 대체 아이콘 `fallback`, 비우면 회색 네모). `GameDataSource.icons` 에 연결. 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` 가 만들고 다시 채운다.
+- 코드: `GameDatabase.Load(source)` → `db.Icons` (`IconService`). `GetItemIcon(ItemRef)`, `GetGeneratorIcon(gen_id)`. 못 찾으면 대체 아이콘 + `[CatMergeTown 아이콘]` 경고(같은 대상 1번).
+- 보드·주문 패널·인벤토리·증강 미리보기는 이 서비스만 쓴다 (화면 코드에 아이콘 경로 없음). 대체 아이콘이면 이름 글자를 함께 표시.
+
 ### 챕터 1·2 레벨 데이터 (T-003)
 - 내용 = 레벨 기획서 §1 체인 표, §2 주문 표·시작 배치·생산기 해금·스테이지 보상·증강 21종. 기대값은 `Tests/Editor/LevelDataTests.cs` 에 기획서 표 그대로 적혀 있다.
 - 계산 도우미: `GameDatabase.RequiredProductions(order)` (= Σ 2^(단계-1)×수량), `GetVillageProductions(village)`, `GetUnlockOrder(village, gen)`.

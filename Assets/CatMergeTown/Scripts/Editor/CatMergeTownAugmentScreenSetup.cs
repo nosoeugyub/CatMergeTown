@@ -16,7 +16,7 @@ namespace CatMergeTown.Editor
     /// 증강 선택 화면 프리팹(T-016)을 만들고 메인 씬 캔버스에 넣는다.
     /// 메뉴: CatMergeTown/Setup/Create Augment Screen Prefab, CatMergeTown/Setup/Add Augment Screen To Main Scene
     /// - 프리팹 = 전체 화면 RectTransform + AugmentSelectionView (아트 참조). UI 는 처음 열 때 코드가 만든다.
-    /// - 아트: card_효율·속도·수익(갈래 카드 틀), aug_{effect_type}(공용 아이콘 9), gen_{체인}_*(생산기), ui_panel·ui_slot·ui_btn_*, fx_glow, sfx_augment.
+    /// - 아트: card_효율·속도·수익(갈래 카드 틀), aug_{effect_type}(공용 아이콘 9), ui_panel·ui_slot·ui_btn_*, fx_glow, sfx_augment.
     /// - 씬: 캔버스 바로 아래, 광고 팝업(AdPopups) 바로 뒤 (가짜 광고가 맨 앞). BoardScreenController 를 연결한다.
     /// </summary>
     [InitializeOnLoad]
@@ -164,7 +164,8 @@ namespace CatMergeTown.Editor
         public static void ApplyArt(AugmentSelectionView view)
         {
             view.SetCardArt(LoadSprite("Augments/card_효율"), LoadSprite("Augments/card_속도"), LoadSprite("Augments/card_수익"));
-            view.SetIcons(EffectIconSprites(), GeneratorSprites());
+            // 생산기 아이콘은 화면이 IconService(generators.csv sprite 칸)로 찾는다 (T-045)
+            view.SetIcons(EffectIconSprites());
             view.SetUiArt(LoadSprite("UI/ui_panel"), LoadSprite("UI/ui_slot"), LoadSprite("UI/ui_btn_primary"),
                 LoadSprite("UI/ui_btn_disabled"), LoadSprite("Effects/fx_glow"),
                 AssetDatabase.LoadAssetAtPath<AudioClip>(ArtRoot + "Audio/sfx_augment.wav"));
@@ -177,25 +178,6 @@ namespace CatMergeTown.Editor
                 .Select(e => new AugmentSelectionView.KeyedSprite(e, LoadSprite("Augments/aug_" + e)))
                 .Where(k => k.sprite != null)
                 .ToList();
-
-        /// <summary>generators.csv gen_id → Art/Items/gen_{chain_id}_*.png.</summary>
-        public static List<AugmentSelectionView.KeyedSprite> GeneratorSprites()
-        {
-            var result = new List<AugmentSelectionView.KeyedSprite>();
-            var source = CatMergeTownDataAssets.EnsureAssets();
-            if (source == null) return result;
-            var db = GameDatabase.Load(source);
-            var dir = ArtRoot + "Items";
-            var files = Directory.Exists(dir) ? Directory.GetFiles(dir, "gen_*.png") : new string[0];
-            foreach (var gen in db.Generators)
-            {
-                var file = files.FirstOrDefault(f => Path.GetFileName(f).StartsWith("gen_" + gen.ChainId + "_"));
-                if (file == null) continue;
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(file.Replace('\\', '/'));
-                if (sprite != null) result.Add(new AugmentSelectionView.KeyedSprite(gen.GenId, sprite));
-            }
-            return result;
-        }
 
         private static Sprite LoadSprite(string relative) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + relative + ".png");
     }

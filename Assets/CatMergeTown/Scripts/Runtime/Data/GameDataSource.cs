@@ -16,5 +16,8 @@ namespace CatMergeTown.Data
         public TextAsset villages;
         public TextAsset orders;
         public TextAsset augments;
+
+        [Tooltip("아이템·생산기 아이콘 묶음 (items.csv / generators.csv sprite 칸의 키 → Sprite)")]
+        public IconCatalog icons;
     }
 }

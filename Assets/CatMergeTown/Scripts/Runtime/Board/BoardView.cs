@@ -354,10 +354,8 @@ namespace CatMergeTown.Board
                 img.color = Color.white;
                 img.preserveAspect = true;
             }
-            else
-            {
-                AddLabel(rt, DisplayName(piece));
-            }
+            // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
+            if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
 
             var view = go.AddComponent<BoardPieceView>();
             view.Init(this, piece);
@@ -377,13 +375,19 @@ namespace CatMergeTown.Board
             return piece.Item.ToString();
         }
 
-        /// <summary>items.csv sprite 칸 = Resources 경로. 비었거나 없으면 null (글자로 표시).</summary>
+        /// <summary>
+        /// 조각 아이콘 = IconService (items.csv / generators.csv sprite 칸). 못 찾으면 대체 아이콘.
+        /// 아이콘 서비스가 없는 DB(FromCsv 테스트 등)면 null (글자로 표시).
+        /// </summary>
         public Sprite LoadSprite(BoardPiece piece)
         {
-            if (piece.IsGenerator || Database == null) return null;
-            if (!Database.TryGetItem(piece.Item, out var row) || string.IsNullOrEmpty(row.Sprite)) return null;
-            return Resources.Load<Sprite>(row.Sprite);
+            var icons = Database?.Icons;
+            if (piece == null || icons == null) return null;
+            return piece.IsGenerator ? icons.GetGeneratorIcon(piece.GenId) : icons.GetItemIcon(piece.Item);
         }
+
+        /// <summary>대체 아이콘인가 (그러면 이름 글자도 함께 보여 준다).</summary>
+        public bool IsFallbackIcon(Sprite sprite) => Database?.Icons != null && Database.Icons.IsFallback(sprite);
 
         private void AddLabel(RectTransform parent, string text)
         {

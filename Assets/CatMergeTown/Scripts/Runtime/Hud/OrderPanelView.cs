@@ -156,16 +156,15 @@ namespace CatMergeTown.Hud
             rt.offsetMin = new Vector2(6f, 0f);
             rt.offsetMax = new Vector2(-6f, 0f);
 
-            Sprite sprite = null;
+            var icons = _db?.Icons;
+            Sprite sprite = icons?.GetItemIcon(req.Item);
             string name = req.Item.ToString();
-            if (_db != null && _db.TryGetItem(req.Item, out var row))
-            {
-                if (!string.IsNullOrEmpty(row.Sprite)) sprite = Resources.Load<Sprite>(row.Sprite);
-                if (!string.IsNullOrEmpty(row.Name)) name = $"{row.Name}\n{req.Item.Tier}";
-            }
+            if (_db != null && _db.TryGetItem(req.Item, out var row) && !string.IsNullOrEmpty(row.Name))
+                name = $"{row.Name}\n{req.Item.Tier}";
             slot.Icon.sprite = sprite;
             slot.Icon.enabled = sprite != null;
-            slot.NameText.text = sprite == null ? name : "";
+            // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
+            slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required);
             slot.CheckMark.SetActive(req.HasOnBoard);
         }

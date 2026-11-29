@@ -92,6 +92,9 @@ namespace CatMergeTown.Data
         public string ChainId;
         public string Name;
 
+        /// <summary>CSV sprite 칸 값 = 아이콘 키 (IconCatalog 의 Sprite 이름). IconService 가 Sprite 로 바꾼다.</summary>
+        public string Sprite;
+
         /// <summary>CSV capacity 칸 값. 비어 있으면 null → GameConfig.genCapacity 사용.</summary>
         public int? Capacity;
 

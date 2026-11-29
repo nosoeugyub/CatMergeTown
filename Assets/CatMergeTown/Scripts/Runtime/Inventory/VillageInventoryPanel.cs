@@ -306,7 +306,7 @@ namespace CatMergeTown.Inventory
                 icon.sprite = sprite;
                 icon.preserveAspect = true;
                 icon.enabled = sprite != null;
-                label.text = piece != null && sprite == null ? (board != null ? board.DisplayName(piece) : piece.ToString()) : "";
+                label.text = piece != null && (sprite == null || board.IsFallbackIcon(sprite)) ?(board != null ? board.DisplayName(piece) : piece.ToString()) : "";
             }
 
             if (board != null) board.SetHighlight(Actions != null && Actions.SelectedLocation == ItemLocation.Board ? selected : null);

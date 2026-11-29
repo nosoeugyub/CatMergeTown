@@ -57,9 +57,6 @@ namespace CatMergeTown.Augments
         [Tooltip("effect_type → 공용 아이콘 (T-040 aug_*)")]
         [SerializeField] private List<KeyedSprite> effectIcons = new List<KeyedSprite>();
 
-        [Tooltip("gen_id → 생산기 그림 (T-031 gen_*) — 입장 미리보기")]
-        [SerializeField] private List<KeyedSprite> generatorIcons = new List<KeyedSprite>();
-
         [Header("UI 아트 (T-038/T-039) — 비어 있으면 단색")]
         [SerializeField] private Sprite panelSprite;
         [SerializeField] private Sprite slotSprite;
@@ -205,7 +202,8 @@ namespace CatMergeTown.Augments
         }
 
         public Sprite GetEffectIcon(string effectType) => Find(effectIcons, effectType);
-        public Sprite GetGeneratorIcon(string genId) => Find(generatorIcons, genId);
+        /// <summary>생산기 아이콘 = IconService (generators.csv sprite 칸). 아이콘 서비스가 없으면 null.</summary>
+        public Sprite GetGeneratorIcon(string genId) => _db?.Icons?.GetGeneratorIcon(genId);
 
         private static Sprite Find(List<KeyedSprite> list, string key)
         {
@@ -225,10 +223,9 @@ namespace CatMergeTown.Augments
             profitCard = profit;
         }
 
-        public void SetIcons(List<KeyedSprite> effects, List<KeyedSprite> generators)
+        public void SetIcons(List<KeyedSprite> effects)
         {
             effectIcons = effects ?? new List<KeyedSprite>();
-            generatorIcons = generators ?? new List<KeyedSprite>();
         }
 
         public void SetUiArt(Sprite panel, Sprite slot, Sprite primary, Sprite disabled, Sprite glow, AudioClip sfx)
