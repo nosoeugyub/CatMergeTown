@@ -63,10 +63,10 @@ namespace CatMergeTown.Tests
         [Test]
         public void EnsureSingleListener_RemovesExtras_AndAddsWhenMissing()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            var scene = NewTempScene();
             try
             {
-                var a = new GameObject("CamA", typeof(Camera), typeof(AudioListener));
+                var a =new GameObject("CamA", typeof(Camera), typeof(AudioListener));
                 var b = new GameObject("CamB", typeof(Camera), typeof(AudioListener));
                 b.tag = "MainCamera";
                 SceneManager.MoveGameObjectToScene(a, scene);
@@ -84,14 +84,14 @@ namespace CatMergeTown.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                CloseTempScene(scene);
             }
         }
 
         [Test]
         public void BuildLoadingScene_LeavesOneListener_EvenIfExtraCameraHadOne()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            var scene = NewTempScene();
             try
             {
                 CatMergeTownSceneAssembler.BuildLoadingScene(scene);
@@ -104,7 +104,7 @@ namespace CatMergeTown.Tests
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                CloseTempScene(scene);
             }
         }
 
@@ -296,6 +296,27 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>저장된 씬 파일을 Additive 로 열어 검사하고, 이 테스트가 연 것이면 닫는다.</summary>
+        /// <summary>
+        /// 빈 임시 씬을 Additive 로 연다. 테스트 러너가 남긴 저장 안 된 Untitled 씬이 열려 있으면
+        /// Unity 가 Additive NewScene 을 거부하므로, 먼저 저장된 메인 씬을 Single 로 연다.
+        /// </summary>
+        private static Scene NewTempScene()
+        {
+            bool hasUntitled = false;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path)) hasUntitled = true;
+            if (hasUntitled)
+                EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Single);
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Assert.IsTrue(scene.IsValid(), "임시 씬을 만들지 못했다");
+            return scene;
+        }
+
+        private static void CloseTempScene(Scene scene)
+        {
+            if (scene.IsValid() && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+        }
+
         private static void WithScene(string path, System.Action<Scene> check)
         {
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), $"씬 파일 없음: {path}");
