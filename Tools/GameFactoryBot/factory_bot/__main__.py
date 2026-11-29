@@ -3,6 +3,8 @@
     python -m factory_bot              Discord 봇 실행 (= run)
     python -m factory_bot check        연동 설정 점검 (봇을 켜지 않음)
     python -m factory_bot drive-login  Google 계정 로그인 (oauth 모드, 최초 1회)
+    python -m factory_bot jenkins-setup  Jenkins 빌드 작업 생성/갱신
+    python -m factory_bot build [브랜치] [dev|release] [apk|aab]  실행 중인 봇에 AOS 빌드 요청
     python -m factory_bot selftest [문서]  Discord 없이 검토→확정→작업 분해 흐름을 실행해 data/selftest 에 결과 저장
 """
 from __future__ import annotations
@@ -209,6 +211,26 @@ def main(argv: list[str]) -> int:
             return cmd_post_templates(settings)
         if cmd == "drive-login":
             return cmd_drive_login(settings)
+        if cmd == "jenkins-setup":
+            # python -m factory_bot jenkins-setup  — Jenkins 작업(CatMergeTown-AOS) 생성/갱신
+            from . import build
+            from .settings import BOT_ROOT
+
+            print(asyncio.run(build.setup_job(build.load_config(settings.ai, BOT_ROOT, settings.data_dir))))
+            return 0
+        if cmd == "build":
+            # python -m factory_bot build [브랜치] [dev|release] [apk|aab]  — 실행 중인 봇에게 빌드 요청
+            import json
+            import uuid
+
+            a = argv[1:]
+            req = {"cmd": "build", "by": "콘솔", "branch": a[0] if a else "",
+                   "flavor": a[1] if len(a) > 1 else "dev", "format": a[2] if len(a) > 2 else "apk"}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print("빌드 요청을 넣었습니다:", req)
+            return 0
         if cmd in ("restart", "schedule", "art", "gitcare"):
             # python -m factory_bot restart | schedule | art <세트이름>
             import json

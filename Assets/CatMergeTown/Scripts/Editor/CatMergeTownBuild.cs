@@ -1,0 +1,113 @@
+using System;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Timing;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace CatMergeTown.Editor
+{
+    /// <summary>
+    /// 명령줄(Jenkins) 빌드 진입점.
+    ///   Unity.exe -batchmode -nographics -quit -projectPath . -buildTarget Android
+    ///     -executeMethod CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid
+    ///     -cmtOutput Builds/Android/CatMergeTown.apk -cmtFlavor dev -cmtBuildNumber 12
+    /// -cmtFlavor dev     : Development Build + 시간 배율 10 + 디버그 메뉴 (기본)
+    /// -cmtFlavor release : 배율 1 고정, 디버그 메뉴 제외
+    /// 서명: 환경 변수 CMT_KEYSTORE_PATH / CMT_KEYSTORE_PASS / CMT_KEY_ALIAS / CMT_KEY_PASS 가 있으면 그 키로,
+    ///       없으면 Unity 디버그 키로 서명 (테스트 설치용).
+    /// 빌드 설정은 이 실행 안에서만 바꾸고 저장소에 커밋하지 않는다 (Jenkins 작업 폴더 전용).
+    /// </summary>
+    public static class CatMergeTownBuild
+    {
+        public static void BuildAndroid()
+        {
+            var code = 1;
+            try
+            {
+                code = DoBuildAndroid() ? 0 : 1;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[CMT-BUILD] 예외: " + e);
+            }
+            EditorApplication.Exit(code);
+        }
+
+        private static bool DoBuildAndroid()
+        {
+            var output = Arg("-cmtOutput") ?? "Builds/Android/CatMergeTown.apk";
+            var flavor = (Arg("-cmtFlavor") ?? "dev").ToLowerInvariant();
+            var release = flavor == "release";
+            var buildNumber = int.TryParse(Arg("-cmtBuildNumber"), out var n) && n > 0 ? n : 1;
+            var aab = output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
+
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+
+            // 개발·QA / 출시 설정 (CatMergeTownBuildFlavorSettings 와 같은 규칙)
+            var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
+                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Where(d => d != BuildFlavor.ReleaseDefine).ToList();
+            if (release) defines.Add(BuildFlavor.ReleaseDefine);
+            PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, string.Join(";", defines));
+            CatMergeTownBuildFlavorSettings.EnsureTimeScaleConfig();
+
+            // 64비트 전용 기기도 설치되도록 IL2CPP + ARM64
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+            PlayerSettings.Android.bundleVersionCode = buildNumber;
+            EditorUserBuildSettings.buildAppBundle = aab;
+
+            var ks = Environment.GetEnvironmentVariable("CMT_KEYSTORE_PATH");
+            if (!string.IsNullOrEmpty(ks) && File.Exists(ks))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = ks;
+                PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("CMT_KEYSTORE_PASS") ?? "";
+                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("CMT_KEY_ALIAS") ?? "";
+                PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("CMT_KEY_PASS") ?? "";
+                Debug.Log("[CMT-BUILD] 서명: 지정한 키스토어");
+            }
+            else
+            {
+                PlayerSettings.Android.useCustomKeystore = false;
+                Debug.Log("[CMT-BUILD] 서명: Unity 디버그 키 (테스트 설치용)");
+            }
+
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            if (scenes.Length == 0) scenes = new[] { CatMergeTownSceneBuilder.ScenePath };
+            scenes = scenes.Where(File.Exists).ToArray();
+            if (scenes.Length == 0)
+            {
+                Debug.LogError("[CMT-BUILD] 빌드할 씬이 없습니다: " + CatMergeTownSceneBuilder.ScenePath);
+                return false;
+            }
+
+            var dir = Path.GetDirectoryName(Path.GetFullPath(output));
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = output,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = release ? BuildOptions.None : BuildOptions.Development,
+            };
+            Debug.Log($"[CMT-BUILD] 시작: {flavor} #{buildNumber} → {output} (씬 {string.Join(", ", scenes)})");
+            var report = BuildPipeline.BuildPlayer(options);
+            var summary = report.summary;
+            Debug.Log($"[CMT-BUILD] 결과: {summary.result} · 크기 {summary.totalSize / (1024f * 1024f):0.0}MB · 시간 {summary.totalTime} · 오류 {summary.totalErrors}");
+            return summary.result == BuildResult.Succeeded;
+        }
+
+        private static string Arg(string name)
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (var i = 0; i < args.Length - 1; i++)
+                if (args[i] == name) return args[i + 1];
+            return null;
+        }
+    }
+}

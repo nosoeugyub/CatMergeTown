@@ -110,3 +110,18 @@ dev:
   unity_timeout_sec: 3600
   run_tests: true            # EditMode 테스트 실행
   check_criteria: true       # 컨펌 후 완료 기준 점검 (Claude Code, 요금제 사용)
+
+# ── 🏗️ 빌드 (Jenkins) — Discord /빌드, /빌드설정 ──
+# 깃 주소·브랜치·자격 증명 ID·복사 폴더는 Discord `/빌드설정` 으로 바꾸면 data/build.json 에 저장되어 여기보다 우선한다.
+build:
+  jenkins_url: http://127.0.0.1:8080
+  job: CatMergeTown-AOS
+  start_script: D:/Jenkins/start_jenkins.cmd      # Jenkins 가 꺼져 있으면 봇이 이걸로 켠다 (Tools/Jenkins/setup_jenkins.ps1 이 만듦)
+  jenkinsfile: ../Jenkins/Jenkinsfile.aos          # 이 봇 폴더 기준
+  git_url: https://github.com/nosoeugyub/CatMergeTown.git
+  git_branch: main
+  git_credentials: github-catmergetown             # Jenkins 에 등록할 GitHub 자격 증명 ID (비공개 저장소)
+  copy_to: D:/Git/IdleRaising-/Builds/Android      # 빌드 결과를 복사할 내 PC 폴더
+  unity_exe: C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe
+  poll_sec: 15
+  timeout_min: 180
