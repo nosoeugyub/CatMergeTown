@@ -8,7 +8,7 @@
 - `Scripts/Runtime/` — 게임 코드 (`CatMergeTown.Runtime`)
 - `Scripts/Editor/` — 에디터 도구 (`CatMergeTown.Editor`)
 - `Data/` — 설정·데이터 테이블 (ScriptableObject/CSV). `ScreenLayoutConfig.asset` = 1080×1920 기준
-- `Prefabs/`, `Art/Sprites/`, `Art/UI/`, `Audio/` — 에셋
+- `Prefabs/`, `Art/UI/`, `Art/Items/` 등 `Art/` 하위, `Audio/` — 에셋
 - `Tests/Editor/` — EditMode 테스트 (`CatMergeTown.Tests.Editor`)
 
 ## 씬 만들기
