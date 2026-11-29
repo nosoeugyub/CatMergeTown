@@ -104,6 +104,7 @@ namespace CatMergeTown.Editor
                 rt.anchorMin = Vector2.zero;
                 rt.anchorMax = Vector2.one;
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
+                go.AddComponent<CatMergeTown.UI.SafeAreaFitter>(); // 화면 루트 패널 (T-047)
                 var view = go.AddComponent<AugmentSelectionView>();
                 ApplyArt(view);
                 return PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);

@@ -15,6 +15,13 @@
 메뉴 `CatMergeTown/Setup/Create Folders + Main Scene`.
 씬이 없으면 에디터를 열 때 한 번 자동으로 만든다 (열린 씬에 저장 안 된 변경이 없을 때).
 
+## 세로 해상도 기준·세이프에어리어 (T-047)
+- 기준: `Data/ScreenLayoutConfig.asset` (1080×1920, Scale With Screen Size, Match Width Or Height, match 0 = 가로 폭 기준). 모든 CanvasScaler 는 이 값만 쓴다.
+- `UI/SafeAreaFitter` — `Screen.safeArea` → RectTransform 앵커 (계산은 `SafeAreaMath`). `ApplySafeArea(safeArea, screen)` 로 임의 기기 값을 넣어 볼 수 있다.
+- 화면 루트 패널 = 씬 루트 Canvas(`UICanvas`) 바로 아래 자식 전부 (`SafeAreaRoot`, `TutorialGuide`, `AugmentSelectionScreen`, `AdPopups`, `Lobby`, `VillageComplete`, `Opening`, `Title`) + 화면 전체로 늘어나는 `Prefabs/` 프리팹 루트. 여기에만 SafeAreaFitter 를 붙인다 (안쪽에 또 붙이면 안전 영역이 두 번 줄어든다).
+- 메뉴 `CatMergeTown/Setup/Apply Portrait Scaler + Safe Area` — 프리팹·메인 씬의 CanvasScaler 를 기준값으로 맞추고 빠진 SafeAreaFitter 를 붙인다. 에디터를 열 때 한 번 자동 실행 (바뀐 것이 있을 때만 저장). 새 화면을 캔버스 아래에 추가했으면 이 메뉴를 다시 실행.
+- 테스트: `Tests/Editor/PortraitScreenStandardTests.cs`.
+
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
   필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`, `restore_stages`)은 있으면 읽는다.

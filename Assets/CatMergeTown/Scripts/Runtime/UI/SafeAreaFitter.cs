@@ -37,8 +37,18 @@ namespace CatMergeTown.UI
             var screenSize = new Vector2Int(Screen.width, Screen.height);
             if (!force && safeArea == _lastSafeArea && screenSize == _lastScreenSize) return;
 
-            _lastSafeArea = safeArea;
             _lastScreenSize = screenSize;
+            ApplySafeArea(safeArea, screenSize);
+        }
+
+        /// <summary>
+        /// 주어진 안전 영역(픽셀)·화면 크기로 앵커를 맞춘다. Refresh 가 Screen 값으로 부른다.
+        /// 테스트·Device Simulator 없이 특정 기기 값을 넣어 볼 때도 쓴다.
+        /// </summary>
+        public void ApplySafeArea(Rect safeArea, Vector2 screenSize)
+        {
+            if (_rect == null) _rect = GetComponent<RectTransform>();
+            _lastSafeArea = safeArea;
             SafeAreaMath.Apply(_rect, safeArea, screenSize);
         }
     }
