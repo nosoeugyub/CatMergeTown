@@ -64,6 +64,9 @@ namespace CatMergeTown.Editor
             {
                 try
                 {
+                    // 앞 단계가 남긴 수정 사항을 먼저 저장 — 안 그러면 각 단계의 "저장할까요?" 창이
+                    // batch 모드에서 자동 취소되어 그 단계가 아무것도 안 하고 끝난다.
+                    EditorSceneManager.SaveOpenScenes();
                     run();
                     Debug.Log($"[CMT-ASSEMBLE] ✓ {name}");
                 }
