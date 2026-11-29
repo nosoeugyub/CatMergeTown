@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Hud;
+using CatMergeTown.Lobby;
+using CatMergeTown.Opening;
+using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
+using CatMergeTown.UI;
+using CatMergeTown.Villages;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace CatMergeTown.Editor
+{
+    /// <summary>
+    /// T-048 결과물: 머지 보드 화면을 4가지 세로 비율(1080×1920·1080×2160·1080×2340·1080×2400)로 찍는다.
+    /// 메뉴: CatMergeTown/QA/Capture Board Screen 4 Aspect Ratios (T-048)
+    /// 배치 실행: Unity.exe -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownBoardAspectCapture.RunBatch
+    ///   (-nographics 없이. 끝나면 스스로 종료한다)
+    ///
+    /// 방법: 메인 씬을 플레이 → 보드 화면을 가리는 화면(타이틀·로비·오프닝·튜토리얼·증강·마을 완료)을 끈다 →
+    ///   해상도마다 RenderTexture 카메라로 모든 Overlay 캔버스를 Screen Space - Camera 로 바꿔 Game 뷰와 같은 배치로 그린다.
+    ///   SafeAreaFitter 는 끄고 안전 영역 = 화면 전체로 맞춘다 (Game 뷰 해상도 변경과 같은 결과).
+    /// 결과: Assets/CatMergeTown/QA/Screenshots/T-048_board_{W}x{H}.png
+    /// 기기 저장 파일은 플레이 전에 임시 폴더로 복사해 두었다가 끝나면 되돌린다 (개발 저장본 보호).
+    /// </summary>
+    [InitializeOnLoad]
+    public static class CatMergeTownBoardAspectCapture
+    {
+        public const string OutputFolder = CatMergeTownSceneBuilder.Root + "/QA/Screenshots";
+
+        public static readonly Vector2Int[] Resolutions =
+        {
+            new Vector2Int(1080, 1920), new Vector2Int(1080, 2160), new Vector2Int(1080, 2340), new Vector2Int(1080, 2400),
+        };
+
+        private const string ActiveKey = "CatMergeTown.T048Capture.Active";
+        private const string BatchKey = "CatMergeTown.T048Capture.Batch";
+        private const int WarmupFrames = 120;
+        private const int SettleFrames = 6;
+        private const int TimeoutFrames = 6000;
+
+        private static int _frame;
+        private static int _index;
+        private static int _settle;
+        private static bool _prepared;
+        private static Camera _cam;
+        private static RenderTexture _rt;
+        private static readonly List<(Canvas canvas, RenderMode mode, Camera cam)> Canvases = new List<(Canvas, RenderMode, Camera)>();
+        private static readonly List<string> Written = new List<string>();
+
+        static CatMergeTownBoardAspectCapture()
+        {
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            // 도메인 리로드 뒤 이미 플레이 중이면 이어서 진행한다
+            if (SessionState.GetBool(ActiveKey, false) && EditorApplication.isPlaying) Begin();
+        }
+
+        [MenuItem("CatMergeTown/QA/Capture Board Screen 4 Aspect Ratios (T-048)")]
+        public static void CaptureFromMenu() => Start(batch: false);
+
+        /// <summary>-executeMethod 진입점.</summary>
+        public static void RunBatch() => Start(batch: true);
+
+        private static void Start(bool batch)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[CatMergeTown] T-048 캡처: 플레이 중에는 시작할 수 없다");
+                return;
+            }
+            if (!batch && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BackupSave();
+            SessionState.SetBool(ActiveKey, true);
+            SessionState.SetBool(BatchKey, batch);
+            EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Single);
+            EditorApplication.EnterPlaymode();
+        }
+
+        private static void OnPlayModeChanged(PlayModeStateChange change)
+        {
+            if (!SessionState.GetBool(ActiveKey, false)) return;
+            if (change == PlayModeStateChange.EnteredPlayMode) Begin();
+            else if (change == PlayModeStateChange.EnteredEditMode) Finish();
+        }
+
+        private static void Begin()
+        {
+            _frame = 0;
+            _index = 0;
+            _settle = 0;
+            _prepared = false;
+            Written.Clear();
+            EditorApplication.update -= Tick;
+            EditorApplication.update += Tick;
+        }
+
+        private static void Tick()
+        {
+            if (!EditorApplication.isPlaying) return;
+            _frame++;
+            if (_frame > TimeoutFrames)
+            {
+                Debug.LogError("[CatMergeTown] T-048 캡처: 시간 초과로 멈춘다");
+                Stop();
+                return;
+            }
+            if (_frame < WarmupFrames) return;
+
+            try
+            {
+                if (!_prepared)
+                {
+                    PrepareScreen();
+                    _prepared = true;
+                }
+
+                if (_index >= Resolutions.Length)
+                {
+                    Stop();
+                    return;
+                }
+
+                var res = Resolutions[_index];
+                if (_settle == 0) SetupResolution(res);
+                if (++_settle < SettleFrames) return; // CanvasScaler·SafeArea·배치·BoardView 가 새 크기를 반영할 시간
+
+                Written.Add(Capture(res));
+                _index++;
+                _settle = 0;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[CatMergeTown] T-048 캡처 실패: " + e);
+                Stop();
+            }
+        }
+
+        /// <summary>보드 화면만 보이게 한다. 보드가 아직 없으면 마을 1을 연다.</summary>
+        private static void PrepareScreen()
+        {
+            HideAll<TitleScreenView>();
+            HideAll<LobbyScreenView>();
+            HideAll<OpeningView>();
+            HideAll<TutorialGuideView>();
+            HideAll<AugmentSelectionView>();
+            HideAll<VillageCompleteScreenView>();
+
+            var board = UnityEngine.Object.FindObjectOfType<BoardView>(true);
+            if (board == null) throw new InvalidOperationException("BoardView 가 씬에 없다");
+            if (!board.gameObject.activeInHierarchy)
+                for (var t = board.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
+            if (board.Model == null && board.DataSource != null)
+                board.StartVillage(GameDatabase.Load(board.DataSource), string.IsNullOrEmpty(board.VillageId) ? "V01" : board.VillageId);
+
+            foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
+
+            var src = Camera.main;
+            var go = new GameObject("T048_CaptureCamera");
+            _cam = go.AddComponent<Camera>();
+            if (src != null) _cam.CopyFrom(src);
+            else
+            {
+                _cam.orthographic = true;
+                _cam.clearFlags = CameraClearFlags.SolidColor;
+                _cam.backgroundColor = Color.black;
+            }
+            _cam.enabled = false; // 직접 Render() 한다
+
+            Canvases.Clear();
+            foreach (var c in UnityEngine.Object.FindObjectsOfType<Canvas>(true))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                Canvases.Add((c, c.renderMode, c.worldCamera));
+                c.renderMode = RenderMode.ScreenSpaceCamera;
+                c.worldCamera = _cam;
+                c.planeDistance = Mathf.Clamp(1f, _cam.nearClipPlane + 0.01f, _cam.farClipPlane - 0.01f);
+            }
+        }
+
+        private static void HideAll<T>() where T : Component
+        {
+            foreach (var c in UnityEngine.Object.FindObjectsOfType<T>(true))
+                if (c != null) c.gameObject.SetActive(false);
+        }
+
+        private static void SetupResolution(Vector2Int res)
+        {
+            if (_rt != null) { _cam.targetTexture = null; _rt.Release(); UnityEngine.Object.Destroy(_rt); }
+            _rt = new RenderTexture(res.x, res.y, 24, RenderTextureFormat.ARGB32);
+            _cam.targetTexture = _rt;
+            var screen = new Vector2(res.x, res.y);
+            foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true))
+                f.ApplySafeArea(new Rect(Vector2.zero, screen), screen);
+            _cam.Render(); // 캔버스가 카메라 크기를 읽도록 한 번 그린다
+            Canvas.ForceUpdateCanvases();
+        }
+
+        private static string Capture(Vector2Int res)
+        {
+            foreach (var a in UnityEngine.Object.FindObjectsOfType<BoardScreenLayoutApplier>(true)) a.Apply();
+            Canvas.ForceUpdateCanvases();
+            _cam.Render();
+
+            var prev = RenderTexture.active;
+            RenderTexture.active = _rt;
+            var tex = new Texture2D(res.x, res.y, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, res.x, res.y), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+
+            Directory.CreateDirectory(OutputFolder);
+            var path = $"{OutputFolder}/T-048_board_{res.x}x{res.y}.png";
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.Destroy(tex);
+            Debug.Log($"[CatMergeTown] T-048 캡처: {path}");
+            return path;
+        }
+
+        private static void Stop()
+        {
+            EditorApplication.update -= Tick;
+            foreach (var (canvas, mode, cam) in Canvases)
+            {
+                if (canvas == null) continue;
+                canvas.renderMode = mode;
+                canvas.worldCamera = cam;
+            }
+            Canvases.Clear();
+            if (_cam != null) UnityEngine.Object.Destroy(_cam.gameObject);
+            if (_rt != null) { _rt.Release(); UnityEngine.Object.Destroy(_rt); }
+            _cam = null;
+            _rt = null;
+            Debug.Log($"[CatMergeTown] T-048 캡처 {Written.Count}/{Resolutions.Length} 장 완료");
+            EditorApplication.ExitPlaymode();
+        }
+
+        private static void Finish()
+        {
+            bool batch = SessionState.GetBool(BatchKey, false);
+            SessionState.EraseBool(ActiveKey);
+            SessionState.EraseBool(BatchKey);
+            RestoreSave();
+            AssetDatabase.Refresh();
+            if (batch) EditorApplication.Exit(0);
+        }
+
+        // ───────── 기기 저장 파일 보호 ─────────
+
+        private static string BackupFolder => Path.Combine(Path.GetTempPath(), "CatMergeTown_T048_SaveBackup");
+
+        private static IEnumerable<string> SaveFiles()
+        {
+            var p = GameSaveService.DefaultPath;
+            yield return p;
+            yield return p + ".bak";
+            yield return p + ".tmp";
+        }
+
+        private static void BackupSave()
+        {
+            if (Directory.Exists(BackupFolder)) Directory.Delete(BackupFolder, true);
+            Directory.CreateDirectory(BackupFolder);
+            foreach (var f in SaveFiles())
+                if (File.Exists(f)) File.Copy(f, Path.Combine(BackupFolder, Path.GetFileName(f)), true);
+            File.WriteAllText(Path.Combine(BackupFolder, "marker"), "1");
+        }
+
+        private static void RestoreSave()
+        {
+            if (!File.Exists(Path.Combine(BackupFolder, "marker"))) return;
+            foreach (var f in SaveFiles())
+            {
+                var b = Path.Combine(BackupFolder, Path.GetFileName(f));
+                if (File.Exists(b)) File.Copy(b, f, true);
+                else if (File.Exists(f)) File.Delete(f); // 플레이 전에 없던 파일은 지운다
+            }
+            Directory.Delete(BackupFolder, true);
+        }
+    }
+}

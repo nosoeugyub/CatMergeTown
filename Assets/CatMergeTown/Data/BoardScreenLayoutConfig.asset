@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92923d1c234f2874bad774c6563d25b7, type: 3}
   m_Name: BoardScreenLayoutConfig
   m_EditorClassIdentifier: 
+  referenceHeightPerWidth: 1.7777778
   boardTop: 0.555
   inventoryTop: 0.615
   ordersTop: 0.73

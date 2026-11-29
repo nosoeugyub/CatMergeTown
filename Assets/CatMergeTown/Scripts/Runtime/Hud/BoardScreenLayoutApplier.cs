@@ -5,6 +5,8 @@ namespace CatMergeTown.Hud
     /// <summary>
     /// 머지 보드 화면 영역(보드·인벤토리·주문·대표 장소·HUD)의 앵커를 BoardScreenLayoutConfig 대로 맞춘다.
     /// SafeAreaRoot 에 붙는다. 다른 화면 스크립트의 Start 전에 배치가 끝나도록 Awake 에서 적용한다.
+    /// T-048: 앵커는 SafeAreaRoot 크기(화면 비율·안전 영역)에 따라 달라지므로, 크기가 바뀌면
+    /// (SafeAreaFitter·CanvasScaler·Game 뷰 해상도 변경) 다시 맞춘다.
     /// 에셋 값을 바꾸면 다음 실행(또는 Apply 호출)부터 반영된다.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -60,7 +62,19 @@ namespace CatMergeTown.Hud
             }
         }
 
+        private Vector2 _appliedSize = new Vector2(-1f, -1f);
+
         private void Awake() => Apply();
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (config == null || !config.IsValid) return;
+            if ((AreaSize - _appliedSize).sqrMagnitude < 0.01f) return;
+            Apply();
+        }
+
+        /// <summary>영역들이 놓이는 SafeAreaRoot(이 오브젝트) 의 크기 (캔버스 단위).</summary>
+        public Vector2 AreaSize => transform is RectTransform rt ? rt.rect.size : Vector2.zero;
 
         /// <summary>앵커를 설정 값으로 맞춘다. 설정이 없거나 잘못되면 아무것도 바꾸지 않는다.</summary>
         public bool Apply()
@@ -76,24 +90,26 @@ namespace CatMergeTown.Hud
                 return false;
             }
 
+            var size = AreaSize;
+            _appliedSize = size;
             foreach (var region in BoardScreenLayout.AllRegions)
             {
                 var rt = Get(region);
                 if (rt == null) continue;
-                BoardScreenLayout.GetAnchors(config, region, out var min, out var max);
+                BoardScreenLayout.GetAnchors(config, region, size, out var min, out var max);
                 Set(rt, min, max);
             }
 
-            SetHudItem(hudEnergy, config.hudEnergyX);
-            SetHudItem(hudGold, config.hudGoldX);
-            SetHudItem(hudRestore, config.hudRestoreX);
+            SetHudItem(hudEnergy, config.hudEnergyX, size);
+            SetHudItem(hudGold, config.hudGoldX, size);
+            SetHudItem(hudRestore, config.hudRestoreX, size);
             return true;
         }
 
-        private void SetHudItem(RectTransform rt, Vector2 x)
+        private void SetHudItem(RectTransform rt, Vector2 x, Vector2 size)
         {
             if (rt == null) return;
-            BoardScreenLayout.GetHudItemAnchors(config, x, out var min, out var max);
+            BoardScreenLayout.GetHudItemAnchors(config, x, size, out var min, out var max);
             Set(rt, min, max);
         }
 

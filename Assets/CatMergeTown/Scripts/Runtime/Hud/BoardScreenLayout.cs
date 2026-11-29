@@ -16,8 +16,13 @@ namespace CatMergeTown.Hud
     }
 
     /// <summary>
-    /// 머지 보드 화면 영역 계산 (순수 계산 → 테스트로 1080×1920·1080×2400 겹침 확인).
-    /// 영역은 안전 영역 전체 너비를 쓰고, 세로는 BoardScreenLayoutConfig 경계로 나눈다.
+    /// 머지 보드 화면 영역 계산 (순수 계산 → 테스트로 16:9·18:9·19.5:9·20:9 겹침 확인).
+    /// 영역은 안전 영역 전체 너비를 쓴다. 세로 경계는 BoardScreenLayoutConfig 값(기준 높이 U 에 대한 비율)으로 정한다 (T-048).
+    ///   U = min(안전 영역 높이, 안전 영역 너비 × referenceHeightPerWidth)
+    ///   보드·인벤토리·주문은 아래에서부터 U 비율로 쌓고, HUD 는 위에서부터 U 비율로 붙인다.
+    ///   남는 세로(18:9 이상 긴 화면)는 그 사이의 대표 장소(복구 연출) 영역이 받는다.
+    /// → 16:9 이하(또는 안전 영역이 짧을 때)는 예전처럼 전체 비율 배치, 긴 화면에서는 보드·인벤토리·주문·HUD 크기가 그대로다.
+    /// referenceHeightPerWidth 가 0 이하이면 U = 안전 영역 높이 (전부 비율 배치, T-020 방식).
     /// </summary>
     public static class BoardScreenLayout
     {
@@ -27,27 +32,54 @@ namespace CatMergeTown.Hud
             BoardScreenRegion.Restore, BoardScreenRegion.Hud,
         };
 
-        /// <summary>영역의 앵커 (안전 영역 기준 0~1).</summary>
-        public static void GetAnchors(BoardScreenLayoutConfig c, BoardScreenRegion region, out Vector2 min, out Vector2 max)
+        /// <summary>기준 높이 U (캔버스 단위). 너비를 모르면 높이를 그대로 쓴다.</summary>
+        public static float ReferenceHeight(BoardScreenLayoutConfig c, Vector2 safeAreaSize)
         {
             if (c == null) throw new ArgumentNullException(nameof(c));
-            float bottom, top;
+            float h = safeAreaSize.y;
+            if (c.referenceHeightPerWidth <= 0f || safeAreaSize.x <= 0f || h <= 0f) return h;
+            return Mathf.Min(h, safeAreaSize.x * c.referenceHeightPerWidth);
+        }
+
+        /// <summary>영역의 세로 구간 (안전 영역 아래 기준, 캔버스 단위).</summary>
+        private static void GetBand(BoardScreenLayoutConfig c, BoardScreenRegion region, Vector2 safeAreaSize,
+            out float bottom, out float top)
+        {
+            float h = safeAreaSize.y;
+            float u = ReferenceHeight(c, safeAreaSize);
+            float hudBottom = h - (1f - c.restoreTop) * u;
             switch (region)
             {
-                case BoardScreenRegion.Board: bottom = 0f; top = c.boardTop; break;
-                case BoardScreenRegion.Inventory: bottom = c.boardTop; top = c.inventoryTop; break;
-                case BoardScreenRegion.Orders: bottom = c.inventoryTop; top = c.ordersTop; break;
-                case BoardScreenRegion.Restore: bottom = c.ordersTop; top = c.restoreTop; break;
-                default: bottom = c.restoreTop; top = 1f; break;
+                case BoardScreenRegion.Board: bottom = 0f; top = c.boardTop * u; break;
+                case BoardScreenRegion.Inventory: bottom = c.boardTop * u; top = c.inventoryTop * u; break;
+                case BoardScreenRegion.Orders: bottom = c.inventoryTop * u; top = c.ordersTop * u; break;
+                case BoardScreenRegion.Restore: bottom = c.ordersTop * u; top = hudBottom; break;
+                default: bottom = hudBottom; top = h; break;
             }
-            min = new Vector2(0f, bottom);
-            max = new Vector2(1f, top);
         }
+
+        /// <summary>
+        /// 영역의 앵커 (안전 영역 기준 0~1). safeAreaSize = 영역들의 부모(SafeAreaRoot) 크기 (캔버스 단위).
+        /// 크기를 모르면(0) 비율 배치(U = 높이)로 계산한다.
+        /// </summary>
+        public static void GetAnchors(BoardScreenLayoutConfig c, BoardScreenRegion region, Vector2 safeAreaSize,
+            out Vector2 min, out Vector2 max)
+        {
+            if (c == null) throw new ArgumentNullException(nameof(c));
+            if (safeAreaSize.x <= 0f || safeAreaSize.y <= 0f) safeAreaSize = new Vector2(0f, 1f);
+            GetBand(c, region, safeAreaSize, out float bottom, out float top);
+            min = new Vector2(0f, bottom / safeAreaSize.y);
+            max = new Vector2(1f, top / safeAreaSize.y);
+        }
+
+        /// <summary>크기를 모를 때의 앵커 (비율 배치 = 1080×1920 전체 화면에서와 같은 값).</summary>
+        public static void GetAnchors(BoardScreenLayoutConfig c, BoardScreenRegion region, out Vector2 min, out Vector2 max) =>
+            GetAnchors(c, region, Vector2.zero, out min, out max);
 
         /// <summary>영역 사각형 (안전 영역 왼쪽 아래 원점, 캔버스 단위).</summary>
         public static Rect GetRect(BoardScreenLayoutConfig c, BoardScreenRegion region, Vector2 safeAreaSize)
         {
-            GetAnchors(c, region, out var min, out var max);
+            GetAnchors(c, region, safeAreaSize, out var min, out var max);
             return Rect.MinMaxRect(min.x * safeAreaSize.x, min.y * safeAreaSize.y, max.x * safeAreaSize.x, max.y * safeAreaSize.y);
         }
 
@@ -68,21 +100,23 @@ namespace CatMergeTown.Hud
 
         /// <summary>
         /// HUD 항목(에너지·골드·복구율)의 앵커 (안전 영역 기준 0~1). xRange = config.hudEnergyX 등.
-        /// HUD 띠 안에서 위아래 hudVerticalPadding 만큼 띄운다.
+        /// HUD 띠 안에서 위아래 hudVerticalPadding(띠 높이 비율) 만큼 띄운다.
         /// </summary>
-        public static void GetHudItemAnchors(BoardScreenLayoutConfig c, Vector2 xRange, out Vector2 min, out Vector2 max)
+        public static void GetHudItemAnchors(BoardScreenLayoutConfig c, Vector2 xRange, Vector2 safeAreaSize,
+            out Vector2 min, out Vector2 max)
         {
-            if (c == null) throw new ArgumentNullException(nameof(c));
-            float bandBottom = c.restoreTop;
-            float band = 1f - bandBottom;
-            float pad = c.hudVerticalPadding * band;
-            min = new Vector2(xRange.x, bandBottom + pad);
-            max = new Vector2(xRange.y, 1f - pad);
+            GetAnchors(c, BoardScreenRegion.Hud, safeAreaSize, out var bandMin, out var bandMax);
+            float pad = c.hudVerticalPadding * (bandMax.y - bandMin.y);
+            min = new Vector2(xRange.x, bandMin.y + pad);
+            max = new Vector2(xRange.y, bandMax.y - pad);
         }
+
+        public static void GetHudItemAnchors(BoardScreenLayoutConfig c, Vector2 xRange, out Vector2 min, out Vector2 max) =>
+            GetHudItemAnchors(c, xRange, Vector2.zero, out min, out max);
 
         public static Rect GetHudItemRect(BoardScreenLayoutConfig c, Vector2 xRange, Vector2 safeAreaSize)
         {
-            GetHudItemAnchors(c, xRange, out var min, out var max);
+            GetHudItemAnchors(c, xRange, safeAreaSize, out var min, out var max);
             return Rect.MinMaxRect(min.x * safeAreaSize.x, min.y * safeAreaSize.y, max.x * safeAreaSize.x, max.y * safeAreaSize.y);
         }
 
