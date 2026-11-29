@@ -2,9 +2,9 @@
 
 - 실행 방식: Unity 배치 실행 시 자동 실행 · Unity 2022.3.62f3 · 배치 모드=True
 - 설정 출처: GameConfig=Assets/CatMergeTown/Data/GameConfig.asset, TimeScaleConfig=Assets/CatMergeTown/Resources/CatMergeTown/TimeScaleConfig.asset
-- 입력 지문(fingerprint): 5fc03a17d4cf8be1
+- 입력 지문(fingerprint): 06dd05605c234138
 
-- 실행 시각(UTC): 2026-11-29 09:26:57
+- 실행 시각(UTC): 2026-11-29 12:47:04
 - 시간 배율: 10배 (TimeScaleConfig.devDefaultScale, 개발·QA 빌드)
 - 조작 시간은 0으로 보고 에너지·쿨타임 대기만 잰다. 광고 사용 없음.
 
@@ -37,4 +37,4 @@
 - 자동 판정: **통과** — A1+A4 평균 기준 58회 대비 22.8% 감소 (기준 ≥ 10%)
 
 
-- 테스트 로그 파일: playtest_20261129_092657.json, playtest_20261129_092657_runs.csv, playtest_20261129_092657_augments.csv
+- 테스트 로그 파일: playtest_20261129_124704.json, playtest_20261129_124704_runs.csv, playtest_20261129_124704_augments.csv

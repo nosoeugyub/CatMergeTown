@@ -100,13 +100,31 @@ namespace CatMergeTown.Editor
                     entry = new BoardBackgroundSet.VillageBackground { villageId = village.villageId };
                     set.villages.Add(entry);
                 }
-                if (!relink && entry.background != null) continue;
-                entry.background = DefaultBackground(restoreArt, village.villageId);
+                // 보드 전용 배경(T-068 Art/Backgrounds)이 있으면 Art/Restore 임시 그림보다 우선한다.
+                var dedicated = LoadBoardBackground(village.villageId);
+                bool isFallback = entry.background != null && AssetDatabase.GetAssetPath(entry.background).Contains("/Art/Restore/");
+                if (!relink && entry.background != null && !(isFallback && dedicated != null)) continue;
+                entry.background = dedicated != null ? dedicated : DefaultBackground(restoreArt, village.villageId);
             }
 
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             return set;
+        }
+
+        /// <summary>보드 전용 배경 경로 (T-068): 마을 ID V01 → Art/Backgrounds/bg_board_village01.png</summary>
+        public static string BoardBackgroundPath(string villageId)
+        {
+            var digits = new string((villageId ?? "").Where(char.IsDigit).ToArray());
+            if (digits.Length == 0) return null;
+            return CatMergeTownSceneBuilder.Root + "/Art/Backgrounds/bg_board_village" + int.Parse(digits).ToString("00") + ".png";
+        }
+
+        /// <summary>보드 전용 배경 그림. 없으면 null.</summary>
+        public static Sprite LoadBoardBackground(string villageId)
+        {
+            var path = BoardBackgroundPath(villageId);
+            return path == null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         /// <summary>Art/Restore 그림 중 보드 배경으로 쓸 것: 배경 1장이 있으면 그것, 없으면 복구 단계 0(복구 전) 그림.</summary>

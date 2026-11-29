@@ -76,6 +76,21 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void BackgroundSet_UsesDedicatedBoardBackgrounds_T068()
+        {
+            var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
+            foreach (var id in Villages)
+            {
+                var dedicated = CatMergeTownBoardBackgroundSetup.LoadBoardBackground(id);
+                Assert.IsNotNull(dedicated, $"{id}: {CatMergeTownBoardBackgroundSetup.BoardBackgroundPath(id)} 가 없다");
+                Assert.AreEqual(1080, dedicated.texture.width, $"{id} 배경 가로 (규격표 §5)");
+                Assert.AreEqual(2400, dedicated.texture.height, $"{id} 배경 세로 (규격표 §5)");
+                Assert.AreSame(dedicated, set.Get(id).background, $"{id}: 보드 전용 배경이 연결되어 있어야 한다");
+            }
+            Assert.AreNotSame(set.Get("V01").background, set.Get("V02").background, "마을마다 다른 배경");
+        }
+
+        [Test]
         public void BackgroundSet_EveryVillageInTable_HasBackground()
         {
             var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();

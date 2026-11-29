@@ -16,7 +16,18 @@ namespace CatMergeTown.EditorTools
             ti.spriteImportMode = SpriteImportMode.Single;
             ti.alphaIsTransparency = true;
             ti.mipmapEnabled = false;
-            ti.spritePixelsPerUnit = assetPath.Contains("/Restore/") || assetPath.Contains("/Lobby/") || assetPath.Contains("/Opening/") ? 200 : 100;
+            // PPU·Mesh Type 은 Art/README_ResourceSpec.md 규격표 §2 와 같아야 한다.
+            // UI 틀은 2배(@2x)로 그리므로 PPU 200, 9-slice 가 되도록 Full Rect. Border 값은 .meta 에 둔다(여기서 건드리지 않음).
+            bool ui = assetPath.Contains("/UI/");
+            ti.spritePixelsPerUnit = ui || assetPath.Contains("/Restore/") || assetPath.Contains("/Lobby/") || assetPath.Contains("/Opening/") ? 200 : 100;
+            if (assetPath.Contains("/Backgrounds/")) ti.maxTextureSize = 4096; // 1080x2400 배경이 줄지 않게
+            if (ui)
+            {
+                var st = new TextureImporterSettings();
+                ti.ReadTextureSettings(st);
+                st.spriteMeshType = SpriteMeshType.FullRect;
+                ti.SetTextureSettings(st);
+            }
         }
 
         void OnPreprocessAudio()
