@@ -24,7 +24,7 @@ namespace CatMergeTown.Tests
     /// 첫 실행에서 오프닝이 끝나면 로비 없이 '마을 1 머지 보드 + 튜토리얼 1단계', 두 번째 실행부터는 오프닝 없음.
     /// 실제 데이터 테이블 + 메모리 저장소로 보드 화면·기기 저장·로비·튜토리얼 안내·오프닝을 묶는다.
     /// </summary>
-    public class OpeningBoardHandoffTests
+    public partial class OpeningBoardHandoffTests // T-085 스킵 버튼 테스트: OpeningBoardHandoffTests.Skip.cs
     {
         private sealed class FakeClock : IRealClock
         {
