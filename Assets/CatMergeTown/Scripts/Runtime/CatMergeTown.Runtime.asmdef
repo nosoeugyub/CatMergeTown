@@ -2,7 +2,8 @@
     "name": "CatMergeTown.Runtime",
     "rootNamespace": "CatMergeTown",
     "references": [
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -4,6 +4,7 @@ using CatMergeTown.Ads;
 using CatMergeTown.Data;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,7 +33,7 @@ namespace CatMergeTown.Opening
 
         private RectTransform _root, _portraitRt;
         private Image _background, _cut, _portrait;
-        private Text _speaker, _body;
+        private TMP_Text _speaker, _body;
         private Button _skipButton;
 
         public GameSaveBootstrap Boot { get => boot; set => boot = value; }

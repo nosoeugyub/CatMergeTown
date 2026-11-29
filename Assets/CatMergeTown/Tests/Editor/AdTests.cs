@@ -176,7 +176,7 @@ namespace CatMergeTown.Tests
             var buttons = popups.EnergyShortagePopup.GetComponentsInChildren<Button>(true);
             CollectionAssert.AreEquivalent(new[] { "WaitButton", "AdButton" }, buttons.Select(b => b.name).ToArray(),
                 "선택지는 기다리기·광고 두 개뿐");
-            var texts = popups.EnergyShortagePopup.GetComponentsInChildren<Text>(true).Select(t => t.text).ToList();
+            var texts = popups.EnergyShortagePopup.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text).ToList();
             Assert.IsFalse(texts.Any(t => t.Contains("상점") || t.Contains("구매") || t.Contains("다이아")), "상점 버튼 없음");
             Assert.IsTrue(popups.ShortageAdButton.interactable);
 

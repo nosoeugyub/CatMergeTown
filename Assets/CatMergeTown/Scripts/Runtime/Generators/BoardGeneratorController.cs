@@ -2,6 +2,8 @@ using System;
 using CatMergeTown.Board;
 using CatMergeTown.Energy;
 using CatMergeTown.Timing;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,7 +28,7 @@ namespace CatMergeTown.Generators
 
         private BoardView _view;
         private RectTransform _toast;
-        private Text _toastText;
+        private TMP_Text _toastText;
         private GameObject _adButton;
         private float _toastHideAt;
         private string _adGenId;
@@ -181,7 +183,6 @@ namespace CatMergeTown.Generators
         private void EnsureToast()
         {
             if (_toast != null) return;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var go = new GameObject(ToastObjectName, typeof(RectTransform), typeof(Image));
             go.layer = gameObject.layer;
@@ -191,19 +192,14 @@ namespace CatMergeTown.Generators
             _toast.sizeDelta = new Vector2(560f, 180f);
             go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
 
-            var textGo = new GameObject("Text", typeof(RectTransform), typeof(Text));
+            var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.layer = go.layer;
             var trt = textGo.GetComponent<RectTransform>();
             trt.SetParent(_toast, false);
             trt.anchorMin = new Vector2(0f, 0.45f);
             trt.anchorMax = Vector2.one;
             trt.offsetMin = trt.offsetMax = Vector2.zero;
-            _toastText = textGo.GetComponent<Text>();
-            _toastText.font = font;
-            _toastText.fontSize = 44;
-            _toastText.alignment = TextAnchor.MiddleCenter;
-            _toastText.color = Color.white;
-            _toastText.raycastTarget = false;
+            _toastText = CmtText.Add(textGo, "", 44, Color.white);
 
             _adButton = new GameObject("AdButton", typeof(RectTransform), typeof(Image), typeof(Button));
             _adButton.layer = go.layer;
@@ -215,20 +211,14 @@ namespace CatMergeTown.Generators
             _adButton.GetComponent<Image>().color = new Color(1f, 0.8f, 0.3f);
             _adButton.GetComponent<Button>().onClick.AddListener(OnAdButton);
 
-            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            var labelGo = new GameObject("Label", typeof(RectTransform));
             labelGo.layer = go.layer;
             var lrt = labelGo.GetComponent<RectTransform>();
             lrt.SetParent(brt, false);
             lrt.anchorMin = Vector2.zero;
             lrt.anchorMax = Vector2.one;
             lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-            var label = labelGo.GetComponent<Text>();
-            label.font = font;
-            label.fontSize = 36;
-            label.text = "광고 보고 바로 충전";
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = Color.black;
-            label.raycastTarget = false;
+            CmtText.Add(labelGo, "광고 보고 바로 충전", 36, Color.black);
 
             go.SetActive(false);
         }

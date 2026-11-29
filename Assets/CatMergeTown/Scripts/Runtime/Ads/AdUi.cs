@@ -1,4 +1,6 @@
 using System;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -8,10 +10,6 @@ namespace CatMergeTown.Ads
     /// <summary>광고 팝업·에너지 바가 런타임에 UI 를 만들 때 쓰는 작은 도우미 (씬 YAML 을 손으로 쓰지 않기 위해).</summary>
     internal static class AdUi
     {
-        private static Font _font;
-
-        public static Font Font => _font != null ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
-
         public static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -40,22 +38,12 @@ namespace CatMergeTown.Ads
             img.type = sprite != null && sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
         }
 
-        public static Text Text(RectTransform rt, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter)
-        {
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
-            t.fontSize = size;
-            t.text = text;
-            t.color = color;
-            t.alignment = anchor;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            return t;
-        }
+        /// <summary>한글 TMP 글자 (T-051: CmtText 를 거쳐 게임 폰트를 쓴다).</summary>
+        public static TMP_Text Text(RectTransform rt, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter)
+            => CmtText.Add(rt.gameObject, text, size, color, anchor);
 
         public static Button Button(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Sprite sprite,
-            Color fallback, string label, int fontSize, UnityAction onClick, out Text labelText)
+            Color fallback, string label, int fontSize, UnityAction onClick, out TMP_Text labelText)
         {
             var rt = Rect(name, parent, anchorMin, anchorMax);
             var img = Image(rt, sprite, fallback);

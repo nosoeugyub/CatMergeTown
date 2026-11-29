@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using CatMergeTown.Board;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,10 +47,9 @@ namespace CatMergeTown.Inventory
         private readonly List<Image> _slotImages = new List<Image>();
         private readonly List<RectTransform> _slotContents = new List<RectTransform>();
         private Button _storeButton, _takeOutButton, _discardButton;
-        private Text _messageText;
+        private TMP_Text _messageText;
         private GameObject _popup;
-        private Text _popupText;
-        private Font _font;
+        private TMP_Text _popupText;
 
         public VillageInventory Inventory { get; private set; }
         public ItemActionController Actions { get; private set; }
@@ -224,7 +225,6 @@ namespace CatMergeTown.Inventory
         public void BuildUi()
         {
             if (_slotsRoot != null) return;
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var bg = GetComponent<Image>();
             if (bg == null) bg = gameObject.AddComponent<Image>();
@@ -238,7 +238,7 @@ namespace CatMergeTown.Inventory
             _takeOutButton = NewButton(actions, "TakeOutButton", takeOutLabel, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnTakeOutClicked);
             _discardButton = NewButton(actions, "DiscardButton", discardLabel, discardButtonColor, new Vector2(0.26f, 0f), new Vector2(0.5f, 1f), OnDiscardClicked);
             _messageText = NewText(actions, "Message", "", new Vector2(0.52f, 0f), new Vector2(1f, 1f));
-            _messageText.alignment = TextAnchor.MiddleRight;
+            _messageText.alignment = TextAlignmentOptions.Right;
             _messageText.gameObject.SetActive(false);
 
             BuildPopup();
@@ -301,7 +301,7 @@ namespace CatMergeTown.Inventory
                 _slotImages[i].color = piece != null && piece == selected ? selectedSlotColor : slotColor;
                 var content = _slotContents[i];
                 var icon = content.GetComponent<Image>();
-                var label = content.GetComponentInChildren<Text>(true);
+                var label = content.GetComponentInChildren<TMP_Text>(true);
                 var sprite = piece != null && board != null ? board.LoadSprite(piece) : null;
                 icon.sprite = sprite;
                 icon.preserveAspect = true;
@@ -346,18 +346,12 @@ namespace CatMergeTown.Inventory
             return rt;
         }
 
-        private Text NewText(Transform parent, string name, string text, Vector2 anchorMin, Vector2 anchorMax)
+        private TMP_Text NewText(Transform parent, string name, string text, Vector2 anchorMin, Vector2 anchorMax)
         {
             var rt = NewRect(name, parent, anchorMin, anchorMax);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = _font;
-            t.text = text;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.color = Color.black;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = 8;
-            t.resizeTextMaxSize = 44;
-            t.raycastTarget = false;
+            var t = CmtText.Add(rt.gameObject, text, 44, Color.black);
+            CmtText.SetAutoSize(t, 8, 44);
+            CmtText.SetTruncate(t);
             return t;
         }
 

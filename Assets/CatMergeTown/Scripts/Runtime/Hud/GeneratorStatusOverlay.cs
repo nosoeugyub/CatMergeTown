@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Generators;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,7 +36,7 @@ namespace CatMergeTown.Hud
             public RectTransform Root;
             public Image Background;
             public Image Clock;
-            public Text Label;
+            public TMP_Text Label;
         }
 
         private BoardView _view;
@@ -128,10 +130,8 @@ namespace CatMergeTown.Hud
             badge.Clock.raycastTarget = false;
 
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);
-            badge.Label.fontStyle = FontStyle.Bold;
-            badge.Label.resizeTextForBestFit = true;
-            badge.Label.resizeTextMinSize = 10;
-            badge.Label.resizeTextMaxSize = 30;
+            badge.Label.fontStyle = FontStyles.Bold;
+            CmtText.SetAutoSize(badge.Label, 10, 30);
             return badge;
         }
     }

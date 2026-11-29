@@ -10,10 +10,23 @@
 - `Data/` — 설정·데이터 테이블 (ScriptableObject/CSV). `ScreenLayoutConfig.asset` = 1080×1920 기준
 - `Prefabs/`, `Art/UI/`, `Art/Items/` 등 `Art/` 하위, `Audio/` — 에셋
 - `Tests/Editor/` — EditMode 테스트 (`CatMergeTown.Tests.Editor`)
+- `ThirdParty/TextMesh Pro/` — TMP Essential Resources (폰트 설정 메뉴가 가져와 옮긴다)
 
 ## 씬 만들기
 메뉴 `CatMergeTown/Setup/Create Folders + Main Scene`.
 씬이 없으면 에디터를 열 때 한 번 자동으로 만든다 (열린 씬에 저장 안 된 변경이 없을 때).
+
+## 한글 폰트 (T-050·T-051)
+- 모든 글자는 TextMeshPro(`com.unity.textmeshpro`)다. 런타임 글자는 `CatMergeTown.UI.CmtText.Add(...)` 로만 만든다 (예전 `UI.Text`·LegacyRuntime/LiberationSans 기본 폰트 사용 금지 — 테스트가 막는다).
+- 처음 한 번(또는 대사·UI 문구를 바꾼 뒤): 메뉴 `CatMergeTown/Setup/Korean TMP Font (All Steps)`
+  1. TMP Essential Resources 가져오기 → `ThirdParty/TextMesh Pro` 로 옮김 (TMP Settings·셰이더)
+  2. `Art/Fonts/Charset/` KS X 1001 글자 목록 파일 생성 (완성형 한글 2,350자, 1·2행 기호)
+  3. `Art/Fonts/NotoSansCJKkr-Regular.otf` → `Resources/CatMergeTown/Fonts/CatMergeTownKR SDF.asset` (SDF, 정적 아틀라스 4096×2048)
+     글자 = KS X 1001 한글 + ASCII + 기호 + 게임 문구(Data·Resources·Prefabs·Scenes 의 CSV/에셋 + 스크립트 문자열 리터럴)
+  4. TMP Settings 기본 폰트 = 위 에셋, 씬·프리팹에 저장된 TMP_Text 폰트 교체
+- 문구만 바꿨으면 `CatMergeTown/Setup/Korean TMP Font - Rebuild Font Asset Only`.
+- 확인: EditMode `KoreanFontTests` (빠진 글자 0개, 모든 TMP_Text 가 한글 폰트).
+- TMP 는 TMP Settings 가 있어야 동작하므로, 새로 받은 프로젝트는 UI 테스트 전에 위 메뉴를 먼저 실행한다.
 
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.

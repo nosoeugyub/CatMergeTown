@@ -2,6 +2,7 @@ using CatMergeTown.Ads;
 using CatMergeTown.Economy;
 using CatMergeTown.Orders;
 using CatMergeTown.Restore;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,16 +30,16 @@ namespace CatMergeTown.Hud
         [SerializeField] private Color barBackColor = new Color(0.35f, 0.3f, 0.25f, 0.6f);
         [SerializeField] private Color barFillColor = new Color(0.45f, 0.8f, 0.4f, 1f);
 
-        private Text _goldText;
-        private Text _restoreText;
+        private TMP_Text _goldText;
+        private TMP_Text _restoreText;
         private RectTransform _restoreFill;
 
         private GoldWallet _gold;
         private OrderService _orders;
         private RestoreService _restore;
 
-        public Text GoldText => _goldText;
-        public Text RestoreText => _restoreText;
+        public TMP_Text GoldText => _goldText;
+        public TMP_Text RestoreText => _restoreText;
         public RectTransform RestoreFill => _restoreFill;
 
         public void SetRoots(RectTransform gold, RectTransform restore)
@@ -104,7 +105,7 @@ namespace CatMergeTown.Hud
             var goldBg = AdUi.Stretch("Background", gold);
             AdUi.Image(goldBg, goldSprite, itemColor).raycastTarget = false;
             _goldText = AdUi.Text(AdUi.Rect("Value", gold, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "-", 44, Color.black);
-            _goldText.fontStyle = FontStyle.Bold;
+            _goldText.fontStyle = FontStyles.Bold;
 
             var restoreBg = AdUi.Stretch("Background", restore);
             AdUi.Image(restoreBg, restoreSprite, itemColor).raycastTarget = false;
@@ -114,7 +115,7 @@ namespace CatMergeTown.Hud
             _restoreFill = AdUi.Rect("Fill", track, Vector2.zero, new Vector2(0f, 1f));
             AdUi.Image(_restoreFill, null, barFillColor).raycastTarget = false;
             _restoreText = AdUi.Text(AdUi.Stretch("Pct", track), "0%", 32, Color.black);
-            _restoreText.fontStyle = FontStyle.Bold;
+            _restoreText.fontStyle = FontStyles.Bold;
         }
 
         private RectTransform Child(string name)

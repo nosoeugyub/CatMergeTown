@@ -5,6 +5,7 @@ using CatMergeTown.Data;
 using CatMergeTown.Hud;
 using CatMergeTown.Save;
 using CatMergeTown.Villages;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -39,7 +40,7 @@ namespace CatMergeTown.Lobby
         private string _waitingVillageId;
         private RectTransform _root, _viewport, _mapContent, _comingSoon, _bubble;
         private Button _skipOverlay;
-        private Text _comingSoonText, _bubbleText;
+        private TMP_Text _comingSoonText, _bubbleText;
         private Image _mapImage;
         private readonly Dictionary<string, PinView> _pins = new Dictionary<string, PinView>();
 
@@ -48,7 +49,7 @@ namespace CatMergeTown.Lobby
             public RectTransform Rect;
             public Image Image;
             public Button Button;
-            public Text Label;
+            public TMP_Text Label;
         }
 
         public GameSaveBootstrap Boot

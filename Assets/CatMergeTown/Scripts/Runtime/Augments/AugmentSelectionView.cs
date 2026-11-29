@@ -5,6 +5,8 @@ using CatMergeTown.Common;
 using CatMergeTown.Data;
 using CatMergeTown.Hud;
 using CatMergeTown.Orders;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -91,22 +93,22 @@ namespace CatMergeTown.Augments
         // UI
         private RectTransform _root;
         private RectTransform _panel;
-        private Text _title;
+        private TMP_Text _title;
         private RectTransform _preview;
         private RectTransform _previewGens;
         private RectTransform _previewOrders;
-        private Text _previewGenLabel;
+        private TMP_Text _previewGenLabel;
         private RectTransform _cardArea;
         private readonly List<CardView> _cardViews = new List<CardView>();
         private Button _reroll;
-        private Text _rerollLabel;
-        private Text _guide;
+        private TMP_Text _rerollLabel;
+        private TMP_Text _guide;
         private RectTransform _fx;
         private Image _fxGlow;
         private RectTransform _fxCard;
         private Image _fxFrame;
         private Image _fxIcon;
-        private Text _fxName;
+        private TMP_Text _fxName;
         private AudioSource _audio;
 
         /// <summary>카드 1장의 UI 참조 (테스트에서 읽는다).</summary>
@@ -117,10 +119,10 @@ namespace CatMergeTown.Augments
             public Outline Border;
             public Image Frame;
             public Image Icon;
-            public Text Name;
-            public Text Desc;
-            public Text Orders;
-            public Text LockNote;
+            public TMP_Text Name;
+            public TMP_Text Desc;
+            public TMP_Text Orders;
+            public TMP_Text LockNote;
             public string AugId;
             public AugmentBranch Branch;
         }
@@ -146,7 +148,7 @@ namespace CatMergeTown.Augments
         public IReadOnlyList<AugmentCardInfo> Cards => _cards;
         public IReadOnlyList<CardView> CardViews => _cardViews;
         public Button RerollButton => _reroll;
-        public Text RerollLabel => _rerollLabel;
+        public TMP_Text RerollLabel => _rerollLabel;
         public RectTransform PreviewRoot => _preview;
         public RectTransform AcquireFx => _fx;
         public string AcquiredAugId => _acquiredId;
@@ -155,10 +157,10 @@ namespace CatMergeTown.Augments
         public EntryPreviewInfo Preview { get; private set; }
 
         /// <summary>미리보기 생산기 칸 (GeneratorPreviewInfo 순서): 아이콘·이름·잠김 문구.</summary>
-        public readonly List<(Image icon, Text name, Text lockText)> PreviewGeneratorViews = new List<(Image, Text, Text)>();
+        public readonly List<(Image icon, TMP_Text name, TMP_Text lockText)> PreviewGeneratorViews = new List<(Image, TMP_Text, TMP_Text)>();
 
         /// <summary>미리보기 대표 주문 줄 (OrderPreviewInfo 순서).</summary>
-        public readonly List<Text> PreviewOrderViews = new List<Text>();
+        public readonly List<TMP_Text> PreviewOrderViews = new List<TMP_Text>();
 
         /// <summary>획득 연출이 끝나 화면이 닫혔다 (고른 aug_id).</summary>
         public event Action<string> Closed;
@@ -167,7 +169,7 @@ namespace CatMergeTown.Augments
         public event Action<AugmentRequest> Opened;
 
         /// <summary>카드 아래 안내 문구 (T-025 튜토리얼·입장 안내). 없으면 숨김.</summary>
-        public Text GuideText => _guide;
+        public TMP_Text GuideText => _guide;
 
         public string ShownGuide => _guide != null && _guide.gameObject.activeSelf ? _guide.text : "";
 
@@ -542,16 +544,16 @@ namespace CatMergeTown.Augments
             _panel = AdUi.Rect("Panel", _root, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.95f));
             AdUi.Image(_panel, panelSprite, PanelFallback);
             _title = AdUi.Text(AdUi.Rect("Title", _panel, new Vector2(0.05f, 0.93f), new Vector2(0.95f, 0.99f)), "증강 선택", 56, Color.black);
-            _title.fontStyle = FontStyle.Bold;
+            _title.fontStyle = FontStyles.Bold;
 
             // 입장 미리보기 (상단)
             _preview = AdUi.Rect(PreviewObjectName, _panel, new Vector2(0.03f, 0.66f), new Vector2(0.97f, 0.92f));
             AdUi.Image(_preview, null, new Color(1f, 1f, 1f, 0.35f)).raycastTarget = false;
             _previewGenLabel = AdUi.Text(AdUi.Rect("GenLabel", _preview, new Vector2(0.02f, 0.84f), new Vector2(0.5f, 0.99f)), "", 32, SubTextColor);
-            _previewGenLabel.fontStyle = FontStyle.Bold;
+            _previewGenLabel.fontStyle = FontStyles.Bold;
             _previewGens = AdUi.Rect("Generators", _preview, new Vector2(0.02f, 0.03f), new Vector2(0.5f, 0.82f));
             var orderLabel = AdUi.Text(AdUi.Rect("OrderLabel", _preview, new Vector2(0.52f, 0.84f), new Vector2(0.98f, 0.99f)), "대표 주문", 32, SubTextColor);
-            orderLabel.fontStyle = FontStyle.Bold;
+            orderLabel.fontStyle = FontStyles.Bold;
             _previewOrders = AdUi.Rect("Orders", _preview, new Vector2(0.54f, 0.05f), new Vector2(0.98f, 0.82f));
 
             // 카드 영역
@@ -563,10 +565,8 @@ namespace CatMergeTown.Augments
 
             // 안내 문구 (T-025): 카드와 리롤 버튼 사이. 켜면 카드 영역이 위로 줄어든다 (SetGuide).
             _guide = AdUi.Text(AdUi.Rect("Guide", _panel, new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.21f)), "", 30, Color.black);
-            _guide.fontStyle = FontStyle.Bold;
-            _guide.resizeTextForBestFit = true;
-            _guide.resizeTextMinSize = 20;
-            _guide.resizeTextMaxSize = 30;
+            _guide.fontStyle = FontStyles.Bold;
+            CmtText.SetAutoSize(_guide, 20, 30);
             _guide.raycastTarget = false;
             _guide.gameObject.SetActive(false);
 
@@ -581,7 +581,7 @@ namespace CatMergeTown.Augments
             _fxFrame = AdUi.Image(AdUi.Stretch("Frame", _fxCard), null, Color.white);
             _fxIcon = AdUi.Image(AdUi.Rect("Icon", _fxCard, new Vector2(0.3f, 0.4f), new Vector2(0.7f, 0.72f)), null, Color.clear);
             _fxName = AdUi.Text(AdUi.Rect("Name", _fx, new Vector2(0.05f, 0.2f), new Vector2(0.95f, 0.32f)), "", 60, Color.white);
-            _fxName.fontStyle = FontStyle.Bold;
+            _fxName.fontStyle = FontStyles.Bold;
             _fx.gameObject.SetActive(false);
 
             _root.gameObject.SetActive(false);
@@ -615,15 +615,13 @@ namespace CatMergeTown.Augments
             cv.Icon = AdUi.Image(AdUi.Rect("Icon", art, new Vector2(0.27f, 0.37f), new Vector2(0.73f, 0.75f)), null, Color.clear);
             cv.Icon.raycastTarget = false;
             cv.Name = AdUi.Text(AdUi.Rect("Name", art, new Vector2(0.26f, 0.1f), new Vector2(0.74f, 0.28f)), "", 26, Color.black);
-            cv.Name.fontStyle = FontStyle.Bold;
-            cv.Name.resizeTextForBestFit = true;
-            cv.Name.resizeTextMinSize = 16;
-            cv.Name.resizeTextMaxSize = 26;
+            cv.Name.fontStyle = FontStyles.Bold;
+            CmtText.SetAutoSize(cv.Name, 16, 26);
 
             cv.Desc = AdUi.Text(AdUi.Rect("Desc", cv.Root, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.49f)), "", 28, Color.black);
             cv.Orders = AdUi.Text(AdUi.Rect("Orders", cv.Root, new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.24f)), "", 26, SubTextColor);
             cv.LockNote = AdUi.Text(AdUi.Rect("LockNote", cv.Root, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.13f)), "", 24, LockNoteColor);
-            cv.LockNote.fontStyle = FontStyle.Bold;
+            cv.LockNote.fontStyle = FontStyles.Bold;
             return cv;
         }
     }

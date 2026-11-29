@@ -4,6 +4,8 @@ using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Orders;
+using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,7 +40,7 @@ namespace CatMergeTown.Hud
         public sealed class Card
         {
             public GameObject Root;
-            public Text NpcText;
+            public TMP_Text NpcText;
             public RectTransform ReqRow;
             public Button DeliverButton;
             public readonly List<ReqSlot> Slots = new List<ReqSlot>();
@@ -50,8 +52,8 @@ namespace CatMergeTown.Hud
         {
             public GameObject Root;
             public Image Icon;
-            public Text NameText;
-            public Text CountText;
+            public TMP_Text NameText;
+            public TMP_Text CountText;
             public GameObject CheckMark;
         }
 
@@ -183,7 +185,7 @@ namespace CatMergeTown.Hud
                 AdUi.Image(rt, cardSprite, cardColor);
                 card.NpcText = AdUi.Text(AdUi.Rect("Npc", rt, new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.96f)), "", 30,
                     new Color(0.3f, 0.2f, 0.15f));
-                card.NpcText.fontStyle = FontStyle.Bold;
+                card.NpcText.fontStyle = FontStyles.Bold;
                 card.ReqRow = AdUi.Rect("Reqs", rt, new Vector2(0.04f, 0.30f), new Vector2(0.96f, 0.76f));
                 card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.2f, 0.05f), new Vector2(0.8f, 0.27f),
                     deliverSprite, deliverColor, deliverLabel, 30, null, out _);
@@ -217,15 +219,13 @@ namespace CatMergeTown.Hud
                 slot.Icon.preserveAspect = true;
                 slot.Icon.raycastTarget = false;
                 slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.98f)), "", 24, Color.black);
-                slot.NameText.resizeTextForBestFit = true;
-                slot.NameText.resizeTextMinSize = 10;
-                slot.NameText.resizeTextMaxSize = 26;
+                CmtText.SetAutoSize(slot.NameText, 10, 26);
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0f, 0f), new Vector2(1f, 0.24f)), "", 24, Color.black);
 
                 // "보드에 있음" 체크: 칸 오른쪽 위 초록 표시
                 var check = AdUi.Rect("Check", rt, new Vector2(0.68f, 0.68f), new Vector2(1f, 1f));
                 AdUi.Image(check, null, checkColor).raycastTarget = false;
-                AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyle.Bold;
+                AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyles.Bold;
                 slot.CheckMark = check.gameObject;
                 slot.CheckMark.SetActive(false);
                 card.Slots.Add(slot);

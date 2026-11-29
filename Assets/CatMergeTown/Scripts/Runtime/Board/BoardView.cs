@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CatMergeTown.Data;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,7 +36,6 @@ namespace CatMergeTown.Board
         private RectTransform _piecesRoot;
         private readonly List<Image> _cellImages = new List<Image>();
         private readonly Dictionary<int, BoardPieceView> _pieceViews = new Dictionary<int, BoardPieceView>();
-        private Font _font;
 
         public BoardModel Model { get; private set; }
         public GameDatabase Database { get; private set; }
@@ -391,23 +391,16 @@ namespace CatMergeTown.Board
 
         private void AddLabel(RectTransform parent, string text)
         {
-            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            var go = new GameObject("Label", typeof(RectTransform));
             go.layer = gameObject.layer;
             var rt = go.GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var t = go.GetComponent<Text>();
-            t.font = _font;
-            t.text = text;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.color = Color.black;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = 8;
-            t.resizeTextMaxSize = 40;
-            t.raycastTarget = false;
+            var t = CmtText.Add(go, text, 40, Color.black);
+            CmtText.SetAutoSize(t, 8, 40);
+            CmtText.SetTruncate(t);
         }
 
         private static void DestroySafe(Object o)
