@@ -8,7 +8,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-069~T-071: Art/README_ResourceSpec.md 규격표 값이 실제 리소스와 같은지 확인한다.
-    /// (임포트 설정 일괄 도구·전체 검사는 T-072 에서 더한다.)
+    /// (임포트 설정 일괄 도구·전체 검사는 T-072 SpriteImportSpecTests 에 있다.)
     /// </summary>
     public class ResourceSpecTests
     {

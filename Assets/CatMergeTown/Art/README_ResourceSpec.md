@@ -23,7 +23,8 @@
 
 ## 2. PPU · 임포트 설정 (폴더별)
 
-모든 이미지는 `ArtImportRules.cs`가 자동으로 적용한다. 이 표와 그 코드는 같아야 한다.
+모든 이미지는 `Scripts/Editor/SpriteImportPolicy.cs`의 `Rules` 표대로 자동 적용된다 (임포트할 때 `ArtImportRules.cs`가 부름). 이 표와 그 코드는 같아야 한다 (`SpriteImportSpecTests`가 확인).
+이미 들어온 파일은 메뉴 **CatMergeTown/Setup/Apply Sprite Import Settings**로 일괄 적용한다 (에디터를 열 때도 한 번 자동 적용). 맞는 파일은 건드리지 않아 여러 번 실행해도 `.meta`가 더 바뀌지 않는다. Border는 건드리지 않는다.
 
 | 폴더 | 원본 배율 | PPU | Mesh Type | Filter | Mipmap | 압축 | 최대 크기 |
 |---|---|---|---|---|---|---|---|
@@ -138,3 +139,5 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 - `Tools/ArtSpec/make_ui_frames.py <Art 폴더>`: UI 틀 12개를 §3 크기로 다시 그린다.
 - `Tools/ArtSpec/make_icons.py <Art 폴더>`: 아이콘과 카드 틀을 §4 규격으로 맞춘다. 여러 번 돌려도 같은 결과가 나온다.
 - Border 값은 각 `.png.meta`의 `spriteBorder`(x=L, y=B, z=R, w=T)에 들어 있다.
+- 임포트 설정 일괄 적용: Unity 메뉴 `CatMergeTown/Setup/Apply Sprite Import Settings` (T-072).
+- 규격 검사: EditMode 테스트 `SpriteImportSpecTests` (Sprite 타입·폴더별 PPU, 9-slice 틀의 Border·Full Rect, 아이콘 정사각, 도구 두 번 실행 시 .meta 불변).
