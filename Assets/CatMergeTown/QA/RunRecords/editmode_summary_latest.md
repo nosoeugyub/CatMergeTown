@@ -1,8 +1,8 @@
 # T-028 EditMode 테스트 실행 기록
 
-**실행 결과** (2026-11-29 12:47 UTC · Unity 2022.3.62f3 · 배치 모드=True)
+**실행 결과** (2026-11-29 13:16 UTC · Unity 2022.3.62f3 · 배치 모드=True)
 
-- CatMergeTown EditMode 테스트: 전체 485 / 통과 485 / 실패 0 / 건너뜀·기타 0
+- CatMergeTown EditMode 테스트: 전체 491 / 통과 491 / 실패 0 / 건너뜀·기타 0
 - AcceptancePlaythroughTests: 15/15 통과
   - 통과 `Content6_1_EveryOrderPlayed_HasRequestAndThanksLine`
   - 통과 `Content6_2_OpeningRestoreCompleteLobby_AreSkippable`
