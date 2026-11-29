@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Ads;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -64,8 +65,7 @@ namespace CatMergeTown.Lobby
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
-            var bg = AdUi.Image(_root, layout != null ? layout.titleBackground : null, new Color(0.99f, 0.93f, 0.80f));
-            bg.preserveAspect = false;
+            var bg = CmtImage.CreateBackgroundImage(_root, layout != null ? layout.titleBackground : null, new Color(0.99f, 0.93f, 0.80f));
             // 화면 아무 곳이나 눌러도 시작
             var tapAnywhere = _root.gameObject.AddComponent<Button>();
             tapAnywhere.transition = Selectable.Transition.None;

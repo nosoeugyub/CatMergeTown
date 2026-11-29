@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CatMergeTown.Ads;
+using CatMergeTown.UI;
 using CatMergeTown.Data;
 using CatMergeTown.Hud;
 using CatMergeTown.Save;
@@ -333,8 +334,7 @@ namespace CatMergeTown.Lobby
                             break;
                     }
                 }
-                AdUi.SetSprite(pin.Image, sprite, fallback);
-                pin.Image.preserveAspect = true;
+                CmtImage.ApplyIcon(pin.Image, sprite, fallback); // 마을 핀: Simple + Preserve Aspect
                 pin.Button.interactable = state == LobbyPinState.Open && !moving;
             }
 
@@ -385,7 +385,7 @@ namespace CatMergeTown.Lobby
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
             // 뒤쪽(보드 화면) 탭을 막는다.
-            AdUi.Image(_root, null, layout != null ? layout.backgroundColor : new Color(0.98f, 0.94f, 0.82f));
+            CmtImage.CreateSolidImage(_root, layout != null ? layout.backgroundColor : new Color(0.98f, 0.94f, 0.82f)); // 지도 밖 바탕 (단색)
 
             _viewport = AdUi.Stretch("MapViewport", _root);
             _viewport.gameObject.AddComponent<RectMask2D>();
@@ -393,33 +393,31 @@ namespace CatMergeTown.Lobby
             _mapContent = AdUi.Rect("MapContent", _viewport, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _mapContent.pivot = new Vector2(0.5f, 0.5f);
             _mapContent.sizeDelta = new Vector2(2160f, 2160f);
-            _mapImage = AdUi.Image(AdUi.Stretch("Map", _mapContent), layout != null ? layout.mapSprite : null,
-                new Color(0.95f, 0.9f, 0.7f));
-            _mapImage.preserveAspect = true;
+            _mapImage = CmtImage.CreateIconImage(AdUi.Stretch("Map", _mapContent), layout != null ? layout.mapSprite : null,
+                new Color(0.95f, 0.9f, 0.7f)); // 지도: 비율 유지
             _mapImage.raycastTarget = false;
 
             // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)
             var guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
-            var guideImg = AdUi.Image(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
-            guideImg.preserveAspect = true;
+            var guideImg = CmtImage.CreateIconImage(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
             guideImg.raycastTarget = false;
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
-            AdUi.Image(nameTag, null, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false;
+            CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
 
             _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.38f, 0.20f), new Vector2(0.98f, 0.30f));
-            AdUi.Image(_bubble, null, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false;
+            CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
             _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 48, Color.black);
 
             // "다음 마을 준비 중" (볼륨 §3)
             _comingSoon = AdUi.Rect("ComingSoon", _root, new Vector2(0.08f, 0.44f), new Vector2(0.92f, 0.56f));
-            AdUi.Image(_comingSoon, null, new Color(0f, 0f, 0f, 0.7f)).raycastTarget = false;
+            CmtImage.CreateSolidImage(_comingSoon, new Color(0f, 0f, 0f, 0.7f)).raycastTarget = false; // 안내 띠 덮개
             _comingSoonText = AdUi.Text(AdUi.Stretch("Text", _comingSoon), "", 64, Color.white);
             _comingSoon.gameObject.SetActive(false);
 
             // 카메라 이동 중에만 켜지는 전체 화면 탭 영역 (스킵)
             var skip = AdUi.Stretch("LobbySkipOverlay", _root);
-            AdUi.Image(skip, null, new Color(0f, 0f, 0f, 0f));
+            CmtImage.CreateSolidImage(skip, new Color(0f, 0f, 0f, 0f)); // 투명 탭 영역
             _skipOverlay = skip.gameObject.AddComponent<Button>();
             _skipOverlay.transition = Selectable.Transition.None;
             _skipOverlay.onClick.AddListener(() => TapSkip());
@@ -446,7 +444,7 @@ namespace CatMergeTown.Lobby
                 var rt = AdUi.Rect("Pin_" + id, _mapContent, pos, pos);
                 rt.pivot = new Vector2(0.5f, 0.05f); // 핀 끝이 마을 위치
                 rt.sizeDelta = layout.pinSize;
-                var img = AdUi.Image(rt, layout.pinLocked, Color.gray);
+                var img = CmtImage.CreateIconImage(rt, layout.pinLocked, Color.gray);
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = img;
                 btn.onClick.AddListener(() => TapPin(id));

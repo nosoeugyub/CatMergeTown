@@ -39,6 +39,8 @@ namespace CatMergeTown.Editor
             ("사운드·이펙트", CatMergeTownAudioSetup.AddToMainSceneFromMenu),
             // 마지막에 둔다: UICanvas 첫 자식(형제 순서 0)으로 다시 맞춘다 (T-067)
             ("보드 화면 배경", CatMergeTownBoardBackgroundSetup.AddToMainSceneFromMenu),
+            // 저장된 Image 를 규격표 §3 에 맞춘다 (Border → Sliced, 아이콘 → Preserve Aspect). 형제 순서는 바꾸지 않는다 (T-073)
+            ("Image 설정", CatMergeTownImageSettings.ApplyToMainSceneAndPrefabs),
         };
 
         [MenuItem("CatMergeTown/Setup/Assemble Main Scene (All Steps)", priority = 0)]

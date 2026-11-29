@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Ads;
+using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -103,7 +104,7 @@ namespace CatMergeTown.Audio
                 new Color(1f, 0.85f, 0.5f), openLabel, 36, Open, out _);
 
             _panel = AdUi.Stretch("SettingsPanel", _root);
-            var dim = AdUi.Image(_panel, null, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기
+            var dim = CmtImage.CreateSolidImage(_panel, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기
             dim.raycastTarget = true;
             var box = AdUi.Rect("Box", _panel, new Vector2(0.15f, 0.38f), new Vector2(0.85f, 0.62f));
             AdUi.Image(box, panelSprite, new Color(1f, 0.96f, 0.88f));

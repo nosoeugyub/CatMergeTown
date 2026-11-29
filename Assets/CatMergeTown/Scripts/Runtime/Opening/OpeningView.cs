@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CatMergeTown.Ads;
+using CatMergeTown.UI;
 using CatMergeTown.Data;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
@@ -137,11 +138,11 @@ namespace CatMergeTown.Opening
 
             bool hasCut = page.HasCut;
             _cut.gameObject.SetActive(hasCut);
-            if (hasCut) _cut.sprite = page.cut;
+            if (hasCut) CmtImage.ApplyIcon(_cut, page.cut);
 
             bool hasPortrait = !hasCut && page.portrait != null;
             _portraitRt.gameObject.SetActive(hasPortrait);
-            if (hasPortrait) _portrait.sprite = page.portrait;
+            if (hasPortrait) CmtImage.ApplyIcon(_portrait, page.portrait);
 
             _speaker.text = page.speaker ?? "";
             _speaker.gameObject.SetActive(!string.IsNullOrEmpty(page.speaker));
@@ -158,7 +159,7 @@ namespace CatMergeTown.Opening
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
             // 배경 (텍스트 오프닝 색). 화면 아무 곳 탭 = 다음 장면.
-            _background = AdUi.Image(_root, null, script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f));
+            _background = CmtImage.CreateSolidImage(_root, script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f)); // 텍스트 오프닝 바탕색
             var tap = _root.gameObject.AddComponent<Button>();
             tap.transition = Selectable.Transition.None;
             tap.targetGraphic = _background;
@@ -166,17 +167,13 @@ namespace CatMergeTown.Opening
 
             // 컷 그림 (있을 때만)
             var cutRt = AdUi.Stretch("Cut", _root);
-            _cut = AdUi.Image(cutRt, null, Color.white);
-            _cut.color = Color.white;
-            _cut.preserveAspect = true;
+            _cut = CmtImage.CreateIconImage(cutRt); // ShowPage 에서 채운다
             _cut.raycastTarget = false;
             cutRt.gameObject.SetActive(false);
 
             // 텍스트 오프닝 스탠딩 (컷 그림이 없을 때만)
             _portraitRt = AdUi.Rect("Portrait", _root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));
-            _portrait = AdUi.Image(_portraitRt, null, Color.white);
-            _portrait.color = Color.white;
-            _portrait.preserveAspect = true;
+            _portrait = CmtImage.CreateIconImage(_portraitRt); // ShowPage 에서 채운다
             _portrait.raycastTarget = false;
             _portraitRt.gameObject.SetActive(false);
 

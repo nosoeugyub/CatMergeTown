@@ -2,6 +2,7 @@ using System;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Energy;
+using CatMergeTown.UI;
 using CatMergeTown.Generators;
 using TMPro;
 using UnityEngine;
@@ -355,7 +356,7 @@ namespace CatMergeTown.Ads
             var root = transform;
 
             _dim = AdUi.Stretch("AdPopupDim", root);
-            AdUi.Image(_dim, null, new Color(0f, 0f, 0f, 0.55f)); // 뒤쪽 탭을 막는다
+            CmtImage.CreateSolidImage(_dim, new Color(0f, 0f, 0f, 0.55f)); // 뒤쪽 탭을 막는다
 
             // 에너지 부족 팝업: 기다리기 · 광고 (상점 없음)
             _shortage = NewPopup(EnergyShortagePopupName, _dim, "에너지가 없어요", out _);
@@ -386,7 +387,7 @@ namespace CatMergeTown.Ads
             adCanvas.overrideSorting = true;
             adCanvas.sortingOrder = fakeAdSortingOrder;
             ad.gameObject.AddComponent<GraphicRaycaster>();
-            AdUi.Image(ad, null, new Color(0.08f, 0.08f, 0.1f, 1f));
+            CmtImage.CreateSolidImage(ad, new Color(0.08f, 0.08f, 0.1f, 1f)); // 가짜 광고 화면 바탕
             _fakeAdText = AdUi.Text(AdUi.Rect("Text", ad, new Vector2(0.1f, 0.35f), new Vector2(0.9f, 0.65f)), "", 56, Color.white);
             _fakeAdClose = AdUi.Button("CloseButton", ad, new Vector2(0.84f, 0.85f), new Vector2(0.97f, 0.91f), // 오른쪽 위 DBG 버튼을 피해 조금 아래
                 closeButtonSprite, new Color(0.9f, 0.9f, 0.9f), closeButtonSprite != null ? "" : "X", 40, OnFakeAdClose, out _);

@@ -121,12 +121,11 @@ namespace CatMergeTown.Hud
             var root = AdUi.Rect(BadgeObjectName, piece, new Vector2(0f, 0f), new Vector2(1f, h));
             root.SetAsLastSibling();
             var badge = new Badge { Root = root };
-            badge.Background = AdUi.Image(root, null, badgeColor);
+            badge.Background = CmtImage.CreateSolidImage(root, badgeColor); // 상태 띠 (쿨타임이면 색이 바뀌는 단색)
             badge.Background.raycastTarget = false; // 생산기 탭·드래그를 막지 않는다
 
             var clock = AdUi.Rect("Clock", root, new Vector2(0.04f, 0.08f), new Vector2(0.34f, 0.92f));
-            badge.Clock = AdUi.Image(clock, clockSprite, clockFallbackColor);
-            badge.Clock.preserveAspect = true;
+            badge.Clock = CmtImage.CreateIconImage(clock, clockSprite, clockFallbackColor); // ui_badge_timer: Simple + Preserve
             badge.Clock.raycastTarget = false;
 
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);

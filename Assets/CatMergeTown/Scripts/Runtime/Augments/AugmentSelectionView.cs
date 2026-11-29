@@ -384,8 +384,7 @@ namespace CatMergeTown.Augments
             _fx.gameObject.SetActive(true);
             _fx.SetAsLastSibling();
             SetFrame(_fxFrame, card.Branch);
-            AdUi.SetSprite(_fxIcon, GetEffectIcon(card.EffectType), Color.clear);
-            _fxIcon.preserveAspect = true;
+            CmtImage.ApplyIcon(_fxIcon, GetEffectIcon(card.EffectType));
             _fxName.text = $"{card.Name}\n획득!";
             ApplyFxAnimation(0f);
 
@@ -449,8 +448,7 @@ namespace CatMergeTown.Augments
                 cv.Button.interactable = true;
                 cv.Border.effectColor = GetBranchColor(c.Branch);
                 SetFrame(cv.Frame, c.Branch);
-                AdUi.SetSprite(cv.Icon, GetEffectIcon(c.EffectType), Color.clear);
-                cv.Icon.preserveAspect = true;
+                CmtImage.ApplyIcon(cv.Icon, GetEffectIcon(c.EffectType));
                 cv.Name.text = c.Name;
                 cv.Desc.text = c.Desc;
                 cv.Orders.text = c.AffectedOrdersText;
@@ -462,10 +460,8 @@ namespace CatMergeTown.Augments
 
         private void SetFrame(Image frame, AugmentBranch branch)
         {
-            var sprite = GetCardSprite(branch);
-            frame.sprite = sprite;
-            frame.color = sprite != null ? Color.white : GetBranchColor(branch);
-            frame.preserveAspect = sprite != null;
+            // 증강 카드 틀(card_*)은 9-slice 가 아니라 비율 고정 그림 → Simple + Preserve Aspect (규격표 §3)
+            CmtImage.ApplyIcon(frame, GetCardSprite(branch), GetBranchColor(branch));
         }
 
         private void FillPreview(EntryPreviewInfo info)
@@ -485,11 +481,10 @@ namespace CatMergeTown.Augments
             {
                 var g = info.Generators[i];
                 var slot = AdUi.Rect("Gen_" + g.GenId, _previewGens, new Vector2((float)i / n, 0f), new Vector2((float)(i + 1) / n, 1f));
-                var bg = AdUi.Image(AdUi.Rect("Slot", slot, new Vector2(0.15f, 0.42f), new Vector2(0.85f, 1f)), slotSprite, new Color(1f, 1f, 1f, 0.6f));
-                bg.preserveAspect = slotSprite != null;
+                var slotRt = AdUi.Rect("Slot", slot, new Vector2(0.15f, 0.42f), new Vector2(0.85f, 1f));
+                var bg = CmtImage.CreateSlicedImage(slotRt, slotSprite, new Color(1f, 1f, 1f, 0.6f)); // ui_slot = 9-slice 틀 (규격표 §3)
                 var iconRt = AdUi.Rect("Icon", bg.rectTransform, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f));
-                var icon = AdUi.Image(iconRt, GetGeneratorIcon(g.GenId), new Color(0.7f, 0.7f, 0.7f));
-                icon.preserveAspect = true;
+                var icon = CmtImage.CreateIconImage(iconRt, GetGeneratorIcon(g.GenId), new Color(0.7f, 0.7f, 0.7f));
                 if (g.Locked) icon.color = new Color(0.35f, 0.35f, 0.35f, 1f); // 잠김: 어둡게
                 var name = AdUi.Text(AdUi.Rect("Name", slot, new Vector2(0f, 0.2f), new Vector2(1f, 0.42f)), g.Name, 30, Color.black);
                 var lockText = AdUi.Text(AdUi.Rect("Lock", slot, new Vector2(0f, 0f), new Vector2(1f, 0.2f)), g.LockText, 24, LockNoteColor);
@@ -539,7 +534,7 @@ namespace CatMergeTown.Augments
         {
             if (_root != null) return;
             _root = AdUi.Stretch(ScreenObjectName, transform);
-            AdUi.Image(_root, null, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽(보드) 탭을 막는다
+            CmtImage.CreateSolidImage(_root, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽(보드) 탭을 막는다
 
             _panel = AdUi.Rect("Panel", _root, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.95f));
             AdUi.Image(_panel, panelSprite, PanelFallback);
@@ -548,7 +543,7 @@ namespace CatMergeTown.Augments
 
             // 입장 미리보기 (상단)
             _preview = AdUi.Rect(PreviewObjectName, _panel, new Vector2(0.03f, 0.66f), new Vector2(0.97f, 0.92f));
-            AdUi.Image(_preview, null, new Color(1f, 1f, 1f, 0.35f)).raycastTarget = false;
+            CmtImage.CreateSolidImage(_preview, new Color(1f, 1f, 1f, 0.35f)).raycastTarget = false; // 미리보기 구역 옅은 바탕
             _previewGenLabel = AdUi.Text(AdUi.Rect("GenLabel", _preview, new Vector2(0.02f, 0.84f), new Vector2(0.5f, 0.99f)), "", 32, SubTextColor);
             _previewGenLabel.fontStyle = FontStyles.Bold;
             _previewGens = AdUi.Rect("Generators", _preview, new Vector2(0.02f, 0.03f), new Vector2(0.5f, 0.82f));
@@ -574,12 +569,12 @@ namespace CatMergeTown.Augments
             _fx = AdUi.Stretch(AcquireFxObjectName, _root);
             var glowRt = AdUi.Rect("Glow", _fx, new Vector2(0.5f, 0.55f), new Vector2(0.5f, 0.55f));
             glowRt.sizeDelta = new Vector2(900f, 900f);
-            _fxGlow = AdUi.Image(glowRt, acquireGlowSprite, new Color(1f, 1f, 0.8f, 0.5f));
+            _fxGlow = CmtImage.CreateIconImage(glowRt, acquireGlowSprite, new Color(1f, 1f, 0.8f, 0.5f));
             _fxGlow.raycastTarget = false;
             _fxCard = AdUi.Rect("Card", _fx, new Vector2(0.5f, 0.55f), new Vector2(0.5f, 0.55f));
             _fxCard.sizeDelta = new Vector2(560f, 560f);
-            _fxFrame = AdUi.Image(AdUi.Stretch("Frame", _fxCard), null, Color.white);
-            _fxIcon = AdUi.Image(AdUi.Rect("Icon", _fxCard, new Vector2(0.3f, 0.4f), new Vector2(0.7f, 0.72f)), null, Color.clear);
+            _fxFrame = CmtImage.CreateIconImage(AdUi.Stretch("Frame", _fxCard)); // 카드 틀: StartAcquire 에서 채운다
+            _fxIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", _fxCard, new Vector2(0.3f, 0.4f), new Vector2(0.7f, 0.72f)));
             _fxName = AdUi.Text(AdUi.Rect("Name", _fx, new Vector2(0.05f, 0.2f), new Vector2(0.95f, 0.32f)), "", 60, Color.white);
             _fxName.fontStyle = FontStyles.Bold;
             _fx.gameObject.SetActive(false);
@@ -597,7 +592,7 @@ namespace CatMergeTown.Augments
         {
             var cv = new CardView();
             cv.Root = AdUi.Rect("Card" + index, _cardArea, Vector2.zero, Vector2.one);
-            var bg = AdUi.Image(cv.Root, null, new Color(1f, 1f, 1f, 0.85f));
+            var bg = CmtImage.CreateSlicedImage(cv.Root, slotSprite, new Color(1f, 1f, 1f, 0.85f)); // 카드 바탕 = 증강 슬롯 틀 (ui_slot)
             cv.Border = cv.Root.gameObject.AddComponent<Outline>();
             cv.Border.effectDistance = new Vector2(6f, -6f);
             cv.Button = cv.Root.gameObject.AddComponent<Button>();
@@ -610,9 +605,9 @@ namespace CatMergeTown.Augments
             var fitter = art.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = 1f;
-            cv.Frame = AdUi.Image(art, null, Color.white);
+            cv.Frame = CmtImage.CreateIconImage(art); // 갈래 카드 틀: FillCards 에서 채운다
             cv.Frame.raycastTarget = false;
-            cv.Icon = AdUi.Image(AdUi.Rect("Icon", art, new Vector2(0.27f, 0.37f), new Vector2(0.73f, 0.75f)), null, Color.clear);
+            cv.Icon = CmtImage.CreateIconImage(AdUi.Rect("Icon", art, new Vector2(0.27f, 0.37f), new Vector2(0.73f, 0.75f)));
             cv.Icon.raycastTarget = false;
             cv.Name = AdUi.Text(AdUi.Rect("Name", art, new Vector2(0.26f, 0.1f), new Vector2(0.74f, 0.28f)), "", 26, Color.black);
             cv.Name.fontStyle = FontStyles.Bold;

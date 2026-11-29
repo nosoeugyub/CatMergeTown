@@ -159,9 +159,7 @@ namespace CatMergeTown.Editor
             overlay.anchorMax = Vector2.one;
             overlay.offsetMin = overlay.offsetMax = Vector2.zero;
             overlay.SetAsLastSibling();
-            var img = overlay.GetComponent<Image>();
-            if (img == null) img = overlay.gameObject.AddComponent<Image>();
-            img.color = new Color(0f, 0f, 0f, 0f);
+            var img = CatMergeTown.UI.CmtImage.CreateSolidImage(overlay, new Color(0f, 0f, 0f, 0f)); // 투명 탭 영역 (단색 예외)
             img.raycastTarget = true;
             var button = overlay.GetComponent<Button>();
             if (button == null) button = overlay.gameObject.AddComponent<Button>();

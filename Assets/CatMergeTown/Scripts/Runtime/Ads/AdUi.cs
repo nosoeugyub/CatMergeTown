@@ -24,19 +24,10 @@ namespace CatMergeTown.Ads
 
         public static RectTransform Stretch(string name, Transform parent) => Rect(name, parent, Vector2.zero, Vector2.one);
 
-        public static Image Image(RectTransform rt, Sprite sprite, Color fallback)
-        {
-            var img = rt.gameObject.AddComponent<Image>();
-            SetSprite(img, sprite, fallback);
-            return img;
-        }
+        /// <summary>틀(버튼·패널·팝업·카드·슬롯) Image — CmtImage.CreateSlicedImage (T-073). 아이콘은 CmtImage.CreateIconImage, 단색 덮개는 CmtImage.CreateSolidImage.</summary>
+        public static Image Image(RectTransform rt, Sprite sprite, Color fallback) => CmtImage.CreateSlicedImage(rt, sprite, fallback);
 
-        public static void SetSprite(Image img, Sprite sprite, Color fallback)
-        {
-            img.sprite = sprite;
-            img.color = sprite != null ? Color.white : fallback;
-            img.type = sprite != null && sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
-        }
+        public static void SetSprite(Image img, Sprite sprite, Color fallback) => CmtImage.ApplySliced(img, sprite, fallback);
 
         /// <summary>한글 TMP 글자 (T-051: CmtText 를 거쳐 게임 폰트를 쓴다).</summary>
         public static TMP_Text Text(RectTransform rt, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter)

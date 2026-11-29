@@ -1,6 +1,7 @@
 using System;
 using CatMergeTown.Ads;
 using CatMergeTown.Hud;
+using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -211,7 +212,7 @@ namespace CatMergeTown.Villages
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
-            AdUi.Image(_root, null, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽 탭을 막는다
+            CmtImage.CreateSolidImage(_root, new Color(0f, 0f, 0f, 0.6f)); // 뒤쪽 탭을 막는다
 
             var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(860f, 1100f);
@@ -245,8 +246,7 @@ namespace CatMergeTown.Villages
         {
             var row = AdUi.Rect(name, panel, new Vector2(0.15f, yMin), new Vector2(0.85f, yMin + 0.09f));
             var iconRt = AdUi.Rect("Icon", row, new Vector2(0f, 0f), new Vector2(0.2f, 1f));
-            var img = AdUi.Image(iconRt, icon, iconFallback);
-            img.preserveAspect = true;
+            var img = CmtImage.CreateIconImage(iconRt, icon, iconFallback); // 골드·에너지 아이콘 (단독 아트가 없으면 색 칸)
             img.raycastTarget = false;
             return AdUi.Text(AdUi.Rect("Text", row, new Vector2(0.22f, 0f), new Vector2(1f, 1f)), "", 52, Color.black, TextAnchor.MiddleLeft);
         }

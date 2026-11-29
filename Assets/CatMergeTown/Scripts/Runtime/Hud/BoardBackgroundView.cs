@@ -1,4 +1,5 @@
 using CatMergeTown.Board;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -103,13 +104,14 @@ namespace CatMergeTown.Hud
                 if (artFitter == null) artFitter = art.gameObject.AddComponent<AspectRatioFitter>();
             }
             artFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            art.type = Image.Type.Simple; // 배경: Simple, 화면 꽉 채움 (규격표 §3·§5)
             art.preserveAspect = true;
             art.raycastTarget = false;
 
             if (dim == null) dim = FindOrCreateImage(root, DimObjectName);
             Stretch((RectTransform)dim.transform);
+            CmtImage.CreateSolidImage(dim.gameObject, backgrounds != null ? backgrounds.dimColor : dim.color); // 의도적인 단색 덮개
             dim.raycastTarget = false;
-            if (backgrounds != null) dim.color = backgrounds.dimColor;
 
             // 그리는 순서: 그림 → 덮개
             art.transform.SetSiblingIndex(0);
@@ -124,9 +126,7 @@ namespace CatMergeTown.Hud
             var rt = (RectTransform)go.transform;
             rt.SetParent(parent, false);
             Stretch(rt);
-            var img = go.GetComponent<Image>();
-            if (img == null) img = go.AddComponent<Image>();
-            return img;
+            return CmtImage.GetOrAdd(go);
         }
 
         public static void Stretch(RectTransform rt)

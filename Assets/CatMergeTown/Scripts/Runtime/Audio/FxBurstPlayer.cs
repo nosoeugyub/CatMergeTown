@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -58,16 +59,14 @@ namespace CatMergeTown.Audio
             foreach (var sprite in entry.sprites)
             {
                 if (sprite == null) continue;
-                var imgGo = new GameObject(sprite.name, typeof(RectTransform), typeof(Image));
+                var imgGo = new GameObject(sprite.name, typeof(RectTransform));
                 imgGo.layer = go.layer;
                 var rt = (RectTransform)imgGo.transform;
                 rt.SetParent(root, false);
                 rt.anchorMin = Vector2.zero;
                 rt.anchorMax = Vector2.one;
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
-                var img = imgGo.GetComponent<Image>();
-                img.sprite = sprite;
-                img.preserveAspect = true;
+                var img = CmtImage.CreateIconImage(imgGo, sprite, entry.tint); // 이펙트: Simple + Preserve Aspect
                 img.raycastTarget = false; // 이펙트가 탭·드래그를 막지 않는다
                 img.color = entry.tint;
                 burst.Images.Add(img);

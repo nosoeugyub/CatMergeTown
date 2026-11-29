@@ -163,8 +163,7 @@ namespace CatMergeTown.Hud
             string name = req.Item.ToString();
             if (_db != null && _db.TryGetItem(req.Item, out var row) && !string.IsNullOrEmpty(row.Name))
                 name = $"{row.Name}\n{req.Item.Tier}";
-            slot.Icon.sprite = sprite;
-            slot.Icon.enabled = sprite != null;
+            CmtImage.ApplyIcon(slot.Icon, sprite); // 아이템 아이콘: Simple + Preserve Aspect, 없으면 끈다
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required);
@@ -215,8 +214,7 @@ namespace CatMergeTown.Hud
                 slot.Root = rt.gameObject;
                 AdUi.Image(rt, slotSprite, slotColor).raycastTarget = false;
                 var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 0.98f));
-                slot.Icon = iconRt.gameObject.AddComponent<Image>();
-                slot.Icon.preserveAspect = true;
+                slot.Icon = CmtImage.CreateIconImage(iconRt);
                 slot.Icon.raycastTarget = false;
                 slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.98f)), "", 24, Color.black);
                 CmtText.SetAutoSize(slot.NameText, 10, 26);
@@ -224,7 +222,7 @@ namespace CatMergeTown.Hud
 
                 // "보드에 있음" 체크: 칸 오른쪽 위 초록 표시
                 var check = AdUi.Rect("Check", rt, new Vector2(0.68f, 0.68f), new Vector2(1f, 1f));
-                AdUi.Image(check, null, checkColor).raycastTarget = false;
+                CmtImage.CreateSolidImage(check, checkColor).raycastTarget = false; // 체크 표시 바탕 (단색)
                 AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyles.Bold;
                 slot.CheckMark = check.gameObject;
                 slot.CheckMark.SetActive(false);

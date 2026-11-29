@@ -161,6 +161,7 @@ namespace CatMergeTown.Editor
             var view = go.GetComponent<SettingsScreenView>();
             if (view == null) view = go.AddComponent<SettingsScreenView>();
             view.ButtonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + "UI/ui_btn_secondary.png");
+            view.PanelSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + "UI/ui_panel.png"); // T-073: 설정 상자 틀 (Sliced)
             rt.SetAsLastSibling(); // 그리는 순서는 Canvas sortingOrder(80)가 정한다
             EditorUtility.SetDirty(view);
             return view;

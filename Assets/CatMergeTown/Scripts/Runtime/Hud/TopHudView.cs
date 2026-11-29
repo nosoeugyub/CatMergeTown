@@ -1,4 +1,5 @@
 using CatMergeTown.Ads;
+using CatMergeTown.UI;
 using CatMergeTown.Economy;
 using CatMergeTown.Orders;
 using CatMergeTown.Restore;
@@ -111,9 +112,10 @@ namespace CatMergeTown.Hud
             AdUi.Image(restoreBg, restoreSprite, itemColor).raycastTarget = false;
             // 바: 아이콘 자리(왼쪽)를 비우고 오른쪽에 채움 띠 + 퍼센트
             var track = AdUi.Rect("Track", restore, new Vector2(0.28f, 0.3f), new Vector2(0.95f, 0.7f));
-            AdUi.Image(track, null, barBackColor).raycastTarget = false;
+            // 채움 막대는 그림에 넣지 않는다 (규격표 §3 HUD 바) → 트랙·채움은 단색
+            CmtImage.CreateSolidImage(track, barBackColor).raycastTarget = false;
             _restoreFill = AdUi.Rect("Fill", track, Vector2.zero, new Vector2(0f, 1f));
-            AdUi.Image(_restoreFill, null, barFillColor).raycastTarget = false;
+            CmtImage.CreateSolidImage(_restoreFill, barFillColor).raycastTarget = false;
             _restoreText = AdUi.Text(AdUi.Stretch("Pct", track), "0%", 32, Color.black);
             _restoreText.fontStyle = FontStyles.Bold;
         }
