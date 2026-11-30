@@ -26,14 +26,8 @@ namespace CatMergeTown.Editor
     {
         public const string LogPrefix = "[CatMergeTown Addressables]";
 
-        /// <summary>직접 참조를 검사하는 폴더 (씬·프리팹·데이터 에셋).</summary>
-        public static readonly string[] ReferenceRoots =
-        {
-            CatMergeTownSceneBuilder.Root + "/Scenes",
-            CatMergeTownSceneBuilder.Root + "/Prefabs",
-            CatMergeTownSceneBuilder.Root + "/Data",
-            CatMergeTownSceneBuilder.Root + "/Resources",
-        };
+        /// <summary>직접 참조를 검사하는 폴더 (씬·프리팹·데이터 에셋). = <see cref="CatMergeTownAddressablesSetup.ReferenceRoots"/></summary>
+        public static string[] ReferenceRoots => CatMergeTownAddressablesSetup.ReferenceRoots;
 
         static CatMergeTownAddressablesUsage()
         {
@@ -112,10 +106,7 @@ namespace CatMergeTown.Editor
         // ───────── 런타임 불러오기 그룹 ─────────
 
         /// <summary>런타임에 Addressables 로 불러오는 그룹인가 (아이콘·사운드·마을 배경).</summary>
-        public static bool IsRuntimeLoadedGroup(string groupName) =>
-            groupName == CatMergeTownAddressablesSetup.GroupItems ||
-            groupName == CatMergeTownAddressablesSetup.GroupSound ||
-            (groupName != null && groupName.StartsWith(CatMergeTownAddressablesSetup.GroupVillagePrefix, StringComparison.Ordinal));
+        public static bool IsRuntimeLoadedGroup(string groupName) => CatMergeTownAddressablesSetup.IsRuntimeLoadedGroup(groupName);
 
         public static IEnumerable<AddressableAssetEntry> AllEntries(AddressableAssetSettings settings)
         {
@@ -146,23 +137,32 @@ namespace CatMergeTown.Editor
 
         // ───────── 직접 참조 검사 ─────────
 
-        /// <summary>(참조하는 에셋, 참조된 런타임 불러오기 에셋) 목록. 비어 있어야 한다.</summary>
-        public static List<(string owner, string asset)> FindDirectReferences()
+        /// <summary>Addressables 에 등록된 에셋 경로 전부 (모든 그룹).</summary>
+        public static HashSet<string> AddressablePaths()
         {
-            var runtime = RuntimeLoadedPaths();
+            var settings = AddressableAssetSettingsDefaultObject.Settings;
+            return new HashSet<string>(AllEntries(settings).Select(e => e.AssetPath).Where(p => !string.IsNullOrEmpty(p)),
+                StringComparer.Ordinal);
+        }
+
+        /// <summary>(참조하는 에셋, 참조된 런타임 불러오기 그룹 에셋) 목록. 비어 있어야 한다.</summary>
+        public static List<(string owner, string asset)> FindDirectReferences() => FindDirectReferences(RuntimeLoadedPaths());
+
+        /// <summary>
+        /// (참조하는 에셋, 참조된 Addressables 에셋) 목록 — 모든 그룹 대상. 비어 있어야 한다 (완료 기준 3).
+        /// 참조하는 쪽 = 씬·프리팹·데이터·Resources 폴더 + 빌드 목록 씬 + 프로젝트 전체 Resources 폴더 에셋.
+        /// </summary>
+        public static List<(string owner, string asset)> FindDirectReferencesToAnyGroup() => FindDirectReferences(AddressablePaths());
+
+        private static List<(string owner, string asset)> FindDirectReferences(HashSet<string> targets)
+        {
             var hits = new List<(string, string)>();
-            var roots = ReferenceRoots.Where(AssetDatabase.IsValidFolder).ToArray();
-            if (roots.Length == 0) return hits;
-            var owners = AssetDatabase.FindAssets("t:Scene t:Prefab t:ScriptableObject", roots)
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Distinct();
-            // 빌드 목록 씬도 함께 본다
-            owners = owners.Concat(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path)).Distinct();
-            foreach (var owner in owners)
+            if (targets.Count == 0) return hits;
+            foreach (var owner in CatMergeTownAddressablesSetup.ReferenceOwners())
             {
-                if (runtime.Contains(owner)) continue;
+                if (targets.Contains(owner)) continue;
                 foreach (var dep in AssetDatabase.GetDependencies(owner, true))
-                    if (dep != owner && runtime.Contains(dep))
+                    if (dep != owner && targets.Contains(dep))
                         hits.Add((owner, dep));
             }
             return hits;
@@ -171,9 +171,10 @@ namespace CatMergeTown.Editor
         [MenuItem("CatMergeTown/Addressables/Check Direct References")]
         public static void CheckMenu()
         {
-            var hits = FindDirectReferences();
+            if (!CatMergeTownAddressablesSetup.IsUpToDate()) CatMergeTownAddressablesSetup.Apply();
+            var hits = FindDirectReferencesToAnyGroup();
             if (hits.Count == 0)
-                Debug.Log($"{LogPrefix} 씬·프리팹·데이터 에셋이 아이콘·사운드·배경 그룹을 직접 참조하지 않는다 (0건)");
+                Debug.Log($"{LogPrefix} 씬·프리팹·데이터 에셋이 Addressables 그룹 에셋을 직접 참조하지 않는다 (0건)");
             else
                 Debug.LogError($"{LogPrefix} 직접 참조 {hits.Count}건 (번들과 중복 포함됨):\n" +
                                string.Join("\n", hits.Select(h => $"{h.owner} → {h.asset}")));

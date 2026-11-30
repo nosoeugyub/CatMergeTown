@@ -355,55 +355,100 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>
-        /// Addressables Analyze 규칙 "Check Scene to Addressable Duplicate Dependencies" 를 실제로 돌려
-        /// 아이콘·사운드·배경 그룹 에셋에 대한 결과가 0건인지 본다.
-        /// (공용 UI·캐릭터·오프닝 그룹은 아직 씬이 직접 참조하므로 이 작업 범위 밖 — 남은 문제에 적음)
+        /// 완료 기준 3 (전체): 씬·프리팹·데이터·Resources 가 어떤 Addressables 그룹의 에셋도 직접 참조하지 않는다.
+        /// 공용 UI·캐릭터·오프닝처럼 씬이 직접 쓰는 에셋은 그룹에 등록하지 않는다 (Plan.SceneOwned).
         /// </summary>
         [Test]
-        public void AnalyzeRule_SceneDuplicateDependencies_ZeroForRuntimeLoadedGroups()
+        public void ScenesPrefabsData_DoNotDirectlyReference_AnyAddressablesGroup()
         {
+            if (!CatMergeTownAddressablesSetup.IsUpToDate()) CatMergeTownAddressablesSetup.Apply();
+            Assert.IsTrue(CatMergeTownAddressablesSetup.IsUpToDate(), "Setup Groups 뒤에도 등록이 계획과 다르다");
+            Assert.Greater(CatMergeTownAddressablesUsage.AddressablePaths().Count, 0, "Addressables 그룹이 비어 있다");
+
+            var hits = CatMergeTownAddressablesUsage.FindDirectReferencesToAnyGroup();
+            Assert.IsEmpty(hits, "Addressables 그룹 에셋 직접 참조 (번들과 중복 포함):\n" +
+                                 string.Join("\n", hits.Select(h => $"{h.owner} → {h.asset}")));
+        }
+
+        [Test]
+        public void SceneOwnedAssets_AreNotRegistered_RuntimeGroupsNeverSceneOwned()
+        {
+            var full = CatMergeTownAddressablesSetup.BuildFullPlan();
+            Assert.IsFalse(full.Any(p => p.SceneOwned && CatMergeTownAddressablesSetup.IsRuntimeLoadedGroup(p.Group)),
+                "아이콘·사운드·마을 배경은 씬이 써도 등록에서 빼지 않는다 (직접 참조 검사로 잡는다)");
+            var plan = CatMergeTownAddressablesSetup.BuildPlan();
+            Assert.AreEqual(full.Count(p => !p.SceneOwned), plan.Count);
+            Assert.IsFalse(plan.Any(p => p.SceneOwned));
+            // 씬이 쓰는 에셋은 참조 목록에 있어야 하고, 등록된 에셋은 참조 목록에 없어야 한다 (런타임 그룹 제외)
+            var referenced = CatMergeTownAddressablesSetup.ReferencedPaths();
+            foreach (var p in full)
+                Assert.AreEqual(!CatMergeTownAddressablesSetup.IsRuntimeLoadedGroup(p.Group) && referenced.Contains(p.Path), p.SceneOwned, p.Path);
+        }
+
+        /// <summary>Analyze 규칙이 문제가 없을 때 돌려주는 결과 1줄의 이름 (AnalyzeRule.noErrors).</summary>
+        private const string AnalyzeNoIssues = "No issues found";
+
+        /// <summary>
+        /// 완료 기준 3: Addressables Analyze 규칙
+        /// "Check Scene to Addressable Duplicate Dependencies"·"Check Resources to Addressable Duplicate Dependencies" 를
+        /// 실제로 돌려 모든 그룹에 대해 결과가 0건인지 본다 (거르지 않음, 건너뛰지 않음).
+        /// </summary>
+        [Test]
+        public void AnalyzeRules_SceneAndResourcesDuplicateDependencies_ZeroForAllGroups()
+        {
+            if (!CatMergeTownAddressablesSetup.IsUpToDate()) CatMergeTownAddressablesSetup.Apply();
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             Assert.IsNotNull(settings);
-            var runtime = CatMergeTownAddressablesUsage.RuntimeLoadedPaths();
+            var addressable = CatMergeTownAddressablesUsage.AddressablePaths();
+            Assert.Greater(addressable.Count, 0, "Addressables 그룹이 비어 있다");
 
-            // 같은 검사를 의존성으로 먼저 본다: 빌드 목록 씬이 런타임 불러오기 그룹 에셋에 의존하면 중복 포함
+            // 같은 검사를 의존성으로 먼저 본다: 빌드 목록 씬이 Addressables 에셋에 의존하면 중복 포함
             var buildScenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
             Assert.Greater(buildScenes.Count, 0, "빌드 씬 목록이 비어 있다");
             var depHits = buildScenes
-                .SelectMany(s => AssetDatabase.GetDependencies(s, true).Where(runtime.Contains).Select(d => s + " → " + d))
+                .SelectMany(s => AssetDatabase.GetDependencies(s, true).Where(addressable.Contains).Select(d => s + " → " + d))
                 .ToList();
-            Assert.IsEmpty(depHits, "빌드 씬이 아이콘·사운드·배경 그룹을 의존 (Analyze 중복 포함):\n" + string.Join("\n", depHits));
+            Assert.IsEmpty(depHits, "빌드 씬이 Addressables 그룹 에셋에 의존 (중복 포함):\n" + string.Join("\n", depHits));
 
-            // Analyze 규칙은 열린 씬이 수정된 상태면 배치 모드에서 그 씬을 저장해 버린다
-            // (다른 테스트가 메인 씬에 만든 화면이 씬 파일에 들어가 뒤 테스트가 깨짐) → 그때는 규칙 실행을 건너뛴다.
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-                if (SceneManager.GetSceneAt(i).isDirty)
-                {
-                    Assert.Pass("열린 씬에 저장 안 된 변경이 있어 Analyze 규칙 실행은 건너뜀 (의존성 검사는 0건 통과)");
-                    return;
-                }
-
-            // Analyze 규칙은 빌드 씬을 하나씩 Single 로 열고 마지막 씬(메인 씬)을 활성 씬으로 남긴다.
-            // 그대로 두면 뒤 테스트가 만든 화면이 메인 씬 안에 생겨 씬 검사 테스트(세이프에어리어 등)가 깨지므로 원래 씬 구성으로 되돌린다.
+            // Analyze 규칙은 열린 씬이 수정된 상태면 그 씬을 저장하려 한다 (배치 모드에서는 그대로 저장 → 다른 테스트가 만든 화면이 씬 파일에 들어감).
+            // 그래서 규칙을 돌리기 전에 항상 빈 새 씬 하나만 열어 둔다 (테스트 중 메모리에만 있던 변경은 버린다 — 테스트 실행 전 Test Runner 가 저장을 묻는다).
+            // 끝나면 원래 열려 있던 경로 있는 씬을 디스크에서 다시 연다.
             var sceneSetup = UnityEditor.SceneManagement.EditorSceneManager.GetSceneManagerSetup();
-            var rule = new UnityEditor.AddressableAssets.Build.AnalyzeRules.CheckSceneDupeDependencies();
-            List<string> names;
+            var results = new List<string>();
             try
             {
-                names = rule.RefreshAnalysis(settings).Select(r => r.resultName).ToList();
+                UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                    UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                    Assert.IsFalse(SceneManager.GetSceneAt(i).isDirty, "Analyze 전 열린 씬이 수정된 상태다");
+
+                RunAnalyzeRule(new UnityEditor.AddressableAssets.Build.AnalyzeRules.CheckSceneDupeDependencies(), settings, results);
+                RunAnalyzeRule(new UnityEditor.AddressableAssets.Build.AnalyzeRules.CheckResourcesDupeDependencies(), settings, results);
             }
-            catch (Exception e)
+            finally
             {
-                Assert.Inconclusive("Analyze 규칙을 실행하지 못했다: " + e.Message);
-                return;
+                RestoreSceneSetup(sceneSetup);
+            }
+            Assert.IsEmpty(results, "Analyze 규칙 결과 (모든 그룹):\n" + string.Join("\n", results));
+        }
+
+        /// <summary>규칙을 돌려 "No issues found" 가 아닌 결과를 모은다. 규칙 실행 예외는 그대로 테스트 실패다.</summary>
+        private static void RunAnalyzeRule(UnityEditor.AddressableAssets.Build.AnalyzeRules.AnalyzeRule rule,
+            UnityEditor.AddressableAssets.Settings.AddressableAssetSettings settings, List<string> results)
+        {
+            try
+            {
+                var list = rule.RefreshAnalysis(settings);
+                Assert.IsNotNull(list, rule.ruleName + " 결과가 없다");
+                Assert.IsNotEmpty(list, rule.ruleName + " 결과가 비었다 (실행되지 않음)");
+                results.AddRange(list
+                    .Where(r => r != null && !string.Equals(r.resultName?.Trim(), AnalyzeNoIssues, StringComparison.Ordinal))
+                    .Select(r => $"[{rule.ruleName}] {r.resultName}"));
             }
             finally
             {
                 rule.ClearAnalysis();
-                RestoreSceneSetup(sceneSetup);
             }
-            var hits = names.Where(n => runtime.Any(p => n.Contains(p))).ToList();
-            Assert.IsEmpty(hits, "Analyze 결과 (아이콘·사운드·배경):\n" + string.Join("\n", hits));
         }
 
         /// <summary>

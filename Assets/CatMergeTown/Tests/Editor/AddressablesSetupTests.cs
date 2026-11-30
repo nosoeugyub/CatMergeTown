@@ -92,16 +92,20 @@ namespace CatMergeTown.Tests
         public void Groups_AllSixKinds_Exist()
         {
             var s = Settings();
-            foreach (var g in new[]
-                     {
-                         CatMergeTownAddressablesSetup.GroupCommonUI, CatMergeTownAddressablesSetup.GroupItems,
-                         CatMergeTownAddressablesSetup.GroupCharacters, CatMergeTownAddressablesSetup.GroupSound,
-                         CatMergeTownAddressablesSetup.GroupOpening,
-                     })
+            var full = CatMergeTownAddressablesSetup.BuildFullPlan();
+            foreach (var g in CatMergeTownAddressablesSetup.FixedGroups)
             {
                 var group = s.FindGroup(g);
                 Assert.IsNotNull(group, $"그룹 {g} 없음");
-                Assert.IsNotEmpty(group.entries, $"그룹 {g} 가 비었다");
+                Assert.IsTrue(full.Any(p => p.Group == g), $"그룹 {g} 에 해당하는 Art 에셋이 없다");
+                // T-054: 씬·프리팹·데이터가 직접 쓰는 공용 UI·캐릭터·오프닝 에셋은 등록하지 않는다 (번들과 중복 포함 방지).
+                // 그 밖의 에셋은 모두 이 그룹에 등록되어 있어야 한다.
+                foreach (var p in full.Where(p => p.Group == g && !p.SceneOwned))
+                    Assert.IsTrue(group.entries.Any(e => e.AssetPath == p.Path), $"{p.Path} 가 그룹 {g} 에 없다");
+                foreach (var p in full.Where(p => p.Group == g && p.SceneOwned))
+                    Assert.IsNull(s.FindAssetEntry(AssetDatabase.AssetPathToGUID(p.Path)), $"{p.Path} 는 씬이 직접 쓰므로 등록하지 않는다");
+                if (CatMergeTownAddressablesSetup.IsRuntimeLoadedGroup(g))
+                    Assert.IsNotEmpty(group.entries, $"그룹 {g} 가 비었다");
             }
 
             // 마을별 배경: villages.csv 의 마을마다 그룹 1개
@@ -126,19 +130,23 @@ namespace CatMergeTown.Tests
         [Test]
         public void ArtFolders_EveryRegisteredAsset_AddressIsFileName_NoDuplicates()
         {
-            var plans = CatMergeTownAddressablesSetup.BuildPlan();
-            var dup = plans.GroupBy(p => p.Address).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
+            // 주소 중복은 씬이 직접 쓰는 에셋까지 포함해 본다 (나중에 등록될 수 있음)
+            var full = CatMergeTownAddressablesSetup.BuildFullPlan();
+            var dup = full.GroupBy(p => p.Address).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
             Assert.IsEmpty(dup, "주소 중복: " + string.Join(", ", dup));
 
             var map = EntriesByAddress(Settings());
-            foreach (var p in plans)
+            foreach (var p in full)
             {
                 Assert.AreEqual(System.IO.Path.GetFileNameWithoutExtension(p.Path), p.Address);
-                Assert.IsTrue(map.ContainsKey(p.Address), $"{p.Path} 미등록");
+                if (p.SceneOwned)
+                    Assert.IsFalse(map.ContainsKey(p.Address), $"{p.Path} 는 씬이 직접 쓰므로 등록하지 않는다 (T-054)");
+                else
+                    Assert.IsTrue(map.ContainsKey(p.Address), $"{p.Path} 미등록");
             }
-            // 캐릭터·오프닝도 빠짐없이
-            Assert.IsTrue(plans.Any(p => p.Group == CatMergeTownAddressablesSetup.GroupCharacters && p.Address.StartsWith("PC01_")));
-            Assert.IsTrue(plans.Count(p => p.Group == CatMergeTownAddressablesSetup.GroupOpening) >= 1);
+            // 캐릭터·오프닝도 빠짐없이 규칙에 잡힌다
+            Assert.IsTrue(full.Any(p => p.Group == CatMergeTownAddressablesSetup.GroupCharacters && p.Address.StartsWith("PC01_")));
+            Assert.IsTrue(full.Count(p => p.Group == CatMergeTownAddressablesSetup.GroupOpening) >= 1);
         }
     }
 }

@@ -43,6 +43,18 @@
   `items.csv`/`generators.csv` sprite 칸, `AudioFxConfig`(clipKey·lobbyBgmKey·villageBgmKey), `BoardBackgroundSet`(backgroundKey),
   `RestoreArtSet`(backgroundKey·stageLayerKeys), 증강 화면 `acquireSfxKey`. `IconCatalog.sprites` 는 비워 둔다.
 - 이 세 그룹의 에셋을 씬·프리팹·데이터 에셋이 직접 참조하면 안 된다 (번들과 중복 포함).
-  - 검사 메뉴: `CatMergeTown/Addressables/Check Direct References` (EditMode 테스트 `AddressableAssetStoreTests` 도 같은 검사 + Analyze 규칙 실행)
   - 씬을 저장할 때 Image·AudioSource 에 남은 직접 참조는 자동으로 지운다 (실행 중에 다시 채움).
-- 공용 UI·캐릭터·오프닝 그룹은 아직 씬·프리팹이 직접 참조한다 (전환 대상 아님).
+
+## 씬이 직접 쓰는 에셋은 그룹에 넣지 않는다 (T-054)
+- 공용 UI·캐릭터·오프닝 에셋은 아직 씬·프리팹·데이터가 직접 참조한다 (게임 코드가 Addressables 로 불러오지 않음).
+  이런 에셋은 씬과 함께 플레이어에 이미 들어가므로, `Setup Groups` 가 **Addressables 그룹에 등록하지 않는다** (번들과 중복 포함 방지).
+  - "직접 참조" = `Scenes`·`Prefabs`·`Data`·`Resources` 폴더의 씬·프리팹·ScriptableObject, 빌드 목록 씬, 프로젝트의 모든 Resources 폴더 에셋이
+    직접·간접으로 쓰는 에셋 (`CatMergeTownAddressablesSetup.ReferencedPaths`).
+  - 그래서 `CMT_CommonUI`·`CMT_Characters`·`CMT_Opening` 그룹에는 씬이 쓰지 않는 에셋만 남는다 (비어 있어도 그룹은 남긴다).
+  - 나중에 이 에셋을 게임 코드가 Addressables 로 불러오게 바꾸면, 먼저 씬·데이터의 직접 참조를 주소로 바꾼다. 그러면 다음 `Setup Groups` 때 자동으로 등록된다.
+  - 아이콘·사운드·마을 배경 그룹은 이 예외가 없다. 씬이 직접 참조하면 등록에서 빼지 않고 검사가 실패한다.
+- 검사 (모든 그룹, 0건이어야 함):
+  - 메뉴 `CatMergeTown/Addressables/Check Direct References` — 씬·프리팹·데이터가 Addressables 그룹 에셋을 직접 참조하는지
+  - EditMode 테스트 `AddressableAssetStoreTests` — 같은 검사 + Analyze 규칙
+    "Check Scene to Addressable Duplicate Dependencies"·"Check Resources to Addressable Duplicate Dependencies" 를 실제로 실행해 결과 0건 확인
+    (결과를 거르지 않고, 열린 씬 상태와 관계없이 항상 실행한다)

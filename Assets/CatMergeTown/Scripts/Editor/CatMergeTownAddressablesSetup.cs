@@ -98,6 +98,64 @@ namespace CatMergeTown.Editor
             public string Address;
             public string Group;
             public string[] Labels;
+            /// <summary>
+            /// 씬·프리팹·데이터 에셋이 직접 참조하는 공용 UI·캐릭터·오프닝 에셋 (T-054).
+            /// 이미 씬과 함께 플레이어에 들어가므로 Addressables 그룹에 넣지 않는다 (번들과 중복 포함 방지 = Analyze 0건).
+            /// 런타임 불러오기 그룹(아이콘·사운드·마을 배경)은 이 값이 항상 false — 직접 참조 자체가 검사 실패다.
+            /// </summary>
+            public bool SceneOwned;
+        }
+
+        /// <summary>
+        /// 직접 참조를 보는 곳 (T-054): CatMergeTown 의 씬·프리팹·데이터·Resources 폴더.
+        /// 여기에 빌드 목록 씬과 프로젝트 전체 Resources 폴더 에셋(플레이어에 그대로 들어감)을 더한다.
+        /// </summary>
+        public static readonly string[] ReferenceRoots =
+        {
+            CatMergeTownSceneBuilder.Root + "/Scenes",
+            CatMergeTownSceneBuilder.Root + "/Prefabs",
+            CatMergeTownSceneBuilder.Root + "/Data",
+            CatMergeTownSceneBuilder.Root + "/Resources",
+        };
+
+        /// <summary>런타임에 Addressables 로 불러오는 그룹인가 (아이콘·사운드·마을 배경, T-054).</summary>
+        public static bool IsRuntimeLoadedGroup(string groupName) =>
+            groupName == GroupItems ||
+            groupName == GroupSound ||
+            (groupName != null && groupName.StartsWith(GroupVillagePrefix, StringComparison.Ordinal));
+
+        /// <summary>항상 있어야 하는 고정 그룹 (비어도 지우지 않는다). 마을 그룹은 마을 수만큼 따로 생긴다.</summary>
+        public static readonly string[] FixedGroups = { GroupCommonUI, GroupItems, GroupCharacters, GroupSound, GroupOpening };
+
+        /// <summary>참조하는 쪽 에셋 경로 전부: 위 폴더의 씬·프리팹·ScriptableObject + 빌드 목록 씬 + 모든 Resources 폴더 에셋.</summary>
+        public static List<string> ReferenceOwners()
+        {
+            var roots = ReferenceRoots.Where(AssetDatabase.IsValidFolder).ToArray();
+            IEnumerable<string> owners = roots.Length == 0
+                ? Enumerable.Empty<string>()
+                : AssetDatabase.FindAssets("t:Scene t:Prefab t:ScriptableObject", roots).Select(AssetDatabase.GUIDToAssetPath);
+            owners = owners.Concat(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path));
+            // Resources 폴더(에디터 폴더 제외)의 에셋은 쓰든 안 쓰든 플레이어에 들어간다 → Analyze "Resources 중복" 규칙 대상
+            owners = owners.Concat(AssetDatabase.GetAllAssetPaths().Where(IsPlayerResourcesPath));
+            return owners.Where(p => !string.IsNullOrEmpty(p) && !AssetDatabase.IsValidFolder(p)).Distinct().ToList();
+        }
+
+        private static bool IsPlayerResourcesPath(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal)) return false;
+            return path.Contains("/Resources/") && !path.Contains("/Editor/");
+        }
+
+        /// <summary>참조하는 쪽(<see cref="ReferenceOwners"/>)이 직접·간접으로 쓰는 에셋 경로 전부 (참조하는 쪽 자신 제외).</summary>
+        public static HashSet<string> ReferencedPaths()
+        {
+            var owners = ReferenceOwners();
+            var ownerSet = new HashSet<string>(owners, StringComparer.Ordinal);
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            if (owners.Count == 0) return set;
+            foreach (var dep in AssetDatabase.GetDependencies(owners.ToArray(), true))
+                if (!ownerSet.Contains(dep)) set.Add(dep);
+            return set;
         }
 
         static CatMergeTownAddressablesSetup()
@@ -118,9 +176,16 @@ namespace CatMergeTown.Editor
             };
         }
 
-        /// <summary>Art 폴더를 훑어 규칙에 맞는 에셋의 등록 계획을 만든다. 규칙에 안 맞는 파일은 등록하지 않는다.</summary>
-        public static List<Plan> BuildPlan()
+        /// <summary>
+        /// Art 폴더를 훑어 규칙에 맞는 에셋 중 Addressables 에 등록할 것의 계획을 만든다. 규칙에 안 맞는 파일은 등록하지 않는다.
+        /// 씬·프리팹·데이터가 직접 참조하는 공용 UI·캐릭터·오프닝 에셋(<see cref="Plan.SceneOwned"/>)은 빠진다 (T-054).
+        /// </summary>
+        public static List<Plan> BuildPlan() => BuildFullPlan().Where(p => !p.SceneOwned).ToList();
+
+        /// <summary>규칙에 맞는 에셋 전부 (씬·프리팹·데이터가 직접 쓰는 것 포함, <see cref="Plan.SceneOwned"/> 로 표시).</summary>
+        public static List<Plan> BuildFullPlan()
         {
+            var referenced = ReferencedPaths();
             var plans = new List<Plan>();
             foreach (var rule in Rules)
             {
@@ -137,7 +202,12 @@ namespace CatMergeTown.Editor
                     if (plans.Any(p => p.Path == path)) continue; // 앞 규칙이 이미 가져감
                     var m = rule.Pattern.Match(name);
                     if (!m.Success) continue;
-                    plans.Add(new Plan { Path = path, Address = name, Group = rule.Group(m), Labels = rule.Labels(m) });
+                    string group = rule.Group(m);
+                    plans.Add(new Plan
+                    {
+                        Path = path, Address = name, Group = group, Labels = rule.Labels(m),
+                        SceneOwned = !IsRuntimeLoadedGroup(group) && referenced.Contains(path),
+                    });
                 }
             }
             return plans;
@@ -169,12 +239,18 @@ namespace CatMergeTown.Editor
             return g;
         }
 
-        /// <summary>설정이 있고, 계획한 모든 에셋이 같은 주소·그룹·라벨로 등록되어 있는가.</summary>
+        /// <summary>설정이 있고, 계획한 모든 에셋이 같은 주소·그룹·라벨로 등록되어 있고, 우리 그룹(CMT_)에 계획에 없는 항목이 없는가.</summary>
         public static bool IsUpToDate()
         {
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             if (settings == null) return false;
-            foreach (var p in BuildPlan())
+            var plans = BuildPlan();
+            var planned = new HashSet<string>(plans.Select(p => AssetDatabase.AssetPathToGUID(p.Path)), StringComparer.Ordinal);
+            foreach (var name in FixedGroups)
+                if (settings.FindGroup(name) == null) return false;
+            foreach (var g in settings.groups.Where(g => g != null && g.Name.StartsWith(GroupPrefix, StringComparison.Ordinal)))
+                if (g.entries.Any(e => e != null && !planned.Contains(e.guid))) return false;
+            foreach (var p in plans)
             {
                 var e = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(p.Path));
                 if (e == null || e.address != p.Address || e.parentGroup == null || e.parentGroup.Name != p.Group) return false;
@@ -203,6 +279,9 @@ namespace CatMergeTown.Editor
             foreach (var label in plans.SelectMany(p => p.Labels).Distinct())
                 settings.AddLabel(label, false);
 
+            foreach (var name in FixedGroups)
+                GetOrCreateGroup(settings, name);
+
             var keep = new HashSet<string>();
             foreach (var p in plans)
             {
@@ -221,7 +300,8 @@ namespace CatMergeTown.Editor
             {
                 foreach (var e in g.entries.ToArray())
                     if (!keep.Contains(e.guid)) g.RemoveAssetEntry(e, false);
-                if (g.entries.Count == 0) settings.RemoveGroup(g);
+                // 고정 그룹은 비어도 남긴다 (씬이 전부 직접 쓰는 그룹은 비어 있을 수 있다). 마을 그룹 등은 비면 지운다.
+                if (g.entries.Count == 0 && !FixedGroups.Contains(g.Name)) settings.RemoveGroup(g);
             }
 
             settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
