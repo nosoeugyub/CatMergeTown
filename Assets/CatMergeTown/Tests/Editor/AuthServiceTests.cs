@@ -252,7 +252,9 @@ namespace CatMergeTown.Tests
 
             var ios = AuthProviderSelector.CreateFor(RuntimePlatform.IPhonePlayer, false);
             Assert.AreEqual(2, ios.Count);
-            Assert.IsTrue(ios.All(p => p is UnlinkedNativeAuthProvider), "SDK 연결 전 자리");
+            Assert.IsInstanceOf<AppleAuthProvider>(ios[0], "T-058: iOS Apple = 실제 Sign in with Apple");
+            Assert.IsInstanceOf<UnlinkedNativeAuthProvider>(ios[1], "iOS 구글은 아직 SDK 연결 전 자리");
+            Assert.IsInstanceOf<GoogleAuthProvider>(AuthProviderSelector.CreateFor(RuntimePlatform.Android, false)[0]);
             Assert.IsInstanceOf<FakeAuthProvider>(AuthProviderSelector.CreateFor(RuntimePlatform.WindowsEditor, true)[0]);
         }
 
