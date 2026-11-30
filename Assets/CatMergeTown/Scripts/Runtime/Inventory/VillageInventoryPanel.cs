@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CatMergeTown.Board;
+using CatMergeTown.Data;
 using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
@@ -41,6 +42,16 @@ namespace CatMergeTown.Inventory
 
         [Header("문구")]
         [SerializeField] private string storeLabel = "보관";
+        [SerializeField] private string inventoryLabel = "인벤토리";
+        [SerializeField] private string homeLabel = "홈";
+        [SerializeField] private string closeLabel = "닫기";
+
+        [Tooltip("하단 바 아이콘 (임시: 전용 아이콘이 나오기 전까지 같은 화풍의 아이템 그림)")]
+        [SerializeField] private string inventoryIconItem = "B:3"; // 나무상자
+        [SerializeField] private string homeIconItem = "B:8";      // 나무집
+
+        private ItemRef inventoryIcon => ItemRef.TryParse(inventoryIconItem, out var r) ? r : new ItemRef("B", 3);
+        private ItemRef homeIcon => ItemRef.TryParse(homeIconItem, out var r) ? r : new ItemRef("B", 8);
         [SerializeField] private string takeOutLabel = "꺼내기";
         [SerializeField] private string discardLabel = "버리기";
         [SerializeField] private string cancelLabel = "취소";
@@ -51,6 +62,7 @@ namespace CatMergeTown.Inventory
         [SerializeField] private string cellNotEmptyMessage = "빈칸에만 꺼낼 수 있어요";
 
         private RectTransform _slotsRoot;
+        private Button _closeButton;
         private readonly List<Image> _slotImages = new List<Image>();
         private readonly List<RectTransform> _slotContents = new List<RectTransform>();
         private Button _storeButton, _takeOutButton, _discardButton;
@@ -88,14 +100,92 @@ namespace CatMergeTown.Inventory
         private CanvasGroup _group;
         private bool _shown = true;
 
-        /// <summary>지금 보여야 하나: 보관 중인 아이템이 있거나, 선택·버튼·안내·팝업이 있거나, 보드 조각을 끌고 있을 때.</summary>
+        // ───────── 하단 바 (T-088 임시: [인벤토리] [홈]) ─────────
+
+        private RectTransform _bottomBar;
+        private CanvasGroup _barGroup;
+
+        /// <summary>하단 바 [인벤토리] 로 연 상태 (패널의 [닫기] 로 닫는다).</summary>
+        public bool IsOpen { get; private set; }
+
+        /// <summary>하단 바 [홈] 버튼. 기능은 아직 없다 (성엽님이 연결 예정) — 여기에 구독하면 된다.</summary>
+        public event System.Action HomeClicked;
+
+        public RectTransform BottomBar => _bottomBar;
+
+        public void Open() { IsOpen = true; RefreshUi(); }
+
+        public void Close()
+        {
+            IsOpen = false;
+            Actions?.ClearSelection();
+            RefreshUi();
+        }
+
+        private void BuildBottomBar()
+        {
+            if (_bottomBar != null || transform.parent == null) return;
+            var icons = board != null && board.Database != null ? board.Database.Icons : null;
+            if (icons == null) return; // 아이콘 그림은 보드 데이터가 붙은 뒤에 읽는다
+            _bottomBar = NewRect("BottomBar", transform.parent, Vector2.zero, Vector2.one);
+            _bottomBar.SetSiblingIndex(transform.GetSiblingIndex()); // 패널 바로 뒤 (패널이 열리면 덮는다)
+            _barGroup = _bottomBar.gameObject.AddComponent<CanvasGroup>();
+            // 정사각 아이콘 버튼 2개를 양 끝에 (배경 띠 없이). 아이콘은 같은 화풍의 아이템 그림을 임시로 쓴다.
+            NewIconButton(_bottomBar, "InventoryButton", inventoryLabel, icons.GetItemIcon(inventoryIcon), true, Open);
+            NewIconButton(_bottomBar, "HomeButton", homeLabel, icons.GetItemIcon(homeIcon), false, OnHomeClicked);
+            SyncBottomBarRect();
+        }
+
+        /// <summary>
+        /// 하단 바 아이콘 버튼 규격: 바 높이의 84% 정사각, 바깥 여백 24, 칸 틀(ui_slot) 위에 아이콘(위 75%) + 이름(아래, 외곽선).
+        /// </summary>
+        private void NewIconButton(Transform parent, string name, string label, Sprite icon, bool left, UnityEngine.Events.UnityAction onClick)
+        {
+            var rt = NewRect(name, parent, new Vector2(left ? 0f : 1f, 0.08f), new Vector2(left ? 0f : 1f, 0.92f));
+            rt.pivot = new Vector2(left ? 0f : 1f, 0.5f);
+            rt.anchoredPosition = new Vector2(left ? 24f : -24f, 0f);
+            var fitter = rt.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            fitter.aspectRatio = 1f;
+            var frame = CmtImage.CreateSlicedImage(rt, slotSprite, slotColor);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
+            button.onClick.AddListener(onClick);
+            var iconRt = NewRect("Icon", rt, new Vector2(0.14f, 0.26f), new Vector2(0.86f, 0.94f));
+            CmtImage.CreateIconImage(iconRt.gameObject, icon, Color.clear).raycastTarget = false;
+            var text = NewText(rt, "Label", label, new Vector2(0f, 0.02f), new Vector2(1f, 0.3f));
+            CmtText.SetAutoSize(text, 16, 30);
+            text.fontStyle = FontStyles.Bold;
+            text.color = Color.white;
+            CmtText.SetOutline(text, new Color(0.35f, 0.2f, 0.1f), 0.2f);
+        }
+
+        private void OnHomeClicked()
+        {
+            // TODO(성엽): 홈(로비) 이동 연결
+            if (HomeClicked != null) HomeClicked.Invoke();
+            else Debug.Log("[CatMergeTown] 홈 버튼: 아직 기능 없음 (VillageInventoryPanel.HomeClicked 에 연결)");
+        }
+
+        /// <summary>바를 패널과 같은 자리에 둔다 (패널 자리는 BoardScreenLayoutApplier 가 정한다).</summary>
+        private void SyncBottomBarRect()
+        {
+            if (_bottomBar == null) return;
+            var rt = (RectTransform)transform;
+            _bottomBar.anchorMin = rt.anchorMin;
+            _bottomBar.anchorMax = rt.anchorMax;
+            _bottomBar.offsetMin = rt.offsetMin;
+            _bottomBar.offsetMax = rt.offsetMax;
+            _bottomBar.pivot = rt.pivot;
+        }
+
+        /// <summary>지금 패널이 보여야 하나: [인벤토리] 로 열었거나, 버리기 확인 중이거나, 보드 조각을 끌고 있을 때 (놓아서 보관).</summary>
         public bool ShouldShow
         {
             get
             {
-                if (Inventory != null && Inventory.Count > 0) return true;
-                if (Actions != null && (Actions.Selected != null || Actions.IsConfirmingDiscard)) return true;
-                if (_messageText != null && _messageText.gameObject.activeSelf) return true;
+                if (IsOpen) return true;
+                if (Actions != null && Actions.IsConfirmingDiscard) return true;
                 if (board != null)
                     foreach (var v in board.PieceViews.Values)
                         if (v != null && v.IsDragging) return true; // 끌고 있으면 여기에 놓아 보관할 수 있게 보여 준다
@@ -106,6 +196,8 @@ namespace CatMergeTown.Inventory
         private void Update()
         {
             if (_slotsRoot == null) return;
+            if (Application.isPlaying) BuildBottomBar();
+            SyncBottomBarRect();
             bool show = ShouldShow;
             if (show == _shown) return;
             _shown = show;
@@ -113,6 +205,11 @@ namespace CatMergeTown.Inventory
             if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
             _group.blocksRaycasts = show; // 숨김 중에도 드래그 놓기 판정(화면 좌표)은 그대로 동작
             UiTween.Fade(_group, show ? 1f : 0f, 0.15f);
+            if (_barGroup != null)
+            {
+                _barGroup.blocksRaycasts = !show;
+                UiTween.Fade(_barGroup, show ? 0f : 1f, 0.15f);
+            }
         }
 
         private void OnEnable() => ConnectToBoard();
@@ -278,7 +375,9 @@ namespace CatMergeTown.Inventory
             var bg = CmtImage.CreateSlicedImage(gameObject, panelSprite, panelColor);
             bg.raycastTarget = false;
 
-            _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.42f), new Vector2(0.98f, 0.98f));
+            _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.42f), new Vector2(0.84f, 0.98f));
+            _closeButton = NewButton(transform, "CloseButton", closeLabel, buttonSprite, buttonColor,
+                new Vector2(0.86f, 0.46f), new Vector2(0.98f, 0.96f), Close);
 
             var actions = NewRect("Actions", transform, new Vector2(0.02f, 0.03f), new Vector2(0.98f, 0.38f));
             _storeButton = NewButton(actions, "StoreButton", storeLabel, buttonSprite, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnStoreClicked);
