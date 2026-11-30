@@ -257,7 +257,6 @@ namespace CatMergeTown.Tutorial
         public RectTransform BoxRect => _box;
         public RectTransform NamePlateRect => _speaker != null ? (RectTransform)_speaker.transform.parent : null;
         public RectTransform FingerRect => _finger;
-        public RectTransform HighlightRect => _highlight;
 
         private string IntroSpeaker()
         {
