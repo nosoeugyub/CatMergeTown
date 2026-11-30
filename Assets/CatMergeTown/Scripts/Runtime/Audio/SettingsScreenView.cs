@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using CatMergeTown.Ads;
+using CatMergeTown.Auth;
 using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
@@ -10,6 +12,8 @@ namespace CatMergeTown.Audio
     /// <summary>
     /// 설정 화면 (볼륨 §2 UI "설정", T-046 완료 기준 "소리 끄기"). 기획서에 설정 항목 목록이 없어 소리 켜기/끄기 1개만 둔다.
     /// 화면 모서리의 [설정] 버튼 → 패널 [소리: 켜짐/꺼짐] [닫기]. 끄면 SoundSettings.Muted → BGM·SFX 모두 꺼진다.
+    /// T-056: 로그인 영역 — 상태 줄, 안내 문구, 플랫폼별 로그인 버튼(Android 구글 / iOS Apple·구글 / 에디터 가짜), 로그인 뒤에는 [로그아웃].
+    /// 로그인은 선택이다 (안 해도 게스트로 게임 전체를 할 수 있다).
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 로비(50) 위, 타이틀(100) 아래에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -26,6 +30,22 @@ namespace CatMergeTown.Audio
         [SerializeField] private string soundOffLabel = "소리: 꺼짐";
         [SerializeField] private string closeLabel = "닫기";
 
+        [Header("로그인 문구 (T-056)")]
+        [SerializeField] private string authGuestLabel = "로그인 안 함 (게스트)";
+        [SerializeField] private string authSigningInLabel = "로그인 중…";
+        [SerializeField] private string authSignedInFormat = "{0} 계정으로 로그인됨";
+        [SerializeField] private string fakeProviderName = "테스트";
+        [SerializeField] private string googleProviderName = "구글";
+        [SerializeField] private string appleProviderName = "Apple";
+        [SerializeField] private string signInButtonFormat = "{0} 로그인";
+        [SerializeField] private string signOutLabel = "로그아웃";
+        [SerializeField] private string noticeSignedIn = "로그인했어요.";
+        [SerializeField] private string noticeAutoSignedIn = "자동으로 로그인했어요.";
+        [SerializeField] private string noticeFailed = "로그인하지 못했어요. 게스트로 계속할 수 있어요.";
+        [SerializeField] private string noticeCancelled = "로그인을 취소했어요.";
+        [SerializeField] private string noticeUnavailable = "지금은 이 방법으로 로그인할 수 없어요.";
+        [SerializeField] private string noticeSignedOut = "로그아웃했어요. 진행은 이 기기에 남아 있어요.";
+
         [Header("배치 (화면 비율)")]
         [SerializeField] private Vector2 openButtonMin = new Vector2(0.83f, 0.905f);
         [SerializeField] private Vector2 openButtonMax = new Vector2(0.98f, 0.945f);
@@ -36,6 +56,13 @@ namespace CatMergeTown.Audio
         private RectTransform _root;
         private RectTransform _panel;
         private TMP_Text _soundLabel;
+        private TMP_Text _authStatusLabel;
+        private TMP_Text _authNoticeLabel;
+        private RectTransform _authRow;
+        private AuthService _auth;
+        private AuthService _authSubscribed;
+        private readonly List<Button> _signInButtons = new List<Button>();
+        private readonly List<AuthProviderKind> _signInKinds = new List<AuthProviderKind>();
 
         public Sprite ButtonSprite { get => buttonSprite; set => buttonSprite = value; }
         public Sprite PanelSprite { get => panelSprite; set => panelSprite = value; }
@@ -51,11 +78,33 @@ namespace CatMergeTown.Audio
             }
         }
 
+        /// <summary>쓸 로그인 서비스 (비우면 AuthService.Current).</summary>
+        public AuthService Auth
+        {
+            get => _auth ?? AuthService.Current;
+            set
+            {
+                _auth = value;
+                if (_root != null) RebuildAuthButtons();
+            }
+        }
+
         public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
         public Button OpenButton { get; private set; }
         public Button SoundButton { get; private set; }
         public Button CloseButton { get; private set; }
         public string SoundLabelText => _soundLabel != null ? _soundLabel.text : null;
+        public Button SignOutButton { get; private set; }
+        public IReadOnlyList<Button> SignInButtons => _signInButtons;
+        public string AuthStatusText => _authStatusLabel != null ? _authStatusLabel.text : null;
+        public string AuthNoticeText => _authNoticeLabel != null ? _authNoticeLabel.text : null;
+
+        /// <summary>해당 제공자의 로그인 버튼 (없으면 null).</summary>
+        public Button SignInButtonFor(AuthProviderKind kind)
+        {
+            int i = _signInKinds.IndexOf(kind);
+            return i >= 0 ? _signInButtons[i] : null;
+        }
 
         public event Action<bool> Opened;
 
@@ -65,6 +114,8 @@ namespace CatMergeTown.Audio
         {
             if (_subscribed != null) _subscribed.Changed -= OnChanged;
             _subscribed = null;
+            if (_authSubscribed != null) _authSubscribed.Changed -= OnAuthChanged;
+            _authSubscribed = null;
         }
 
         public void Open()
@@ -73,6 +124,7 @@ namespace CatMergeTown.Audio
             _panel.gameObject.SetActive(true);
             _panel.SetAsLastSibling();
             Refresh();
+            RefreshAuth();
             Opened?.Invoke(true);
         }
 
@@ -80,6 +132,7 @@ namespace CatMergeTown.Audio
         {
             if (!IsOpen) return;
             _panel.gameObject.SetActive(false);
+            Auth?.ClearNotice();
             Opened?.Invoke(false);
         }
 
@@ -106,17 +159,120 @@ namespace CatMergeTown.Audio
             _panel = AdUi.Stretch("SettingsPanel", _root);
             var dim = CmtImage.CreateSolidImage(_panel, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기
             dim.raycastTarget = true;
-            var box = AdUi.Rect("Box", _panel, new Vector2(0.15f, 0.38f), new Vector2(0.85f, 0.62f));
+            // T-056: 로그인 영역이 들어가 상자를 세로로 키웠다 (소리 · 로그인 상태·안내·버튼 · 닫기)
+            var box = AdUi.Rect("Box", _panel, new Vector2(0.10f, 0.28f), new Vector2(0.90f, 0.72f));
             AdUi.Image(box, panelSprite, new Color(1f, 0.96f, 0.88f));
-            AdUi.Text(AdUi.Rect("Title", box, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f)),
-                titleLabel, 56, new Color(0.35f, 0.25f, 0.2f));
-            SoundButton = AdUi.Button("SoundButton", box, new Vector2(0.15f, 0.40f), new Vector2(0.85f, 0.65f), buttonSprite,
+            var textColor = new Color(0.35f, 0.25f, 0.2f);
+            AdUi.Text(AdUi.Rect("Title", box, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.97f)),
+                titleLabel, 56, textColor);
+            SoundButton = AdUi.Button("SoundButton", box, new Vector2(0.15f, 0.71f), new Vector2(0.85f, 0.83f), buttonSprite,
                 new Color(1f, 0.8f, 0.35f), soundOnLabel, 44, () => ToggleSound(), out _soundLabel);
-            CloseButton = AdUi.Button("CloseButton", box, new Vector2(0.30f, 0.08f), new Vector2(0.70f, 0.30f), buttonSprite,
+
+            _authStatusLabel = AdUi.Text(AdUi.Rect("AuthStatus", box, new Vector2(0.05f, 0.61f), new Vector2(0.95f, 0.69f)),
+                authGuestLabel, 36, textColor);
+            _authNoticeLabel = AdUi.Text(AdUi.Rect("AuthNotice", box, new Vector2(0.05f, 0.51f), new Vector2(0.95f, 0.60f)),
+                "", 30, new Color(0.55f, 0.35f, 0.25f));
+            _authRow = AdUi.Rect("AuthButtons", box, new Vector2(0.08f, 0.36f), new Vector2(0.92f, 0.49f));
+            SignOutButton = AdUi.Button("SignOutButton", _authRow, Vector2.zero, Vector2.one, buttonSprite,
+                new Color(0.9f, 0.75f, 0.7f), signOutLabel, 40, () => Auth?.SignOut(), out _);
+
+            CloseButton = AdUi.Button("CloseButton", box, new Vector2(0.30f, 0.06f), new Vector2(0.70f, 0.19f), buttonSprite,
                 new Color(0.85f, 0.85f, 0.85f), closeLabel, 40, Close, out _);
             _panel.gameObject.SetActive(false);
 
             Subscribe();
+            RebuildAuthButtons();
+        }
+
+        /// <summary>로그인 서비스의 제공자 수만큼 로그인 버튼을 가로로 나눠 만든다.</summary>
+        private void RebuildAuthButtons()
+        {
+            foreach (var b in _signInButtons)
+                if (b != null) DestroySafe(b.gameObject);
+            _signInButtons.Clear();
+            _signInKinds.Clear();
+
+            var auth = Auth;
+            if (!ReferenceEquals(_authSubscribed, auth))
+            {
+                if (_authSubscribed != null) _authSubscribed.Changed -= OnAuthChanged;
+                _authSubscribed = auth;
+                if (_authSubscribed != null) _authSubscribed.Changed += OnAuthChanged;
+            }
+
+            if (auth != null && _authRow != null)
+            {
+                int n = auth.Providers.Count;
+                const float gap = 0.04f;
+                for (int i = 0; i < n; i++)
+                {
+                    var kind = auth.Providers[i].Kind;
+                    float w = (1f - gap * (n - 1)) / n;
+                    float x0 = i * (w + gap);
+                    var btn = AdUi.Button("SignIn_" + kind, _authRow, new Vector2(x0, 0f), new Vector2(x0 + w, 1f), buttonSprite,
+                        new Color(0.75f, 0.88f, 1f), string.Format(signInButtonFormat, ProviderName(kind)), 40,
+                        () => Auth?.SignIn(kind), out _);
+                    _signInButtons.Add(btn);
+                    _signInKinds.Add(kind);
+                }
+            }
+            RefreshAuth();
+        }
+
+        private static void DestroySafe(GameObject go)
+        {
+            if (Application.isPlaying) Destroy(go);
+            else DestroyImmediate(go);
+        }
+
+        private void OnAuthChanged() => RefreshAuth();
+
+        private string ProviderName(AuthProviderKind kind)
+        {
+            switch (kind)
+            {
+                case AuthProviderKind.Google: return googleProviderName;
+                case AuthProviderKind.Apple: return appleProviderName;
+                default: return fakeProviderName;
+            }
+        }
+
+        /// <summary>안내 문구 종류 → 화면 문구.</summary>
+        public string NoticeText(AuthNotice notice)
+        {
+            switch (notice)
+            {
+                case AuthNotice.SignedIn: return noticeSignedIn;
+                case AuthNotice.AutoSignedIn: return noticeAutoSignedIn;
+                case AuthNotice.Failed: return noticeFailed;
+                case AuthNotice.Cancelled: return noticeCancelled;
+                case AuthNotice.Unavailable: return noticeUnavailable;
+                case AuthNotice.SignedOut: return noticeSignedOut;
+                default: return "";
+            }
+        }
+
+        private void RefreshAuth()
+        {
+            var auth = Auth;
+            if (_authStatusLabel == null || auth == null) return;
+            switch (auth.State)
+            {
+                case AuthState.SignedIn:
+                    _authStatusLabel.text = string.Format(authSignedInFormat,
+                        ProviderName(auth.SignedInProvider ?? AuthProviderKind.Fake));
+                    break;
+                case AuthState.SigningIn: _authStatusLabel.text = authSigningInLabel; break;
+                default: _authStatusLabel.text = authGuestLabel; break;
+            }
+            _authNoticeLabel.text = NoticeText(auth.LastNotice);
+            bool signedIn = auth.State == AuthState.SignedIn;
+            foreach (var b in _signInButtons)
+            {
+                b.gameObject.SetActive(!signedIn);
+                b.interactable = auth.State == AuthState.Guest;
+            }
+            SignOutButton.gameObject.SetActive(signedIn);
         }
 
         private void Subscribe()
