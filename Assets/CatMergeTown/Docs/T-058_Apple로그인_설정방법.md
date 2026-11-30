@@ -34,13 +34,17 @@
 
 ## 빌드·확인
 1. Unity Hub → 2022.3.62f3 → 모듈 추가 → **iOS Build Support** (Windows 에서도 Xcode 프로젝트는 만들 수 있다. ipa 빌드·서명은 Mac 의 Xcode 에서).
+   - 설치 확인: `C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Data\PlaybackEngines\iOSSupport` 폴더가 있어야 한다. (2026-12-01 개발 PC 에는 없음 → 아직 Xcode 프로젝트를 만들어 보지 못했다)
 2. 메뉴 `CatMergeTown/iOS/Check Apple Sign-In Setup` 경고 없음 확인.
-3. 메뉴 `CatMergeTown/iOS/Build Xcode Project` (또는 명령줄)
+3. Xcode 프로젝트 만들기 — **명령줄 권장** (처음부터 iOS 대상으로 열려야 `#if UNITY_IOS` 후처리 코드가 컴파일된다)
    ```
-   Unity.exe -batchmode -nographics -quit -projectPath . -buildTarget iOS
+   Unity.exe -batchmode -nographics -quit -projectPath . -buildTarget iOS -logFile Builds/iOS_build.log
      -executeMethod CatMergeTown.Editor.CatMergeTownAppleSignInSetup.BuildIOS -cmtOutput Builds/iOS -cmtFlavor dev
    ```
-   로그에 `[CMT-APPLE] 권한 파일 확인: … com.apple.developer.applesignin = [Default]` 가 나오면 완료 기준 1 충족.
+   - 메뉴 `CatMergeTown/iOS/Build Xcode Project` 를 Android 대상에서 누르면 iOS 로 전환만 하고 멈춘다 → 스크립트 다시 불러오기가 끝난 뒤 한 번 더 누른다.
+   - 빌드 뒤 자동 점검: 권한 파일에 `com.apple.developer.applesignin = [Default]`, `project.pbxproj` 의 `CODE_SIGN_ENTITLEMENTS` 가 그 파일을 가리킴, `AuthenticationServices.framework` 연결, `CmtAppleSignIn.mm` 포함.
+   - 로그에 `[CMT-APPLE] 권한 파일 확인: … com.apple.developer.applesignin = [Default]` 가 나오고 종료 코드 0 이면 완료 기준 1 충족.
+   - 증거 파일: `Builds/iOS/CMT_AppleSignIn_Verify.txt` (판정·권한 파일 내용) 와 `Builds/iOS_build.log` 를 QA 기록에 붙인다.
 4. Mac 에서 `Builds/iOS/Unity-iPhone.xcodeproj` 열기 → Signing & Capabilities 에 **Sign in with Apple** 이 보이는지 확인 → 기기에 실행.
 5. 기기에서 설정 → [Apple 로그인] [구글 로그인] 두 버튼 확인 → [Apple 로그인] → Face ID/암호 → 상태 "Apple 계정으로 로그인됨", 아래 줄 `ID: 001234.…` 표시.
 6. 앱을 껐다 켜면 창 없이 자동 로그인("자동으로 로그인했어요").

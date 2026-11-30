@@ -34,12 +34,16 @@ namespace CatMergeTown.Tests
         private const string AppleUser = "001234.0a1b2c3d4e5f60718293a4b5c6d7e8f9.0123";
 
         private readonly List<GameObject> _cleanup = new List<GameObject>();
+        private readonly List<string> _tempDirs = new List<string>();
 
         [TearDown]
         public void TearDown()
         {
             foreach (var go in _cleanup) if (go != null) Object.DestroyImmediate(go);
             _cleanup.Clear();
+            foreach (var d in _tempDirs)
+                if (Directory.Exists(d)) Directory.Delete(d, true);
+            _tempDirs.Clear();
         }
 
         private static AuthResult Run(AppleSignInRawResult raw, bool silent = false)
@@ -279,6 +283,67 @@ namespace CatMergeTown.Tests
             StringAssert.Contains($"kCmtCredentialRevoked = {AppleSignInResultMapper.CredentialRevoked};", src);
             StringAssert.Contains($"kCmtCredentialNotFound = {AppleSignInResultMapper.CredentialNotFound};", src);
             StringAssert.Contains($"kCmtCredentialTransferred = {AppleSignInResultMapper.CredentialTransferred};", src);
+        }
+
+        [Test]
+        public void Plugin_IsEnabledOnlyForIos()
+        {
+            var importer = UnityEditor.AssetImporter.GetAtPath(CatMergeTownAppleSignInSetup.PluginFile) as UnityEditor.PluginImporter;
+            Assert.IsNotNull(importer, "플러그인 임포터");
+            Assert.IsTrue(importer.GetCompatibleWithPlatform(UnityEditor.BuildTarget.iOS), "iOS 켜짐");
+            Assert.IsFalse(importer.GetCompatibleWithPlatform(UnityEditor.BuildTarget.tvOS), "tvOS 꺼짐");
+            Assert.IsFalse(importer.GetCompatibleWithAnyPlatform(), "Any 꺼짐");
+            Assert.IsFalse(importer.GetCompatibleWithEditor(), "Editor 꺼짐");
+            var meta = File.ReadAllText(CatMergeTownAppleSignInSetup.PluginFile + ".meta").Replace("\r\n", "\n");
+            StringAssert.Contains("VisionOS: VisionOS\n    second:\n      enabled: 0", meta, "VisionOS 꺼짐");
+            StringAssert.Contains("tvOS: tvOS\n    second:\n      enabled: 0", meta, "tvOS 꺼짐");
+        }
+
+        // 가짜 Xcode 프로젝트 폴더로 빌드 결과 점검 함수 확인
+        private string NewFakeXcodeProject(bool entitlements, bool entKey, bool codeSign, bool framework, bool plugin)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cmt_xcode_" + Guid.NewGuid().ToString("N"));
+            _tempDirs.Add(dir);
+            Directory.CreateDirectory(Path.Combine(dir, "Unity-iPhone.xcodeproj"));
+            Directory.CreateDirectory(Path.Combine(dir, "Unity-iPhone"));
+            if (entitlements)
+            {
+                var xml = entKey
+                    ? CatMergeTownAppleSignInSetup.EnsureSignInWithApple(null)
+                    : "<plist version=\"1.0\"><dict><key>aps-environment</key><string>development</string></dict></plist>";
+                File.WriteAllText(Path.Combine(dir, CatMergeTownAppleSignInSetup.DefaultEntitlementsPath), xml);
+            }
+            var pbx = new System.Text.StringBuilder("// !$*UTF8*$!\n{\n");
+            if (codeSign) pbx.AppendLine("\t\t\t\tCODE_SIGN_ENTITLEMENTS = \"Unity-iPhone/CatMergeTown.entitlements\";");
+            if (framework) pbx.AppendLine("\t\tAA11 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; };");
+            if (plugin) pbx.AppendLine("\t\tBB22 /* CmtAppleSignIn.mm */ = {isa = PBXFileReference; path = Libraries/CatMergeTown/Plugins/iOS/CmtAppleSignIn.mm; };");
+            pbx.AppendLine("}");
+            File.WriteAllText(Path.Combine(dir, "Unity-iPhone.xcodeproj", "project.pbxproj"), pbx.ToString());
+            return dir;
+        }
+
+
+        [Test]
+        public void XcodeVerify_CompleteProject_Passes()
+        {
+            var dir = NewFakeXcodeProject(true, true, true, true, true);
+            var issues = CatMergeTownAppleSignInSetup.VerifyXcodeProject(dir, out var ent);
+            Assert.IsEmpty(issues, string.Join("\n", issues));
+            StringAssert.EndsWith("CatMergeTown.entitlements", ent);
+        }
+
+        [Test]
+        public void XcodeVerify_EachMissingPart_IsReported()
+        {
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(NewFakeXcodeProject(false, false, true, true, true), out _), "권한 파일 없음");
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(NewFakeXcodeProject(true, false, true, true, true), out _), "권한 키 없음");
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(NewFakeXcodeProject(true, true, false, true, true), out _), "CODE_SIGN_ENTITLEMENTS 없음");
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(NewFakeXcodeProject(true, true, true, false, true), out _), "프레임워크 없음");
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(NewFakeXcodeProject(true, true, true, true, false), out _), "플러그인 없음");
+
+            var empty = Path.Combine(Path.GetTempPath(), "cmt_xcode_none_" + Guid.NewGuid().ToString("N"));
+            Assert.IsNotEmpty(CatMergeTownAppleSignInSetup.VerifyXcodeProject(empty, out var none), "폴더 없음");
+            Assert.IsNull(none);
         }
 
         private static int CountOf(string s, string part)

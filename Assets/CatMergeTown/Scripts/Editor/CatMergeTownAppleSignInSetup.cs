@@ -187,7 +187,15 @@ namespace CatMergeTown.Editor
                 return false;
             }
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS)
-                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.iOS, BuildTarget.iOS);
+            {
+                // Xcode 후처리(OnPostprocessBuild)는 #if UNITY_IOS 안에 있어서, 빌드 대상을 바꾼 뒤
+                // 스크립트를 다시 불러와야 생긴다. 같은 호출 안에서 바로 빌드하면 권한 파일이 빠진다.
+                bool switched = EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.iOS, BuildTarget.iOS);
+                Debug.LogError(switched
+                    ? "[CMT-APPLE] iOS 빌드 대상으로 전환했다. 스크립트 다시 불러오기가 끝난 뒤 다시 실행한다 (명령줄은 -buildTarget iOS 를 붙인다)."
+                    : "[CMT-APPLE] iOS 전환 실패 (iOS Build Support 모듈 설치 확인).");
+                return false;
+            }
 
             var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS)
                 .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Where(d => d != BuildFlavor.ReleaseDefine).ToList();
@@ -220,15 +228,73 @@ namespace CatMergeTown.Editor
             Debug.Log($"[CMT-APPLE] Xcode 프로젝트 결과: {report.summary.result} · 오류 {report.summary.totalErrors} → {output}");
             if (report.summary.result != BuildResult.Succeeded) return false;
 
-            var ent = Path.Combine(output, DefaultEntitlementsPath);
-            var found = FindEntitlementsFile(output);
-            if (found == null || !HasSignInWithApple(File.ReadAllText(found)))
+            var issues = VerifyXcodeProject(output, out var found);
+            WriteVerifyReport(output, report, found, issues);
+            if (issues.Count > 0)
             {
-                Debug.LogError($"[CMT-APPLE] 권한 파일에 Sign in with Apple 이 없다 ({found ?? ent}).");
+                foreach (var i in issues) Debug.LogError("[CMT-APPLE] " + i);
                 return false;
             }
             Debug.Log($"[CMT-APPLE] 권한 파일 확인: {found} 에 {EntitlementKey} = [{EntitlementValue}]");
             return true;
+        }
+
+        public const string VerifyReportFile = "CMT_AppleSignIn_Verify.txt";
+
+        /// <summary>
+        /// 만들어진 Xcode 프로젝트 점검 (비면 정상). EditMode 테스트가 가짜 폴더로 확인한다.
+        /// - 권한 파일에 Sign in with Apple(Default)
+        /// - project.pbxproj 의 CODE_SIGN_ENTITLEMENTS 가 그 권한 파일을 가리킴
+        /// - AuthenticationServices.framework 연결, CmtAppleSignIn.mm 포함
+        /// </summary>
+        public static List<string> VerifyXcodeProject(string xcodeProjectDir, out string entitlementsFile)
+        {
+            var issues = new List<string>();
+            entitlementsFile = FindEntitlementsFile(xcodeProjectDir);
+            if (entitlementsFile == null)
+                issues.Add($"권한 파일(.entitlements)이 없다 ({Path.Combine(xcodeProjectDir, DefaultEntitlementsPath)}).");
+            else if (!HasSignInWithApple(File.ReadAllText(entitlementsFile)))
+                issues.Add($"권한 파일에 Sign in with Apple 이 없다 ({entitlementsFile}).");
+
+            var pbx = Path.Combine(xcodeProjectDir, "Unity-iPhone.xcodeproj", "project.pbxproj");
+            if (!File.Exists(pbx))
+            {
+                issues.Add($"Xcode 프로젝트 파일이 없다 ({pbx}).");
+                return issues;
+            }
+            var lines = File.ReadAllLines(pbx);
+            var entName = entitlementsFile != null ? Path.GetFileName(entitlementsFile) : Path.GetFileName(DefaultEntitlementsPath);
+            if (!lines.Any(l => l.Contains("CODE_SIGN_ENTITLEMENTS") && l.Contains(entName)))
+                issues.Add($"project.pbxproj 의 CODE_SIGN_ENTITLEMENTS 가 {entName} 를 가리키지 않는다.");
+            if (!lines.Any(l => l.Contains(Framework)))
+                issues.Add($"project.pbxproj 에 {Framework} 연결이 없다.");
+            if (!lines.Any(l => l.Contains(Path.GetFileName(PluginFile))))
+                issues.Add($"project.pbxproj 에 {Path.GetFileName(PluginFile)} 가 없다 (플러그인 iOS 설정 확인).");
+            return issues;
+        }
+
+        /// <summary>QA 증거용 점검 기록 파일 (Xcode 프로젝트 폴더 안).</summary>
+        private static void WriteVerifyReport(string output, BuildReport report, string entitlementsFile, List<string> issues)
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine($"[CMT-APPLE] T-058 Xcode 프로젝트 점검 {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                sb.AppendLine($"Unity {Application.unityVersion} · 결과 {report.summary.result} · 오류 {report.summary.totalErrors} · 경고 {report.summary.totalWarnings}");
+                sb.AppendLine($"번들 ID {PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.iOS)}");
+                sb.AppendLine(issues.Count == 0 ? "판정: 통과" : "판정: 실패");
+                foreach (var i in issues) sb.AppendLine(" - " + i);
+                if (entitlementsFile != null)
+                {
+                    sb.AppendLine($"--- {entitlementsFile} ---");
+                    sb.AppendLine(File.ReadAllText(entitlementsFile));
+                }
+                File.WriteAllText(Path.Combine(output, VerifyReportFile), sb.ToString());
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[CMT-APPLE] 점검 기록 파일 쓰기 실패: " + e.Message);
+            }
         }
 
         /// <summary>Xcode 프로젝트 폴더에서 .entitlements 파일 찾기 (우리가 만든 기본 위치 우선).</summary>
