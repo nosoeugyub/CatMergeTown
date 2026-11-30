@@ -199,3 +199,9 @@
 - 메뉴 `CatMergeTown/QA/Run Acceptance Playthrough (T-028)`: 증강·광고 없는 두 마을 / 마을 1 주문 순서 2가지 /
   효율 증강 2개(A1+A4, 시드 20개) 결과 표와 테스트 로그를 `{persistentDataPath}/CatMergeTown/qa/` 에 쓴다.
 - 테스트: `Tests/Editor/AcceptancePlaythroughTests.cs`.
+
+## 0.2V 통합 점검 (T-077)
+- 점검표: `QA/T-077_0.2V_통합_점검표.md` — §1 EditMode 결과(자동 기록) · §2 에디터 자동 확인 항목 · §3 기기 점검표(6개 영역, 안드로이드 16:9·20:9) · §4 발견한 문제.
+- EditMode 전체 실행이 끝나면 `Tests/Editor/V02CheckRecorder.cs` 가 영역별 통과/실패와 실패 테스트별 원인 작업 ID 를
+  `QA/RunRecords/editmode_summary_T-077_latest.md` 와 점검표 §1 에 쓴다 (일부만 돌린 실행은 건너뜀).
+- 원인 작업 ID 표: `Tests/Editor/V02TestOwnership.cs` (테스트 클래스 → 영역·작업 ID). **새 테스트 클래스를 만들면 한 줄 추가** — 빠지면 `V02IntegrationCheckTests` 가 실패한다.
