@@ -235,13 +235,15 @@ namespace CatMergeTown.Tests
         [Test]
         public void T088Layout_IsKept_InAsset()
         {
-            // T-088: 인벤토리 0~9%, 보드 9~58.5%, 주문 58.5~73% (안전 영역 높이 비율)
+            // T-088 배치(인벤토리 맨 아래)를 T-091 A안(성엽님 선택 11-30)으로 키웠다:
+            // 하단 바 0~7%, 보드 7~63.3% (7×7 이 화면 폭에 꽉 참), 주문 63.3~79%, 마을 장소 79~95.2%
             var c = AssetDatabase.LoadAssetAtPath<BoardScreenLayoutConfig>(CatMergeTownBoardScreenSetup.LayoutConfigPath);
             Assert.IsNotNull(c, "BoardScreenLayoutConfig.asset 이 있어야 한다");
             Assert.IsTrue(c.inventoryAtBottom, "inventoryAtBottom 켜짐");
-            Assert.AreEqual(0.09f, c.inventoryHeight, 1e-4f, "인벤토리 높이 9%");
-            Assert.AreEqual(0.585f, c.boardTop, 1e-4f, "보드 위 경계 58.5%");
-            Assert.AreEqual(0.73f, c.ordersTop, 1e-4f, "주문 위 경계 73%");
+            Assert.AreEqual(0.07f, c.inventoryHeight, 1e-4f, "하단 바 높이 7%");
+            Assert.AreEqual(0.633f, c.boardTop, 1e-4f, "보드 위 경계 63.3%");
+            Assert.AreEqual(0.79f, c.ordersTop, 1e-4f, "주문 위 경계 79%");
+            Assert.AreEqual(0.952f, c.restoreTop, 1e-4f, "마을 장소 위 경계 95.2%");
             Assert.IsTrue(c.IsValid);
         }
 

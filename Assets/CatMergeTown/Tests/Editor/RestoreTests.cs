@@ -373,5 +373,23 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(overlayGo.activeSelf);
             Assert.AreEqual(2, view.Presentation.DisplayedStage);
         }
+
+        [Test]
+        public void View_StageLayer_IsDrawnWithWhiteTint_NotBlack()
+        {
+            // T-091: 처음 만들 때 ApplyIcon(null) 이 넣은 Color.clear 의 검정이 남아 복구 그림이 검은 덩어리로 보이던 버그
+            var art = UnityEditor.AssetDatabase.LoadAssetAtPath<RestoreArtSet>("Assets/CatMergeTown/Data/RestoreArtSet.asset");
+            Assert.IsNotNull(art, "RestoreArtSet.asset");
+            var run = Start("V01");
+            var go = new GameObject("RestoreArea", typeof(RectTransform));
+            _destroy.Add(go);
+            var view = go.AddComponent<RestoreSceneView>();
+            view.ArtSet = art;
+            view.Bind(run.Restore, _config);
+            var layer = go.transform.Find(RestoreSceneView.LayerFromName).GetComponent<Image>();
+            Assert.IsNotNull(layer.sprite, "0단계 그림이 들어가야 한다");
+            Assert.IsTrue(layer.enabled);
+            Assert.AreEqual(Color.white, layer.color, "흰색(원래 색) 으로 그려야 한다");
+        }
     }
 }

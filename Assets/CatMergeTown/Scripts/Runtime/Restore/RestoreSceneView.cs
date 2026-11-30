@@ -152,6 +152,7 @@ namespace CatMergeTown.Restore
         {
             var bg = artSet != null ? artSet.Get(village)?.background : null;
             _background.sprite = bg;
+            _background.color = Color.white;
             _background.enabled = bg != null;
         }
 
@@ -159,9 +160,8 @@ namespace CatMergeTown.Restore
         {
             image.sprite = sprite;
             image.enabled = sprite != null && alpha > 0f;
-            var c = image.color;
-            c.a = Mathf.Clamp01(alpha);
-            image.color = c;
+            // 흰색 + 알파: 처음 만들 때 ApplyIcon(null) 이 넣은 Color.clear(검정 0) 가 남으면 그림이 검게 칠해진다
+            image.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
         }
 
         private void EnsureChildren()
