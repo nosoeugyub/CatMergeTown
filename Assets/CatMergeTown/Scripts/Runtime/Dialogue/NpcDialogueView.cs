@@ -8,6 +8,7 @@ namespace CatMergeTown.Dialogue
 {
     /// <summary>
     /// 주민 대사 표시 UI: 주민 스탠딩(없으면 실루엣) + 이름표 + 대사 1줄. 화면을 누르면 다음 대사로 넘어간다.
+    /// T-094: 가십하버 느낌 — 화면 맨 아래까지 꽉 찬 상자, 이름표는 상자 맨 왼쪽 위, 주민은 상자 오른쪽 뒤에 반신으로 크게.
     /// 자식 UI 를 연결하지 않으면 처음 쓸 때 직접 만든다 (씬에는 빈 RectTransform 하나만 있으면 된다).
     /// 사용: Bind(orderService) → orderService.StartVillage() / TryDeliver(...) 하면 요청·감사 대사가 뜬다.
     /// </summary>
@@ -118,6 +119,7 @@ namespace CatMergeTown.Dialogue
             CurrentLine = line;
             IsShowing = true;
             panel.SetActive(true);
+            LayoutBottom();
 
             nameText.text = line.SpeakerName ?? "";
             lineText.text = line.Text ?? "";
@@ -159,10 +161,11 @@ namespace CatMergeTown.Dialogue
             }
             var panelRt = (RectTransform)panel.transform;
 
+            // T-094 (성엽님 B안, 가십하버 느낌): 화면 맨 아래까지 꽉 찬 대사 상자, 이름표는 상자 맨 왼쪽 위,
+            // 주민은 상자 오른쪽 뒤에 반신으로 크게 선다 (아랫몸은 상자에 가려진다 → 초상이 상자보다 먼저 = 뒤에 그려진다).
             if (portrait == null)
             {
-                // 스탠딩: 대사 상자 왼쪽 위에 걸치게 작게 (T-090: 주문 카드·초상을 가리지 않게, M7 피드백 4)
-                var rt = NewChild("Portrait", panelRt, new Vector2(0.02f, 0.235f), new Vector2(0.30f, 0.40f));
+                var rt = NewChild("Portrait", panelRt, new Vector2(1f, 0f), new Vector2(1f, 0f));
                 portrait = CmtImage.CreateIconImage(rt); // Show 에서 채운다
                 portrait.raycastTarget = false;
             }
@@ -170,25 +173,25 @@ namespace CatMergeTown.Dialogue
             RectTransform box = panelRt.Find("LineBox") as RectTransform;
             if (box == null)
             {
-                // T-090: 2~3줄 분량으로 낮게, 하단 [인벤토리]/[홈] 바 바로 위
-                box = NewChild("LineBox", panelRt, new Vector2(0.03f, 0.10f), new Vector2(0.97f, 0.25f));
+                box = NewChild("LineBox", panelRt, new Vector2(0f, 0f), new Vector2(1f, 0f));
                 var img = CmtImage.CreateSlicedImage(box, panelSprite, panelColor);
-                img.color = panelColor; // 대사 상자 틀 색 (그림이 있어도 곱해서 쓴다)
                 img.raycastTarget = false;
             }
+            var boxImg = box.GetComponent<Image>();
+            if (boxImg != null) boxImg.color = new Color(panelColor.r, panelColor.g, panelColor.b, 1f); // 불투명: 뒤에 선 주민 아랫몸을 가린다
 
             if (nameText == null)
             {
-                // 이름표: 대사 상자 왼쪽 위
-                var plate = NewChild("NamePlate", box, new Vector2(0.30f, 0.80f), new Vector2(0.62f, 1.08f));
-                var plateImg = CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)); // 이름표 띠 (단색)
+                // 이름표: 대사 상자 맨 왼쪽 위 (가운데 정렬 아님)
+                var plate = NewChild("NamePlate", box, new Vector2(0f, 1f), new Vector2(0f, 1f));
+                var plateImg = CmtImage.CreateSolidImage(plate, new Color(0.77f, 0.38f, 0.24f, 1f)); // 이름표 띠 (단색)
                 plateImg.raycastTarget = false;
                 nameText = NewText("Name", plate, nameFontSize, TextAnchor.MiddleCenter, Color.white);
             }
 
             if (lineText == null)
             {
-                var area = NewChild("LineArea", box, new Vector2(0.05f, 0.10f), new Vector2(0.95f, 0.74f));
+                var area = NewChild("LineArea", box, new Vector2(0f, 0f), new Vector2(1f, 1f));
                 lineText = NewText("Line", area, lineFontSize, TextAnchor.UpperLeft, new Color(0.25f, 0.18f, 0.14f, 1f));
                 CmtText.Fit(lineText, TextSlots.DialogueLine);
             }
@@ -196,6 +199,78 @@ namespace CatMergeTown.Dialogue
             // 인스펙터로 연결한 글자도 게임 한글 폰트를 쓴다 (T-051)
             CmtText.Apply(nameText);
             CmtText.Apply(lineText);
+            LayoutBottom();
+        }
+
+        [Header("T-094 대사 상자 배치 (캔버스 단위)")]
+        [Tooltip("안전 영역 아래 끝부터 상자 위쪽까지 높이. 상자는 그 아래 화면 끝(제스처 바)까지 늘어난다")]
+        [SerializeField] private float boxHeight = 330f;
+        [SerializeField] private Vector2 namePlateSize = new Vector2(230f, 72f);
+        [SerializeField] private float namePlateLeft = 24f;
+        [Tooltip("주민 초상 크기(정사각)와 상자 위로 보이는 높이 (나머지는 상자 뒤로 가려진다)")]
+        [SerializeField] private float portraitSize = 560f;
+        [SerializeField] private float portraitVisible = 330f;
+        [Tooltip("글자 영역 가로 끝 (상자 너비 비율, 오른쪽은 초상 자리)")]
+        [Range(0.4f, 0.95f)] [SerializeField] private float lineAreaRight = 0.64f;
+
+        public const string LineBoxName = "LineBox";
+
+        /// <summary>안전 영역 아래 끝에서 화면 아래 끝까지 거리 (캔버스 단위, 제스처 바·홈 바).</summary>
+        private float BottomInset(RectTransform panelRt)
+        {
+            var top = SafeAreaMath.TopRect(panelRt);
+            if (top == null || top == panelRt) return 0f;
+            return Mathf.Max(0f, SafeAreaMath.RectIn(panelRt, top).yMin);
+        }
+
+        /// <summary>상자를 화면 맨 아래까지, 이름표·글자·초상을 상자 기준으로 맞춘다 (안전 영역이 바뀌면 다시).</summary>
+        private void LayoutBottom()
+        {
+            if (panel == null) return;
+            var panelRt = (RectTransform)panel.transform;
+            var box = panelRt.Find(LineBoxName) as RectTransform;
+            if (box == null) return;
+            float inset = BottomInset(panelRt);
+            box.anchorMin = new Vector2(0f, 0f);
+            box.anchorMax = new Vector2(1f, 0f);
+            box.pivot = new Vector2(0.5f, 0f);
+            box.offsetMin = new Vector2(0f, -inset);
+            box.offsetMax = new Vector2(0f, boxHeight);
+
+            if (nameText != null && nameText.transform.parent is RectTransform plate && plate != box)
+            {
+                plate.anchorMin = plate.anchorMax = new Vector2(0f, 1f);
+                plate.pivot = new Vector2(0f, 0.5f);
+                plate.sizeDelta = namePlateSize;
+                plate.anchoredPosition = new Vector2(namePlateLeft, 0f);
+            }
+            if (lineText != null && lineText.transform.parent is RectTransform area && area != box)
+            {
+                area.anchorMin = new Vector2(0.04f, 0f);
+                area.anchorMax = new Vector2(lineAreaRight, 1f);
+                area.offsetMin = new Vector2(0f, inset + 28f);
+                area.offsetMax = new Vector2(0f, -namePlateSize.y * 0.5f - 18f);
+            }
+            if (portrait != null)
+            {
+                var prt = (RectTransform)portrait.transform;
+                prt.anchorMin = prt.anchorMax = new Vector2(1f, 0f);
+                prt.pivot = new Vector2(1f, 0f);
+                prt.sizeDelta = new Vector2(portraitSize, portraitSize);
+                prt.anchoredPosition = new Vector2(-8f, boxHeight + portraitVisible - portraitSize);
+            }
+        }
+
+        private Vector2 _laidOutFor = new Vector2(-1f, -1f);
+
+        private void LateUpdate()
+        {
+            if (!IsShowing || panel == null) return;
+            var top = SafeAreaMath.TopRect(panel.transform);
+            var key = new Vector2(top != null ? top.rect.height : 0f, BottomInset((RectTransform)panel.transform));
+            if ((key - _laidOutFor).sqrMagnitude < 0.01f) return;
+            _laidOutFor = key;
+            LayoutBottom();
         }
 
         private RectTransform NewChild(string name, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax)
