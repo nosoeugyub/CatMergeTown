@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: CMT_Village_V01
+  m_EditorClassIdentifier: 
+  m_GroupName: CMT_Village_V01
+  m_Data:
+    m_SerializedData: []
+  m_GUID: ae2b81b96f5469e4c8c4f38a84f953f1
+  m_SerializeEntries:
+  - m_GUID: 3439ebc0c9fd22e45a62bb56dec9fc9a
+    m_Address: bg_board_village01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - board_bg
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 871d6b93c0654ed44bdc6aa728c01183
+    m_Address: "ch1_\uBE75\uC9D1\uD56D\uAD6C_0_\uD30C\uC190"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df15db64b7c135d4989d9ea8712cc99b
+    m_Address: "ch1_\uBE75\uC9D1\uD56D\uAD6C_1_\uC911\uAC0440"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 201ae9ce9ab166745a19446a174d92b6
+    m_Address: "ch1_\uBE75\uC9D1\uD56D\uAD6C_2_\uBCF5\uAD6C100"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 52d96745a3cc43d4094ac00e32284c7d, type: 2}
+    - {fileID: 11400000, guid: 54effdc73111d4d49bd38def6e650b4d, type: 2}

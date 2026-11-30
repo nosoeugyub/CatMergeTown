@@ -1,0 +1,277 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: CMT_CommonUI
+  m_EditorClassIdentifier: 
+  m_GroupName: CMT_CommonUI
+  m_Data:
+    m_SerializedData: []
+  m_GUID: f8a72dd9302502f40ab4570c57b50046
+  m_SerializeEntries:
+  - m_GUID: 6b78569dd6252354a8eb1a3d81176bab
+    m_Address: ui_badge_timer
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03c0f50d63f639c4988b56acfaa0ac25
+    m_Address: ui_btn_close
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a3045fe6dd47f244b9b4db9822fce873
+    m_Address: ui_btn_disabled
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9eb670d2e724b243a50608c2bd61216
+    m_Address: ui_btn_primary
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4d8fa2e03f0e6442840461fd7aa5024
+    m_Address: ui_btn_secondary
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 87a9a89ff57dc76428106edcaa2ef96c
+    m_Address: ui_hud_energy
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2ed56fa4024530d4e93f3a6dd19b4365
+    m_Address: ui_hud_gold
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 922ad4677cdb1d347b00946df50e2c41
+    m_Address: ui_hud_restore
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 286572989552d1746921e14d67895d38
+    m_Address: ui_order_card
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d8d02b34754779409d6a39c78a0bdc3
+    m_Address: ui_panel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f013c99cf2520a34abc25ab076f9a0b7
+    m_Address: ui_popup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 098fc2901c07dec479cca2ba5ee037dc
+    m_Address: ui_slot
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 88a6574e6dbb60b45815fa904c22a776
+    m_Address: fx_glow
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 947074eb75cfce34996016bf37ed699e
+    m_Address: fx_heart
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7c3fa053375a44844b29d35b22c00458
+    m_Address: fx_leaf
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5cc70d52696d07447b7b89eedc81a9f6
+    m_Address: fx_poof
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f7aa1522e7fc27c4daa02cf3d21b03ef
+    m_Address: fx_ring
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 24125ed2f4e08fd4fbaa8ec19ac3a4c0
+    m_Address: fx_sparkle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e99a31c8b3bad8f4194eb9be97b9c37f
+    m_Address: fx_star
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - fx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5008ebca1b9f1524f927a2772cd6c6b6
+    m_Address: aug_bonus_output
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e5eb4dc9f3197d7439d10e1b6c16e89d
+    m_Address: aug_capacity_up
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d875d10ad1a3c64eac5cbb2f8acbaaa
+    m_Address: aug_cooldown_down
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ea869456440e2164db258c839bb0534d
+    m_Address: aug_extra_recipe
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1369d48a6c3e154580346965ae5c388
+    m_Address: aug_gold_up
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f582a0304d578db45b6b47754c3b6eba
+    m_Address: aug_merge_luck
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a3ecb63e29651634d88a784e8ed0f8e9
+    m_Address: aug_order_discount
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 502cf4fb7b37911488c85177a4114c11
+    m_Address: aug_return_on_deliver
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d5004a64b09b9c249ac041dc7627722c
+    m_Address: aug_stage_gold_up
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_icon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e5221efa739f6bc40983f420a6a3aca5
+    m_Address: "card_\uC18D\uB3C4"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_card
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5370bc4b06d2dff4fb4ab207bb671a13
+    m_Address: "card_\uC218\uC775"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_card
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6ce6d57d6364c6a49aad80839326967e
+    m_Address: "card_\uD6A8\uC728"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - augment
+    - augment_card
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74ade967213f16549bdbdc1ff28522db
+    m_Address: lobby_map
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - lobby
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 662b9fcf13b79034db7a399af412bb2b
+    m_Address: lobby_map_example
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - lobby
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6725f86baf6d7244d93aec9847092032
+    m_Address: pin_done
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - lobby
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99fec0719551f954eacda405e50d9970
+    m_Address: pin_lock
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - lobby
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eda2464caf4e91d48842be3604df234b
+    m_Address: pin_now
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - lobby
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: e701c0c22d378744fafde94490883cdd, type: 2}
+    - {fileID: 11400000, guid: 22b31a1f9c2a95c4a827908d6ffee511, type: 2}

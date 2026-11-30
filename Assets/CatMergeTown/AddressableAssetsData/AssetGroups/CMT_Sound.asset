@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: CMT_Sound
+  m_EditorClassIdentifier: 
+  m_GroupName: CMT_Sound
+  m_Data:
+    m_SerializedData: []
+  m_GUID: c4ce50160af472a488e6df18bcbd38c7
+  m_SerializeEntries:
+  - m_GUID: 58c1c8e17283c9747a1453c069a4d63b
+    m_Address: bgm_lobby
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - bgm
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 25ca130e683fc874a90b69cd14a68b27
+    m_Address: bgm_village
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - bgm
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3a4d2d198259919498000da72e97f5d5
+    m_Address: sfx_augment
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 60620e2aea138704789ca74adb65169d
+    m_Address: sfx_click
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1291c90d722b2045b6115cd135ae945
+    m_Address: sfx_coin
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73b531775bd1ad245a0ef63e37637a30
+    m_Address: sfx_deliver
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ecd856a167507cb4794be834f6716fb0
+    m_Address: sfx_error
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da54bc574b1ec6046a79548b0170b751
+    m_Address: sfx_merge
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 76b71b179a21a164b86c6da218d591b4
+    m_Address: sfx_produce
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fef0ab27571461d41a616aff64bcccd3
+    m_Address: sfx_restore
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - sound
+    - sfx
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 97e3e25992a12dc4fad2028ed885b6c5, type: 2}
+    - {fileID: 11400000, guid: 7867011799a686e45b3dc1ce33789543, type: 2}
