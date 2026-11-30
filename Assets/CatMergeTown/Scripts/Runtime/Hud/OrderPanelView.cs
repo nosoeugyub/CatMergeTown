@@ -44,6 +44,8 @@ namespace CatMergeTown.Hud
             public RectTransform ReqRow;
             public Button DeliverButton;
             public TMP_Text RewardText;
+            public Image Portrait;
+            public Sprite PortraitSprite;
             public bool WasDeliverable;
             public readonly List<ReqSlot> Slots = new List<ReqSlot>();
             public int OrderNo;
@@ -64,6 +66,17 @@ namespace CatMergeTown.Hud
         private BoardModel _board;
         private GameDatabase _db;
         private Func<string, string> _npcName;
+        private Func<string, bool, Sprite> _npcPortrait;
+
+        /// <summary>
+        /// 손님 초상 (T-088, 레퍼런스: 카드 위 배경 띠에 손님). (npc_id, 웃음?) → 스프라이트. null 이면 초상을 숨긴다.
+        /// 납품할 수 있으면 웃음 표정.
+        /// </summary>
+        public void SetPortraitProvider(Func<string, bool, Sprite> provider)
+        {
+            _npcPortrait = provider;
+            if (_cards.Count > 0) Refresh();
+        }
 
         public IReadOnlyList<Card> Cards => _cards;
 
@@ -173,6 +186,7 @@ namespace CatMergeTown.Hud
                 }
                 AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, deliverColor);
                 card.RewardText.text = HudFormat.OrderReward(data.Gold, data.Energy);
+                ApplyPortrait(card, _npcPortrait?.Invoke(data.NpcId, data.CanDeliver));
                 ApplyDeliverPulse(card, data.CanDeliver);
             }
         }
@@ -198,6 +212,20 @@ namespace CatMergeTown.Hud
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required);
             slot.CheckMark.SetActive(req.HasOnBoard);
+        }
+
+        private static void ApplyPortrait(Card card, Sprite sprite)
+        {
+            bool show = sprite != null;
+            card.Portrait.gameObject.SetActive(show);
+            if (!show || card.PortraitSprite == sprite) return;
+            bool first = card.PortraitSprite == null;
+            card.PortraitSprite = sprite;
+            CmtImage.ApplyIcon(card.Portrait, sprite); // 그림 없이 만든 아이콘 이미지는 꺼져 있으므로 ApplyIcon 으로 켠다
+            card.Portrait.color = Color.white;
+            // 처음 나타날 때는 아래에서 튀어 오르고, 표정이 바뀌면 살짝 꿀렁
+            if (first) UiTween.ScaleFromTo(card.Portrait.transform, 0.3f, 1f, 0.35f, UiTween.OutBack);
+            else UiTween.Punch(card.Portrait.transform, 0.1f, 0.3f, true);
         }
 
         /// <summary>납품 가능해지는 순간 카드가 꿀렁 + 버튼이 숨쉬기 (레퍼런스: 완료 체크 + 버튼 펄스).</summary>
@@ -233,6 +261,12 @@ namespace CatMergeTown.Hud
                 card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.55f, 0.76f), new Vector2(0.97f, 0.97f)), "", 24,
                     new Color(0.75f, 0.45f, 0.05f), TextAnchor.MiddleRight);
                 card.RewardText.fontStyle = FontStyles.Bold;
+                // 손님 초상: 카드 위 배경 띠에 서 있게 (발끝이 카드 윗변에 닿도록, 피벗 아래)
+                var portraitRt = AdUi.Rect("Portrait", rt, new Vector2(0.18f, 0.96f), new Vector2(0.82f, 2.05f));
+                portraitRt.pivot = new Vector2(0.5f, 0f);
+                card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
+                card.Portrait.raycastTarget = false;
+                card.Portrait.gameObject.SetActive(false);
                 CmtText.SetAutoSize(card.RewardText, 12, 24);
                 card.NpcText.alignment = TextAlignmentOptions.MidlineLeft;
                 ((RectTransform)card.NpcText.transform).anchorMax = new Vector2(0.6f, 0.96f);
@@ -263,15 +297,18 @@ namespace CatMergeTown.Hud
                 var rt = AdUi.Rect($"Req_{card.Slots.Count}", card.ReqRow, Vector2.zero, Vector2.one);
                 slot.Root = rt.gameObject;
                 AdUi.Image(rt, slotSprite, slotColor).raycastTarget = false;
-                var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 0.98f));
+                var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.12f, 0.32f), new Vector2(0.88f, 0.92f));
                 slot.Icon = CmtImage.CreateIconImage(iconRt);
                 slot.Icon.raycastTarget = false;
-                slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.98f)), "", 24, Color.black);
+                slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.32f), new Vector2(0.95f, 0.92f)), "", 24, Color.black);
                 CmtText.SetAutoSize(slot.NameText, 10, 26);
-                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0f, 0f), new Vector2(1f, 0.24f)), "", 24, Color.black);
+                // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
+                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.32f)), "", 22,
+                    new Color(0.4f, 0.28f, 0.2f));
+                slot.CountText.fontStyle = FontStyles.Bold;
 
                 // "보드에 있음" 체크: 칸 오른쪽 위 초록 표시
-                var check = AdUi.Rect("Check", rt, new Vector2(0.68f, 0.68f), new Vector2(1f, 1f));
+                var check = AdUi.Rect("Check", rt, new Vector2(0.74f, 0.66f), new Vector2(0.96f, 0.94f)); // 테두리 안쪽 모서리
                 CmtImage.CreateSolidImage(check, checkColor).raycastTarget = false; // 체크 표시 바탕 (단색)
                 AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyles.Bold;
                 slot.CheckMark = check.gameObject;

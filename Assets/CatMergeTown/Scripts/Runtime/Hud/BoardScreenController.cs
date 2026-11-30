@@ -353,6 +353,7 @@ namespace CatMergeTown.Hud
             if (orderPanel != null)
             {
                 orderPanel.Bind(Orders, model, db, NpcName);
+                orderPanel.SetPortraitProvider(NpcPortrait);
                 orderPanel.RewardFlyRequested -= OnRewardFlyRequested;
                 orderPanel.RewardFlyRequested += OnRewardFlyRequested;
             }
@@ -419,6 +420,13 @@ namespace CatMergeTown.Hud
         private void OnRewardFlyRequested(Vector3 fromWorld, int gold, int energy)
         {
             if (hud != null) hud.PlayGoldFly(fromWorld, gold);
+        }
+
+        /// <summary>손님 초상 (T-088): 대사 창과 같은 DialogueDataSource 의 스탠딩 그림.</summary>
+        private Sprite NpcPortrait(string npcId, bool smile)
+        {
+            var source = EnsureDialogue() != null ? dialogue.DataSource : null;
+            return source != null ? source.GetPortrait(npcId, smile ? NpcExpression.Smile : NpcExpression.Normal) : null;
         }
 
         private string NpcName(string npcId)

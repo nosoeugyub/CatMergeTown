@@ -83,6 +83,38 @@ namespace CatMergeTown.Inventory
 
         private void Awake() => EnsureInventory();
 
+        // ───────── 자동 숨김 (T-088, M7 피드백 "플레이 내내 비어 있는 4칸 줄") ─────────
+
+        private CanvasGroup _group;
+        private bool _shown = true;
+
+        /// <summary>지금 보여야 하나: 보관 중인 아이템이 있거나, 선택·버튼·안내·팝업이 있거나, 보드 조각을 끌고 있을 때.</summary>
+        public bool ShouldShow
+        {
+            get
+            {
+                if (Inventory != null && Inventory.Count > 0) return true;
+                if (Actions != null && (Actions.Selected != null || Actions.IsConfirmingDiscard)) return true;
+                if (_messageText != null && _messageText.gameObject.activeSelf) return true;
+                if (board != null)
+                    foreach (var v in board.PieceViews.Values)
+                        if (v != null && v.IsDragging) return true; // 끌고 있으면 여기에 놓아 보관할 수 있게 보여 준다
+                return false;
+            }
+        }
+
+        private void Update()
+        {
+            if (_slotsRoot == null) return;
+            bool show = ShouldShow;
+            if (show == _shown) return;
+            _shown = show;
+            if (_group == null) _group = gameObject.GetComponent<CanvasGroup>();
+            if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
+            _group.blocksRaycasts = show; // 숨김 중에도 드래그 놓기 판정(화면 좌표)은 그대로 동작
+            UiTween.Fade(_group, show ? 1f : 0f, 0.15f);
+        }
+
         private void OnEnable() => ConnectToBoard();
 
         /// <summary>보드의 탭·놓기·모델 연결 이벤트를 받는다 (OnEnable 에서 부른다. 여러 번 불러도 한 번만 연결).</summary>
