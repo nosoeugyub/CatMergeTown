@@ -21,9 +21,7 @@ MonoBehaviour:
   genCooldownSec: 180
   villageInventoryBase: 4
   openOrdersMax: 2
-  openOrdersAtVillageStart: 1
   rerollPerVillage: 1
-  augmentCandidateCount: 3
   capExtraRecipe: 2
   capBonusOutputPct: 50
   capMergeLuckPct: 30
@@ -31,15 +29,6 @@ MonoBehaviour:
   capCapacityUp: 10
   capGoldUpPct: 100
   minOrdersAfterLastAugment: 2
-  restoreStageTransitionSec: 2
-  restoreCompleteSec: 4
-  restoreStageSkippable: 0
-  restoreCompleteSkippable: 1
-  lobbyCameraSec: 3
-  lobbyCameraSkippable: 1
-  openingMaxSec: 30
-  openingSkippable: 1
-  augmentAcquireSec: 1
   adDailyLimit: 5
   adEnergyReward: 5
   adStageRewardMultiplier: 2

@@ -36,9 +36,3 @@ MonoBehaviour:
   fingerSprite: {fileID: 0}
   boxSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
-  boxX: {x: 0.06, y: 0.94}
-  boxHeight: 0.1
-  boxBottomY: 0.1
-  boxUnderOrdersY: 0.44
-  boxRestoreY: 0.58
-  boxBottomClearance: 0.01

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 08835ad61b90e9a4787a449d980583fb, type: 3}
   m_Name: OpeningScript
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   scriptVersion: 4
   playback:
     tapAdvances: 0
@@ -33,8 +33,8 @@ MonoBehaviour:
     sparkleEndScale: 1.2
     sparkleSpinDeg: 90
   pages:
-  - speaker: 
-    text: "\uADF8\uB0A0 \uBC24, \uD070 \uD0DC\uD48D\uC774 \uC9C0\uB098\uAC14\uC5B4\uC694."
+  - speaker:
+    text: "그날 밤, 큰 태풍이 지나갔어요."
     cut: {fileID: 21300000, guid: 9f8c2529f8333754181a2c07530e9d41, type: 3}
     portrait: {fileID: 0}
     duration: 4
@@ -52,9 +52,8 @@ MonoBehaviour:
     sparkle: 0
     sparkleAt: 0
     lines: []
-  - speaker: 
-    text: "\uC544\uCE68\uC774 \uB418\uC790\u2026 \uB9C8\uC744\uC740 \uC5C9\uB9DD\uC774
-      \uB418\uC5C8\uC5B4\uC694."
+  - speaker:
+    text: "아침이 되자… 마을은 엉망이 되었어요."
     cut: {fileID: 21300000, guid: a16d0f94ca418914bbb87bd1789c3481, type: 3}
     portrait: {fileID: 0}
     duration: 5
@@ -70,8 +69,8 @@ MonoBehaviour:
     sparkle: 0
     sparkleAt: 0
     lines: []
-  - speaker: "\uBAA8\uCE74"
-    text: "\uC5EC\uAE30\uAC00\u2026 \uD560\uBA38\uB2C8\uAC00 \uB9D0\uD55C \uB9C8\uC744?"
+  - speaker: "모카"
+    text: "여기가… 할머니가 말한 마을?"
     cut: {fileID: 21300000, guid: f8b368b85d59e744b97938084d990b0d, type: 3}
     portrait: {fileID: 21300000, guid: 1e91b0aa2052f73439d8dc043cde1e6c, type: 3}
     duration: 5
@@ -87,8 +86,8 @@ MonoBehaviour:
     sparkle: 0
     sparkleAt: 0
     lines: []
-  - speaker: "\uBCF4\uB9AC"
-    text: 
+  - speaker: "보리"
+    text:
     cut: {fileID: 21300000, guid: b0b578926a136b24cbf06afc5c95c257, type: 3}
     portrait: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
     duration: 6
@@ -104,15 +103,14 @@ MonoBehaviour:
     sparkle: 0
     sparkleAt: 0
     lines:
-    - speaker: "\uBCF4\uB9AC"
-      text: "\uBAA8\uCE74\uC57C, \uBD80\uC11C\uC9C4 \uBB3C\uAC74 \uB450 \uAC1C\uB97C
-        \uD569\uCE58\uBA74 \uB354 \uC88B\uC740 \uBB3C\uAC74\uC774 \uB3FC!"
+    - speaker: "보리"
+      text: "모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!"
       portrait: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
-    - speaker: "\uBCF4\uB9AC"
-      text: "\uAC19\uC774 \uB9C8\uC744\uC744 \uACE0\uCCD0 \uC904\uB798?"
+    - speaker: "보리"
+      text: "같이 마을을 고쳐 줄래?"
       portrait: {fileID: 21300000, guid: 972ba4e22dc325e4abffc886589fd4ef, type: 3}
-  - speaker: 
-    text: 
+  - speaker:
+    text:
     cut: {fileID: 21300000, guid: 3439ebc0c9fd22e45a62bb56dec9fc9a, type: 3}
     portrait: {fileID: 0}
     duration: 3
@@ -131,7 +129,7 @@ MonoBehaviour:
   textBackground: {r: 0.2, g: 0.27, b: 0.36, a: 1}
   textBoxSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   buttonSprite: {fileID: 21300000, guid: f4d8fa2e03f0e6442840461fd7aa5024, type: 3}
-  skipLabel: "\uC2A4\uD0B5"
+  skipLabel: "스킵"
   skipButtonSize: {x: 240, y: 96}
   skipButtonMargin: {x: 24, y: 24}
   skipFontSize: 44
