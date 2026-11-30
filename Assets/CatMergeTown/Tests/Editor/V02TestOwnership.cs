@@ -53,6 +53,7 @@ namespace CatMergeTown.Tests
             ["SpriteImportSpecTests"] = new Owner(V02Area.스프라이트, "T-072"),
             ["ImageSettingsTests"] = new Owner(V02Area.스프라이트, "T-073"),
             ["IconServiceTests"] = new Owner(V02Area.스프라이트, "T-045"),
+            ["AddressablesSetupTests"] = new Owner(V02Area.스프라이트, "T-053"),
 
             // ── 배경: 보드 배경
             ["BoardBackgroundTests"] = new Owner(V02Area.배경, "T-067·T-068"),
