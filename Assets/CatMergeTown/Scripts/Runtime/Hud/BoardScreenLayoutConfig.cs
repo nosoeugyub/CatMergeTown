@@ -32,6 +32,29 @@ namespace CatMergeTown.Hud
         /// <summary>주문 패널 아래 경계.</summary>
         public float OrdersBottom => inventoryAtBottom ? boardTop : inventoryTop;
 
+        [Header("T-091 해상도 대응: 고정 높이 배치 (켜면 위 비율 경계 대신 이 값을 쓴다)")]
+        [Tooltip("켜면 하단 바·주문·HUD 는 캔버스 단위 고정 높이, 보드는 안전 영역 너비에 맞춘 정사각 칸, 남는 세로 공간은 모두 마을 대표 장소가 가진다. " +
+                 "화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.")]
+        public bool fixedBands;
+
+        [Tooltip("하단 바(인벤토리·홈 버튼) 높이 (캔버스 단위, 기준 너비 1080)")]
+        [Min(0f)] public float bottomBarHeight = 134f;
+
+        [Tooltip("주문 영역 높이 (캔버스 단위)")]
+        [Min(0f)] public float ordersHeight = 300f;
+
+        [Tooltip("상단 HUD 높이 (캔버스 단위)")]
+        [Min(0f)] public float hudHeight = 92f;
+
+        [Tooltip("마을 대표 장소 최소 높이. 화면이 짧아 이보다 작아지면 보드를 줄인다 (캔버스 단위)")]
+        [Min(0f)] public float restoreMinHeight = 160f;
+
+        [Tooltip("보드 세로/가로 칸 비 (7×7 = 1). 보드 높이 = 안전 영역 너비 × 이 값")]
+        [Min(0.1f)] public float boardAspect = 1f;
+
+        /// <summary>고정 높이 배치에서 앵커를 구할 때 쓰는 기준 안전 영역 (크기를 모를 때).</summary>
+        public static readonly Vector2 ReferenceSafeArea = new Vector2(1080f, 1920f);
+
         [Header("상단 HUD 안 가로 배치 (HUD 너비 비율, x = 시작, y = 끝)")]
         public Vector2 hudEnergyX = new Vector2(0.02f, 0.36f);
         public Vector2 hudGoldX = new Vector2(0.38f, 0.60f);
@@ -45,8 +68,11 @@ namespace CatMergeTown.Hud
         [Range(0.15f, 0.6f)] public float generatorBadgeHeight = 0.34f;
 
         /// <summary>경계가 아래 → 위로 엄격히 커지는가 (영역끼리 겹치지 않는 조건).</summary>
-        public bool IsValid =>
-            (inventoryAtBottom
+        public bool IsValid => fixedBands
+            ? bottomBarHeight >= 0f && ordersHeight > 0f && hudHeight > 0f && boardAspect > 0f &&
+              IsRange(hudEnergyX) && IsRange(hudGoldX) && IsRange(hudRestoreX) &&
+              hudEnergyX.y <= hudGoldX.x && hudGoldX.y <= hudRestoreX.x
+            : (inventoryAtBottom
                 ? 0f < inventoryHeight && inventoryHeight < boardTop && boardTop < ordersTop
                 : 0f < boardTop && boardTop < inventoryTop && inventoryTop < ordersTop) &&
             ordersTop < restoreTop && restoreTop < 1f &&

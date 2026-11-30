@@ -235,38 +235,59 @@ namespace CatMergeTown.Tests
         [Test]
         public void T088Layout_IsKept_InAsset()
         {
-            // T-088 배치(인벤토리 맨 아래)를 T-091 A안(성엽님 선택 11-30)으로 키웠다:
-            // 하단 바 0~7%, 보드 7~63.3% (7×7 이 화면 폭에 꽉 참), 주문 63.3~79%, 마을 장소 79~95.2%
+            // T-091 A안(성엽님 선택 11-30) + 해상도 대응: 하단 바·주문·HUD 고정 높이, 7×7 보드는 화면 폭에 꽉,
+            // 남는 세로 공간은 마을 대표 장소가 가진다 (T-088 의 인벤토리 맨 아래 배치는 그대로)
             var c = AssetDatabase.LoadAssetAtPath<BoardScreenLayoutConfig>(CatMergeTownBoardScreenSetup.LayoutConfigPath);
             Assert.IsNotNull(c, "BoardScreenLayoutConfig.asset 이 있어야 한다");
             Assert.IsTrue(c.inventoryAtBottom, "inventoryAtBottom 켜짐");
-            Assert.AreEqual(0.07f, c.inventoryHeight, 1e-4f, "하단 바 높이 7%");
-            Assert.AreEqual(0.633f, c.boardTop, 1e-4f, "보드 위 경계 63.3%");
-            Assert.AreEqual(0.79f, c.ordersTop, 1e-4f, "주문 위 경계 79%");
-            Assert.AreEqual(0.952f, c.restoreTop, 1e-4f, "마을 장소 위 경계 95.2%");
+            Assert.IsTrue(c.fixedBands, "고정 높이 배치 켜짐");
+            Assert.AreEqual(134f, c.bottomBarHeight, 1e-3f, "하단 바 134");
+            Assert.AreEqual(300f, c.ordersHeight, 1e-3f, "주문 300");
+            Assert.AreEqual(92f, c.hudHeight, 1e-3f, "HUD 92");
+            Assert.AreEqual(1f, c.boardAspect, 1e-4f, "7×7 정사각 보드");
             Assert.IsTrue(c.IsValid);
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void T088Layout_SameAnchorsOnEveryAspect(Vector2 screen, Rect safeAreaPx)
+        public void T091FixedBands_SameSizesOnEveryAspect_RestoreTakesTheRest(Vector2 screen, Rect safeAreaPx)
         {
-            // 비율 앵커라서 16:9~20:9 어느 화면이든 안전 영역 안에서 같은 비율로 나뉜다
+            // 16:9~20:9, 노치 유무와 관계없이 하단 바·보드·주문·HUD 는 같은 크기(캔버스 단위)이고 마을 장소만 늘어난다
             var c = Layout;
             var b = Build(screen, safeAreaPx);
-            var regions = new (BoardScreenRegion region, RectTransform rt)[]
-            {
-                (BoardScreenRegion.Board, b.Board), (BoardScreenRegion.Inventory, b.Inventory),
-                (BoardScreenRegion.Orders, b.Orders), (BoardScreenRegion.Restore, b.Restore), (BoardScreenRegion.Hud, b.Hud),
-            };
-            foreach (var (region, rt) in regions)
-            {
-                BoardScreenLayout.GetAnchors(c, region, out var min, out var max);
-                Assert.AreEqual(min, rt.anchorMin, $"{region} anchorMin");
-                Assert.AreEqual(max, rt.anchorMax, $"{region} anchorMax");
-                var r = World(rt);
-                Assert.AreEqual((max.y - min.y) * b.SafeRect.height, r.height, 0.05f, $"{region} 높이 = 비율 × 안전 영역 높이");
-                Assert.AreEqual(b.SafeRect.width, r.width, 0.05f, $"{region} 은 안전 영역 전체 너비");
-            }
+            var safe = b.SafeRect;
+            Rect bar = World(b.Inventory), board = World(b.Board), orders = World(b.Orders), restore = World(b.Restore), hud = World(b.Hud);
+            foreach (var r in new[] { bar, board, orders, restore, hud })
+                Assert.AreEqual(safe.width, r.width, 0.05f, "안전 영역 전체 너비");
+
+            Assert.AreEqual(c.bottomBarHeight, bar.height, 0.1f, "하단 바 고정 높이");
+            Assert.AreEqual(c.ordersHeight, orders.height, 0.1f, "주문 고정 높이");
+            Assert.AreEqual(c.hudHeight, hud.height, 0.1f, "HUD 고정 높이");
+            Assert.AreEqual(safe.width * c.boardAspect, board.height, 0.1f, "보드 = 안전 영역 너비 (7×7 칸이 폭에 꽉)");
+            Assert.GreaterOrEqual(restore.height, c.restoreMinHeight - 0.1f, "마을 장소 최소 높이");
+            Assert.AreEqual(safe.height, bar.height + board.height + orders.height + restore.height + hud.height, 0.2f, "세로를 빈틈없이 채운다");
+
+            // 아래 → 위 순서, 안전 영역 아래·위 끝에 붙는다
+            Assert.AreEqual(safe.yMin, bar.yMin, 0.1f);
+            Assert.AreEqual(bar.yMax, board.yMin, 0.1f);
+            Assert.AreEqual(board.yMax, orders.yMin, 0.1f);
+            Assert.AreEqual(orders.yMax, restore.yMin, 0.1f);
+            Assert.AreEqual(restore.yMax, hud.yMin, 0.1f);
+            Assert.AreEqual(safe.yMax, hud.yMax, 0.1f);
+        }
+
+        [Test]
+        public void T091FixedBands_ShortScreen_ShrinksRestoreThenBoard()
+        {
+            var c = ScriptableObject.CreateInstance<BoardScreenLayoutConfig>();
+            _cleanup.Add(c);
+            c.fixedBands = true;
+            // 1080×1600 (태블릿·가로로 짧은 화면): 134+1080+300+92 = 1606 > 1600 → 마을 장소 최소, 보드 축소
+            var bands = BoardScreenLayout.GetBands(c, new Vector2(1080f, 1600f));
+            float restore = (bands.RestoreTop - bands.OrdersTop) * 1600f;
+            float board = (bands.BoardTop - bands.BarTop) * 1600f;
+            Assert.AreEqual(c.restoreMinHeight, restore, 0.5f, "마을 장소는 최소 높이");
+            Assert.Less(board, 1080f, "보드가 줄어든다");
+            Assert.AreEqual(1f, bands.RestoreTop + c.hudHeight / 1600f, 1e-3f, "HUD 까지 화면을 넘지 않는다");
         }
     }
 }

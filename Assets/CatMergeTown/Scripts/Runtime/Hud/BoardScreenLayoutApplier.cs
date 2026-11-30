@@ -60,7 +60,31 @@ namespace CatMergeTown.Hud
             }
         }
 
+        private Vector2 _appliedSize = new Vector2(-1f, -1f);
+
         private void Awake() => Apply();
+
+        // T-091: 고정 높이 배치는 안전 영역 크기에 따라 앵커가 달라진다 → 크기가 바뀌면 다시 맞춘다
+        // (첫 프레임 캔버스 크기 확정, 회전·노치 변화, 에디터 Game 뷰 해상도 변경)
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled && config != null && config.fixedBands) Apply();
+        }
+
+        private void LateUpdate()
+        {
+            if (config == null || !config.fixedBands) return;
+            var size = SafeAreaSize();
+            if ((size - _appliedSize).sqrMagnitude > 0.25f) Apply();
+        }
+
+        /// <summary>이 오브젝트(SafeAreaRoot)의 캔버스 단위 크기. 아직 레이아웃 전이면 기준 크기.</summary>
+        public Vector2 SafeAreaSize()
+        {
+            var rt = transform as RectTransform;
+            var s = rt != null ? rt.rect.size : Vector2.zero;
+            return s.x > 1f && s.y > 1f ? s : BoardScreenLayoutConfig.ReferenceSafeArea;
+        }
 
         /// <summary>앵커를 설정 값으로 맞춘다. 설정이 없거나 잘못되면 아무것도 바꾸지 않는다.</summary>
         public bool Apply()
@@ -76,11 +100,13 @@ namespace CatMergeTown.Hud
                 return false;
             }
 
+            var size = SafeAreaSize();
+            _appliedSize = size;
             foreach (var region in BoardScreenLayout.AllRegions)
             {
                 var rt = Get(region);
                 if (rt == null) continue;
-                BoardScreenLayout.GetAnchors(config, region, out var min, out var max);
+                BoardScreenLayout.GetAnchors(config, region, size, out var min, out var max);
                 Set(rt, min, max);
             }
 
@@ -93,7 +119,7 @@ namespace CatMergeTown.Hud
         private void SetHudItem(RectTransform rt, Vector2 x)
         {
             if (rt == null) return;
-            BoardScreenLayout.GetHudItemAnchors(config, x, out var min, out var max);
+            BoardScreenLayout.GetHudItemAnchors(config, x, _appliedSize, out var min, out var max);
             Set(rt, min, max);
         }
 

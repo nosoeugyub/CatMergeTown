@@ -39,6 +39,21 @@ namespace CatMergeTown.Editor
             new Vector2Int(1080, 1920), new Vector2Int(1080, 2160), new Vector2Int(1080, 2340), new Vector2Int(1080, 2400),
         };
 
+        /// <summary>
+        /// T-091: 해상도마다 실제 폰처럼 위(상태 바·노치)·아래(제스처 바) 안전 영역을 뺀다 (픽셀, x = 위, y = 아래).
+        /// 16:9 는 노치 없는 폰, 그 밖은 흔한 안드로이드 노치·펀치홀 폰 값.
+        /// </summary>
+        public static readonly Vector2Int[] Insets =
+        {
+            new Vector2Int(0, 0), new Vector2Int(80, 0), new Vector2Int(110, 66), new Vector2Int(130, 66),
+        };
+
+        public static Rect SafeAreaFor(int index, Vector2Int res)
+        {
+            var i = index < Insets.Length ? Insets[index] : Vector2Int.zero;
+            return new Rect(0f, i.y, res.x, res.y - i.x - i.y);
+        }
+
         private const string ActiveKey = "CatMergeTown.T048Capture.Active";
         private const string BatchKey = "CatMergeTown.T048Capture.Batch";
         private const string CountKey = "CatMergeTown.T048Capture.Count";
@@ -135,7 +150,7 @@ namespace CatMergeTown.Editor
                 }
 
                 var res = Resolutions[_index];
-                if (_settle == 0) SetupResolution(res);
+                if (_settle == 0) SetupResolution(res, SafeAreaFor(_index, res));
                 if (++_settle < SettleFrames) return; // CanvasScaler·SafeArea·배치·BoardView 가 새 크기를 반영할 시간
 
                 Written.Add(Capture(res));
@@ -197,14 +212,14 @@ namespace CatMergeTown.Editor
                 if (c != null) c.gameObject.SetActive(false);
         }
 
-        private static void SetupResolution(Vector2Int res)
+        private static void SetupResolution(Vector2Int res, Rect safeArea)
         {
             if (_rt != null) { _cam.targetTexture = null; _rt.Release(); UnityEngine.Object.Destroy(_rt); }
             _rt = new RenderTexture(res.x, res.y, 24, RenderTextureFormat.ARGB32);
             _cam.targetTexture = _rt;
             var screen = new Vector2(res.x, res.y);
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true))
-                f.ApplySafeArea(new Rect(Vector2.zero, screen), screen);
+                f.ApplySafeArea(safeArea, screen);
             _cam.Render(); // 캔버스가 카메라 크기를 읽도록 한 번 그린다
             Canvas.ForceUpdateCanvases();
         }

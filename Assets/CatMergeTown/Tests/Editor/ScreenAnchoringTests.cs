@@ -450,7 +450,8 @@ namespace CatMergeTown.Tests
                 {
                     var size = target.size * (1f + pulse * TutorialBoxLayout.HighlightPulse) + TutorialBoxLayout.HighlightPadding;
                     float highlightBottom01 = (target.center.y - size.y * 0.5f) / safe.y;
-                    float y = TutorialBoxLayout.ChooseY(script, step, highlightBottom01);
+                    float ordersBottom01 = BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe).yMin / safe.y;
+                    float y = TutorialBoxLayout.ChooseY(script, step, highlightBottom01, ordersBottom01);
 
                     var parts = new List<(string, Rect)> { ("상자", TutorialBoxLayout.BoxRect(script, y, safe)) };
                     if (namePlate) parts.Add(("이름표", TutorialBoxLayout.NamePlateRect(script, y, safe)));

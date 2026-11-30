@@ -23,3 +23,9 @@ MonoBehaviour:
   hudRestoreX: {x: 0.62, y: 0.98}
   hudVerticalPadding: 0.08
   generatorBadgeHeight: 0.34
+  fixedBands: 1
+  bottomBarHeight: 134
+  ordersHeight: 300
+  hudHeight: 92
+  restoreMinHeight: 160
+  boardAspect: 1

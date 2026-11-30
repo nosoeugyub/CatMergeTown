@@ -359,11 +359,30 @@ namespace CatMergeTown.Tutorial
                 float half = _highlight.sizeDelta.y * 0.5f / height;
                 highlightBottom = cy - half;
             }
-            float y = TutorialBoxLayout.ChooseY(s, step, highlightBottom);
+            float y = TutorialBoxLayout.ChooseY(s, step, highlightBottom, OrdersBottom01(step, highlightBottom));
             TutorialBoxLayout.BoxAnchors(s, y, out var min, out var max);
             _box.anchorMin = min;
             _box.anchorMax = max;
             _box.offsetMin = _box.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>
+        /// 주문 카드(주문 영역) 아래 경계 (튜토리얼 화면 루트 높이 비율). 주문 패널이 있으면 그 사각형,
+        /// 없으면(미리보기) 주문 소개 단계의 강조 대상 아래쪽. 모르면 null.
+        /// </summary>
+        private float? OrdersBottom01(TutorialStep step, float? highlightBottom)
+        {
+            var panel = controller != null ? controller.OrderPanel : null;
+            var prt = panel != null ? panel.transform as RectTransform : null;
+            if (prt != null && _root != null && _root.rect.height > 1f)
+            {
+                var c = new Vector3[4];
+                prt.GetWorldCorners(c);
+                float localY = _root.InverseTransformPoint(c[0]).y - _root.rect.yMin;
+                return localY / _root.rect.height;
+            }
+            if ((step == TutorialStep.OrderIntro || step == TutorialStep.Deliver) && highlightBottom.HasValue) return highlightBottom;
+            return null;
         }
 
         private void ApplyOrderPanelBlock(bool block)

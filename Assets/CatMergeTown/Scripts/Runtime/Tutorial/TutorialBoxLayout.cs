@@ -30,14 +30,24 @@ namespace CatMergeTown.Tutorial
         /// <summary>
         /// 안내 상자 아래쪽 위치 (안전 영역 높이 비율). highlightBottom01 = 강조 테두리 아래쪽(안전 영역 높이 비율), 없으면 null.
         /// </summary>
-        public static float ChooseY(TutorialScript s, TutorialStep step, float? highlightBottom01)
+        public static float ChooseY(TutorialScript s, TutorialStep step, float? highlightBottom01, float? ordersBottom01 = null)
         {
+            // T-091: 보드 화면이 고정 높이 배치가 되면서 주문 카드 아래 경계가 화면 비율마다 달라졌다.
+            // 주문 카드 아래 경계를 알면 그 바로 아래(이름표까지 카드와 안 겹치게)에 두고, 모르면 TutorialScript 값.
+            float underOrders = ordersBottom01.HasValue ? UnderOrdersY(s, ordersBottom01.Value) : s.boxUnderOrdersY;
             if (step == TutorialStep.RestoreFx) return s.boxRestoreY;
-            if (step == TutorialStep.OrderIntro) return s.boxUnderOrdersY;
+            if (step == TutorialStep.OrderIntro) return underOrders;
             if (highlightBottom01.HasValue && highlightBottom01.Value < s.boxBottomY + s.boxHeight + s.boxBottomClearance)
-                return s.boxUnderOrdersY;
+                return underOrders;
             return s.boxBottomY;
         }
+
+        /// <summary>주문 카드 아래 경계와 상자 이름표 사이 여백 (안전 영역 높이 비율). 강조 테두리 맥박·여백보다 크게.</summary>
+        public const float UnderOrdersGap01 = 0.02f;
+
+        /// <summary>주문 카드 바로 아래 상자 위치: 이름표 위쪽(상자 높이 × NamePlateMax.y)이 카드 아래 경계보다 여백만큼 아래.</summary>
+        public static float UnderOrdersY(TutorialScript s, float ordersBottom01) =>
+            Mathf.Max(s.boxBottomY, ordersBottom01 - s.boxHeight * NamePlateMax.y - UnderOrdersGap01);
 
         /// <summary>상자 본체 앵커 (안전 영역 비율).</summary>
         public static void BoxAnchors(TutorialScript s, float yMin, out Vector2 min, out Vector2 max)
