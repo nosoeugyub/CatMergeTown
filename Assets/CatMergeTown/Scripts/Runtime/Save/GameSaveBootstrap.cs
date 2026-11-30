@@ -172,6 +172,16 @@ namespace CatMergeTown.Save
         public bool EnterVillage(string villageId)
         {
             if (!IsBooted || !Progress.CanEnter(villageId)) return false;
+            // T-089 (로비 → 마을): 지금 열려 있는 마을이면 보드를 그대로 둔다 (로비만 닫으면 됨)
+            if (board.Model != null && board.VillageId == villageId) return true;
+            // 저장본이 있으면 이어서, 없으면 시작 배치 (앱 시작 복원 Open() 과 같은 순서)
+            var model = Save.RestoreBoard(Database, villageId);
+            if (model != null)
+            {
+                board.VillageId = villageId;
+                board.Bind(Database, model);
+                return true;
+            }
             board.StartVillage(Database, villageId);
             return true;
         }

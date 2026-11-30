@@ -38,6 +38,16 @@ namespace CatMergeTown.Lobby
         [SerializeField] private VillageCompleteScreenView completeScreen;
 
         private bool _subscribed;
+
+        [Header("T-089 로비 진입 경로")]
+        [Tooltip("하단 [홈] 버튼(VillageInventoryPanel.HomeClicked)으로 로비를 연다")]
+        [SerializeField] private bool openFromHomeButton = true;
+
+        [Tooltip("오프닝이 끝나면(스킵 포함) 로비를 연다 → 첫 마을 핀을 눌러 입장 (인트로 → 메인 로비 → 마을 1)")]
+        [SerializeField] private bool openAfterOpening = true;
+
+        private CatMergeTown.Inventory.VillageInventoryPanel _homeSource;
+        private CatMergeTown.Opening.OpeningView _opening;
         private string _waitingVillageId;
         private RectTransform _root, _viewport, _mapContent, _comingSoon, _bubble;
         private Button _skipOverlay;
@@ -146,6 +156,21 @@ namespace CatMergeTown.Lobby
             if (boot != null) boot.LobbyRequested += OnLobbyRequested;
             if (screen != null) screen.VillageLeft += OnVillageLeft;
             if (completeScreen != null) completeScreen.Closed += OnCompleteScreenClosed;
+            if (Application.isPlaying)
+            {
+                if (openFromHomeButton)
+                {
+                    _homeSource = boot != null && boot.InventoryPanel != null
+                        ? boot.InventoryPanel
+                        : FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
+                    if (_homeSource != null) _homeSource.HomeClicked += OnHomeClicked;
+                }
+                if (openAfterOpening)
+                {
+                    _opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
+                    if (_opening != null) _opening.Finished += OnOpeningFinished;
+                }
+            }
             _subscribed = boot != null || screen != null;
         }
 
@@ -155,7 +180,23 @@ namespace CatMergeTown.Lobby
             if (boot != null) boot.LobbyRequested -= OnLobbyRequested;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;
             if (completeScreen != null) completeScreen.Closed -= OnCompleteScreenClosed;
+            if (_homeSource != null) _homeSource.HomeClicked -= OnHomeClicked;
+            if (_opening != null) _opening.Finished -= OnOpeningFinished;
+            _homeSource = null;
+            _opening = null;
             _subscribed = false;
+        }
+
+        /// <summary>[홈]: 카메라 이동 없이 로비를 연다. 지금 마을 핀을 누르면 보드가 그대로 이어진다.</summary>
+        private void OnHomeClicked()
+        {
+            if (!IsShown) ShowOnStart();
+        }
+
+        /// <summary>오프닝 끝 → 로비 (다음 마을 = 마을 1 핀을 비춘다). 보드는 뒤에 이미 열려 있다.</summary>
+        private void OnOpeningFinished(bool skipped)
+        {
+            if (!IsShown) ShowOnStart();
         }
 
         private void OnLobbyRequested(string nextVillageId) => ShowOnStart();
