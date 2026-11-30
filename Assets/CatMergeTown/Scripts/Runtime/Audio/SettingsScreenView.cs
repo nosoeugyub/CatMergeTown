@@ -34,6 +34,8 @@ namespace CatMergeTown.Audio
         [SerializeField] private string authGuestLabel = "로그인 안 함 (게스트)";
         [SerializeField] private string authSigningInLabel = "로그인 중…";
         [SerializeField] private string authSignedInFormat = "{0} 계정으로 로그인됨";
+        [Tooltip("T-057: 로그인한 사용자 ID 줄. {0} = 사용자 ID")]
+        [SerializeField] private string authUserIdFormat = "ID: {0}";
         [SerializeField] private string fakeProviderName = "테스트";
         [SerializeField] private string googleProviderName = "구글";
         [SerializeField] private string appleProviderName = "Apple";
@@ -58,6 +60,7 @@ namespace CatMergeTown.Audio
         private TMP_Text _soundLabel;
         private TMP_Text _authStatusLabel;
         private TMP_Text _authNoticeLabel;
+        private TMP_Text _authUserIdLabel;
         private RectTransform _authRow;
         private AuthService _auth;
         private AuthService _authSubscribed;
@@ -98,6 +101,8 @@ namespace CatMergeTown.Audio
         public IReadOnlyList<Button> SignInButtons => _signInButtons;
         public string AuthStatusText => _authStatusLabel != null ? _authStatusLabel.text : null;
         public string AuthNoticeText => _authNoticeLabel != null ? _authNoticeLabel.text : null;
+        /// <summary>T-057: 로그인한 사용자 ID 줄 (게스트 = 빈 문자열).</summary>
+        public string AuthUserIdText => _authUserIdLabel != null ? _authUserIdLabel.text : null;
 
         /// <summary>해당 제공자의 로그인 버튼 (없으면 null).</summary>
         public Button SignInButtonFor(AuthProviderKind kind)
@@ -175,6 +180,9 @@ namespace CatMergeTown.Audio
             _authRow = AdUi.Rect("AuthButtons", box, new Vector2(0.08f, 0.36f), new Vector2(0.92f, 0.49f));
             SignOutButton = AdUi.Button("SignOutButton", _authRow, Vector2.zero, Vector2.one, buttonSprite,
                 new Color(0.9f, 0.75f, 0.7f), signOutLabel, 40, () => Auth?.SignOut(), out _);
+            // T-057: 로그인 버튼과 닫기 버튼 사이 빈 줄에 사용자 ID 를 보여 준다
+            _authUserIdLabel = AdUi.Text(AdUi.Rect("AuthUserId", box, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.33f)),
+                "", 26, new Color(0.55f, 0.45f, 0.4f));
 
             CloseButton = AdUi.Button("CloseButton", box, new Vector2(0.30f, 0.06f), new Vector2(0.70f, 0.19f), buttonSprite,
                 new Color(0.85f, 0.85f, 0.85f), closeLabel, 40, Close, out _);
@@ -266,6 +274,10 @@ namespace CatMergeTown.Audio
                 default: _authStatusLabel.text = authGuestLabel; break;
             }
             _authNoticeLabel.text = NoticeText(auth.LastNotice);
+            if (_authUserIdLabel != null)
+                _authUserIdLabel.text = auth.State == AuthState.SignedIn && !string.IsNullOrEmpty(auth.UserId)
+                    ? string.Format(authUserIdFormat, auth.UserId)
+                    : "";
             bool signedIn = auth.State == AuthState.SignedIn;
             foreach (var b in _signInButtons)
             {

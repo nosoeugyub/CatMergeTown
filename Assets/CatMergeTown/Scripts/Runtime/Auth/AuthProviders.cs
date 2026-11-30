@@ -61,8 +61,8 @@ namespace CatMergeTown.Auth
     }
 
     /// <summary>
-    /// 구글·Apple 로그인 자리 (T-056). 프로젝트에 아직 로그인 SDK 가 없어 항상 "쓸 수 없음"을 돌려준다.
-    /// SDK 를 붙일 때 이 클래스를 실제 구현으로 바꾸면 AuthService·설정 화면은 그대로 쓴다.
+    /// 아직 SDK 가 연결되지 않은 로그인 자리 (T-056). 항상 "쓸 수 없음"을 돌려준다.
+    /// T-057 부터 Android 구글은 GoogleAuthProvider 를 쓰고, iOS 구글·Apple 은 아직 이 자리다.
     /// </summary>
     public sealed class UnlinkedNativeAuthProvider : IAuthProvider
     {
@@ -94,13 +94,25 @@ namespace CatMergeTown.Auth
             }
         }
 
+        /// <summary>플랫폼과 무관한 기본 제공자 (가짜 또는 SDK 미연결 자리).</summary>
         public static IAuthProvider Create(AuthProviderKind kind) =>
             kind == AuthProviderKind.Fake ? new FakeAuthProvider() : (IAuthProvider)new UnlinkedNativeAuthProvider(kind);
+
+        /// <summary>
+        /// 이 플랫폼에서 쓸 제공자. T-057: Android 기기(에디터 아님)의 구글 = 실제 구글 로그인 SDK.
+        /// iOS 구글·Apple 은 아직 SDK 미연결 자리.
+        /// </summary>
+        public static IAuthProvider Create(AuthProviderKind kind, RuntimePlatform platform, bool isEditor)
+        {
+            if (kind == AuthProviderKind.Google && platform == RuntimePlatform.Android && !isEditor)
+                return new GoogleAuthProvider(new AndroidGoogleSignInBridge());
+            return Create(kind);
+        }
 
         public static List<IAuthProvider> CreateFor(RuntimePlatform platform, bool isEditor)
         {
             var list = new List<IAuthProvider>();
-            foreach (var kind in KindsFor(platform, isEditor)) list.Add(Create(kind));
+            foreach (var kind in KindsFor(platform, isEditor)) list.Add(Create(kind, platform, isEditor));
             return list;
         }
     }

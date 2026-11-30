@@ -206,3 +206,8 @@
 - EditMode 전체 실행이 끝나면 `Tests/Editor/V02CheckRecorder.cs` 가 영역별 통과/실패와 실패 테스트별 원인 작업 ID 를
   `QA/RunRecords/editmode_summary_T-077_latest.md` 와 점검표 §1 에 쓴다 (일부만 돌린 실행은 건너뜀).
 - 원인 작업 ID 표: `Tests/Editor/V02TestOwnership.cs` (테스트 클래스 → 영역·작업 ID). **새 테스트 클래스를 만들면 한 줄 추가** — 빠지면 `V02IntegrationCheckTests` 가 실패한다.
+
+## 구글 로그인 Android (T-057)
+- 설정 방법·구글 콘솔 준비물(패키지 이름·SHA-1): `Docs/T-057_구글로그인_설정방법.md`.
+- Java 플러그인 `Plugins/Android/CmtGoogleSignIn.androidlib` (play-services-auth) ↔ C# `Auth/GoogleAuthProvider` (Android 기기에서만, 에디터는 가짜 로그인). SDK 응답 변환은 `Auth/GoogleSignInResultMapper`.
+- 메뉴 `CatMergeTown/Android/Check Google Sign-In Setup` — 패키지 이름·플러그인 파일 점검과 SHA-1 확인 명령. 설정 화면에 로그인한 사용자 ID 줄(`AuthUserId`)이 나온다.

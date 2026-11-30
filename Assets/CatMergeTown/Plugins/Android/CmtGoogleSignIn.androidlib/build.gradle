@@ -1,0 +1,30 @@
+// T-057 구글 로그인 Android 플러그인 (Unity 2022.3 Gradle 하위 프로젝트로 들어간다).
+// 구글 로그인 SDK(play-services-auth)는 빌드할 때 Gradle 이 google() 저장소에서 받는다.
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.nosoeugyub.catmergetown.googlesignin'
+    compileSdkVersion 33
+
+    defaultConfig {
+        minSdkVersion 22
+        targetSdkVersion 33
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
+}
