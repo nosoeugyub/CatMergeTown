@@ -130,7 +130,7 @@ namespace CatMergeTown.Hud
 
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);
             badge.Label.fontStyle = FontStyles.Bold;
-            CmtText.SetAutoSize(badge.Label, 10, 30);
+            CmtText.Fit(badge.Label, TextSlots.GeneratorBadge);
             return badge;
         }
     }

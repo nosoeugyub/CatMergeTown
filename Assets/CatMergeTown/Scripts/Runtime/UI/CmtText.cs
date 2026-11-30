@@ -29,6 +29,8 @@ namespace CatMergeTown.UI
         /// <summary>
         /// go 에 TextMeshProUGUI 를 붙이고 게임 폰트·크기·색·정렬을 맞춘다.
         /// 기본: 줄바꿈 켬, 넘침 허용, 입력 받지 않음 (예전 UI.Text 도우미와 같은 동작).
+        /// T-052: 자동 크기 켬 — size 가 최대, TextFitConfig 기본 최소(size × 비율, 바닥 readableMinSize)까지 칸에 맞춰 줄어든다.
+        /// 칸별로 다른 최소·최대가 필요하면 <see cref="Fit"/> 으로 규칙을 입힌다.
         /// </summary>
         public static TextMeshProUGUI Add(GameObject go, string text, float size, Color color,
             TextAnchor anchor = TextAnchor.MiddleCenter)
@@ -43,7 +45,30 @@ namespace CatMergeTown.UI
             t.raycastTarget = false;
             t.enableWordWrapping = true;
             t.overflowMode = TextOverflowModes.Overflow;
+            var config = TextFitConfig.Active;
+            t.enableAutoSizing = true;
+            t.fontSizeMax = size;
+            t.fontSizeMin = config != null ? config.DefaultMinFor(size) : size;
             return t;
+        }
+
+        /// <summary>
+        /// 칸별 자동 크기 규칙(TextFitConfig.rules 의 slot)을 입힌다 (T-052). 규칙이 없으면 Add 의 기본(정한 크기 ~ 기본 최소)을 둔다.
+        /// 최소는 어떤 경우에도 readableMinSize 보다 작지 않다.
+        /// </summary>
+        public static void Fit(TMP_Text t, string slot)
+        {
+            if (t == null) return;
+            var config = TextFitConfig.Active;
+            float max = t.enableAutoSizing ? t.fontSizeMax : t.fontSize;
+            float min = config != null ? config.DefaultMinFor(max) : max;
+            if (config != null && config.TryGetRule(slot, out var rule))
+            {
+                if (rule.max > 0f) max = rule.max;
+                min = rule.min;
+            }
+            SetAutoSize(t, min, max);
+            t.fontSize = t.fontSizeMax;
         }
 
         /// <summary>글자에 게임 폰트를 입힌다 (폰트 에셋이 없으면 그대로 둔다).</summary>
@@ -54,7 +79,6 @@ namespace CatMergeTown.UI
             if (f != null && t.font != f) t.font = f;
         }
 
-        /// <summary>칸에 맞춰 글자 크기를 줄인다 (예전 resizeTextForBestFit).</summary>
         /// <summary>글자 외곽선 (T-087: 배경 위에 바로 올리는 문구 가독성). width 는 TMP 외곽선 두께(0~1).</summary>
         public static void SetOutline(TMP_Text t, Color color, float width)
         {
@@ -69,11 +93,18 @@ namespace CatMergeTown.UI
             t.UpdateMeshPadding();
         }
 
+        /// <summary>
+        /// 칸에 맞춰 글자 크기를 줄인다 (예전 resizeTextForBestFit). 최소는 TextFitConfig.readableMinSize 보다 작아지지 않는다 (T-052).
+        /// 칸 이름이 있으면 <see cref="Fit"/> 을 쓴다 (값이 설정 에셋에 모인다).
+        /// </summary>
         public static void SetAutoSize(TMP_Text t, float min, float max)
         {
             if (t == null) return;
+            var config = TextFitConfig.Active;
+            float floor = config != null ? config.readableMinSize : 0f;
+            max = Mathf.Max(max, floor);
             t.enableAutoSizing = true;
-            t.fontSizeMin = min;
+            t.fontSizeMin = Mathf.Clamp(min, floor, max);
             t.fontSizeMax = max;
         }
 

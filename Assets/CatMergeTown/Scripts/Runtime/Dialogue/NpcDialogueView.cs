@@ -190,6 +190,7 @@ namespace CatMergeTown.Dialogue
             {
                 var area = NewChild("LineArea", box, new Vector2(0.05f, 0.10f), new Vector2(0.95f, 0.74f));
                 lineText = NewText("Line", area, lineFontSize, TextAnchor.UpperLeft, new Color(0.25f, 0.18f, 0.14f, 1f));
+                CmtText.Fit(lineText, TextSlots.DialogueLine);
             }
 
             // 인스펙터로 연결한 글자도 게임 한글 폰트를 쓴다 (T-051)

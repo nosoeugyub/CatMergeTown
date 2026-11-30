@@ -574,6 +574,7 @@ namespace CatMergeTown.Opening
                 "", 48, new Color(0.55f, 0.35f, 0.2f), TextAnchor.MiddleLeft);
             _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.72f)),
                 "", 54, new Color(0.25f, 0.2f, 0.18f), TextAnchor.MiddleLeft);
+            CmtText.Fit(_body, TextSlots.OpeningBody);
 
             // 스킵 버튼 (T-085): 맨 위 층의 세이프에어리어(SafeAreaFitter) 안 오른쪽 위 (1,1) 앵커 → 노치에 가리지 않는다.
             // 틀은 ui_btn_secondary (9-slice Border → Sliced, CmtImage.ApplySliced). 크기·여백은 대본 에셋 값.

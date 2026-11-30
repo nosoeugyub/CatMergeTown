@@ -270,9 +270,9 @@ namespace CatMergeTown.Hud
                 card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
                 card.Portrait.raycastTarget = false;
                 card.Portrait.gameObject.SetActive(false);
-                CmtText.SetAutoSize(card.RewardText, 16, 32);
+                CmtText.Fit(card.RewardText, TextSlots.OrderReward);
                 card.NpcText.alignment = TextAlignmentOptions.MidlineLeft;
-                CmtText.SetAutoSize(card.NpcText, 24, 40);
+                CmtText.Fit(card.NpcText, TextSlots.OrderNpcName);
                 card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.1f, 0.06f), new Vector2(0.9f, 0.36f),
                     deliverSprite, deliverColor, deliverLabel, 42, null, out var deliverText);
                 deliverText.fontStyle = FontStyles.Bold;
@@ -305,7 +305,7 @@ namespace CatMergeTown.Hud
                 slot.Icon = CmtImage.CreateIconImage(iconRt);
                 slot.Icon.raycastTarget = false;
                 slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.32f), new Vector2(0.95f, 0.92f)), "", 24, Color.black);
-                CmtText.SetAutoSize(slot.NameText, 10, 26);
+                CmtText.Fit(slot.NameText, TextSlots.OrderReqName);
                 // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.32f)), "", 30,
                     new Color(0.4f, 0.28f, 0.2f));

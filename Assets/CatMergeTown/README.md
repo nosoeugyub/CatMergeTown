@@ -49,6 +49,13 @@
 - TMP 는 TMP Settings 가 있어야 동작한다. EditMode 테스트를 돌리면 시작 전에 `CatMergeTownTestSetup` 이 `CatMergeTownFontSetup.EnsureReady()` 로
   빠진 것(TMP Essentials 를 `ThirdParty/TextMesh Pro` 에 직접 풀기·글자 목록·폰트 에셋·기본 폰트)만 채운다. 폰트 에셋이 있어도 넣을 수 있는 글자가 빠졌으면(문구 변경 등) 다시 만든다.
 
+## 글자 넘침 방지 (T-052)
+- `CmtText.Add` 로 만든 글자는 모두 자동 크기(TMP Auto Size)다: 정한 크기가 최대, `TextFitConfig` 기본 최소(크기 × 0.6, 바닥 18)까지 칸에 맞춰 줄어든다. 줄바꿈 켬.
+- 칸마다 다른 최소·최대는 `CmtText.Fit(text, TextSlots.X)` + `TextFitConfig.rules` 로만 정한다 (코드에 `SetAutoSize(…, 8, …)` 같은 숫자를 두지 않는다 — 테스트가 막는다).
+- 설정 에셋: 메뉴 `CatMergeTown/Setup/Text Fit Config` → `Resources/CatMergeTown/TextFitConfig.asset`. 없으면 코드 기본값(`TextFitConfig.DefaultRules`).
+- 확인: EditMode `TextOverflowTests` — 화면을 16:9~20:9 에 실제로 만들고 칸마다 들어갈 수 있는 데이터 문구(대사 12줄·주민 이름·증강 21종·아이템 이름·보상·튜토리얼·오프닝·로딩 문구)를 모두 넣어 `isTextOverflowing == false`, 글자 영역이 칸 안, 최소 크기 이상인지 본다.
+- 로딩 씬(`Loading.unity`)은 저장된 씬이라, 자동 크기를 씬에도 넣으려면 `CatMergeTown/Setup/Assemble Loading Scene` 을 한 번 다시 실행한다.
+
 ## 데이터 테이블 (메커닉 §3·§4)
 - 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
   필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`, `restore_stages`)은 있으면 읽는다.

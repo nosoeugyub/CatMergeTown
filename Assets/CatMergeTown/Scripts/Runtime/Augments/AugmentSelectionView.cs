@@ -568,7 +568,7 @@ namespace CatMergeTown.Augments
             // 안내 문구 (T-025): 카드와 리롤 버튼 사이. 켜면 카드 영역이 위로 줄어든다 (SetGuide).
             _guide = AdUi.Text(AdUi.Rect("Guide", _panel, new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.21f)), "", 30, Color.black);
             _guide.fontStyle = FontStyles.Bold;
-            CmtText.SetAutoSize(_guide, 20, 30);
+            CmtText.Fit(_guide, TextSlots.AugmentGuide);
             _guide.raycastTarget = false;
             _guide.gameObject.SetActive(false);
 
@@ -618,9 +618,10 @@ namespace CatMergeTown.Augments
             cv.Icon.raycastTarget = false;
             cv.Name = AdUi.Text(AdUi.Rect("Name", art, new Vector2(0.26f, 0.1f), new Vector2(0.74f, 0.28f)), "", 26, Color.black);
             cv.Name.fontStyle = FontStyles.Bold;
-            CmtText.SetAutoSize(cv.Name, 16, 26);
+            CmtText.Fit(cv.Name, TextSlots.AugmentCardName);
 
             cv.Desc = AdUi.Text(AdUi.Rect("Desc", cv.Root, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.49f)), "", 28, Color.black);
+            CmtText.Fit(cv.Desc, TextSlots.AugmentCardDesc);
             cv.Orders = AdUi.Text(AdUi.Rect("Orders", cv.Root, new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.24f)), "", 26, SubTextColor);
             cv.LockNote = AdUi.Text(AdUi.Rect("LockNote", cv.Root, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.13f)), "", 24, LockNoteColor);
             cv.LockNote.fontStyle = FontStyles.Bold;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CatMergeTown.Data;
 using CatMergeTown.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,7 +29,12 @@ namespace CatMergeTown.Board
         [SerializeField] private Color cellColorB = new Color(0.88f, 0.82f, 0.70f);
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
         [SerializeField] private Color itemColor = new Color(1f, 0.97f, 0.90f);
-        [Range(0.5f, 1f)] [SerializeField] private float pieceScale = 0.86f;
+        [Range(0.5f, 1f)] [SerializeField] private float pieceScale = DefaultPieceScale;
+
+        /// <summary>조각 크기 = 칸 × 이 값 (기본값). 글자 넘침 테스트(T-052)가 조각 이름 칸 크기를 계산할 때 쓴다.</summary>
+        public const float DefaultPieceScale = 0.86f;
+
+        public float PieceScale => pieceScale;
         [SerializeField] private Color highlightColor = new Color(1f, 0.6f, 0.1f);
 
         private RectTransform _rect;
@@ -457,18 +463,22 @@ namespace CatMergeTown.Board
         /// <summary>대체 아이콘인가 (그러면 이름 글자도 함께 보여 준다).</summary>
         public bool IsFallbackIcon(Sprite sprite) => Database?.Icons != null && Database.Icons.IsFallback(sprite);
 
-        private void AddLabel(RectTransform parent, string text)
+        private void AddLabel(RectTransform parent, string text) => CreatePieceLabel(parent, text);
+
+        /// <summary>조각 이름 글자 (아이콘이 없을 때). 칸 크기에 맞춰 줄어든다 (T-052 규칙 board.piece_label).</summary>
+        public static TMP_Text CreatePieceLabel(RectTransform parent, string text)
         {
             var go = new GameObject("Label", typeof(RectTransform));
-            go.layer = gameObject.layer;
+            go.layer = parent.gameObject.layer;
             var rt = go.GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var t = CmtText.Add(go, text, 40, Color.black);
-            CmtText.SetAutoSize(t, 8, 40);
+            CmtText.Fit(t, TextSlots.BoardPieceLabel);
             CmtText.SetTruncate(t);
+            return t;
         }
 
         private static void DestroySafe(Object o)

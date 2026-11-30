@@ -154,7 +154,7 @@ namespace CatMergeTown.Inventory
             var iconRt = NewRect("Icon", rt, new Vector2(0.14f, 0.26f), new Vector2(0.86f, 0.94f));
             CmtImage.CreateIconImage(iconRt.gameObject, icon, Color.clear).raycastTarget = false;
             var text = NewText(rt, "Label", label, new Vector2(0f, 0.02f), new Vector2(1f, 0.3f));
-            CmtText.SetAutoSize(text, 16, 30);
+            CmtText.Fit(text, TextSlots.InventoryBarLabel);
             text.fontStyle = FontStyles.Bold;
             text.color = Color.white;
             CmtText.SetOutline(text, new Color(0.35f, 0.2f, 0.1f), 0.2f);
@@ -494,7 +494,7 @@ namespace CatMergeTown.Inventory
         {
             var rt = NewRect(name, parent, anchorMin, anchorMax);
             var t = CmtText.Add(rt.gameObject, text, 44, Color.black);
-            CmtText.SetAutoSize(t, 8, 44);
+            CmtText.Fit(t, TextSlots.InventoryText);
             CmtText.SetTruncate(t);
             return t;
         }

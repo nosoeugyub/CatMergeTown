@@ -427,7 +427,7 @@ namespace CatMergeTown.Tutorial
             bg.raycastTarget = false;
             _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
                 new Color(0.25f, 0.18f, 0.14f, 1f));
-            CmtText.SetAutoSize(_text, 22, 36);
+            CmtText.Fit(_text, TextSlots.TutorialText);
             _text.raycastTarget = false;
 
             var plate = AdUi.Rect("NamePlate", _box, TutorialBoxLayout.NamePlateMin, TutorialBoxLayout.NamePlateMax);
