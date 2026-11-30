@@ -211,3 +211,9 @@
 - 설정 방법·구글 콘솔 준비물(패키지 이름·SHA-1): `Docs/T-057_구글로그인_설정방법.md`.
 - Java 플러그인 `Plugins/Android/CmtGoogleSignIn.androidlib` (play-services-auth) ↔ C# `Auth/GoogleAuthProvider` (Android 기기에서만, 에디터는 가짜 로그인). SDK 응답 변환은 `Auth/GoogleSignInResultMapper`.
 - 메뉴 `CatMergeTown/Android/Check Google Sign-In Setup` — 패키지 이름·플러그인 파일 점검과 SHA-1 확인 명령. 설정 화면에 로그인한 사용자 ID 줄(`AuthUserId`)이 나온다.
+
+## Apple 로그인 iOS (T-058)
+- 설정 방법·Apple 개발자 계정 준비물: `Docs/T-058_Apple로그인_설정방법.md`.
+- 네이티브 플러그인 `Plugins/iOS/CmtAppleSignIn.mm` (AuthenticationServices, 외부 패키지 없음) ↔ C# `Auth/AppleAuthProvider` (`IosAppleSignInBridge`, iOS 기기에서만). 응답 변환은 `Auth/AppleSignInResultMapper`.
+- Xcode 후처리(`Editor/CatMergeTownAppleSignInSetup`, iOS 빌드 대상일 때만 컴파일): AuthenticationServices.framework 연결 + 권한 파일에 `com.apple.developer.applesignin = [Default]`.
+- 메뉴 `CatMergeTown/iOS/Check Apple Sign-In Setup` · `Switch Build Target To iOS` · `Build Xcode Project` (명령줄 `CatMergeTownAppleSignInSetup.BuildIOS`). iOS 설정 화면 버튼 = [Apple 로그인] [구글 로그인].

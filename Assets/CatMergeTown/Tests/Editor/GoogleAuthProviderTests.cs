@@ -191,7 +191,8 @@ namespace CatMergeTown.Tests
 
             Assert.IsInstanceOf<FakeAuthProvider>(AuthProviderSelector.CreateFor(RuntimePlatform.Android, true)[0]);
             foreach (var p in AuthProviderSelector.CreateFor(RuntimePlatform.IPhonePlayer, false))
-                Assert.IsInstanceOf<UnlinkedNativeAuthProvider>(p, "iOS 는 이번 작업 범위 밖");
+                if (p.Kind == AuthProviderKind.Google)
+                    Assert.IsInstanceOf<UnlinkedNativeAuthProvider>(p, "iOS 구글은 T-057 범위 밖 (Apple 은 T-058)");
         }
 
         // ───────── 완료 기준 1 보조: Android 빌드 설정 ─────────

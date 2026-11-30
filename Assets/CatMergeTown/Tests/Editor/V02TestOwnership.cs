@@ -88,6 +88,7 @@ namespace CatMergeTown.Tests
             ["SaveTests"] = new Owner(V02Area.게임시스템, "T-019"),
             ["AuthServiceTests"] = new Owner(V02Area.게임시스템, "T-056"),
             ["GoogleAuthProviderTests"] = new Owner(V02Area.게임시스템, "T-057"),
+            ["AppleAuthProviderTests"] = new Owner(V02Area.게임시스템, "T-058"),
             ["BoardScreenHudTests"] = new Owner(V02Area.게임시스템, "T-020·T-088"),
             ["LobbyTests"] = new Owner(V02Area.게임시스템, "T-021·T-089"),
             ["VillageCompleteScreenTests"] = new Owner(V02Area.게임시스템, "T-022"),

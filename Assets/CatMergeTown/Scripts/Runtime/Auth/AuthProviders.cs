@@ -62,7 +62,7 @@ namespace CatMergeTown.Auth
 
     /// <summary>
     /// 아직 SDK 가 연결되지 않은 로그인 자리 (T-056). 항상 "쓸 수 없음"을 돌려준다.
-    /// T-057 부터 Android 구글은 GoogleAuthProvider 를 쓰고, iOS 구글·Apple 은 아직 이 자리다.
+    /// T-057 부터 Android 구글은 GoogleAuthProvider, T-058 부터 iOS Apple 은 AppleAuthProvider 를 쓰고, iOS 구글은 아직 이 자리다.
     /// </summary>
     public sealed class UnlinkedNativeAuthProvider : IAuthProvider
     {
@@ -100,12 +100,14 @@ namespace CatMergeTown.Auth
 
         /// <summary>
         /// 이 플랫폼에서 쓸 제공자. T-057: Android 기기(에디터 아님)의 구글 = 실제 구글 로그인 SDK.
-        /// iOS 구글·Apple 은 아직 SDK 미연결 자리.
+        /// T-058: iOS 기기의 Apple = 실제 Sign in with Apple. iOS 구글은 아직 SDK 미연결 자리.
         /// </summary>
         public static IAuthProvider Create(AuthProviderKind kind, RuntimePlatform platform, bool isEditor)
         {
             if (kind == AuthProviderKind.Google && platform == RuntimePlatform.Android && !isEditor)
                 return new GoogleAuthProvider(new AndroidGoogleSignInBridge());
+            if (kind == AuthProviderKind.Apple && platform == RuntimePlatform.IPhonePlayer && !isEditor)
+                return new AppleAuthProvider(new IosAppleSignInBridge());
             return Create(kind);
         }
 
