@@ -31,6 +31,13 @@ namespace CatMergeTown.Hud
         public static float RestoreFill(int pct) => ClampPct(pct) / 100f;
 
         /// <summary>요구 수량 표기 "보드 개수/요구 개수" (보드 개수는 요구 개수에서 자른다).</summary>
+        /// <summary>주문 카드 보상 표기 (T-087): "골드 +10" / 에너지도 있으면 "골드 +10 에너지 +2".</summary>
+        public static string OrderReward(int gold, int energy)
+        {
+            var text = $"골드 +{Math.Max(0, gold)}";
+            return energy > 0 ? $"{text} 에너지 +{energy}" : text;
+        }
+
         public static string ReqCount(int onBoard, int required) => $"{Math.Min(Math.Max(0, onBoard), required)}/{required}";
 
         private static int ClampPct(int pct) => Math.Max(0, Math.Min(100, pct));

@@ -37,6 +37,15 @@ namespace CatMergeTown.Tests
             MuteCalls++;
         }
 
+        public float BgmVolume = -1f;
+        public float SfxVolume = -1f;
+
+        public void SetVolumes(float bgm, float sfx)
+        {
+            BgmVolume = bgm;
+            SfxVolume = sfx;
+        }
+
         public void Tick(float unscaledDt) { }
 
         public int Count(SfxEvent evt) => Sfx.FindAll(e => e == evt).Count;

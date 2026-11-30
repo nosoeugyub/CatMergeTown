@@ -73,21 +73,24 @@ namespace CatMergeTown.Tutorial
 
         public Color highlightColor = new Color(1f, 0.85f, 0.2f, 1f);
 
-        [Header("안내 상자 배치 (T-049, 안전 영역 비율 — UI 배치 값)")]
+        [Header("안내 상자 배치 (T-090 위치 · T-049 안전 영역 비율 — UI 배치 값)")]
         [Tooltip("안내 상자 가로 범위 (안전 영역 너비 비율, x = 왼쪽, y = 오른쪽)")]
         public Vector2 boxX = new Vector2(0.06f, 0.94f);
 
         [Tooltip("안내 상자 높이 (안전 영역 높이 비율)")]
         [Range(0.05f, 0.3f)] public float boxHeight = 0.1f;
 
-        [Tooltip("이름표가 상자 위로 튀어나오는 정도 (상자 높이 비율)")]
-        [Range(0f, 1f)] public float namePlateOverhang = 0.3f;
+        [Tooltip("보드 단계(생산기·머지·납품) 안내 상자 아래쪽 위치: 보드 맨 아래(하단 바 바로 위) (T-090)")]
+        [Range(0f, 1f)] public float boxBottomY = 0.10f;
 
-        [Tooltip("보드 단계(주문·생산기·머지·납품) 안내 상자 아래쪽 위치 후보. 앞에서부터, 강조 대상·손가락과 겹치지 않는 첫 후보를 쓴다")]
-        public float[] boxYBoardSteps = { 0.42f, 0.78f, 0.02f };
+        [Tooltip("주문 소개 단계, 또는 강조 칸이 보드 맨 아래에 있을 때 안내 상자 아래쪽 위치: 주문 카드 바로 아래 (T-090)")]
+        [Range(0f, 1f)] public float boxUnderOrdersY = 0.44f;
 
-        [Tooltip("복구율 단계 안내 상자 아래쪽 위치 후보 (위쪽 대표 장소 아래)")]
-        public float[] boxYRestoreStep = { 0.58f, 0.42f };
+        [Tooltip("복구율 단계 안내 상자 아래쪽 위치: 위쪽 대표 장소 아래 (T-090)")]
+        [Range(0f, 1f)] public float boxRestoreY = 0.58f;
+
+        [Tooltip("강조 칸 아래쪽이 (보드 맨 아래 상자 위 + 이 여유) 보다 낮으면 상자를 주문 카드 아래로 옮긴다 (T-090)")]
+        [Range(0f, 0.1f)] public float boxBottomClearance = 0.01f;
 
         public static List<VillageHint> DefaultEntryHints() => new List<VillageHint>
         {

@@ -27,8 +27,9 @@ namespace CatMergeTown.Tests
     /// 16:9 · 18:9 · 19.5:9 · 20:9 (LayoutRatio.All, 노치·홈 바 안전 영역 포함)에서
     ///   - 버튼·카드·대사 창이 안전 영역 안에 있고 서로 겹치지 않는다
     ///   - 증강 카드 3장(테두리 포함)이 화면 가로 안에 다 들어간다
-    ///   - 배경·덮개(FullBleedRect)와 배경 그림(Envelope)이 화면 전체를 빈 여백 없이 덮는다 (스크린샷: CatMergeTown/QA/Capture Layout Screenshots)
-    /// 사각형은 앵커·오프셋으로 계산한다 (SafeAreaMath.RectIn) — Game 뷰 크기·Canvas 갱신과 상관없이 같은 값.
+    ///   - 배경·덮개(FullBleedRect)와 배경 그림(Envelope)이 화면 전체를 빈 여백 없이 덮는다
+    /// main 의 T-087(타이틀 "화면을 터치하여 시작" 숨쉬기 문구)·T-090(튜토리얼 상자 위치 규칙) 위에서 확인한다.
+    /// 사각형은 앵커·오프셋으로 계산한다 (SafeAreaMath.RectIn) — Game 뷰 크기·Canvas 갱신·그래픽 장치(-nographics)와 상관없이 같은 값.
     /// </summary>
     public class ScreenAnchoringTests
     {
@@ -142,7 +143,7 @@ namespace CatMergeTown.Tests
         // ───────── 타이틀 ─────────
 
         [TestCaseSource(nameof(Ratios))]
-        public void Title_StartButtonAndTitle_InsideSafeArea_BackgroundFillsScreen(LayoutRatio ratio)
+        public void Title_TitleAndTapHint_InsideSafeArea_BackgroundFillsScreen(LayoutRatio ratio)
         {
             var s = Stage(ratio);
             var root = s.AddScreenRoot("Title");
@@ -154,9 +155,13 @@ namespace CatMergeTown.Tests
             view.Show();
 
             var t = Find(root, TitleScreenView.RootName);
-            AssertInsideSafeAndApart(s, "타이틀", ("Title", Find(t, "Title")), ("StartButton", Find(t, "StartButton")));
+            AssertInsideSafeAndApart(s, "타이틀",
+                ("Title", Find(t, "Title")), ("TapToStart", Find(t, TitleScreenView.TapHintName)));
+            Assert.IsNotNull(Find(t, TitleScreenView.TapHintName).GetComponent<BreathingGraphic>(), "T-087 숨쉬기 문구 유지");
             AssertCoversScreen(s, "타이틀 바탕", Find(t, TitleScreenView.BackgroundName));
             AssertCoversScreen(s, "타이틀 배경 그림(Envelope)", Find(t, TitleScreenView.BackgroundName + "/Art"));
+            Assert.AreSame(Find(t, TitleScreenView.BackgroundName).gameObject, view.TapArea.gameObject,
+                "화면 아무 곳 터치(T-066) = 노치·홈 바 아래까지 덮는 배경");
         }
 
         // ───────── 로비 ─────────
@@ -363,6 +368,8 @@ namespace CatMergeTown.Tests
             view.Config = config;
             view.Play();
             Assert.IsTrue(view.IsShowingCut);
+            // T-085 SKIP 버튼은 자체 SafeAreaFitter 안에 있다. 화면 루트(안전 영역) 안에서 한 번 더 줄어드는 경우(가장 안쪽)로 맞춘다.
+            view.SkipSafeArea.ApplySafeArea(ratio.SafeArea, ratio.Screen);
 
             var o = Find(root, OpeningView.RootName);
             AssertInsideSafeAndApart(s, "오프닝", ("TextBox", view.TextBoxRect), ("SkipButton", view.SkipButtonRect));
@@ -398,17 +405,25 @@ namespace CatMergeTown.Tests
             return c;
         }
 
-        /// <summary>튜토리얼이 가리키는 대상 후보: 주문 카드 줄(납품 버튼 포함) · 보드 칸 전부(생산기·밀) · 복구율 표시.</summary>
-        private static IEnumerable<(string name, Rect rect, bool restore)> TutorialTargets(BoardScreenLayoutConfig layout, Vector2 safe,
+        /// <summary>
+        /// 단계별 튜토리얼 대상 (T-088 보드 화면 배치 기준): 주문 소개·납품 = 주문 카드 줄, 생산기 탭·머지 = 보드 칸 전부, 복구율 = HUD 복구율.
+        /// </summary>
+        private static IEnumerable<(TutorialStep step, string name, Rect rect)> TutorialTargets(BoardScreenLayoutConfig layout, Vector2 safe,
             Vector2Int boardSize)
         {
-            yield return ("주문 패널", BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe), false);
+            var orders = BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe);
+            yield return (TutorialStep.OrderIntro, "주문 카드", orders);
+            yield return (TutorialStep.Deliver, "납품 버튼(주문 카드 줄)", orders);
             var grid = BoardScreenLayout.GetBoardGridRect(layout, safe, boardSize.x, boardSize.y);
             var cell = new Vector2(grid.width / boardSize.x, grid.height / boardSize.y);
             for (int x = 0; x < boardSize.x; x++)
                 for (int y = 0; y < boardSize.y; y++)
-                    yield return ($"보드 칸 ({x},{y})", new Rect(grid.min + new Vector2(x * cell.x, y * cell.y), cell), false);
-            yield return ("복구율", BoardScreenLayout.GetHudItemRect(layout, layout.hudRestoreX, safe), true);
+                {
+                    var r = new Rect(grid.min + new Vector2(x * cell.x, y * cell.y), cell);
+                    yield return (TutorialStep.TapGenerator, $"생산기 칸 ({x},{y})", r);
+                    yield return (TutorialStep.Merge, $"머지 칸 ({x},{y})", r);
+                }
+            yield return (TutorialStep.RestoreFx, "복구율", BoardScreenLayout.GetHudItemRect(layout, layout.hudRestoreX, safe));
         }
 
         [TestCaseSource(nameof(Ratios))]
@@ -423,50 +438,114 @@ namespace CatMergeTown.Tests
             var safeRect = new Rect(Vector2.zero, safe);
 
             var problems = new List<string>();
-            foreach (var (name, target, restore) in TutorialTargets(layout, safe, boardSize))
+            foreach (var (step, name, target) in TutorialTargets(layout, safe, boardSize))
             {
-                var avoid = TutorialBoxLayout.AvoidRect(target, withFinger: !restore);
-                var candidates = restore ? script.boxYRestoreStep : script.boxYBoardSteps;
-                float y = TutorialBoxLayout.ChooseY(script, candidates, safe, avoid);
-                var box = TutorialBoxLayout.BoxBounds(script, y, safe);
-                if (!SafeAreaMath.Contains(safeRect, box, Eps)) problems.Add($"{name}: 상자 {Describe(box)} 가 안전 영역 밖");
-                if (SafeAreaMath.Overlaps(box, avoid, Eps)) problems.Add($"{name}: 상자 {Describe(box)} 가 대상·손가락 {Describe(avoid)} 을 가린다");
+                bool finger = step != TutorialStep.RestoreFx;
+                bool namePlate = step == TutorialStep.OrderIntro; // 이름표는 말하는 사람이 있는 주문 소개에서만 보인다
+                var highlightMax = TutorialBoxLayout.HighlightRect(target);
+                var fingerRect = TutorialBoxLayout.FingerRect(target);
+
+                // 강조 테두리는 맥박친다 → 가장 작을 때·클 때 고른 자리 모두 확인한다.
+                foreach (float pulse in new[] { -1f, 1f })
+                {
+                    var size = target.size * (1f + pulse * TutorialBoxLayout.HighlightPulse) + TutorialBoxLayout.HighlightPadding;
+                    float highlightBottom01 = (target.center.y - size.y * 0.5f) / safe.y;
+                    float y = TutorialBoxLayout.ChooseY(script, step, highlightBottom01);
+
+                    var parts = new List<(string, Rect)> { ("상자", TutorialBoxLayout.BoxRect(script, y, safe)) };
+                    if (namePlate) parts.Add(("이름표", TutorialBoxLayout.NamePlateRect(script, y, safe)));
+                    foreach (var (part, r) in parts)
+                    {
+                        if (!SafeAreaMath.Contains(safeRect, r, Eps)) problems.Add($"{step} {name}: {part} {Describe(r)} 가 안전 영역 밖");
+                        if (SafeAreaMath.Overlaps(r, highlightMax, Eps))
+                            problems.Add($"{step} {name}: {part} {Describe(r)} 가 강조 대상 {Describe(highlightMax)} 을 가린다");
+                        if (finger && SafeAreaMath.Overlaps(r, fingerRect, Eps))
+                            problems.Add($"{step} {name}: {part} {Describe(r)} 가 손가락 {Describe(fingerRect)} 을 가린다");
+                    }
+                }
             }
             Assert.IsEmpty(problems, $"[{ratio.Name}] 튜토리얼 안내 상자:\n" + string.Join("\n", problems));
         }
 
+        [Test]
+        public void Tutorial_BoxPositions_KeepMainT090Values()
+        {
+            // T-090 (main, 성엽님): 주문 소개 = 주문 카드 바로 아래 0.44, 보드 단계 = 보드 맨 아래 0.10 (강조 칸이 걸리면 0.44),
+            // 복구율 = 0.58, 상자 높이 0.1, 가로 0.06~0.94.
+            var script = ScriptableObject.CreateInstance<TutorialScript>();
+            _cleanup.Add(script);
+            Assert.AreEqual(0.44f, TutorialBoxLayout.ChooseY(script, TutorialStep.OrderIntro, 0.6f), 1e-5f);
+            Assert.AreEqual(0.10f, TutorialBoxLayout.ChooseY(script, TutorialStep.Merge, 0.5f), 1e-5f);
+            Assert.AreEqual(0.10f, TutorialBoxLayout.ChooseY(script, TutorialStep.TapGenerator, null), 1e-5f);
+            Assert.AreEqual(0.44f, TutorialBoxLayout.ChooseY(script, TutorialStep.Merge, 0.15f), 1e-5f, "강조 칸이 보드 맨 아래");
+            Assert.AreEqual(0.44f, TutorialBoxLayout.ChooseY(script, TutorialStep.Deliver, 0.205f), 1e-5f, "0.10 + 0.1 + 0.01 보다 낮음");
+            Assert.AreEqual(0.58f, TutorialBoxLayout.ChooseY(script, TutorialStep.RestoreFx, 0.05f), 1e-5f);
+            TutorialBoxLayout.BoxAnchors(script, 0.10f, out var min, out var max);
+            Assert.AreEqual(new Vector2(0.06f, 0.10f), min);
+            Assert.AreEqual(new Vector2(0.94f, 0.20f), max);
+
+            var shipped = AssetDatabase.LoadAssetAtPath<TutorialScript>(CatMergeTownTutorialSetup.ScriptPath);
+            if (shipped != null)
+            {
+                Assert.AreEqual(0.10f, shipped.boxBottomY, 1e-5f, "출시 대본 에셋도 T-090 값");
+                Assert.AreEqual(0.44f, shipped.boxUnderOrdersY, 1e-5f);
+                Assert.AreEqual(0.58f, shipped.boxRestoreY, 1e-5f);
+                Assert.AreEqual(0.1f, shipped.boxHeight, 1e-5f);
+            }
+        }
+
+        /// <summary>보드 화면(SafeAreaRoot) 위에 대상 사각형(안전 영역 왼쪽 아래 기준)을 만든다.</summary>
+        private static RectTransform AddTarget(RectTransform boardRoot, string name, Rect rect)
+        {
+            var target = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            target.SetParent(boardRoot, false);
+            target.anchorMin = target.anchorMax = Vector2.zero;
+            target.pivot = Vector2.zero;
+            target.anchoredPosition = rect.position;
+            target.sizeDelta = rect.size;
+            return target;
+        }
+
         [TestCaseSource(nameof(Ratios))]
-        public void Tutorial_View_PlacesBoxAwayFromTarget_TapCatcherFillsScreen(LayoutRatio ratio)
+        public void Tutorial_View_BoxAndNamePlate_InsideSafeArea_NotCoveringTargetOrFinger_TapCatcherFillsScreen(LayoutRatio ratio)
         {
             var s = Stage(ratio);
             var script = ShippedTutorialScript(_cleanup);
             var layout = ShippedBoardLayout(_cleanup);
-
-            // 보드 화면(SafeAreaRoot) 위 대상: 안내 상자 기본 자리와 겹치는 보드 칸 하나 + 주문 패널
-            var boardRoot = s.AddScreenRoot("SafeAreaRoot");
+            var gameConfig = AssetDatabase.LoadAssetAtPath<GameConfig>(CatMergeTownDataAssets.GameConfigPath);
+            var boardSize = gameConfig != null ? gameConfig.BoardSize : new Vector2Int(7, 7);
             var safe = s.SafeArea.size;
-            float defaultY = script.boxYBoardSteps[0];
-            var cellRect = new Rect(safe.x * 0.45f, safe.y * (defaultY + script.boxHeight * 0.25f), 150f, 150f);
-            var target = new GameObject("TargetCell", typeof(RectTransform)).GetComponent<RectTransform>();
-            target.SetParent(boardRoot, false);
-            target.anchorMin = target.anchorMax = Vector2.zero;
-            target.pivot = Vector2.zero;
-            target.anchoredPosition = cellRect.position;
-            target.sizeDelta = cellRect.size;
+
+            var boardRoot = s.AddScreenRoot("SafeAreaRoot");
+            var grid = BoardScreenLayout.GetBoardGridRect(layout, safe, boardSize.x, boardSize.y);
+            var cell = new Vector2(grid.width / boardSize.x, grid.height / boardSize.y);
+            var cases = new (TutorialStep step, string speaker, RectTransform target)[]
+            {
+                (TutorialStep.OrderIntro, "빵집 주인", AddTarget(boardRoot, "OrderCard", BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe))),
+                (TutorialStep.Merge, "", AddTarget(boardRoot, "BottomCell", new Rect(grid.min, cell))),                       // 보드 맨 아래 칸 → 상자는 주문 카드 아래
+                (TutorialStep.TapGenerator, "", AddTarget(boardRoot, "MiddleCell", new Rect(grid.center - cell * 0.5f, cell))), // 가운데 칸 → 상자는 보드 맨 아래
+                (TutorialStep.RestoreFx, "", AddTarget(boardRoot, "Restore", BoardScreenLayout.GetHudItemRect(layout, layout.hudRestoreX, safe))),
+            };
 
             var guideRoot = s.AddScreenRoot(CatMergeTownTutorialSetup.ObjectName);
             var view = guideRoot.gameObject.AddComponent<TutorialGuideView>();
             view.Script = script;
-            view.ShowLayoutPreview("빵집 주인", "밀 2개를 겹쳐서 밀가루를 만들어요.", target);
-
-            var box = s.RectOf(view.BoxRect);
-            var plate = s.RectOf(view.NamePlateRect);
-            var targetRect = s.RectOf(target);
-            AssertInsideSafeAndApart(s, "튜토리얼", ("Box", view.BoxRect), ("TargetCell", target));
-            AssertInsideSafeAndApart(s, "튜토리얼 이름표", ("NamePlate", view.NamePlateRect), ("TargetCell", target));
-            Assert.IsFalse(SafeAreaMath.Overlaps(box, s.RectOf(view.FingerRect), Eps), $"[{ratio.Name}] 상자가 손가락을 가린다");
-            Assert.IsFalse(SafeAreaMath.Overlaps(plate, s.RectOf(view.FingerRect), Eps), $"[{ratio.Name}] 이름표가 손가락을 가린다");
-            Assert.IsFalse(SafeAreaMath.Overlaps(box, targetRect, Eps));
+            foreach (var (step, speaker, target) in cases)
+            {
+                view.ShowLayoutPreview(step, speaker, "안내 문구", target);
+                // 강조 테두리는 대상보다 조금 크게 그려져 안전 영역 밖으로 나갈 수 있다 → 상자·이름표만 안전 영역 검사, 강조·손가락과는 겹침 검사.
+                var parts = new List<(string name, RectTransform rt)> { ("Box", view.BoxRect) };
+                if (view.NamePlateRect.gameObject.activeSelf) parts.Add(("NamePlate", view.NamePlateRect));
+                foreach (var (name, rt) in parts)
+                {
+                    AssertInsideSafeAndApart(s, $"튜토리얼 {step} {name}", (name, rt));
+                    var r = s.RectOf(rt);
+                    Assert.IsFalse(SafeAreaMath.Overlaps(r, s.RectOf(view.HighlightRect), Eps), $"[{ratio.Name}] {step}: {name} 가 강조 대상을 가린다");
+                    if (view.FingerRect.gameObject.activeSelf)
+                        Assert.IsFalse(SafeAreaMath.Overlaps(r, s.RectOf(view.FingerRect), Eps), $"[{ratio.Name}] {step}: {name} 가 손가락을 가린다");
+                }
+            }
+            Assert.IsFalse(view.NamePlateRect.gameObject.activeSelf, "마지막(복구율) 단계는 이름표 없음");
             AssertCoversScreen(s, "튜토리얼 탭 덮개", Find(guideRoot, TutorialGuideView.OverlayObjectName + "/TapCatcher"));
         }
     }

@@ -34,9 +34,12 @@ namespace CatMergeTown.Hud
             float bottom, top;
             switch (region)
             {
-                case BoardScreenRegion.Board: bottom = 0f; top = c.boardTop; break;
-                case BoardScreenRegion.Inventory: bottom = c.boardTop; top = c.inventoryTop; break;
-                case BoardScreenRegion.Orders: bottom = c.inventoryTop; top = c.ordersTop; break;
+                case BoardScreenRegion.Board: bottom = c.inventoryAtBottom ? c.inventoryHeight : 0f; top = c.boardTop; break;
+                case BoardScreenRegion.Inventory:
+                    bottom = c.inventoryAtBottom ? 0f : c.boardTop;
+                    top = c.inventoryAtBottom ? c.inventoryHeight : c.inventoryTop;
+                    break;
+                case BoardScreenRegion.Orders: bottom = c.OrdersBottom; top = c.ordersTop; break;
                 case BoardScreenRegion.Restore: bottom = c.ordersTop; top = c.restoreTop; break;
                 default: bottom = c.restoreTop; top = 1f; break;
             }

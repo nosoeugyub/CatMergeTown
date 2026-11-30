@@ -51,7 +51,7 @@ namespace CatMergeTown.Editor
     }
 
     /// <summary>
-    /// 화면 하나를 비율별로 올려 보는 임시 캔버스 (T-049 레이아웃 테스트·스크린샷 공용).
+    /// 화면 하나를 비율별로 올려 보는 임시 캔버스 (T-049 레이아웃 테스트). 그리지 않으므로 -nographics 에서도 같은 값이 나온다.
     /// World Space Canvas 를 캔버스 크기 그대로 두어(CanvasScaler 결과와 같은 크기) Game 뷰 크기와 상관없이 같은 값이 나온다.
     /// 화면 루트는 메인 씬과 같이 캔버스 바로 아래 + SafeAreaFitter(흉내 낸 안전 영역).
     /// </summary>

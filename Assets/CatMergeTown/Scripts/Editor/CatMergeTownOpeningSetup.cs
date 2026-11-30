@@ -170,9 +170,32 @@ namespace CatMergeTown.Editor
             // 천둥 효과음 자리 (T-083): 파일이 생기면 연결, 없으면 null → 소리 없이 번쩍임만.
             if (relink || asset.thunderClip == null) asset.thunderClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ThunderClipPath);
 
+            WarnIfCutOffSpec(asset);
+
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             return asset;
+        }
+
+        /// <summary>오프닝 컷 규격 (규격표 §5): 세로 전체 화면 1080 x 1920.</summary>
+        public static readonly Vector2Int CutSize = new Vector2Int(1080, 1920);
+
+        /// <summary>Art/Opening 컷 그림이 비었거나 1080x1920 이 아니면 경고를 남긴다 (T-086). 보드 배경 컷은 보드 배경 규격이라 빼고 본다.</summary>
+        private static void WarnIfCutOffSpec(OpeningScript asset)
+        {
+            for (int i = 0; i < asset.pages.Count; i++)
+            {
+                var page = asset.pages[i];
+                if (page == null || page.useBoardBackground) continue;
+                if (page.cut == null)
+                {
+                    Debug.LogWarning($"[CatMergeTown] 오프닝 컷 {i + 1} 그림이 없어 텍스트로 나온다 ({(i < CutPaths.Length ? CutPaths[i] : "-")})");
+                    continue;
+                }
+                var tex = page.cut.texture;
+                if (tex != null && (tex.width != CutSize.x || tex.height != CutSize.y))
+                    Debug.LogWarning($"[CatMergeTown] 오프닝 컷 {i + 1} 그림 크기 {tex.width}x{tex.height} ≠ 규격 {CutSize.x}x{CutSize.y} ({AssetDatabase.GetAssetPath(page.cut)})");
+            }
         }
 
         /// <summary>캔버스 아래에 Opening 오브젝트를 만들고 참조를 맞춘다. 이미 있으면 설정만 다시 맞춘다.</summary>

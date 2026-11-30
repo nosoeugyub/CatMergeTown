@@ -232,37 +232,32 @@ namespace CatMergeTown.Tutorial
             _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
 
             HighlightTarget = FindTarget(step);
-            bool finger = step != TutorialStep.RestoreFx;
-            PlaceHighlight(HighlightTarget, finger);
-            PlaceBox(step, HighlightTarget, finger);
+            PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
+            PlaceBox(step);
         }
 
         /// <summary>
-        /// QA 캡처·레이아웃 테스트용 (T-049): 튜토리얼 진행과 상관없이 target 을 강조하고 안내 상자를 배치해 보여 준다.
-        /// restoreStep = 복구율 단계 배치(손가락 없음). 플레이 중에는 다음 Refresh 가 실제 진행 상태로 되돌린다.
+        /// 레이아웃 테스트용 (T-049): 튜토리얼 진행과 상관없이 step 단계처럼 target 을 강조하고 안내 상자를 배치해 보여 준다.
+        /// 플레이 중에는 다음 Refresh 가 실제 진행 상태로 되돌린다.
         /// </summary>
-        public void ShowLayoutPreview(string speaker, string text, RectTransform target, bool restoreStep = false)
+        public void ShowLayoutPreview(TutorialStep step, string speaker, string text, RectTransform target)
         {
             BuildUi();
             _root.gameObject.SetActive(true);
             _text.text = text ?? "";
             _speaker.text = speaker ?? "";
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
-            _tapCatcher.gameObject.SetActive(true);
+            _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
             HighlightTarget = target;
-            bool finger = !restoreStep;
-            PlaceHighlight(target, finger);
-            PlaceBox(restoreStep ? TutorialStep.RestoreFx : TutorialStep.Merge, target, finger);
+            PlaceHighlight(target, step != TutorialStep.RestoreFx);
+            PlaceBox(step);
         }
 
-        /// <summary>안내 상자 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
+        /// <summary>안내 상자·이름표·손가락·강조 테두리 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
         public RectTransform BoxRect => _box;
-
-        /// <summary>안내 상자 + 이름표 (T-049 레이아웃 확인용).</summary>
         public RectTransform NamePlateRect => _speaker != null ? (RectTransform)_speaker.transform.parent : null;
-
-        /// <summary>손가락 RectTransform (T-049 레이아웃 확인용).</summary>
         public RectTransform FingerRect => _finger;
+        public RectTransform HighlightRect => _highlight;
 
         private string IntroSpeaker()
         {
@@ -348,27 +343,24 @@ namespace CatMergeTown.Tutorial
         // anchoredPosition 은 부모 가운데 기준 → InverseTransformPoint(피벗 기준) 와 맞춘다.
         private Vector2 RootCenterOffset() => _root.rect.center;
 
-        /// <summary>대상 사각형 (안전 영역 = 튜토리얼 화면 루트 왼쪽 아래 기준).</summary>
-        private Rect? TargetRectInRoot(RectTransform target)
+        private void PlaceBox(TutorialStep step)
         {
-            if (target == null) return null;
-            var corners = new Vector3[4];
-            target.GetWorldCorners(corners);
-            Vector2 origin = _root.rect.min;
-            Vector2 min = (Vector2)_root.InverseTransformPoint(corners[0]) - origin;
-            Vector2 max = (Vector2)_root.InverseTransformPoint(corners[2]) - origin;
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
-
-        private void PlaceBox(TutorialStep step, RectTransform target, bool finger)
-        {
-            // 보드(아래)·주문 패널을 가리지 않게 화면 가운데쯤. 복구율 단계는 위쪽 대표 장소 아래.
-            // T-049: 후보 위치 중 강조 대상·손가락과 겹치지 않는 첫 자리 (TutorialScript.boxYBoardSteps / boxYRestoreStep).
+            // T-090: 보드가 주문 카드 바로 아래로 올라와 가운데(0.42)에 두면 강조 칸·화살표를 가린다.
+            //  - 주문 소개: 주문 카드 바로 아래
+            //  - 보드 단계: 보드 맨 아래(하단 바 바로 위). 강조 칸이 그 높이에 있으면 주문 카드 바로 아래로
+            //  - 복구율 단계: 위쪽 대표 장소 아래 (그대로)
+            // 위치 값은 TutorialScript(boxBottomY 0.10 · boxUnderOrdersY 0.44 · boxRestoreY 0.58 · boxHeight 0.1), 규칙은 TutorialBoxLayout.ChooseY.
+            // 앵커는 안전 영역(튜토리얼 화면 루트) 비율이라 16:9~20:9 어디서나 안전 영역 안에 있다 (T-049).
             var s = Script;
-            var candidates = step == TutorialStep.RestoreFx ? s.boxYRestoreStep : s.boxYBoardSteps;
-            var t = TargetRectInRoot(target);
-            Rect? avoid = t.HasValue ? TutorialBoxLayout.AvoidRect(t.Value, finger) : (Rect?)null;
-            float y = TutorialBoxLayout.ChooseY(s, candidates, _root.rect.size, avoid);
+            float? highlightBottom = null;
+            float height = _root != null ? _root.rect.height : 0f;
+            if (_highlight.gameObject.activeSelf && height > 1f)
+            {
+                float cy = 0.5f + _highlight.anchoredPosition.y / height;
+                float half = _highlight.sizeDelta.y * 0.5f / height;
+                highlightBottom = cy - half;
+            }
+            float y = TutorialBoxLayout.ChooseY(s, step, highlightBottom);
             TutorialBoxLayout.BoxAnchors(s, y, out var min, out var max);
             _box.anchorMin = min;
             _box.anchorMax = max;
@@ -430,8 +422,7 @@ namespace CatMergeTown.Tutorial
                 arrow.outlineWidth = 0.2f;
             }
 
-            TutorialBoxLayout.BoxAnchors(s, s.boxYBoardSteps != null && s.boxYBoardSteps.Length > 0 ? s.boxYBoardSteps[0] : 0.42f,
-                out var boxMin, out var boxMax);
+            TutorialBoxLayout.BoxAnchors(s, s.boxBottomY, out var boxMin, out var boxMax);
             _box = AdUi.Rect("Box", _root, boxMin, boxMax);
             var bg = CmtImage.CreateSlicedImage(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f)); // ui_panel: Sliced
             bg.raycastTarget = false;
@@ -440,7 +431,7 @@ namespace CatMergeTown.Tutorial
             CmtText.SetAutoSize(_text, 22, 36);
             _text.raycastTarget = false;
 
-            var plate = AdUi.Rect("NamePlate", _box, new Vector2(0.03f, 0.9f), new Vector2(0.4f, 1.3f));
+            var plate = AdUi.Rect("NamePlate", _box, TutorialBoxLayout.NamePlateMin, TutorialBoxLayout.NamePlateMax);
             CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false; // 이름표 띠 (단색)
             _speaker = AdUi.Text(AdUi.Stretch("Name", plate), "", 30, Color.white);
             _speaker.raycastTarget = false;

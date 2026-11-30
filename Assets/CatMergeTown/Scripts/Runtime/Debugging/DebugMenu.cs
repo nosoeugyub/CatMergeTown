@@ -1,3 +1,4 @@
+using CatMergeTown.Audio;
 using CatMergeTown.Playtest;
 using CatMergeTown.Timing;
 using UnityEngine;
@@ -110,7 +111,7 @@ namespace CatMergeTown.Debugging
                 if (IsOpen) Close(); else Open();
             }
 
-            if (IsOpen) DrawPanel(service, new Rect(left + 20f, top + 100f, width - 40f, 980f));
+            if (IsOpen) DrawPanel(service, new Rect(left + 20f, top + 100f, width - 40f, 1500f));
 
             GUI.matrix = oldMatrix;
         }
@@ -154,6 +155,13 @@ namespace CatMergeTown.Debugging
             GUI.enabled = true;
             GUILayout.EndHorizontal();
 
+            // 소리 점검 (T-075): 테스트 효과음 · 볼륨·음소거·Listener 상태
+            GUILayout.Space(20f);
+            GUILayout.Label(AudioDiagnostics.Capture().ToString(), _label);
+            if (!string.IsNullOrEmpty(_lastSound)) GUILayout.Label(_lastSound, _label);
+            if (GUILayout.Button("Play Test SFX", _button, GUILayout.Height(90f)))
+                _lastSound = AudioDiagnostics.PlayTestSfx() ? "Test SFX requested" : "No GameAudioDirector in scene";
+
             GUILayout.Space(20f);
             if (GUILayout.Button("Close", _button, GUILayout.Height(90f))) Close();
 
@@ -161,6 +169,7 @@ namespace CatMergeTown.Debugging
         }
 
         private string _lastExport;
+        private string _lastSound;
 
         private void ExportLog(PlaytestLogger log)
         {

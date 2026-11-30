@@ -66,13 +66,19 @@ namespace CatMergeTown.Editor
             if (wasOpen && scene.isDirty) return;
             if (!wasOpen) scene = EditorSceneManager.OpenScene(CatMergeTownSceneBuilder.ScenePath, OpenSceneMode.Additive);
 
-            bool hasDirector = false, hasSettings = false;
+            bool hasDirector = false, hasSettings = false, sourcesBound = false;
             foreach (var go in scene.GetRootGameObjects())
             {
-                if (go.GetComponentInChildren<GameAudioDirector>(true) != null) hasDirector = true;
+                var d = go.GetComponentInChildren<GameAudioDirector>(true);
+                if (d != null)
+                {
+                    hasDirector = true;
+                    sourcesBound = d.SerializedSfxSource != null && d.SerializedBgmSource != null;
+                }
                 if (go.GetComponentInChildren<SettingsScreenView>(true) != null) hasSettings = true;
             }
-            bool has = hasDirector && hasSettings;
+            // T-075: AudioSource 연결·Listener 1개도 맞아야 한다 (옛 씬이면 다시 조립)
+            bool has = hasDirector && hasSettings && sourcesBound && CountActiveListeners(scene) == 1;
 
             if (!has && AddToScene(scene) != null)
             {
@@ -130,10 +136,103 @@ namespace CatMergeTown.Editor
             director.Lobby = lobby;
             director.Title = title;
             director.Opening = opening;
+            BindAudioSources(director);
             EditorUtility.SetDirty(director);
 
+            EnsureSingleListener(scene);
             AddSettingsScreen(screen, lobby);
             return director;
+        }
+
+        // ───────── T-075: AudioSource 연결 · AudioListener 1개 ─────────
+
+        /// <summary>
+        /// GameAudio 오브젝트에 효과음·배경음 AudioSource 2개를 두고(있으면 재사용) 디렉터에 연결한다.
+        /// 음소거 끔 · 볼륨 1 · 자동 재생 끔 · 2D 로 맞춘다. 씬마다 1개(메인 씬)만 두고 DontDestroyOnLoad 는 쓰지 않는다
+        /// (로딩 씬 → 메인 씬은 Single 로 넘어가며 로딩 씬에는 소리를 내는 오브젝트가 없다).
+        /// </summary>
+        public static void BindAudioSources(GameAudioDirector director)
+        {
+            var go = director.gameObject;
+            var sfx = director.SerializedSfxSource;
+            var bgm = director.SerializedBgmSource;
+            if (sfx != null && sfx.gameObject != go) sfx = null;
+            if (bgm != null && bgm.gameObject != go) bgm = null;
+            if (sfx != null && ReferenceEquals(sfx, bgm)) bgm = null;
+
+            var existing = new List<AudioSource>(go.GetComponents<AudioSource>());
+            existing.Remove(sfx);
+            existing.Remove(bgm);
+            if (sfx == null) sfx = Take(existing, go);
+            if (bgm == null) bgm = Take(existing, go);
+            // 남는 AudioSource 는 지운다 (재생기는 2개만 쓴다)
+            foreach (var extra in existing) Object.DestroyImmediate(extra);
+
+            foreach (var (src, loop) in new[] { (sfx, false), (bgm, true) })
+            {
+                src.enabled = true;
+                AudioSourceSoundPlayer.Prepare(src, loop);
+                src.volume = 1f;
+                src.clip = null;
+                EditorUtility.SetDirty(src);
+            }
+            director.BindSources(sfx, bgm);
+            EditorUtility.SetDirty(director);
+        }
+
+        private static AudioSource Take(List<AudioSource> pool, GameObject go)
+        {
+            if (pool.Count == 0) return go.AddComponent<AudioSource>();
+            var s = pool[0];
+            pool.RemoveAt(0);
+            return s;
+        }
+
+        /// <summary>씬 안에서 켜져 있고(enabled) 활성 오브젝트에 붙은 AudioListener 수.</summary>
+        public static int CountActiveListeners(Scene scene)
+        {
+            int n = 0;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var l in root.GetComponentsInChildren<AudioListener>(true))
+                    if (l.enabled && l.gameObject.activeInHierarchy) n++;
+            return n;
+        }
+
+        /// <summary>
+        /// 씬에 켜진 AudioListener 를 정확히 1개 둔다 (T-075). MainCamera 태그 카메라에 붙은 것을 우선 남기고 나머지는 지운다.
+        /// 하나도 없으면 활성 카메라(없으면 첫 카메라)에 붙인다. 카메라도 없으면 아무것도 하지 않고 false.
+        /// </summary>
+        public static bool EnsureSingleListener(Scene scene)
+        {
+            var all = new List<AudioListener>();
+            var cameras = new List<Camera>();
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                all.AddRange(root.GetComponentsInChildren<AudioListener>(true));
+                cameras.AddRange(root.GetComponentsInChildren<Camera>(true));
+            }
+
+            AudioListener keep = null;
+            int Score(AudioListener l) =>
+                (l.gameObject.activeInHierarchy ? 4 : 0) + (l.CompareTag("MainCamera") ? 2 : 0) + (l.GetComponent<Camera>() != null ? 1 : 0);
+            foreach (var l in all)
+                if (keep == null || Score(l) > Score(keep)) keep = l;
+
+            if (keep == null || !keep.gameObject.activeInHierarchy)
+            {
+                Camera host = cameras.Find(c => c.gameObject.activeInHierarchy && c.CompareTag("MainCamera"));
+                if (host == null) host = cameras.Find(c => c.gameObject.activeInHierarchy);
+                if (host == null) return false;
+                keep = host.GetComponent<AudioListener>();
+                if (keep == null) keep = host.gameObject.AddComponent<AudioListener>();
+            }
+
+            keep.enabled = true;
+            EditorUtility.SetDirty(keep);
+            foreach (var l in all)
+                if (l != null && l != keep) Object.DestroyImmediate(l);
+            EditorSceneManager.MarkSceneDirty(scene);
+            return CountActiveListeners(scene) == 1;
         }
 
         public const string SettingsObjectName = "Settings";

@@ -55,6 +55,20 @@ namespace CatMergeTown.UI
         }
 
         /// <summary>칸에 맞춰 글자 크기를 줄인다 (예전 resizeTextForBestFit).</summary>
+        /// <summary>글자 외곽선 (T-087: 배경 위에 바로 올리는 문구 가독성). width 는 TMP 외곽선 두께(0~1).</summary>
+        public static void SetOutline(TMP_Text t, Color color, float width)
+        {
+            if (t == null) return;
+            // 글자마다 머티리얼 사본을 만들어 외곽선 값을 넣는다 (공유 폰트 머티리얼은 그대로).
+            var m = t.fontMaterial;
+            m.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            m.SetColor(ShaderUtilities.ID_OutlineColor, color);
+            m.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
+            m.SetFloat(ShaderUtilities.ID_FaceDilate, width); // 외곽선이 글자 면을 파먹지 않게 면을 같은 만큼 키운다
+            t.fontMaterial = m;
+            t.UpdateMeshPadding();
+        }
+
         public static void SetAutoSize(TMP_Text t, float min, float max)
         {
             if (t == null) return;

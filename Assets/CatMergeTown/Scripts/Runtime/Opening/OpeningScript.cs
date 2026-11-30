@@ -188,6 +188,15 @@ namespace CatMergeTown.Opening
         public Sprite buttonSprite;
         public string skipLabel = "스킵";
 
+        [Tooltip("스킵 버튼 크기 (기준 화면 1080x1920 단위, T-085). 규격표 ui_btn_: 최소 화면 높이 64")]
+        public Vector2 skipButtonSize = new Vector2(240f, 96f);
+
+        [Tooltip("세이프에어리어 오른쪽 위 모서리에서 스킵 버튼까지 띄우는 거리 (기준 화면 단위, 오른쪽·위)")]
+        public Vector2 skipButtonMargin = new Vector2(24f, 24f);
+
+        [Tooltip("스킵 버튼 글자 크기")]
+        [Min(1)] public int skipFontSize = 44;
+
         [Header("보드로 이어지기 (T-084)")]
         [Tooltip("useBoardBackground 컷이 그릴 마을별 보드 배경 (Data/BoardBackgroundSet.asset — 보드 화면과 같은 에셋). 비우면 씬의 BoardBackgroundView 설정을 쓴다")]
         public BoardBackgroundSet boardBackgrounds;

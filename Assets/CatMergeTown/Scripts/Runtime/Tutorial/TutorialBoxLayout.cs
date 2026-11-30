@@ -1,27 +1,43 @@
-using System.Collections.Generic;
-using CatMergeTown.UI;
 using UnityEngine;
 
 namespace CatMergeTown.Tutorial
 {
     /// <summary>
-    /// 튜토리얼 안내 상자 위치 계산 (T-049, 순수 계산 → 16:9~20:9 테스트).
-    /// 좌표는 안전 영역(튜토리얼 화면 루트) 왼쪽 아래 = (0,0), 캔버스 단위.
-    /// 후보 위치(TutorialScript.boxYBoardSteps 등)를 앞에서부터 보고, 상자(이름표 포함)가 강조 대상·손가락과 겹치지 않고
-    /// 안전 영역 안에 들어가는 첫 후보를 고른다. 모두 겹치면 첫 후보.
+    /// 튜토리얼 안내 상자·강조 테두리·손가락 배치 계산 (T-049, 순수 계산 → 16:9~20:9 테스트).
+    /// 상자 위치 규칙은 T-090 그대로다:
+    ///  - 주문 소개: 주문 카드 바로 아래 (TutorialScript.boxUnderOrdersY)
+    ///  - 보드 단계: 보드 맨 아래(하단 바 바로 위, boxBottomY). 강조 칸 아래쪽이 그 상자 높이에 걸리면 주문 카드 바로 아래로
+    ///  - 복구율 단계: 위쪽 대표 장소 아래 (boxRestoreY)
+    /// 좌표는 안전 영역(튜토리얼 화면 루트) 비율 0~1 또는 왼쪽 아래 원점 캔버스 단위.
     /// </summary>
     public static class TutorialBoxLayout
     {
         /// <summary>손가락(▼) 크기 (캔버스 px).</summary>
         public static readonly Vector2 FingerSize = new Vector2(110f, 110f);
 
-        /// <summary>손가락이 대상 위쪽 가장자리에서 떨어진 거리 (위아래로 흔들리는 폭 포함 최대값).</summary>
+        /// <summary>손가락이 대상 위쪽 가장자리에서 떨어진 거리와 위아래로 흔들리는 폭.</summary>
         public const float FingerGap = 60f;
         public const float FingerBob = 12f;
 
         /// <summary>강조 테두리가 대상보다 커지는 폭 (맥박 + 테두리 여백).</summary>
         public const float HighlightPulse = 0.06f;
         public static readonly Vector2 HighlightPadding = new Vector2(16f, 16f);
+
+        /// <summary>이름표 앵커 (안내 상자 기준, 위로 튀어나온다).</summary>
+        public static readonly Vector2 NamePlateMin = new Vector2(0.03f, 0.9f);
+        public static readonly Vector2 NamePlateMax = new Vector2(0.4f, 1.3f);
+
+        /// <summary>
+        /// 안내 상자 아래쪽 위치 (안전 영역 높이 비율). highlightBottom01 = 강조 테두리 아래쪽(안전 영역 높이 비율), 없으면 null.
+        /// </summary>
+        public static float ChooseY(TutorialScript s, TutorialStep step, float? highlightBottom01)
+        {
+            if (step == TutorialStep.RestoreFx) return s.boxRestoreY;
+            if (step == TutorialStep.OrderIntro) return s.boxUnderOrdersY;
+            if (highlightBottom01.HasValue && highlightBottom01.Value < s.boxBottomY + s.boxHeight + s.boxBottomClearance)
+                return s.boxUnderOrdersY;
+            return s.boxBottomY;
+        }
 
         /// <summary>상자 본체 앵커 (안전 영역 비율).</summary>
         public static void BoxAnchors(TutorialScript s, float yMin, out Vector2 min, out Vector2 max)
@@ -30,40 +46,35 @@ namespace CatMergeTown.Tutorial
             max = new Vector2(s.boxX.y, yMin + s.boxHeight);
         }
 
-        /// <summary>상자 + 위로 튀어나온 이름표까지 포함한 사각형.</summary>
-        public static Rect BoxBounds(TutorialScript s, float yMin, Vector2 safeSize)
+        /// <summary>상자 본체 사각형 (캔버스 단위).</summary>
+        public static Rect BoxRect(TutorialScript s, float yMin, Vector2 safeSize)
         {
             BoxAnchors(s, yMin, out var min, out var max);
-            float top = max.y + s.boxHeight * s.namePlateOverhang;
-            return Rect.MinMaxRect(min.x * safeSize.x, min.y * safeSize.y, max.x * safeSize.x, top * safeSize.y);
+            return Rect.MinMaxRect(min.x * safeSize.x, min.y * safeSize.y, max.x * safeSize.x, max.y * safeSize.y);
         }
 
-        /// <summary>강조 대상 주변에서 상자가 피해야 할 영역: 강조 테두리(최대 크기) + 손가락(있으면, 흔들림 최대 위치까지).</summary>
-        public static Rect AvoidRect(Rect target, bool withFinger)
+        /// <summary>이름표 사각형 (캔버스 단위). 이름표는 말하는 사람이 있을 때(주문 소개)만 보인다.</summary>
+        public static Rect NamePlateRect(TutorialScript s, float yMin, Vector2 safeSize)
+        {
+            var box = BoxRect(s, yMin, safeSize);
+            return Rect.MinMaxRect(
+                Mathf.LerpUnclamped(box.xMin, box.xMax, NamePlateMin.x), Mathf.LerpUnclamped(box.yMin, box.yMax, NamePlateMin.y),
+                Mathf.LerpUnclamped(box.xMin, box.xMax, NamePlateMax.x), Mathf.LerpUnclamped(box.yMin, box.yMax, NamePlateMax.y));
+        }
+
+        /// <summary>강조 테두리 가장 클 때 사각형 (대상 + 맥박 + 여백).</summary>
+        public static Rect HighlightRect(Rect target)
         {
             var size = target.size * (1f + HighlightPulse) + HighlightPadding;
-            var highlight = new Rect(target.center - size * 0.5f, size);
-            if (!withFinger) return highlight;
-            float fingerTop = target.yMax + FingerGap + FingerBob + FingerSize.y * 0.5f;
-            float xMin = Mathf.Min(highlight.xMin, target.center.x - FingerSize.x * 0.5f);
-            float xMax = Mathf.Max(highlight.xMax, target.center.x + FingerSize.x * 0.5f);
-            return Rect.MinMaxRect(xMin, highlight.yMin, xMax, Mathf.Max(highlight.yMax, fingerTop));
+            return new Rect(target.center - size * 0.5f, size);
         }
 
-        /// <summary>후보 중 쓸 위치(yMin, 안전 영역 비율). avoid 가 없으면 첫 후보.</summary>
-        public static float ChooseY(TutorialScript s, IReadOnlyList<float> candidates, Vector2 safeSize, Rect? avoid)
+        /// <summary>손가락이 흔들리며 차지하는 가장 넓은 사각형 (대상 위쪽).</summary>
+        public static Rect FingerRect(Rect target)
         {
-            if (candidates == null || candidates.Count == 0) return 0.42f;
-            if (avoid == null) return candidates[0];
-            var safe = new Rect(Vector2.zero, safeSize);
-            foreach (float y in candidates)
-            {
-                var box = BoxBounds(s, y, safeSize);
-                if (!SafeAreaMath.Contains(safe, box)) continue;
-                if (SafeAreaMath.Overlaps(box, avoid.Value)) continue;
-                return y;
-            }
-            return candidates[0];
+            float cy = target.yMax + FingerGap;
+            return Rect.MinMaxRect(target.center.x - FingerSize.x * 0.5f, cy - FingerBob - FingerSize.y * 0.5f,
+                target.center.x + FingerSize.x * 0.5f, cy + FingerBob + FingerSize.y * 0.5f);
         }
     }
 }

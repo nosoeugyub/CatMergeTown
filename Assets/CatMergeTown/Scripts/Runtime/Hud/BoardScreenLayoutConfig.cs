@@ -23,6 +23,15 @@ namespace CatMergeTown.Hud
         [Range(0.3f, 0.95f)] public float ordersTop = 0.73f;
         [Range(0.5f, 0.99f)] public float restoreTop = 0.945f;
 
+        [Header("T-088: 마을 인벤토리를 화면 맨 아래로 (평소 숨김, 끌 때·보관 중일 때만 보임)")]
+        [Tooltip("켜면 0 ~ inventoryHeight 가 인벤토리, inventoryHeight ~ boardTop 이 보드, boardTop ~ ordersTop 이 주문 (inventoryTop 은 쓰지 않음)")]
+        public bool inventoryAtBottom;
+
+        [Range(0.03f, 0.2f)] public float inventoryHeight = 0.08f;
+
+        /// <summary>주문 패널 아래 경계.</summary>
+        public float OrdersBottom => inventoryAtBottom ? boardTop : inventoryTop;
+
         [Header("상단 HUD 안 가로 배치 (HUD 너비 비율, x = 시작, y = 끝)")]
         public Vector2 hudEnergyX = new Vector2(0.02f, 0.36f);
         public Vector2 hudGoldX = new Vector2(0.38f, 0.60f);
@@ -37,7 +46,10 @@ namespace CatMergeTown.Hud
 
         /// <summary>경계가 아래 → 위로 엄격히 커지는가 (영역끼리 겹치지 않는 조건).</summary>
         public bool IsValid =>
-            0f < boardTop && boardTop < inventoryTop && inventoryTop < ordersTop && ordersTop < restoreTop && restoreTop < 1f &&
+            (inventoryAtBottom
+                ? 0f < inventoryHeight && inventoryHeight < boardTop && boardTop < ordersTop
+                : 0f < boardTop && boardTop < inventoryTop && inventoryTop < ordersTop) &&
+            ordersTop < restoreTop && restoreTop < 1f &&
             IsRange(hudEnergyX) && IsRange(hudGoldX) && IsRange(hudRestoreX) &&
             hudEnergyX.y <= hudGoldX.x && hudGoldX.y <= hudRestoreX.x;
 
