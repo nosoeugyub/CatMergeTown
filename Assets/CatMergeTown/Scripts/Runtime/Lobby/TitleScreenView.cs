@@ -85,6 +85,7 @@ namespace CatMergeTown.Lobby
             var bgSprite = layout != null ? layout.titleBackground : null;
             // T-087 (M7 피드백 2): 그림이 없으면 크림색 판으로 덮지 않고 살짝 어둡게만 → 뒤의 마을 배경이 보인다
             var bgColor = new Color(0.12f, 0.08f, 0.05f, 0.35f);
+            // 바탕은 T-087 반투명 색(그림 없으면 뒤 마을 배경이 비친다), 그림이 있으면 그 위를 비율 유지로 덮는다.
             var bgRt = AdUi.Stretch(BackgroundName, _root);
             FullBleedRect.Attach(bgRt);
             var bg = CmtImage.CreateSolidImage(bgRt, bgColor);
