@@ -44,6 +44,12 @@ namespace CatMergeTown.UI
         [Tooltip("자동 크기로 줄어들어도 이보다 작아지지 않는다 (1080 기준 캔버스 단위). 모든 칸 공통 바닥값")]
         [Min(1f)] public float readableMinSize = 18f;
 
+        [Tooltip("규격(성엽님 11-30): 모든 글자는 자동 크기 18~32. 어떤 칸도 이보다 크게 그려지지 않는다 (1080 기준 캔버스 단위)")]
+        [Min(1f)] public float standardMaxSize = 32f;
+
+        /// <summary>규격 글자 크기 범위 (README_ResourceSpec §9).</summary>
+        public const float StandardMin = 18f, StandardMax = 32f;
+
         [Tooltip("칸별 규칙이 없을 때 최소 크기 = 정한 크기 × 이 비율 (readableMinSize 보다 작으면 readableMinSize)")]
         [Range(0.3f, 1f)] public float defaultMinRatio = 0.6f;
 
@@ -77,6 +83,7 @@ namespace CatMergeTown.UI
         /// <summary>칸별 규칙이 없을 때의 최소 크기.</summary>
         public float DefaultMinFor(float size)
         {
+            size = Mathf.Min(size, standardMaxSize);
             float min = Mathf.Max(readableMinSize, Mathf.Round(size * defaultMinRatio));
             return Mathf.Min(size, min);
         }
@@ -108,16 +115,16 @@ namespace CatMergeTown.UI
             new TextFitRule(TextSlots.AugmentCardName, 18f, 26f, BoldInkPadding),
             new TextFitRule(TextSlots.AugmentCardDesc, 20f, 28f),
             new TextFitRule(TextSlots.AugmentGuide, 20f, 30f),
-            new TextFitRule(TextSlots.OrderNpcName, 24f, 40f, BoldInkPadding),
+            new TextFitRule(TextSlots.OrderNpcName, 18f, 32f, BoldInkPadding),
             new TextFitRule(TextSlots.OrderReward, 18f, 32f, BoldInkPadding),
             new TextFitRule(TextSlots.OrderReqName, 18f, 26f),
-            new TextFitRule(TextSlots.BoardPieceLabel, 18f, 40f),
+            new TextFitRule(TextSlots.BoardPieceLabel, 18f, 32f),
             new TextFitRule(TextSlots.GeneratorBadge, 18f, 30f),
-            new TextFitRule(TextSlots.InventoryText, 18f, 44f),
+            new TextFitRule(TextSlots.InventoryText, 18f, 32f),
             new TextFitRule(TextSlots.InventoryBarLabel, 18f, 30f),
-            new TextFitRule(TextSlots.TutorialText, 22f, 36f),
-            new TextFitRule(TextSlots.DialogueLine, 24f, 0f),
-            new TextFitRule(TextSlots.OpeningBody, 32f, 0f),
+            new TextFitRule(TextSlots.TutorialText, 18f, 32f),
+            new TextFitRule(TextSlots.DialogueLine, 18f, 32f),
+            new TextFitRule(TextSlots.OpeningBody, 18f, 32f),
         };
     }
 

@@ -38,6 +38,7 @@ namespace CatMergeTown.UI
             var t = go.GetComponent<TextMeshProUGUI>();
             if (t == null) t = go.AddComponent<TextMeshProUGUI>();
             Apply(t);
+            size = Mathf.Clamp(size, TextFitConfig.StandardMin, StandardMax()); // 규격: 자동 크기 18~32
             t.text = text ?? "";
             t.fontSize = size;
             t.color = color;
@@ -102,11 +103,18 @@ namespace CatMergeTown.UI
         {
             if (t == null) return;
             var config = TextFitConfig.Active;
-            float floor = config != null ? config.readableMinSize : 0f;
-            max = Mathf.Max(max, floor);
+            float floor = config != null ? config.readableMinSize : TextFitConfig.StandardMin;
+            max = Mathf.Clamp(max, floor, StandardMax()); // 규격: 어떤 칸도 32 를 넘지 않는다
             t.enableAutoSizing = true;
             t.fontSizeMin = Mathf.Clamp(min, floor, max);
             t.fontSizeMax = max;
+        }
+
+        /// <summary>규격 최대 글자 크기 (TextFitConfig.standardMaxSize, 기본 32).</summary>
+        public static float StandardMax()
+        {
+            var c = TextFitConfig.Active;
+            return c != null ? c.standardMaxSize : TextFitConfig.StandardMax;
         }
 
         /// <summary>넘치는 줄은 잘라낸다 (예전 VerticalWrapMode.Truncate).</summary>

@@ -248,10 +248,20 @@ namespace CatMergeTown.Tests
             var config = TextFitConfig.Active;
             var go = new GameObject("Text", typeof(RectTransform));
             _cleanup.Add(go);
-            var t = CmtText.Add(go, "모카", 40, Color.black);
+            var t = CmtText.Add(go, "모카", 28, Color.black);
             Assert.IsTrue(t.enableAutoSizing, "모든 글자는 자동 크기로 칸에 맞춘다");
-            Assert.AreEqual(40f, t.fontSizeMax, 0.01f, "정한 크기 = 최대");
+            Assert.AreEqual(28f, t.fontSizeMax, 0.01f, "정한 크기 = 최대");
             Assert.GreaterOrEqual(t.fontSizeMin, config.readableMinSize);
+
+            // 규격(README_ResourceSpec §9): 자동 크기 18~32 — 더 크게 정해도 32 로 자른다
+            var big = CmtText.Add(go, "모카", 40, Color.black);
+            Assert.AreEqual(32f, big.fontSizeMax, 0.01f, "규격 최대 32");
+            Assert.AreEqual(18f, config.readableMinSize, 0.01f, "규격 최소 18");
+            foreach (var r in config.rules)
+            {
+                Assert.GreaterOrEqual(r.min, 18f, $"{r.slot} 최소");
+                Assert.LessOrEqual(r.max, 32f, $"{r.slot} 최대");
+            }
 
             Assert.IsTrue(config.TryGetRule(TextSlots.BoardPieceLabel, out var rule));
             CmtText.Fit(t, TextSlots.BoardPieceLabel);

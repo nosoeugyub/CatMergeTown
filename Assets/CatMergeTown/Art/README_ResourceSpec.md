@@ -143,3 +143,17 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 - Border 값은 각 `.png.meta`의 `spriteBorder`(x=L, y=B, z=R, w=T)에 들어 있다.
 - 임포트 설정 일괄 적용: Unity 메뉴 `CatMergeTown/Setup/Apply Sprite Import Settings` (T-072).
 - 규격 검사: EditMode 테스트 `SpriteImportSpecTests` (Sprite 타입·폴더별 PPU, 9-slice 틀의 Border·Full Rect, 아이콘 정사각, 도구 두 번 실행 시 .meta 불변).
+
+## 9. 글자 크기 (성엽님 결정 11-30)
+
+- **모든 글자는 TMP 자동 크기(Auto Size) 18 ~ 32** (기준 해상도 1080×1920 캔버스 단위).
+  - 최소 18: `TextFitConfig.readableMinSize` — 칸이 좁아 줄어들어도 이보다 작아지지 않는다.
+  - 최대 32: `TextFitConfig.standardMaxSize` — 코드에서 더 크게 정해도 `CmtText.Add`·`CmtText.SetAutoSize` 가 32 로 자른다.
+- 칸별 규칙(`TextFitConfig.DefaultRules`)도 이 범위 안에서만 정한다.
+- 대사 창(`NpcDialogueView`)은 18~32, 글자 칸을 넉넉히 둬 보통 32 로 보인다.
+
+## 10. 캐릭터 초상 (T-094)
+
+- 캐릭터 스프라이트: 512×512, 발끝 y=487, 키 454 (`Art/Characters/<id>_<표정>.png`).
+- 대사 창·주문 카드 손님은 **같은 크기·같은 반신**: 그림 560×560 을 두고 위 300 만 보인다 (허리 아래는 상자·카드 윗변에서 잘림).
+  값: `OrderPanelView.PortraitSize`·`PortraitVisible` (대사 창도 같은 값을 쓴다).

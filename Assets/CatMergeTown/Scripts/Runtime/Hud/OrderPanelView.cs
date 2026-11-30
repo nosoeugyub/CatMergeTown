@@ -61,6 +61,9 @@ namespace CatMergeTown.Hud
             public GameObject CheckMark;
         }
 
+        /// <summary>손님 초상 크기(정사각, 캔버스 단위)와 카드 윗변 위로 보이는 높이 — 대사 창 초상(NpcDialogueView)과 같은 값.</summary>
+        public const float PortraitSize = 560f, PortraitVisible = 300f;
+
         private readonly List<Card> _cards = new List<Card>();
         private OrderService _orders;
         private BoardModel _board;
@@ -264,9 +267,16 @@ namespace CatMergeTown.Hud
                 card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.5f, 0.80f), new Vector2(0.95f, 0.97f)), "", 32,
                     new Color(0.75f, 0.45f, 0.05f), TextAnchor.MiddleRight);
                 card.RewardText.fontStyle = FontStyles.Bold;
-                // 손님 초상: 카드 위 배경 띠에 서 있게 (발끝이 카드 윗변에 닿도록, 피벗 아래)
-                var portraitRt = AdUi.Rect("Portrait", rt, new Vector2(0.2f, 0.97f), new Vector2(0.8f, 1.85f));
+                // 손님 초상 (T-094, 성엽님): 대사 창과 같은 반신·같은 크기로 카드 위에 선다.
+                // 카드 윗변에서 허리가 잘린 모습 → 카드 윗변 위 PortraitVisible 높이만 보이는 자르기 영역 안에 전신 그림을 둔다.
+                var clip = AdUi.Rect("PortraitClip", rt, new Vector2(0f, 1f), new Vector2(1f, 1f));
+                clip.offsetMin = new Vector2(0f, 0f);
+                clip.offsetMax = new Vector2(0f, PortraitVisible);
+                clip.gameObject.AddComponent<RectMask2D>();
+                var portraitRt = AdUi.Rect("Portrait", clip, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
                 portraitRt.pivot = new Vector2(0.5f, 0f);
+                portraitRt.sizeDelta = new Vector2(PortraitSize, PortraitSize);
+                portraitRt.anchoredPosition = new Vector2(0f, PortraitVisible - PortraitSize);
                 card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
                 card.Portrait.raycastTarget = false;
                 card.Portrait.gameObject.SetActive(false);
