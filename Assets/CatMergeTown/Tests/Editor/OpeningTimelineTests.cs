@@ -265,6 +265,11 @@ namespace CatMergeTown.Tests
             script.pages[3].cut = cut;
             script.pages[3].lines[0].portrait = basic;
             script.pages[3].lines[1].portrait = smile;
+            // T-062: 컷 4 는 캐릭터(cast)로 그린다 → 말하는 보리의 표정 그림은 캐릭터 세트에서 온다 (기본 → 웃음).
+            var set = ScriptableObject.CreateInstance<CharacterSpriteSet>();
+            _cleanup.Add(set);
+            set.characters.Add(new CharacterSpriteSet.Entry { characterId = OpeningScript.BoriId, normal = basic, smile = smile });
+            script.characters = set;
 
             var view = NewView(script);
             view.Play();
