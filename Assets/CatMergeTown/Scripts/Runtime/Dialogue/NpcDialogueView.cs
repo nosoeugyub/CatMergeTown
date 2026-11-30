@@ -161,8 +161,8 @@ namespace CatMergeTown.Dialogue
 
             if (portrait == null)
             {
-                // 스탠딩: 아래쪽 대사 상자 위로 올라오게 왼쪽에 크게
-                var rt = NewChild("Portrait", panelRt, new Vector2(0.02f, 0.28f), new Vector2(0.52f, 1f));
+                // 스탠딩: 대사 상자 왼쪽 위에 걸치게 작게 (T-090: 주문 카드·초상을 가리지 않게, M7 피드백 4)
+                var rt = NewChild("Portrait", panelRt, new Vector2(0.02f, 0.235f), new Vector2(0.30f, 0.40f));
                 portrait = CmtImage.CreateIconImage(rt); // Show 에서 채운다
                 portrait.raycastTarget = false;
             }
@@ -170,7 +170,8 @@ namespace CatMergeTown.Dialogue
             RectTransform box = panelRt.Find("LineBox") as RectTransform;
             if (box == null)
             {
-                box = NewChild("LineBox", panelRt, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.3f));
+                // T-090: 2~3줄 분량으로 낮게, 하단 [인벤토리]/[홈] 바 바로 위
+                box = NewChild("LineBox", panelRt, new Vector2(0.03f, 0.10f), new Vector2(0.97f, 0.25f));
                 var img = CmtImage.CreateSlicedImage(box, panelSprite, panelColor);
                 img.color = panelColor; // 대사 상자 틀 색 (그림이 있어도 곱해서 쓴다)
                 img.raycastTarget = false;
@@ -179,7 +180,7 @@ namespace CatMergeTown.Dialogue
             if (nameText == null)
             {
                 // 이름표: 대사 상자 왼쪽 위
-                var plate = NewChild("NamePlate", box, new Vector2(0.03f, 0.78f), new Vector2(0.45f, 1.12f));
+                var plate = NewChild("NamePlate", box, new Vector2(0.30f, 0.80f), new Vector2(0.62f, 1.08f));
                 var plateImg = CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)); // 이름표 띠 (단색)
                 plateImg.raycastTarget = false;
                 nameText = NewText("Name", plate, nameFontSize, TextAnchor.MiddleCenter, Color.white);
@@ -187,7 +188,7 @@ namespace CatMergeTown.Dialogue
 
             if (lineText == null)
             {
-                var area = NewChild("LineArea", box, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.74f));
+                var area = NewChild("LineArea", box, new Vector2(0.05f, 0.10f), new Vector2(0.95f, 0.74f));
                 lineText = NewText("Line", area, lineFontSize, TextAnchor.UpperLeft, new Color(0.25f, 0.18f, 0.14f, 1f));
             }
 

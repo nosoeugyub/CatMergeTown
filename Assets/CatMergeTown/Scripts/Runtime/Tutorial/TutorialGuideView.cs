@@ -322,10 +322,27 @@ namespace CatMergeTown.Tutorial
 
         private void PlaceBox(TutorialStep step)
         {
-            // 보드(아래)·주문 패널을 가리지 않게 화면 가운데쯤. 복구율 단계는 위쪽 대표 장소 아래.
-            float y = step == TutorialStep.RestoreFx ? 0.58f : 0.42f;
+            // T-090: 보드가 주문 카드 바로 아래로 올라와 가운데(0.42)에 두면 강조 칸·화살표를 가린다.
+            //  - 주문 소개: 주문 카드 바로 아래
+            //  - 보드 단계: 보드 맨 아래(하단 바 바로 위). 강조 칸이 그 높이에 있으면 주문 카드 바로 아래로
+            //  - 복구율 단계: 위쪽 대표 장소 아래 (그대로)
+            const float h = 0.1f, bottomY = 0.10f, underOrdersY = 0.44f;
+            float y;
+            if (step == TutorialStep.RestoreFx) y = 0.58f;
+            else if (step == TutorialStep.OrderIntro) y = underOrdersY;
+            else
+            {
+                y = bottomY;
+                float height = _root != null ? _root.rect.height : 0f;
+                if (_highlight.gameObject.activeSelf && height > 1f)
+                {
+                    float cy = 0.5f + _highlight.anchoredPosition.y / height;
+                    float half = _highlight.sizeDelta.y * 0.5f / height;
+                    if (cy - half < bottomY + h + 0.01f) y = underOrdersY;
+                }
+            }
             _box.anchorMin = new Vector2(0.06f, y);
-            _box.anchorMax = new Vector2(0.94f, y + 0.1f);
+            _box.anchorMax = new Vector2(0.94f, y + h);
             _box.offsetMin = _box.offsetMax = Vector2.zero;
         }
 
