@@ -59,8 +59,14 @@ namespace CatMergeTown.UI
         public static void SetOutline(TMP_Text t, Color color, float width)
         {
             if (t == null) return;
-            t.outlineColor = color;
-            t.outlineWidth = width;
+            // 글자마다 머티리얼 사본을 만들어 외곽선 값을 넣는다 (공유 폰트 머티리얼은 그대로).
+            var m = t.fontMaterial;
+            m.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            m.SetColor(ShaderUtilities.ID_OutlineColor, color);
+            m.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
+            m.SetFloat(ShaderUtilities.ID_FaceDilate, width); // 외곽선이 글자 면을 파먹지 않게 면을 같은 만큼 키운다
+            t.fontMaterial = m;
+            t.UpdateMeshPadding();
         }
 
         public static void SetAutoSize(TMP_Text t, float min, float max)

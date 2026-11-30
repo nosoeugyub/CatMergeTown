@@ -166,8 +166,7 @@ namespace CatMergeTown.Hud
             var rt = AdUi.Rect("FlyCoin", layer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             rt.sizeDelta = new Vector2(size, size);
             rt.SetAsLastSibling();
-            var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = CoinSprite();
+            var img = CmtImage.CreateIconImage(rt.gameObject, CoinSprite(), Color.white); // 아이콘 규격: Simple + Preserve Aspect
             img.raycastTarget = false;
             return rt;
         }

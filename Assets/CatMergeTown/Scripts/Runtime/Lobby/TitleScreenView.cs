@@ -88,12 +88,12 @@ namespace CatMergeTown.Lobby
 
             var title = AdUi.Text(AdUi.Rect("Title", _root, new Vector2(0.05f, 0.60f), new Vector2(0.95f, 0.78f)),
                 layout != null ? layout.titleText : "CatMergeTown", 110, Color.white);
-            CmtText.SetOutline(title, new Color(0.35f, 0.2f, 0.1f), 0.25f);
+            CmtText.SetOutline(title, new Color(0.35f, 0.2f, 0.1f), 0.18f);
             title.raycastTarget = false;
 
             var hint = AdUi.Text(AdUi.Rect(TapHintName, _root, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 0.30f)),
                 layout != null ? layout.tapToStartText : "화면을 터치하여 시작", 56, Color.white);
-            CmtText.SetOutline(hint, new Color(0.35f, 0.2f, 0.1f), 0.2f);
+            CmtText.SetOutline(hint, new Color(0.35f, 0.2f, 0.1f), 0.18f);
             hint.raycastTarget = false;
             // 숨쉬기 (건틀렛 Chage_Alpha_Loop 참고: 크기 1→0.95, 투명도 1→0.35 반복)
             hint.gameObject.AddComponent<BreathingGraphic>();
