@@ -196,9 +196,11 @@ namespace CatMergeTown.Hud
             // 칸을 가로로 고르게 나눈다
             int index = slot.Root.transform.GetSiblingIndex();
             var rt = (RectTransform)slot.Root.transform;
-            float w = 1f / Mathf.Max(1, count);
-            rt.anchorMin = new Vector2(index * w, 0f);
-            rt.anchorMax = new Vector2((index + 1) * w, 1f);
+            // T-088: 칸 하나짜리 주문도 칸이 옆으로 길게 늘어나지 않게 칸 너비를 최대 절반으로, 가운데 정렬
+            float w = 1f / Mathf.Max(2, count);
+            float start = (1f - w * count) * 0.5f;
+            rt.anchorMin = new Vector2(start + index * w, 0f);
+            rt.anchorMax = new Vector2(start + (index + 1) * w, 1f);
             rt.offsetMin = new Vector2(6f, 0f);
             rt.offsetMax = new Vector2(-6f, 0f);
 
@@ -253,25 +255,27 @@ namespace CatMergeTown.Hud
                 var rt = AdUi.Rect($"OrderCard_{i}", root, Vector2.zero, Vector2.one);
                 card.Root = rt.gameObject;
                 AdUi.Image(rt, cardSprite, cardColor);
-                card.NpcText = AdUi.Text(AdUi.Rect("Npc", rt, new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.96f)), "", 30,
+                // T-088 폴리싱: 위 줄(이름·보상) / 가운데 요구 칸 / 아래 큰 납품 버튼
+                card.NpcText = AdUi.Text(AdUi.Rect("Npc", rt, new Vector2(0.06f, 0.80f), new Vector2(0.6f, 0.97f)), "", 40,
                     new Color(0.3f, 0.2f, 0.15f));
                 card.NpcText.fontStyle = FontStyles.Bold;
-                card.ReqRow = AdUi.Rect("Reqs", rt, new Vector2(0.04f, 0.30f), new Vector2(0.96f, 0.76f));
+                card.ReqRow = AdUi.Rect("Reqs", rt, new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.80f));
                 // 보상 표시 (T-087, 레퍼런스 3종 모두 카드에 보상 코인 표기): 카드 오른쪽 위
-                card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.55f, 0.76f), new Vector2(0.97f, 0.97f)), "", 24,
+                card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.5f, 0.80f), new Vector2(0.95f, 0.97f)), "", 32,
                     new Color(0.75f, 0.45f, 0.05f), TextAnchor.MiddleRight);
                 card.RewardText.fontStyle = FontStyles.Bold;
                 // 손님 초상: 카드 위 배경 띠에 서 있게 (발끝이 카드 윗변에 닿도록, 피벗 아래)
-                var portraitRt = AdUi.Rect("Portrait", rt, new Vector2(0.18f, 0.96f), new Vector2(0.82f, 2.05f));
+                var portraitRt = AdUi.Rect("Portrait", rt, new Vector2(0.2f, 0.97f), new Vector2(0.8f, 1.85f));
                 portraitRt.pivot = new Vector2(0.5f, 0f);
                 card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
                 card.Portrait.raycastTarget = false;
                 card.Portrait.gameObject.SetActive(false);
-                CmtText.SetAutoSize(card.RewardText, 12, 24);
+                CmtText.SetAutoSize(card.RewardText, 16, 32);
                 card.NpcText.alignment = TextAlignmentOptions.MidlineLeft;
-                ((RectTransform)card.NpcText.transform).anchorMax = new Vector2(0.6f, 0.96f);
-                card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.2f, 0.05f), new Vector2(0.8f, 0.27f),
-                    deliverSprite, deliverColor, deliverLabel, 30, null, out _);
+                CmtText.SetAutoSize(card.NpcText, 24, 40);
+                card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.1f, 0.06f), new Vector2(0.9f, 0.36f),
+                    deliverSprite, deliverColor, deliverLabel, 42, null, out var deliverText);
+                deliverText.fontStyle = FontStyles.Bold;
                 int captured = i;
                 card.DeliverButton.onClick.AddListener(() => Deliver(captured));
                 _cards.Add(card);
@@ -303,7 +307,7 @@ namespace CatMergeTown.Hud
                 slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.32f), new Vector2(0.95f, 0.92f)), "", 24, Color.black);
                 CmtText.SetAutoSize(slot.NameText, 10, 26);
                 // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
-                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.32f)), "", 22,
+                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.32f)), "", 30,
                     new Color(0.4f, 0.28f, 0.2f));
                 slot.CountText.fontStyle = FontStyles.Bold;
 
