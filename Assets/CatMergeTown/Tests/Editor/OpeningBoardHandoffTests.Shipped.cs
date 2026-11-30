@@ -53,8 +53,11 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(importer.mipmapEnabled, $"{path} Mipmap 끔");
             }
             // 컷 5 = 마을 1 보드 배경 (T-084)
+            // T-054: 보드 배경은 Addressables(마을 그룹)에서 불러오므로 컷 5 는 그림을 직접 들지 않고 BoardBackgroundSet 주소로 그린다
             Assert.IsTrue(asset.pages[4].useBoardBackground);
-            Assert.AreEqual(Village1BackgroundPath, AssetDatabase.GetAssetPath(asset.pages[4].cut));
+            Assert.IsNull(asset.pages[4].cut, "컷 5 cut 은 비어 있다 (보드 배경 직접 참조 = 번들 중복 포함)");
+            Assert.IsNotNull(asset.boardBackgrounds, "컷 5 는 보드 배경 세트로 그린다");
+            Assert.AreEqual(Village1BackgroundPath, AssetDatabase.GetAssetPath(asset.boardBackgrounds.GetBackground(Village1)));
         }
 
         [Test]

@@ -12,6 +12,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -364,6 +365,24 @@ namespace CatMergeTown.Tests
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             Assert.IsNotNull(settings);
             var runtime = CatMergeTownAddressablesUsage.RuntimeLoadedPaths();
+
+            // 같은 검사를 의존성으로 먼저 본다: 빌드 목록 씬이 런타임 불러오기 그룹 에셋에 의존하면 중복 포함
+            var buildScenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
+            Assert.Greater(buildScenes.Count, 0, "빌드 씬 목록이 비어 있다");
+            var depHits = buildScenes
+                .SelectMany(s => AssetDatabase.GetDependencies(s, true).Where(runtime.Contains).Select(d => s + " → " + d))
+                .ToList();
+            Assert.IsEmpty(depHits, "빌드 씬이 아이콘·사운드·배경 그룹을 의존 (Analyze 중복 포함):\n" + string.Join("\n", depHits));
+
+            // Analyze 규칙은 열린 씬이 수정된 상태면 배치 모드에서 그 씬을 저장해 버린다
+            // (다른 테스트가 메인 씬에 만든 화면이 씬 파일에 들어가 뒤 테스트가 깨짐) → 그때는 규칙 실행을 건너뛴다.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                {
+                    Assert.Pass("열린 씬에 저장 안 된 변경이 있어 Analyze 규칙 실행은 건너뜀 (의존성 검사는 0건 통과)");
+                    return;
+                }
+
             var rule = new UnityEditor.AddressableAssets.Build.AnalyzeRules.CheckSceneDupeDependencies();
             List<string> names;
             try
