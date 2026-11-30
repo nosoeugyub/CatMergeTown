@@ -17,6 +17,8 @@ namespace CatMergeTown.Tests
     /// 실제 씬과 같은 구조(Canvas 크기 루트 → SafeAreaRoot(SafeAreaMath) → BoardScreenLayoutApplier 영역)를 만들고
     /// 실제 배치 에셋(BoardScreenLayoutConfig·ScreenLayoutConfig·GameConfig, 없으면 기본값)으로 확인한다.
     /// safeArea 는 전체 화면과 노치·홈 바가 있는 경우(위 아래를 잘라낸 값)를 함께 본다.
+    /// 배치는 main 의 T-088 비율 배치(인벤토리 맨 아래 0~9%, 보드 9~58.5%, 주문 58.5~73%)를 그대로 쓴다.
+    /// 화면 캡처 없이 RectTransform 계산만 하므로 -batchmode -nographics 에서도 돈다.
     /// </summary>
     public class BoardScreenAspectLayoutTests
     {
@@ -51,11 +53,6 @@ namespace CatMergeTown.Tests
                 yield return new TestCaseData(s, new Rect(0f, bottom, s.x, s.y - top - bottom)).SetName($"{n}_Notch");
             }
         }
-
-        private static readonly Vector2[] AllScreens =
-        {
-            new Vector2(1080f, 1920f), new Vector2(1080f, 2160f), new Vector2(1080f, 2340f), new Vector2(1080f, 2400f),
-        };
 
         // ───────── 준비 ─────────
 
@@ -174,11 +171,13 @@ namespace CatMergeTown.Tests
                     Assert.IsFalse(BoardScreenLayout.Overlaps(r, World(items[j])), $"{items[i].name}·{items[j].name} 겹침");
             }
 
-            // 위 → 아래 순서: HUD > 대표 장소 > 주문 > 인벤토리 > 보드 (레벨 §4 보드는 아래, 메커닉 §5 상단 HUD)
+            // 위 → 아래 순서 (T-088): HUD > 대표 장소 > 주문 > 보드 > 인벤토리(맨 아래, 하단 바 [인벤토리]·[홈] 자리)
             Assert.GreaterOrEqual(World(b.Hud).yMin, World(b.Restore).yMax - 0.01f);
             Assert.GreaterOrEqual(World(b.Restore).yMin, World(b.Orders).yMax - 0.01f);
-            Assert.GreaterOrEqual(World(b.Orders).yMin, World(b.Inventory).yMax - 0.01f);
-            Assert.GreaterOrEqual(World(b.Inventory).yMin, World(b.Board).yMax - 0.01f);
+            Assert.GreaterOrEqual(World(b.Orders).yMin, World(b.Board).yMax - 0.01f);
+            Assert.GreaterOrEqual(World(b.Board).yMin, World(b.Inventory).yMax - 0.01f);
+            Assert.AreEqual(b.SafeRect.yMin, World(b.Inventory).yMin, 0.05f, "인벤토리(하단 바)는 안전 영역 맨 아래");
+            Assert.AreEqual(b.SafeRect.yMax, World(b.Hud).yMax, 0.05f, "HUD 는 안전 영역 맨 위");
         }
 
         // ───────── 완료 기준 2: 정사각형 칸, 보드가 화면 가로 안 ─────────
@@ -231,54 +230,41 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(BoardScreenLayout.Contains(area, grid), "7×9 그리드가 보드 영역 안");
         }
 
-        // ───────── 긴 화면 배치 규칙 ─────────
+        // ───────── 완료 기준 3: main 의 T-088 배치 유지 ─────────
 
         [Test]
-        public void TallScreens_KeepBoardAndHudSize_ExtraHeightGoesToRestoreArea()
+        public void T088Layout_IsKept_InAsset()
         {
-            var full = new Dictionary<Vector2, BuiltScreen>();
-            foreach (var s in AllScreens) full[s] = Build(s, new Rect(0f, 0f, s.x, s.y));
-            var baseScreen = full[AllScreens[0]];
-
-            foreach (var s in AllScreens)
-            {
-                var b = full[s];
-                Assert.AreEqual(World(baseScreen.Board).height, World(b.Board).height, 0.05f, $"{s}: 보드 영역 높이 유지");
-                Assert.AreEqual(World(baseScreen.Hud).height, World(b.Hud).height, 0.05f, $"{s}: HUD 높이 유지");
-                Assert.AreEqual(World(baseScreen.Orders).height, World(b.Orders).height, 0.05f, $"{s}: 주문 패널 높이 유지");
-                Assert.AreEqual(World(baseScreen.Inventory).height, World(b.Inventory).height, 0.05f, $"{s}: 인벤토리 높이 유지");
-                Assert.GreaterOrEqual(World(b.Restore).height, World(baseScreen.Restore).height - 0.05f, $"{s}: 대표 장소가 남는 높이를 받는다");
-                Assert.AreEqual(b.SafeRect.yMax, World(b.Hud).yMax, 0.05f, $"{s}: HUD 는 안전 영역 맨 위");
-                Assert.AreEqual(b.SafeRect.yMin, World(b.Board).yMin, 0.05f, $"{s}: 보드는 안전 영역 맨 아래");
-            }
+            // T-088: 인벤토리 0~9%, 보드 9~58.5%, 주문 58.5~73% (안전 영역 높이 비율)
+            var c = AssetDatabase.LoadAssetAtPath<BoardScreenLayoutConfig>(CatMergeTownBoardScreenSetup.LayoutConfigPath);
+            Assert.IsNotNull(c, "BoardScreenLayoutConfig.asset 이 있어야 한다");
+            Assert.IsTrue(c.inventoryAtBottom, "inventoryAtBottom 켜짐");
+            Assert.AreEqual(0.09f, c.inventoryHeight, 1e-4f, "인벤토리 높이 9%");
+            Assert.AreEqual(0.585f, c.boardTop, 1e-4f, "보드 위 경계 58.5%");
+            Assert.AreEqual(0.73f, c.ordersTop, 1e-4f, "주문 위 경계 73%");
+            Assert.IsTrue(c.IsValid);
         }
 
-        [Test]
-        public void Reference16x9_MatchesProportionalAnchors()
+        [TestCaseSource(nameof(Cases))]
+        public void T088Layout_SameAnchorsOnEveryAspect(Vector2 screen, Rect safeAreaPx)
         {
-            // 1080×1920 전체 화면에서는 T-020 비율 배치와 같은 앵커 (기존 시안 유지)
-            var layout = Layout;
-            var canvas = BoardScreenLayout.CanvasSize(new Vector2(1080f, 1920f), ScreenCfg.referenceResolution, ScreenCfg.matchWidthOrHeight);
-            foreach (var region in BoardScreenLayout.AllRegions)
+            // 비율 앵커라서 16:9~20:9 어느 화면이든 안전 영역 안에서 같은 비율로 나뉜다
+            var c = Layout;
+            var b = Build(screen, safeAreaPx);
+            var regions = new (BoardScreenRegion region, RectTransform rt)[]
             {
-                BoardScreenLayout.GetAnchors(layout, region, canvas, out var min, out var max);
-                BoardScreenLayout.GetAnchors(layout, region, out var pMin, out var pMax);
-                Assert.AreEqual(pMin.y, min.y, 1e-4f, $"{region} 아래");
-                Assert.AreEqual(pMax.y, max.y, 1e-4f, $"{region} 위");
+                (BoardScreenRegion.Board, b.Board), (BoardScreenRegion.Inventory, b.Inventory),
+                (BoardScreenRegion.Orders, b.Orders), (BoardScreenRegion.Restore, b.Restore), (BoardScreenRegion.Hud, b.Hud),
+            };
+            foreach (var (region, rt) in regions)
+            {
+                BoardScreenLayout.GetAnchors(c, region, out var min, out var max);
+                Assert.AreEqual(min, rt.anchorMin, $"{region} anchorMin");
+                Assert.AreEqual(max, rt.anchorMax, $"{region} anchorMax");
+                var r = World(rt);
+                Assert.AreEqual((max.y - min.y) * b.SafeRect.height, r.height, 0.05f, $"{region} 높이 = 비율 × 안전 영역 높이");
+                Assert.AreEqual(b.SafeRect.width, r.width, 0.05f, $"{region} 은 안전 영역 전체 너비");
             }
-        }
-
-        [Test]
-        public void Applier_ReappliesWhenSafeAreaSizeChanges()
-        {
-            var b = Build(new Vector2(1080f, 1920f), new Rect(0f, 0f, 1080f, 1920f));
-            var before = b.Board.anchorMax.y;
-            // 같은 캔버스에서 안전 영역만 20:9 처럼 길어진 경우를 흉내: 캔버스를 1080×2400 으로 늘린다
-            b.Canvas.sizeDelta = new Vector2(1080f, 2400f);
-            Assert.IsTrue(b.Applier.Apply());
-            Assert.Less(b.Board.anchorMax.y, before, "긴 화면에서는 보드 앵커 비율이 줄어든다 (크기는 유지)");
-            float u = 1080f * b.Applier.Config.referenceHeightPerWidth;
-            Assert.AreEqual(b.Applier.Config.boardTop * u, World(b.Board).height, 0.5f, "보드 영역 높이 = boardTop × 기준 높이");
         }
     }
 }

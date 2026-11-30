@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92923d1c234f2874bad774c6563d25b7, type: 3}
   m_Name: BoardScreenLayoutConfig
   m_EditorClassIdentifier: 
-  referenceHeightPerWidth: 1.7777778
-  boardTop: 0.555
+  boardTop: 0.585
   inventoryTop: 0.615
   ordersTop: 0.73
   restoreTop: 0.945
@@ -22,3 +21,5 @@ MonoBehaviour:
   hudRestoreX: {x: 0.62, y: 0.98}
   hudVerticalPadding: 0.08
   generatorBadgeHeight: 0.34
+  inventoryAtBottom: 1
+  inventoryHeight: 0.09
