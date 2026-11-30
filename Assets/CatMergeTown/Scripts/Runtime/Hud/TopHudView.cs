@@ -32,6 +32,9 @@ namespace CatMergeTown.Hud
         [SerializeField] private Color barFillColor = new Color(0.45f, 0.8f, 0.4f, 1f);
 
         private TMP_Text _goldText;
+        private int _shownGold = -1;
+        private int _coinsInFlight;
+        private static Sprite _coinSprite;
         private TMP_Text _restoreText;
         private RectTransform _restoreFill;
 
@@ -87,12 +90,119 @@ namespace CatMergeTown.Hud
         public void Refresh()
         {
             BuildUi();
-            _goldText.text = _gold != null ? HudFormat.Gold(_gold.Amount) : "-";
+            if (_gold == null) _goldText.text = "-";
+            else if (!UiTween.Live) { _shownGold = _gold.Amount; _goldText.text = HudFormat.Gold(_gold.Amount); }
+            else if (_coinsInFlight == 0 && _shownGold != _gold.Amount)
+            {
+                int from = _shownGold < 0 ? _gold.Amount : _shownGold;
+                _shownGold = _gold.Amount;
+                UiTween.CountTo(_goldText, from, _gold.Amount, 0.4f, 0f, v => _goldText.text = HudFormat.Gold(v));
+            }
 
             int pct = _restore != null ? _restore.RestorePct : _orders != null ? _orders.Progress.RestorePct : 0;
             _restoreText.text = HudFormat.RestorePct(pct);
             _restoreFill.anchorMax = new Vector2(HudFormat.RestoreFill(pct), 1f);
             _restoreFill.offsetMin = _restoreFill.offsetMax = Vector2.zero;
+        }
+
+        // ───────── 재화 날아가기 (T-087) ─────────
+
+        /// <summary>한 번에 날리는 코인 수 상한.</summary>
+        public const int MaxCoins = 8;
+
+        /// <summary>
+        /// 납품 보상 연출: fromWorld(주문 카드)에서 코인이 포물선으로 골드 칸 아이콘까지 날아가고,
+        /// 도착할 때마다 숫자가 올라가며 골드 칸이 튄다. 플레이 중이 아니면 아무것도 하지 않는다.
+        /// </summary>
+        public void PlayGoldFly(Vector3 fromWorld, int gold)
+        {
+            if (!UiTween.Live || gold <= 0 || _gold == null) return;
+            BuildUi();
+            var goldRect = goldRoot != null ? goldRoot : Child("Gold");
+            var canvas = goldRect.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            var layer = canvas.rootCanvas.transform;
+
+            int end = _gold.Amount;
+            int start = Mathf.Max(0, end - gold);
+            UiTween.Kill(_goldText);
+            _shownGold = start;
+            _goldText.text = HudFormat.Gold(start);
+
+            // 도착점 = 골드 칸 왼쪽 동전 그림 (ui_hud_gold 의 왼쪽 원)
+            var corners = new Vector3[4];
+            goldRect.GetWorldCorners(corners);
+            var target = Vector3.Lerp(corners[0], corners[1], 0.5f);
+            target.x += (corners[2].x - corners[0].x) * 0.12f;
+            float h = corners[1].y - corners[0].y;
+
+            int count = Mathf.Clamp(gold / 5 + 3, 3, MaxCoins);
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var coin = NewCoin(layer, h * 0.9f);
+                var jitter = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * h * 0.6f;
+                _coinsInFlight++;
+                UiTween.ScaleFromTo(coin, 0f, 1f, 0.18f, UiTween.OutBack, index * 0.05f);
+                UiTween.FlyArc(coin, fromWorld + jitter, target, h * Random.Range(1.5f, 3f), 0.55f, 0.12f + index * 0.06f, () =>
+                {
+                    Destroy(coin.gameObject);
+                    _coinsInFlight = Mathf.Max(0, _coinsInFlight - 1);
+                    int value = index == count - 1 ? end : start + gold * (index + 1) / count;
+                    _shownGold = value;
+                    _goldText.text = HudFormat.Gold(value);
+                    UiTween.Punch(goldRect, 0.12f, 0.25f);
+                    if (index == count - 1)
+                    {
+                        Haptics.Heavy();
+                        Refresh(); // 그사이 골드가 또 바뀌었으면 맞춘다
+                    }
+                });
+            }
+        }
+
+        private static RectTransform NewCoin(Transform layer, float size)
+        {
+            var rt = AdUi.Rect("FlyCoin", layer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            rt.sizeDelta = new Vector2(size, size);
+            rt.SetAsLastSibling();
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = CoinSprite();
+            img.raycastTarget = false;
+            return rt;
+        }
+
+        /// <summary>코인 그림 (리소스 없이 코드로 그린 금화: 테두리 + 안쪽 원 + 하이라이트).</summary>
+        private static Sprite CoinSprite()
+        {
+            if (_coinSprite != null) return _coinSprite;
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var rim = new Color32(176, 112, 32, 255);
+            var body = new Color32(255, 204, 64, 255);
+            var inner = new Color32(240, 176, 40, 255);
+            var shine = new Color32(255, 240, 170, 255);
+            var px = new Color32[n * n];
+            float c = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                Color32 col;
+                if (d > 1f) col = new Color32(0, 0, 0, 0);
+                else if (d > 0.86f) col = rim;
+                else if (d > 0.62f) col = body;
+                else col = inner;
+                // 왼쪽 위 하이라이트
+                float hx = x - c * 0.6f, hy = y - c * 1.4f;
+                if (d <= 0.86f && hx * hx + hy * hy < c * c * 0.05f) col = shine;
+                if (d > 0.96f && d <= 1f) col.a = (byte)(255 * (1f - (d - 0.96f) / 0.04f)); // 가장자리 부드럽게
+                px[y * n + x] = col;
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _coinSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            return _coinSprite;
         }
 
         // ───────── UI ─────────

@@ -26,6 +26,10 @@ namespace CatMergeTown.Loading
         [Tooltip("검증이 끝나면 띄우는 깜빡임 문구")]
         [SerializeField] private string touchPromptText = "화면을 터치하여 시작";
 
+        [Tooltip("T-087 (M7 피드백 1 \"게임 시작이 2번\"): 플레이 중 검증이 끝나면 터치를 기다리지 않고 바로 메인 씬으로 간다. " +
+                 "터치 문구는 메인 씬 타이틀에서 한 번만 보인다.")]
+        [SerializeField] private bool autoEnterAfterVerify = true;
+
         [Tooltip("터치 뒤 메인 씬을 불러오는 동안 문구")]
         [SerializeField] private string enterText = "마을로 가는 중…";
 
@@ -186,6 +190,12 @@ namespace CatMergeTown.Loading
                 case LoadingFlowState.WaitingForTouch:
                     view.HidePopup();
                     view.SetStage(string.Empty);
+                    if (autoEnterAfterVerify && Application.isPlaying)
+                    {
+                        view.ShowTouchPrompt(false);
+                        OnScreenTouched(); // 로딩바만 보이고 곧바로 들어간다
+                        break;
+                    }
                     if (view.TouchPrompt != null) view.TouchPrompt.text = touchPromptText;
                     view.ShowTouchPrompt(true);
                     break;

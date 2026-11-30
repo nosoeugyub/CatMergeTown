@@ -114,6 +114,7 @@ namespace CatMergeTown.Board
                 Model.Merged -= OnModelMerged;
             }
             var previous = Model;
+            _boundOnce = false; // 새 보드: 첫 채우기는 물결 팝인
             Database = db;
             Model = model;
             Highlighted = null;
@@ -149,6 +150,8 @@ namespace CatMergeTown.Board
         private void OnModelMerged(MergeEvent e)
         {
             if (logMerges) Debug.Log($"[CatMergeTown] {e}");
+            _pendingMergeCell = e.Cell; // 다음 Refresh 에서 결과 조각을 튕겨 보인다 (T-087)
+            Haptics.Medium();
             Merged?.Invoke(e);
         }
 
@@ -284,13 +287,61 @@ namespace CatMergeTown.Board
                 rt.sizeDelta = new Vector2(layout.CellSize, layout.CellSize);
                 rt.anchoredPosition = layout.CellCenter(cell);
             }
-            Refresh();
+            RefreshInternal(true);
         }
 
         /// <summary>모델 상태대로 조각 표시를 만들거나 지우고 칸 위치에 맞춘다.</summary>
-        public void Refresh()
+        public void Refresh() => RefreshInternal(false);
+
+        // ───────── 손맛 (T-087) ─────────
+
+        /// <summary>놓은 뒤 칸으로 미끄러지는 시간 (자리 바꾸기·되돌아가기).</summary>
+        public const float SlideDuration = 0.14f;
+
+        /// <summary>새 조각 팝인 시간.</summary>
+        public const float SpawnPopDuration = 0.28f;
+
+        private Vector2Int? _pendingMergeCell;
+        private bool _boundOnce;
+
+        /// <summary>
+        /// 생산(M3): 나온 조각을 생산기 칸에서 날아오게 한다. 플레이 중이 아니면 아무것도 하지 않는다.
+        /// </summary>
+        public void PlaySpawnFrom(Vector2Int cell, Vector2Int fromCell)
+        {
+            if (!UiTween.Live || Model == null) return;
+            Refresh();
+            var piece = Model.Get(cell);
+            if (piece == null || !_pieceViews.TryGetValue(piece.Id, out var view) || view == null || view.IsDragging) return;
+            var rt = (RectTransform)view.transform;
+            var layout = Layout;
+            rt.anchoredPosition = layout.CellCenter(fromCell);
+            view.SlideTarget = layout.CellCenter(cell);
+            UiTween.MoveAnchored(rt, view.SlideTarget, 0.3f, UiTween.OutCubic);
+            UiTween.ScaleFromTo(rt, 0.3f, 1f, 0.34f, UiTween.OutBack);
+            if (_pieceViews.TryGetValue(Model.Get(fromCell)?.Id ?? -1, out var gen) && gen != null)
+                UiTween.Punch(gen.transform, 0.12f, 0.25f, true); // 생산기도 꿀렁
+        }
+
+        /// <summary>생산(M3): genId 생산기 중 나온 칸에 가장 가까운 것에서 날아오게 한다.</summary>
+        public void PlaySpawnFromGenerator(string genId, Vector2Int cell)
+        {
+            if (!UiTween.Live || Model == null) return;
+            Vector2Int? best = null;
+            int bestDist = int.MaxValue;
+            foreach (var pair in Model.Pieces())
+            {
+                if (!pair.Value.IsGenerator || pair.Value.GenId != genId) continue;
+                int d = Mathf.Abs(pair.Key.x - cell.x) + Mathf.Abs(pair.Key.y - cell.y);
+                if (d < bestDist) { bestDist = d; best = pair.Key; }
+            }
+            if (best.HasValue) PlaySpawnFrom(cell, best.Value);
+        }
+
+        private void RefreshInternal(bool snap)
         {
             if (Model == null || _piecesRoot == null) return;
+            bool firstFill = !_boundOnce;
             var layout = Layout;
             var alive = new HashSet<int>();
 
@@ -298,17 +349,40 @@ namespace CatMergeTown.Board
             {
                 var piece = pair.Value;
                 alive.Add(piece.Id);
+                bool isNew = false;
                 if (!_pieceViews.TryGetValue(piece.Id, out var view) || view == null)
                 {
                     view = CreatePieceView(piece);
                     _pieceViews[piece.Id] = view;
+                    isNew = true;
                 }
                 ApplyHighlight(view, piece == Highlighted);
                 if (view.IsDragging) continue;
                 var rt = (RectTransform)view.transform;
                 rt.sizeDelta = Vector2.one * (layout.CellSize * pieceScale);
-                rt.anchoredPosition = layout.CellCenter(pair.Key);
+                var target = layout.CellCenter(pair.Key);
+                if (isNew || snap || !UiTween.Live)
+                {
+                    UiTween.MoveAnchored(rt, target, 0f); // 바로 칸 위치 (이동 트윈만 멈춤)
+                    view.SlideTarget = target;
+                    if (isNew && UiTween.Live)
+                    {
+                        if (_pendingMergeCell == pair.Key)
+                            UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack); // 머지 결과: 크게 튀었다 자리 잡기
+                        else if (firstFill)
+                            UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * 0.025f); // 보드 등장 물결
+                        else
+                            UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack);
+                    }
+                }
+                else if (view.SlideTarget != target || (!UiTween.IsMoving(rt) && (rt.anchoredPosition - target).sqrMagnitude > 0.25f))
+                {
+                    view.SlideTarget = target;
+                    UiTween.MoveAnchored(rt, target, SlideDuration, UiTween.OutCubic); // 놓은 자리에서 칸으로 미끄러짐
+                }
             }
+            _pendingMergeCell = null;
+            if (Model.Width > 0) _boundOnce = true;
 
             var dead = new List<int>();
             foreach (var kv in _pieceViews)

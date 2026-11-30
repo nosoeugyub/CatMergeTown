@@ -1,3 +1,4 @@
+using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -13,8 +14,14 @@ namespace CatMergeTown.Board
         private CanvasGroup _group;
         private Vector2 _grabOffset;
 
+        /// <summary>집었을 때 크기 (T-087 손맛).</summary>
+        public const float DragScale = 1.15f;
+
         public BoardPiece Piece { get; private set; }
         public bool IsDragging { get; private set; }
+
+        /// <summary>미끄러져 가는 목표 칸 위치 (BoardView 가 관리).</summary>
+        internal Vector2 SlideTarget { get; set; }
 
         internal void Init(BoardView board, BoardPiece piece)
         {
@@ -30,6 +37,9 @@ namespace CatMergeTown.Board
             _group.blocksRaycasts = false; // 놓을 때 아래 칸·조각이 가려지지 않게
             _board.BringToFront(this);
             var rt = (RectTransform)transform;
+            UiTween.Kill(rt); // 미끄러지던 중이면 손가락을 따라가게 멈춘다
+            UiTween.ScaleTo(rt, DragScale, 0.12f, UiTween.OutBack); // 집으면 살짝 커진다
+            Haptics.Light();
             _grabOffset = _board.ScreenToBoardLocal(eventData.position, eventData.pressEventCamera, out var local)
                 ? rt.anchoredPosition - local
                 : Vector2.zero;
@@ -47,6 +57,7 @@ namespace CatMergeTown.Board
             if (!IsDragging) return;
             IsDragging = false;
             _group.blocksRaycasts = true;
+            UiTween.ScaleTo(transform, 1f, 0.15f, UiTween.OutQuad);
             // 판정은 손가락(포인터) 위치 기준. 인벤토리 칸 위면 보관(M9), 화면 밖·보드 밖이면 원래 칸으로.
             _board.DropPieceAtScreen(Piece, eventData.position, eventData.pressEventCamera);
         }
@@ -63,6 +74,7 @@ namespace CatMergeTown.Board
             if (!IsDragging) return;
             IsDragging = false;
             if (_group != null) _group.blocksRaycasts = true;
+            transform.localScale = Vector3.one;
             if (_board != null) _board.Refresh();
         }
     }

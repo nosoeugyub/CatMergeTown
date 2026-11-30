@@ -43,6 +43,8 @@ namespace CatMergeTown.Hud
             public TMP_Text NpcText;
             public RectTransform ReqRow;
             public Button DeliverButton;
+            public TMP_Text RewardText;
+            public bool WasDeliverable;
             public readonly List<ReqSlot> Slots = new List<ReqSlot>();
             public int OrderNo;
         }
@@ -64,6 +66,12 @@ namespace CatMergeTown.Hud
         private Func<string, string> _npcName;
 
         public IReadOnlyList<Card> Cards => _cards;
+
+        /// <summary>
+        /// 납품 완료 연출 요청 (T-087): 카드가 있던 월드 위치, 받은 골드·에너지. 카드가 다음 주문으로 바뀌기 전에 알린다.
+        /// 재화 날아가기(TopHudView.PlayGoldFly)가 여기에 연결한다.
+        /// </summary>
+        public event Action<Vector3, int, int> RewardFlyRequested;
 
         /// <summary>마지막으로 그린 내용.</summary>
         public List<OrderCardView> Shown { get; private set; } = new List<OrderCardView>();
@@ -109,7 +117,27 @@ namespace CatMergeTown.Hud
 
         private void OnOrderOpened(OrderRow _) => Refresh();
 
-        private void OnOrderCompleted(OrderCompletedEvent _) => Refresh();
+        private void OnOrderCompleted(OrderCompletedEvent e)
+        {
+            foreach (var card in _cards)
+            {
+                if (card.Root == null || !card.Root.activeSelf || card.OrderNo != e.Order.OrderNo) continue;
+                RewardFlyRequested?.Invoke(card.DeliverButton.transform.position, e.GoldGranted, e.EnergyGranted);
+                break;
+            }
+            Refresh();
+            // 새로 열린 카드는 살짝 튀어 들어온다 (건틀렛 보상 팝 0.4→1.12→0.95→1 근사 = OutBack)
+            foreach (var card in _cards)
+                if (card.Root != null && card.Root.activeSelf && e.NewlyOpened != null && IsNewlyOpened(e, card.OrderNo))
+                    UiTween.ScaleFromTo(card.Root.transform, 0.4f, 1f, 0.3f, UiTween.OutBack);
+        }
+
+        private static bool IsNewlyOpened(OrderCompletedEvent e, int orderNo)
+        {
+            foreach (var o in e.NewlyOpened)
+                if (o != null && o.OrderNo == orderNo) return true;
+            return false;
+        }
 
         /// <summary>"납품" 버튼 (카드 번호). 테스트에서도 부른다.</summary>
         public DeliverResult Deliver(int cardIndex)
@@ -144,6 +172,8 @@ namespace CatMergeTown.Hud
                     if (used) ApplySlot(slot, data.Reqs[s], data.Reqs.Count);
                 }
                 AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, deliverColor);
+                card.RewardText.text = HudFormat.OrderReward(data.Gold, data.Energy);
+                ApplyDeliverPulse(card, data.CanDeliver);
             }
         }
 
@@ -170,6 +200,19 @@ namespace CatMergeTown.Hud
             slot.CheckMark.SetActive(req.HasOnBoard);
         }
 
+        /// <summary>납품 가능해지는 순간 카드가 꿀렁 + 버튼이 숨쉬기 (레퍼런스: 완료 체크 + 버튼 펄스).</summary>
+        private static void ApplyDeliverPulse(Card card, bool canDeliver)
+        {
+            var t = card.DeliverButton.transform;
+            if (canDeliver && !card.WasDeliverable)
+            {
+                UiTween.Punch(card.Root.transform, 0.08f, 0.35f);
+                UiTween.PulseLoop(t, 0.07f, 0.8f);
+            }
+            else if (!canDeliver && card.WasDeliverable) UiTween.StopLoop(t);
+            card.WasDeliverable = canDeliver;
+        }
+
         // ───────── UI ─────────
 
         private void EnsureCards(int count)
@@ -186,6 +229,13 @@ namespace CatMergeTown.Hud
                     new Color(0.3f, 0.2f, 0.15f));
                 card.NpcText.fontStyle = FontStyles.Bold;
                 card.ReqRow = AdUi.Rect("Reqs", rt, new Vector2(0.04f, 0.30f), new Vector2(0.96f, 0.76f));
+                // 보상 표시 (T-087, 레퍼런스 3종 모두 카드에 보상 코인 표기): 카드 오른쪽 위
+                card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.55f, 0.76f), new Vector2(0.97f, 0.97f)), "", 24,
+                    new Color(0.75f, 0.45f, 0.05f), TextAnchor.MiddleRight);
+                card.RewardText.fontStyle = FontStyles.Bold;
+                CmtText.SetAutoSize(card.RewardText, 12, 24);
+                card.NpcText.alignment = TextAlignmentOptions.MidlineLeft;
+                ((RectTransform)card.NpcText.transform).anchorMax = new Vector2(0.6f, 0.96f);
                 card.DeliverButton = AdUi.Button("DeliverButton", rt, new Vector2(0.2f, 0.05f), new Vector2(0.8f, 0.27f),
                     deliverSprite, deliverColor, deliverLabel, 30, null, out _);
                 int captured = i;

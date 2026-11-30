@@ -55,6 +55,14 @@ namespace CatMergeTown.UI
         }
 
         /// <summary>칸에 맞춰 글자 크기를 줄인다 (예전 resizeTextForBestFit).</summary>
+        /// <summary>글자 외곽선 (T-087: 배경 위에 바로 올리는 문구 가독성). width 는 TMP 외곽선 두께(0~1).</summary>
+        public static void SetOutline(TMP_Text t, Color color, float width)
+        {
+            if (t == null) return;
+            t.outlineColor = color;
+            t.outlineWidth = width;
+        }
+
         public static void SetAutoSize(TMP_Text t, float min, float max)
         {
             if (t == null) return;

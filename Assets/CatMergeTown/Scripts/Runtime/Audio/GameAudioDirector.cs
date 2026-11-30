@@ -369,11 +369,13 @@ namespace CatMergeTown.Audio
         {
             RequestSfx(SfxEvent.Produce);
             SpawnOnBoardCell(FxEvent.Produce, cell);
+            if (_board != null) _board.PlaySpawnFromGenerator(genId, cell); // T-087: 생산기에서 날아 나오기
         }
 
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             RequestSfx(SfxEvent.Deliver);
+            CatMergeTown.UI.Haptics.Heavy();
             // 주민 반응: 감사 대사 창(T-024) 위, 없으면 주문 패널 위.
             RectTransform target = null;
             if (screen != null && screen.Dialogue != null && screen.Dialogue.gameObject.activeInHierarchy)

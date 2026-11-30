@@ -78,19 +78,25 @@ namespace CatMergeTown.Lobby
 
             // 타이틀 배경: 그림이 있으면 Simple 로 늘려 채우고, 없으면 바탕색 단색 (ImageSettingsTests 단색 예외 "TitleRoot")
             var bgSprite = layout != null ? layout.titleBackground : null;
-            var bgColor = new Color(0.99f, 0.93f, 0.80f);
+            // T-087 (M7 피드백 2): 그림이 없으면 크림색 판으로 덮지 않고 살짝 어둡게만 → 뒤의 마을 배경이 보인다
+            var bgColor = new Color(0.12f, 0.08f, 0.05f, 0.35f);
             var bg = bgSprite != null ? CmtImage.CreateBackgroundImage(_root, bgSprite, bgColor) : CmtImage.CreateSolidImage(_root, bgColor);
             // 화면 아무 곳이나 눌러 시작 (T-066: [시작] 버튼 없음, Button 컴포넌트도 쓰지 않는다)
             bg.raycastTarget = true;
             _tapArea = _root.gameObject.AddComponent<TapAnywhere>();
             _tapArea.Tapped += () => StartGame();
 
-            AdUi.Text(AdUi.Rect("Title", _root, new Vector2(0.05f, 0.60f), new Vector2(0.95f, 0.78f)),
-                layout != null ? layout.titleText : "CatMergeTown", 110, new Color(0.35f, 0.25f, 0.2f));
+            var title = AdUi.Text(AdUi.Rect("Title", _root, new Vector2(0.05f, 0.60f), new Vector2(0.95f, 0.78f)),
+                layout != null ? layout.titleText : "CatMergeTown", 110, Color.white);
+            CmtText.SetOutline(title, new Color(0.35f, 0.2f, 0.1f), 0.25f);
+            title.raycastTarget = false;
 
             var hint = AdUi.Text(AdUi.Rect(TapHintName, _root, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 0.30f)),
-                layout != null ? layout.tapToStartText : "화면을 터치하여 시작", 56, new Color(0.35f, 0.25f, 0.2f));
+                layout != null ? layout.tapToStartText : "화면을 터치하여 시작", 56, Color.white);
+            CmtText.SetOutline(hint, new Color(0.35f, 0.2f, 0.1f), 0.2f);
             hint.raycastTarget = false;
+            // 숨쉬기 (건틀렛 Chage_Alpha_Loop 참고: 크기 1→0.95, 투명도 1→0.35 반복)
+            hint.gameObject.AddComponent<BreathingGraphic>();
 
             _root.gameObject.SetActive(false);
         }

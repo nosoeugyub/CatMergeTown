@@ -207,7 +207,7 @@ namespace CatMergeTown.Hud
 
         public NpcDialogueView Dialogue
         {
-            get => dialogue;
+            get => EnsureDialogue();
             set => dialogue = value;
         }
 
@@ -223,7 +223,21 @@ namespace CatMergeTown.Hud
             set => _energy = value;
         }
 
-        private void Awake() => EnsureGold();
+        private void Awake()
+        {
+            EnsureGold();
+            EnsureDialogue();
+        }
+
+        /// <summary>
+        /// 씬에 대사 창 연결이 빠져 있으면(T-087 확인: CatMergeTown_Main 의 dialogue 가 비어 주문 카드·안내에 "N01" 이 보였다)
+        /// 같은 씬의 NpcDialogueView 를 찾아 쓴다.
+        /// </summary>
+        private NpcDialogueView EnsureDialogue()
+        {
+            if (dialogue == null && Application.isPlaying) dialogue = FindObjectOfType<NpcDialogueView>(true);
+            return dialogue;
+        }
 
         private void OnEnable() => Connect();
 
@@ -325,7 +339,7 @@ namespace CatMergeTown.Hud
             Completion.Completed += OnCompletionRecorded;
             if (restoreView != null) restoreView.TransitionFinished += OnRestoreTransitionFinished;
 
-            if (dialogue != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
+            if (EnsureDialogue() != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
             // 저장된 주문 진행이 있으면 그대로 복원한다 (T-019). 복구율은 완료 주문에서 다시 계산된다.
             if (OrderStore != null && OrderStore.TryLoad(board.VillageId, out var savedCompleted, out var savedOpen))
                 Orders.Progress.Restore(savedCompleted, savedOpen);
@@ -336,7 +350,12 @@ namespace CatMergeTown.Hud
 
             if (restoreView != null) restoreView.Bind(Restore, db.Config);
             if (hud != null) hud.Bind(Gold, Orders, Restore);
-            if (orderPanel != null) orderPanel.Bind(Orders, model, db, NpcName);
+            if (orderPanel != null)
+            {
+                orderPanel.Bind(Orders, model, db, NpcName);
+                orderPanel.RewardFlyRequested -= OnRewardFlyRequested;
+                orderPanel.RewardFlyRequested += OnRewardFlyRequested;
+            }
 
             // 증강 등장 시점 (T-015): 주문 완료·복구율 기준은 OrderCompleted 에서, 입장 증강은 여기서 (보드 조작 전).
             AugmentTriggers = new AugmentTriggerService(db, Orders, Augments);
@@ -396,9 +415,15 @@ namespace CatMergeTown.Hud
             _boardGroup.interactable = !block;
         }
 
+        /// <summary>납품 보상: 카드 위치에서 골드 칸으로 코인이 날아간다 (T-087).</summary>
+        private void OnRewardFlyRequested(Vector3 fromWorld, int gold, int energy)
+        {
+            if (hud != null) hud.PlayGoldFly(fromWorld, gold);
+        }
+
         private string NpcName(string npcId)
         {
-            var dialogueDb = dialogue != null ? dialogue.Database : null;
+            var dialogueDb = EnsureDialogue() != null ? dialogue.Database : null;
             return dialogueDb != null ? dialogueDb.GetDisplayName(npcId) : npcId;
         }
 
