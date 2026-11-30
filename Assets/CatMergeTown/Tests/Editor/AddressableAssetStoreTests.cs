@@ -383,6 +383,9 @@ namespace CatMergeTown.Tests
                     return;
                 }
 
+            // Analyze 규칙은 빌드 씬을 하나씩 Single 로 열고 마지막 씬(메인 씬)을 활성 씬으로 남긴다.
+            // 그대로 두면 뒤 테스트가 만든 화면이 메인 씬 안에 생겨 씬 검사 테스트(세이프에어리어 등)가 깨지므로 원래 씬 구성으로 되돌린다.
+            var sceneSetup = UnityEditor.SceneManagement.EditorSceneManager.GetSceneManagerSetup();
             var rule = new UnityEditor.AddressableAssets.Build.AnalyzeRules.CheckSceneDupeDependencies();
             List<string> names;
             try
@@ -397,9 +400,35 @@ namespace CatMergeTown.Tests
             finally
             {
                 rule.ClearAnalysis();
+                RestoreSceneSetup(sceneSetup);
             }
             var hits = names.Where(n => runtime.Any(p => n.Contains(p))).ToList();
             Assert.IsEmpty(hits, "Analyze 결과 (아이콘·사운드·배경):\n" + string.Join("\n", hits));
+        }
+
+        /// <summary>
+        /// Analyze 전 씬 구성으로 되돌린다. 테스트 러너의 제목 없는 씬은 경로가 없어 그대로 복원할 수 없으므로
+        /// 빈 새 씬을 활성 씬으로 만들고, 경로가 있는 씬만 다시 연다.
+        /// </summary>
+        private static void RestoreSceneSetup(UnityEditor.SceneManagement.SceneSetup[] setup)
+        {
+            if (setup == null || setup.Length == 0) return;
+            if (setup.All(s => !string.IsNullOrEmpty(s.path)))
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.RestoreSceneManagerSetup(setup);
+                return;
+            }
+            var fresh = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
+            Scene active = fresh;
+            foreach (var s in setup.Where(s => !string.IsNullOrEmpty(s.path)))
+            {
+                var opened = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(s.path,
+                    s.isLoaded ? UnityEditor.SceneManagement.OpenSceneMode.Additive
+                               : UnityEditor.SceneManagement.OpenSceneMode.AdditiveWithoutLoading);
+                if (s.isActive && opened.isLoaded) active = opened;
+            }
+            SceneManager.SetActiveScene(active);
         }
 
         [Test]
