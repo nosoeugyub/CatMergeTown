@@ -16,7 +16,7 @@ namespace CatMergeTown.Tests
     /// 1) 단계 3개 → 넣은 순서대로 실행, 진행률 0 → 1 로 늘기만 한다
     /// 2) 앱 1.0.0 / 최소 1.1.0 → '업데이트 필요', 다음 단계 실행 안 됨
     /// 3) manifest 테이블 버전 ≠ 로드한 버전 → 실패, 같으면 성공
-    /// 4) BundleCheckStep 은 항상 성공, 프로젝트에 Addressables 참조 없음
+    /// 4) BundleCheckStep 은 항상 성공, 게임 실행 코드(Runtime)에 Addressables 참조 없음 (에디터 그룹 설정은 T-053)
     /// </summary>
     public class StartupSequenceTests
     {
@@ -249,29 +249,21 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(StartupStepStatus.Success, RunSingle(new BundleCheckStep(0f)).Status);
         }
 
+        /// <summary>
+        /// T-053 에서 Addressables 패키지·그룹 설정(에디터 전용)이 들어왔다.
+        /// 게임 실행 코드(Runtime)는 아직 Addressables 를 쓰지 않는다 — 번들 검증 단계는 자리만 있다.
+        /// </summary>
         [Test]
-        public void Project_HasNoAddressablesReference()
+        public void Runtime_HasNoAddressablesReference_BundleStepIsPlaceholder()
         {
-            string projectRoot = Path.GetDirectoryName(Application.dataPath);
-            string packages = File.ReadAllText(Path.Combine(projectRoot, "Packages", "manifest.json"));
-            StringAssert.DoesNotContain("com.unity.addressables", packages, "Packages/manifest.json 에 Addressables 패키지가 있다");
+            var runtime = AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(a => a.GetName().Name == "CatMergeTown.Runtime");
+            Assert.IsNotNull(runtime);
+            var bad = runtime.GetReferencedAssemblies().Where(r => r.Name.IndexOf("Addressables", StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
+            Assert.IsEmpty(bad, "CatMergeTown.Runtime 가 Addressables 를 참조한다");
 
-            string lockPath = Path.Combine(projectRoot, "Packages", "packages-lock.json");
-            if (File.Exists(lockPath))
-                StringAssert.DoesNotContain("com.unity.addressables", File.ReadAllText(lockPath), "packages-lock.json 에 Addressables 가 있다");
-
-            var loaded = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => a.GetName().Name.StartsWith("CatMergeTown", StringComparison.Ordinal)).ToArray();
-            Assert.IsNotEmpty(loaded);
-            foreach (var asm in loaded)
-            {
-                var bad = asm.GetReferencedAssemblies().Where(r => r.Name.IndexOf("Addressables", StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
-                Assert.IsEmpty(bad, $"{asm.GetName().Name} 가 Addressables 를 참조한다");
-            }
-
-            string root = Path.Combine(Application.dataPath, "CatMergeTown");
-            foreach (var asmdef in Directory.GetFiles(root, "*.asmdef", SearchOption.AllDirectories))
-                StringAssert.DoesNotContain("Addressables", File.ReadAllText(asmdef), asmdef);
+            string asmdef = Path.Combine(Application.dataPath, "CatMergeTown", "Scripts", "Runtime", "CatMergeTown.Runtime.asmdef");
+            StringAssert.DoesNotContain("Addressables", File.ReadAllText(asmdef), asmdef);
         }
 
         // ───────── 도우미 ─────────

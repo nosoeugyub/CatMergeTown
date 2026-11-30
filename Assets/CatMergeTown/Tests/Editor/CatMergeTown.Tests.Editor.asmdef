@@ -6,6 +6,9 @@
         "CatMergeTown.Editor",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
