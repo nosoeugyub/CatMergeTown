@@ -1,6 +1,7 @@
 """🧹 Git 정리 (1시간마다): main 에 반영된 작업 브랜치 삭제, 남은 작업 복사본 정리, 로컬 main 동기화, 오래된 로그 정리.
 
-지우지 않는 것: main, 사람 브랜치(task/ 로 시작하지 않는 것), 진행 중인 작업 브랜치, 사용자의 커밋 안 된 파일.
+지우는 조건 (모두 만족할 때만): ① 작업 상태가 '완료' ② 브랜치가 main 에 반영됨 ③ 작업 복사본에 커밋 안 된 변경 없음.
+지우지 않는 것: main, 사람 브랜치(task/ 로 시작하지 않는 것), 완료가 아닌 작업(대기·진행·검토·보류), main 에 없는 커밋, 커밋 안 된 파일.
 """
 from __future__ import annotations
 
@@ -29,11 +30,24 @@ class CareResult:
         return bool(self.deleted_remote or self.deleted_local or self.removed_worktrees or self.main_synced or self.logs_removed)
 
 
-async def run(cfg: devpipe.DevConfig, active_task_ids: set[str]) -> CareResult:
+async def _merged(repo: Path, ref: str) -> bool:
+    """ref 의 커밋이 모두 origin/main 에 들어 있으면 True."""
+    code, _ = await devpipe.run(["git", "merge-base", "--is-ancestor", ref, "origin/main"], repo)
+    return code == 0
+
+
+async def _clean(wt: Path) -> bool:
+    """작업 복사본에 커밋 안 된 변경(추적·새 파일)이 없으면 True."""
+    code, out = await devpipe.run(["git", "status", "--porcelain"], wt, timeout=300)
+    return code == 0 and not out.strip()
+
+
+async def run(cfg: devpipe.DevConfig, done_task_ids: set[str]) -> CareResult:
+    """done_task_ids: 상태가 '완료'이고 지금 실행 중이 아닌 작업만. 그 밖의 작업 브랜치·복사본은 절대 건드리지 않는다."""
     r = CareResult()
     repo = cfg.repo
     await devpipe.git(repo, "fetch", "--prune", "origin", timeout=600)
-    active = {cfg.branch(t) for t in active_task_ids}
+    done = {cfg.branch(t) for t in done_task_ids}
 
     # 작업 복사본: 진행 중이 아닌 것 삭제
     wt_list = await devpipe.git(repo, "worktree", "list", "--porcelain")
@@ -45,7 +59,8 @@ async def run(cfg: devpipe.DevConfig, active_task_ids: set[str]) -> CareResult:
         elif line.startswith("branch refs/heads/"):
             br = line[len("branch refs/heads/"):].strip()
             p = Path(cur_path)
-            if br.startswith(BOT_PREFIX) and br not in active and p.parent == cfg.worktree_root:
+            if (br.startswith(BOT_PREFIX) and br in done and p.parent == cfg.worktree_root
+                    and await _merged(repo, br) and await _clean(p)):
                 await devpipe.remove_worktree(cfg, p)
                 r.removed_worktrees.append(p.name)
             else:
@@ -58,7 +73,7 @@ async def run(cfg: devpipe.DevConfig, active_task_ids: set[str]) -> CareResult:
         if not ref.startswith("origin/" + BOT_PREFIX):
             continue
         br = ref[len("origin/"):]
-        if br in active:
+        if br not in done or not await _merged(repo, ref):
             continue
         code, _ = await devpipe.run(["git", "push", "origin", "--delete", br], repo, timeout=300)
         if code == 0:
@@ -67,7 +82,7 @@ async def run(cfg: devpipe.DevConfig, active_task_ids: set[str]) -> CareResult:
     # 로컬: main 에 반영됐고 어디에도 체크아웃되지 않은 task/* 삭제
     merged_local = [b.strip("*+ ").strip() for b in (await devpipe.git(repo, "branch", "--merged", "origin/main")).splitlines()]
     for br in merged_local:
-        if br.startswith(BOT_PREFIX) and br not in active and br not in checked_out:
+        if br.startswith(BOT_PREFIX) and br in done and br not in checked_out and await _merged(repo, br):
             code, _ = await devpipe.run(["git", "branch", "-D", br], repo)
             if code == 0:
                 r.deleted_local.append(br)
@@ -121,7 +136,7 @@ def report(r: CareResult) -> str:
         lines.append(f"- ⚠️ {r.main_note}")
     if r.logs_removed:
         lines.append(f"- 오래된 로그 {r.logs_removed}개 삭제")
-    lines.append("- 남은 작업 브랜치(진행 중): " + (", ".join(f"`{b[5:]}`" for b in r.kept) or "없음"))
+    lines.append("- 남은 작업 브랜치 (완료·반영 전이라 보존): " + (", ".join(f"`{b[5:]}`" for b in r.kept) or "없음"))
     if r.people:
         lines.append("- 사람 브랜치(건드리지 않음): " + ", ".join(f"`{b}`" for b in r.people))
     return "\n".join(lines)

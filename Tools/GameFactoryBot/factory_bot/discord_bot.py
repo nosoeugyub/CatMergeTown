@@ -406,6 +406,25 @@ class FactoryBot(discord.Client):
             await interaction.response.send_message("🎨 아트 피드백을 모아 정리합니다 (레퍼런스 조사 → 개선 이미지) — 결과는 `#아트-피드백` 스레드에")
             self._spawn(self._art_feedback_job(interaction.user, 최근개수, 이미지수), "art-feedback")
 
+        @tree.command(name="반영", description="✅ 승인 대기 중인 아트 브랜치(art/...)를 main 에 반영 (비우면 대기 목록)")
+        @app_commands.describe(브랜치="반영할 브랜치 (예: art/T-078-080). 비우면 승인 대기 목록을 보여 줍니다")
+        async def approve_merge_cmd(interaction: discord.Interaction, 브랜치: str | None = None) -> None:
+            self._guard(interaction, needs_permission=True)
+            if not 브랜치:
+                await interaction.response.defer(thinking=True)
+                waiting = await self._pending_art_branches()
+                await interaction.followup.send(
+                    "✅ 승인 대기 브랜치:\n" + "\n".join(f"- `{b}`" for b in waiting) + "\n`/반영 브랜치:<이름>` 으로 반영하세요."
+                    if waiting else "승인 대기 중인 아트 브랜치가 없습니다.")
+                return
+            b = 브랜치.strip()
+            if not re.fullmatch(r"art/[A-Za-z0-9._-]+", b):
+                raise InputError(f"`{b}` 는 반영할 수 있는 브랜치가 아닙니다.", "`art/` 로 시작하는 아트 브랜치만 반영합니다. `/반영` 으로 목록을 보세요.")
+            if any(j.get_name() == "approve-merge" for j in self._bg):
+                raise BusyError("이미 반영 작업이 진행 중입니다.")
+            await interaction.response.send_message(f"✅ `{b}` → main 반영을 시작합니다 ({interaction.user.mention})")
+            self._spawn(self._approve_merge_job(b, interaction.user, interaction.channel), "approve-merge")
+
         @tree.command(name="일정", description="📅 마일스톤별 진행률·예상 완료·지연 여부")
         async def schedule_cmd(interaction: discord.Interaction) -> None:
             self._guard(interaction, needs_permission=False)
@@ -1114,6 +1133,7 @@ class FactoryBot(discord.Client):
             "branch": cfg.branch(t["id"]), "spec_path": str(self._spec_path(t)), "code_root": cfg.code_root,
             "done_tasks": "\n".join(f"- {x['id']} {x['title']}" for x in done) or "- 없음 (첫 작업)",
             "task": format_task(t), "extra": extra,
+            "knowhow_path": str(CONFIG_DIR / "knowledge" / "merge_game_knowhow.md"),
         }
         for k, v in values.items():
             tpl = tpl.replace("{" + k + "}", v)
@@ -1128,6 +1148,8 @@ class FactoryBot(discord.Client):
             if auto and not self._autopilot():
                 await thread.send(f"⏸️ 자동 진행이 꺼져 있어 {task_id} {mode} 를 건너뜁니다.")
                 return
+            if not auto:  # 사람이 직접 다시 넣은 작업: 자동 진행 시도 횟수를 처음부터 다시 센다
+                await self.store.update_task_dev(task_id, auto_attempts=0, auto_stopped=False)
             try:
                 if mode == "confirm":
                     await self._dev_verify(thread, task_id, force, cfg)
@@ -1156,7 +1178,7 @@ class FactoryBot(discord.Client):
             await self.store.update_task_status(task_id, "진행", by="bot", note=f"/개발{'시작' if mode == 'start' else '수정'}")
         await thread.send(f"🛠️ DEV 에이전트 작업 중… (보통 5~30분, Claude 요금제 사용 · API 크레딧 0원)\n브랜치 `{cfg.branch(task_id)}`")
         res = await devpipe.run_agent_waiting(
-            cfg, wt, self._dev_prompt(cfg, t, extra), _sender(thread), add_dirs=[self._spec_path(t).parent]
+            cfg, wt, self._dev_prompt(cfg, t, extra), _sender(thread), add_dirs=[self._spec_path(t).parent, CONFIG_DIR / "knowledge"]
         )
         await self.store.update_task_dev(task_id, add_run={"mode": mode, "ok": res.ok, "turns": res.turns, "session": res.session_id})
         if not res.ok:
@@ -1267,7 +1289,7 @@ class FactoryBot(discord.Client):
             await thread.send(f"⚔️ ① 최신 main 과 충돌: {', '.join(f'`{f}`' for f in files)} → DEV 에이전트가 두 기능을 합칩니다…")
             res = await devpipe.run_agent_waiting(
                 cfg, wt, devpipe.CONFLICT_PROMPT.replace("{task}", format_task(t)).replace("{files}", ", ".join(files)),
-                _sender(thread), add_dirs=[self._spec_path(t).parent],
+                _sender(thread), add_dirs=[self._spec_path(t).parent, CONFIG_DIR / "knowledge"],
             )
             done, why = await devpipe.finish_conflicted_merge(wt, files) if res.ok else (False, clip(res.text, 800))
             if not done:
@@ -1294,7 +1316,7 @@ class FactoryBot(discord.Client):
             await thread.send("📋 ③ 완료 기준 점검 중… (Claude 요금제 사용)")
             tpl = (CONFIG_DIR / "prompts" / "criteria_check.md").read_text(encoding="utf-8")
             prompt = tpl.replace("{spec_path}", str(self._spec_path(t))).replace("{task}", format_task(t))
-            chk = await devpipe.run_agent_waiting(cfg, wt, prompt, _sender(thread), add_dirs=[self._spec_path(t).parent], readonly=True)
+            chk = await devpipe.run_agent_waiting(cfg, wt, prompt, _sender(thread), add_dirs=[self._spec_path(t).parent, CONFIG_DIR / "knowledge"], readonly=True)
             await send_long(thread, chk.text)
             verdict = re.search(r"## 종합\s*\n-?\s*(통과|보완 필요)", chk.text)
             if (not chk.ok or (verdict and verdict.group(1) == "보완 필요")) and not force:
@@ -1383,11 +1405,12 @@ class FactoryBot(discord.Client):
 
     # ───────────── 🧹 Git 정리 (1시간마다) ─────────────
     async def _gitcare_once(self, who: str = "자동", always_report: bool = False) -> None:
-        active = {k for k, v in self.store.state["tasks"].items() if (v.get("dev") or {}).get("state") not in (None, "완료")}
-        active |= {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
+        # 지울 수 있는 것은 '완료' 작업뿐 (대기·진행·검토·보류는 절대 건드리지 않음). 실행 중인 개발 작업도 제외.
+        running = {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
+        done = {k for k, v in self.store.state["tasks"].items() if v.get("status") == "완료"} - running
         async with self._dev_lock:  # 작업 복사본·브랜치를 만지는 개발 작업과 겹치지 않게
             cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
-            r = await gitcare.run(cfg, active)
+            r = await gitcare.run(cfg, done)
         log.info("Git 정리(%s): 원격 %d 로컬 %d 복사본 %d main %s", who, len(r.deleted_remote), len(r.deleted_local),
                  len(r.removed_worktrees), r.main_synced or "-")
         if r.changed or always_report:
@@ -1603,6 +1626,55 @@ class FactoryBot(discord.Client):
             await ch.send(f"❌ **아트 피드백 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── 🎨 아트 총괄 ─────────────
+    # ───────────── /반영: 승인 대기 아트 브랜치 → main ─────────────
+    async def _pending_art_branches(self) -> list[str]:
+        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        out = await devpipe.git(cfg.repo, "ls-remote", "--heads", "origin", "refs/heads/art/*", timeout=120)
+        return sorted(line.split("refs/heads/", 1)[1] for line in out.splitlines() if "refs/heads/" in line)
+
+    @staticmethod
+    def _task_ids_in_branch(branch: str) -> list[str]:
+        """art/T-078-080 → T-078·T-079·T-080, art/T-069-071 → T-069~T-071, art/T-068 → T-068."""
+        ids: list[str] = []
+        for a, b in re.findall(r"T-(\d{3})(?:-(\d{3}))?", branch):
+            lo, hi = int(a), int(b) if b else int(a)
+            ids += [f"T-{n:03d}" for n in range(lo, min(hi, lo + 20) + 1)]
+        return ids
+
+    async def _approve_merge_job(self, branch: str, user: discord.abc.User, channel: Any) -> None:
+        ch = channel or await self._art_channel()
+        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        wt = cfg.worktree("MERGE-" + re.sub(r"[^A-Za-z0-9-]+", "-", branch))
+        try:
+            if branch not in await self._pending_art_branches():
+                raise InputError(f"원격에 `{branch}` 브랜치가 없습니다.", "`/반영` 으로 승인 대기 목록을 확인하세요.")
+            await devpipe.git(cfg.repo, "fetch", "origin", "main", branch, timeout=600)
+            await devpipe.remove_worktree(cfg, wt)
+            await devpipe.git(cfg.repo, "worktree", "add", "--no-checkout", "--detach", str(wt), f"origin/{branch}", timeout=900)
+            await devpipe.git(wt, "sparse-checkout", "set", cfg.code_root, *devpipe.SPARSE_DIRS)
+            await devpipe.git(wt, "checkout", "--detach", f"origin/{branch}", timeout=900)
+            ok, conflict = await devpipe.prepare_branch(cfg, wt)
+            if not ok:
+                await send_long(ch, f"❌ `{branch}` 가 최신 main 과 충돌해 반영하지 않았습니다.\n```\n{clip(conflict, 1500)}\n```")
+                return
+            sha = await devpipe.merge_to_main(cfg, wt)
+            await devpipe.git(cfg.repo, "push", "origin", "--delete", branch, check=False, timeout=120)
+            done = []
+            for tid in self._task_ids_in_branch(branch):
+                t = self.store.task(tid)
+                if t and t["status"] in ("검토", "진행", "대기"):
+                    await self.store.update_task_status(tid, "완료", str(user), f"/반영 {branch} → main {sha}")
+                    done.append(tid)
+            await ch.send(f"## ✅ `{branch}` main 반영 완료 — `{sha}` ({user.mention})\n{cfg.github_url}/commit/{sha}\n"
+                          + (f"완료 처리: {', '.join(done)} → 이 작업에 걸린 개발 작업이 자동 진행으로 넘어갑니다." if done else "바꾼 작업 상태 없음"))
+        except FactoryError as e:
+            await ch.send(e.to_discord())
+        except Exception as e:  # noqa: BLE001
+            log.exception("반영 오류")
+            await ch.send(f"**[반영 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
+        finally:
+            await devpipe.remove_worktree(cfg, wt)
+
     async def _art_channel(self) -> discord.abc.Messageable:
         for g in self.guilds:
             ch = discord.utils.get(g.text_channels, name="아트-리소스")
