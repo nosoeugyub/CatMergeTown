@@ -1,0 +1,93 @@
+{
+    "version": 1,
+    "runs": [
+        {
+            "villageId": "V01",
+            "runNo": 1,
+            "startedUtc": "2027-01-15T08:00:00.0000000Z",
+            "startGameSec": 1800000000.0,
+            "completed": true,
+            "completedGameSec": 1800002820.000019,
+            "productions": [
+                {
+                    "genId": "wheat_basket",
+                    "count": 40,
+                    "upperTierCount": 0
+                },
+                {
+                    "genId": "tool_box",
+                    "count": 16,
+                    "upperTierCount": 0
+                }
+            ],
+            "noEnergyTaps": 19,
+            "energyZeroSec": 2219.9997901916504,
+            "energyZeroCount": 22,
+            "energyZeroOpenSince": -1.0,
+            "energyZeroOpenRegenAt": -1.0,
+            "cooldowns": [
+                {
+                    "genId": "wheat_basket",
+                    "totalSec": 540.0,
+                    "count": 4,
+                    "adSkipCount": 0,
+                    "openSince": -1.0,
+                    "openEndsAt": -1.0
+                },
+                {
+                    "genId": "tool_box",
+                    "totalSec": 180.0,
+                    "count": 1,
+                    "adSkipCount": 0,
+                    "openSince": -1.0,
+                    "openEndsAt": -1.0
+                }
+            ],
+            "augmentScreens": []
+        },
+        {
+            "villageId": "V02",
+            "runNo": 1,
+            "startedUtc": "2027-01-15T08:04:42.0000000Z",
+            "startGameSec": 1800002820.000019,
+            "completed": true,
+            "completedGameSec": 1800006900.000019,
+            "productions": [
+                {
+                    "genId": "fruit_basket",
+                    "count": 30,
+                    "upperTierCount": 0
+                },
+                {
+                    "genId": "yarn",
+                    "count": 28,
+                    "upperTierCount": 0
+                }
+            ],
+            "noEnergyTaps": 30,
+            "energyZeroSec": 3719.999647140503,
+            "energyZeroCount": 37,
+            "energyZeroOpenSince": -1.0,
+            "energyZeroOpenRegenAt": -1.0,
+            "cooldowns": [
+                {
+                    "genId": "fruit_basket",
+                    "totalSec": 360.0,
+                    "count": 3,
+                    "adSkipCount": 0,
+                    "openSince": -1.0,
+                    "openEndsAt": -1.0
+                },
+                {
+                    "genId": "yarn",
+                    "totalSec": 360.0,
+                    "count": 2,
+                    "adSkipCount": 0,
+                    "openSince": -1.0,
+                    "openEndsAt": -1.0
+                }
+            ],
+            "augmentScreens": []
+        }
+    ]
+}

@@ -11,23 +11,129 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 08835ad61b90e9a4787a449d980583fb, type: 3}
   m_Name: OpeningScript
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  scriptVersion: 4
+  playback:
+    tapAdvances: 0
+    transitionSec: 1
+    shakeFrequency: 18
+    rainDropCount: 70
+    rainSpeed: 2400
+    rainDropLength: 90
+    rainDropWidth: 4
+    rainAngleDeg: 12
+    rainColor: {r: 0.8, g: 0.88, b: 1, a: 0.45}
+    lightningRiseSec: 0.05
+    lightningFallSec: 0.35
+    lightningMaxAlpha: 0.8
+    boardRevealSec: 0.6
+    sparkleDurationSec: 1
+    sparkleSizeScale: 1.6
+    sparkleStartScale: 0.4
+    sparkleEndScale: 1.2
+    sparkleSpinDeg: 90
   pages:
-  - speaker: 
-    text: "\uD0DC\uD48D\uC774 \uC9C0\uB098\uAC04 \uBC14\uB2F7\uAC00."
+  - speaker:
+    text: "그날 밤, 큰 태풍이 지나갔어요."
+    cut: {fileID: 21300000, guid: 9f8c2529f8333754181a2c07530e9d41, type: 3}
+    portrait: {fileID: 0}
+    duration: 4
+    zoomFrom: 1
+    zoomTo: 1
+    shake: 12
+    transitionIn: 0
+    rain: 1
+    lightningTimes:
+    - 0.8
+    - 2.6
+    useBoardBackground: 0
+    revealBoard: 0
+    revealBoardAt: 0
+    sparkle: 0
+    sparkleAt: 0
+    lines: []
+  - speaker:
+    text: "아침이 되자… 마을은 엉망이 되었어요."
     cut: {fileID: 21300000, guid: a16d0f94ca418914bbb87bd1789c3481, type: 3}
     portrait: {fileID: 0}
-  - speaker: 
-    text: "\uC0C1\uB2E8 \uB9C8\uCC28\uAC00 \uACE0\uC7A5 \uB098 \uBAA8\uCE74 \uD63C\uC790
-      \uB9C8\uC744\uC5D0 \uB0A8\uB294\uB2E4."
-    cut: {fileID: 21300000, guid: ade639a599bdb0a49b93eae53072fe8e, type: 3}
+    duration: 5
+    zoomFrom: 1.15
+    zoomTo: 1
+    shake: 0
+    transitionIn: 1
+    rain: 0
+    lightningTimes: []
+    useBoardBackground: 0
+    revealBoard: 0
+    revealBoardAt: 0
+    sparkle: 0
+    sparkleAt: 0
+    lines: []
+  - speaker: "모카"
+    text: "여기가… 할머니가 말한 마을?"
+    cut: {fileID: 21300000, guid: f8b368b85d59e744b97938084d990b0d, type: 3}
     portrait: {fileID: 21300000, guid: 1e91b0aa2052f73439d8dc043cde1e6c, type: 3}
-  - speaker: "\uBAA8\uCE74"
-    text: "\"\uB3C8\uC774 \uB420 \uB9CC\uD55C \uC77C\uAC70\uB9AC\u2026 \uC544, \uC5EC\uAE30
-      \uB2E4 \uBD80\uC11C\uC84C\uB124.\""
+    duration: 5
+    zoomFrom: 1
+    zoomTo: 1
+    shake: 0
+    transitionIn: 0
+    rain: 0
+    lightningTimes: []
+    useBoardBackground: 0
+    revealBoard: 0
+    revealBoardAt: 0
+    sparkle: 0
+    sparkleAt: 0
+    lines: []
+  - speaker: "보리"
+    text:
     cut: {fileID: 21300000, guid: b0b578926a136b24cbf06afc5c95c257, type: 3}
-    portrait: {fileID: 21300000, guid: b718849b5d1f0eb45978fa4dd3df8330, type: 3}
+    portrait: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
+    duration: 6
+    zoomFrom: 1
+    zoomTo: 1
+    shake: 0
+    transitionIn: 0
+    rain: 0
+    lightningTimes: []
+    useBoardBackground: 0
+    revealBoard: 0
+    revealBoardAt: 0
+    sparkle: 0
+    sparkleAt: 0
+    lines:
+    - speaker: "보리"
+      text: "모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!"
+      portrait: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
+    - speaker: "보리"
+      text: "같이 마을을 고쳐 줄래?"
+      portrait: {fileID: 21300000, guid: 972ba4e22dc325e4abffc886589fd4ef, type: 3}
+  - speaker:
+    text:
+    cut: {fileID: 21300000, guid: 3439ebc0c9fd22e45a62bb56dec9fc9a, type: 3}
+    portrait: {fileID: 0}
+    duration: 3
+    zoomFrom: 1
+    zoomTo: 1
+    shake: 0
+    transitionIn: 2
+    rain: 0
+    lightningTimes: []
+    useBoardBackground: 1
+    revealBoard: 1
+    revealBoardAt: 1.2
+    sparkle: 1
+    sparkleAt: 1.8
+    lines: []
   textBackground: {r: 0.2, g: 0.27, b: 0.36, a: 1}
   textBoxSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   buttonSprite: {fileID: 21300000, guid: f4d8fa2e03f0e6442840461fd7aa5024, type: 3}
-  skipLabel: "\uC2A4\uD0B5"
+  skipLabel: "스킵"
+  skipButtonSize: {x: 240, y: 96}
+  skipButtonMargin: {x: 24, y: 24}
+  skipFontSize: 44
+  boardBackgrounds: {fileID: 11400000, guid: 18439b8661c3cfd49be25dbac5140461, type: 2}
+  sparkleSprite: {fileID: 21300000, guid: 24125ed2f4e08fd4fbaa8ec19ac3a4c0, type: 3}
+  thunderClip: {fileID: 0}
+  thunderVolume: 1

@@ -175,6 +175,18 @@ namespace CatMergeTown.Opening
             return Mathf.Lerp(page.ZoomFromOrOne, page.ZoomToOrOne, Mathf.Clamp01(progress));
         }
 
+        /// <summary>
+        /// 흔들림(축마다 최대 ±shake px)으로 무대가 옮겨져도 화면 가장자리가 비지 않게 컷 층을 키울 배율 (T-086).
+        /// 반쪽 여유 (배율 − 1) × 변 / 2 가 shake 이상이 되도록 짧은 변 기준으로 잡는다. 흔들림이 없거나 크기를 모르면 1.
+        /// </summary>
+        public static float ShakeCoverScale(OpeningScript.Page page, Vector2 stageSize)
+        {
+            if (page == null || page.shake <= 0f) return 1f;
+            float minSide = Mathf.Min(stageSize.x, stageSize.y);
+            if (minSide <= 0f) return 1f;
+            return 1f + 2f * page.shake / minSide;
+        }
+
         /// <summary>흔들림 오프셋. shake 가 0 이하이면 (0,0).</summary>
         public Vector2 ShakeOf(OpeningScript.Page page, float local)
         {

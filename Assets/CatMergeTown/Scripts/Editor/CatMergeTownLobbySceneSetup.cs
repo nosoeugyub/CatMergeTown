@@ -153,6 +153,8 @@ namespace CatMergeTown.Editor
             var title = titleRt.GetComponent<TitleScreenView>();
             if (title == null) title = titleRt.gameObject.AddComponent<TitleScreenView>();
             title.Layout = layout;
+            // T-066: 시작 버튼은 만들지 않는다 (화면 아무 곳 터치). 예전에 저장된 버튼이 있으면 지운다.
+            CatMergeTownSceneAssembler.RemoveStartButtons(titleRt);
             EditorUtility.SetDirty(title);
 
             // 그리는 순서는 각 화면의 Canvas sortingOrder 가 정한다 (로비 50 < 타이틀 100). 계층에서도 맨 뒤에 둔다.

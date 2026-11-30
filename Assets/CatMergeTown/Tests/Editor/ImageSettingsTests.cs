@@ -74,6 +74,7 @@ namespace CatMergeTown.Tests
             (P("OpeningRoot/LightningFlash"), "번개 흰 화면 (T-083)"),
             (P("Rain/Drop"), "비 빗줄기 (가는 단색 막대, T-083)"),
             (P("TitleRoot"), "타이틀 배경 그림 미지정(LobbyLayout.titleBackground 없음) → 바탕색"),
+            (P("StartupPopup"), "로딩 씬 시작 검증 안내 팝업 뒤 어둡게 깔기 (탭 막기, T-066)"),
             (P("TapCatcher"), "튜토리얼 소개 반투명 덮개"),
             (new Regex(@"(^|/)Highlight/(Top|Bottom|Left|Right)$"), "튜토리얼 강조 테두리 막대"),
             (P(VillageCompleteScreenView.RootName), "마을 완료 화면 뒤 어둡게 깔기"),

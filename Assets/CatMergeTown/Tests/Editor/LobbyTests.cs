@@ -326,6 +326,32 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(Village2, r.Screen.Orders.VillageId);
         }
 
+        // ───────── 타이틀 화면 터치 (T-066: 시작 버튼 없음) ─────────
+
+        [Test]
+        public void Restart_InLobby_TitleTouch_ShowsLobby_NoOpening()
+        {
+            var storage = new MemorySaveStorage();
+            var s = Launch(storage);
+            CompleteVillage(s, Village1);
+            Quit(s);
+
+            var r = Launch(storage);
+            var titleGo = new GameObject("Title", typeof(RectTransform));
+            _cleanup.Add(titleGo);
+            var title = titleGo.AddComponent<TitleScreenView>();
+            title.Layout = _layout;
+            title.Show();
+            Assert.IsEmpty(titleGo.GetComponentsInChildren<UnityEngine.UI.Button>(true), "타이틀에 시작 버튼 없음");
+
+            Assert.AreEqual(StartLocation.Lobby, r.Boot.Plan.Location, "첫 실행이 아님 → 로비");
+            Assert.IsFalse(CatMergeTown.Opening.OpeningRules.ShouldAutoPlay(r.Boot.Save.Data, r.Boot.Plan), "오프닝 자동 재생 안 함");
+
+            title.TapArea.Tap(); // 화면 아무 곳 터치
+            Assert.IsFalse(title.IsShown, "터치 → 타이틀 닫힘");
+            Assert.IsTrue(r.Lobby.IsShown, "타이틀 아래 로비가 보인다 (기존 분기 그대로)");
+        }
+
         // ───────── 타이틀 ─────────
 
         [Test]

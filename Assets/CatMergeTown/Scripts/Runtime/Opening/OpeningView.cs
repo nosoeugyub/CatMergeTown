@@ -16,7 +16,7 @@ namespace CatMergeTown.Opening
 {
     /// <summary>
     /// 오프닝 화면 (T-023, 콘텐츠 §2-3·§2-5, 컨셉 §4 최초 진입 "시작 화면 → 주인공과 첫 마을 상황 소개").
-    /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀의 [시작] 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
+    /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀 화면 터치(T-066: 시작 버튼 없음) 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
     /// - 그 사이 GameSaveBootstrap 이 마을 1 보드를 이미 열어 두므로, 오프닝이 끝나거나 스킵하면 화면을 닫는 즉시 마을 1 이 보인다.
     /// - 장면마다 컷 그림이 있으면 그림을, 없으면 텍스트(배경색 + 글 + 선택 스탠딩)를 보여 준다 (볼륨 §5 컷 라인 1).
     /// - T-082: 컷마다 duration 만큼 자동 재생하고, 줌(zoomFrom→zoomTo)·흔들림(shake)·전환(Fade = 검은 화면에서 페이드인,
@@ -24,6 +24,8 @@ namespace CatMergeTown.Opening
     /// - T-083: rain 컷에서만 비 파티클(OpeningRainEffect)을 켜고, 번개 시각(lightningTimes)에 흰 화면을 짧게 번쩍인다.
     ///   번개마다 천둥 효과음 자리(OpeningScript.thunderClip, 비면 소리 없이 넘어감). 둘 다 대사 상자 아래에 그린다.
     /// - 화면 탭으로 넘기기는 OpeningScript.Playback.tapAdvances 가 켜져 있을 때만 (결정 전 기본: 자동 재생만). [스킵] = 즉시 끝.
+    /// - T-085: [스킵] 버튼은 0초부터(openingSkippable 일 때) 세이프에어리어(SafeAreaFitter) 안 오른쪽 위(앵커 1,1)에 ui_btn_secondary(Sliced)로 그린다.
+    ///   누르면 남은 컷을 건너뛰고 끝까지 봤을 때와 같은 종료 경로(OnPlayerFinished → 마을 1 보드 + 튜토리얼)를 탄다.
     /// - T-084: useBoardBackground 컷(⑤)은 오프닝이 이어지는 보드 마을의 배경(BoardBackgroundSet, 보드 화면과 같은 에셋)을
     ///   보드 화면과 같은 방식(AspectRatioFitter Envelope + 덮개 색)으로 그린다. revealBoard 시각부터 오프닝 화면이 투명해져
     ///   같은 배경 위에 보드 화면(첫 생산기)이 드러나고, sparkle 시각에 첫 생산기(가장 먼저 놓인 생산기 조각) 자리에서
@@ -70,6 +72,8 @@ namespace CatMergeTown.Opening
         private Image _cut;
         private TMP_Text _speaker, _body;
         private Button _skipButton;
+        private SafeAreaFitter _skipSafeArea;
+        private OpeningScript _fallbackScript;
         private Button _tapButton;
         private Image _flash;
         private OpeningRainEffect _rain;
@@ -83,6 +87,18 @@ namespace CatMergeTown.Opening
 
         /// <summary>번개 흰 화면 지금 알파 (T-083).</summary>
         public float FlashAlpha => _flash != null && _flash.enabled ? _flash.color.a : 0f;
+
+        /// <summary>스킵 버튼 (T-085, 테스트·디버그용). BuildUi 전에는 null.</summary>
+        public Button SkipButton => _skipButton;
+
+        /// <summary>스킵 버튼을 담은 세이프에어리어 (T-085). BuildUi 전에는 null.</summary>
+        public SafeAreaFitter SkipSafeArea => _skipSafeArea;
+
+        /// <summary>스킵 버튼이 화면에 보인다 (오프닝 화면이 떠 있고 openingSkippable 이 켜져 있다).</summary>
+        public bool IsSkipButtonVisible => IsShown && _skipButton != null && _skipButton.gameObject.activeInHierarchy;
+
+        /// <summary>천둥 효과음이 지금 나고 있다 (스킵하면 멈춘다).</summary>
+        public bool IsThunderPlaying => _thunderSource != null && _thunderSource.isPlaying;
 
         /// <summary>천둥 효과음을 실제로 낸 횟수 (클립이 없거나 소리를 껐으면 세지 않는다).</summary>
         public int ThunderPlayCount { get; private set; }
@@ -145,6 +161,13 @@ namespace CatMergeTown.Opening
 
         /// <summary>지금 컷 층의 확대 배율·알파, 흔들림 오프셋 (테스트·디버그용).</summary>
         public float CurrentScale => _curLayer != null ? _curLayer.Root.localScale.x : 1f;
+
+        /// <summary>지금 컷 그림이 비율을 지키며 화면을 꽉 채우는지 (AspectRatioFitter EnvelopeParent, T-086 — 세로 화면에 빈 띠 없음).</summary>
+        public bool IsCutEnvelope => IsShowingCut && _curLayer.CutFitter.enabled
+            && _curLayer.CutFitter.aspectMode == AspectRatioFitter.AspectMode.EnvelopeParent;
+
+        /// <summary>지금 컷 그림 맞춤 비율 (가로/세로). 컷이 없으면 0.</summary>
+        public float CurrentCutAspect => IsShowingCut ? _curLayer.CutFitter.aspectRatio : 0f;
         public float CurrentCutAlpha => _curLayer != null ? _curLayer.Group.alpha : 0f;
         public float PrevCutAlpha => _prevLayer != null && _prevLayer.Root.gameObject.activeSelf ? _prevLayer.Group.alpha : 0f;
         public Vector2 CurrentShake => _stage != null ? _stage.anchoredPosition : Vector2.zero;
@@ -171,7 +194,7 @@ namespace CatMergeTown.Opening
             TryAutoPlay();
         }
 
-        /// <summary>첫 실행이면 오프닝을 예약(타이틀이 떠 있으면 [시작] 뒤)하거나 바로 재생한다. 재생하지 않으면 false.</summary>
+        /// <summary>첫 실행이면 오프닝을 예약(타이틀이 떠 있으면 화면 터치 뒤)하거나 바로 재생한다. 재생하지 않으면 false.</summary>
         public bool TryAutoPlay()
         {
             if (boot == null || !boot.IsBooted) return false;
@@ -274,8 +297,15 @@ namespace CatMergeTown.Opening
             if (IsPlaying) Tick(Time.unscaledDeltaTime);
         }
 
+        /// <summary>
+        /// 끝까지 봤거나 스킵했을 때 같은 종료 경로 (T-084 N7 · T-085 스킵).
+        /// 진행 중인 연출을 멈춘다: 줌·흔들림·전환·보드 드러남은 Player 시간으로만 그리므로 Player 가 끝나면 더 그리지 않고,
+        /// 무대를 기본 상태로 되돌린 뒤 비 파티클·번개·반짝임을 끄고 천둥 효과음을 멈춘다. 그다음 화면을 닫고 다음 화면을 정한다.
+        /// </summary>
         private void OnPlayerFinished()
         {
+            if (_stage != null) _stage.anchoredPosition = Vector2.zero;
+            if (_thunderSource != null) _thunderSource.Stop();
             if (_rain != null) _rain.SetVisible(false);
             if (_flash != null) _flash.enabled = false;
             if (_sparkleRt != null) _sparkleRt.gameObject.SetActive(false);
@@ -394,7 +424,9 @@ namespace CatMergeTown.Opening
             // 지금 컷 층: 줌·전환 알파. 줄 번호는 Player(탭으로 넘긴 줄 포함)를 따른다.
             var line = Player.CurrentLine;
             ShowPageOn(_curLayer, page, line);
-            _curLayer.Root.localScale = Vector3.one * frame.Scale;
+            // 흔들림 컷은 흔들려도 가장자리(검은 바탕)가 보이지 않게 그만큼 더 키운다 (T-086).
+            var stageSize = _stage.rect.size;
+            _curLayer.Root.localScale = Vector3.one * (frame.Scale * OpeningTimeline.ShakeCoverScale(page, stageSize));
             _curLayer.Group.alpha = frame.CutAlpha;
 
             // 앞 컷 층: Dissolve 시작 구간에서만 끝 모습(zoomTo·마지막 줄)으로 겹쳐 그린다.
@@ -404,7 +436,7 @@ namespace CatMergeTown.Opening
             if (showPrev)
             {
                 ShowPageOn(_prevLayer, prevPage, prevPage.GetLine(prevPage.LineCount - 1));
-                _prevLayer.Root.localScale = Vector3.one * prevPage.ZoomToOrOne;
+                _prevLayer.Root.localScale = Vector3.one * (prevPage.ZoomToOrOne * OpeningTimeline.ShakeCoverScale(prevPage, stageSize));
                 _prevLayer.Group.alpha = frame.PrevCutAlpha;
             }
 
@@ -437,10 +469,11 @@ namespace CatMergeTown.Opening
             if (hasCut) CmtImage.ApplyIcon(layer.Cut, sprite);
             layer.Backdrop.enabled = !hasCut;
 
-            // 보드 배경 컷: BoardBackgroundView 와 같이 비율을 지키며 화면을 꽉 채우고(Envelope) 같은 덮개 색을 얹는다 → 보드 첫 프레임과 이음매 없음.
+            // 컷 그림은 모두 비율을 지키며 화면을 꽉 채운다(Envelope, 규격표 §5) → 1080x1920 컷이 20:9 화면에서도 위아래 띠 없이 양옆만 잘린다 (T-086).
+            // 보드 배경 컷은 BoardBackgroundView 와 같은 덮개 색도 얹는다 → 보드 첫 프레임과 이음매 없음.
             bool boardStyle = hasCut && page.useBoardBackground;
             var cutRt = (RectTransform)layer.Cut.transform;
-            if (boardStyle)
+            if (hasCut)
             {
                 if (sprite.rect.height > 0f) layer.CutFitter.aspectRatio = sprite.rect.width / sprite.rect.height;
                 layer.CutFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
@@ -525,10 +558,17 @@ namespace CatMergeTown.Opening
             _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.72f)),
                 "", 54, new Color(0.25f, 0.2f, 0.18f), TextAnchor.MiddleLeft);
 
-            // 스킵 버튼 (오른쪽 위)
-            _skipButton = AdUi.Button("SkipButton", _root, new Vector2(0.74f, 0.92f), new Vector2(0.96f, 0.97f),
-                script != null ? script.buttonSprite : null, new Color(1f, 1f, 1f, 0.85f),
-                script != null ? script.skipLabel : "스킵", 44, () => Skip(), out _);
+            // 스킵 버튼 (T-085): 맨 위 층의 세이프에어리어(SafeAreaFitter) 안 오른쪽 위 (1,1) 앵커 → 노치에 가리지 않는다.
+            // 틀은 ui_btn_secondary (9-slice Border → Sliced, CmtImage.ApplySliced). 크기·여백은 대본 에셋 값.
+            var skipArea = AdUi.Stretch("SkipSafeArea", _root);
+            _skipSafeArea = skipArea.gameObject.AddComponent<SafeAreaFitter>();
+            var ui = script != null ? script : FallbackScript();
+            _skipButton = AdUi.Button("SkipButton", skipArea, Vector2.one, Vector2.one,
+                ui.buttonSprite, new Color(1f, 1f, 1f, 0.85f), ui.skipLabel, ui.skipFontSize, () => Skip(), out _);
+            var skipRt = (RectTransform)_skipButton.transform;
+            skipRt.pivot = Vector2.one;
+            skipRt.sizeDelta = ui.skipButtonSize;
+            skipRt.anchoredPosition = -ui.skipButtonMargin;
 
             _root.gameObject.SetActive(false);
         }
@@ -568,9 +608,25 @@ namespace CatMergeTown.Opening
             return layer;
         }
 
+        /// <summary>대본 에셋이 없을 때 UI 기본값(스킵 글자·크기·여백)을 읽는 임시 대본.</summary>
+        private OpeningScript FallbackScript()
+        {
+            if (_fallbackScript == null)
+            {
+                _fallbackScript = ScriptableObject.CreateInstance<OpeningScript>();
+                _fallbackScript.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _fallbackScript;
+        }
+
         private void OnDestroy()
         {
             if (title != null) title.Started -= OnTitleStarted;
+            if (_fallbackScript != null)
+            {
+                if (Application.isPlaying) Destroy(_fallbackScript);
+                else DestroyImmediate(_fallbackScript);
+            }
         }
     }
 }

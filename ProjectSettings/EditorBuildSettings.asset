@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/CatMergeTown/Scenes/Loading.unity
+    guid: 6841bca3f1bdd744cb40306861ae00a0
+  - enabled: 1
     path: Assets/CatMergeTown/Scenes/CatMergeTown_Main.unity
     guid: 39b0859ced8fa6f40897d472aa2154cd
   m_configObjects:

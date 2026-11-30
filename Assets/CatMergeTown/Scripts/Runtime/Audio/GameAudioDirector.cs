@@ -26,6 +26,8 @@ namespace CatMergeTown.Audio
     /// 효과음·이펙트는 프레임 끝(LateUpdate)에 한 번에 정리해 같은 이벤트를 1회만 낸다.
     /// T-046: 실제 재생은 ISoundPlayer(기본 AudioSourceSoundPlayer)에 맡기고, SoundSettings.Muted(설정 화면 소리 끄기)를
     /// 재생기에 알려 BGM·SFX 를 함께 끈다. 사운드 ID → 클립 연결표는 AudioFxConfig.
+    /// T-075: 씬 조립이 AudioSource 2개(sfxSource·bgmSource)를 연결해 둔다. 설정 볼륨(SoundSettings.BgmVolume·SfxVolume)도 재생기에 알린다.
+    /// 씬마다 1개(메인 씬) 정책 — 로딩 씬은 Single 로 내려가므로 DontDestroyOnLoad 를 쓰지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
     public class GameAudioDirector : MonoBehaviour
@@ -42,6 +44,10 @@ namespace CatMergeTown.Audio
 
         [Tooltip("씬의 모든 Button 에 버튼 효과음을 붙인다")]
         [SerializeField] private bool hookAllButtons = true;
+
+        [Header("재생 AudioSource (T-075: 씬 조립에서 연결. 비우면 실행 시 새로 붙인다)")]
+        [SerializeField] private AudioSource sfxSource;
+        [SerializeField] private AudioSource bgmSource;
 
         private readonly SfxQueue _sfx = new SfxQueue();
         private readonly FxBurstPlayer _fx = new FxBurstPlayer();
@@ -116,9 +122,23 @@ namespace CatMergeTown.Audio
         /// <summary>배경음을 바꾼 횟수 (테스트용).</summary>
         public int BgmChangeCount { get; private set; }
 
-        /// <summary>기본 재생기의 배경음 AudioSource (가짜 재생기를 넣었으면 null).</summary>
-        public AudioSource BgmSource => _defaultPlayer != null ? _defaultPlayer.BgmSource : null;
-        public AudioSource SfxSource => _defaultPlayer != null ? _defaultPlayer.SfxSource : null;
+        /// <summary>
+        /// 배경음 AudioSource. 씬 조립에서 연결한 것(T-075)이 있으면 그것, 없으면 기본 재생기가 붙인 것.
+        /// 가짜 재생기를 넣고 조립 연결도 없으면 null.
+        /// </summary>
+        public AudioSource BgmSource => _defaultPlayer != null ? _defaultPlayer.BgmSource : bgmSource;
+        public AudioSource SfxSource => _defaultPlayer != null ? _defaultPlayer.SfxSource : sfxSource;
+
+        /// <summary>씬 조립(에디터)에서 AudioSource 2개를 연결한다. 재생기가 이미 만들어졌으면 다음 Initialize 부터 쓴다.</summary>
+        public void BindSources(AudioSource sfx, AudioSource bgm)
+        {
+            sfxSource = sfx;
+            bgmSource = bgm;
+        }
+
+        /// <summary>조립에서 연결한 효과음 AudioSource (직렬화 값).</summary>
+        public AudioSource SerializedSfxSource => sfxSource;
+        public AudioSource SerializedBgmSource => bgmSource;
 
         /// <summary>
         /// 재생기 (T-046). 비워 두면 AudioSource 기본 재생기를 쓴다. 테스트는 Initialize 전에 가짜 재생기를 넣는다.
@@ -133,7 +153,7 @@ namespace CatMergeTown.Audio
             set
             {
                 _player = value;
-                if (_player != null) _player.SetMuted(ActiveSettings.Muted);
+                if (_player != null) ApplySettingsTo(_player);
             }
         }
 
@@ -208,9 +228,19 @@ namespace CatMergeTown.Audio
         private void EnsurePlayer()
         {
             if (_player != null) return;
-            _defaultPlayer = new AudioSourceSoundPlayer(gameObject);
+            // T-075: 씬 조립이 연결한 AudioSource 를 우선 쓴다 (없으면 이 오브젝트에 새로 붙인다).
+            _defaultPlayer = sfxSource != null && bgmSource != null
+                ? new AudioSourceSoundPlayer(sfxSource, bgmSource)
+                : new AudioSourceSoundPlayer(gameObject);
             _player = _defaultPlayer;
-            _player.SetMuted(ActiveSettings.Muted);
+            ApplySettingsTo(_player);
+        }
+
+        private void ApplySettingsTo(ISoundPlayer player)
+        {
+            var s = ActiveSettings;
+            player.SetVolumes(s.BgmVolume, s.SfxVolume);
+            player.SetMuted(s.Muted);
         }
 
         private void SubscribeSettings()
@@ -221,13 +251,19 @@ namespace CatMergeTown.Audio
                 UnsubscribeSettings();
                 _subscribedSettings = s;
                 _subscribedSettings.Changed += OnMutedChanged;
+                _subscribedSettings.VolumeChanged += OnVolumeChanged;
             }
+            OnVolumeChanged(s.BgmVolume, s.SfxVolume);
             OnMutedChanged(s.Muted);
         }
 
         private void UnsubscribeSettings()
         {
-            if (_subscribedSettings != null) _subscribedSettings.Changed -= OnMutedChanged;
+            if (_subscribedSettings != null)
+            {
+                _subscribedSettings.Changed -= OnMutedChanged;
+                _subscribedSettings.VolumeChanged -= OnVolumeChanged;
+            }
             _subscribedSettings = null;
         }
 
@@ -235,6 +271,21 @@ namespace CatMergeTown.Audio
         {
             EnsurePlayer();
             _player.SetMuted(muted);
+        }
+
+        private void OnVolumeChanged(float bgm, float sfx)
+        {
+            EnsurePlayer();
+            _player.SetVolumes(bgm, sfx);
+        }
+
+        /// <summary>
+        /// 기기 확인용 테스트 효과음 (T-075 디버그 메뉴). 버튼 효과음을 바로 재생 요청한다 (프레임 끝을 기다리지 않음).
+        /// </summary>
+        public void PlayTestSfx(SfxEvent evt = SfxEvent.Button)
+        {
+            RequestSfx(evt);
+            FlushSfx();
         }
 
         private void FindMissingRefs()
@@ -318,11 +369,13 @@ namespace CatMergeTown.Audio
         {
             RequestSfx(SfxEvent.Produce);
             SpawnOnBoardCell(FxEvent.Produce, cell);
+            if (_board != null) _board.PlaySpawnFromGenerator(genId, cell); // T-087: 생산기에서 날아 나오기
         }
 
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             RequestSfx(SfxEvent.Deliver);
+            CatMergeTown.UI.Haptics.Heavy();
             // 주민 반응: 감사 대사 창(T-024) 위, 없으면 주문 패널 위.
             RectTransform target = null;
             if (screen != null && screen.Dialogue != null && screen.Dialogue.gameObject.activeInHierarchy)
