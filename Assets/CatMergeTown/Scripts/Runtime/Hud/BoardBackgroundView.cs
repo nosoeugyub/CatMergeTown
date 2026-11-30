@@ -107,6 +107,8 @@ namespace CatMergeTown.Hud
             art.type = Image.Type.Simple; // 배경: Simple, 화면 꽉 채움 (규격표 §3·§5)
             art.preserveAspect = true;
             art.raycastTarget = false;
+            // T-054: 그림은 에셋 저장소(Addressables)에서 미리 불러온 뒤 Show 가 넣는다. 그 전(저장된 씬 포함)에는 빈 Image 를 그리지 않게 꺼 둔다.
+            if (art.sprite == null) art.enabled = false;
 
             if (dim == null) dim = FindOrCreateImage(root, DimObjectName);
             Stretch((RectTransform)dim.transform);
