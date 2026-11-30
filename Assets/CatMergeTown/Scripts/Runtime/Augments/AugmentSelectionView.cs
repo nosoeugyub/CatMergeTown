@@ -71,7 +71,8 @@ namespace CatMergeTown.Augments
 
         [Header("획득 연출 (T-041/T-042)")]
         [SerializeField] private Sprite acquireGlowSprite;
-        [SerializeField] private AudioClip acquireSfx;
+        [Tooltip("GameAudioDirector 가 없을 때 낼 효과음의 Addressables 주소 (예: sfx_augment). 클립을 직접 참조하지 않는다 (T-054)")]
+        [SerializeField] private string acquireSfxKey;
 
         private static readonly Color PanelFallback = new Color(1f, 0.97f, 0.9f);
         private static readonly Color PrimaryFallback = new Color(1f, 0.8f, 0.3f);
@@ -234,15 +235,17 @@ namespace CatMergeTown.Augments
             effectIcons = effects ?? new List<KeyedSprite>();
         }
 
-        public void SetUiArt(Sprite panel, Sprite slot, Sprite primary, Sprite disabled, Sprite glow, AudioClip sfx)
+        public void SetUiArt(Sprite panel, Sprite slot, Sprite primary, Sprite disabled, Sprite glow, string sfxKey)
         {
             panelSprite = panel;
             slotSprite = slot;
             primaryButtonSprite = primary;
             disabledButtonSprite = disabled;
             acquireGlowSprite = glow;
-            acquireSfx = sfx;
+            acquireSfxKey = sfxKey;
         }
+
+        public string AcquireSfxKey => acquireSfxKey;
 
         // ───────── 연결 ─────────
 
@@ -394,7 +397,10 @@ namespace CatMergeTown.Augments
 
             // 증강 선택 효과음 (T-026): 씬에 GameAudioDirector 가 있으면 그쪽에서 1회 낸다 (버튼음과 겹치지 않게).
             bool routed = CatMergeTown.Audio.GameAudio.Play(CatMergeTown.Audio.SfxEvent.AugmentSelect);
-            if (!routed && acquireSfx != null && Application.isPlaying && !CatMergeTown.Audio.SoundSettings.Current.Muted)
+            var acquireSfx = !routed && Application.isPlaying
+                ? CatMergeTown.AssetLoading.AddressableAssetStore.Find<AudioClip>(acquireSfxKey)
+                : null;
+            if (acquireSfx != null && !CatMergeTown.Audio.SoundSettings.Current.Muted)
             {
                 if (_audio == null) _audio = gameObject.AddComponent<AudioSource>();
                 _audio.PlayOneShot(acquireSfx);

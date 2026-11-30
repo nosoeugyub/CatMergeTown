@@ -426,7 +426,7 @@ namespace CatMergeTown.Audio
             foreach (var evt in _sfx.Flush())
             {
                 var entry = config != null ? config.GetSfx(evt) : null;
-                _player.PlaySfx(evt, entry != null ? entry.clip : null, entry != null ? entry.volume : 1f);
+                _player.PlaySfx(evt, entry != null ? entry.Clip : null, entry != null ? entry.volume : 1f);
                 SfxPlayed?.Invoke(evt);
             }
         }

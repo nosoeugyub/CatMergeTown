@@ -294,10 +294,11 @@ namespace CatMergeTown.Editor
                     entry = new AudioFxConfig.SfxEntry { evt = pair.Key };
                     config.sfx.Add(entry);
                 }
-                if (overwrite || entry.clip == null) entry.clip = LoadClip(pair.Value);
+                // T-054: 클립을 직접 참조하지 않고 Addressables 주소(= 파일 이름)만 넣는다
+                if (overwrite || string.IsNullOrEmpty(entry.clipKey)) entry.clipKey = ClipKey(pair.Value);
             }
-            if (overwrite || config.lobbyBgm == null) config.lobbyBgm = LoadClip(LobbyBgmFile);
-            if (overwrite || config.villageBgm == null) config.villageBgm = LoadClip(VillageBgmFile);
+            if (overwrite || string.IsNullOrEmpty(config.lobbyBgmKey)) config.lobbyBgmKey = ClipKey(LobbyBgmFile);
+            if (overwrite || string.IsNullOrEmpty(config.villageBgmKey)) config.villageBgmKey = ClipKey(VillageBgmFile);
 
             // 이펙트 기본값 (그림 이름은 ART-13 결과물). 길이·크기는 에셋에서 조정한다.
             SetFx(config, overwrite, FxEvent.MergePop, new[] { "fx_ring", "fx_sparkle" }, 0.35f, 1.4f, 0.5f, 1.3f, 30f, Vector2.zero);
@@ -336,7 +337,8 @@ namespace CatMergeTown.Editor
             entry.offset = offset;
         }
 
-        private static AudioClip LoadClip(string file) =>
-            AssetDatabase.LoadAssetAtPath<AudioClip>(ArtRoot + "Audio/" + file + ".wav");
+        /// <summary>Art/Audio/{file}.wav 가 있으면 그 주소(= file), 없으면 null.</summary>
+        private static string ClipKey(string file) =>
+            AssetDatabase.LoadAssetAtPath<AudioClip>(ArtRoot + "Audio/" + file + ".wav") != null ? file : null;
     }
 }

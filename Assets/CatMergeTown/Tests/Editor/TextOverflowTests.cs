@@ -692,7 +692,7 @@ namespace CatMergeTown.Tests
                 string Field(string name) => so.FindProperty(name)?.stringValue ?? "";
 
                 // 시작 검증 단계 이름 (StartupSteps) 과 가장 긴 검증 메시지 (테이블 버전 불일치)
-                var steps = new[] { "앱 버전 확인", "데이터 테이블 버전 확인", "번들 확인", "원격 버전 정보 조회" };
+                var steps = new[] { "앱 버전 확인", "데이터 테이블 버전 확인", "번들 확인", "원격 버전 정보 조회", "에셋 미리 불러오기" };
                 const string longestMessage = "테이블 버전 불일치: manifest 2026.11.30.01 / 로드 2026.11.28.01";
                 var progress = steps.Select(st => SafeFormat(Field("stepTextFormat"), st)).Append(Field("enterText"));
                 var popup = steps.Select(st => SafeFormat(Field("failureFormat"), st, longestMessage))

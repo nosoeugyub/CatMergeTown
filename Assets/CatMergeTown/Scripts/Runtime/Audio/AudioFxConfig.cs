@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.AssetLoading;
 using UnityEngine;
 
 namespace CatMergeTown.Audio
@@ -50,8 +51,14 @@ namespace CatMergeTown.Audio
         public class SfxEntry
         {
             public SfxEvent evt;
-            public AudioClip clip;
+
+            [Tooltip("효과음 Addressables 주소 (= Art/Audio 파일 이름에서 확장자를 뺀 것, 예: sfx_merge). 클립을 직접 참조하지 않는다 (T-054)")]
+            public string clipKey;
+
             [Range(0f, 1f)] public float volume = 1f;
+
+            /// <summary>미리 불러온 클립 (에셋 저장소). 미리 불러오기 전이거나 없으면 null → 소리 없이 넘어간다.</summary>
+            public AudioClip Clip => AddressableAssetStore.Find<AudioClip>(clipKey);
         }
 
         [Serializable]
@@ -90,9 +97,9 @@ namespace CatMergeTown.Audio
         [Tooltip("새로 생긴 버튼에 효과음을 붙이려고 화면을 다시 훑는 간격 (초)")]
         [Min(0.05f)] public float buttonScanIntervalSec = 0.5f;
 
-        [Header("배경음 (BGM)")]
-        public AudioClip lobbyBgm;
-        public AudioClip villageBgm;
+        [Header("배경음 (BGM) — Addressables 주소 (예: bgm_lobby)")]
+        public string lobbyBgmKey;
+        public string villageBgmKey;
         [Range(0f, 1f)] public float bgmVolume = 0.6f;
 
         [Tooltip("곡을 바꿀 때 줄였다 키우는 시간 (초, 0 = 바로 교체)")]
@@ -117,14 +124,30 @@ namespace CatMergeTown.Audio
             return null;
         }
 
-        public AudioClip GetBgm(BgmTrack track)
+        /// <summary>곡의 Addressables 주소 (None 이면 null).</summary>
+        public string GetBgmKey(BgmTrack track)
         {
             switch (track)
             {
-                case BgmTrack.Lobby: return lobbyBgm;
-                case BgmTrack.Village: return villageBgm;
+                case BgmTrack.Lobby: return lobbyBgmKey;
+                case BgmTrack.Village: return villageBgmKey;
                 default: return null;
             }
+        }
+
+        /// <summary>미리 불러온 곡 (에셋 저장소). 미리 불러오기 전이거나 없으면 null.</summary>
+        public AudioClip GetBgm(BgmTrack track) => AddressableAssetStore.Find<AudioClip>(GetBgmKey(track));
+
+        public AudioClip LobbyBgm => GetBgm(BgmTrack.Lobby);
+        public AudioClip VillageBgm => GetBgm(BgmTrack.Village);
+
+        /// <summary>효과음·BGM 주소 전부 (빈 칸 제외).</summary>
+        public IEnumerable<string> AllSoundKeys()
+        {
+            foreach (var e in sfx)
+                if (e != null && !string.IsNullOrEmpty(e.clipKey)) yield return e.clipKey;
+            if (!string.IsNullOrEmpty(lobbyBgmKey)) yield return lobbyBgmKey;
+            if (!string.IsNullOrEmpty(villageBgmKey)) yield return villageBgmKey;
         }
     }
 }

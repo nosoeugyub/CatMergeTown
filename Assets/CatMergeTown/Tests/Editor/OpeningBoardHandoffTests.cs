@@ -403,8 +403,9 @@ namespace CatMergeTown.Tests
             var last = asset.pages[asset.pages.Count - 1];
             Assert.IsTrue(last.useBoardBackground);
             Assert.AreSame(set, asset.boardBackgrounds, "보드 화면과 같은 BoardBackgroundSet 에셋");
-            Assert.AreSame(set.GetBackground(Village1), last.cut, "컷 5 cut = 마을 1 보드 배경 (같은 에셋)");
-            Assert.AreEqual(Village1BackgroundPath, AssetDatabase.GetAssetPath(last.cut));
+            // T-054: 보드 배경은 Addressables(마을 그룹)에서 불러오므로 컷 5 는 그림을 직접 들지 않고 BoardBackgroundSet 주소로 그린다
+            Assert.IsNull(last.cut, "컷 5 cut 은 비어 있다 (보드 배경 그림을 직접 참조하면 번들과 중복 포함)");
+            Assert.AreEqual(Village1BackgroundPath, AssetDatabase.GetAssetPath(set.GetBackground(Village1)), "마을 1 보드 배경 = bg_board_village01");
             Assert.IsNotNull(asset.sparkleSprite, "fx_sparkle 연결");
             StringAssert.Contains("fx_sparkle", AssetDatabase.GetAssetPath(asset.sparkleSprite));
         }

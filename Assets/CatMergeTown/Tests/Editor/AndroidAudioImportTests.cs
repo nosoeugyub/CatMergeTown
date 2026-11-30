@@ -86,8 +86,12 @@ namespace CatMergeTown.Tests
 
         // ───────── 연결표가 빌드에 들어가는지 ─────────
 
+        /// <summary>
+        /// T-054: 연결표(AudioFxConfig)는 씬이 직접 참조해 빌드에 들어가고, 클립은 Addressables(CMT_Sound, 라벨 sound)로 들어간다.
+        /// 연결표의 모든 주소가 사운드 그룹에 같은 주소로 등록되어 있어야 하고, 씬은 클립을 직접 참조하지 않는다 (중복 포함 방지).
+        /// </summary>
         [Test]
-        public void SoundTable_ReferencedByBuildScene_WithAllClips()
+        public void SoundTable_ReferencedByBuildScene_ClipsInAddressablesSoundGroup()
         {
             string scene = CatMergeTownSceneBuilder.ScenePath;
             Assert.IsTrue(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == scene),
@@ -99,11 +103,18 @@ namespace CatMergeTown.Tests
 
             var config = AssetDatabase.LoadAssetAtPath<AudioFxConfig>(CatMergeTownAudioSetup.ConfigPath);
             Assert.IsNotNull(config);
-            var clips = config.sfx.Select(e => e.clip).Concat(new[] { config.lobbyBgm, config.villageBgm });
-            foreach (var clip in clips)
+            var settings = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings;
+            Assert.IsNotNull(settings, "Addressables 설정 없음");
+            var soundEntries = CatMergeTownAddressablesUsage.AllEntries(settings)
+                .Where(e => e.parentGroup != null && e.parentGroup.Name == CatMergeTownAddressablesSetup.GroupSound)
+                .ToDictionary(e => e.address, e => e);
+            var keys = config.AllSoundKeys().ToList();
+            Assert.AreEqual(config.sfx.Count + 2, keys.Count, "연결표에 빈 주소가 있다");
+            foreach (var key in keys)
             {
-                Assert.IsNotNull(clip, "연결표에 빈 클립이 있다");
-                Assert.IsTrue(deps.Contains(AssetDatabase.GetAssetPath(clip)), clip.name + " 이 빌드 씬 의존성에 없다");
+                Assert.IsTrue(soundEntries.TryGetValue(key, out var entry), $"'{key}' 가 {CatMergeTownAddressablesSetup.GroupSound} 그룹에 없다");
+                Assert.IsTrue(entry.labels.Contains(AssetLoading.AssetLabels.Sound), $"'{key}' 에 라벨 sound 가 없다 (미리 불러오기에서 빠진다)");
+                Assert.IsFalse(deps.Contains(entry.AssetPath), $"{entry.AssetPath} 를 씬이 직접 참조한다 (번들과 중복 포함)");
             }
         }
 
@@ -117,18 +128,16 @@ namespace CatMergeTown.Tests
                 .Concat(new[] { CatMergeTownAudioSetup.LobbyBgmFile, CatMergeTownAudioSetup.VillageBgmFile });
             foreach (var n in names) Assert.IsTrue(realFiles.Contains(n), $"실제 파일 이름과 대소문자까지 같은 '{n}.wav' 가 없다");
 
+            // T-054: 연결표에는 주소(= 파일 이름)가 들어 있다 — 대소문자까지 실제 파일과 같아야 기기에서 찾는다
             var config = AssetDatabase.LoadAssetAtPath<AudioFxConfig>(CatMergeTownAudioSetup.ConfigPath);
-            foreach (var clip in config.sfx.Select(e => e.clip).Concat(new[] { config.lobbyBgm, config.villageBgm }))
-            {
-                var path = AssetDatabase.GetAssetPath(clip);
-                Assert.IsTrue(realFiles.Contains(Path.GetFileNameWithoutExtension(path)), path + " 이름이 실제 파일과 다르다");
-            }
+            foreach (var key in config.AllSoundKeys())
+                Assert.IsTrue(realFiles.Contains(key), $"연결표 주소 '{key}' 가 실제 파일 이름과 다르다");
         }
 
         [Test]
         public void SoundTable_IsNotLoadedByResourcesPath_OrPathMatchesExactly()
         {
-            // 연결표·클립은 씬 직접 참조로 들어간다. 누군가 Resources.Load 로 사운드를 읽게 바꾸면
+            // 연결표는 씬 직접 참조, 클립은 Addressables 로 들어간다 (T-054). 누군가 Resources.Load 로 사운드를 읽게 바꾸면
             // 그 경로가 Resources 아래 실제 파일과 대소문자까지 같은지 확인한다.
             var re = new Regex(@"Resources\.Load<\s*(AudioClip|AudioFxConfig)\s*>\(\s*""([^""]+)""");
             foreach (var file in Directory.GetFiles("Assets/CatMergeTown/Scripts", "*.cs", SearchOption.AllDirectories))

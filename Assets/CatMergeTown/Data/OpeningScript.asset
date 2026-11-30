@@ -111,7 +111,7 @@ MonoBehaviour:
       portrait: {fileID: 21300000, guid: 972ba4e22dc325e4abffc886589fd4ef, type: 3}
   - speaker:
     text:
-    cut: {fileID: 21300000, guid: 3439ebc0c9fd22e45a62bb56dec9fc9a, type: 3}
+    cut: {fileID: 0}
     portrait: {fileID: 0}
     duration: 3
     zoomFrom: 1

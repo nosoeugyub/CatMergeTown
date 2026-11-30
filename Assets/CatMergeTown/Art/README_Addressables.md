@@ -33,5 +33,16 @@
   (Addressables Groups 창의 Build > New Build > Default Build Script 와 같다).
 - 배치 모드: `-executeMethod CatMergeTown.Editor.CatMergeTownAddressablesSetup.BatchBuild`
 
-## 참고
-- 지금 게임 코드는 아직 Addressables 로 읽지 않는다 (IconCatalog·AudioFxConfig 직접 참조). 로딩 전환은 다음 작업에서 한다.
+## 게임 코드에서 불러오기 (T-054)
+- 아이콘(`CMT_ItemsGenerators`)·사운드(`CMT_Sound`)·마을 배경(`CMT_Village_*`)은 게임 코드가 Addressables 로 불러온다.
+  - 로딩 씬 시작 검증 마지막 단계 `에셋 미리 불러오기`(AssetPreloadStep)가 라벨 `item`·`generator`·`sound`·`board_bg`·`restore` 를 불러와
+    `AddressableAssetStore`(Scripts/Runtime/AssetLoading)에 캐시한다. 화면 코드는 주소로 바로(동기) 받는다.
+  - 미리 불러오기 전에 요청하면 아이콘은 대체 아이콘, 소리·배경은 없음으로 넘어간다 (오류 아님).
+  - 메인 씬을 바로 플레이하면 처음 요청 때 동기로 미리 불러온다. 플레이 전 에디터·EditMode 테스트는 AssetDatabase 로 같은 주소를 채운다.
+- 데이터 에셋은 그림·소리 대신 **주소(= 파일 이름에서 확장자 뺀 것)** 만 든다:
+  `items.csv`/`generators.csv` sprite 칸, `AudioFxConfig`(clipKey·lobbyBgmKey·villageBgmKey), `BoardBackgroundSet`(backgroundKey),
+  `RestoreArtSet`(backgroundKey·stageLayerKeys), 증강 화면 `acquireSfxKey`. `IconCatalog.sprites` 는 비워 둔다.
+- 이 세 그룹의 에셋을 씬·프리팹·데이터 에셋이 직접 참조하면 안 된다 (번들과 중복 포함).
+  - 검사 메뉴: `CatMergeTown/Addressables/Check Direct References` (EditMode 테스트 `AddressableAssetStoreTests` 도 같은 검사 + Analyze 규칙 실행)
+  - 씬을 저장할 때 Image·AudioSource 에 남은 직접 참조는 자동으로 지운다 (실행 중에 다시 채움).
+- 공용 UI·캐릭터·오프닝 그룹은 아직 씬·프리팹이 직접 참조한다 (전환 대상 아님).

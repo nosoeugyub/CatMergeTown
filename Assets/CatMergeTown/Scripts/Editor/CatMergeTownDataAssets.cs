@@ -96,8 +96,8 @@ namespace CatMergeTown.Editor
         }
 
         /// <summary>
-        /// IconCatalog.asset 을 만들고 Art/Items 폴더의 Sprite 전부(item_*·gen_*)로 다시 채운다.
-        /// CSV sprite 칸의 키 = Sprite 이름 (파일 이름에서 .png 를 뺀 것).
+        /// IconCatalog.asset 을 만든다. T-054 부터 아이콘 그림은 넣지 않는다 (Addressables 에셋 저장소가 불러온다).
+        /// CSV sprite 칸의 키 = Addressables 주소 (파일 이름에서 .png 를 뺀 것).
         /// </summary>
         public static IconCatalog EnsureIconCatalog()
         {
@@ -108,22 +108,11 @@ namespace CatMergeTown.Editor
                 AssetDatabase.CreateAsset(catalog, IconCatalogPath);
             }
 
-            var sprites = new List<Sprite>();
-            if (AssetDatabase.IsValidFolder(IconArtFolder))
+            // T-054: 아이콘은 Addressables(CMT_ItemsGenerators, 라벨 item·generator)에서 불러온다.
+            // 여기에 Art/Items 그림을 넣으면 씬이 직접 참조해 번들에 중복으로 들어가므로, 들어 있던 것은 비운다.
+            if (catalog.sprites == null || catalog.sprites.Count > 0)
             {
-                foreach (var guid in AssetDatabase.FindAssets("t:Sprite", new[] { IconArtFolder }))
-                {
-                    var path = AssetDatabase.GUIDToAssetPath(guid);
-                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                    if (sprite != null && !sprites.Contains(sprite)) sprites.Add(sprite);
-                }
-            }
-            sprites.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
-
-            bool changed = catalog.sprites == null || !catalog.sprites.SequenceEqual(sprites);
-            if (changed)
-            {
-                catalog.sprites = sprites;
+                catalog.sprites = new List<Sprite>();
                 EditorUtility.SetDirty(catalog);
             }
             return catalog;

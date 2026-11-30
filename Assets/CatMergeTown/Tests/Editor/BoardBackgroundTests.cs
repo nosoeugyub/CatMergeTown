@@ -85,9 +85,10 @@ namespace CatMergeTown.Tests
                 Assert.IsNotNull(dedicated, $"{id}: {CatMergeTownBoardBackgroundSetup.BoardBackgroundPath(id)} 가 없다");
                 Assert.AreEqual(1080, dedicated.texture.width, $"{id} 배경 가로 (규격표 §5)");
                 Assert.AreEqual(2400, dedicated.texture.height, $"{id} 배경 세로 (규격표 §5)");
-                Assert.AreSame(dedicated, set.Get(id).background, $"{id}: 보드 전용 배경이 연결되어 있어야 한다");
+                Assert.AreEqual(dedicated.name, set.GetBackgroundKey(id), $"{id}: 보드 전용 배경 주소가 연결되어 있어야 한다 (T-054)");
+                Assert.AreSame(dedicated, set.Get(id).Background, $"{id}: 보드 전용 배경이 연결되어 있어야 한다");
             }
-            Assert.AreNotSame(set.Get("V01").background, set.Get("V02").background, "마을마다 다른 배경");
+            Assert.AreNotSame(set.Get("V01").Background, set.Get("V02").Background, "마을마다 다른 배경");
         }
 
         [Test]

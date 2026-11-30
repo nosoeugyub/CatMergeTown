@@ -37,7 +37,7 @@ namespace CatMergeTown.Editor
             "Opening/opening_1_태풍지난바닷가",
             "Opening/opening_2b_moka_arrive",
             "Opening/opening_3_보리의부탁",
-            "Backgrounds/bg_board_village01",
+            null, // 컷 5: 보드 배경 컷 — 그림은 BoardBackgroundSet 주소로 에셋 저장소에서 얻는다 (T-054, 직접 참조 안 함)
         };
 
         // 컷 그림이 없을 때 장면별 스탠딩 (T-032·T-033). 내레이션 장면은 없음.
@@ -149,20 +149,21 @@ namespace CatMergeTown.Editor
             for (int i = 0; i < asset.pages.Count; i++)
             {
                 var page = asset.pages[i];
-                if (i < CutPaths.Length && (relink || page.cut == null)) page.cut = Load(CutPaths[i]);
+                if (i < CutPaths.Length && CutPaths[i] != null && (relink || page.cut == null)) page.cut = Load(CutPaths[i]);
                 if (i < PortraitPaths.Length && PortraitPaths[i] != null && (relink || page.portrait == null))
                     page.portrait = Load(PortraitPaths[i]);
                 if (i == BoriPageIndex && page.lines != null)
                     for (int l = 0; l < page.lines.Count && l < BoriLinePortraits.Length; l++)
                         if (relink || page.lines[l].portrait == null) page.lines[l].portrait = Load(BoriLinePortraits[l]);
             }
-            // 보드로 이어지기 (T-084): 보드 화면과 같은 배경 세트를 쓰고, 보드 배경 컷의 cut 도 마을 1 보드 배경과 같은 에셋으로 맞춘다.
+            // 보드로 이어지기 (T-084): 보드 화면과 같은 배경 세트를 쓴다.
+            // T-054: 보드 배경 그림은 Addressables(마을 그룹)에 있으므로 컷에 직접 넣지 않는다 (cut 은 비워 둠 → BoardBackgroundSet 주소로 그린다).
             var backgrounds = AssetDatabase.LoadAssetAtPath<BoardBackgroundSet>(CatMergeTownBoardBackgroundSetup.BackgroundSetPath);
             if (backgrounds == null) backgrounds = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
             asset.boardBackgrounds = backgrounds;
-            var village1Background = backgrounds != null ? backgrounds.GetBackground(BoardVillageId) : null;
             foreach (var page in asset.pages)
-                if (page != null && page.useBoardBackground && village1Background != null) page.cut = village1Background;
+                if (page != null && page.useBoardBackground && page.cut != null && CatMergeTownAddressablesUsage.IsRuntimeLoaded(page.cut))
+                    page.cut = null;
             if (relink || asset.sparkleSprite == null) asset.sparkleSprite = Load(SparklePath);
 
             if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");

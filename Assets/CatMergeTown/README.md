@@ -175,7 +175,8 @@
 
 ## 시작 검증 단계 (T-065)
 - `Scripts/Runtime/Startup/`: `IStartupStep`(이름·가중치·결과 Success/Failure/UpdateRequired) → `StartupSequence` 가 넣은 순서대로 실행하고 진행률(0→1)을 알린다. 성공이 아닌 단계에서 멈춘다.
-- 기본 순서(`StartupSteps.CreateDefault`): 원격 manifest 조회 → 앱 버전(`Application.version` ≥ `minAppVersion`) → 데이터 테이블 버전(`GameDataSource.tableVersion` == manifest `tableVersion`) → 번들 확인(자리, 항상 성공, TODO). 실행 코드는 아직 Addressables 로 읽지 않는다 (그룹·주소 설정은 T-053, `Art/README_Addressables.md`).
+- 기본 순서(`StartupSteps.CreateDefault`): 원격 manifest 조회 → 앱 버전(`Application.version` ≥ `minAppVersion`) → 데이터 테이블 버전(`GameDataSource.tableVersion` == manifest `tableVersion`) → 번들 확인(자리, 항상 성공, TODO) → 에셋 미리 불러오기(T-054, `AssetPreloadStep`). 그룹·주소 설정은 T-053, `Art/README_Addressables.md`.
+- Addressables 불러오기 (T-054): 아이콘(라벨 `item`·`generator`)·사운드(`sound`)·마을 배경(`board_bg`·`restore`)은 `AddressableAssetStore`(Scripts/Runtime/AssetLoading)가 로딩 씬에서 미리 불러와 캐시하고, 화면 코드는 `TryGet`/`Find` 로 동기로 받는다. 미리 불러오기 전이면 아이콘은 대체 아이콘, 소리는 무음. 데이터 에셋(`AudioFxConfig`·`BoardBackgroundSet`·`RestoreArtSet`)은 그림·소리 대신 주소(파일 이름)만 든다 — 씬·프리팹이 이 그룹 에셋을 직접 참조하면 안 된다 (메뉴 `CatMergeTown/Addressables/Check Direct References`, 씬 저장 시 Image·AudioSource 직접 참조는 자동으로 지운다). 메인 씬을 바로 플레이하면 처음 요청 때 동기로 미리 불러온다.
 - 기준값: `Resources/CatMergeTown/StartupManifest.json`. `remoteManifestUrl` 에 정적 JSON(같은 형식) URL 을 넣으면 받아서 덮어쓰고, 비어 있거나 받지 못하면 로컬 값을 쓴다.
 - CSV 를 새로 받으면 `GameDataSource.tableVersion` 과 manifest `tableVersion` 을 함께 올린다.
 - `StartupRunner`(MonoBehaviour): 검증이 성공이 아니면 0.2V 는 `WarningRaised` 로 경고만 알리고 계속 진행한다 (강제 업데이트는 스토어 출시 때).

@@ -110,12 +110,14 @@ namespace CatMergeTown.Editor
                     entry = new RestoreArtSet.VillageArt { villageId = kv.Key };
                     set.villages.Add(entry);
                 }
-                if (!relink && entry.stageLayers.Any(s => s != null)) continue;
+                if (entry.stageLayerKeys == null) entry.stageLayerKeys = new List<string>();
+                if (!relink && entry.stageLayerKeys.Any(k => !string.IsNullOrEmpty(k))) continue;
 
-                entry.stageLayers = spritePaths
+                // T-054: 그림을 직접 참조하지 않고 Addressables 주소(= 파일 이름에서 확장자를 뺀 것)만 넣는다
+                entry.stageLayerKeys = spritePaths
                     .Where(p => System.IO.Path.GetFileName(p).StartsWith(kv.Value, System.StringComparison.Ordinal))
-                    .Select(p => AssetDatabase.LoadAssetAtPath<Sprite>(p))
-                    .Where(s => s != null)
+                    .Where(p => AssetDatabase.LoadAssetAtPath<Sprite>(p) != null)
+                    .Select(p => System.IO.Path.GetFileNameWithoutExtension(p))
                     .ToList();
             }
 

@@ -123,17 +123,17 @@ namespace CatMergeTown.Tests
             {
                 var entry = asset.GetSfx(e);
                 Assert.IsNotNull(entry, $"{e} 항목 없음");
-                Assert.IsNotNull(entry.clip, $"{e} 클립이 비었다");
+                Assert.IsNotNull(entry.Clip, $"{e} 클립이 비었다 (주소 '{entry.clipKey}')");
                 Assert.Greater(entry.volume, 0f, $"{e} 볼륨 0");
             }
             foreach (var entry in asset.sfx)
             {
                 Assert.IsNotNull(entry, "빈 항목");
-                Assert.IsNotNull(entry.clip, $"{entry.evt} 클립이 비었다");
+                Assert.IsNotNull(entry.Clip, $"{entry.evt} 클립이 비었다 (주소 '{entry.clipKey}')");
             }
             foreach (BgmTrack t in new[] { BgmTrack.Lobby, BgmTrack.Village })
-                Assert.IsNotNull(asset.GetBgm(t), $"{t} BGM 이 비었다");
-            Assert.AreNotSame(asset.lobbyBgm, asset.villageBgm, "로비·마을 BGM 은 다른 곡");
+                Assert.IsNotNull(asset.GetBgm(t), $"{t} BGM 이 비었다 (주소 '{asset.GetBgmKey(t)}')");
+            Assert.AreNotSame(asset.LobbyBgm, asset.VillageBgm, "로비·마을 BGM 은 다른 곡");
         }
 
         // ───────── 완료 기준 2: 이벤트 → 재생 요청 1번 (ID·클립) ─────────
@@ -149,7 +149,8 @@ namespace CatMergeTown.Tests
                 d.RequestSfx(e);
                 d.FlushSfx();
                 CollectionAssert.AreEqual(new[] { e }, _player.Sfx, $"{e}: 재생 요청 1번");
-                Assert.AreSame(_fxConfig.GetSfx(e).clip, _player.SfxClips[0], $"{e}: 연결표의 클립");
+                Assert.AreSame(_fxConfig.GetSfx(e).Clip, _player.SfxClips[0], $"{e}: 연결표의 클립");
+                Assert.IsNotNull(_player.SfxClips[0], $"{e}: 미리 불러온 클립");
                 d.FlushSfx();
                 Assert.AreEqual(1, _player.Sfx.Count, $"{e}: 다음 프레임에 다시 나지 않는다");
             }
@@ -171,7 +172,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(BgmTrack.Lobby, d.RefreshBgm());
             Assert.AreEqual(BgmTrack.Lobby, d.RefreshBgm());
             CollectionAssert.AreEqual(new[] { BgmTrack.Lobby }, _player.Bgm, "로비 진입 → 로비 BGM 1번만");
-            Assert.AreSame(_fxConfig.lobbyBgm, _player.LastBgmClip);
+            Assert.AreSame(_fxConfig.LobbyBgm, _player.LastBgmClip);
 
             title.StartGame(); // 타이틀 닫힘, 로비·마을 없음 → 지금 곡 유지
             Assert.AreEqual(BgmTrack.Lobby, d.RefreshBgm());
@@ -187,7 +188,7 @@ namespace CatMergeTown.Tests
             title.Show();
             d.RefreshBgm();
             d.RefreshBgm();
-            Assert.AreSame(_fxConfig.lobbyBgm, d.BgmSource.clip);
+            Assert.AreSame(_fxConfig.LobbyBgm, d.BgmSource.clip);
             Assert.AreEqual(2, d.GetComponents<AudioSource>().Length, "효과음 1 + 배경음 1 (곡마다 새로 만들지 않는다)");
             Assert.AreEqual(1, d.BgmChangeCount);
         }

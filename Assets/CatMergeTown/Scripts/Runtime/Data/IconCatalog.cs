@@ -4,9 +4,10 @@ using UnityEngine;
 namespace CatMergeTown.Data
 {
     /// <summary>
-    /// 아이템·생산기 아이콘 묶음 (Assets/CatMergeTown/Data/IconCatalog.asset).
-    /// items.csv / generators.csv 의 sprite 칸 = 여기 들어 있는 Sprite 의 이름 (파일 이름에서 .png 를 뺀 것, 예: item_A1_밀).
-    /// 내용은 메뉴 CatMergeTown/Data/Create or Relink Data Assets 가 Art/Items 폴더에서 다시 채운다.
+    /// 아이템·생산기 아이콘 설정 (Assets/CatMergeTown/Data/IconCatalog.asset).
+    /// T-054: 실제 아이콘은 Addressables(CMT_ItemsGenerators)에서 에셋 저장소가 불러온다.
+    /// items.csv / generators.csv 의 sprite 칸 = Addressables 주소 (파일 이름에서 .png 를 뺀 것, 예: item_A1_밀).
+    /// sprites 는 직접 넣는 아이콘(테스트·임시)용 — Art/Items 그림을 넣지 않는다 (씬이 직접 참조하면 번들에 중복으로 들어간다).
     /// 화면 코드는 이 에셋을 직접 보지 않고 IconService 로 찾는다.
     /// </summary>
     [CreateAssetMenu(fileName = "IconCatalog", menuName = "CatMergeTown/Icon Catalog")]

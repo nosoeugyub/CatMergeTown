@@ -84,7 +84,7 @@ namespace CatMergeTown.Startup
     }
 
     /// <summary>
-    /// 번들 검증 자리. 지금은 항상 성공 (요청 1번: Addressables 미사용).
+    /// 번들 검증 자리. 지금은 항상 성공 (Addressables 번들은 모두 앱에 포함된 로컬 그룹 — 에셋 불러오기는 다음 단계 AssetPreloadStep, T-054).
     /// TODO(번들 검증): 원격 번들을 쓰게 되면 여기서 번들 목록·해시 확인과 다운로드를 한다.
     /// </summary>
     public sealed class BundleCheckStep : SyncStartupStep

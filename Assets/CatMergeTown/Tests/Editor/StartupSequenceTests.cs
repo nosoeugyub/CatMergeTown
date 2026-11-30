@@ -16,7 +16,7 @@ namespace CatMergeTown.Tests
     /// 1) 단계 3개 → 넣은 순서대로 실행, 진행률 0 → 1 로 늘기만 한다
     /// 2) 앱 1.0.0 / 최소 1.1.0 → '업데이트 필요', 다음 단계 실행 안 됨
     /// 3) manifest 테이블 버전 ≠ 로드한 버전 → 실패, 같으면 성공
-    /// 4) BundleCheckStep 은 항상 성공, 게임 실행 코드(Runtime)에 Addressables 참조 없음 (에디터 그룹 설정은 T-053)
+    /// 4) BundleCheckStep 은 항상 성공, 기본 목록 마지막은 에셋 미리 불러오기(T-054)
     /// </summary>
     public class StartupSequenceTests
     {
@@ -219,9 +219,10 @@ namespace CatMergeTown.Tests
                 var seq = StartupSteps.CreateDefault(manifest, source);
                 var result = seq.RunImmediate();
                 Assert.IsTrue(result.IsSuccess, result.Message);
-                Assert.AreEqual(4, result.Results.Count);
+                Assert.AreEqual(5, result.Results.Count);
                 Assert.IsInstanceOf<RemoteManifestFetchStep>(seq.Steps[0]);
-                Assert.IsInstanceOf<BundleCheckStep>(seq.Steps[seq.Steps.Count - 1]);
+                Assert.IsInstanceOf<BundleCheckStep>(seq.Steps[seq.Steps.Count - 2]);
+                Assert.IsInstanceOf<AssetPreloadStep>(seq.Steps[seq.Steps.Count - 1], "마지막: 에셋 미리 불러오기 (T-054)");
             }
             finally
             {
@@ -250,20 +251,16 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>
-        /// T-053 에서 Addressables 패키지·그룹 설정(에디터 전용)이 들어왔다.
-        /// 게임 실행 코드(Runtime)는 아직 Addressables 를 쓰지 않는다 — 번들 검증 단계는 자리만 있다.
+        /// T-053 에서 Addressables 패키지·그룹 설정(에디터 전용)이 들어왔고, T-054 부터 게임 실행 코드(Runtime)가
+        /// Addressables 로 아이콘·사운드·배경을 불러온다 (에셋 저장소). 번들 검증 단계는 여전히 자리만 있다.
         /// </summary>
         [Test]
-        public void Runtime_HasNoAddressablesReference_BundleStepIsPlaceholder()
+        public void Runtime_UsesAddressables_ForAssetStore_BundleStepIsPlaceholder()
         {
-            var runtime = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => a.GetName().Name == "CatMergeTown.Runtime");
-            Assert.IsNotNull(runtime);
-            var bad = runtime.GetReferencedAssemblies().Where(r => r.Name.IndexOf("Addressables", StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
-            Assert.IsEmpty(bad, "CatMergeTown.Runtime 가 Addressables 를 참조한다");
-
             string asmdef = Path.Combine(Application.dataPath, "CatMergeTown", "Scripts", "Runtime", "CatMergeTown.Runtime.asmdef");
-            StringAssert.DoesNotContain("Addressables", File.ReadAllText(asmdef), asmdef);
+            StringAssert.Contains("Unity.Addressables", File.ReadAllText(asmdef), asmdef);
+            StringAssert.Contains("Unity.ResourceManager", File.ReadAllText(asmdef), asmdef);
+            Assert.AreEqual(StartupStepStatus.Success, RunSingle(new BundleCheckStep()).Status);
         }
 
         // ───────── 도우미 ─────────

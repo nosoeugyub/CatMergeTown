@@ -87,18 +87,9 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: d1369d48a6c3e154580346965ae5c388, type: 3}
   - key: stage_gold_up
     sprite: {fileID: 21300000, guid: d5004a64b09b9c249ac041dc7627722c, type: 3}
-  generatorIcons:
-  - key: wheat_basket
-    sprite: {fileID: 21300000, guid: 26d36901257bf8a4ea6545b5b5bd4c0c, type: 3}
-  - key: tool_box
-    sprite: {fileID: 21300000, guid: bcde252da9ce42f4595ef58fbdc2edfa, type: 3}
-  - key: fruit_basket
-    sprite: {fileID: 21300000, guid: e0c9829e82eb2b04ab6f9f47ffce6f84, type: 3}
-  - key: yarn
-    sprite: {fileID: 21300000, guid: a660f76e4d97ae64d9d0f412972243bc, type: 3}
   panelSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   slotSprite: {fileID: 21300000, guid: 098fc2901c07dec479cca2ba5ee037dc, type: 3}
   primaryButtonSprite: {fileID: 21300000, guid: f9eb670d2e724b243a50608c2bd61216, type: 3}
   disabledButtonSprite: {fileID: 21300000, guid: a3045fe6dd47f244b9b4db9822fce873, type: 3}
   acquireGlowSprite: {fileID: 21300000, guid: 88a6574e6dbb60b45815fa904c22a776, type: 3}
-  acquireSfx: {fileID: 8300000, guid: 3a4d2d198259919498000da72e97f5d5, type: 3}
+  acquireSfxKey: sfx_augment

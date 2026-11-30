@@ -226,6 +226,8 @@ namespace CatMergeTown.Editor
 
             settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
             AssetDatabase.SaveAssets();
+            // 에디터용 에셋 저장소(T-054)를 새 등록 내용으로 다시 채우게 비운다
+            if (!Application.isPlaying) CatMergeTown.AssetLoading.AddressableAssetStore.ResetShared();
             return plans.Count;
         }
 

@@ -14,27 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sfx:
   - evt: 0
-    clip: {fileID: 8300000, guid: 60620e2aea138704789ca74adb65169d, type: 3}
+    clipKey: sfx_click
     volume: 1
   - evt: 1
-    clip: {fileID: 8300000, guid: da54bc574b1ec6046a79548b0170b751, type: 3}
+    clipKey: sfx_merge
     volume: 1
   - evt: 2
-    clip: {fileID: 8300000, guid: 76b71b179a21a164b86c6da218d591b4, type: 3}
+    clipKey: sfx_produce
     volume: 1
   - evt: 3
-    clip: {fileID: 8300000, guid: 73b531775bd1ad245a0ef63e37637a30, type: 3}
+    clipKey: sfx_deliver
     volume: 1
   - evt: 4
-    clip: {fileID: 8300000, guid: fef0ab27571461d41a616aff64bcccd3, type: 3}
+    clipKey: sfx_restore
     volume: 1
   - evt: 5
-    clip: {fileID: 8300000, guid: 3a4d2d198259919498000da72e97f5d5, type: 3}
+    clipKey: sfx_augment
     volume: 1
   buttonSfxYieldsToEventSfx: 1
   buttonScanIntervalSec: 0.5
-  lobbyBgm: {fileID: 8300000, guid: 58c1c8e17283c9747a1453c069a4d63b, type: 3}
-  villageBgm: {fileID: 8300000, guid: 25ca130e683fc874a90b69cd14a68b27, type: 3}
+  lobbyBgmKey: bgm_lobby
+  villageBgmKey: bgm_village
   bgmVolume: 0.6
   bgmFadeSec: 0.5
   fx:

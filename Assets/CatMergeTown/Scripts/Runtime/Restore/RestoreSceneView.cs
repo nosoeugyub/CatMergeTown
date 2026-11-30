@@ -150,7 +150,7 @@ namespace CatMergeTown.Restore
 
         private void ApplyBackground(string village)
         {
-            var bg = artSet != null ? artSet.Get(village)?.background : null;
+            var bg = artSet != null ? artSet.GetBackground(village) : null;
             _background.sprite = bg;
             _background.color = Color.white;
             _background.enabled = bg != null;

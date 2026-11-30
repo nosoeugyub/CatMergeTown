@@ -101,10 +101,14 @@ namespace CatMergeTown.Editor
                     set.villages.Add(entry);
                 }
                 // 보드 전용 배경(T-068 Art/Backgrounds)이 있으면 Art/Restore 임시 그림보다 우선한다.
-                var dedicated = LoadBoardBackground(village.villageId);
-                bool isFallback = entry.background != null && AssetDatabase.GetAssetPath(entry.background).Contains("/Art/Restore/");
-                if (!relink && entry.background != null && !(isFallback && dedicated != null)) continue;
-                entry.background = dedicated != null ? dedicated : DefaultBackground(restoreArt, village.villageId);
+                // T-054: 그림을 직접 참조하지 않고 Addressables 주소(= 파일 이름에서 확장자를 뺀 것)만 넣는다.
+                var dedicated = LoadBoardBackground(village.villageId) != null
+                    ? System.IO.Path.GetFileNameWithoutExtension(BoardBackgroundPath(village.villageId))
+                    : null;
+                bool has = !string.IsNullOrEmpty(entry.backgroundKey);
+                bool isFallback = has && entry.backgroundKey != dedicated && IsRestoreKey(restoreArt, entry.backgroundKey);
+                if (!relink && has && !(isFallback && dedicated != null)) continue;
+                entry.backgroundKey = dedicated ?? DefaultBackgroundKey(restoreArt, village.villageId);
             }
 
             EditorUtility.SetDirty(set);
@@ -127,13 +131,22 @@ namespace CatMergeTown.Editor
             return path == null ? null : AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Art/Restore 그림 중 보드 배경으로 쓸 것: 배경 1장이 있으면 그것, 없으면 복구 단계 0(복구 전) 그림.</summary>
-        public static Sprite DefaultBackground(RestoreArtSet restoreArt, string villageId)
+        /// <summary>Art/Restore 그림 중 보드 배경으로 쓸 것의 주소: 배경 1장이 있으면 그것, 없으면 복구 단계 0(복구 전) 그림.</summary>
+        public static string DefaultBackgroundKey(RestoreArtSet restoreArt, string villageId)
         {
             var v = restoreArt != null ? restoreArt.Get(villageId) : null;
             if (v == null) return null;
-            if (v.background != null) return v.background;
-            return restoreArt.GetStageLayer(villageId, 0);
+            if (!string.IsNullOrEmpty(v.backgroundKey)) return v.backgroundKey;
+            return restoreArt.GetStageLayerKey(villageId, 0);
+        }
+
+        private static bool IsRestoreKey(RestoreArtSet restoreArt, string key)
+        {
+            if (restoreArt == null) return false;
+            foreach (var v in restoreArt.villages)
+                if (v != null && (v.backgroundKey == key || (v.stageLayerKeys != null && v.stageLayerKeys.Contains(key))))
+                    return true;
+            return false;
         }
 
         /// <summary>UICanvas 첫 자식으로 배경을 만든다. 이미 있으면 설정만 다시 맞춘다.</summary>

@@ -190,7 +190,7 @@ namespace CatMergeTown.Tests
             {
                 var e = _player.Sfx[i];
                 played[e] = (played.TryGetValue(e, out var n) ? n : 0) + 1;
-                Assert.AreSame(_fxConfig.GetSfx(e).clip, _player.SfxClips[i], $"{e}: 연결표의 클립으로 요청");
+                Assert.AreSame(_fxConfig.GetSfx(e).Clip, _player.SfxClips[i], $"{e}: 연결표의 클립으로 요청");
             }
             CollectionAssert.AreEquivalent(notified, played, "알림과 재생 요청이 같다");
             return played;
@@ -216,11 +216,12 @@ namespace CatMergeTown.Tests
             {
                 var entry = _fxConfig.GetSfx(e);
                 Assert.IsNotNull(entry, $"{e} 설정 없음");
-                Assert.IsNotNull(entry.clip, $"{e} 클립 없음 (Art/Audio/{CatMergeTownAudioSetup.SfxFiles[e]}.wav)");
+                Assert.AreEqual(CatMergeTownAudioSetup.SfxFiles[e], entry.clipKey, $"{e} 주소");
+                Assert.IsNotNull(entry.Clip, $"{e} 클립 없음 (Art/Audio/{CatMergeTownAudioSetup.SfxFiles[e]}.wav)");
             }
-            Assert.IsNotNull(_fxConfig.lobbyBgm, "로비 BGM");
-            Assert.IsNotNull(_fxConfig.villageBgm, "마을 공용 BGM");
-            Assert.AreNotSame(_fxConfig.lobbyBgm, _fxConfig.villageBgm);
+            Assert.IsNotNull(_fxConfig.LobbyBgm, "로비 BGM");
+            Assert.IsNotNull(_fxConfig.VillageBgm, "마을 공용 BGM");
+            Assert.AreNotSame(_fxConfig.LobbyBgm, _fxConfig.VillageBgm);
             foreach (FxEvent e in System.Enum.GetValues(typeof(FxEvent)))
             {
                 var fx = _fxConfig.GetFx(e);
@@ -475,7 +476,7 @@ namespace CatMergeTown.Tests
             boot.Boot(new GameSaveService(new MemorySaveStorage()), _db, () => GameTime.Now);
             d.Sync();
             Assert.AreEqual(BgmTrack.Village, d.RefreshBgm(), "처음 실행 = 마을 1 보드 → 마을 BGM");
-            Assert.AreSame(_fxConfig.villageBgm, _player.LastBgmClip);
+            Assert.AreSame(_fxConfig.VillageBgm, _player.LastBgmClip);
 
             // 마을 1 완료 → 로비
             var orders = screen.Orders;
@@ -490,7 +491,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(screen.LeaveCompletedVillage());
             Assert.IsTrue(lobby.IsShown);
             Assert.AreEqual(BgmTrack.Lobby, d.RefreshBgm(), "로비 → 로비 BGM");
-            Assert.AreSame(_fxConfig.lobbyBgm, _player.LastBgmClip, "로비 BGM 클립");
+            Assert.AreSame(_fxConfig.LobbyBgm, _player.LastBgmClip, "로비 BGM 클립");
 
             // 로비에서 마을 2 입장
             lobby.TapSkip();

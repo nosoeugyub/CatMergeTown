@@ -176,7 +176,7 @@ namespace CatMergeTown.Editor
             view.SetIcons(EffectIconSprites());
             view.SetUiArt(LoadSprite("UI/ui_panel"), LoadSprite("UI/ui_slot"), LoadSprite("UI/ui_btn_primary"),
                 LoadSprite("UI/ui_btn_disabled"), LoadSprite("Effects/fx_glow"),
-                AssetDatabase.LoadAssetAtPath<AudioClip>(ArtRoot + "Audio/sfx_augment.wav"));
+                "sfx_augment"); // T-054: Addressables 주소 (Art/Audio/sfx_augment.wav)
             EditorUtility.SetDirty(view);
         }
 

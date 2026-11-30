@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.AssetLoading;
 using UnityEngine;
 
 namespace CatMergeTown.Hud
@@ -18,8 +19,11 @@ namespace CatMergeTown.Hud
             [Tooltip("villages.csv village_id")]
             public string villageId;
 
-            [Tooltip("보드 화면 맨 뒤에 깔리는 배경 그림 (화면을 꽉 채우고 비율 유지)")]
-            public Sprite background;
+            [Tooltip("보드 화면 맨 뒤에 깔리는 배경 그림의 Addressables 주소 (예: bg_board_village01). 그림을 직접 참조하지 않는다 (T-054)")]
+            public string backgroundKey;
+
+            /// <summary>미리 불러온 배경 그림 (에셋 저장소). 미리 불러오기 전이거나 없으면 null.</summary>
+            public Sprite Background => AddressableAssetStore.Find<Sprite>(backgroundKey);
         }
 
         public List<VillageBackground> villages = new List<VillageBackground>();
@@ -35,7 +39,10 @@ namespace CatMergeTown.Hud
             return null;
         }
 
-        /// <summary>마을 배경 그림. 없으면 null.</summary>
-        public Sprite GetBackground(string villageId) => Get(villageId)?.background;
+        /// <summary>마을 배경 그림. 없으면(미리 불러오기 전 포함) null.</summary>
+        public Sprite GetBackground(string villageId) => Get(villageId)?.Background;
+
+        /// <summary>마을 배경 주소. 없으면 null.</summary>
+        public string GetBackgroundKey(string villageId) => Get(villageId)?.backgroundKey;
     }
 }

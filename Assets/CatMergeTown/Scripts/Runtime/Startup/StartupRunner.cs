@@ -5,7 +5,8 @@ using UnityEngine;
 namespace CatMergeTown.Startup
 {
     /// <summary>
-    /// 기본 시작 검증 단계 목록 (T-065): 원격 manifest 조회 → 앱 버전 → 데이터 테이블 버전 → 번들 확인(자리).
+    /// 기본 시작 검증 단계 목록 (T-065): 원격 manifest 조회 → 앱 버전 → 데이터 테이블 버전 → 번들 확인(자리)
+    /// → 에셋 미리 불러오기 (T-054: 아이콘·사운드·배경 Addressables).
     /// </summary>
     public static class StartupSteps
     {
@@ -17,7 +18,8 @@ namespace CatMergeTown.Startup
                 .Add(new AppVersionCheckStep(() => Application.version, () => manifest.minAppVersion))
                 .Add(new DataTableVersionCheckStep(() => manifest.tableVersion,
                     () => dataSource != null ? dataSource.tableVersion : null))
-                .Add(new BundleCheckStep());
+                .Add(new BundleCheckStep())
+                .Add(new AssetPreloadStep());
         }
     }
 
