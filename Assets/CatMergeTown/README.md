@@ -52,6 +52,7 @@
 ## 글자 넘침 방지 (T-052)
 - `CmtText.Add` 로 만든 글자는 모두 자동 크기(TMP Auto Size)다: 정한 크기가 최대, `TextFitConfig` 기본 최소(크기 × 0.6, 바닥 18)까지 칸에 맞춰 줄어든다. 줄바꿈 켬.
 - 칸마다 다른 최소·최대는 `CmtText.Fit(text, TextSlots.X)` + `TextFitConfig.rules` 로만 정한다 (코드에 `SetAutoSize(…, 8, …)` 같은 숫자를 두지 않는다 — 테스트가 막는다).
+- 굵은 글씨 칸(증강 카드 이름·주문 손님 이름·주문 보상)은 규칙의 `padding`(기본 4)으로 TMP 안쪽 여백을 둔다. 자동 크기는 글자 자리 폭으로 맞추지만 굵은 글자 그림은 1~2 더 넓어, 칸에 꽉 차면 칸 밖으로 삐져나오기 때문이다.
 - 설정 에셋: 메뉴 `CatMergeTown/Setup/Text Fit Config` → `Resources/CatMergeTown/TextFitConfig.asset`. 없으면 코드 기본값(`TextFitConfig.DefaultRules`).
 - 확인: EditMode `TextOverflowTests` — 화면을 16:9~20:9 에 실제로 만들고 칸마다 들어갈 수 있는 데이터 문구(대사 12줄·주민 이름·증강 21종·아이템 이름·보상·튜토리얼·오프닝·로딩 문구)를 모두 넣어 `isTextOverflowing == false`, 글자 영역이 칸 안, 최소 크기 이상인지 본다.
 - 로딩 씬(`Loading.unity`)은 저장된 씬이라, 자동 크기를 씬에도 넣으려면 `CatMergeTown/Setup/Assemble Loading Scene` 을 한 번 다시 실행한다.

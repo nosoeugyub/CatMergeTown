@@ -66,6 +66,7 @@ namespace CatMergeTown.UI
             {
                 if (rule.max > 0f) max = rule.max;
                 min = rule.min;
+                if (rule.padding > 0f) t.margin = Vector4.one * rule.padding;
             }
             SetAutoSize(t, min, max);
             t.fontSize = t.fontSizeMax;

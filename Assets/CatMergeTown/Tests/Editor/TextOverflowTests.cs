@@ -232,6 +232,12 @@ namespace CatMergeTown.Tests
                 Assert.GreaterOrEqual(r.min, config.readableMinSize, $"{r.slot}: 최소 {r.min} < 읽을 수 있는 최소 {config.readableMinSize}");
                 if (r.max > 0f) Assert.LessOrEqual(r.min, r.max, $"{r.slot}: 최소 > 최대");
             }
+            // 굵은 글씨 칸은 안쪽 여백이 있어야 글자 그림이 칸 밖으로 삐져나오지 않는다
+            foreach (var bold in new[] { TextSlots.AugmentCardName, TextSlots.OrderNpcName, TextSlots.OrderReward })
+            {
+                Assert.IsTrue(config.TryGetRule(bold, out var rule));
+                Assert.Greater(rule.padding, 0f, $"{bold}: 굵은 글씨 칸 안쪽 여백");
+            }
             for (float size = 10f; size <= 96f; size += 2f)
                 Assert.GreaterOrEqual(config.DefaultMinFor(size), Mathf.Min(size, config.readableMinSize), $"기본 최소 ({size})");
         }

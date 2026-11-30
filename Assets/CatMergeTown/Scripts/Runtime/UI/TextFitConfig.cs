@@ -15,11 +15,15 @@ namespace CatMergeTown.UI
         [Min(1f)] public float min;
         [Min(0f)] public float max;
 
-        public TextFitRule(string slot, float min, float max)
+        [Tooltip("글자 칸 안쪽 여백 (TMP margin, 네 방향 같음). 굵은 글씨는 글자 그림이 자리 폭보다 1~2 넓게 그려져 칸 끝에 붙으면 칸 밖으로 삐져나온다")]
+        [Min(0f)] public float padding;
+
+        public TextFitRule(string slot, float min, float max, float padding = 0f)
         {
             this.slot = slot;
             this.min = min;
             this.max = max;
+            this.padding = padding;
         }
     }
 
@@ -90,17 +94,22 @@ namespace CatMergeTown.UI
             return false;
         }
 
+        /// <summary>굵은 글씨 칸의 기본 안쪽 여백 (캔버스 단위).</summary>
+        public const float BoldInkPadding = 4f;
+
         /// <summary>
         /// 칸별 기본 규칙. 예전 코드에 흩어져 있던 자동 크기 값(8·10·16 등)을 모았고,
         /// readableMinSize(18) 보다 작던 최소는 18 로 올렸다 (가장 긴 데이터 문구가 18 이상에서 들어가는지 TextOverflowTests 로 확인).
         /// </summary>
         public static List<TextFitRule> DefaultRules() => new List<TextFitRule>
         {
-            new TextFitRule(TextSlots.AugmentCardName, 18f, 26f),
+            // 굵은 글씨 칸(카드 이름·손님 이름·보상)은 안쪽 여백 BoldInkPadding: 자동 크기는 글자 자리 폭으로 맞추는데
+            // 굵은 글자 그림은 그보다 1~2 넓어, 칸에 꽉 차면 칸 밖으로 나간다 (TextOverflowTests textBounds 검사).
+            new TextFitRule(TextSlots.AugmentCardName, 18f, 26f, BoldInkPadding),
             new TextFitRule(TextSlots.AugmentCardDesc, 20f, 28f),
             new TextFitRule(TextSlots.AugmentGuide, 20f, 30f),
-            new TextFitRule(TextSlots.OrderNpcName, 24f, 40f),
-            new TextFitRule(TextSlots.OrderReward, 18f, 32f),
+            new TextFitRule(TextSlots.OrderNpcName, 24f, 40f, BoldInkPadding),
+            new TextFitRule(TextSlots.OrderReward, 18f, 32f, BoldInkPadding),
             new TextFitRule(TextSlots.OrderReqName, 18f, 26f),
             new TextFitRule(TextSlots.BoardPieceLabel, 18f, 40f),
             new TextFitRule(TextSlots.GeneratorBadge, 18f, 30f),
