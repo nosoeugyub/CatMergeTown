@@ -442,13 +442,37 @@ namespace CatMergeTown.Tests
                 Assert.IsNotNull(list, rule.ruleName + " 결과가 없다");
                 Assert.IsNotEmpty(list, rule.ruleName + " 결과가 비었다 (실행되지 않음)");
                 results.AddRange(list
-                    .Where(r => r != null && !string.Equals(r.resultName?.Trim(), AnalyzeNoIssues, StringComparison.Ordinal))
+                    .Where(r => r != null && !IsNoIssues(rule.ruleName, r.resultName))
                     .Select(r => $"[{rule.ruleName}] {r.resultName}"));
             }
             finally
             {
                 rule.ClearAnalysis();
             }
+        }
+
+        /// <summary>
+        /// 문제 없음 결과인가. Addressables 는 "No issues found" 를 규칙 이름을 앞에 붙이고 마침표를 더해
+        /// "&lt;규칙 이름&gt; - No issues found." 로 돌려준다. 두 형식 모두 문제 없음으로 본다 (그 밖의 결과는 모두 실패).
+        /// </summary>
+        private static bool IsNoIssues(string ruleName, string resultName)
+        {
+            if (resultName == null) return false;
+            var s = resultName.Trim().TrimEnd('.').Trim();
+            if (string.Equals(s, AnalyzeNoIssues, StringComparison.OrdinalIgnoreCase)) return true;
+            return string.Equals(s, $"{ruleName} - {AnalyzeNoIssues}", StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Test]
+        public void IsNoIssues_AcceptsOnlyNoIssuesResultFormats()
+        {
+            const string rule = "Check Scene to Addressable Duplicate Dependencies";
+            Assert.IsTrue(IsNoIssues(rule, "No issues found"));
+            Assert.IsTrue(IsNoIssues(rule, rule + " - No issues found."));
+            Assert.IsTrue(IsNoIssues(rule, rule + " - No Issues Found. "));
+            Assert.IsFalse(IsNoIssues(rule, "Assets/Scenes/Main.unity"));
+            Assert.IsFalse(IsNoIssues(rule, "Other Rule - No issues found."));
+            Assert.IsFalse(IsNoIssues(rule, null));
         }
 
         /// <summary>
