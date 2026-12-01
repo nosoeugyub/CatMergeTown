@@ -61,8 +61,10 @@ namespace CatMergeTown.Hud
             public GameObject CheckMark;
         }
 
-        /// <summary>손님 초상 크기(정사각, 캔버스 단위)와 카드 윗변 위로 보이는 높이 — 대사 창 초상(NpcDialogueView)과 같은 값.</summary>
-        public const float PortraitSize = 560f, PortraitVisible = 300f;
+        /// <summary>
+        /// 손님 초상 크기(정사각, 캔버스 단위)와 카드 윗변 위로 보이는 높이 — 대사 창·인트로와 같은 반신 규칙(HalfBodyPortrait, T-093).
+        /// </summary>
+        public const float PortraitSize = HalfBodyPortrait.Size, PortraitVisible = HalfBodyPortrait.Visible;
 
         private readonly List<Card> _cards = new List<Card>();
         private OrderService _orders;
@@ -272,11 +274,9 @@ namespace CatMergeTown.Hud
                 var clip = AdUi.Rect("PortraitClip", rt, new Vector2(0f, 1f), new Vector2(1f, 1f));
                 clip.offsetMin = new Vector2(0f, 0f);
                 clip.offsetMax = new Vector2(0f, PortraitVisible);
-                clip.gameObject.AddComponent<RectMask2D>();
+                HalfBodyPortrait.AddClip(clip);
                 var portraitRt = AdUi.Rect("Portrait", clip, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-                portraitRt.pivot = new Vector2(0.5f, 0f);
-                portraitRt.sizeDelta = new Vector2(PortraitSize, PortraitSize);
-                portraitRt.anchoredPosition = new Vector2(0f, PortraitVisible - PortraitSize);
+                HalfBodyPortrait.PlaceInClip(portraitRt); // 반신 규칙 하나 (T-093): 대사 창·인트로와 같은 크기·잘림
                 card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
                 card.Portrait.raycastTarget = false;
                 card.Portrait.gameObject.SetActive(false);

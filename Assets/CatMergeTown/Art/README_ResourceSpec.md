@@ -157,3 +157,5 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 - 캐릭터 스프라이트: 512×512, 발끝 y=487, 키 454 (`Art/Characters/<id>_<표정>.png`).
 - 대사 창·주문 카드 손님은 **같은 크기·같은 반신**: 그림 560×560 을 두고 위 300 만 보인다 (허리 아래는 상자·카드 윗변에서 잘림).
   값: `OrderPanelView.PortraitSize`·`PortraitVisible` (대사 창도 같은 값을 쓴다).
+- T-093: 반신 규칙은 `UI/HalfBodyPortrait` 하나로 모았다 (Size 560 · Visible 300 · VisibleRatio). 주문 카드·대사 창·**인트로 캐릭터**가 같이 쓴다.
+  인트로는 캐릭터마다 자르기 영역(RectMask2D, 아래 끝 = 대사 상자 위 끝 `CharacterMotionSettings.areaMin.y`) 안에 그림을 허리 pivot 으로 둔다 → 발끝이 보이지 않는다.

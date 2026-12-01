@@ -208,8 +208,8 @@ namespace CatMergeTown.Dialogue
         [SerializeField] private Vector2 namePlateSize = new Vector2(230f, 72f);
         [SerializeField] private float namePlateLeft = 24f;
         [Tooltip("주민 초상 크기(정사각)와 상자 위로 보이는 높이 (나머지는 상자 뒤로 가려진다)")]
-        [SerializeField] private float portraitSize = CatMergeTown.Hud.OrderPanelView.PortraitSize; // 주문 카드 손님과 같은 크기
-        [SerializeField] private float portraitVisible = CatMergeTown.Hud.OrderPanelView.PortraitVisible;
+        [SerializeField] private float portraitSize = HalfBodyPortrait.Size; // 반신 규칙 하나 (T-093): 주문 카드 손님·인트로와 같은 크기
+        [SerializeField] private float portraitVisible = HalfBodyPortrait.Visible;
         [Tooltip("글자 영역 가로 끝 (상자 너비 비율, 오른쪽은 초상 자리)")]
         [Range(0.4f, 0.95f)] [SerializeField] private float lineAreaRight = 0.64f;
 

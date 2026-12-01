@@ -10,6 +10,10 @@ namespace CatMergeTown.Opening
     /// 컷 한 층의 캐릭터 스탠딩 (T-062). OpeningView 의 컷 층마다 하나씩 있다.
     /// 매 프레임 OpeningCast.Evaluate 값(컷·줄·컷 안 시간)으로 위치·크기·알파·표정 그림을 맞춘다.
     /// 코루틴·트윈을 쓰지 않으므로 Clear() 한 번이면 남는 움직임이 없다 (스킵·컷 넘김·오프닝 끝).
+    /// T-093: 캐릭터는 주문 카드 손님·대사 창과 같은 반신(HalfBodyPortrait)으로 그린다. 칸마다 자르기 영역(RectMask2D,
+    /// 아래 끝 = 잘림선 = 캐릭터 영역 아래 areaMin.y, 대사 상자 위 끝)을 두고 그 안에 Size×Size 그림을 허리 pivot 으로 놓는다
+    /// → 허리 위 Visible 만 보이고 발끝은 어느 동작(통통·숨쉬기·등장)에서도 보이지 않는다.
+    /// 등장·퇴장 가로 이동(Offset.x)은 자르기 영역째, 통통(Offset.y)·숨쉬기·Pop 크기는 그림만 움직인다.
     /// </summary>
     public sealed class OpeningCastView
     {
@@ -17,7 +21,8 @@ namespace CatMergeTown.Opening
 
         private sealed class Slot
         {
-            public RectTransform Rt;
+            public RectTransform Rt;   // 자르기 영역 (반신 잘림, 가로 이동)
+            public RectTransform Body; // 캐릭터 그림 (허리 pivot, 통통·숨쉬기)
             public Image Image;
             public CharacterPose Pose;
         }
@@ -56,7 +61,8 @@ namespace CatMergeTown.Opening
                 int n = 0;
                 foreach (var s in _slots)
                     if (s.Rt.gameObject.activeSelf || s.Rt.anchoredPosition != Vector2.zero || s.Rt.localScale != Vector3.one
-                        || UiTween.IsMoving(s.Rt) || UiTween.IsLooping(s.Rt))
+                        || s.Body.anchoredPosition != Vector2.zero || s.Body.localScale != Vector3.one
+                        || UiTween.IsMoving(s.Rt) || UiTween.IsLooping(s.Rt) || UiTween.IsMoving(s.Body) || UiTween.IsLooping(s.Body))
                         n++;
                 return n;
             }
@@ -64,19 +70,20 @@ namespace CatMergeTown.Opening
 
         public int SlotCount => _slots.Count;
 
-        /// <summary>캐릭터 칸 RectTransform (없거나 안 보이면 null).</summary>
-        public RectTransform RectOf(string characterId)
-        {
-            foreach (var s in _slots)
-                if (s.Rt.gameObject.activeSelf && s.Pose.CharacterId == characterId) return s.Rt;
-            return null;
-        }
+        /// <summary>캐릭터 칸(반신 자르기 영역) RectTransform (없거나 안 보이면 null).</summary>
+        public RectTransform RectOf(string characterId) => FindSlot(characterId)?.Rt;
+
+        /// <summary>캐릭터 그림 RectTransform (자르기 영역 안, 없거나 안 보이면 null).</summary>
+        public RectTransform BodyOf(string characterId) => FindSlot(characterId)?.Body;
 
         /// <summary>그 캐릭터에 지금 그린 그림 (없거나 안 보이면 null).</summary>
-        public Sprite SpriteOf(string characterId)
+        public Sprite SpriteOf(string characterId) => FindSlot(characterId)?.Image.sprite;
+
+        private Slot FindSlot(string characterId)
         {
-            var rt = RectOf(characterId);
-            return rt != null ? rt.GetComponent<Image>().sprite : null;
+            foreach (var s in _slots)
+                if (s.Rt.gameObject.activeSelf && s.Pose.CharacterId == characterId) return s;
+            return null;
         }
 
         public bool TryGetPose(string characterId, out CharacterPose pose)
@@ -124,10 +131,13 @@ namespace CatMergeTown.Opening
             while (_slots.Count <= i)
             {
                 var rt = AdUi.Rect("Character" + _slots.Count, Root, Vector2.zero, Vector2.zero);
-                var img = CmtImage.CreateIconImage(rt);
+                HalfBodyPortrait.AddClip(rt);
+                var body = AdUi.Rect("Body", rt, Vector2.zero, Vector2.zero);
+                HalfBodyPortrait.PlaceInClipWaistPivot(body, Vector2.zero);
+                var img = CmtImage.CreateIconImage(body);
                 img.raycastTarget = false;
                 rt.gameObject.SetActive(false);
-                _slots.Add(new Slot { Rt = rt, Image = img });
+                _slots.Add(new Slot { Rt = rt, Body = body, Image = img });
             }
             return _slots[i];
         }
@@ -137,13 +147,11 @@ namespace CatMergeTown.Opening
             var rt = slot.Rt;
             slot.Pose = pose;
             rt.gameObject.SetActive(true);
-            float half = s.width * 0.5f;
-            rt.anchorMin = new Vector2(pose.X - half, s.areaMin.y);
-            rt.anchorMax = new Vector2(pose.X + half, s.areaMax.y);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            rt.pivot = new Vector2(0.5f, 0f); // 발 기준으로 숨쉬기·납작해지기
-            rt.anchoredPosition = pose.Offset;
-            rt.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1f);
+            // 반신 (T-093): 잘림선 = 캐릭터 영역 아래 끝(대사 상자 위 끝). 크기·보이는 높이는 주문 카드 손님과 같은 값.
+            HalfBodyPortrait.PlaceClipAt(rt, new Vector2(pose.X, s.areaMin.y));
+            rt.anchoredPosition = new Vector2(pose.Offset.x, 0f);
+            HalfBodyPortrait.PlaceInClipWaistPivot(slot.Body, new Vector2(0f, pose.Offset.y)); // 허리 기준으로 숨쉬기·통통
+            slot.Body.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1f);
             if (slot.Image.sprite != sprite) CmtImage.ApplyIcon(slot.Image, sprite);
             slot.Image.enabled = true;
             slot.Image.color = new Color(1f, 1f, 1f, Mathf.Clamp01(pose.Alpha));
@@ -152,8 +160,11 @@ namespace CatMergeTown.Opening
         private static void ResetSlot(Slot slot)
         {
             UiTween.Kill(slot.Rt);
+            UiTween.Kill(slot.Body);
             slot.Rt.anchoredPosition = Vector2.zero;
             slot.Rt.localScale = Vector3.one;
+            slot.Body.anchoredPosition = Vector2.zero;
+            slot.Body.localScale = Vector3.one;
             slot.Image.color = Color.white;
             slot.Pose = default;
             if (slot.Rt.gameObject.activeSelf) slot.Rt.gameObject.SetActive(false);

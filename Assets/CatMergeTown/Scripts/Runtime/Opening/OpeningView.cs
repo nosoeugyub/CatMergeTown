@@ -33,6 +33,8 @@ namespace CatMergeTown.Opening
     /// - T-062: 컷의 cast(캐릭터·위치·등장·퇴장·시작 표정)를 컷 층마다 OpeningCastView 로 그린다. 지금 대사 줄의 speakerId 캐릭터만
     ///   '말할 때'(통통), 나머지는 대기(숨쉬기). 줄의 expression 이 말하는 캐릭터 표정을 바꾼다. 그림은 OpeningScript.characters.
     ///   모든 움직임은 타임라인 시간으로 매 프레임 계산하고(트윈 없음), 끝·스킵하면 캐릭터를 끄고 기본 자세로 되돌린다.
+    /// - T-093: 캐릭터(cast)와 스탠딩 한 장 모두 주문 카드 손님·대사 창과 같은 반신 규칙(HalfBodyPortrait)으로 그린다.
+    ///   잘림선 = 대사 상자 위 끝(CharacterMotionSettings.areaMin.y), 자르기 영역(RectMask2D) 밖의 허리 아래·발끝은 보이지 않는다.
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 보드·로비·완료 화면보다 위, 타이틀보다 아래에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -60,7 +62,7 @@ namespace CatMergeTown.Opening
         /// <summary>컷 한 장을 그리는 층 (배경색·컷 그림·보드 덮개·스탠딩). 전환 중에는 앞 컷 층과 지금 컷 층을 겹친다.</summary>
         private sealed class Layer
         {
-            public RectTransform Root, PortraitRt;
+            public RectTransform Root, PortraitRt, PortraitBody; // PortraitRt = 반신 자르기 영역, PortraitBody = 그림 (T-093)
             public CanvasGroup Group;
             public Image Backdrop, Cut, Dim, Portrait;
             public AspectRatioFitter CutFitter;
@@ -208,8 +210,16 @@ namespace CatMergeTown.Opening
         /// <summary>지금 컷에서 그 캐릭터에 그린 그림 (안 보이면 null).</summary>
         public Sprite CharacterSpriteOf(string characterId) => _curLayer != null ? _curLayer.Cast.SpriteOf(characterId) : null;
 
-        /// <summary>지금 컷에서 그 캐릭터 칸 (안 보이면 null).</summary>
+        /// <summary>지금 컷에서 그 캐릭터 칸 = 반신 자르기 영역 (T-093, 안 보이면 null).</summary>
         public RectTransform CharacterRectOf(string characterId) => _curLayer != null ? _curLayer.Cast.RectOf(characterId) : null;
+
+        /// <summary>지금 컷에서 그 캐릭터 그림 (자르기 영역 안, 안 보이면 null).</summary>
+        public RectTransform CharacterBodyRectOf(string characterId) => _curLayer != null ? _curLayer.Cast.BodyOf(characterId) : null;
+
+        /// <summary>cast 없는 컷의 스탠딩 한 장: 반신 자르기 영역·그림 (T-093, 안 보이면 null).</summary>
+        public RectTransform CurrentPortraitClipRect =>
+            _curLayer != null && _curLayer.PortraitRt.gameObject.activeSelf ? _curLayer.PortraitRt : null;
+        public RectTransform CurrentPortraitBodyRect => CurrentPortraitClipRect != null ? _curLayer.PortraitBody : null;
 
         /// <summary>앞·지금 컷 층에서 화면에 켜진 캐릭터 수.</summary>
         public int VisibleCharacterCount =>
@@ -613,8 +623,9 @@ namespace CatMergeTown.Opening
             _stageGroup.blocksRaycasts = false;
             _stageGroup.interactable = false;
             var backColor = script != null ? script.textBackground : new Color(0.20f, 0.27f, 0.36f);
-            _prevLayer = BuildLayer("PrevCut", _stage, backColor);
-            _curLayer = BuildLayer("CurrentCut", _stage, backColor);
+            float cutLineY = CharacterMotion.areaMin.y; // 반신 잘림선 = 캐릭터 영역 아래 끝 (대사 상자 위 끝)
+            _prevLayer = BuildLayer("PrevCut", _stage, backColor, cutLineY);
+            _curLayer = BuildLayer("CurrentCut", _stage, backColor, cutLineY);
             _cut = _curLayer.Cut;
             _prevLayer.Root.gameObject.SetActive(false);
 
@@ -660,7 +671,7 @@ namespace CatMergeTown.Opening
             _root.gameObject.SetActive(false);
         }
 
-        private static Layer BuildLayer(string name, RectTransform parent, Color backColor)
+        private static Layer BuildLayer(string name, RectTransform parent, Color backColor, float cutLineY)
         {
             var layer = new Layer { Root = AdUi.Stretch(name, parent) };
             layer.Root.pivot = new Vector2(0.5f, 0.5f);
@@ -687,9 +698,13 @@ namespace CatMergeTown.Opening
             layer.Dim.raycastTarget = false;
             layer.Dim.enabled = false;
 
-            // 스탠딩 (표정)
-            layer.PortraitRt = AdUi.Rect("Portrait", layer.Root, new Vector2(0.15f, 0.30f), new Vector2(0.85f, 0.80f));
-            layer.Portrait = CmtImage.CreateIconImage(layer.PortraitRt); // ShowPageOn 에서 채운다
+            // 스탠딩 (표정): 주문 카드 손님·대사 창과 같은 반신 (T-093, HalfBodyPortrait). 화면 가운데, 잘림선 = 대사 상자 위 끝.
+            layer.PortraitRt = AdUi.Rect("Portrait", layer.Root, new Vector2(0.5f, cutLineY), new Vector2(0.5f, cutLineY));
+            HalfBodyPortrait.PlaceClipAt(layer.PortraitRt, new Vector2(0.5f, cutLineY));
+            HalfBodyPortrait.AddClip(layer.PortraitRt);
+            layer.PortraitBody = AdUi.Rect("Body", layer.PortraitRt, Vector2.zero, Vector2.zero);
+            HalfBodyPortrait.PlaceInClip(layer.PortraitBody);
+            layer.Portrait = CmtImage.CreateIconImage(layer.PortraitBody); // ShowPageOn 에서 채운다
             layer.Portrait.raycastTarget = false;
             layer.PortraitRt.gameObject.SetActive(false);
 
