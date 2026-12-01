@@ -115,6 +115,9 @@ namespace CatMergeTown.Lobby
         public Sprite panelSprite;
         [Tooltip("마을 홈 [섬 지도] 버튼 틀 (ui_btn_secondary). [머지] 는 buttonSprite")]
         public Sprite secondaryButtonSprite;
+        [Tooltip("T-096 섬 홈 [머지] 버튼 자리 (로비 화면 = SafeArea 안 기준 앵커 0~1). 오른쪽 아래")]
+        public Vector2 mergeButtonAnchorMin = new Vector2(0.64f, 0.025f);
+        public Vector2 mergeButtonAnchorMax = new Vector2(0.97f, 0.12f);
 
         public VillageHome GetHome(string villageId)
         {

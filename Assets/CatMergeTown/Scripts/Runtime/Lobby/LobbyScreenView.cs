@@ -333,11 +333,22 @@ namespace CatMergeTown.Lobby
         /// <summary>지금 진행할 마을 (다음 마을, 없으면 마지막으로 연 마을).</summary>
         public string CurrentVillageId => TargetVillageId ?? LastCompletedVillageId();
 
+        /// <summary>[머지] 가 지금 마을 보드 진입을 요청했다 (인자 = 마을 ID). 누를 때마다 한 번.</summary>
+        public event Action<string> MergeRequested;
+
+        /// <summary>섬 홈 [머지] 버튼 (LobbyQuestLayer 가 있고 로비를 연 뒤에만, 아니면 null).</summary>
+        public Button MergeButton
+        {
+            get { var q = GetComponent<LobbyQuestLayer>(); return q != null ? q.MergeButton : null; }
+        }
+
         /// <summary>[머지]: 지금 마을의 머지 보드로 (로비를 닫는다).</summary>
         public bool OpenMerge()
         {
             string id = CurrentVillageId;
-            if (id == null || boot == null || !boot.EnterVillage(id)) return false;
+            if (id == null) return false;
+            MergeRequested?.Invoke(id);
+            if (boot == null || !boot.EnterVillage(id)) return false;
             Hide();
             VillageEntered?.Invoke(id);
             return true;
@@ -393,6 +404,7 @@ namespace CatMergeTown.Lobby
         public bool TapPin(string villageId)
         {
             if (!IsShown || IsCameraMoving) return false;
+            if (layout != null && !layout.pinsEnterVillage) return false; // T-096 섬 홈: 핀으로 들어가지 않는다 ([머지] 버튼만)
             if (LobbyRules.GetPinState(Progress, villageId) != LobbyPinState.Open) return false;
             if (boot == null || !boot.EnterVillage(villageId)) return false;
             Hide();

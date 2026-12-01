@@ -21,7 +21,7 @@ namespace CatMergeTown.Tests
     /// T-021 완료 기준: 타이틀·로비 화면과 로비 카메라 연출.
     /// 실제 데이터 테이블(마을 1·2) + 메모리 저장소로 보드 화면·기기 저장·로비를 묶어 마을 완료 → 로비 → 다음 마을을 진행한다.
     /// </summary>
-    public class LobbyTests
+    public partial class LobbyTests
     {
         private sealed class FakeClock : IRealClock
         {

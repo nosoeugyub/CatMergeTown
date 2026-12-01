@@ -11,7 +11,7 @@ namespace CatMergeTown.Lobby
     /// <summary>
     /// 로비 섬 = 홈 (가십하버 홈처럼 한 장소를 크게, 마을 장면으로 넘어가지 않는다).
     /// - 섬 지도 위 복구할 곳마다 퀘스트 말풍선 (코인 + 보유/비용). 골드가 모이면 눌러서 복구 → 완료 표시.
-    /// - 왼쪽 아래 [머지] = 지금 마을의 머지 보드 (주문 납품으로 골드를 번다). 보드의 [홈] = 다시 섬.
+    /// - 오른쪽 아래 [머지] (T-096, SafeArea 안) = 지금 마을의 머지 보드 (주문 납품으로 골드를 번다). 보드의 [홈] = 다시 섬.
     /// - 위쪽 골드 표시.
     /// 데이터: LobbyLayout.homes[마을].tasks (mapPosition = 섬 지도 위 자리). 완료 기록 PlayerPrefs cmt.home.{마을}.
     /// LobbyScreenView 가 플레이 중에 붙인다.
@@ -26,10 +26,14 @@ namespace CatMergeTown.Lobby
             new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
         private string _builtFor;
 
+        /// <summary>섬 홈 [머지] 버튼 (로비를 처음 열 때 만든다. 그 전에는 null).</summary>
+        public Button MergeButton { get; private set; }
+
         public void Init(LobbyScreenView lobby)
         {
             _lobby = lobby;
             _lobby.Shown += Rebuild;
+            if (_lobby.IsShown) Rebuild();
         }
 
         private void OnDestroy()
@@ -180,7 +184,11 @@ namespace CatMergeTown.Lobby
                 CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
             _goldText = AdUi.Text(AdUi.Rect("Amount", goldBg.rectTransform, new Vector2(0.36f, 0f), new Vector2(0.96f, 1f)), "0", 34, new Color(0.3f, 0.2f, 0.12f));
             _goldText.fontStyle = FontStyles.Bold;
-            var merge = AdUi.Button("MergeButton", _layer, new Vector2(0.03f, 0.025f), new Vector2(0.33f, 0.115f),
+            // T-096: [머지] = 오른쪽 아래 (가십하버 홈의 보드 버튼 자리). _layer 는 로비 루트(SafeArea 안)를 채우므로 노치·홈 바에 가리지 않는다.
+            var l = Layout;
+            var aMin = l != null ? l.mergeButtonAnchorMin : new Vector2(0.64f, 0.025f);
+            var aMax = l != null ? l.mergeButtonAnchorMax : new Vector2(0.97f, 0.12f);
+            MergeButton = AdUi.Button("MergeButton", _layer, aMin, aMax,
                 Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 44, () => _lobby.OpenMerge(), out var ml);
             ml.fontStyle = FontStyles.Bold;
             _layer.SetAsLastSibling();
