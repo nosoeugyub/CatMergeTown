@@ -72,8 +72,8 @@ namespace CatMergeTown.Tests
             StartTouchHandoff.MarkTouched();
             rig.Record(ScreenLoadingTouch);
 
-            // 2) 메인 씬
-            var s = Launch(storage, NewScript(LoadShippedBackgrounds()));
+            // 2) 메인 씬 (주민 대사 창 포함 — 메인 씬처럼 마을 시작 때 주문 1 요청 대사가 열린다)
+            var s = Launch(storage, NewScript(LoadShippedBackgrounds()), false, true);
             rig.S = s;
             rig.Layout = ShippedLayoutCopy();
             s.Lobby.Layout = rig.Layout;
@@ -97,7 +97,26 @@ namespace CatMergeTown.Tests
         {
             if (rig.S.Opening.IsPlaying) rig.S.Opening.Tick(dt);
             rig.Island.Tick(dt);
+            if (rig.S.Dialogue != null) rig.S.Dialogue.Tick(dt);
             rig.S.Guide.Tick(dt);
+        }
+
+        /// <summary>주민 대사를 끝까지: 줄마다 다 보일 때까지 기다렸다가 터치 (T-098). 읽은 줄 수.</summary>
+        private static int ReadNpcDialogue(FirstFlowRig rig)
+        {
+            var d = rig.S.Dialogue;
+            int lines = 0, guard = 0;
+            while (d.IsShowing && guard++ < 20)
+            {
+                int wait = 0;
+                while (!d.IsLineComplete && wait++ < 200) TickAll(rig, 0.1f);
+                Assert.IsTrue(d.IsLineComplete, "대사가 시간이 지나면 다 보인다");
+                Assert.IsFalse(rig.S.Guide.IsOverlayVisible, "대사가 떠 있는 동안 보드 튜토리얼 안내는 기다린다");
+                Assert.AreEqual(DialogueTapResult.Advance, d.Tap(), "다 보인 뒤 터치 = 다음 줄");
+                lines++;
+            }
+            Assert.IsFalse(d.IsShowing, "대사가 닫힌다");
+            return lines;
         }
 
         /// <summary>대사 한 줄씩: 다 보일 때까지 기다렸다가 터치 → 다음 줄. 마지막 줄 다음 = [머지] 안내.</summary>
@@ -134,6 +153,17 @@ namespace CatMergeTown.Tests
             while (rig.Island.Step == IslandHomeStep.BoardAppearing && guard++ < 100) TickAll(rig, 0.1f);
             TickAll(rig, 0f);
             Assert.AreEqual(IslandHomeStep.Done, rig.Island.Step, "보드 등장 끝 = 섬 홈 안내 끝");
+
+            // T-099 수정: 인트로 중 뒤에서 열린 주문 1 요청 대사는 섬 홈 동안 잡혀 있다가 보드 등장 뒤 처음부터 나온다.
+            // 터치로 넘기면 바로 마을 1 튜토리얼 1단계가 이어진다 (예전에는 다 출력된 대사가 남아 안내가 끝내 뜨지 않았다).
+            if (s.Dialogue != null && s.Dialogue.IsShowing)
+            {
+                Assert.IsFalse(s.Dialogue.IsHeld, "보드 등장 뒤 대사 잡기가 풀린다");
+                Assert.IsFalse(s.Dialogue.IsLineComplete, "요청 대사를 처음부터 한 글자씩 (섬 홈 아래에서 다 출력된 채가 아니다)");
+                Assert.IsFalse(s.Guide.IsOverlayVisible, "요청 대사가 먼저");
+                Assert.Greater(ReadNpcDialogue(rig), 0);
+                TickAll(rig, 0f);
+            }
             Assert.IsNotNull(s.Guide.Flow);
             Assert.IsTrue(s.Guide.Flow.IsActive, "마을 1 튜토리얼 진행 중");
             Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step, "마을 1 튜토리얼 1단계");
@@ -208,6 +238,71 @@ namespace CatMergeTown.Tests
 
                 CollectionAssert.AreEqual(ExpectedFirstFlow, rig.Screens,
                     "화면 순서: " + string.Join(" → ", rig.Screens));
+                Quit(s);
+            }
+            finally
+            {
+                StartTouchHandoff.Reset();
+            }
+        }
+
+        // ───────── 주문 1 요청 대사가 보드 튜토리얼 안내를 막지 않는다 (자동 플레이 N-8·N-9 실패 재현) ─────────
+
+        [Test]
+        public void FirstFlow_OrderRequestDialogueOpenedDuringIntro_IsHeldOnIslandHome_ThenBoardTutorialFollows()
+        {
+            StartTouchHandoff.Reset();
+            try
+            {
+                var rig = LaunchFirstFlow(new MemorySaveStorage());
+                var s = rig.S;
+                Assert.AreSame(s.Dialogue, rig.Island.Dialogue, "섬 홈 튜토리얼이 보드 대사 창을 잡는다 (Init 이 로비의 보드 화면에서 찾음)");
+                Assert.IsTrue(s.Dialogue.IsShowing, "새 저장: 마을 1 보드가 뒤에서 시작해 주문 1 요청 대사가 먼저 열린다");
+
+                Assert.AreEqual(StartFlowScreen.Opening, s.Opening.RunStartFlow());
+                // 인트로를 끝까지 (대사는 그동안 뒤에서 다 출력된다)
+                float t = 0f;
+                while (s.Opening.IsPlaying && t < 60f)
+                {
+                    TickAll(rig, 0.1f);
+                    t += 0.1f;
+                }
+                Assert.IsFalse(s.Opening.IsPlaying);
+                Assert.IsTrue(s.Lobby.IsShown, "섬 홈");
+
+                // 섬 홈 동안: 대사 창은 잡혀서 숨는다 (줄은 남는다)
+                TickAll(rig, 0.1f);
+                Assert.IsTrue(s.Dialogue.IsShowing, "요청 대사는 버리지 않는다");
+                Assert.IsTrue(s.Dialogue.IsHeld, "섬 홈이 떠 있는 동안 대사 창을 잡아 둔다");
+                var panel = s.Dialogue.transform.Find("DialoguePanel");
+                Assert.IsNotNull(panel);
+                Assert.IsFalse(panel.gameObject.activeSelf, "섬 홈 아래에 대사 창이 깔려 있지 않다");
+                Assert.AreEqual(DialogueTapResult.None, s.Dialogue.Tap(), "잡혀 있는 동안 대사 터치 없음");
+
+                ReadIslandDialogue(rig);
+                Assert.IsTrue(s.Dialogue.IsHeld, "[머지] 안내 중에도 잡혀 있다");
+                s.Lobby.MergeButton.onClick.Invoke();
+                TickAll(rig, 0f);
+                Assert.AreEqual(IslandHomeStep.BoardAppearing, rig.Island.Step);
+                Assert.IsTrue(s.Dialogue.IsHeld, "보드 등장 중에도 잡혀 있다");
+                Assert.IsFalse(panel.gameObject.activeSelf);
+
+                int guard = 0;
+                while (rig.Island.Step == IslandHomeStep.BoardAppearing && guard++ < 100) TickAll(rig, 0.1f);
+                TickAll(rig, 0f);
+                Assert.AreEqual(IslandHomeStep.Done, rig.Island.Step);
+                Assert.IsFalse(s.Dialogue.IsHeld, "보드 등장 끝 → 대사 잡기 풀림");
+                Assert.IsTrue(panel.gameObject.activeSelf, "요청 대사가 보드 위에 나온다");
+                Assert.IsFalse(s.Dialogue.IsLineComplete, "처음부터 한 글자씩 다시");
+                Assert.IsFalse(s.Guide.IsOverlayVisible, "요청 대사가 먼저, 안내는 그 뒤");
+
+                ReadNpcDialogue(rig);
+                TickAll(rig, 0f);
+                Assert.IsTrue(s.Guide.Flow.IsActive);
+                Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step, "마을 1 튜토리얼 1단계");
+                Assert.IsTrue(s.Guide.IsOverlayVisible, "요청 대사를 넘기면 바로 1단계 안내가 뜬다");
+                Assert.AreEqual(s.Guide.Script.orderIntroText, s.Guide.ShownText);
+                Assert.IsFalse(s.Guide.IsTextComplete, "안내도 처음부터 한 글자씩");
                 Quit(s);
             }
             finally

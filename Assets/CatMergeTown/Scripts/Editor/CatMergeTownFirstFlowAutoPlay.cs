@@ -600,15 +600,39 @@ namespace CatMergeTown.Editor
             bool appearing = isl.Step == IslandHomeStep.BoardAppearing;
             Check(id7, appearing || isl.Step == IslandHomeStep.Done, $"보드 등장 연출 (지금 {isl.Step})");
             Log($"보드 등장 연출 {isl.BoardAppearRemaining:0.00}초");
-            bool guideLeaked = false;
+            var dialogue = lobby.Screen != null ? lobby.Screen.Dialogue : UnityEngine.Object.FindObjectOfType<NpcDialogueView>(true);
+            bool guideLeaked = false, dialogueLeaked = false;
             float start = Time.realtimeSinceStartup;
             while (isl.Step == IslandHomeStep.BoardAppearing && Time.realtimeSinceStartup - start < 10f)
             {
                 if (guide != null && guide.IsOverlayVisible) guideLeaked = true;
+                if (dialogue != null && dialogue.IsShowing && !dialogue.IsHeld) dialogueLeaked = true;
                 yield return null;
             }
             Check(id7, isl.Step == IslandHomeStep.Done, $"보드 등장이 끝난다 (지금 {isl.Step})");
             Check(id7, !guideLeaked, "등장 연출 중에는 보드 튜토리얼 안내가 나오지 않는다");
+            Check(id7, !dialogueLeaked, "등장 연출 중에는 주민 대사도 잡혀 있다");
+
+            // T-099 수정: 인트로 중 뒤에서 열린 주문 1 요청 대사 → 보드 등장 뒤 처음부터 한 글자씩 → 터치로 넘기면 1단계 안내.
+            yield return null;
+            if (dialogue != null && dialogue.IsShowing)
+            {
+                Check(id8, !dialogue.IsHeld, "보드 등장 뒤 주민 대사 잡기가 풀린다");
+                Check(id8, !dialogue.IsLineComplete, "주문 요청 대사를 처음부터 한 글자씩 (섬 홈 아래에서 다 출력된 채가 아니다)");
+                int lines = 0;
+                while (dialogue.IsShowing && lines < 10)
+                {
+                    yield return WaitUntil(() => dialogue.IsLineComplete, 15f);
+                    Require(id8, _waitOk, "주민 대사가 시간이 지나면 다 보인다");
+                    Check(id8, guide == null || !guide.IsOverlayVisible, "주민 대사가 떠 있는 동안 보드 튜토리얼 안내는 기다린다");
+                    Log($"주문 요청 대사 {lines + 1}: {dialogue.ShownName} \"{dialogue.ShownText}\"");
+                    dialogue.Tap(); // 다 보인 뒤 터치 = 다음 줄 (마지막이면 닫힘)
+                    lines++;
+                    yield return null;
+                }
+                Check(id8, !dialogue.IsShowing, $"주문 요청 대사 {lines}줄을 터치로 넘겼다");
+            }
+            else Log("참고: 보드 등장 뒤 주민 대사 없음");
 
             Require(id8, guide != null, "보드 튜토리얼 안내(TutorialGuideView)");
             yield return WaitUntil(() => guide.IsOverlayVisible, 5f);

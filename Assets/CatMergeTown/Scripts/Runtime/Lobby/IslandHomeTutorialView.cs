@@ -70,6 +70,23 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        private NpcDialogueView _dialogue;
+
+        /// <summary>
+        /// T-099: 보드 주민 대사 창. 섬 홈 안내·보드 등장이 끝날 때까지 잡아 둔다 (인트로 중 뒤에서 열린 주문 1 요청 대사가
+        /// 섬 홈 아래에서 다 출력된 채 남아 마을 1 튜토리얼 안내를 가리지 않게). 정하지 않으면 Init 이 로비의 보드 화면에서 찾는다.
+        /// </summary>
+        public NpcDialogueView Dialogue
+        {
+            get => _dialogue;
+            set
+            {
+                if (_dialogue != null && _dialogue != value) _dialogue.Hold = null;
+                _dialogue = value;
+                if (_dialogue != null) _dialogue.Hold = HoldsBoardGuide;
+            }
+        }
+
         /// <summary>선택: 진행 저장소 (정하지 않으면 기기 저장 파일, 없으면 PlayerPrefs/메모리).</summary>
         public ITutorialProgressStore Store
         {
@@ -104,6 +121,11 @@ namespace CatMergeTown.Lobby
             _lobby.InputLock = () => _tutorial != null && _tutorial.LocksIslandInput && _lobby.IsShown;
             _lobby.MergeLock = () => _tutorial != null && _tutorial.LocksMerge && _lobby.IsShown;
             if (_guide == null && Application.isPlaying) Guide = FindObjectOfType<TutorialGuideView>(true);
+            if (_dialogue == null)
+            {
+                var screen = _lobby.Screen != null ? _lobby.Screen : (_guide != null ? _guide.Controller : null);
+                if (screen != null && screen.Dialogue != null) Dialogue = screen.Dialogue;
+            }
             if (CoverHold == null && Application.isPlaying)
             {
                 var opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
@@ -125,6 +147,7 @@ namespace CatMergeTown.Lobby
         {
             Detach();
             if (_guide != null) _guide.Hold = null;
+            if (_dialogue != null) _dialogue.Hold = null;
         }
 
         /// <summary>진행 (처음 쓸 때 저장소를 정해 만든다).</summary>

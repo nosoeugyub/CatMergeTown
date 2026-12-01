@@ -141,7 +141,7 @@ namespace CatMergeTown.Dialogue
         /// </summary>
         public DialogueTapResult Tap()
         {
-            if (!IsShowing) return DialogueTapResult.None;
+            if (!IsShowing || ApplyHold()) return DialogueTapResult.None;
             var result = _typer.Tap();
             if (result == DialogueTapResult.Advance) Next();
             else ApplyTyping();
@@ -153,7 +153,7 @@ namespace CatMergeTown.Dialogue
         /// <summary>글자 출력 시간을 흘린다 (Update, 테스트에서는 직접). 다음 줄로는 넘어가지 않는다.</summary>
         public void Tick(float deltaSec)
         {
-            if (!IsShowing) return;
+            if (!IsShowing || ApplyHold()) return;
             _typer.Tick(deltaSec);
             _markTime += Mathf.Max(0f, deltaSec);
             ApplyTyping();
@@ -201,12 +201,53 @@ namespace CatMergeTown.Dialogue
             _typer.Begin(lineText.text);
             _markTime = 0f;
             ApplyTyping();
+            ApplyHold();
+        }
+
+        // ───────── 잡아 두기 (T-099) ─────────
+
+        /// <summary>
+        /// T-099: true 인 동안 대사 창을 숨기고 글자 출력·터치를 멈춘다 (줄은 그대로 남는다).
+        /// 섬 홈이 떠 있거나 섬 홈 튜토리얼(대사·[머지] 안내·보드 등장)이 도는 동안 — IslandHomeTutorialView 가 연결한다.
+        /// 새 저장에서는 인트로 중에 마을 1 보드가 뒤에서 시작해 주문 1 요청 대사가 먼저 열린다. 터치로만 넘어가므로(T-098)
+        /// 그대로 두면 보드가 열린 뒤 이미 다 출력된 줄이 남아 마을 1 튜토리얼 안내를 계속 가린다.
+        /// 풀리면 지금 줄을 처음부터 한 글자씩 다시 보여 준다.
+        /// </summary>
+        public System.Func<bool> Hold { get; set; }
+
+        /// <summary>대사 창이 지금 잡혀 있다 (Hold).</summary>
+        public bool IsHeld => Hold != null && Hold();
+
+        private bool _held;
+
+        /// <summary>잡기 상태를 화면에 맞춘다. 잡혀 있으면 true. 풀리는 순간 지금 줄을 처음부터 다시 출력한다.</summary>
+        private bool ApplyHold()
+        {
+            if (!IsShowing || panel == null) return false;
+            bool held = IsHeld;
+            if (held)
+            {
+                if (panel.activeSelf) panel.SetActive(false);
+                _held = true;
+                return true;
+            }
+            if (_held)
+            {
+                _held = false;
+                panel.SetActive(true);
+                LayoutBottom();
+                _typer.Begin(lineText != null ? lineText.text : "");
+                _markTime = 0f;
+                ApplyTyping();
+            }
+            return false;
         }
 
         public void Hide()
         {
             EnsureBuilt();
             IsShowing = false;
+            _held = false;
             _typer.Clear();
             ApplyTyping();
             panel.SetActive(false);

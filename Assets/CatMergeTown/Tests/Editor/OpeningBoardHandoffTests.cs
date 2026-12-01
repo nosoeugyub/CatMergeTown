@@ -4,6 +4,7 @@ using System.Reflection;
 using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
+using CatMergeTown.Dialogue;
 using CatMergeTown.Generators;
 using CatMergeTown.Hud;
 using CatMergeTown.Inventory;
@@ -85,6 +86,7 @@ namespace CatMergeTown.Tests
             public BoardBackgroundView Background;
             public OpeningView Opening;
             public TitleScreenView Title;
+            public NpcDialogueView Dialogue; // T-099: withDialogue 일 때만 (메인 씬처럼 주민 대사 창)
         }
 
         private static void CallPrivate(object target, string method) =>
@@ -122,7 +124,11 @@ namespace CatMergeTown.Tests
         private Session Launch(ISaveStorage storage, OpeningScript script) => Launch(storage, script, false);
 
         /// <summary>withTitle = 타이틀 화면을 띄운 채 시작한다 (T-066: 화면 터치로 닫힘, 시작 버튼 없음).</summary>
-        private Session Launch(ISaveStorage storage, OpeningScript script, bool withTitle)
+        private Session Launch(ISaveStorage storage, OpeningScript script, bool withTitle) =>
+            Launch(storage, script, withTitle, false);
+
+        /// <summary>withDialogue = 실제 대사 표(npcs·order_dialogues)로 주민 대사 창을 붙인다 (마을 시작 시 주문 요청 대사).</summary>
+        private Session Launch(ISaveStorage storage, OpeningScript script, bool withTitle, bool withDialogue)
         {
             var s = new Session { Root = new GameObject("Canvas", typeof(RectTransform)) };
             _cleanup.Add(s.Root);
@@ -148,6 +154,14 @@ namespace CatMergeTown.Tests
             s.Screen = safe.AddComponent<BoardScreenController>();
             s.Screen.Board = s.View;
             s.Screen.PlaytestLog = null;
+            if (withDialogue)
+            {
+                var dlgGo = new GameObject("NpcDialogue", typeof(RectTransform));
+                dlgGo.transform.SetParent(safe.transform, false);
+                s.Dialogue = dlgGo.AddComponent<NpcDialogueView>();
+                s.Dialogue.SetDatabase(DialogueDatabase.FromCsv(ReadTable("npcs.csv"), ReadTable("order_dialogues.csv")));
+                s.Screen.Dialogue = s.Dialogue;
+            }
             s.Screen.Connect();
 
             var panelGo = new GameObject("Inventory", typeof(RectTransform));
