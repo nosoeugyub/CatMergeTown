@@ -36,7 +36,8 @@ namespace CatMergeTown.Tests
             // ── 시작 시퀀스: 로딩 → 검증 → 터치 시작
             ["StartupSequenceTests"] = new Owner(V02Area.시작시퀀스, "T-065"),
             ["LoadingSceneTests"] = new Owner(V02Area.시작시퀀스, "T-064"),
-            ["TapToStartTests"] = new Owner(V02Area.시작시퀀스, "T-066"),
+            ["TapToStartTests"] = new Owner(V02Area.시작시퀀스, "T-066·T-094"),
+            ["LoadingTouchToStartTests"] = new Owner(V02Area.시작시퀀스, "T-094"),
 
             // ── 폰트: 한글 TMP 폰트 · 글자 넘침
             ["KoreanFontTests"] = new Owner(V02Area.폰트, "T-051"),
@@ -100,7 +101,7 @@ namespace CatMergeTown.Tests
             ["OpeningScriptTests"] = new Owner(V02Area.게임시스템, "T-081"),
             ["OpeningTimelineTests"] = new Owner(V02Area.게임시스템, "T-082"),
             ["OpeningRainLightningTests"] = new Owner(V02Area.게임시스템, "T-083"),
-            ["OpeningBoardHandoffTests"] = new Owner(V02Area.게임시스템, "T-084·T-085·T-086"),
+            ["OpeningBoardHandoffTests"] = new Owner(V02Area.게임시스템, "T-084·T-085·T-086·T-094"),
             ["OpeningCharacterAnimationTests"] = new Owner(V02Area.게임시스템, "T-062"),
             ["V02IntegrationCheckTests"] = new Owner(V02Area.게임시스템, "T-077"),
         };
