@@ -16,16 +16,59 @@ MonoBehaviour:
   pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
   pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
   pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
-  mapZoom: 2
+  mapZoom: 3
   pinSize: {x: 160, y: 160}
   backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
   pins:
   - villageId: V01
-    mapPosition: {x: 0.498, y: 0.358}
+    mapPosition: {x: 0.493, y: 0.354}
   - villageId: V02
-    mapPosition: {x: 0.829, y: 0.456}
+    mapPosition: {x: 0.783, y: 0.462}
   guideSprite: {fileID: 21300000, guid: 6c612f578ea30744e947b85aba214dcb, type: 3}
   guideName: "\uB098\uBE44"
+  guideMapPosition: {x: 0.449, y: 0.349}
+  residents:
+  - npcId: N01
+    sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
+    villageId: V01
+    mapPosition: {x: 0.475, y: 0.344}
+    wander: 0
+  - npcId: N02
+    sprite: {fileID: 21300000, guid: 30a81f7c424adf4439486f1bc2971512, type: 3}
+    villageId: V01
+    mapPosition: {x: 0.495, y: 0.296}
+    wander: 0.004
+  - npcId: N03
+    sprite: {fileID: 21300000, guid: e1d3953fc2c80264a99a91e004526d05, type: 3}
+    villageId: V01
+    mapPosition: {x: 0.414, y: 0.352}
+    wander: 0.006
+  - npcId: N04
+    sprite: {fileID: 21300000, guid: f993c9b9bfe2dc14eb78e80a7d754d5d, type: 3}
+    villageId: V01
+    mapPosition: {x: 0.566, y: 0.334}
+    wander: 0.002
+  - npcId: N05
+    sprite: {fileID: 21300000, guid: 47e9ceb409003294bab3d47c5f6b7eb1, type: 3}
+    villageId: V02
+    mapPosition: {x: 0.756, y: 0.451}
+    wander: 0.004
+  - npcId: N06
+    sprite: {fileID: 21300000, guid: f3caacbb0ca1a8948969db8296bee4b4, type: 3}
+    villageId: V02
+    mapPosition: {x: 0.698, y: 0.447}
+    wander: 0.006
+  - npcId: N07
+    sprite: {fileID: 21300000, guid: ee043914eaa17b540aa2a096134acdba, type: 3}
+    villageId: V02
+    mapPosition: {x: 0.745, y: 0.412}
+    wander: 0.008
+  - npcId: N08
+    sprite: {fileID: 21300000, guid: 235dbba98199e8242a9fdf30229703ae, type: 3}
+    villageId: V02
+    mapPosition: {x: 0.846, y: 0.445}
+    wander: 0.002
+  standeeHeight: 0.06
   comingSoonText: "\uB2E4\uC74C \uB9C8\uC744 \uC900\uBE44 \uC911"
   titleBackground: {fileID: 0}
   titleText: CatMergeTown

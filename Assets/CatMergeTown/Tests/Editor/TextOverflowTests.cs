@@ -547,7 +547,10 @@ namespace CatMergeTown.Tests
             view.ShowLayoutPreview(db.Villages[0].VillageId);
             var lobby = root.Find(LobbyScreenView.RootName);
             Assert.IsNotNull(lobby);
-            CheckSamples(FindText(lobby, "Bubble/Text"), db.Villages.Select(v => v.Name), "로비 말풍선 (다음 마을)", problems);
+            bool guideOnMap = shipped != null && shipped.guideMapPosition.x >= 0f;
+            string bubblePath = guideOnMap ? "MapViewport/MapContent/Guide/Bubble/Text" : "Bubble/Text";
+            var samples = db.Villages.Select(v => guideOnMap ? v.Name + "에 가 보자!" : v.Name);
+            CheckSamples(FindText(lobby, bubblePath), samples, "로비 말풍선 (다음 마을)", problems);
             CheckWholeScreen(lobby, "로비", problems);
             view.ShowLayoutPreview(null);
             CheckWholeScreen(lobby, "로비 (다음 마을 준비 중)", problems);

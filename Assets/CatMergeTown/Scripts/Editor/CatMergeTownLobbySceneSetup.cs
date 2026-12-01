@@ -31,8 +31,8 @@ namespace CatMergeTown.Editor
         private const string MapArt = "Lobby/lobby_world";
         private static readonly (string id, Vector2 pos)[] DefaultPins =
         {
-            ("V01", new Vector2(0.498f, 0.358f)),
-            ("V02", new Vector2(0.829f, 0.456f)),
+            ("V01", new Vector2(0.493f, 0.354f)),
+            ("V02", new Vector2(0.783f, 0.462f)),
         };
 
         // 기기 저장 셋업(delayCall 5번) 다음에 실행한다.

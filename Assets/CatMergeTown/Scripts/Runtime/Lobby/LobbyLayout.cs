@@ -43,6 +43,30 @@ namespace CatMergeTown.Lobby
         public Sprite guideSprite;
         public string guideName = "나비";
 
+        [Tooltip("나비가 섬 위에 서 있는 자리 (지도 비율, 발 위치). x < 0 이면 예전처럼 화면 왼쪽 아래 고정")]
+        public Vector2 guideMapPosition = new Vector2(-1f, -1f);
+
+        [Serializable]
+        public sealed class Resident
+        {
+            [Tooltip("npcs.csv npc_id (N01 …)")]
+            public string npcId;
+            [Tooltip("주민 그림 (Art/Characters, 씬·데이터가 직접 참조하는 캐릭터 그룹)")]
+            public Sprite sprite;
+            [Tooltip("이 주민이 사는 마을. 그 마을이 잠겨 있으면 보이지 않는다")]
+            public string villageId;
+            [Tooltip("섬 위 발 위치 (지도 비율, 왼쪽 아래 0,0)")]
+            public Vector2 mapPosition;
+            [Tooltip("좌우로 거니는 폭 (지도 너비 비율). 0 이면 제자리에서 숨쉬기만")]
+            public float wander = 0.006f;
+        }
+
+        [Header("섬 주민 (가십하버 홈처럼 섬 위에서 생활하는 모습)")]
+        public List<Resident> residents = new List<Resident>();
+
+        [Tooltip("섬 위 캐릭터(나비·주민) 키 = 지도 너비 × 이 값")]
+        [Range(0.01f, 0.2f)] public float standeeHeight = 0.05f;
+
         [Header("문구")]
         [Tooltip("모든 마을을 완료했을 때 (볼륨 §3 최종 콘텐츠)")]
         public string comingSoonText = "다음 마을 준비 중";

@@ -5,7 +5,7 @@
 # 실행:
 #   blender --background --factory-startup --python Tools/Blender/island_world.py -- <out_dir>
 # 결과:
-#   <out_dir>/lobby_world.png   로비 지도 (2048x2560, 불투명 바다) — 끌어서 둘러본다 (LobbyScreenView.PanBy)
+#   <out_dir>/lobby_world.png   로비 지도 (2560x2560, 불투명 바다) — 끌어서 둘러본다 (LobbyScreenView.PanBy)
 #   <out_dir>/lobby_pins.txt    구역(마을)별 핀 위치 (지도 비율, 왼쪽 아래 0,0)
 #   <out_dir>/loading_bg.png    시작 화면 배경 (1080x1920)
 #   <out_dir>/logo.png          입체 글자 로고
@@ -37,12 +37,27 @@ v1.C.update({
 box, cyl, ball, cone, finish = v1.box, v1.cyl, v1.ball, v1.cone, v1.finish
 
 # 구역 중심 (월드 xy). 화면에서 아래 = (+x,-y) 방향.
+SCALE = 1.7  # 섬 전체 크기 (마을 사이를 숲·개울·길로 떼어 "큰 섬 안의 여러 마을" 로 보이게)
 ZONES = {
-    "V01": Vector((6.5, -8.0)),    # 남쪽 해안 빵집 항구
-    "V02": Vector((8.5, 3.5)),     # 동쪽 과수원 언덕
-    "V03": Vector((-8.0, -4.0)),   # 서쪽 풍차 들판 (잠김)
-    "V04": Vector((-4.0, 8.5)),    # 북쪽 숲·등대 (잠김)
-    "PLAZA": Vector((1.0, 0.0)),
+    "V01": Vector((6.5, -8.0)) * SCALE,    # 남쪽 해안 빵집 항구
+    "V02": Vector((8.5, 3.5)) * SCALE,     # 동쪽 과수원 언덕
+    "V03": Vector((-8.0, -4.0)) * SCALE,   # 서쪽 풍차 들판 (잠김)
+    "V04": Vector((-4.0, 8.5)) * SCALE,    # 북쪽 숲·등대 (잠김)
+    "PLAZA": Vector((1.0, 0.0)),           # 섬 가운데 갈림길 광장
+}
+ZONE_SCALE = {"V01": 1.25, "V02": 1.25, "V03": 1.1, "V04": 1.1}
+
+# 로비에 세울 주민·나비 자리 (구역 로컬 좌표, ZONE_SCALE 적용 전). LobbyLayout.residents 로 들어간다.
+SPOTS = {
+    "NAVI": ("V01", (-1.7, -1.1)),   # 빵집 마을 앞 흙마당 (로비 안내역)
+    "N01": ("V01", (-0.6, -0.55)),   # 보리: 빵집 문 앞
+    "N02": ("V01", (2.9, -2.8)),     # 갈매 선장: 부두 끝
+    "N03": ("V01", (-3.0, -2.0)),    # 톱니: 목공소
+    "N04": ("V01", (2.9, 1.7)),      # 느림보 이장: 마을 회관 앞
+    "N05": ("V02", (-0.8, -0.9)),    # 사과 할멈: 사과나무 아래
+    "N06": ("V02", (-2.4, -3.0)),    # 바늘: 재봉소
+    "N07": ("V02", (1.2, -3.6)),     # 쪽지: 우체국
+    "N08": ("V02", (2.4, 1.6)),      # 언덕 촌장: 촌장 집 앞
 }
 
 
@@ -75,6 +90,27 @@ def stall(name, loc, color, rot=0.0):
         ball(f"{name}Goods{k}", (x - 0.3 + k * 0.3, y, 0.58), 0.1, ["bread", "apple", "flower_yellow"][k], outline=0.008, sub=1)
 
 
+def arch(name, loc, rot, colors=("flag1", "flag2")):
+    """마을 입구 아치: 기둥 둘 + 간판 + 깃발."""
+    x, y = loc
+    c, s_ = math.cos(rot), math.sin(rot)
+    for k in (-1, 1):
+        cyl(f"{name}Post{k}", (x + c * 0.9 * k, y + s_ * 0.9 * k, 0.9), 0.1, 1.8, "wood", verts=8)
+    box(f"{name}Board", (x, y, 1.85), (2.1, 0.12, 0.42), "wood_light", rot=(0, 0, rot))
+    for k in range(5):
+        cone(f"{name}Flag{k}", (x + c * (-0.8 + k * 0.4), y + s_ * (-0.8 + k * 0.4), 1.5), 0.12, 0.0, 0.22,
+             colors[k % 2], verts=3, rot=(math.radians(180), 0, rot), outline=0.006)
+
+
+def hedge_ring(name, radius, gap_angle, n=26):
+    """마을 경계 생울타리 (입구 방향 gap_angle 은 비워 둔다)."""
+    for i in range(n):
+        a = i / n * math.tau
+        if abs(math.atan2(math.sin(a - gap_angle), math.cos(a - gap_angle))) < 0.45:
+            continue
+        ball(f"{name}{i}", (math.cos(a) * radius, math.sin(a) * radius, 0.3), 0.42, "leaf_dark", scale=(1.2, 1.0, 0.75), sub=1)
+
+
 def group(name, origin, scale=1.0):
     """원점에 부품을 만든 뒤 구역 위치로 옮기는 콜렉션."""
     col = lw.new_collection(name)
@@ -91,14 +127,15 @@ def done(g):
 def island_ground():
     lw.new_collection("Ground")
     # 바다
-    bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 0, -0.5))
+    bpy.ops.mesh.primitive_plane_add(size=800, location=(0, 0, -0.5))
     finish(bpy.context.active_object, "sea", outline=0.0)
     rng = random.Random(5)
-    for i in range(120):
-        box(f"Ripple{i}", (rng.uniform(-45, 45), rng.uniform(-45, 45), -0.48), (rng.uniform(0.8, 1.8), 0.1, 0.01),
+    for i in range(220):
+        box(f"Ripple{i}", (rng.uniform(-70, 70), rng.uniform(-70, 70), -0.48), (rng.uniform(0.8, 1.8), 0.1, 0.01),
             "sea_light", rot=(0, 0, math.radians(45)), outline=0.0)
     # 섬 모양: 원기둥 여러 개를 겹쳐 울퉁불퉁한 큰 섬 (모래사장 → 절벽 → 잔디 윗면)
     blobs = [((0, 0), 11.0), ((6, -6), 7.5), ((8, 4), 7.0), ((-7, -3), 7.0), ((-3, 8), 7.0), ((3, 7), 5.5), ((-6, 5), 5.0), ((1, -9), 5.0)]
+    blobs = [((x * SCALE, y * SCALE), r * SCALE) for (x, y), r in blobs]
     for i, ((x, y), r) in enumerate(blobs):
         cyl(f"Beach{i}", (x, y, -0.42), r + 0.9, 0.2, "beach", verts=48, outline=0.0)
         cyl(f"Cliff{i}", (x, y, -0.2), r, 0.5, "cliff", verts=48, outline=0.0)
@@ -138,10 +175,10 @@ def plaza():
         a = i / 6 * math.tau
         box(f"Bench{i}", (math.cos(a) * 2.1, math.sin(a) * 2.1, 0.3), (0.7, 0.25, 0.15), "wood", rot=(0, 0, a + math.pi / 2))
     # 광장을 둘러싼 마을 중심가 집들과 시장 노점
-    for i, a in enumerate([0.9, 1.9, 2.9, 4.4, 5.4]):
-        house(f"PlazaHouse{i}", (math.cos(a) * 4.0, math.sin(a) * 4.0), 1.0, HOUSE_COLORS[i % len(HOUSE_COLORS)], rot=a + math.pi / 2)
-    stall("StallA", (2.9, -1.6), "awning_red", rot=0.4)
-    stall("StallB", (-2.8, -1.8), "flag1", rot=-0.5)
+    # 갈림길 이정표 (마을들은 각자 떨어져 있고 여기서 길이 갈라진다)
+    cyl("SignPost", (2.6, -2.2, 0.8), 0.08, 1.6, "wood_dark", verts=8)
+    for k, rz in enumerate([0.3, -0.9, 1.6]):
+        box(f"SignBoard{k}", (2.6, -2.2, 1.2 + k * 0.25), (0.9, 0.08, 0.2), "wood_light", rot=(0, 0, rz))
     for i in range(4):
         a = i / 4 * math.tau + 0.4
         cyl(f"PlazaLamp{i}", (math.cos(a) * 2.7, math.sin(a) * 2.7, 0.8), 0.05, 1.4, "lamp", verts=8)
@@ -151,7 +188,7 @@ def plaza():
 
 def bakery_zone():
     """마을 1: 빵집·부두·소품 (village01 부품 재사용, 바닥은 큰 섬 것을 쓴다)."""
-    g = group("V01_BakeryHarbor", ZONES["V01"], 1.15)
+    g = group("V01_BakeryHarbor", ZONES["V01"], ZONE_SCALE["V01"])
     rng = random.Random(11)
     stage = 1
     bpy.ops.mesh.primitive_circle_add(vertices=24, radius=2.6, fill_type="NGON", location=(0.4, -0.2, 0.15))
@@ -161,15 +198,29 @@ def bakery_zone():
     v1.tree(2)
     v1.props(stage, rng)
     v1.debris(stage, rng)
-    house("HarborHouseA", (-3.0, 1.5), 0.9, ("wall_dirty", "roof_old"), rot=0.3)
-    house("HarborHouseB", (2.4, 2.4), 0.85, ("wall", "barn"), rot=-0.2)
-    stall("FishStall", (2.6, 0.2), "awning_white", rot=0.8)
+    house("HarborHouseA", (-3.2, 1.6), 0.9, ("wall_dirty", "roof_old"), rot=0.3)
+    house("HarborHouseB", (0.6, 3.6), 0.85, ("wall", "barn"), rot=-0.2)
+    house("HarborHouseC", (-1.4, 3.4), 0.8, ("windmill", "roof"), rot=0.1)
+    stall("FishStall", (3.4, -0.4), "awning_white", rot=0.8)
+    # 톱니 목공소: 작업장 + 통나무 더미 + 톱질 받침
+    house("Workshop", (-3.6, -0.9), 1.0, ("wood_light", "roof_old"), rot=0.6)
+    for k in range(3):
+        cyl(f"Log{k}", (-2.6, -2.6 + k * 0.05, 0.25 + k * 0.22), 0.16, 1.2, "trunk", verts=10, rot=(0, math.radians(90), 0.4))
+    box("SawHorse", (-2.2, -1.9, 0.35), (0.9, 0.2, 0.12), "wood", rot=(0, 0, 0.4))
+    # 느림보 이장 마을 회관: 큰 집 + 깃대
+    house("Hall", (3.2, 2.8), 1.35, ("wall", "lighthouse_red"), rot=-0.4)
+    cyl("HallFlagPole", (4.3, 1.8, 1.2), 0.04, 2.4, "wood_dark", verts=6)
+    box("HallFlag", (4.55, 1.8, 2.2), (0.5, 0.04, 0.3), "flag1", outline=0.01)
+    # 마을 경계와 입구 (광장 쪽)
+    to_plaza = math.atan2((ZONES["PLAZA"] - ZONES["V01"]).y, (ZONES["PLAZA"] - ZONES["V01"]).x)
+    hedge_ring("V01Hedge", 5.4, to_plaza)
+    arch("V01Arch", (math.cos(to_plaza) * 5.4, math.sin(to_plaza) * 5.4), to_plaza + math.pi / 2)
     done(g)
 
 
 def orchard_zone():
     """마을 2: 언덕·사과나무·헛간."""
-    g = group("V02_OrchardHill", ZONES["V02"], 1.1)
+    g = group("V02_OrchardHill", ZONES["V02"], ZONE_SCALE["V02"])
     rng = random.Random(22)
     ball("Hill", (-0.6, 0.8, 0.0), 2.6, "hill", scale=(1.2, 1.0, 0.45))
     box("Barn", (1.4, -0.6, 0.6), (1.4, 1.1, 1.1), "barn", bevel=0.03)
@@ -187,14 +238,26 @@ def orchard_zone():
     for i in range(7):
         box(f"OrchardFence{i}", (2.6, -2.2 + i * 0.6, 0.35), (0.06, 0.12, 0.55), "fence")
     box("AppleCrate", (2.4, 0.9, 0.3), (0.6, 0.5, 0.4), "wood")
-    house("FarmHouseA", (-3.2, -2.0), 0.9, ("wall", "roof"), rot=0.5)
-    house("FarmHouseB", (0.8, -2.9), 0.8, ("windmill", "wood"), rot=-0.3)
+    # 바늘 재봉소 (빨랫줄), 쪽지 우체국 (우체통), 언덕 촌장 집
+    house("Tailor", (-3.0, -2.4), 0.95, ("wall", "roof"), rot=0.5)
+    for k in range(2):
+        cyl(f"LinePost{k}", (-1.6 + k * 1.6, -3.6, 0.6), 0.04, 1.2, "wood_dark", verts=6)
+    for k in range(4):
+        box(f"Laundry{k}", (-1.4 + k * 0.4, -3.6, 1.0), (0.28, 0.03, 0.35), ["flag1", "flag2", "flower_yellow", "sky" if False else "glass"][k], outline=0.006)
+    house("PostOffice", (1.2, -2.8), 0.85, ("windmill", "wood"), rot=-0.3)
+    cyl("Mailbox", (2.0, -3.6, 0.45), 0.05, 0.7, "wood_dark", verts=6)
+    box("MailboxBox", (2.0, -3.6, 0.85), (0.35, 0.25, 0.25), "lighthouse_red", outline=0.01)
+    house("ChiefHouse", (2.8, 2.6), 1.3, ("wall", "barn"), rot=-0.5)
+    house("FarmHouseC", (-3.4, 1.6), 0.8, ("wall_dirty", "roof_old"), rot=0.4)
+    to_plaza = math.atan2((ZONES["PLAZA"] - ZONES["V02"]).y, (ZONES["PLAZA"] - ZONES["V02"]).x)
+    hedge_ring("V02Hedge", 5.4, to_plaza)
+    arch("V02Arch", (math.cos(to_plaza) * 5.4, math.sin(to_plaza) * 5.4), to_plaza + math.pi / 2, ("apple", "leaf"))
     done(g)
 
 
 def windmill_zone():
     """잠긴 구역 1: 풍차와 밀밭."""
-    g = group("V03_Windmill", ZONES["V03"], 0.9)
+    g = group("V03_Windmill", ZONES["V03"], ZONE_SCALE["V03"])
     for i in range(3):
         for k in range(3):
             box(f"Field{i}_{k}", (-1.5 + i * 1.4, -1.5 + k * 1.4, 0.2), (1.2, 1.2, 0.15), "wheat_field", outline=0.012)
@@ -209,7 +272,7 @@ def windmill_zone():
 
 def forest_zone():
     """잠긴 구역 2: 숲과 등대 (북쪽 끝)."""
-    g = group("V04_ForestLighthouse", ZONES["V04"], 0.9)
+    g = group("V04_ForestLighthouse", ZONES["V04"], ZONE_SCALE["V04"])
     rng = random.Random(44)
     for i in range(16):
         x, y = rng.uniform(-3.0, 2.0), rng.uniform(-2.5, 2.5)
@@ -244,17 +307,20 @@ def scenery():
     # 개울 (광장 서쪽에서 남서 바다로) + 다리
     for i in range(7):
         t = i / 6
-        x, y = -1.5 - t * 6.5, -2.0 - t * 5.0
+        x, y = (-1.5 - t * 6.5) * SCALE, (-2.0 - t * 5.0) * SCALE
         cyl(f"Creek{i}", (x, y, 0.13), 0.75, 0.03, "water", verts=16, outline=0.0)
-    box("Bridge", (-3.6, -3.6, 0.3), (1.8, 0.9, 0.12), "wood_light", rot=(0, 0, math.radians(-50)))
+        if i < 6:  # 사이를 메워 끊기지 않게
+            cyl(f"CreekMid{i}", (x - 0.55 * SCALE, y - 0.42 * SCALE, 0.13), 0.75, 0.03, "water", verts=16, outline=0.0)
+    bx, by = -3.6 * SCALE, -3.6 * SCALE
+    box("Bridge", (bx, by, 0.3), (1.8, 0.9, 0.12), "wood_light", rot=(0, 0, math.radians(-50)))
     for k in (-1, 1):
-        box(f"BridgeRail{k}", (-3.6 + k * 0.33, -3.6 + k * 0.27, 0.5), (1.8, 0.06, 0.25), "wood", rot=(0, 0, math.radians(-50)))
+        box(f"BridgeRail{k}", (bx + k * 0.33, by + k * 0.27, 0.5), (1.8, 0.06, 0.25), "wood", rot=(0, 0, math.radians(-50)))
     # 흩어진 나무
     spots = []
-    while len(spots) < 40:
-        x, y = rng.uniform(-12, 12), rng.uniform(-12, 12)
+    while len(spots) < 120:
+        x, y = rng.uniform(-12, 12) * SCALE, rng.uniform(-12, 12) * SCALE
         p = Vector((x, y))
-        if p.length > 11.5 or any((p - z).length < (5.2 if k == "PLAZA" else 4.6) for k, z in ZONES.items()):
+        if p.length > 11.5 * SCALE or any((p - z).length < (4.6 if k == "PLAZA" else 7.2) for k, z in ZONES.items()):
             continue
         spots.append(p)
     for i, p in enumerate(spots):
@@ -272,7 +338,7 @@ def scenery():
             ball(f"FF{i}_{k}", (p.x + rng.uniform(-0.2, 0.2), p.y + rng.uniform(-0.2, 0.2), 0.46), 0.07,
                  flowers[(i + k) % 3], outline=0.006, sub=1)
     # 바다의 작은 배 두 척
-    for i, (x, y, r) in enumerate([(14.0, -10.0, 30), (-14.0, -12.0, -20)]):
+    for i, (x, y, r) in enumerate([(14.0 * SCALE, -10.0 * SCALE, 30), (-14.0 * SCALE, -12.0 * SCALE, -20), (20.0 * SCALE * 0.8, 6.0, 60)]):
         box(f"SeaBoat{i}", (x, y, -0.3), (1.2, 0.45, 0.3), "boat", rot=(0, 0, math.radians(r)), bevel=0.05)
         cone(f"SeaSail{i}", (x, y, 0.4), 0.5, 0.0, 1.0, "sail", verts=3, rot=(0, math.radians(90), math.radians(r)))
     bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection
@@ -288,15 +354,15 @@ def build():
     windmill_zone()
     forest_zone()
     scenery()
-    fog("V03", 4.4, 1)
-    fog("V04", 4.6, 2)
+    fog("V03", 6.2, 1)
+    fog("V04", 6.4, 2)
     lw.light()
 
 
 def camera(ortho, res, center):
     """center(월드 xy)를 화면 가운데에 두는 아이소메트릭 정사영 카메라."""
     tilt = math.radians(58)
-    dist = 40.0
+    dist = 120.0  # 정사영이라 크기와 무관. 가까우면 화면 아래 시선이 바다 판 아래에서 시작해 회색이 보인다
     # 카메라는 center 에서 (+x,-y) 쪽 위에 있고 center 를 내려다본다
     horiz = dist * math.sin(tilt)
     loc = Vector((center.x + horiz / math.sqrt(2), center.y - horiz / math.sqrt(2), dist * math.cos(tilt)))
@@ -304,7 +370,7 @@ def camera(ortho, res, center):
     cam = bpy.context.active_object
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = ortho
-    cam.data.clip_end = 200
+    cam.data.clip_end = 600
     sc = bpy.context.scene
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = res
@@ -318,6 +384,11 @@ def write_pins(cam, path):
         z = ZONES[vid]
         p = world_to_camera_view(sc, cam, Vector((z.x, z.y, 0.8)))
         lines.append(f"{vid} {p.x:.3f} {p.y:.3f}")
+    # 주민·나비가 설 자리 (발 위치 = 바닥)
+    for who, (vid, (lx, ly)) in SPOTS.items():
+        w = ZONES[vid] + Vector((lx, ly)) * ZONE_SCALE[vid]
+        p = world_to_camera_view(sc, cam, Vector((w.x, w.y, 0.15)))
+        lines.append(f"{who} {p.x:.3f} {p.y:.3f}")
     open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("PINS", lines)
 
@@ -325,12 +396,12 @@ def write_pins(cam, path):
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     build()
-    cam = camera(ortho=36.0, res=(2048, 2560), center=Vector((-1.2, -0.2)))
+    cam = camera(ortho=56.0, res=(2560, 2560), center=Vector((-0.5, -1.5)))
     write_pins(cam, os.path.join(OUT_DIR, "lobby_pins.txt"))
     lw.render(os.path.join(OUT_DIR, "lobby_world.png"))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "island_world.blend"))
     bpy.data.objects.remove(cam)
-    camera(ortho=24.0, res=(1080, 1920), center=Vector((3.0, -3.0)))
+    camera(ortho=30.0, res=(1080, 1920), center=Vector((4.0, -5.0)))
     lw.render(os.path.join(OUT_DIR, "loading_bg.png"))
     lw.build_logo()
     lw.render(os.path.join(OUT_DIR, "logo.png"), transparent=True)

@@ -177,11 +177,22 @@ namespace CatMergeTown.Tests
 
             view.ShowLayoutPreview("V01");
             var l = Find(root, LobbyScreenView.RootName);
-            AssertInsideSafeAndApart(s, "로비 (다음 마을 말풍선)", ("Guide", Find(l, "Guide")), ("Bubble", Find(l, "Bubble")));
-            AssertInsideSafeAndApart(s, "로비 (나비 이름표)", ("NameTag", Find(l, "Guide/NameTag")), ("Bubble", Find(l, "Bubble")));
-            AssertInsideSafeAndApart(s, "로비 (다음 마을 준비 중)",
-                ("Guide", Find(l, "Guide")), ("ComingSoon", Find(l, "ComingSoon")));
-            AssertInsideSafeAndApart(s, "로비 (말풍선·준비 중 띠)", ("Bubble", Find(l, "Bubble")), ("ComingSoon", Find(l, "ComingSoon")));
+            bool guideOnMap = shipped != null && shipped.guideMapPosition.x >= 0f;
+            if (guideOnMap)
+            {
+                // 나비·말풍선은 섬 위(지도 안)에 서 있어 지도와 함께 움직인다 → 화면 안전 영역 고정 검사 대상이 아니다
+                Assert.IsNotNull(l.Find("MapViewport/MapContent/Guide"), "섬 위 나비");
+                Assert.IsNotNull(l.Find("MapViewport/MapContent/Guide/Bubble"), "나비 머리 위 말풍선");
+                AssertInsideSafeAndApart(s, "로비 (다음 마을 준비 중)", ("ComingSoon", Find(l, "ComingSoon")));
+            }
+            else
+            {
+                AssertInsideSafeAndApart(s, "로비 (다음 마을 말풍선)", ("Guide", Find(l, "Guide")), ("Bubble", Find(l, "Bubble")));
+                AssertInsideSafeAndApart(s, "로비 (나비 이름표)", ("NameTag", Find(l, "Guide/NameTag")), ("Bubble", Find(l, "Bubble")));
+                AssertInsideSafeAndApart(s, "로비 (다음 마을 준비 중)",
+                    ("Guide", Find(l, "Guide")), ("ComingSoon", Find(l, "ComingSoon")));
+                AssertInsideSafeAndApart(s, "로비 (말풍선·준비 중 띠)", ("Bubble", Find(l, "Bubble")), ("ComingSoon", Find(l, "ComingSoon")));
+            }
 
             AssertCoversScreen(s, "로비 바탕", Find(l, LobbyScreenView.BackdropName));
             AssertCoversScreen(s, "로비 지도 창", Find(l, "MapViewport"));

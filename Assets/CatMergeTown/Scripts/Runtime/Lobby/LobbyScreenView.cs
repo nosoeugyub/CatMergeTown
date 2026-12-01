@@ -54,6 +54,40 @@ namespace CatMergeTown.Lobby
         private CatMergeTown.Opening.OpeningView _opening;
         private string _waitingVillageId;
         private RectTransform _root, _viewport, _mapContent, _comingSoon, _bubble;
+
+        /// <summary>섬 위에 서 있는 캐릭터 (나비·주민). 지도 크기에 맞춰 키를 맞추고, 숨쉬기·좌우 거닐기를 한다.</summary>
+        private sealed class Standee
+        {
+            public RectTransform Rt;
+            public string VillageId;   // null = 항상 보임 (나비)
+            public float Wander;       // 지도 너비 비율
+            public float Phase;
+            public float HeightScale = 1f;
+        }
+        private readonly List<Standee> _standees = new List<Standee>();
+
+        // 로비를 만드는 시점에는 Addressables 미리 불러오기가 끝나지 않았을 수 있다 → 그림을 찾을 때까지 매 프레임 다시 찾는다
+        private readonly List<(Image img, string key, bool sliced)> _pendingSprites = new List<(Image, string, bool)>();
+
+        private void ResolvePendingSprites()
+        {
+            for (int i = _pendingSprites.Count - 1; i >= 0; i--)
+            {
+                var (img, key, sliced) = _pendingSprites[i];
+                if (img == null) { _pendingSprites.RemoveAt(i); continue; }
+                var sp = CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(key);
+                if (sp == null) continue;
+                if (sliced) CmtImage.ApplySliced(img, sp, img.color);
+                else CmtImage.ApplyIcon(img, sp);
+                _pendingSprites.RemoveAt(i);
+            }
+        }
+
+        /// <summary>섬 위 주민 수 (보이는 것만).</summary>
+        public int VisibleResidentCount
+        {
+            get { int n = 0; foreach (var st in _standees) if (st.VillageId != null && st.Rt.gameObject.activeSelf) n++; return n; }
+        }
         private Button _skipOverlay;
         private TMP_Text _comingSoonText, _bubbleText;
         private Image _mapImage;
@@ -358,7 +392,46 @@ namespace CatMergeTown.Lobby
             RefreshUi();
         }
 
-        private void Update() => Tick(Time.unscaledDeltaTime);
+        private void Update()
+        {
+            Tick(Time.unscaledDeltaTime);
+            if (_pendingSprites.Count > 0) ResolvePendingSprites();
+            AnimateStandees(Time.unscaledTime);
+        }
+
+        /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 좌우로 천천히 거닐며 걷는 방향을 바라본다.</summary>
+        private void AnimateStandees(float t)
+        {
+            if (_mapContent == null || !IsShown) return;
+            float mapW = _mapContent.sizeDelta.x;
+            foreach (var st in _standees)
+            {
+                if (!st.Rt.gameObject.activeSelf) continue;
+                float h = st.Rt.sizeDelta.y;
+                float x = st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
+                float hop = st.Wander > 0f ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
+                st.Rt.anchoredPosition = new Vector2(x, hop);
+                float breathe = 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f;
+                float face = st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
+                st.Rt.localScale = new Vector3(face * (2f - breathe), breathe, 1f);
+            }
+        }
+
+        /// <summary>LobbyLayout.residents 를 섬 위에 세운다 (그림은 Addressables 캐릭터 주소).</summary>
+        private void BuildResidents()
+        {
+            if (layout == null || layout.residents == null) return;
+            int i = 0;
+            foreach (var r in layout.residents)
+            {
+                if (r == null || string.IsNullOrEmpty(r.npcId)) continue;
+                var rt = AdUi.Rect("Resident_" + r.npcId, _mapContent, r.mapPosition, r.mapPosition);
+                rt.pivot = new Vector2(0.5f, 0f);
+                var img = CmtImage.CreateIconImage(rt, r.sprite, new Color(0f, 0f, 0f, 0f)); // 섬 위 주민 그림
+                img.raycastTarget = false;
+                _standees.Add(new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, Phase = 1.3f * i++ });
+            }
+        }
 
         // 캔버스 크기가 정해진 뒤(첫 프레임)에도 맞도록 매 프레임 지도 위치를 다시 맞춘다.
         private void LateUpdate()
@@ -374,6 +447,9 @@ namespace CatMergeTown.Lobby
             bool moving = IsCameraMoving;
             _skipOverlay.gameObject.SetActive(moving);
             _skipOverlay.transform.SetAsLastSibling();
+
+            foreach (var st in _standees)
+                if (st.VillageId != null) st.Rt.gameObject.SetActive(GetPinState(st.VillageId) != LobbyPinState.Locked);
 
             foreach (var kv in _pins)
             {
@@ -407,7 +483,7 @@ namespace CatMergeTown.Lobby
             _comingSoonText.text = layout != null ? layout.comingSoonText : "다음 마을 준비 중";
 
             _bubble.gameObject.SetActive(!comingSoon);
-            if (!comingSoon) _bubbleText.text = VillageName(TargetVillageId);
+            if (!comingSoon) _bubbleText.text = layout != null && layout.guideMapPosition.x >= 0f ? VillageName(TargetVillageId) + "에 가 보자!" : VillageName(TargetVillageId);
         }
 
         private string VillageName(string villageId)
@@ -429,6 +505,8 @@ namespace CatMergeTown.Lobby
             if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
             var size = MapSizeFor(vp, zoom, aspect);
             _mapContent.sizeDelta = size;
+            float standH = size.x * (layout != null ? layout.standeeHeight : 0.05f);
+            foreach (var st in _standees) st.Rt.sizeDelta = new Vector2(standH * 0.85f, standH) * st.HeightScale;
 
             var offset = new Vector2(-(CameraPosition.x - 0.5f) * size.x, -(CameraPosition.y - 0.5f) * size.y);
             float maxX = Mathf.Max(0f, (size.x - vp.x) * 0.5f);
@@ -515,7 +593,17 @@ namespace CatMergeTown.Lobby
             _viewport.gameObject.AddComponent<MapDrag>().Owner = this;
 
             // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)
-            var guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
+            // 섬 위에 세우기 (가십하버 홈처럼 캐릭터가 장소 안에 있다): 주민 먼저, 나비는 그 위에
+            bool guideOnMap = layout != null && layout.guideMapPosition.x >= 0f;
+            BuildResidents();
+            RectTransform guide;
+            if (guideOnMap)
+            {
+                guide = AdUi.Rect("Guide", _mapContent, layout.guideMapPosition, layout.guideMapPosition);
+                guide.pivot = new Vector2(0.5f, 0f); // 발 위치
+                _standees.Add(new Standee { Rt = guide, VillageId = null, Wander = 0f, Phase = 0.7f, HeightScale = 1.7f }); // 나비는 안내역이라 주민보다 크게
+            }
+            else guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
             var guideImg = CmtImage.CreateIconImage(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
             guideImg.raycastTarget = false;
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
@@ -523,9 +611,20 @@ namespace CatMergeTown.Lobby
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
 
             // 말풍선은 나비(Guide, 오른쪽 끝 0.40) 오른쪽에 둔다 — 겹치지 않게 (T-049)
-            _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.42f, 0.20f), new Vector2(0.98f, 0.30f));
-            CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
-            _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 48, Color.black);
+            if (guideOnMap)
+            {
+                // 섬 위 나비 머리 위 말풍선 (다음 마을 이름)
+                _bubble = AdUi.Rect("Bubble", guide, new Vector2(-0.7f, 1.02f), new Vector2(1.7f, 1.34f));
+                CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
+                _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 30, new Color(0.3f, 0.2f, 0.15f));
+                _bubbleText.fontStyle = FontStyles.Bold;
+            }
+            else
+            {
+                _bubble = AdUi.Rect("Bubble", _root, new Vector2(0.42f, 0.20f), new Vector2(0.98f, 0.30f));
+                CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
+                _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 48, Color.black);
+            }
 
             // "다음 마을 준비 중" (볼륨 §3)
             _comingSoon = AdUi.Rect("ComingSoon", _root, new Vector2(0.08f, 0.44f), new Vector2(0.92f, 0.56f));
@@ -567,8 +666,14 @@ namespace CatMergeTown.Lobby
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = img;
                 btn.onClick.AddListener(() => TapPin(id));
-                var labelRt = AdUi.Rect("Label", rt, new Vector2(-0.6f, -0.35f), new Vector2(1.6f, 0f));
-                var label = AdUi.Text(labelRt, VillageName(id), 36, new Color(0.35f, 0.25f, 0.2f));
+                // 마을 이름표: 핀 아래 간판처럼 (바탕 판 + 굵은 글자)
+                var labelRt = AdUi.Rect("Label", rt, new Vector2(-0.75f, -0.42f), new Vector2(1.75f, -0.02f));
+                var plate = CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>("ui_panel");
+                var plateImg = CmtImage.CreateSlicedImage(labelRt, plate, new Color(1f, 0.96f, 0.86f, 0.95f));
+                plateImg.raycastTarget = false;
+                if (plate == null) _pendingSprites.Add((plateImg, "ui_panel", true));
+                var label = AdUi.Text(AdUi.Stretch("Text", labelRt), VillageName(id), 34, new Color(0.35f, 0.22f, 0.12f));
+                label.fontStyle = FontStyles.Bold;
                 _pins[id] = new PinView { Rect = rt, Image = img, Button = btn, Label = label };
             }
         }
