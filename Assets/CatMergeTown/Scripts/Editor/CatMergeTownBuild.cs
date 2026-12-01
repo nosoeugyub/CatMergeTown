@@ -82,7 +82,17 @@ namespace CatMergeTown.Editor
                 return false;
             }
 
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            // 아이콘·배경·사운드는 Addressables 로 불러온다 (T-054). 명령줄 BuildPlayer 는 Addressables 콘텐츠를
+            // 자동으로 빌드하지 않아 APK 에 assets/aa 가 빠지고 기기에서 회색 상자로 나온다 → 직접 먼저 빌드한다.
+            var aaError = CatMergeTownAddressablesSetup.BuildContent();
+            if (aaError != null)
+            {
+                Debug.LogError("[CMT-BUILD] Addressables 빌드 실패: " + aaError);
+                return false;
+            }
+            Debug.Log("[CMT-BUILD] Addressables 빌드 완료");
+
+            var scenes =EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) scenes = new[] { CatMergeTownSceneBuilder.ScenePath };
             scenes = scenes.Where(File.Exists).ToArray();
             if (scenes.Length == 0)

@@ -222,6 +222,12 @@ namespace CatMergeTown.Editor
             settings = AssetDatabase.LoadAssetAtPath<AddressableAssetSettings>(assetPath);
             if (settings == null)
                 settings = AddressableAssetSettings.Create(SettingsFolder, AddressableAssetSettingsDefaultObject.kDefaultConfigAssetName, true, true);
+            // 기본 설정 연결(DefaultObject.asset)은 Addressables 가 Assets/AddressableAssetsData 에 만든다.
+            // 새로 클론한 작업 폴더(Jenkins)에는 그 폴더가 없어 CreateAsset 이 실패하고,
+            // 연결이 없으면 플레이어 빌드에 Addressables 콘텐츠가 빠진다 → 폴더를 먼저 만든다.
+            var defaultFolder = AddressableAssetSettingsDefaultObject.kDefaultConfigFolder;
+            if (!AssetDatabase.IsValidFolder(defaultFolder))
+                AssetDatabase.CreateFolder("Assets", System.IO.Path.GetFileName(defaultFolder));
             AddressableAssetSettingsDefaultObject.Settings = settings;
             return settings;
         }
