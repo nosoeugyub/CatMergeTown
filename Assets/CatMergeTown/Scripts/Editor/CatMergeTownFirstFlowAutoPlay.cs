@@ -807,7 +807,7 @@ namespace CatMergeTown.Editor
             int b = md.IndexOf(BlockBegin, StringComparison.Ordinal);
             int e = md.IndexOf(BlockEnd, StringComparison.Ordinal);
             if (b >= 0 && e > b)
-                md = md.Substring(0, b + BlockBegin.Length) + nl + block.Replace("\n", nl).TrimEnd() + nl + md.Substring(e);
+                md = md.Substring(0, b + BlockBegin.Length) + nl + (block ?? "").Replace("\r\n", "\n").Replace("\n", nl).TrimEnd() + nl + md.Substring(e);
             return md;
         }
 

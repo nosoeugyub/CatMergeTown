@@ -63,7 +63,13 @@ namespace CatMergeTown.Tests
             }
             StringAssert.Contains("N-1~N-11: 통과 10 / 11", outMd);
             StringAssert.Contains("| N-6 | 자동 X | 손가락 / 위치 |", outMd.Replace("\r\n", "\n"), "실패 내용의 | 는 표를 깨지 않게 바꾼다");
-            StringAssert.DoesNotContain("아직 실행 기록 없음", outMd);
+            // 자동 칸 안의 "아직 실행 기록 없음" 만 바뀐다 (§3-7 설명 문장에도 같은 말이 있어 칸 안만 본다)
+            int bb = outMd.IndexOf(CatMergeTownFirstFlowAutoPlay.BlockBegin);
+            int be = outMd.IndexOf(CatMergeTownFirstFlowAutoPlay.BlockEnd);
+            Assert.Greater(be, bb);
+            string autoBlock = outMd.Substring(bb, be - bb);
+            StringAssert.DoesNotContain("아직 실행 기록 없음", autoBlock);
+            StringAssert.DoesNotContain("\r\r", outMd, "줄바꿈이 겹치지 않는다");
 
             // 표·자동 칸 밖은 그대로 (줄 수만 자동 칸 길이만큼 다를 수 있다)
             int cut = md.IndexOf("## 4. 발견한 문제 목록");
