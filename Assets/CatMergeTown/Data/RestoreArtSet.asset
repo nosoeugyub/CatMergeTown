@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   villages:
   - villageId: V01
-    backgroundKey:
+    backgroundKey: 
     stageLayerKeys:
-    - "ch1_빵집항구_0_파손"
-    - "ch1_빵집항구_1_중간40"
-    - "ch1_빵집항구_2_복구100"
+    - "ch1_v01_3d_0_\uD30C\uC190"
+    - "ch1_v01_3d_1_\uC911\uAC0440"
+    - "ch1_v01_3d_2_\uBCF5\uAD6C100"
   - villageId: V02
-    backgroundKey:
+    backgroundKey: 
     stageLayerKeys:
-    - "ch2_과수원언덕_0_파손"
-    - "ch2_과수원언덕_1_중간40"
-    - "ch2_과수원언덕_2_복구100"
+    - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_0_\uD30C\uC190"
+    - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_1_\uC911\uAC0440"
+    - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_2_\uBCF5\uAD6C100"

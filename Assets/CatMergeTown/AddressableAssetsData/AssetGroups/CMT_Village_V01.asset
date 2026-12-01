@@ -49,6 +49,30 @@ MonoBehaviour:
     - restore
     - V01
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7ddb94740377409aa3cd48666cb5c94a
+    m_Address: "ch1_v01_3d_0_\uD30C\uC190"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c4cb6b6e4ebc4ebcaf65ff86085664a8
+    m_Address: "ch1_v01_3d_1_\uC911\uAC0440"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 55024031e6f0473b96e1705fb006f2da
+    m_Address: "ch1_v01_3d_2_\uBCF5\uAD6C100"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - restore
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
   m_SchemaSet:
