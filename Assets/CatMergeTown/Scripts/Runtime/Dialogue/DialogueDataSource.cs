@@ -43,6 +43,13 @@ namespace CatMergeTown.Dialogue
         /// <summary>감사 대사(납품 시 주민 반응, 메커닉 §5)에 쓸 표정.</summary>
         public NpcExpression thanksExpression = NpcExpression.Smile;
 
+        /// <summary>에셋이 없을 때 쓰는 글자 출력 속도 (초당 글자 수).</summary>
+        public const float DefaultCharsPerSecond = 30f;
+
+        [Header("대사 진행 (T-098: 터치로만 넘김)")]
+        [Tooltip("대사 글자가 나오는 속도 (초당 글자 수). 0 이면 바로 전부 보인다. 시간으로 다음 줄로 넘어가지는 않는다")]
+        [Min(0f)] public float charsPerSecond = DefaultCharsPerSecond;
+
         /// <summary>스탠딩 스프라이트. 연결이 없으면 null (→ 실루엣).</summary>
         public Sprite GetPortrait(string npcId, NpcExpression expression)
         {

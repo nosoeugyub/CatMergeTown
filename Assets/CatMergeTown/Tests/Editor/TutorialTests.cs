@@ -222,10 +222,11 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Controller.AugmentTriggers.HasPendingRequest, "첫 증강 요청은 큐에 있다");
             Assert.IsTrue(s.Controller.IsAugmentScreenHeld);
             Assert.IsFalse(s.Augment.IsOpen, "복구율 연출이 먼저");
-            s.Guide.Tick(s.Script.restoreFxSec * 0.5f);
-            Assert.AreEqual(TutorialStep.RestoreFx, s.Step);
+            s.Guide.Tick(60f);
+            Assert.AreEqual(TutorialStep.RestoreFx, s.Step, "T-098: 시간으로는 넘어가지 않는다");
             Assert.IsFalse(s.Augment.IsOpen);
-            s.Guide.Tick(s.Script.restoreFxSec);
+            Assert.IsTrue(s.Guide.IsTapCatcherActive, "복구율 안내는 눌러서 넘긴다");
+            TapGuideToNextStep(s);
 
             // 5. 첫 증강 화면 — §5 문구 + 리롤 설명 1줄
             Assert.AreEqual(TutorialStep.AugmentIntro, s.Step);
@@ -298,7 +299,9 @@ namespace CatMergeTown.Tests
 
             // 5단계(증강): 고르기 전에는 끝나지 않는다
             Assert.AreEqual(DeliverResult.Delivered, s2.Controller.Orders.TryDeliver(1));
-            s2.Guide.Tick(s2.Script.restoreFxSec + 1f);
+            s2.Guide.Tick(60f);
+            Assert.AreEqual(TutorialStep.RestoreFx, s2.Step, "복구율 안내는 터치 전에는 넘어가지 않는다");
+            TapGuideToNextStep(s2);
             Assert.AreEqual(TutorialStep.AugmentIntro, s2.Step);
             Assert.IsTrue(s2.Augment.Reroll(), "리롤해도");
             s2.Guide.Tick(60f);
@@ -324,11 +327,110 @@ namespace CatMergeTown.Tests
             MergeTwoWheat(s);
             Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));
             Assert.IsTrue(s.Dialogue.IsShowing, "감사 대사");
-            s.Guide.Tick(s.Script.restoreFxSec + 1f);
-            Assert.AreEqual(TutorialStep.RestoreFx, s.Step, "대사 중에는 복구율 연출 시간이 흐르지 않는다");
+            s.Guide.Tick(60f);
+            Assert.AreEqual(TutorialStep.RestoreFx, s.Step, "대사 중에는 복구율 안내가 넘어가지 않는다");
+            Assert.AreEqual(DialogueTapResult.None, s.Guide.Tap(), "대사 중에는 안내 터치를 받지 않는다");
             while (s.Dialogue.IsShowing) s.Dialogue.Next();
-            s.Guide.Tick(s.Script.restoreFxSec + 0.01f);
+            s.Guide.Tick(0f);
+            TapGuideToNextStep(s);
             Assert.AreEqual(TutorialStep.AugmentIntro, s.Step);
+            Assert.IsTrue(s.Augment.IsOpen);
+        }
+
+        // ───────── T-098 터치로 넘기기 ─────────
+
+        /// <summary>안내 상자를 눌러 다음 단계로: 출력 중이면 1번(전부 보이기) + 1번(다음), 다 보였으면 1번.</summary>
+        private static void TapGuideToNextStep(Screen s)
+        {
+            var before = s.Step;
+            s.Guide.Tick(0f);
+            var r = s.Guide.Tap();
+            if (r == DialogueTapResult.RevealedAll)
+            {
+                Assert.AreEqual(before, s.Step, "전부 보이기 터치로는 넘어가지 않는다");
+                r = s.Guide.Tap();
+            }
+            Assert.AreEqual(DialogueTapResult.Advance, r);
+            s.Guide.Tick(0f);
+        }
+
+        /// <summary>대사 창을 터치로 넘긴다: 출력 중 1번(전부 보이기) + 1번(다음 줄/닫기).</summary>
+        private static void TapDialogueLine(NpcDialogueView view)
+        {
+            Assert.IsTrue(view.IsShowing);
+            Assert.IsTrue(view.IsTyping, "새 줄은 한 글자씩 나온다");
+            Assert.AreEqual(DialogueTapResult.RevealedAll, view.Tap());
+            Assert.IsTrue(view.IsLineComplete);
+            Assert.IsTrue(view.IsAdvanceMarkVisible, "다 보이면 ▼ 표시");
+            Assert.AreEqual(DialogueTapResult.Advance, view.Tap());
+        }
+
+        [Test]
+        public void T098_GuideText_TapRevealsAll_ThenTapAdvances_TimeNeverAdvances()
+        {
+            var s = NewScreen("V01");
+            Assert.AreEqual(TutorialStep.OrderIntro, s.Step);
+            Assert.IsTrue(s.Guide.IsTyping, "안내 문구가 한 글자씩 나온다");
+            Assert.IsFalse(s.Guide.IsAdvanceMarkVisible, "출력 중에는 ▼ 없음");
+
+            // 시간이 아무리 흘러도 1단계 그대로 (글자만 다 보인다)
+            for (int i = 0; i < 100; i++) s.Guide.Tick(10f);
+            Assert.AreEqual(TutorialStep.OrderIntro, s.Step);
+            Assert.IsTrue(s.Guide.IsTextComplete);
+            Assert.IsTrue(s.Guide.IsAdvanceMarkVisible, "다 보이면 ▼ 표시");
+
+            // 다시: 새 화면에서 출력 중 터치 → 전부 보이기 → 터치 → 다음 단계
+            var s2 = NewScreen("V01");
+            Assert.IsTrue(s2.Guide.IsTyping);
+            Assert.AreEqual(DialogueTapResult.RevealedAll, s2.Guide.Tap());
+            Assert.AreEqual(TutorialStep.OrderIntro, s2.Step, "첫 터치는 전부 보이기만");
+            Assert.IsTrue(s2.Guide.IsTextComplete);
+            Assert.AreEqual(s2.Script.orderIntroText.Length, s2.Guide.VisibleChars);
+            Assert.AreEqual(DialogueTapResult.Advance, s2.Guide.Tap());
+            Assert.AreEqual(TutorialStep.TapGenerator, s2.Step, "두 번째 터치로 다음 단계");
+            Assert.IsFalse(s2.Guide.IsTapCatcherActive, "조작 단계는 터치로 넘기지 않는다");
+            Assert.AreEqual(DialogueTapResult.None, s2.Guide.Tap());
+            Assert.AreEqual(TutorialStep.TapGenerator, s2.Step);
+        }
+
+        [Test]
+        public void T098_LastDialogueLine_TapClosesDialogue_AndTutorialMovesOn()
+        {
+            var s = NewScreen("V01", withDialogue: true);
+
+            // 주문 1 요청 대사 (1줄) — 시간으로는 닫히지 않는다
+            Assert.IsTrue(s.Dialogue.IsShowing);
+            for (int i = 0; i < 100; i++)
+            {
+                s.Dialogue.Tick(10f);
+                s.Guide.Tick(10f);
+            }
+            Assert.IsTrue(s.Dialogue.IsShowing, "시간이 흘러도 대사는 그대로");
+            Assert.IsFalse(s.Guide.IsOverlayVisible);
+
+            // 마지막 줄: 터치(다 보인 상태) → 닫힘 → 튜토리얼 1단계 안내가 나온다
+            Assert.IsTrue(s.Dialogue.IsLineComplete);
+            Assert.AreEqual(DialogueTapResult.Advance, s.Dialogue.Tap());
+            Assert.IsFalse(s.Dialogue.IsShowing, "마지막 줄 터치 → 대화 닫힘");
+            s.Guide.Tick(0f);
+            Assert.IsTrue(s.Guide.IsOverlayVisible, "튜토리얼 안내로 이어진다");
+            Assert.AreEqual(TutorialStep.OrderIntro, s.Step);
+            TapGuideToNextStep(s);
+            Assert.AreEqual(TutorialStep.TapGenerator, s.Step);
+
+            // 납품 → 감사 대사 + 다음 주문 요청 대사. 모두 터치로 넘기면 복구율 안내 → 터치 → 첫 증강
+            Assert.AreEqual(ProduceResult.Produced, s.Generators.Tap(WheatBasket));
+            MergeTwoWheat(s);
+            Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));
+            Assert.AreEqual(TutorialStep.RestoreFx, s.Step);
+            int guard = 0;
+            while (s.Dialogue.IsShowing && guard++ < 10) TapDialogueLine(s.Dialogue);
+            Assert.IsFalse(s.Dialogue.IsShowing, "마지막 줄 터치 → 대화 닫힘");
+            s.Guide.Tick(0f);
+            Assert.IsTrue(s.Guide.IsOverlayVisible);
+            StringAssert.Contains("10%", s.Guide.ShownText);
+            TapGuideToNextStep(s);
+            Assert.AreEqual(TutorialStep.AugmentIntro, s.Step, "튜토리얼 다음 단계 (첫 증강)");
             Assert.IsTrue(s.Augment.IsOpen);
         }
 

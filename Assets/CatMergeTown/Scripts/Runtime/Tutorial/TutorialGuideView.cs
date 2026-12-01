@@ -1,6 +1,7 @@
 using CatMergeTown.Ads;
 using CatMergeTown.Augments;
 using CatMergeTown.Board;
+using CatMergeTown.Dialogue;
 using CatMergeTown.Generators;
 using CatMergeTown.Hud;
 using CatMergeTown.UI;
@@ -13,9 +14,11 @@ namespace CatMergeTown.Tutorial
     /// <summary>
     /// 마을 1 튜토리얼 안내 화면과 입장 증강 안내 1줄 (T-025, 레벨 §5).
     /// - 보드 화면 위에 손가락(▼)·강조 테두리·안내 상자를 겹쳐 그린다. 대상: 1 주문 카드 → 2 밀 바구니 → 3 밀 → 4 납품 버튼 → 4-1 복구율 바.
-    /// - 1단계는 안내 상자(화면 전체)를 누르면 다음. 2~4단계는 안내한 조작만 다음으로 넘긴다 (TutorialFlow).
+    /// - 1단계(주문 소개)·4-1단계(복구율)는 안내 상자(화면 전체)를 눌러 넘긴다. 2~4단계는 안내한 조작만 다음으로 넘긴다 (TutorialFlow).
     ///   납품 단계 전에는 주문 패널을 막는다 (주문을 미리 내 단계를 건너뛰지 않게).
-    /// - 주민 대사(NpcDialogueView)나 증강 화면이 떠 있는 동안에는 안내를 숨기고, 복구율 연출 시간도 흐르지 않는다.
+    /// - T-098: 안내 문구는 한 글자씩 나온다. 누르는 단계에서 출력 중 누르면 전부 보이고, 다 보인 뒤(▼ 표시) 누르면 다음 단계.
+    ///   시간으로는 넘어가지 않는다 (DialogueTypewriter).
+    /// - 주민 대사(NpcDialogueView)나 증강 화면이 떠 있는 동안에는 안내를 숨기고 글자 출력도 멈춘다.
     /// - 첫 증강 화면: 레벨 §5 안내 문구 + 리롤 설명 1줄. 입장 증강 화면: TutorialScript.entryHints (마을 2 1줄).
     /// 캔버스 바로 아래(전체 화면, 보드 화면 위)에 둔다. UI 는 처음 쓸 때 코드로 만든다.
     /// 메뉴 CatMergeTown/Setup/Add Tutorial To Main Scene 이 씬에 넣는다.
@@ -44,6 +47,15 @@ namespace CatMergeTown.Tutorial
         private TMP_Text _text;
         private RectTransform _highlight;
         private RectTransform _finger;
+        private Image _tapImage;
+        private TMP_Text _advanceMark;
+        private readonly DialogueTypewriter _typer = new DialogueTypewriter();
+
+        /// <summary>주문 소개 단계 탭 덮개 색 (화면을 살짝 어둡게).</summary>
+        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.25f);
+
+        /// <summary>복구율 단계 탭 덮개 색: 복구 연출이 보이도록 거의 투명 (누르기만 받는다).</summary>
+        private static readonly Color ClearColor = new Color(0f, 0f, 0f, 0.001f);
 
         public BoardScreenController Controller
         {
@@ -83,6 +95,18 @@ namespace CatMergeTown.Tutorial
         public string ShownSpeaker => IsOverlayVisible && _speaker != null ? _speaker.text : "";
         public bool IsFingerVisible => IsOverlayVisible && _finger != null && _finger.gameObject.activeSelf;
         public bool IsTapCatcherActive => IsOverlayVisible && _tapCatcher != null && _tapCatcher.gameObject.activeSelf;
+
+        /// <summary>안내 문구 글자 출력 중이다.</summary>
+        public bool IsTyping => IsOverlayVisible && _typer.IsTyping;
+
+        /// <summary>안내 문구가 다 보였다.</summary>
+        public bool IsTextComplete => IsOverlayVisible && _typer.IsComplete;
+
+        /// <summary>지금 보이는 안내 글자 수.</summary>
+        public int VisibleChars => IsOverlayVisible ? _typer.VisibleChars : 0;
+
+        /// <summary>눌러서 넘길 수 있다는 표시(▼)가 보인다.</summary>
+        public bool IsAdvanceMarkVisible => IsOverlayVisible && _advanceMark != null && _advanceMark.gameObject.activeSelf;
 
         /// <summary>손가락·강조가 가리키는 대상 (없으면 null).</summary>
         public RectTransform HighlightTarget { get; private set; }
@@ -185,15 +209,12 @@ namespace CatMergeTown.Tutorial
 
         private void Update() => Tick(Time.unscaledDeltaTime);
 
-        /// <summary>안내를 갱신하고 복구율 연출 시간을 흘린다 (Update, 테스트에서는 직접).</summary>
+        /// <summary>안내를 갱신하고 글자 출력 시간을 흘린다 (Update, 테스트에서는 직접). 시간으로 단계를 넘기지는 않는다 (T-098).</summary>
         public void Tick(float deltaSec)
         {
             _time += Mathf.Max(0f, deltaSec);
-            if (_flow != null && _flow.IsActive)
-            {
-                if (_flow.Generators == null) _flow.AttachGenerators(FindGenerators(controller));
-                if (!IsInterrupted()) _flow.Tick(deltaSec);
-            }
+            if (_flow != null && _flow.IsActive && _flow.Generators == null) _flow.AttachGenerators(FindGenerators(controller));
+            if (IsOverlayVisible && !IsInterrupted()) _typer.Tick(deltaSec);
             Refresh();
         }
 
@@ -205,8 +226,21 @@ namespace CatMergeTown.Tutorial
             return augmentView != null && augmentView.IsOpen;
         }
 
-        /// <summary>1단계 안내 상자를 눌렀다 (화면 전체 탭 영역).</summary>
+        /// <summary>1단계를 글자 출력과 상관없이 바로 넘긴다 (디버그·기존 호출용). 화면 터치는 <see cref="Tap"/>.</summary>
         public bool TapIntro() => _flow != null && _flow.ConfirmOrderIntro();
+
+        /// <summary>
+        /// 안내 상자(화면 전체 탭 영역) 터치 1회 (T-098). 누르는 단계(주문 소개·복구율)에서만 받는다.
+        /// 글자 출력 중이면 전부 보이고(RevealedAll), 다 보였으면 다음 단계로 넘긴다(Advance).
+        /// </summary>
+        public DialogueTapResult Tap()
+        {
+            if (_flow == null || !_flow.IsTapStep || !IsOverlayVisible || IsInterrupted()) return DialogueTapResult.None;
+            var result = _typer.Tap();
+            if (result == DialogueTapResult.Advance) _flow.ConfirmTapStep();
+            Refresh();
+            return result;
+        }
 
         // ───────── 그리기 ─────────
 
@@ -226,10 +260,19 @@ namespace CatMergeTown.Tutorial
                 return;
             }
 
-            _text.text = _flow.CurrentText;
+            string text = _flow.CurrentText;
+            if (_typer.Text != text)
+            {
+                _typer.CharsPerSecond = Script.charsPerSecond;
+                _typer.Begin(text); // 새 안내 → 처음부터 한 글자씩
+            }
+            _text.text = text;
             _speaker.text = step == TutorialStep.OrderIntro ? IntroSpeaker() : "";
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
-            _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
+            bool tapStep = _flow.IsTapStep;
+            _tapCatcher.gameObject.SetActive(tapStep);
+            _tapImage.color = step == TutorialStep.RestoreFx ? ClearColor : DimColor;
+            ApplyTyping(tapStep);
 
             HighlightTarget = FindTarget(step);
             PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
@@ -245,9 +288,14 @@ namespace CatMergeTown.Tutorial
             BuildUi();
             _root.gameObject.SetActive(true);
             _text.text = text ?? "";
+            _typer.CharsPerSecond = 0f;
+            _typer.Begin(_text.text); // 미리보기는 전부 보인다
             _speaker.text = speaker ?? "";
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
-            _tapCatcher.gameObject.SetActive(step == TutorialStep.OrderIntro);
+            bool tapStep = step == TutorialStep.OrderIntro || step == TutorialStep.RestoreFx;
+            _tapCatcher.gameObject.SetActive(tapStep);
+            _tapImage.color = step == TutorialStep.RestoreFx ? ClearColor : DimColor;
+            ApplyTyping(tapStep);
             HighlightTarget = target;
             PlaceHighlight(target, step != TutorialStep.RestoreFx);
             PlaceBox(step);
@@ -257,6 +305,17 @@ namespace CatMergeTown.Tutorial
         public RectTransform BoxRect => _box;
         public RectTransform NamePlateRect => _speaker != null ? (RectTransform)_speaker.transform.parent : null;
         public RectTransform FingerRect => _finger;
+
+        /// <summary>보이는 글자 수와 ▼ 표시 (누르는 단계에서 글자가 다 보였을 때만).</summary>
+        private void ApplyTyping(bool tapStep)
+        {
+            _text.maxVisibleCharacters = _typer.MaxVisibleCharacters;
+            bool mark = tapStep && _typer.IsComplete;
+            _advanceMark.gameObject.SetActive(mark);
+            if (mark)
+                _advanceMark.rectTransform.anchoredPosition =
+                    new Vector2(-12f, 10f + TutorialBoxLayout.FingerBob * 0.5f * Mathf.Abs(Mathf.Sin(_time * 4f)));
+        }
 
         private string IntroSpeaker()
         {
@@ -411,11 +470,11 @@ namespace CatMergeTown.Tutorial
             // 화면 전체 반투명 덮개 + 탭 (단색, 버튼 틀 아님)
             var tapRt = AdUi.Stretch("TapCatcher", _root);
             FullBleedRect.Attach(tapRt); // 노치·홈 바 아래까지 덮는다 (T-049)
-            var tapImg = CmtImage.CreateSolidImage(tapRt, new Color(0f, 0f, 0f, 0.25f));
+            _tapImage = CmtImage.CreateSolidImage(tapRt, DimColor);
             _tapCatcher = tapRt.gameObject.AddComponent<Button>();
-            _tapCatcher.targetGraphic = tapImg;
+            _tapCatcher.targetGraphic = _tapImage;
             _tapCatcher.transition = Selectable.Transition.None;
-            _tapCatcher.onClick.AddListener(() => TapIntro());
+            _tapCatcher.onClick.AddListener(() => Tap()); // T-098: 출력 중 → 전부 보이기, 다 보임 → 다음 단계
 
             _highlight = AdUi.Rect("Highlight", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             const float t = 8f;
@@ -453,6 +512,15 @@ namespace CatMergeTown.Tutorial
             CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false; // 이름표 띠 (단색)
             _speaker = AdUi.Text(AdUi.Stretch("Name", plate), "", 30, Color.white);
             _speaker.raycastTarget = false;
+
+            // 다음으로 넘길 수 있다는 표시 ▼ (상자 오른쪽 아래)
+            var markRt = AdUi.Rect("AdvanceMark", _box, new Vector2(1f, 0f), new Vector2(1f, 0f));
+            markRt.pivot = new Vector2(1f, 0f);
+            markRt.sizeDelta = new Vector2(40f, 40f);
+            _advanceMark = AdUi.Text(markRt, "▼", 30, new Color(0.77f, 0.38f, 0.24f, 1f));
+            _advanceMark.enableAutoSizing = false;
+            _advanceMark.raycastTarget = false;
+            markRt.gameObject.SetActive(false);
 
             _root.gameObject.SetActive(false);
         }

@@ -7,7 +7,9 @@ using UnityEngine.UI;
 namespace CatMergeTown.Dialogue
 {
     /// <summary>
-    /// 주민 대사 표시 UI: 주민 스탠딩(없으면 실루엣) + 이름표 + 대사 1줄. 화면을 누르면 다음 대사로 넘어간다.
+    /// 주민 대사 표시 UI: 주민 스탠딩(없으면 실루엣) + 이름표 + 대사 1줄.
+    /// T-098: 글자가 한 글자씩 나온다. 출력 중 화면을 누르면 전부 보이고, 다 보인 뒤(▼ 표시) 누르면 다음 줄 (마지막 줄이면 닫힌다).
+    /// 시간이 지나도 다음 줄로 넘어가지 않는다 (DialogueTypewriter).
     /// T-094: 가십하버 느낌 — 화면 맨 아래까지 꽉 찬 상자, 이름표는 상자 맨 왼쪽 위, 주민은 상자 오른쪽 뒤에 반신으로 크게.
     /// 자식 UI 를 연결하지 않으면 처음 쓸 때 직접 만든다 (씬에는 빈 RectTransform 하나만 있으면 된다).
     /// 사용: Bind(orderService) → orderService.StartVillage() / TryDeliver(...) 하면 요청·감사 대사가 뜬다.
@@ -22,6 +24,8 @@ namespace CatMergeTown.Dialogue
         [SerializeField] private Image portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text lineText;
+        [Tooltip("다음 줄로 넘길 수 있을 때 보이는 표시 (비우면 ▼ 글자를 만든다)")]
+        [SerializeField] private Graphic advanceMark;
 
         [Header("모양")]
         [SerializeField] private Sprite panelSprite;
@@ -33,6 +37,9 @@ namespace CatMergeTown.Dialogue
         private DialogueDatabase _db;
         private OrderDialogueDirector _director;
         private bool _built;
+        private readonly DialogueTypewriter _typer = new DialogueTypewriter();
+        private float _markTime;
+        private Vector2 _markBase;
 
         public DialogueDataSource DataSource
         {
@@ -53,6 +60,22 @@ namespace CatMergeTown.Dialogue
         public string ShownName => nameText != null ? nameText.text : "";
         public string ShownText => lineText != null ? lineText.text : "";
         public Image Portrait => portrait;
+
+        /// <summary>글자 출력 중이다 (이때 누르면 전부 보인다).</summary>
+        public bool IsTyping => IsShowing && _typer.IsTyping;
+
+        /// <summary>이번 줄 글자가 다 보였다 (이때 누르면 다음 줄).</summary>
+        public bool IsLineComplete => IsShowing && _typer.IsComplete;
+
+        /// <summary>지금 보이는 글자 수.</summary>
+        public int VisibleChars => IsShowing ? _typer.VisibleChars : 0;
+
+        /// <summary>다음 줄로 넘길 수 있다는 표시(▼)가 보인다.</summary>
+        public bool IsAdvanceMarkVisible => advanceMark != null && advanceMark.gameObject.activeInHierarchy;
+
+        /// <summary>글자 출력 속도 (초당 글자 수, DialogueDataSource.charsPerSecond).</summary>
+        public float CharsPerSecond =>
+            dataSource != null ? dataSource.charsPerSecond : DialogueDataSource.DefaultCharsPerSecond;
         public OrderDialogueDirector Director => _director;
 
         public DialogueDatabase Database
@@ -105,7 +128,45 @@ namespace CatMergeTown.Dialogue
             if (!IsShowing) Next();
         }
 
-        /// <summary>대기 중인 다음 대사를 보여 준다. 없으면 닫는다.</summary>
+        /// <summary>
+        /// 화면 터치 1회 (대사 창 전체가 터치 영역). 글자 출력 중이면 전부 보이고, 다 보였으면 다음 줄로 (없으면 닫는다).
+        /// </summary>
+        public DialogueTapResult Tap()
+        {
+            if (!IsShowing) return DialogueTapResult.None;
+            var result = _typer.Tap();
+            if (result == DialogueTapResult.Advance) Next();
+            else ApplyTyping();
+            return result;
+        }
+
+        private void Update() => Tick(Time.unscaledDeltaTime);
+
+        /// <summary>글자 출력 시간을 흘린다 (Update, 테스트에서는 직접). 다음 줄로는 넘어가지 않는다.</summary>
+        public void Tick(float deltaSec)
+        {
+            if (!IsShowing) return;
+            _typer.Tick(deltaSec);
+            _markTime += Mathf.Max(0f, deltaSec);
+            ApplyTyping();
+        }
+
+        private const float AdvanceMarkBob = 8f;
+
+        /// <summary>보이는 글자 수와 ▼ 표시를 맞춘다.</summary>
+        private void ApplyTyping()
+        {
+            if (lineText != null) lineText.maxVisibleCharacters = _typer.MaxVisibleCharacters;
+            if (advanceMark == null) return;
+            bool on = IsShowing && _typer.IsComplete;
+            if (advanceMark.gameObject.activeSelf != on) advanceMark.gameObject.SetActive(on);
+            if (!on) return;
+            // 살짝 위아래로 움직여 "누르면 넘어간다" 를 알린다
+            advanceMark.rectTransform.anchoredPosition =
+                _markBase + new Vector2(0f, AdvanceMarkBob * Mathf.Abs(Mathf.Sin(_markTime * 4f)));
+        }
+
+        /// <summary>대기 중인 다음 대사를 보여 준다. 없으면 닫는다 (터치 판정 없이 바로 넘길 때).</summary>
         public void Next()
         {
             if (_director != null && _director.TryDequeue(out var line)) Show(line);
@@ -126,12 +187,20 @@ namespace CatMergeTown.Dialogue
 
             var sprite = dataSource != null ? dataSource.GetPortrait(line.NpcId, line.Expression) : null;
             ApplyPortrait(sprite);
+
+            // T-098: 한 글자씩 — 넘김은 터치로만
+            _typer.CharsPerSecond = CharsPerSecond;
+            _typer.Begin(lineText.text);
+            _markTime = 0f;
+            ApplyTyping();
         }
 
         public void Hide()
         {
             EnsureBuilt();
             IsShowing = false;
+            _typer.Clear();
+            ApplyTyping();
             panel.SetActive(false);
         }
 
@@ -157,7 +226,7 @@ namespace CatMergeTown.Dialogue
                 CmtImage.CreateSolidImage(panel, new Color(0f, 0f, 0f, 0.001f)); // 눌러서 넘기기용 (거의 투명)
                 var button = panel.AddComponent<Button>();
                 button.transition = Selectable.Transition.None;
-                button.onClick.AddListener(Next);
+                button.onClick.AddListener(() => Tap()); // T-098: 출력 중 → 전부 보이기, 다 보임 → 다음 줄
             }
             var panelRt = (RectTransform)panel.transform;
 
@@ -196,6 +265,18 @@ namespace CatMergeTown.Dialogue
                 CmtText.Fit(lineText, TextSlots.DialogueLine);
             }
 
+            if (advanceMark == null)
+            {
+                // 다음 줄 표시 ▼: 글자 영역 오른쪽 아래 (초상 왼쪽)
+                var markRt = NewChild("AdvanceMark", box, new Vector2(1f, 0f), new Vector2(1f, 0f));
+                var mark = CmtText.Add(markRt.gameObject, "▼", lineFontSize, new Color(0.77f, 0.38f, 0.24f, 1f),
+                    TextAnchor.MiddleCenter);
+                mark.enableAutoSizing = false;
+                mark.raycastTarget = false;
+                advanceMark = mark;
+                markRt.gameObject.SetActive(false);
+            }
+
             // 인스펙터로 연결한 글자도 게임 한글 폰트를 쓴다 (T-051)
             CmtText.Apply(nameText);
             CmtText.Apply(lineText);
@@ -212,6 +293,8 @@ namespace CatMergeTown.Dialogue
         [SerializeField] private float portraitVisible = HalfBodyPortrait.Visible;
         [Tooltip("글자 영역 가로 끝 (상자 너비 비율, 오른쪽은 초상 자리)")]
         [Range(0.4f, 0.95f)] [SerializeField] private float lineAreaRight = 0.64f;
+        [Tooltip("다음 줄 표시(▼) 크기")]
+        [SerializeField] private float advanceMarkSize = 48f;
 
         public const string LineBoxName = "LineBox";
 
@@ -250,6 +333,15 @@ namespace CatMergeTown.Dialogue
                 area.anchorMax = new Vector2(lineAreaRight, 1f);
                 area.offsetMin = new Vector2(0f, inset + 28f);
                 area.offsetMax = new Vector2(0f, -namePlateSize.y * 0.5f - 18f);
+            }
+            if (advanceMark != null && advanceMark.transform.parent == box)
+            {
+                var mrt = advanceMark.rectTransform;
+                mrt.anchorMin = mrt.anchorMax = new Vector2(lineAreaRight, 0f);
+                mrt.pivot = new Vector2(1f, 0f);
+                mrt.sizeDelta = new Vector2(advanceMarkSize, advanceMarkSize);
+                _markBase = new Vector2(0f, inset + 24f);
+                mrt.anchoredPosition = _markBase;
             }
             if (portrait != null)
             {

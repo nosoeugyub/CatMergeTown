@@ -25,7 +25,7 @@ namespace CatMergeTown.Tutorial
         /// <summary>4. 주문 패널의 "납품" 버튼 강조. 주문 1을 납품하면 다음.</summary>
         Deliver = 4,
 
-        /// <summary>4-1. 복구율 10% 짧은 연출. 연출 시간이 지나면 다음 (조작 없음).</summary>
+        /// <summary>4-1. 복구율 10% 짧은 연출. 안내 상자를 누르면 다음 (T-098: 시간으로는 넘어가지 않는다).</summary>
         RestoreFx = 5,
 
         /// <summary>5. 첫 증강 화면 안내 문구 + 리롤 설명. 증강을 고르면 끝.</summary>
@@ -69,9 +69,6 @@ namespace CatMergeTown.Tutorial
 
         /// <summary>지금 이 마을에서 안내 중이다.</summary>
         public bool IsActive => _orders != null && !IsFinished;
-
-        /// <summary>복구율 연출 남은 시간(초).</summary>
-        public float RestoreFxLeft { get; private set; }
 
         /// <summary>복구율 연출에 보여 줄 복구율 (납품 직후 값).</summary>
         public int RestorePct => _orders != null ? _orders.Progress.RestorePct : 0;
@@ -174,15 +171,19 @@ namespace CatMergeTown.Tutorial
             return true;
         }
 
-        /// <summary>복구율 연출 시간을 흘린다 (안내 화면이 대사가 없을 때만 부른다).</summary>
-        public void Tick(float deltaSec)
+        /// <summary>4-1단계 복구율 안내를 눌렀다 (T-098: 시간이 아니라 터치로 넘긴다). 4-1단계가 아니면 무시하고 false.</summary>
+        public bool ConfirmRestoreFx()
         {
-            if (!IsActive || Step != TutorialStep.RestoreFx) return;
-            RestoreFxLeft -= Math.Max(0f, deltaSec);
-            if (RestoreFxLeft > 0f) return;
-            RestoreFxLeft = 0f;
+            if (!IsActive || Step != TutorialStep.RestoreFx) return false;
             SetStep(TutorialStep.AugmentIntro);
+            return true;
         }
+
+        /// <summary>지금 단계가 안내 상자를 눌러 넘기는 단계다 (주문 소개·복구율). 나머지는 안내한 조작으로 넘어간다.</summary>
+        public bool IsTapStep => IsActive && (Step == TutorialStep.OrderIntro || Step == TutorialStep.RestoreFx);
+
+        /// <summary>안내 상자 터치로 지금 단계를 넘긴다 (주문 소개·복구율 단계만).</summary>
+        public bool ConfirmTapStep() => Step == TutorialStep.OrderIntro ? ConfirmOrderIntro() : ConfirmRestoreFx();
 
         private void OnProduced(string genId, UnityEngine.Vector2Int cell, ItemRef item)
         {
@@ -206,7 +207,6 @@ namespace CatMergeTown.Tutorial
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             if (!IsActive || e.OrderNo != _script.orderNo || Step >= TutorialStep.RestoreFx) return;
-            RestoreFxLeft = Math.Max(0f, _script.restoreFxSec);
             SetStep(TutorialStep.RestoreFx);
         }
 

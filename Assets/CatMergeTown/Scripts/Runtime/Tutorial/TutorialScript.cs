@@ -62,8 +62,9 @@ namespace CatMergeTown.Tutorial
         public List<VillageHint> entryHints = new List<VillageHint>();
 
         [Header("연출")]
-        [Tooltip("복구율 연출(4단계 납품 뒤 '짧은 연출') 길이(초). 레벨 §5 에 길이가 없어 콘텐츠 §2-5 단계 전환(2초)에 맞췄다")]
-        [Min(0f)] public float restoreFxSec = 2f;
+        [Tooltip("안내 문구 글자가 나오는 속도 (초당 글자 수). 0 이면 바로 전부 보인다. " +
+                 "T-098: 안내 상자를 누르는 단계(주문 소개·복구율)는 시간으로 넘어가지 않고 터치로만 넘어간다")]
+        [Min(0f)] public float charsPerSecond = 30f;
 
         [Tooltip("선택: 손가락 그림. 비우면 ▼ 표시")]
         public Sprite fingerSprite;
