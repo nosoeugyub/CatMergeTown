@@ -84,6 +84,16 @@ namespace CatMergeTown.Lobby
             set { _boardStore = value; _tutorial = null; }
         }
 
+        /// <summary>
+        /// T-099: true 인 동안 대사 글자 출력·터치를 멈춘다. 인트로 컷 5 가 드러나기 시작할 때 섬 홈이 먼저 열리는데,
+        /// 인트로가 끝날 때까지는 인트로 화면이 위에서 터치를 받으므로 첫 줄을 그 뒤에 처음부터 보여 준다.
+        /// 플레이 중에는 씬의 OpeningView.IsPlaying 을 쓴다 (Init 이 연결). EditMode 테스트는 직접 넣는다.
+        /// </summary>
+        public System.Func<bool> CoverHold { get; set; }
+
+        /// <summary>인트로가 아직 화면을 덮고 있다 (대사 출력·터치 대기).</summary>
+        public bool IsCovered => CoverHold != null && CoverHold();
+
         public void Init(LobbyScreenView lobby)
         {
             if (_lobby != null) Detach();
@@ -94,6 +104,11 @@ namespace CatMergeTown.Lobby
             _lobby.InputLock = () => _tutorial != null && _tutorial.LocksIslandInput && _lobby.IsShown;
             _lobby.MergeLock = () => _tutorial != null && _tutorial.LocksMerge && _lobby.IsShown;
             if (_guide == null && Application.isPlaying) Guide = FindObjectOfType<TutorialGuideView>(true);
+            if (CoverHold == null && Application.isPlaying)
+            {
+                var opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
+                if (opening != null) CoverHold = () => opening != null && opening.IsPlaying;
+            }
             if (_lobby.IsShown) OnShown();
         }
 
@@ -221,7 +236,7 @@ namespace CatMergeTown.Lobby
                 _appearLeft -= dt;
                 if (_appearLeft <= 0f) FinishBoardAppear();
             }
-            if (IsOverlayVisible) _typer.Tick(dt);
+            if (IsOverlayVisible && !IsCovered) _typer.Tick(dt);
             Refresh();
         }
 
@@ -231,7 +246,7 @@ namespace CatMergeTown.Lobby
         /// </summary>
         public DialogueTapResult Tap()
         {
-            if (_tutorial == null || _tutorial.Step != IslandHomeStep.Dialogue || !IsOverlayVisible) return DialogueTapResult.None;
+            if (_tutorial == null || _tutorial.Step != IslandHomeStep.Dialogue || !IsOverlayVisible || IsCovered) return DialogueTapResult.None;
             var r = _typer.Tap();
             if (r == DialogueTapResult.Advance) _tutorial.AdvanceLine();
             Refresh();

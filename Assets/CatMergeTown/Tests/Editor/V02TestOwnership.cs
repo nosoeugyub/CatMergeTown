@@ -102,7 +102,7 @@ namespace CatMergeTown.Tests
             ["OpeningScriptTests"] = new Owner(V02Area.게임시스템, "T-081"),
             ["OpeningTimelineTests"] = new Owner(V02Area.게임시스템, "T-082"),
             ["OpeningRainLightningTests"] = new Owner(V02Area.게임시스템, "T-083"),
-            ["OpeningBoardHandoffTests"] = new Owner(V02Area.게임시스템, "T-084·T-085·T-086·T-094"),
+            ["OpeningBoardHandoffTests"] = new Owner(V02Area.게임시스템, "T-084·T-085·T-086·T-094·T-099"),
             ["OpeningCharacterAnimationTests"] = new Owner(V02Area.게임시스템, "T-062"),
             ["HalfBodyPortraitTests"] = new Owner(V02Area.게임시스템, "T-093"),
             ["V02IntegrationCheckTests"] = new Owner(V02Area.게임시스템, "T-077"),
