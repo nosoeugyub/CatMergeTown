@@ -58,6 +58,38 @@ namespace CatMergeTown.Tutorial
         [Tooltip("5단계: 리롤 버튼 설명 1줄 — 임시 문구. {0} = 마을당 리롤 횟수 (GameConfig.rerollPerVillage)")]
         [TextArea(1, 2)] public string rerollHelpText = "리롤: 후보 카드를 모두 다시 뽑아요 (마을마다 {0}회).";
 
+        [Serializable]
+        public sealed class IslandLine
+        {
+            [Tooltip("말하는 사람 이름 (이름표)")]
+            public string speaker;
+
+            [TextArea(1, 3)] public string text;
+        }
+
+        [Header("섬 홈 튜토리얼 (T-097, first_flow_island_home.md §1) — 임시 문구")]
+        [Tooltip("섬 홈에 처음 들어와 첫 마을 집터를 비출 때 대사 (터치로 넘김, 2~4줄)")]
+        public List<IslandLine> islandLines = new List<IslandLine>();
+
+        [Tooltip("[머지] 안내 대사 말하는 사람")]
+        public string islandMergeSpeaker = "나비";
+
+        [Tooltip("[머지] 안내 대사 1줄 (화면이 어두워지고 손가락이 [머지] 를 가리킬 때)")]
+        [TextArea(1, 2)] public string islandMergeText = "오른쪽 아래 [머지]를 눌러 복구할 재료를 만들러 가자!";
+
+        public static List<IslandLine> DefaultIslandLines() => new List<IslandLine>
+        {
+            new IslandLine { speaker = "나비", text = "여기가 우리가 지낼 섬이야. 저기 무너진 집터 보이지?" },
+            new IslandLine { speaker = "모카", text = "태풍에 다 무너졌구나. 내가 다시 고쳐 볼게!" },
+        };
+
+        public int IslandLineCount => islandLines != null ? islandLines.Count : 0;
+
+        public IslandLine GetIslandLine(int index) =>
+            islandLines != null && index >= 0 && index < islandLines.Count ? islandLines[index] : null;
+
+        public IslandLine IslandMergeLine => new IslandLine { speaker = islandMergeSpeaker, text = islandMergeText };
+
         [Header("입장 증강 안내 (레벨 §5: 마을 2 입장 시 1줄)")]
         public List<VillageHint> entryHints = new List<VillageHint>();
 
@@ -101,9 +133,14 @@ namespace CatMergeTown.Tutorial
         private void OnEnable()
         {
             if (entryHints == null || entryHints.Count == 0) entryHints = DefaultEntryHints();
+            if (islandLines == null || islandLines.Count == 0) islandLines = DefaultIslandLines();
         }
 
-        public void Reset() => entryHints = DefaultEntryHints();
+        public void Reset()
+        {
+            entryHints = DefaultEntryHints();
+            islandLines = DefaultIslandLines();
+        }
 
         /// <summary>입장 증강 화면 안내 1줄 (없으면 null).</summary>
         public string GetEntryHint(string village)

@@ -107,6 +107,7 @@ namespace CatMergeTown.Lobby
         /// <summary>복구 (골드 차감). 성공하면 true.</summary>
         public bool TryRestore(string vid, LobbyLayout.HomeTask task)
         {
+            if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중
             var done = Done(vid);
             if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
             done.Add(task.taskId);
@@ -162,6 +163,33 @@ namespace CatMergeTown.Lobby
                 b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
                 b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
             }
+            ApplyInputLock();
+        }
+
+        /// <summary>복구 퀘스트 말풍선이 지금 눌리는가 (테스트·튜토리얼 확인용).</summary>
+        public bool AnyQuestInteractable
+        {
+            get
+            {
+                foreach (var b in _bubbles)
+                {
+                    var btn = b.rt != null ? b.rt.GetComponent<Button>() : null;
+                    if (btn != null && btn.interactable) return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>T-097: 섬 홈 튜토리얼 안내 중에는 퀘스트 말풍선을 누를 수 없게 하고, [머지] 는 MergeLock 을 따른다.</summary>
+        public void ApplyInputLock()
+        {
+            bool locked = _lobby != null && _lobby.IsInputLocked;
+            foreach (var b in _bubbles)
+            {
+                var btn = b.rt != null ? b.rt.GetComponent<Button>() : null;
+                if (btn != null) btn.interactable = !locked;
+            }
+            if (MergeButton != null) MergeButton.interactable = _lobby == null || !_lobby.IsMergeLocked;
         }
 
         private void Update()
@@ -193,6 +221,7 @@ namespace CatMergeTown.Lobby
             ml.fontStyle = FontStyles.Bold;
             _layer.SetAsLastSibling();
             OnGold(0);
+            ApplyInputLock();
         }
     }
 }

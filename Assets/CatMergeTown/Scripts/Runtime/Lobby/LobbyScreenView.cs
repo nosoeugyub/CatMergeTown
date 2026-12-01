@@ -206,6 +206,9 @@ namespace CatMergeTown.Lobby
                 // 로비 = 섬 지도 하나가 곧 홈 (가십하버처럼): 지도 위 복구 퀘스트 + [머지] 버튼. 마을 장면으로 넘어가지 않는다.
                 if (layout != null && layout.homes != null && layout.homes.Count > 0 && GetComponent<LobbyQuestLayer>() == null)
                     gameObject.AddComponent<LobbyQuestLayer>().Init(this);
+                // T-097 섬 홈 튜토리얼: 첫 마을 집터 → 대사 → [머지] 안내 (퀘스트 층 뒤에 붙여 그 위에 그린다)
+                if (layout != null && !layout.pinsEnterVillage && GetComponent<IslandHomeTutorialView>() == null)
+                    gameObject.AddComponent<IslandHomeTutorialView>().Init(this);
                 if (openAfterOpening)
                 {
                     _opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
@@ -342,9 +345,31 @@ namespace CatMergeTown.Lobby
             get { var q = GetComponent<LobbyQuestLayer>(); return q != null ? q.MergeButton : null; }
         }
 
+        /// <summary>T-097: true 인 동안 지도 끌기·핀·퀘스트 입력을 막는다 (섬 홈 튜토리얼 안내 중). [머지] 는 MergeLock.</summary>
+        public Func<bool> InputLock { get; set; }
+
+        /// <summary>T-097: true 인 동안 [머지] 를 막는다 (섬 홈 튜토리얼 대사 중).</summary>
+        public Func<bool> MergeLock { get; set; }
+
+        public bool IsInputLocked => InputLock != null && InputLock();
+        public bool IsMergeLocked => MergeLock != null && MergeLock();
+
+        /// <summary>마을 핀 끝 위치 (지도 정규화 좌표). 배치가 없으면 지도 가운데.</summary>
+        public Vector2 GetPinPosition(string villageId) => PinPosition(villageId);
+
+        /// <summary>카메라를 지도 위치로 바로 옮긴다 (카메라 연출 중이면 그 연출을 끝낸다).</summary>
+        public void FocusCamera(Vector2 mapPosition)
+        {
+            if (CameraMove != null && CameraMove.IsPlaying) CameraMove.Skip();
+            CameraPosition = mapPosition;
+            RefreshUi();
+            ApplyCamera();
+        }
+
         /// <summary>[머지]: 지금 마을의 머지 보드로 (로비를 닫는다).</summary>
         public bool OpenMerge()
         {
+            if (IsMergeLocked) return false;
             string id = CurrentVillageId;
             if (id == null) return false;
             MergeRequested?.Invoke(id);
@@ -392,7 +417,7 @@ namespace CatMergeTown.Lobby
         /// <summary>카메라 이동 중 탭 → 즉시 이동이 끝난 상태. 스킵하지 않았으면 false.</summary>
         public bool TapSkip()
         {
-            if (!IsCameraMoving) return false;
+            if (!IsCameraMoving || IsInputLocked) return false;
             if (!CameraMove.Skip()) return false;
             CameraPosition = CameraMove.Position;
             RefreshUi();
@@ -403,7 +428,7 @@ namespace CatMergeTown.Lobby
         /// <summary>핀 누르기. 해금·미완료 마을이면 입장하고 로비를 닫는다. 카메라 이동 중·완료·미해금이면 false.</summary>
         public bool TapPin(string villageId)
         {
-            if (!IsShown || IsCameraMoving) return false;
+            if (!IsShown || IsCameraMoving || IsInputLocked) return false;
             if (layout != null && !layout.pinsEnterVillage) return false; // T-096 섬 홈: 핀으로 들어가지 않는다 ([머지] 버튼만)
             if (LobbyRules.GetPinState(Progress, villageId) != LobbyPinState.Open) return false;
             if (boot == null || !boot.EnterVillage(villageId)) return false;
@@ -564,7 +589,7 @@ namespace CatMergeTown.Lobby
         /// </summary>
         public void PanBy(Vector2 screenDelta)
         {
-            if (IsCameraMoving || _mapContent == null) return;
+            if (IsCameraMoving || _mapContent == null || IsInputLocked) return;
             var canvas = _root != null ? _root.GetComponentInParent<Canvas>() : null;
             float scale = canvas != null && canvas.rootCanvas != null ? canvas.rootCanvas.scaleFactor : 1f;
             var size = _mapContent.sizeDelta;

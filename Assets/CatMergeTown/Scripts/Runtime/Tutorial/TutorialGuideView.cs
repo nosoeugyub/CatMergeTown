@@ -221,9 +221,25 @@ namespace CatMergeTown.Tutorial
         /// <summary>주민 대사·증강 화면이 떠 있다 → 안내를 숨기고 기다린다.</summary>
         private bool IsInterrupted()
         {
+            if (Hold != null && Hold()) return true; // T-097: 섬 홈 안내·보드 등장이 끝날 때까지
             var dialogue = controller != null ? controller.Dialogue : null;
             if (dialogue != null && dialogue.IsShowing) return true;
             return augmentView != null && augmentView.IsOpen;
+        }
+
+        /// <summary>
+        /// T-097: true 를 돌려주는 동안 안내를 숨기고 글자 출력도 멈춘다 (섬 홈 튜토리얼·로비가 떠 있는 동안·보드 등장 중).
+        /// </summary>
+        public System.Func<bool> Hold { get; set; }
+
+        /// <summary>안내가 지금 잡혀 있다 (Hold).</summary>
+        public bool IsHeld => Hold != null && Hold();
+
+        /// <summary>지금 단계 안내 문구를 처음부터 다시 한 글자씩 보여 준다 (T-097: 보드 등장 뒤 첫 단계 시작).</summary>
+        public void RestartText()
+        {
+            _typer.Clear();
+            Refresh();
         }
 
         /// <summary>1단계를 글자 출력과 상관없이 바로 넘긴다 (디버그·기존 호출용). 화면 터치는 <see cref="Tap"/>.</summary>

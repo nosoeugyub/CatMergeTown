@@ -54,6 +54,9 @@ namespace CatMergeTown.Save
         /// <summary>튜토리얼 진행 단계 (T-025) — SaveData.tutorialStep 칸.</summary>
         public ITutorialProgressStore TutorialStore { get; }
 
+        /// <summary>섬 홈 튜토리얼 진행 단계 (T-097) — SaveData.islandTutorialStep 칸.</summary>
+        public ITutorialProgressStore IslandTutorialStore { get; }
+
         public GameSaveService(ISaveStorage storage)
         {
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
@@ -64,6 +67,7 @@ namespace CatMergeTown.Save
             AugmentStore = new AugmentAdapter(this);
             OrderStore = new OrderAdapter(this);
             TutorialStore = new TutorialAdapter(this);
+            IslandTutorialStore = new IslandTutorialAdapter(this);
             Reload();
         }
 
@@ -412,6 +416,21 @@ namespace CatMergeTown.Save
             {
                 if (_s.Data.tutorialStep == step) return;
                 _s.Data.tutorialStep = step;
+                _s.IsDirty = true;
+            }
+        }
+
+        private sealed class IslandTutorialAdapter : ITutorialProgressStore
+        {
+            private readonly GameSaveService _s;
+            public IslandTutorialAdapter(GameSaveService s) => _s = s;
+
+            public int LoadStep() => _s.Data.islandTutorialStep;
+
+            public void SaveStep(int step)
+            {
+                if (_s.Data.islandTutorialStep == step) return;
+                _s.Data.islandTutorialStep = step;
                 _s.IsDirty = true;
             }
         }

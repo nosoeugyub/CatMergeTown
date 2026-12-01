@@ -58,6 +58,9 @@ namespace CatMergeTown.Save
         /// <summary>마을 1 튜토리얼 진행 단계 (TutorialStep 값, 0 = 시작 전, 100 = 끝). 마을을 떠나도 남는다.</summary>
         public int tutorialStep;
 
+        /// <summary>섬 홈 튜토리얼 진행 단계 (T-097, IslandHomeStep 값, 0 = 시작 전, 100 = 끝).</summary>
+        public int islandTutorialStep;
+
         // ───────── 마을 상태 (진행 중인 마을 1개) ─────────
         public VillageSaveData village = new VillageSaveData();
 

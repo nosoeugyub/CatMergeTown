@@ -307,8 +307,34 @@ namespace CatMergeTown.Board
         /// <summary>새 조각 팝인 시간.</summary>
         public const float SpawnPopDuration = 0.28f;
 
+        /// <summary>보드 등장 물결: 칸 (x+y) 한 칸마다 늦어지는 시간.</summary>
+        public const float AppearWaveStep = 0.025f;
+
         private Vector2Int? _pendingMergeCell;
         private bool _boundOnce;
+
+        /// <summary>
+        /// 보드 등장 물결 연출에 걸리는 시간 (초) = 팝인 시간 + 가장 먼 칸의 늦춤. 보드가 없으면 0.
+        /// </summary>
+        public float AppearWaveDuration =>
+            Model == null || Model.Width <= 0 ? 0f : SpawnPopDuration + (Model.Width - 1 + Model.Height - 1) * AppearWaveStep;
+
+        /// <summary>
+        /// 보드 등장 연출 (첫 채움과 같은 물결 팝인)을 다시 재생한다 (T-097: 섬 홈 [머지] → 보드).
+        /// 걸리는 시간(초)을 돌려준다. 플레이 중이 아니면 연출 없이 시간만 돌려준다.
+        /// </summary>
+        public float PlayAppearWave()
+        {
+            if (Model == null) return 0f;
+            if (UiTween.Live)
+            {
+                Refresh();
+                foreach (var pair in Model.Pieces())
+                    if (_pieceViews.TryGetValue(pair.Value.Id, out var view) && view != null && !view.IsDragging)
+                        UiTween.ScaleFromTo(view.transform, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * AppearWaveStep);
+            }
+            return AppearWaveDuration;
+        }
 
         /// <summary>
         /// 생산(M3): 나온 조각을 생산기 칸에서 날아오게 한다. 플레이 중이 아니면 아무것도 하지 않는다.
@@ -376,7 +402,7 @@ namespace CatMergeTown.Board
                         if (_pendingMergeCell == pair.Key)
                             UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack); // 머지 결과: 크게 튀었다 자리 잡기
                         else if (firstFill)
-                            UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * 0.025f); // 보드 등장 물결
+                            UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * AppearWaveStep); // 보드 등장 물결
                         else
                             UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack);
                     }
