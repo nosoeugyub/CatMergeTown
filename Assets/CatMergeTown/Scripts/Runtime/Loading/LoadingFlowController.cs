@@ -6,8 +6,9 @@ using UnityEngine.SceneManagement;
 namespace CatMergeTown.Loading
 {
     /// <summary>
-    /// 로딩 씬 흐름 (T-064 → T-066): 시작 검증(StartupRunner) 실행 → 진행률·단계 이름 표시 →
-    /// 검증 성공이면 "화면을 터치하여 시작" 깜빡임 문구 → 화면 아무 곳 터치 1번 → 메인 씬(빌드 목록 1번) 전환 1번.
+    /// 로딩 씬 흐름 (T-064 → T-066 → T-094): 시작 검증(StartupRunner) 실행 → 진행률·단계 이름 표시 →
+    /// 검증 성공이면 같은 로딩 화면 위에 "화면을 터치하여 시작" 깜빡임 문구 → 화면 아무 곳 터치 1번 → 메인 씬(빌드 목록 1번) 전환 1번.
+    /// 터치 전에는 메인 씬을 불러오지 않으므로 머지 보드가 비쳐 보이지 않는다.
     /// 검증 실패·업데이트 필요이면 터치 문구 대신 안내 팝업 (다시 시도 / 스토어 이동 자리). 시작 버튼은 없다.
     /// 판단은 <see cref="LoadingFlow"/> (순수 로직) 이 하고, 이 컴포넌트는 화면·씬 전환을 잇는다.
     /// </summary>
@@ -26,9 +27,9 @@ namespace CatMergeTown.Loading
         [Tooltip("검증이 끝나면 띄우는 깜빡임 문구")]
         [SerializeField] private string touchPromptText = "화면을 터치하여 시작";
 
-        [Tooltip("T-087 (M7 피드백 1 \"게임 시작이 2번\"): 플레이 중 검증이 끝나면 터치를 기다리지 않고 바로 메인 씬으로 간다. " +
-                 "터치 문구는 메인 씬 타이틀에서 한 번만 보인다.")]
-        [SerializeField] private bool autoEnterAfterVerify = true;
+        // T-094: T-087 의 autoEnterAfterVerify(검증 뒤 바로 메인 씬 → 보드 위 타이틀에서 터치)는 없앴다.
+        // 터치는 로딩 화면에서 한 번만 받고, 터치 전에는 메인 씬(머지 보드)을 불러오지 않는다.
+        // 메인 씬 타이틀은 StartTouchHandoff 로 "이미 터치함" 을 받아 다시 뜨지 않는다 → 시작 터치는 여전히 1번.
 
         [Tooltip("터치 뒤 메인 씬을 불러오는 동안 문구")]
         [SerializeField] private string enterText = "마을로 가는 중…";
@@ -190,12 +191,6 @@ namespace CatMergeTown.Loading
                 case LoadingFlowState.WaitingForTouch:
                     view.HidePopup();
                     view.SetStage(string.Empty);
-                    if (autoEnterAfterVerify && Application.isPlaying)
-                    {
-                        view.ShowTouchPrompt(false);
-                        OnScreenTouched(); // 로딩바만 보이고 곧바로 들어간다
-                        break;
-                    }
                     if (view.TouchPrompt != null) view.TouchPrompt.text = touchPromptText;
                     view.ShowTouchPrompt(true);
                     break;
@@ -224,6 +219,7 @@ namespace CatMergeTown.Loading
 
         private void RequestSceneLoad()
         {
+            StartTouchHandoff.MarkTouched(); // 메인 씬 타이틀이 다시 터치를 받지 않게 (T-094)
             SceneLoadRequested?.Invoke(nextSceneBuildIndex);
             (SceneLoader ?? LoadScene)(nextSceneBuildIndex);
         }

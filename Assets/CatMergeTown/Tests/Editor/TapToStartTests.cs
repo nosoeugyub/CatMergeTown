@@ -80,6 +80,7 @@ namespace CatMergeTown.Tests
         {
             foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
             _cleanup.Clear();
+            StartTouchHandoff.Reset(); // T-094: 로딩 화면 터치 테스트가 남긴 "이미 터치함" 표시를 지운다
         }
 
         // ───────── 검증 결과 만들기 ─────────

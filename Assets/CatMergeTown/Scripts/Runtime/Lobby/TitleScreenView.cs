@@ -12,6 +12,7 @@ namespace CatMergeTown.Lobby
     /// T-066 (성엽님 결정 11-29): [시작] 버튼은 없앴다 — 터치 뒤 분기(첫 실행 → 오프닝, 아니면 저장 위치)는 그대로.
     /// 시작 위치 판단·복원은 GameSaveBootstrap(T-019) 이 이미 해 둔다 — 타이틀은 그 위를 덮을 뿐이다.
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 로비보다 위에 그린다.
+    /// T-094: 로딩 씬을 거쳐 들어오면 터치는 로딩 화면에서 이미 받았으므로 타이틀을 띄우지 않는다 (메인 씬을 바로 재생할 때만 뜬다).
     /// </summary>
     [DisallowMultipleComponent]
     public class TitleScreenView : MonoBehaviour
@@ -50,9 +51,19 @@ namespace CatMergeTown.Lobby
         /// <summary>화면을 터치해 타이틀을 닫았다.</summary>
         public event Action Started;
 
-        private void Awake()
+        private void Awake() => ShowOnLaunch();
+
+        /// <summary>
+        /// 앱 시작 시 타이틀을 띄울지 정한다. 로딩 화면에서 이미 "화면을 터치하여 시작" 을 눌렀으면(T-094 StartTouchHandoff)
+        /// 다시 띄우지 않는다 → 타이틀이 닫힌 상태이므로 첫 실행은 오프닝이 바로, 이후는 저장 위치가 바로 보인다.
+        /// 띄웠으면 true.
+        /// </summary>
+        public bool ShowOnLaunch()
         {
-            if (showOnLaunch) Show();
+            if (!showOnLaunch) return false;
+            if (CatMergeTown.Loading.StartTouchHandoff.Consume()) return false;
+            Show();
+            return true;
         }
 
         public void Show()
