@@ -209,6 +209,10 @@
 - EditMode 전체 실행이 끝나면 `Tests/Editor/V02CheckRecorder.cs` 가 영역별 통과/실패와 실패 테스트별 원인 작업 ID 를
   `QA/RunRecords/editmode_summary_T-077_latest.md` 와 점검표 §1 에 쓴다 (일부만 돌린 실행은 건너뜀).
 - 원인 작업 ID 표: `Tests/Editor/V02TestOwnership.cs` (테스트 클래스 → 영역·작업 ID). **새 테스트 클래스를 만들면 한 줄 추가** — 빠지면 `V02IntegrationCheckTests` 가 실패한다.
+- T-099 첫 실행 흐름(§3-7 N-1~N-11) 자동 에디터 플레이: `Scripts/Editor/CatMergeTownFirstFlowAutoPlay.cs`
+  (메뉴 **CatMergeTown → QA → First Flow - Auto Play N-1~N-11 (T-099)** 또는 배치 `-executeMethod CatMergeTown.Editor.CatMergeTownFirstFlowAutoPlay.RunBatch`, `-nographics`·`-quit` 없이).
+  실제 Loading → 메인 씬을 5번 플레이하고 `QA/RunRecords/first_flow_editor_play_latest.md` 와 점검표 §3-7 "에디터" 칸을 쓴다.
+  EditMode 전체 + 자동 플레이를 한 번에: `QA/run_T-099_checks.bat`.
 
 ## 구글 로그인 Android (T-057)
 - 설정 방법·구글 콘솔 준비물(패키지 이름·SHA-1): `Docs/T-057_구글로그인_설정방법.md`.
