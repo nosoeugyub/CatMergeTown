@@ -17,7 +17,9 @@ namespace CatMergeTown.Opening
     /// <summary>
     /// 오프닝 화면 (T-023, 콘텐츠 §2-3·§2-5, 컨셉 §4 최초 진입 "시작 화면 → 주인공과 첫 마을 상황 소개").
     /// - 첫 실행(OpeningRules.ShouldAutoPlay)이면 타이틀 화면 터치(T-066: 시작 버튼 없음) 다음에 재생한다. 재생을 시작할 때 저장본에 "봤음" 을 기록한다.
-    /// - 그 사이 GameSaveBootstrap 이 마을 1 보드를 이미 열어 두므로, 오프닝이 끝나거나 스킵하면 화면을 닫는 즉시 마을 1 이 보인다.
+    /// - T-095 시작 흐름(RunStartFlow, StartFlowRules): 터치 시작 → 첫 실행이면 인트로 → 로비, 이미 봤으면 인트로 없이 로비.
+    ///   오프닝이 끝나거나 SKIP 하면 로비(LobbyScreenView.ShowOnStart)를 연다. 마을 1 보드는 GameSaveBootstrap 이 뒤에 열어 두고,
+    ///   로비에서 마을 1 핀을 누르면 그 보드로 들어간다. 로비가 연결돼 있지 않으면 예전처럼 마을 1 보드가 보인다.
     /// - 장면마다 컷 그림이 있으면 그림을, 없으면 텍스트(배경색 + 글 + 선택 스탠딩)를 보여 준다 (볼륨 §5 컷 라인 1).
     /// - T-082: 컷마다 duration 만큼 자동 재생하고, 줌(zoomFrom→zoomTo)·흔들림(shake)·전환(Fade = 검은 화면에서 페이드인,
     ///   Dissolve = 앞 컷과 겹쳐 바뀜)·대사 줄 넘김·줄마다 표정을 OpeningTimeline 값대로 매 프레임 그린다.
@@ -25,11 +27,13 @@ namespace CatMergeTown.Opening
     ///   번개마다 천둥 효과음 자리(OpeningScript.thunderClip, 비면 소리 없이 넘어감). 둘 다 대사 상자 아래에 그린다.
     /// - 화면 탭으로 넘기기는 OpeningScript.Playback.tapAdvances 가 켜져 있을 때만 (결정 전 기본: 자동 재생만). [스킵] = 즉시 끝.
     /// - T-085: [스킵] 버튼은 0초부터(openingSkippable 일 때) 세이프에어리어(SafeAreaFitter) 안 오른쪽 위(앵커 1,1)에 ui_btn_secondary(Sliced)로 그린다.
-    ///   누르면 남은 컷을 건너뛰고 끝까지 봤을 때와 같은 종료 경로(OnPlayerFinished → 마을 1 보드 + 튜토리얼)를 탄다.
+    ///   누르면 남은 컷을 건너뛰고 끝까지 봤을 때와 같은 종료 경로(OnPlayerFinished → 로비, T-095)를 탄다.
     /// - T-084: useBoardBackground 컷(⑤)은 오프닝이 이어지는 보드 마을의 배경(BoardBackgroundSet, 보드 화면과 같은 에셋)을
     ///   보드 화면과 같은 방식(AspectRatioFitter Envelope + 덮개 색)으로 그린다. revealBoard 시각부터 오프닝 화면이 투명해져
     ///   같은 배경 위에 보드 화면(첫 생산기)이 드러나고, sparkle 시각에 첫 생산기(가장 먼저 놓인 생산기 조각) 자리에서
-    ///   fx_sparkle 을 재생한 뒤 닫힌다. 닫히면 로비를 거치지 않고 마을 1 보드 + 튜토리얼 1단계가 보인다 (ExitScreen 으로 확인).
+    ///   fx_sparkle 을 재생한 뒤 닫힌다.
+    ///   T-095: 로비가 연결돼 있으면 드러나는 아래 화면이 로비 지도다 (드러나기 시작할 때 로비를 연다 = 로비 전환 연출).
+    ///   이때 첫 생산기 반짝임은 하지 않고(대본 판 6 에서 컷 ⑤ sparkle 끔), 닫히면 로비가 보인다 (ExitScreen = Lobby).
     /// - T-062: 컷의 cast(캐릭터·위치·등장·퇴장·시작 표정)를 컷 층마다 OpeningCastView 로 그린다. 지금 대사 줄의 speakerId 캐릭터만
     ///   '말할 때'(통통), 나머지는 대기(숨쉬기). 줄의 expression 이 말하는 캐릭터 표정을 바꾼다. 그림은 OpeningScript.characters.
     ///   모든 움직임은 타임라인 시간으로 매 프레임 계산하고(트윈 없음), 끝·스킵하면 캐릭터를 끄고 기본 자세로 되돌린다.
@@ -124,7 +128,7 @@ namespace CatMergeTown.Opening
 
         /// <summary>
         /// 오프닝이 끝난 뒤 보이는 화면 (T-084). 끝나기 전·재생하지 않았으면 None.
-        /// 첫 실행에서는 VillageBoardTutorial (마을 1 머지 보드 + 튜토리얼 1단계).
+        /// 첫 실행에서는 Lobby (T-095). 로비가 연결돼 있지 않으면 VillageBoardTutorial (마을 1 머지 보드 + 튜토리얼 1단계).
         /// </summary>
         public OpeningExitScreen ExitScreen { get; private set; }
 
@@ -255,7 +259,7 @@ namespace CatMergeTown.Opening
         /// <summary>화면 탭으로 넘기기가 켜져 있다.</summary>
         public bool TapAdvances => Settings.tapAdvances;
 
-        /// <summary>오프닝이 끝났다 (인자 = 스킵했는가). 이때 화면은 이미 닫혀 마을 1 이 보인다.</summary>
+        /// <summary>오프닝이 끝났다 (인자 = 스킵했는가). 이때 화면은 이미 닫혀 로비(없으면 마을 1)가 보인다.</summary>
         public event Action<bool> Finished;
 
         private void Start()
@@ -265,7 +269,43 @@ namespace CatMergeTown.Opening
             if (lobby == null) lobby = FindObjectOfType<LobbyScreenView>();
             if (tutorial == null) tutorial = FindObjectOfType<TutorialGuideView>();
             if (boot == null || !boot.IsBooted) return;
-            TryAutoPlay();
+            RunStartFlow();
+        }
+
+        /// <summary>
+        /// 앱 시작 흐름 (T-095): 터치 시작 → 첫 실행이면 인트로(끝·SKIP 뒤 로비), 아니면 인트로 없이 로비.
+        /// 타이틀이 떠 있으면 화면 터치 뒤에 진행한다. 로비 화면이 없으면 보드 그대로 (예전 흐름).
+        /// </summary>
+        public StartFlowScreen RunStartFlow()
+        {
+            if (boot == null || !boot.IsBooted) return StartFlowScreen.None;
+            var next = StartFlowRules.AfterTouch(boot.Save.Data, boot.Plan, lobby != null);
+            switch (next)
+            {
+                case StartFlowScreen.Opening:
+                    TryAutoPlay();
+                    break;
+                case StartFlowScreen.Lobby:
+                    if (title != null && title.IsShown) title.Started += OnTitleStartedToLobby;
+                    else OpenLobby();
+                    break;
+            }
+            return next;
+        }
+
+        private void OnTitleStartedToLobby()
+        {
+            if (title != null) title.Started -= OnTitleStartedToLobby;
+            OpenLobby();
+        }
+
+        /// <summary>오프닝이 끝나면 로비로 간다 (로비 화면이 연결돼 있을 때).</summary>
+        private bool ExitsToLobby => lobby != null;
+
+        /// <summary>로비를 연다 (이미 열려 있으면 그대로). 보드는 뒤에 열려 있고, 마을 핀을 누르면 들어간다.</summary>
+        private void OpenLobby()
+        {
+            if (lobby != null && !lobby.IsShown) lobby.ShowOnStart();
         }
 
         /// <summary>첫 실행이면 오프닝을 예약(타이틀이 떠 있으면 화면 터치 뒤)하거나 바로 재생한다. 재생하지 않으면 false.</summary>
@@ -322,7 +362,7 @@ namespace CatMergeTown.Opening
             if (Player.IsFinished) OnPlayerFinished();
         }
 
-        /// <summary>[스킵]: 즉시 닫고 마을 1 로 간다.</summary>
+        /// <summary>[스킵]: 즉시 닫고 로비로 간다 (끝까지 봤을 때와 같은 경로).</summary>
         public bool Skip() => Player != null && Player.Skip();
 
         /// <summary>다음 대사 줄·장면으로 바로 넘긴다 (화면 탭은 tapAdvances 가 켜져 있을 때만 이것을 부른다).</summary>
@@ -386,6 +426,9 @@ namespace CatMergeTown.Opening
             if (_sparkleRt != null) _sparkleRt.gameObject.SetActive(false);
             ClearCast(); // T-062: 캐릭터를 끄고 기본 자세로 → 남는 애니메이션 없음
             if (_root != null) _root.gameObject.SetActive(false);
+            // T-095: 끝까지 봤든 SKIP 했든 다음 화면 = 로비 (StartFlowRules.AfterOpening)
+            bool skipped = Player != null && Player.WasSkipped;
+            if (StartFlowRules.AfterOpening(skipped, ExitsToLobby) == StartFlowScreen.Lobby) OpenLobby();
             ExitScreen = ResolveExitScreen();
             Finished?.Invoke(Player != null && Player.WasSkipped);
         }
@@ -537,12 +580,14 @@ namespace CatMergeTown.Opening
             _flash.color = fc;
             _flash.enabled = frame.FlashAlpha > 0f;
 
-            // 보드 드러남 (T-084): 컷 층·검은 바탕을 함께 투명하게 → 같은 배경 위의 보드 화면이 보인다.
+            // 아래 화면 드러남 (T-084 → T-095): 컷 층·검은 바탕을 함께 투명하게 한다.
+            // 로비가 연결돼 있으면 드러나기 시작할 때 오프닝 아래(정렬 50 < 95)에 로비를 열어 → 마을 풍경이 로비 지도로 바뀌는 전환.
+            if (frame.CoverAlpha < 1f && ExitsToLobby) OpenLobby();
             _stageGroup.alpha = frame.CoverAlpha;
             _background.color = new Color(0f, 0f, 0f, frame.CoverAlpha);
 
-            // 첫 생산기 반짝임 (T-084)
-            ApplySparkle(frame.SparkleProgress);
+            // 첫 생산기 반짝임 (T-084): 로비로 가는 흐름(T-095)에서는 보드가 보이지 않으므로 하지 않는다.
+            ApplySparkle(ExitsToLobby ? -1f : frame.SparkleProgress);
 
             ShowText(line);
         }
@@ -732,7 +777,11 @@ namespace CatMergeTown.Opening
 
         private void OnDestroy()
         {
-            if (title != null) title.Started -= OnTitleStarted;
+            if (title != null)
+            {
+                title.Started -= OnTitleStarted;
+                title.Started -= OnTitleStartedToLobby;
+            }
             if (_fallbackScript != null)
             {
                 if (Application.isPlaying) Destroy(_fallbackScript);

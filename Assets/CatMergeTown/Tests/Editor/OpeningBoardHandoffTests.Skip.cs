@@ -11,7 +11,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-085 완료 기준: 오프닝 SKIP 버튼 — 0초부터 보임(openingSkippable), 세이프에어리어 안 오른쪽 위(1,1) 앵커,
-    /// ui_btn_secondary Sliced, 아무 때나 스킵해도 끝까지 봤을 때와 같은 '마을 1 보드 + 튜토리얼 시작'.
+    /// ui_btn_secondary Sliced, 아무 때나 스킵해도 끝까지 봤을 때와 같은 다음 화면 (T-095: 로비).
     /// 화면 묶음(Launch)은 OpeningBoardHandoffTests.cs 의 것을 쓴다.
     /// </summary>
     public partial class OpeningBoardHandoffTests
@@ -120,8 +120,9 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(full.Opening.TryAutoPlay());
             PlayToEnd(full.Opening);
             string expected = ExitState(full);
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, full.Opening.ExitScreen, "끝까지 보면 마을 1 보드 + 튜토리얼");
-            Assert.AreEqual(TutorialStep.OrderIntro, full.Guide.Flow.Step);
+            Assert.AreEqual(OpeningExitScreen.Lobby, full.Opening.ExitScreen, "끝까지 보면 로비 (T-095)");
+            Assert.IsTrue(full.Lobby.IsShown);
+            Assert.AreEqual(TutorialStep.OrderIntro, full.Guide.Flow.Step, "뒤의 마을 1 보드는 튜토리얼 1단계에서 기다린다");
             Quit(full);
 
             // 0초, 컷 1(비·흔들림) 중, 컷 경계, 디졸브 중, 컷 5 보드 드러남·반짝임 중, 끝 직전

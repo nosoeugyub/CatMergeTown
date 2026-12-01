@@ -12,7 +12,7 @@ namespace CatMergeTown.Tests
     /// T-086 완료 기준: 출시 대본(Data/OpeningScript.asset) 기준 통합 확인.
     /// - 컷 1~4 그림이 모두 연결되어 있고 1080x1920 (규격표 §5 오프닝 컷, Art/Opening 임포트 규칙)
     /// - 에셋 TotalDuration 23초 ≤ 30초
-    /// - 처음 실행: 23초 재생 뒤 마을 1 보드 + 튜토리얼 1단계, 0·10·22초에 SKIP 해도 같은 화면
+    /// - 처음 실행: 23초 재생 뒤 로비 (T-095, 마을 1 핀 → 튜토리얼 1단계), 0·10·22초에 SKIP 해도 같은 화면
     /// - 컷 그림은 화면을 꽉 채운다 (Envelope) → 세로 화면 빈 띠 없음, 흔들림 컷도 가장자리가 비지 않음
     /// 화면 묶음(Launch)은 OpeningBoardHandoffTests.cs 의 것을 쓴다.
     /// </summary>
@@ -108,7 +108,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void ShippedOpening_FirstLaunch_Plays23Seconds_ThenVillage1Tutorial()
+        public void ShippedOpening_FirstLaunch_Plays23Seconds_ThenLobby()
         {
             _config.openingSkippable = true;
             var s = Launch(new MemorySaveStorage(), LoadShippedOpening());
@@ -119,9 +119,10 @@ namespace CatMergeTown.Tests
             PlayToEnd(s.Opening);
             Assert.AreEqual(23f, s.Opening.Player.Elapsed, 0.11f, "23초 재생 뒤 끝남");
 
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen, "다음 화면 = 마을 1 보드 + 튜토리얼");
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, "다음 화면 = 로비 (T-095)");
+            Assert.IsTrue(s.Lobby.IsShown, "로비");
+            Assert.IsTrue(s.Lobby.TapPin(Village1), "로비에서 마을 1 입장");
             Assert.AreEqual(Village1, s.View.VillageId);
-            Assert.IsFalse(s.Lobby.IsShown, "로비 없이");
             Assert.IsTrue(s.Guide.Flow != null && s.Guide.Flow.IsActive, "튜토리얼 진행 중");
             Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step, "튜토리얼 1단계");
             Quit(s);
@@ -146,7 +147,8 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(s.Opening.IsSkipButtonVisible, $"{t}초: SKIP 버튼 보임");
                 s.Opening.SkipButton.onClick.Invoke();
                 Assert.IsFalse(s.Opening.IsPlaying, $"{t}초: 스킵으로 끝남");
-                Assert.AreEqual(expected, ExitState(s), $"{t}초 SKIP → 끝까지 봤을 때와 같은 튜토리얼 시작 화면");
+                Assert.AreEqual(expected, ExitState(s), $"{t}초 SKIP → 끝까지 봤을 때와 같은 화면 (로비)");
+                Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, $"{t}초 SKIP → 로비");
                 Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step, $"{t}초 SKIP → 튜토리얼 1단계");
                 Quit(s);
             }

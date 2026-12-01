@@ -20,8 +20,9 @@ using Object = UnityEngine.Object;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// T-084 완료 기준: 오프닝 컷 5 = 마을 1 보드 배경(같은 에셋), 끝 무렵 첫 생산기 fx_sparkle,
-    /// 첫 실행에서 오프닝이 끝나면 로비 없이 '마을 1 머지 보드 + 튜토리얼 1단계', 두 번째 실행부터는 오프닝 없음.
+    /// T-084 완료 기준: 오프닝 컷 5 = 마을 1 보드 배경(같은 에셋), 두 번째 실행부터는 오프닝 없음.
+    /// T-095 로 흐름이 바뀜: 터치 시작 → (첫 실행) 인트로 → 로비. 끝까지 봐도·SKIP 해도 로비, 인트로를 본 뒤 재실행하면 바로 로비.
+    /// 컷 5 끝은 로비가 드러나는 전환이고 첫 생산기 반짝임은 로비가 없는 구성에서만 (대본에서 켰을 때) 동작한다.
     /// 실제 데이터 테이블 + 메모리 저장소로 보드 화면·기기 저장·로비·튜토리얼 안내·오프닝을 묶는다.
     /// </summary>
     public partial class OpeningBoardHandoffTests // T-085 스킵 버튼 테스트: OpeningBoardHandoffTests.Skip.cs
@@ -244,21 +245,27 @@ namespace CatMergeTown.Tests
         // ───────── 화면 흐름 ─────────
 
         [Test]
-        public void FirstLaunch_OpeningEnds_NextScreenIsVillage1BoardWithTutorialStart()
+        public void FirstLaunch_OpeningEnds_NextScreenIsLobby()
         {
             var s = Launch(new MemorySaveStorage(), NewScript(LoadShippedBackgrounds()));
-            Assert.AreEqual(StartLocation.Village, s.Boot.Plan.Location, "첫 실행 = 마을 시작 (로비 아님)");
+            Assert.AreEqual(StartLocation.Village, s.Boot.Plan.Location, "첫 실행 = 마을 1 보드를 뒤에 열어 둔다");
             Assert.IsFalse(s.Lobby.IsShown);
 
-            Assert.IsTrue(s.Opening.TryAutoPlay(), "첫 실행 → 오프닝 자동 재생");
+            Assert.AreEqual(StartFlowScreen.Opening, s.Opening.RunStartFlow(), "첫 실행 → 오프닝");
             Assert.IsTrue(s.Opening.IsPlaying);
+            Assert.IsFalse(s.Lobby.IsShown, "오프닝 중에는 아직 로비가 아니다");
             Assert.AreEqual(OpeningExitScreen.None, s.Opening.ExitScreen, "재생 중에는 아직 다음 화면이 없다");
 
             PlayToEnd(s.Opening);
 
             Assert.IsFalse(s.Opening.IsShown, "오프닝 화면 닫힘");
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen, "다음 화면 = 마을 1 머지 보드 + 튜토리얼");
-            Assert.IsFalse(s.Lobby.IsShown, "로비를 거치지 않는다");
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, "T-095: 다음 화면 = 로비");
+            Assert.IsTrue(s.Lobby.IsShown, "로비 월드맵이 보인다");
+            Assert.AreEqual(Village1, s.Lobby.TargetVillageId, "로비 카메라가 마을 1 핀을 비춘다");
+
+            // 로비에서 마을 1 핀 → 뒤에 열려 있던 마을 1 보드 + 튜토리얼 1단계
+            Assert.IsTrue(s.Lobby.TapPin(Village1), "마을 1 입장");
+            Assert.IsFalse(s.Lobby.IsShown);
             Assert.AreEqual(Village1, s.View.VillageId, "마을 1 보드");
             Assert.IsNotNull(s.View.Model);
             Assert.IsNotNull(s.Guide.Flow);
@@ -268,35 +275,75 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void FirstLaunch_SkippedOpening_AlsoGoesStraightToVillage1Tutorial()
+        public void FirstLaunch_SkippedOpening_NextScreenIsLobby()
         {
             var s = Launch(new MemorySaveStorage(), NewScript(LoadShippedBackgrounds()));
-            Assert.IsTrue(s.Opening.TryAutoPlay());
+            Assert.AreEqual(StartFlowScreen.Opening, s.Opening.RunStartFlow());
             s.Opening.Tick(2f);
-            Assert.IsTrue(s.Opening.Skip());
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen);
-            Assert.IsFalse(s.Lobby.IsShown);
-            Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step);
+            Assert.IsTrue(s.Opening.Skip(), "SKIP");
+            Assert.IsTrue(s.Opening.Player.WasSkipped);
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, "T-095: SKIP 해도 다음 화면 = 로비");
+            Assert.IsTrue(s.Lobby.IsShown);
+            Assert.IsTrue(s.Lobby.TapPin(Village1));
+            Assert.AreEqual(TutorialStep.OrderIntro, s.Guide.Flow.Step, "마을 1 입장 → 튜토리얼 1단계");
             Quit(s);
         }
 
         [Test]
-        public void SecondLaunch_NoOpening_KeepsOldFlow()
+        public void SecondLaunch_NoOpening_GoesToLobby()
         {
             var storage = new MemorySaveStorage();
             var first = Launch(storage, NewScript(LoadShippedBackgrounds()));
-            Assert.IsTrue(first.Opening.TryAutoPlay());
+            Assert.AreEqual(StartFlowScreen.Opening, first.Opening.RunStartFlow());
             PlayToEnd(first.Opening);
             Quit(first);
 
             var second = Launch(storage, NewScript(LoadShippedBackgrounds()));
             Assert.IsTrue(second.Boot.Save.Data.openingSeen, "저장 값: 오프닝 봤음");
-            Assert.IsFalse(second.Opening.TryAutoPlay(), "두 번째 실행 → 오프닝 없음");
-            Assert.IsFalse(second.Opening.IsShown);
+            Assert.AreEqual(StartFlowScreen.Lobby, second.Opening.RunStartFlow(), "두 번째 실행 → 인트로 없이 로비");
+            Assert.IsFalse(second.Opening.IsShown, "오프닝 없음");
             Assert.AreEqual(OpeningExitScreen.None, second.Opening.ExitScreen, "오프닝을 재생하지 않았다");
-            Assert.AreEqual(Village1, second.View.VillageId, "예전 흐름대로 저장된 마을 1 에서 이어 한다");
-            Assert.IsTrue(second.Boot.Plan.RestoreSavedVillage, "마을 저장본 복원");
+            Assert.IsTrue(second.Lobby.IsShown, "로비");
+            Assert.AreEqual(Village1, second.Lobby.TargetVillageId, "다음 마을 = 마을 1");
+
+            Assert.IsTrue(second.Lobby.TapPin(Village1), "마을 1 핀 → 저장된 마을 1 로 이어 한다");
+            Assert.AreEqual(Village1, second.View.VillageId);
+            Assert.IsNotNull(second.View.Model);
             Quit(second);
+        }
+
+        // ───────── 흐름 결정 규칙 (T-095) ─────────
+
+        [Test]
+        public void Rules_StartFlow_FirstRunOpeningThenLobby_SeenGoesStraightToLobby()
+        {
+            var firstPlan = new StartPlan(StartLocation.Village, Village1, false, null);
+            var fresh = new SaveData();
+            Assert.AreEqual(StartFlowScreen.Opening, StartFlowRules.AfterTouch(fresh, firstPlan, true), "첫 실행 → 인트로");
+            Assert.AreEqual(StartFlowScreen.Lobby, StartFlowRules.AfterOpening(false, true), "인트로 끝 → 로비");
+            Assert.AreEqual(StartFlowScreen.Lobby, StartFlowRules.AfterOpening(true, true), "SKIP → 로비");
+
+            var seen = new SaveData { openingSeen = true };
+            Assert.AreEqual(StartFlowScreen.Lobby, StartFlowRules.AfterTouch(seen, firstPlan, true), "인트로 본 뒤 → 바로 로비");
+            Assert.AreEqual(StartFlowScreen.Lobby,
+                StartFlowRules.AfterTouch(seen, new StartPlan(StartLocation.Village, Village1, true, null), true), "마을 저장본이 있어도 로비");
+            Assert.AreEqual(StartFlowScreen.Lobby,
+                StartFlowRules.AfterTouch(seen, new StartPlan(StartLocation.Lobby, "V02", false, null), true), "마을 완료 뒤 → 로비");
+
+            Assert.AreEqual(StartFlowScreen.Board, StartFlowRules.AfterOpening(false, false), "로비 화면이 없는 구성 → 보드 (예전 흐름)");
+            Assert.AreEqual(StartFlowScreen.Board, StartFlowRules.AfterTouch(seen, firstPlan, false));
+            Assert.AreEqual(StartFlowScreen.None, StartFlowRules.AfterTouch(null, firstPlan, true), "저장 없음");
+        }
+
+        [Test]
+        public void NoLobbyConnected_OpeningEnds_FallsBackToVillage1Tutorial()
+        {
+            var s = Launch(new MemorySaveStorage(), NewScript(LoadShippedBackgrounds()));
+            s.Opening.Lobby = null; // 로비 화면이 없는 구성
+            Assert.AreEqual(StartFlowScreen.Opening, s.Opening.RunStartFlow());
+            PlayToEnd(s.Opening);
+            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen, "로비가 없으면 예전처럼 마을 1 + 튜토리얼");
+            Quit(s);
         }
 
         // ───────── 타이틀 화면 터치 뒤 분기 (T-066: 시작 버튼 없음) ─────────
@@ -308,7 +355,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Title.IsShown, "타이틀이 먼저 뜬다");
             Assert.IsEmpty(s.Title.GetComponentsInChildren<UnityEngine.UI.Button>(true), "타이틀에 시작 버튼 없음");
 
-            Assert.IsTrue(s.Opening.TryAutoPlay(), "첫 실행 → 오프닝 예약");
+            Assert.AreEqual(StartFlowScreen.Opening, s.Opening.RunStartFlow(), "첫 실행 → 오프닝 예약");
             Assert.IsFalse(s.Opening.IsPlaying, "타이틀을 터치하기 전에는 재생하지 않는다");
 
             s.Title.TapArea.Tap(); // 화면 아무 곳 터치
@@ -316,26 +363,29 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Opening.IsPlaying, "첫 실행 → 오프닝 재생");
 
             PlayToEnd(s.Opening);
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen, "오프닝 뒤 마을 1 + 튜토리얼 (기존 흐름)");
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, "터치 시작 → 인트로 → 로비 (T-095)");
+            Assert.IsTrue(s.Lobby.IsShown);
             Quit(s);
         }
 
         [Test]
-        public void TitleTouch_SecondLaunch_NoOpening_SavedLocation()
+        public void TitleTouch_SecondLaunch_NoOpening_Lobby()
         {
             var storage = new MemorySaveStorage();
             var first = Launch(storage, NewScript(LoadShippedBackgrounds()));
-            Assert.IsTrue(first.Opening.TryAutoPlay());
+            Assert.AreEqual(StartFlowScreen.Opening, first.Opening.RunStartFlow());
             PlayToEnd(first.Opening);
             Quit(first);
 
             var second = Launch(storage, NewScript(LoadShippedBackgrounds()), withTitle: true);
-            Assert.IsFalse(second.Opening.TryAutoPlay(), "두 번째 실행 → 오프닝 없음");
+            Assert.AreEqual(StartFlowScreen.Lobby, second.Opening.RunStartFlow(), "두 번째 실행 → 인트로 없이 로비");
+            Assert.IsFalse(second.Lobby.IsShown, "타이틀을 터치하기 전에는 로비를 열지 않는다");
             second.Title.TapArea.Tap();
             Assert.IsFalse(second.Title.IsShown, "터치 → 타이틀 닫힘");
             Assert.IsFalse(second.Opening.IsPlaying, "터치해도 오프닝을 재생하지 않는다");
             Assert.IsFalse(second.Opening.IsShown);
-            Assert.AreEqual(Village1, second.View.VillageId, "저장된 마을 1 에서 이어 한다 (기존 분기)");
+            Assert.IsTrue(second.Lobby.IsShown, "터치 시작 다음 = 로비 (T-095)");
+            Assert.AreEqual(Village1, second.View.VillageId, "마을 1 보드는 뒤에 이어 하기 상태로 열려 있다");
             Quit(second);
         }
 
@@ -413,10 +463,31 @@ namespace CatMergeTown.Tests
         // ───────── 보드 드러남·첫 생산기 반짝임 ─────────
 
         [Test]
+        public void DefaultScript_Cut5_RevealsWithoutSparkle()
+        {
+            // T-095: 컷 5 끝은 로비 전환 → 아래 화면 드러남은 남기고 첫 생산기 반짝임은 뺐다.
+            var page = OpeningScript.DefaultPages()[4];
+            Assert.IsTrue(page.useBoardBackground, "마을 1 풍경 컷");
+            Assert.IsTrue(page.revealBoard, "아래 화면(로비) 드러남");
+            Assert.IsFalse(page.sparkle, "첫 생산기 반짝임 없음");
+            var tl = new OpeningTimeline(OpeningScript.DefaultPages(), 30f, new OpeningScript.Playback());
+            for (float t = 0f; t <= tl.Duration; t += 0.1f)
+                Assert.IsFalse(tl.Evaluate(t).IsSparkling, $"{t}초: 반짝임 없음");
+        }
+
+        /// <summary>반짝임 기능 자체(T-084)는 대본에서 켜면 그대로 동작한다.</summary>
+        private static List<OpeningScript.Page> PagesWithCut5Sparkle()
+        {
+            var pages = OpeningScript.DefaultPages();
+            pages[4].sparkle = true;
+            return pages;
+        }
+
+        [Test]
         public void Timeline_Cut5_RevealsBoardThenSparkles_BeforeEnd()
         {
             var settings = new OpeningScript.Playback();
-            var tl = new OpeningTimeline(OpeningScript.DefaultPages(), 30f, settings);
+            var tl = new OpeningTimeline(PagesWithCut5Sparkle(), 30f, settings);
             Assert.AreEqual(23f, tl.Duration, 1e-4f);
 
             for (float t = 0f; t < Cut5Start; t += 0.5f)
@@ -426,7 +497,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(f.IsSparkling, $"{t}초: 반짝임 없음");
             }
 
-            var page = OpeningScript.DefaultPages()[4];
+            var page = PagesWithCut5Sparkle()[4];
             float revealStart = Cut5Start + page.revealBoardAt;
             float sparkleStart = Cut5Start + page.sparkleAt;
             Assert.AreEqual(1f, tl.Evaluate(revealStart - 0.01f).CoverAlpha, 1e-3f);
@@ -443,9 +514,37 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void View_Cut5_SparklesOnFirstGenerator_ThenCloses()
+        public void View_Cut5_RevealsLobbyBeneath_NoSparkle_ThenLobby()
         {
             var s = Launch(new MemorySaveStorage(), NewScript(LoadShippedBackgrounds()));
+            Assert.IsTrue(s.Opening.TryAutoPlay());
+            var page = OpeningScript.DefaultPages()[4];
+            TickUntil(s.Opening, Cut5Start + page.revealBoardAt - 0.1f);
+            Assert.AreEqual(1f, s.Opening.CoverAlpha, 1e-4f, "드러나기 전에는 오프닝이 덮는다");
+            Assert.IsFalse(s.Lobby.IsShown, "아직 로비를 열지 않는다");
+
+            TickUntil(s.Opening, 0.4f);
+            Assert.Less(s.Opening.CoverAlpha, 1f, "드러나는 중");
+            Assert.IsTrue(s.Lobby.IsShown, "드러나기 시작할 때 오프닝 아래에 로비를 연다 (로비 전환 연출)");
+            Assert.IsTrue(s.Opening.IsPlaying);
+
+            TickUntil(s.Opening, 0.5f);
+            Assert.AreEqual(0f, s.Opening.CoverAlpha, 1e-3f, "로비 지도가 다 드러났다");
+            Assert.IsFalse(s.Opening.IsSparkleVisible, "보드가 보이지 않으므로 반짝임 없음");
+
+            PlayToEnd(s.Opening);
+            Assert.AreEqual(0, s.Opening.SparklePlayCount);
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen);
+            Quit(s);
+        }
+
+        [Test]
+        public void View_Cut5_SparklesOnFirstGenerator_ThenCloses_WhenNoLobby()
+        {
+            var script = NewScript(LoadShippedBackgrounds());
+            script.pages = PagesWithCut5Sparkle();
+            var s = Launch(new MemorySaveStorage(), script);
+            s.Opening.Lobby = null; // 로비가 없는 구성에서만 보드가 드러나고 반짝인다 (T-084 기능 유지)
             var generator = s.Opening.FindFirstGenerator();
             Assert.IsNotNull(generator, "마을 1 보드에 첫 생산기가 있다");
             Assert.IsTrue(generator.GetComponent<BoardPieceView>().Piece.IsGenerator);
@@ -479,7 +578,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Opening.TryAutoPlay());
             PlayToEnd(s.Opening);
             Assert.AreEqual(0, s.Opening.SparklePlayCount);
-            Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen);
+            Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen);
             Quit(s);
         }
     }

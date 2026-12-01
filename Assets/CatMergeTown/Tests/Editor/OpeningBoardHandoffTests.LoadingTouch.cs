@@ -9,7 +9,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-094: 로딩 화면에서 "화면을 터치하여 시작" 을 누르고 메인 씬에 들어왔을 때 —
-    /// 타이틀은 다시 뜨지 않고, 첫 실행이면 오프닝이 바로 1번, 이후에는 오프닝 없이 저장 위치로 간다.
+    /// 타이틀은 다시 뜨지 않고, 첫 실행이면 오프닝이 바로 1번(끝나면 로비), 이후에는 오프닝 없이 로비로 간다 (T-095).
     /// </summary>
     public partial class OpeningBoardHandoffTests
     {
@@ -44,7 +44,7 @@ namespace CatMergeTown.Tests
 
                 PlayToEnd(s.Opening);
                 Assert.AreEqual(1, finished, "오프닝은 1번");
-                Assert.AreEqual(OpeningExitScreen.VillageBoardTutorial, s.Opening.ExitScreen);
+                Assert.AreEqual(OpeningExitScreen.Lobby, s.Opening.ExitScreen, "인트로 → 로비 (T-095)");
                 Quit(s);
             }
             finally
@@ -54,7 +54,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void LoadingTouch_SecondLaunch_NoTitleAgain_NoOpening_SavedLocation()
+        public void LoadingTouch_SecondLaunch_NoTitleAgain_NoOpening_Lobby()
         {
             StartTouchHandoff.Reset();
             try
@@ -69,9 +69,10 @@ namespace CatMergeTown.Tests
                 var second = Launch(storage, NewScript(LoadShippedBackgrounds()));
                 var title = AttachLaunchTitle(second);
                 Assert.IsFalse(title.IsShown, "타이틀 다시 안 뜸");
-                Assert.IsFalse(second.Opening.TryAutoPlay(), "두 번째 실행 → 오프닝 없음");
+                Assert.AreEqual(StartFlowScreen.Lobby, second.Opening.RunStartFlow(), "두 번째 실행 → 오프닝 없이 로비");
                 Assert.IsFalse(second.Opening.IsShown);
-                Assert.AreEqual(Village1, second.View.VillageId, "저장 위치(마을 1)에서 이어 한다 (기존 분기)");
+                Assert.IsTrue(second.Lobby.IsShown, "터치 시작(로딩 화면) 다음 = 로비 (T-095)");
+                Assert.AreEqual(Village1, second.View.VillageId, "마을 1 보드는 뒤에 저장 위치로 열려 있다");
                 Quit(second);
             }
             finally

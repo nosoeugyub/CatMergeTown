@@ -24,7 +24,7 @@ namespace CatMergeTown.Opening
     public sealed class OpeningScript : ScriptableObject
     {
         /// <summary>DefaultPages 대본 판 번호. 에셋의 scriptVersion 이 이보다 낮으면 에디터 셋업이 대본을 새로 채운다.</summary>
-        public const int CurrentScriptVersion = 5; // 3 = T-083 컷 1 번개 시각 추가, 4 = T-084 컷 5 보드 배경·생산기 반짝임, 5 = T-062 컷 캐릭터(cast)·말하는 캐릭터·표정
+        public const int CurrentScriptVersion = 6; // 3 = T-083 컷 1 번개 시각 추가, 4 = T-084 컷 5 보드 배경·생산기 반짝임, 5 = T-062 컷 캐릭터(cast)·말하는 캐릭터·표정, 6 = T-095 컷 5 끝 = 로비 전환(반짝임 뺌)
 
         /// <summary>캐릭터 id (콘텐츠 §2-2).</summary>
         public const string MokaId = "PC01";
@@ -101,7 +101,7 @@ namespace CatMergeTown.Opening
             [Tooltip("켜면 컷 그림 대신 오프닝이 이어지는 마을의 보드 배경(BoardBackgroundSet)을 보드 화면과 같은 방식(꽉 채움 + 덮개)으로 그린다. 배경을 못 찾으면 cut 을 쓴다")]
             public bool useBoardBackground;
 
-            [Tooltip("켜면 revealBoardAt 초부터 Playback.boardRevealSec 동안 오프닝 화면이 투명해져 아래의 보드 화면(첫 생산기)이 드러난다")]
+            [Tooltip("켜면 revealBoardAt 초부터 Playback.boardRevealSec 동안 오프닝 화면이 투명해져 아래 화면이 드러난다 (T-095: 로비가 있으면 로비 지도, 없으면 보드)")]
             public bool revealBoard;
 
             [Tooltip("보드가 드러나기 시작하는 시각 (컷 시작 뒤 초). 컷 길이가 줄면 같은 비율로 당겨진다")]
@@ -295,12 +295,12 @@ namespace CatMergeTown.Opening
                     new Line { speaker = "보리", speakerId = BoriId, expression = ExpressionCue.Smile, text = "같이 마을을 고쳐 줄래?" },
                 },
             },
-            // ⑤ 마을 1 보드 배경으로 디졸브 → 보드 화면이 드러나고 첫 생산기 반짝임 → 끝나면 바로 튜토리얼 1단계 (T-084)
-            //   0~1초 디졸브, 1.2~1.8초 보드 드러남, 1.8~2.8초 반짝임, 3초 끝.
+            // ⑤ 마을 1 풍경(보드 배경)으로 디졸브 → 오프닝이 투명해지며 아래의 로비 지도가 드러남 → 끝나면 로비 (T-084 → T-095)
+            //   0~1초 디졸브, 1.2~1.8초 로비 드러남, 3초 끝. 첫 생산기 반짝임은 보드가 보이지 않으므로 뺐다 (T-095).
             new Page
             {
                 speaker = "", text = "", duration = 3f, transitionIn = OpeningTransition.Dissolve,
-                useBoardBackground = true, revealBoard = true, revealBoardAt = 1.2f, sparkle = true, sparkleAt = 1.8f,
+                useBoardBackground = true, revealBoard = true, revealBoardAt = 1.2f, sparkle = false, sparkleAt = 1.8f,
             },
         };
 
