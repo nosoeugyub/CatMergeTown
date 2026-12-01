@@ -60,7 +60,7 @@ namespace CatMergeTown.Opening
         [Header("배치")]
         [Tooltip("캐릭터를 세우는 영역 (화면 비율). 아래 y = 반신 잘림선(허리, 대사 상자 바로 위). " +
                  "T-093: 캐릭터 크기·보이는 높이는 반신 규칙(HalfBodyPortrait, 주문 카드 손님과 같은 값)을 따르므로 areaMax·width 는 쓰지 않는다")]
-        public Vector2 areaMin = new Vector2(0f, 0.26f);
+        public Vector2 areaMin = new Vector2(0f, 0.17f); // = OpeningView.BoxTop (대사 상자 위 끝)
         public Vector2 areaMax = new Vector2(1f, 0.66f);
 
         [Tooltip("T-093 이후 쓰지 않음 (반신 규칙 HalfBodyPortrait.Size 를 쓴다). 예전 값 호환용")]

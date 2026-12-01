@@ -386,4 +386,5 @@ def main():
             bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "village01.blend"))
 
 
-main()
+if __name__ == "__main__":  # lobby_world.py 에서 import 해서 부품으로도 쓴다
+    main()

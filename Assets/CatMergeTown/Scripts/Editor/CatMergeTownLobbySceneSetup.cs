@@ -25,12 +25,14 @@ namespace CatMergeTown.Editor
         private const string AutoSessionKey = "CatMergeTown.LobbySceneChecked";
         private const string ArtRoot = "Assets/CatMergeTown/Art/";
 
-        // 마을 핀 위치 = lobby_map.png 위 핀 끝 (T-037 lobby_map_example.png 의 핀 배치 기준, 왼쪽 아래 0,0).
-        // V01 바닷가 빵집 마을 = 왼쪽 아래 항구, V02 과수원 언덕 마을 = 가운데 사과나무 언덕.
+        // 로비 지도 = 큰 섬 하나에 구역별 마을 (Tools/Blender/island_world.py → Art/Lobby/lobby_world.png, 끌어서 둘러본다).
+        // 마을 핀 위치 = 렌더할 때 계산한 구역 중심 (lobby_pins.txt, 왼쪽 아래 0,0). 남쪽 해안 = 마을 1 빵집 항구, 동쪽 언덕 = 마을 2 과수원.
+        // 예전 손그림 지도는 Lobby/lobby_map (핀: V01 0.174,0.365 / V02 0.41,0.517).
+        private const string MapArt = "Lobby/lobby_world";
         private static readonly (string id, Vector2 pos)[] DefaultPins =
         {
-            ("V01", new Vector2(0.174f, 0.365f)),
-            ("V02", new Vector2(0.410f, 0.517f)),
+            ("V01", new Vector2(0.498f, 0.358f)),
+            ("V02", new Vector2(0.829f, 0.456f)),
         };
 
         // 기기 저장 셋업(delayCall 5번) 다음에 실행한다.
@@ -99,7 +101,7 @@ namespace CatMergeTown.Editor
                 relink = true;
             }
 
-            if (relink || layout.mapSprite == null) layout.mapSprite = Load("Lobby/lobby_map");
+            if (relink || layout.mapSprite == null) layout.mapSprite = Load(MapArt);
             if (relink || layout.pinOpen == null) layout.pinOpen = Load("Lobby/pin_now");
             if (relink || layout.pinCompleted == null) layout.pinCompleted = Load("Lobby/pin_done");
             if (relink || layout.pinLocked == null) layout.pinLocked = Load("Lobby/pin_lock");

@@ -196,7 +196,43 @@ namespace CatMergeTown.Augments
             bool show = !string.IsNullOrEmpty(text);
             _guide.text = show ? text : "";
             _guide.gameObject.SetActive(show);
-            _cardArea.anchorMin = new Vector2(0.02f, show ? 0.22f : 0.13f);
+            ApplyPanelLayout();
+        }
+
+        /// <summary>
+        /// 팝업 크기: 화면 전체 높이였던 것을 내용에 맞게 줄인다 (플레이테스트: 세로가 너무 길다 → 절반 정도).
+        /// 뒤에는 항상 어두운 덮개(Dim). 입장 미리보기가 있을 때만 더 길게.
+        /// </summary>
+        private void ApplyPanelLayout()
+        {
+            if (_panel == null) return;
+            bool preview = _preview != null && _preview.gameObject.activeSelf;
+            bool guide = _guide != null && _guide.gameObject.activeSelf;
+            float h = preview ? 0.8f : guide ? 0.56f : 0.5f;
+            _panel.anchorMin = new Vector2(0.03f, 0.5f - h * 0.5f);
+            _panel.anchorMax = new Vector2(0.97f, 0.5f + h * 0.5f);
+            _panel.offsetMin = _panel.offsetMax = Vector2.zero;
+            if (preview)
+            {
+                SetAnchors(_title.rectTransform, 0.05f, 0.93f, 0.95f, 0.99f);
+                SetAnchors((RectTransform)_reroll.transform, 0.28f, 0.03f, 0.72f, 0.1f);
+                SetAnchors(_guide.rectTransform, 0.04f, 0.11f, 0.96f, 0.21f);
+                SetAnchors(_cardArea, 0.02f, guide ? 0.22f : 0.13f, 0.98f, 0.64f);
+            }
+            else
+            {
+                SetAnchors(_title.rectTransform, 0.05f, 0.88f, 0.95f, 0.98f);
+                SetAnchors((RectTransform)_reroll.transform, 0.28f, 0.03f, 0.72f, 0.14f);
+                SetAnchors(_guide.rectTransform, 0.04f, 0.15f, 0.96f, 0.28f);
+                SetAnchors(_cardArea, 0.02f, guide ? 0.29f : 0.17f, 0.98f, 0.87f);
+            }
+        }
+
+        private static void SetAnchors(RectTransform rt, float x0, float y0, float x1, float y1)
+        {
+            rt.anchorMin = new Vector2(x0, y0);
+            rt.anchorMax = new Vector2(x1, y1);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
         public Color GetBranchColor(AugmentBranch branch)
@@ -512,7 +548,7 @@ namespace CatMergeTown.Augments
         {
             bool show = info != null;
             _preview.gameObject.SetActive(show);
-            _cardArea.anchorMax = new Vector2(0.98f, show ? 0.64f : 0.9f);
+            ApplyPanelLayout();
             PreviewGeneratorViews.Clear();
             PreviewOrderViews.Clear();
             Clear(_previewGens);

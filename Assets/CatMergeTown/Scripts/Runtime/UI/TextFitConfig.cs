@@ -124,7 +124,7 @@ namespace CatMergeTown.UI
             new TextFitRule(TextSlots.InventoryBarLabel, 18f, 30f),
             new TextFitRule(TextSlots.TutorialText, 18f, 32f),
             new TextFitRule(TextSlots.DialogueLine, 18f, 32f),
-            new TextFitRule(TextSlots.OpeningBody, 18f, 32f),
+            new TextFitRule(TextSlots.OpeningBody, 24f, 32f), // 규격 최대 32. 최소를 올려 상자(13%)에 비해 글자가 작아지지 않게
         };
     }
 

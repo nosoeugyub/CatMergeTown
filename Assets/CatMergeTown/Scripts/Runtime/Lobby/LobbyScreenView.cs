@@ -8,6 +8,7 @@ using CatMergeTown.Save;
 using CatMergeTown.Villages;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CatMergeTown.Lobby
@@ -438,6 +439,43 @@ namespace CatMergeTown.Lobby
         }
 
         /// <summary>
+        /// 손가락으로 끌어 섬을 둘러본다 (가십하버 홈처럼). delta = 화면 픽셀. 카메라 연출 중에는 무시.
+        /// </summary>
+        public void PanBy(Vector2 screenDelta)
+        {
+            if (IsCameraMoving || _mapContent == null) return;
+            var canvas = _root != null ? _root.GetComponentInParent<Canvas>() : null;
+            float scale = canvas != null && canvas.rootCanvas != null ? canvas.rootCanvas.scaleFactor : 1f;
+            var size = _mapContent.sizeDelta;
+            if (size.x <= 0f || size.y <= 0f) return;
+            var d = screenDelta / Mathf.Max(0.0001f, scale);
+            var cam = CameraPosition - new Vector2(d.x / size.x, d.y / size.y);
+            // 지도 가장자리 밖으로 끌려 가지 않게 카메라 범위를 제한한다 (밖으로 쌓이면 되돌릴 때 한참 끌어야 한다)
+            var vp = _viewport != null ? _viewport.rect.size : size;
+            float hx = Mathf.Max(0f, (size.x - vp.x) * 0.5f) / size.x;
+            float hy = Mathf.Max(0f, (size.y - vp.y) * 0.5f) / size.y;
+            cam.x = Mathf.Clamp(cam.x, 0.5f - hx, 0.5f + hx);
+            cam.y = Mathf.Clamp(cam.y, 0.5f - hy, 0.5f + hy);
+            CameraPosition = cam;
+            ApplyCamera();
+        }
+
+        /// <summary>지도 끌기 입력 (지도 그림이 받은 드래그를 로비에 넘긴다).</summary>
+        private sealed class MapDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
+        {
+            public LobbyScreenView Owner;
+            private Vector2 _last;
+            public void OnBeginDrag(PointerEventData e) => _last = e.position;
+            public void OnDrag(PointerEventData e)
+            {
+                // 이동량은 위치 차이로 계산한다 (입력 모듈마다 delta 를 채우는 방식이 달라도 같게 움직이도록)
+                var d = e.position - _last;
+                _last = e.position;
+                Owner?.PanBy(d);
+            }
+        }
+
+        /// <summary>
         /// 지도 그림 크기: 너비 = 화면 너비 × mapZoom (LobbyLayout). 세로가 긴 화면(20:9 등)에서 지도 높이가 화면보다 낮으면
         /// 비율을 지키며 키워 위아래까지 덮는다 (T-049: 지도 밖 빈 바탕이 보이지 않게). aspect = 높이 / 너비.
         /// </summary>
@@ -473,7 +511,8 @@ namespace CatMergeTown.Lobby
             _mapContent.sizeDelta = new Vector2(2160f, 2160f);
             _mapImage = CmtImage.CreateIconImage(AdUi.Stretch("Map", _mapContent), layout != null ? layout.mapSprite : null,
                 new Color(0.95f, 0.9f, 0.7f)); // 지도: 비율 유지
-            _mapImage.raycastTarget = false;
+            _mapImage.raycastTarget = true; // 끌기 입력을 받는다 (핀 버튼은 그대로 눌린다)
+            _viewport.gameObject.AddComponent<MapDrag>().Owner = this;
 
             // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)
             var guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));

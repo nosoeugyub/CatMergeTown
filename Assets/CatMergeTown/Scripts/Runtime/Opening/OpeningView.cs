@@ -45,6 +45,9 @@ namespace CatMergeTown.Opening
     public class OpeningView : MonoBehaviour
     {
         public const string RootName = "OpeningRoot";
+
+        /// <summary>대사 상자 위 끝 (화면 비율). 캐릭터 반신 잘림선(CharacterMotionSettings.areaMin.y)과 같아야 한다.</summary>
+        public const float BoxTop = 0.17f;
         public const string BackdropName = "Backdrop";
 
         [SerializeField] private GameSaveBootstrap boot;
@@ -692,12 +695,13 @@ namespace CatMergeTown.Opening
             _sparkleRt.gameObject.SetActive(false);
 
             // 대사 상자
-            var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.26f));
+            // 대사 상자: 화면 높이 13% (마을 대사 창과 비슷한 비율). 22% 일 때 상자만 크고 글자는 작아 보였다 (플레이테스트).
+            var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, BoxTop));
             var boxImg = AdUi.Image(box, script != null ? script.textBoxSprite : null, new Color(1f, 0.97f, 0.90f, 0.95f));
             boxImg.raycastTarget = false;
-            _speaker = AdUi.Text(AdUi.Rect("Speaker", box, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f)),
-                "", 48, new Color(0.55f, 0.35f, 0.2f), TextAnchor.MiddleLeft);
-            _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.72f)),
+            _speaker = AdUi.Text(AdUi.Rect("Speaker", box, new Vector2(0.05f, 0.66f), new Vector2(0.95f, 0.94f)),
+                "", 38, new Color(0.55f, 0.35f, 0.2f), TextAnchor.MiddleLeft);
+            _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(0.05f, 0.1f), new Vector2(0.95f, 0.66f)),
                 "", 54, new Color(0.25f, 0.2f, 0.18f), TextAnchor.MiddleLeft);
             CmtText.Fit(_body, TextSlots.OpeningBody);
 

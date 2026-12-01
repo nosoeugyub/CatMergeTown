@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb1c618b43dc1384f853815dc6cb039f, type: 3}
   m_Name: LobbyLayout
   m_EditorClassIdentifier: 
-  mapSprite: {fileID: 21300000, guid: 74ade967213f16549bdbdc1ff28522db, type: 3}
+  mapSprite: {fileID: 21300000, guid: 46fa84d97f8842a39a07fe6c2af4ed29, type: 3}
   pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
   pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
   pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
@@ -21,9 +21,9 @@ MonoBehaviour:
   backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
   pins:
   - villageId: V01
-    mapPosition: {x: 0.174, y: 0.365}
+    mapPosition: {x: 0.498, y: 0.358}
   - villageId: V02
-    mapPosition: {x: 0.41, y: 0.517}
+    mapPosition: {x: 0.829, y: 0.456}
   guideSprite: {fileID: 21300000, guid: 6c612f578ea30744e947b85aba214dcb, type: 3}
   guideName: "\uB098\uBE44"
   comingSoonText: "\uB2E4\uC74C \uB9C8\uC744 \uC900\uBE44 \uC911"
