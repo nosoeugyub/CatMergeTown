@@ -505,13 +505,15 @@ namespace CatMergeTown.Lobby
                 }
                 CmtImage.ApplyIcon(pin.Image, sprite, fallback); // 마을 핀: Simple + Preserve Aspect
                 pin.Button.interactable = state == LobbyPinState.Open && !moving && (layout == null || layout.pinsEnterVillage);
+                // 핀으로 들어가지 않는 섬 홈(가십하버식)에서는 열린 마을 핀·이름표를 숨긴다 (퀘스트 말풍선과 겹치지 않게)
+                pin.Rect.gameObject.SetActive(layout == null || layout.pinsEnterVillage || state != LobbyPinState.Open);
             }
 
             bool comingSoon = TargetVillageId == null;
             _comingSoon.gameObject.SetActive(comingSoon);
             _comingSoonText.text = layout != null ? layout.comingSoonText : "다음 마을 준비 중";
 
-            _bubble.gameObject.SetActive(!comingSoon);
+            _bubble.gameObject.SetActive(!comingSoon && (layout == null || layout.guideMapPosition.x < 0f)); // 섬 위 나비는 말풍선 없이 (가십하버처럼 장면 안 캐릭터만)
             if (!comingSoon) _bubbleText.text = layout != null && layout.guideMapPosition.x >= 0f ? VillageName(TargetVillageId) + "에 가 보자!" : VillageName(TargetVillageId);
         }
 
@@ -638,6 +640,7 @@ namespace CatMergeTown.Lobby
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
             CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
+            if (guideOnMap) nameTag.gameObject.SetActive(false); // 섬 위 나비는 이름표 없이 (주민들처럼 장면 안 캐릭터)
 
             // 말풍선은 나비(Guide, 오른쪽 끝 0.40) 오른쪽에 둔다 — 겹치지 않게 (T-049)
             if (guideOnMap)

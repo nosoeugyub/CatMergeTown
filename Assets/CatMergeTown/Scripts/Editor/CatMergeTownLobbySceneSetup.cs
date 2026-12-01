@@ -25,7 +25,7 @@ namespace CatMergeTown.Editor
         private const string AutoSessionKey = "CatMergeTown.LobbySceneChecked";
         private const string ArtRoot = "Assets/CatMergeTown/Art/";
 
-        // 로비 지도 = 강으로 나뉜 5지역·최대 20마을 섬 (Tools/Blender/island_b.py → Art/Lobby/lobby_world.png, 끌어서 둘러본다).
+        // 로비 지도 = 강으로 나뉜 5지역·최대 20마을 섬 (Tools/Blender/island_b.py → Art/Lobby/lobby_world.jpg 8192, 끌어서 둘러본다).
         // 마을 핀 위치 = 렌더할 때 계산한 구역 중심 (lobby_pins.txt, 왼쪽 아래 0,0). 남쪽 해안 = 마을 1 빵집 항구, 동쪽 언덕 = 마을 2 과수원.
         // 예전 손그림 지도는 Lobby/lobby_map (핀: V01 0.174,0.365 / V02 0.41,0.517).
         private const string MapArt = "Lobby/lobby_world";
