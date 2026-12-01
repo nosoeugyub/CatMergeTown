@@ -16,6 +16,8 @@ namespace CatMergeTown.Editor
     /// - 캔버스 바로 아래 전체 화면 오브젝트 Opening(OpeningView). 화면은 플레이 시 코드가 만든다.
     /// - OpeningScript: 안 A 5컷 대본(T-081) + 컷 그림(Art/Opening·보드 배경)·보리 표정. 그림 파일이 없으면 그 장면은 텍스트로 나온다.
     ///   에셋의 대본 판(scriptVersion)이 오래되었으면 에디터를 열 때 새 대본으로 바꾼다.
+    /// - T-062: 캐릭터 그림 세트(Data/CharacterSpriteSet.asset)를 Art/Characters 파일 이름({id}_{이름}_{표정})으로 채워 대본에 연결한다.
+    ///   컷의 cast·speakerId·expression 은 DefaultPages 대본 판 5 에 들어 있다.
     /// 에디터를 열 때 한 번 자동으로 확인한다 (마을 완료 화면 셋업 다음).
     /// </summary>
     [InitializeOnLoad]
@@ -165,6 +167,9 @@ namespace CatMergeTown.Editor
                 if (page != null && page.useBoardBackground && page.cut != null && CatMergeTownAddressablesUsage.IsRuntimeLoaded(page.cut))
                     page.cut = null;
             if (relink || asset.sparkleSprite == null) asset.sparkleSprite = Load(SparklePath);
+            // 캐릭터 스탠딩 애니메이션 (T-062): 컷 cast 의 캐릭터·표정 → Art/Characters 그림
+            if (relink || asset.characters == null) asset.characters = EnsureCharacterSet();
+            if (asset.characterMotion == null) asset.characterMotion = new CharacterMotionSettings();
 
             if (relink || asset.textBoxSprite == null) asset.textBoxSprite = Load("UI/ui_panel");
             if (relink || asset.buttonSprite == null) asset.buttonSprite = Load("UI/ui_btn_secondary");
@@ -176,6 +181,67 @@ namespace CatMergeTown.Editor
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             return asset;
+        }
+
+        // ───────── 캐릭터 스프라이트 세트 (T-062) ─────────
+
+        public const string CharacterSetPath = CatMergeTownDataAssets.DataFolder + "/CharacterSpriteSet.asset";
+        public const string CharactersFolder = ArtRoot + "Characters";
+
+        /// <summary>그림 파일 이름 규칙: {id}_{이름}_{표정}.png (예: PC01_모카_놀람, N01_보리_웃음).</summary>
+        private static readonly System.Text.RegularExpressions.Regex CharacterFile =
+            new System.Text.RegularExpressions.Regex("^(PC\\d+|N\\d+)_(.+)_([^_]+)$");
+
+        /// <summary>
+        /// Data/CharacterSpriteSet.asset 을 만들거나 열고 Art/Characters 그림으로 다시 채운다.
+        /// 파일 이름 끝 표정 글자(기본·웃음·놀람·곤란)를 모르면 경고만 남기고 건너뛴다.
+        /// </summary>
+        [MenuItem("CatMergeTown/Setup/Relink Character Sprites")]
+        public static void RelinkCharacterSpritesMenu()
+        {
+            var set = EnsureCharacterSet();
+            Selection.activeObject = set;
+            Debug.Log($"[CatMergeTown] 캐릭터 그림 세트: {set.characters.Count}명 ({CharacterSetPath})");
+        }
+
+        public static CharacterSpriteSet EnsureCharacterSet()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<CharacterSpriteSet>(CharacterSetPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<CharacterSpriteSet>();
+                AssetDatabase.CreateAsset(set, CharacterSetPath);
+            }
+            set.characters = new System.Collections.Generic.List<CharacterSpriteSet.Entry>();
+            var guids = AssetDatabase.IsValidFolder(CharactersFolder)
+                ? AssetDatabase.FindAssets("t:Sprite", new[] { CharactersFolder })
+                : new string[0];
+            var paths = new System.Collections.Generic.List<string>();
+            foreach (var g in guids) paths.Add(AssetDatabase.GUIDToAssetPath(g));
+            paths.Sort(System.StringComparer.Ordinal);
+            foreach (var path in paths)
+            {
+                var m = CharacterFile.Match(System.IO.Path.GetFileNameWithoutExtension(path));
+                if (!m.Success) continue;
+                if (!CharacterExpressions.TryParseSuffix(m.Groups[3].Value, out var expression))
+                {
+                    Debug.LogWarning($"[CatMergeTown] 캐릭터 그림 표정 글자를 모른다 (기본·웃음·놀람·곤란): {path}");
+                    continue;
+                }
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sprite == null) continue;
+                string id = m.Groups[1].Value;
+                var entry = set.Find(id);
+                if (entry == null)
+                {
+                    entry = new CharacterSpriteSet.Entry { characterId = id, displayName = m.Groups[2].Value };
+                    set.characters.Add(entry);
+                }
+                entry.Set(expression, sprite);
+            }
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+            return set;
         }
 
         /// <summary>오프닝 컷 규격 (규격표 §5): 세로 전체 화면 1080 x 1920.</summary>

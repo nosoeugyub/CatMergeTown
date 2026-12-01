@@ -30,6 +30,9 @@ namespace CatMergeTown.Opening
     ///   보드 화면과 같은 방식(AspectRatioFitter Envelope + 덮개 색)으로 그린다. revealBoard 시각부터 오프닝 화면이 투명해져
     ///   같은 배경 위에 보드 화면(첫 생산기)이 드러나고, sparkle 시각에 첫 생산기(가장 먼저 놓인 생산기 조각) 자리에서
     ///   fx_sparkle 을 재생한 뒤 닫힌다. 닫히면 로비를 거치지 않고 마을 1 보드 + 튜토리얼 1단계가 보인다 (ExitScreen 으로 확인).
+    /// - T-062: 컷의 cast(캐릭터·위치·등장·퇴장·시작 표정)를 컷 층마다 OpeningCastView 로 그린다. 지금 대사 줄의 speakerId 캐릭터만
+    ///   '말할 때'(통통), 나머지는 대기(숨쉬기). 줄의 expression 이 말하는 캐릭터 표정을 바꾼다. 그림은 OpeningScript.characters.
+    ///   모든 움직임은 타임라인 시간으로 매 프레임 계산하고(트윈 없음), 끝·스킵하면 캐릭터를 끄고 기본 자세로 되돌린다.
     /// 화면은 플레이 시 코드가 만든다. 별도 Canvas(sortingOrder)로 보드·로비·완료 화면보다 위, 타이틀보다 아래에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -61,6 +64,7 @@ namespace CatMergeTown.Opening
             public CanvasGroup Group;
             public Image Backdrop, Cut, Dim, Portrait;
             public AspectRatioFitter CutFitter;
+            public OpeningCastView Cast; // T-062 캐릭터 스탠딩 애니메이션
         }
 
         private RectTransform _root, _stage, _textBox, _sparkleRt;
@@ -165,9 +169,59 @@ namespace CatMergeTown.Opening
 
         public string CurrentText => _body != null ? _body.text : null;
 
-        /// <summary>지금 보여 주는 스탠딩(표정). 없으면 null.</summary>
-        public Sprite CurrentPortrait =>
-            _curLayer != null && _curLayer.PortraitRt.gameObject.activeSelf ? _curLayer.Portrait.sprite : null;
+        /// <summary>
+        /// 지금 보여 주는 스탠딩(표정). 없으면 null.
+        /// T-062: 컷에 캐릭터(cast)가 있으면 지금 말하는 캐릭터의 그림 (아무도 말하지 않으면 null).
+        /// </summary>
+        public Sprite CurrentPortrait
+        {
+            get
+            {
+                if (_curLayer == null) return null;
+                var page = Player?.CurrentPage;
+                if (page != null && page.HasCast)
+                {
+                    var id = Player.CurrentLine?.speakerId;
+                    return string.IsNullOrEmpty(id) ? null : _curLayer.Cast.SpriteOf(id);
+                }
+                return _curLayer.PortraitRt.gameObject.activeSelf ? _curLayer.Portrait.sprite : null;
+            }
+        }
+
+        // ───────── 캐릭터 애니메이션 (T-062) ─────────
+
+        /// <summary>캐릭터 id·표정 → 그림 (대본 에셋의 characters). 없으면 null → 캐릭터를 그리지 않는다.</summary>
+        public CharacterSpriteSet Characters => script != null ? script.characters : null;
+
+        /// <summary>캐릭터 애니메이션 값 (대본 에셋이 없으면 기본값).</summary>
+        public CharacterMotionSettings CharacterMotion =>
+            script != null && script.characterMotion != null ? script.characterMotion : OpeningCast.DefaultSettings;
+
+        /// <summary>지금 컷에서 보이는 캐릭터 모습 (BuildUi 전에는 빈 목록).</summary>
+        public IReadOnlyList<CharacterPose> CurrentCast =>
+            _curLayer != null ? _curLayer.Cast.Poses : (IReadOnlyList<CharacterPose>)Array.Empty<CharacterPose>();
+
+        /// <summary>지금 컷의 캐릭터 동작 (안 보이면 null).</summary>
+        public CharacterAction? CharacterActionOf(string characterId) =>
+            _curLayer != null && _curLayer.Cast.TryGetPose(characterId, out var p) ? p.Action : (CharacterAction?)null;
+
+        /// <summary>지금 컷에서 그 캐릭터에 그린 그림 (안 보이면 null).</summary>
+        public Sprite CharacterSpriteOf(string characterId) => _curLayer != null ? _curLayer.Cast.SpriteOf(characterId) : null;
+
+        /// <summary>지금 컷에서 그 캐릭터 칸 (안 보이면 null).</summary>
+        public RectTransform CharacterRectOf(string characterId) => _curLayer != null ? _curLayer.Cast.RectOf(characterId) : null;
+
+        /// <summary>앞·지금 컷 층에서 화면에 켜진 캐릭터 수.</summary>
+        public int VisibleCharacterCount =>
+            (_curLayer != null ? _curLayer.Cast.VisibleCount : 0) + (_prevLayer != null ? _prevLayer.Cast.VisibleCount : 0);
+
+        /// <summary>앞·지금 컷 층에서 기본 자세가 아닌(움직이는 중·켜짐·트윈) 캐릭터 칸 수. 오프닝이 끝나면 0 (남는 애니메이션 없음).</summary>
+        public int AnimatingCharacterSlotCount =>
+            (_curLayer != null ? _curLayer.Cast.DirtySlotCount : 0) + (_prevLayer != null ? _prevLayer.Cast.DirtySlotCount : 0);
+
+        /// <summary>앞 컷 층(디졸브 중)에서 보이는 캐릭터 모습.</summary>
+        public IReadOnlyList<CharacterPose> PrevCast =>
+            _prevLayer != null ? _prevLayer.Cast.Poses : (IReadOnlyList<CharacterPose>)Array.Empty<CharacterPose>();
 
         /// <summary>지금 컷 층의 확대 배율·알파, 흔들림 오프셋 (테스트·디버그용).</summary>
         public float CurrentScale => _curLayer != null ? _curLayer.Root.localScale.x : 1f;
@@ -244,6 +298,7 @@ namespace CatMergeTown.Opening
                 : OpeningScript.DefaultPages();
 
             BuildUi();
+            ClearCast(); // 다시 보기: 앞 재생의 캐릭터 자세를 남기지 않는다 (T-062)
             ExitScreen = OpeningExitScreen.None;
             _sparkleTarget = null;
             _wasSparkling = false;
@@ -319,6 +374,7 @@ namespace CatMergeTown.Opening
             if (_rain != null) _rain.SetVisible(false);
             if (_flash != null) _flash.enabled = false;
             if (_sparkleRt != null) _sparkleRt.gameObject.SetActive(false);
+            ClearCast(); // T-062: 캐릭터를 끄고 기본 자세로 → 남는 애니메이션 없음
             if (_root != null) _root.gameObject.SetActive(false);
             ExitScreen = ResolveExitScreen();
             Finished?.Invoke(Player != null && Player.WasSkipped);
@@ -434,6 +490,10 @@ namespace CatMergeTown.Opening
             // 지금 컷 층: 줌·전환 알파. 줄 번호는 Player(탭으로 넘긴 줄 포함)를 따른다.
             var line = Player.CurrentLine;
             ShowPageOn(_curLayer, page, line);
+            // 캐릭터 (T-062): 말하는 캐릭터만 통통, 나머지는 숨쉬기. 줄 번호는 Player(탭으로 넘긴 줄 포함)를 따른다.
+            float lineElapsed = Player.Elapsed - Player.Timeline.LineStart(Player.PageIndex, Player.LineIndex);
+            _curLayer.Cast.Apply(page, Player.LineIndex, Player.PageElapsed, Player.PageDuration, lineElapsed,
+                Characters, CharacterMotion);
             // 흔들림 컷은 흔들려도 가장자리(검은 바탕)가 보이지 않게 그만큼 더 키운다 (T-086).
             var stageSize = _stage.rect.size;
             _curLayer.Root.localScale = Vector3.one * (frame.Scale * OpeningTimeline.ShakeCoverScale(page, stageSize));
@@ -448,6 +508,13 @@ namespace CatMergeTown.Opening
                 ShowPageOn(_prevLayer, prevPage, prevPage.GetLine(prevPage.LineCount - 1));
                 _prevLayer.Root.localScale = Vector3.one * (prevPage.ZoomToOrOne * OpeningTimeline.ShakeCoverScale(prevPage, stageSize));
                 _prevLayer.Group.alpha = frame.PrevCutAlpha;
+                // 앞 컷 캐릭터는 컷 끝 모습(마지막 줄, 퇴장했으면 안 보임)으로 멈춰 있다.
+                float prevLen = Player.PageDurationAt(frame.PrevCutIndex);
+                _prevLayer.Cast.Apply(prevPage, prevPage.LineCount - 1, prevLen, prevLen, prevLen, Characters, CharacterMotion);
+            }
+            else
+            {
+                _prevLayer.Cast.Clear();
             }
 
             // 흔들림: 두 층을 담은 무대를 통째로 옮긴다.
@@ -499,8 +566,10 @@ namespace CatMergeTown.Opening
             if (boardStyle) layer.Dim.color = set != null ? set.dimColor : Color.clear;
 
             // 스탠딩: 컷 그림이 없으면 줄(없으면 장면) 스탠딩. 컷 그림이 있으면 대사 줄(lines)에 표정이 따로 있을 때만 겹친다 (T-082 표정 바꾸기).
+            // T-062: 캐릭터(cast)가 있는 컷은 OpeningCastView 가 그리므로 예전 스탠딩 한 장은 쓰지 않는다.
             Sprite portrait = null;
-            if (!hasCut) portrait = line != null && line.portrait != null ? line.portrait : page.portrait;
+            if (page.HasCast) portrait = null;
+            else if (!hasCut) portrait = line != null && line.portrait != null ? line.portrait : page.portrait;
             else if (page.HasLines && line != null) portrait = line.portrait;
             bool hasPortrait = portrait != null;
             layer.PortraitRt.gameObject.SetActive(hasPortrait);
@@ -623,7 +692,16 @@ namespace CatMergeTown.Opening
             layer.Portrait = CmtImage.CreateIconImage(layer.PortraitRt); // ShowPageOn 에서 채운다
             layer.Portrait.raycastTarget = false;
             layer.PortraitRt.gameObject.SetActive(false);
+
+            // 캐릭터 스탠딩 애니메이션 (T-062): 스탠딩 위, 컷 층 안 (줌·흔들림·전환 알파를 함께 받는다)
+            layer.Cast = new OpeningCastView(layer.Root);
             return layer;
+        }
+
+        private void ClearCast()
+        {
+            _curLayer?.Cast.Clear();
+            _prevLayer?.Cast.Clear();
         }
 
         /// <summary>대본 에셋이 없을 때 UI 기본값(스킵 글자·크기·여백)을 읽는 임시 대본.</summary>

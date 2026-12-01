@@ -24,7 +24,11 @@ namespace CatMergeTown.Opening
     public sealed class OpeningScript : ScriptableObject
     {
         /// <summary>DefaultPages 대본 판 번호. 에셋의 scriptVersion 이 이보다 낮으면 에디터 셋업이 대본을 새로 채운다.</summary>
-        public const int CurrentScriptVersion = 4; // 3 = T-083 컷 1 번개 시각 추가, 4 = T-084 컷 5 보드 배경·생산기 반짝임
+        public const int CurrentScriptVersion = 5; // 3 = T-083 컷 1 번개 시각 추가, 4 = T-084 컷 5 보드 배경·생산기 반짝임, 5 = T-062 컷 캐릭터(cast)·말하는 캐릭터·표정
+
+        /// <summary>캐릭터 id (콘텐츠 §2-2).</summary>
+        public const string MokaId = "PC01";
+        public const string BoriId = "N01";
 
         /// <summary>한 컷 안의 대사 한 줄 (말하는 사람·문구·표정 스프라이트).</summary>
         [Serializable]
@@ -35,8 +39,14 @@ namespace CatMergeTown.Opening
 
             [TextArea(2, 4)] public string text;
 
-            [Tooltip("선택: 이 줄의 표정 스탠딩")]
+            [Tooltip("선택: 이 줄의 표정 스탠딩 (예전 방식. 컷에 cast 가 있으면 쓰지 않는다)")]
             public Sprite portrait;
+
+            [Tooltip("T-062: 말하는 캐릭터 id (컷 cast 의 characterId). 이 캐릭터만 '말할 때' 동작. 비우면 아무도 말하지 않음 (내레이션)")]
+            public string speakerId;
+
+            [Tooltip("T-062: 이 줄부터 말하는 캐릭터의 표정. Keep = 그대로")]
+            public ExpressionCue expression = ExpressionCue.Keep;
         }
 
         [Serializable]
@@ -50,8 +60,18 @@ namespace CatMergeTown.Opening
             [Tooltip("선택: 컷 그림 (T-043). 비우면 텍스트 오프닝으로 보여 준다")]
             public Sprite cut;
 
-            [Tooltip("선택: 컷 그림이 없을 때 보여 줄 스탠딩")]
+            [Tooltip("선택: 컷 그림이 없을 때 보여 줄 스탠딩 (예전 방식. cast 가 있으면 쓰지 않는다)")]
             public Sprite portrait;
+
+            [Header("캐릭터 (T-062)")]
+            [Tooltip("이 컷에 서 있는 캐릭터 (스탠딩 애니메이션: 대기 숨쉬기·말할 때 통통·등장·퇴장·표정)")]
+            public List<CastMember> cast = new List<CastMember>();
+
+            [Tooltip("lines 가 비었을 때 한 줄의 말하는 캐릭터 id (cast 의 characterId)")]
+            public string speakerId;
+
+            [Tooltip("lines 가 비었을 때 한 줄의 표정 바꾸기")]
+            public ExpressionCue expression = ExpressionCue.Keep;
 
             [Header("연출 (T-081)")]
             [Tooltip("컷 길이(초). 0 이면 컷 길이를 쓰지 않고 openingMaxSec 를 컷 수로 똑같이 나눈다 (예전 에셋)")]
@@ -104,13 +124,16 @@ namespace CatMergeTown.Opening
 
             public bool HasLines => lines != null && lines.Count > 0;
 
+            public bool HasCast => cast != null && cast.Count > 0;
+
             /// <summary>보여 줄 대사 줄 수 (lines 가 비면 1).</summary>
             public int LineCount => HasLines ? lines.Count : 1;
 
-            /// <summary>i 번째 대사 줄. lines 가 비면 speaker·text·portrait 로 만든 한 줄.</summary>
+            /// <summary>i 번째 대사 줄. lines 가 비면 speaker·text·portrait·speakerId·expression 으로 만든 한 줄.</summary>
             public Line GetLine(int i)
             {
-                if (!HasLines) return new Line { speaker = speaker, text = text, portrait = portrait };
+                if (!HasLines)
+                    return new Line { speaker = speaker, text = text, portrait = portrait, speakerId = speakerId, expression = expression };
                 return lines[Mathf.Clamp(i, 0, lines.Count - 1)];
             }
         }
@@ -180,6 +203,13 @@ namespace CatMergeTown.Opening
 
         public List<Page> pages = new List<Page>();
 
+        [Header("캐릭터 (T-062)")]
+        [Tooltip("캐릭터 id·표정 → 스탠딩 그림 (Data/CharacterSpriteSet.asset). 비우면 캐릭터를 그리지 않는다")]
+        public CharacterSpriteSet characters;
+
+        [Tooltip("캐릭터 애니메이션 값 (숨쉬기·통통·등장·퇴장·배치)")]
+        public CharacterMotionSettings characterMotion = new CharacterMotionSettings();
+
         [Header("텍스트 오프닝 (컷 그림이 없을 때)")]
         public Color textBackground = new Color(0.20f, 0.27f, 0.36f);
 
@@ -240,15 +270,29 @@ namespace CatMergeTown.Opening
                 transitionIn = OpeningTransition.Fade, zoomFrom = 1.15f, zoomTo = 1f,
             },
             // ③ 모카 마을 입구 도착 (놀람)
-            new Page { speaker = "모카", text = "여기가… 할머니가 말한 마을?", duration = 5f },
+            //   T-062: 모카가 통 튀어나와 놀란 얼굴로 말한다
+            new Page
+            {
+                speaker = "모카", text = "여기가… 할머니가 말한 마을?", duration = 5f, speakerId = MokaId,
+                cast = new List<CastMember>
+                {
+                    new CastMember { characterId = MokaId, expression = CharacterExpression.Surprised, x = 0.5f, enter = CharacterEntrance.Pop },
+                },
+            },
             // ④ opening_3 보리의 부탁 — 대사 2줄 (기본 → 웃음)
             new Page
             {
+                // T-062: 모카(왼쪽, 대기)·보리(오른쪽, 말함)가 양옆에서 들어오고, 보리 표정이 둘째 줄에서 웃음으로 바뀐다
                 speaker = "보리", text = "", duration = 6f,
+                cast = new List<CastMember>
+                {
+                    new CastMember { characterId = MokaId, expression = CharacterExpression.Normal, x = 0.27f, enter = CharacterEntrance.SlideLeft },
+                    new CastMember { characterId = BoriId, expression = CharacterExpression.Normal, x = 0.73f, enter = CharacterEntrance.SlideRight },
+                },
                 lines = new List<Line>
                 {
-                    new Line { speaker = "보리", text = "모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!" },
-                    new Line { speaker = "보리", text = "같이 마을을 고쳐 줄래?" },
+                    new Line { speaker = "보리", speakerId = BoriId, text = "모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!" },
+                    new Line { speaker = "보리", speakerId = BoriId, expression = ExpressionCue.Smile, text = "같이 마을을 고쳐 줄래?" },
                 },
             },
             // ⑤ 마을 1 보드 배경으로 디졸브 → 보드 화면이 드러나고 첫 생산기 반짝임 → 끝나면 바로 튜토리얼 1단계 (T-084)
