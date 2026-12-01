@@ -186,8 +186,8 @@ namespace CatMergeTown.Lobby
             _goldText.fontStyle = FontStyles.Bold;
             // T-096: [머지] = 오른쪽 아래 (가십하버 홈의 보드 버튼 자리). _layer 는 로비 루트(SafeArea 안)를 채우므로 노치·홈 바에 가리지 않는다.
             var l = Layout;
-            var aMin = l != null ? l.mergeButtonAnchorMin : new Vector2(0.64f, 0.025f);
-            var aMax = l != null ? l.mergeButtonAnchorMax : new Vector2(0.97f, 0.12f);
+            var aMin = l != null ? l.mergeButtonAnchorMin : LobbyLayout.DefaultMergeButtonAnchorMin;
+            var aMax = l != null ? l.mergeButtonAnchorMax : LobbyLayout.DefaultMergeButtonAnchorMax;
             MergeButton = AdUi.Button("MergeButton", _layer, aMin, aMax,
                 Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 44, () => _lobby.OpenMerge(), out var ml);
             ml.fontStyle = FontStyles.Bold;
