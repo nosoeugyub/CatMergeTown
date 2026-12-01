@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using CatMergeTown.Ads;
+using CatMergeTown.Economy;
+using CatMergeTown.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Lobby
+{
+    /// <summary>
+    /// 로비 섬 = 홈 (가십하버 홈처럼 한 장소를 크게, 마을 장면으로 넘어가지 않는다).
+    /// - 섬 지도 위 복구할 곳마다 퀘스트 말풍선 (코인 + 보유/비용). 골드가 모이면 눌러서 복구 → 완료 표시.
+    /// - 왼쪽 아래 [머지] = 지금 마을의 머지 보드 (주문 납품으로 골드를 번다). 보드의 [홈] = 다시 섬.
+    /// - 위쪽 골드 표시.
+    /// 데이터: LobbyLayout.homes[마을].tasks (mapPosition = 섬 지도 위 자리). 완료 기록 PlayerPrefs cmt.home.{마을}.
+    /// LobbyScreenView 가 플레이 중에 붙인다.
+    /// </summary>
+    public sealed class LobbyQuestLayer : MonoBehaviour
+    {
+        private LobbyScreenView _lobby;
+        private RectTransform _layer;
+        private TMP_Text _goldText;
+        private GoldWallet _gold;
+        private readonly List<(RectTransform rt, Image bg, TMP_Text label, LobbyLayout.HomeTask task)> _bubbles =
+            new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
+        private string _builtFor;
+
+        public void Init(LobbyScreenView lobby)
+        {
+            _lobby = lobby;
+            _lobby.Shown += Rebuild;
+        }
+
+        private void OnDestroy()
+        {
+            if (_lobby != null) _lobby.Shown -= Rebuild;
+            if (_gold != null) _gold.Changed -= OnGold;
+        }
+
+        private LobbyLayout Layout => _lobby != null ? _lobby.Layout : null;
+
+        private Sprite Ui(string key)
+        {
+            var l = Layout;
+            if (l != null)
+            {
+                if (key == "ui_panel" && l.panelSprite != null) return l.panelSprite;
+                if (key == "ui_btn_primary" && l.buttonSprite != null) return l.buttonSprite;
+            }
+            return CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(key);
+        }
+
+        private void Rebuild()
+        {
+            var root = _lobby.RootRect;
+            var map = _lobby.MapRect;
+            if (root == null || map == null) return;
+            BindGold();
+            if (_layer == null) BuildFixedUi(root);
+            string vid = _lobby.CurrentVillageId;
+            var home = vid != null ? Layout?.GetHome(vid) : null;
+            if (_builtFor != vid)
+            {
+                foreach (var b in _bubbles) if (b.rt != null) Destroy(b.rt.gameObject);
+                _bubbles.Clear();
+                _builtFor = vid;
+                if (home != null) BuildBubbles(map, vid, home);
+            }
+            RefreshBubbles();
+        }
+
+        // ───────── 골드 ─────────
+
+        private void BindGold()
+        {
+            var boot = _lobby.Boot;
+            var wallet = boot != null && boot.Screen != null ? boot.Screen.Gold : null;
+            if (wallet == _gold) { OnGold(0); return; }
+            if (_gold != null) _gold.Changed -= OnGold;
+            _gold = wallet;
+            if (_gold != null) _gold.Changed += OnGold;
+            OnGold(0);
+        }
+
+        private void OnGold(int _)
+        {
+            if (_goldText != null) _goldText.text = _gold != null ? _gold.Amount.ToString() : "0";
+            RefreshBubbles();
+        }
+
+        // ───────── 과제 ─────────
+
+        private static string Key(string vid) => "cmt.home." + vid;
+
+        private static HashSet<string> Done(string vid)
+        {
+            var set = new HashSet<string>();
+            foreach (var id in PlayerPrefs.GetString(Key(vid), "").Split(',')) if (!string.IsNullOrEmpty(id)) set.Add(id);
+            return set;
+        }
+
+        /// <summary>복구 (골드 차감). 성공하면 true.</summary>
+        public bool TryRestore(string vid, LobbyLayout.HomeTask task)
+        {
+            var done = Done(vid);
+            if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
+            done.Add(task.taskId);
+            PlayerPrefs.SetString(Key(vid), string.Join(",", done));
+            PlayerPrefs.Save();
+            Haptics.Heavy();
+            _builtFor = null;
+            Rebuild();
+            return true;
+        }
+
+        private void BuildBubbles(RectTransform map, string vid, LobbyLayout.VillageHome home)
+        {
+            var done = Done(vid);
+            foreach (var t in home.tasks)
+            {
+                if (t == null || t.mapPosition.x < 0f) continue;
+                var rt = AdUi.Rect("Quest_" + t.taskId, map, t.mapPosition, t.mapPosition);
+                rt.pivot = new Vector2(0.5f, 0f);
+                if (done.Contains(t.taskId))
+                {
+                    rt.sizeDelta = new Vector2(56f, 56f);
+                    var ok = CmtImage.CreateSolidImage(rt, new Color(0.36f, 0.75f, 0.36f, 0.95f)); // 복구 완료 표시
+                    ok.raycastTarget = false;
+                    AdUi.Text(AdUi.Stretch("Check", rt), "✓", 40, Color.white);
+                    _bubbles.Add((rt, null, null, t));
+                    continue;
+                }
+                rt.sizeDelta = new Vector2(120f, 120f);
+                var bg = CmtImage.CreateSlicedImage(rt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
+                var btn = rt.gameObject.AddComponent<Button>();
+                btn.targetGraphic = bg;
+                var task = t;
+                btn.onClick.AddListener(() => TryRestore(vid, task));
+                CmtImage.CreateIconImage(AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f)),
+                    CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
+                var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
+                label.fontStyle = FontStyles.Bold;
+                var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.title, 24, Color.white);
+                title.fontStyle = FontStyles.Bold;
+                CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
+                _bubbles.Add((rt, bg, label, t));
+            }
+        }
+
+        private void RefreshBubbles()
+        {
+            int have = _gold != null ? _gold.Amount : 0;
+            foreach (var b in _bubbles)
+            {
+                if (b.label == null) continue;
+                bool can = have >= b.task.cost;
+                b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
+                b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
+            }
+        }
+
+        private void Update()
+        {
+            if (_lobby == null || !_lobby.IsShown) return;
+            float t = Time.unscaledTime;
+            foreach (var b in _bubbles)
+                if (b.rt != null && b.label != null) b.rt.localScale = Vector3.one * (1f + Mathf.Sin(t * 3f + b.rt.GetInstanceID()) * 0.03f);
+        }
+
+        // ───────── [머지]·골드 ─────────
+
+        private void BuildFixedUi(RectTransform root)
+        {
+            _layer = AdUi.Stretch("QuestUi", root);
+            var goldBg = CmtImage.CreateSlicedImage(AdUi.Rect("Gold", _layer, new Vector2(0.03f, 0.93f), new Vector2(0.36f, 0.985f)),
+                Ui("ui_panel"), new Color(1f, 0.97f, 0.88f, 0.95f));
+            goldBg.raycastTarget = false;
+            CmtImage.CreateIconImage(AdUi.Rect("Coin", goldBg.rectTransform, new Vector2(0.04f, 0.1f), new Vector2(0.34f, 0.9f)),
+                CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
+            _goldText = AdUi.Text(AdUi.Rect("Amount", goldBg.rectTransform, new Vector2(0.36f, 0f), new Vector2(0.96f, 1f)), "0", 34, new Color(0.3f, 0.2f, 0.12f));
+            _goldText.fontStyle = FontStyles.Bold;
+            var merge = AdUi.Button("MergeButton", _layer, new Vector2(0.03f, 0.025f), new Vector2(0.33f, 0.115f),
+                Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 44, () => _lobby.OpenMerge(), out var ml);
+            ml.fontStyle = FontStyles.Bold;
+            _layer.SetAsLastSibling();
+            OnGold(0);
+        }
+    }
+}

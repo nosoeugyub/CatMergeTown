@@ -16,7 +16,7 @@ MonoBehaviour:
   pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
   pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
   pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
-  mapZoom: 5
+  mapZoom: 7
   pinSize: {x: 160, y: 160}
   backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
   pins:
@@ -105,6 +105,7 @@ MonoBehaviour:
     mapPosition: {x: 0.487, y: 0.304}
     wander: 0.002
   standeeHeight: 0.03
+  pinsEnterVillage: 0
   homes:
   - villageId: V01
     stages:
@@ -114,26 +115,32 @@ MonoBehaviour:
       title: "\uBE75\uC9D1 \uC9C0\uBD95 \uACE0\uCE58\uAE30"
       cost: 26
       scenePosition: {x: 0.25, y: 0.76}
+      mapPosition: {x: 0.548, y: 0.334}
     - taskId: pier
       title: "\uBD80\uB450 \uD310\uC790 \uAE54\uAE30"
       cost: 30
       scenePosition: {x: 0.6, y: 0.62}
+      mapPosition: {x: 0.59, y: 0.305}
     - taskId: boat
       title: "\uB09C\uD30C\uC120 \uB04C\uC5B4\uC62C\uB9AC\uAE30"
       cost: 40
       scenePosition: {x: 0.84, y: 0.7}
+      mapPosition: {x: 0.612, y: 0.29}
     - taskId: plaza
       title: "\uAD11\uC7A5 \uC794\uD574 \uCE58\uC6B0\uAE30"
       cost: 16
       scenePosition: {x: 0.7, y: 0.5}
+      mapPosition: {x: 0.566, y: 0.312}
     - taskId: crates
       title: "\uBD80\uC11C\uC9C4 \uC0C1\uC790 \uC815\uB9AC"
       cost: 12
       scenePosition: {x: 0.16, y: 0.37}
+      mapPosition: {x: 0.532, y: 0.318}
     - taskId: garden
       title: "\uD654\uB2E8 \uAC00\uAFB8\uAE30"
       cost: 20
       scenePosition: {x: 0.24, y: 0.12}
+      mapPosition: {x: 0.548, y: 0.296}
     residents:
     - sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
       scenePosition: {x: 0.36, y: 0.55}

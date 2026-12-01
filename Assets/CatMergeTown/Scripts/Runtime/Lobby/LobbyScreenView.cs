@@ -203,8 +203,9 @@ namespace CatMergeTown.Lobby
                         : FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
                     if (_homeSource != null) _homeSource.HomeClicked += OnHomeClicked;
                 }
-                if (layout != null && layout.homes != null && layout.homes.Count > 0 && GetComponent<VillageHomeView>() == null)
-                    gameObject.AddComponent<VillageHomeView>().Init(this);
+                // 로비 = 섬 지도 하나가 곧 홈 (가십하버처럼): 지도 위 복구 퀘스트 + [머지] 버튼. 마을 장면으로 넘어가지 않는다.
+                if (layout != null && layout.homes != null && layout.homes.Count > 0 && GetComponent<LobbyQuestLayer>() == null)
+                    gameObject.AddComponent<LobbyQuestLayer>().Init(this);
                 if (openAfterOpening)
                 {
                     _opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
@@ -325,6 +326,22 @@ namespace CatMergeTown.Lobby
 
         /// <summary>지도 그림 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
         public RectTransform MapRect => _mapContent;
+
+        /// <summary>로비 화면 루트 (퀘스트 층이 버튼·골드를 붙인다).</summary>
+        public RectTransform RootRect => _root;
+
+        /// <summary>지금 진행할 마을 (다음 마을, 없으면 마지막으로 연 마을).</summary>
+        public string CurrentVillageId => TargetVillageId ?? LastCompletedVillageId();
+
+        /// <summary>[머지]: 지금 마을의 머지 보드로 (로비를 닫는다).</summary>
+        public bool OpenMerge()
+        {
+            string id = CurrentVillageId;
+            if (id == null || boot == null || !boot.EnterVillage(id)) return false;
+            Hide();
+            VillageEntered?.Invoke(id);
+            return true;
+        }
 
         public void Hide()
         {
@@ -487,7 +504,7 @@ namespace CatMergeTown.Lobby
                     }
                 }
                 CmtImage.ApplyIcon(pin.Image, sprite, fallback); // 마을 핀: Simple + Preserve Aspect
-                pin.Button.interactable = state == LobbyPinState.Open && !moving;
+                pin.Button.interactable = state == LobbyPinState.Open && !moving && (layout == null || layout.pinsEnterVillage);
             }
 
             bool comingSoon = TargetVillageId == null;

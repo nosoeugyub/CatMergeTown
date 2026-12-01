@@ -80,6 +80,8 @@ namespace CatMergeTown.Lobby
             [Min(1)] public int cost = 10;
             [Tooltip("장면 그림 위 위치 (0~1, 왼쪽 아래 0,0)")]
             public Vector2 scenePosition = new Vector2(0.5f, 0.5f);
+            [Tooltip("섬 지도 위 위치 (지도 비율, 왼쪽 아래 0,0). 로비 퀘스트 말풍선 자리")]
+            public Vector2 mapPosition = new Vector2(-1f, -1f);
         }
 
         [Serializable]
@@ -104,7 +106,10 @@ namespace CatMergeTown.Lobby
             public List<HomeResident> residents = new List<HomeResident>();
         }
 
-        [Header("마을 홈")]
+        [Tooltip("핀을 누르면 그 마을 보드로 들어간다. false = 핀은 이름표만 (로비의 [머지] 버튼으로 들어간다)")]
+        public bool pinsEnterVillage = true;
+
+        [Header("마을 홈 (로비 섬 위 복구 퀘스트)")]
         public List<VillageHome> homes = new List<VillageHome>();
         [Tooltip("마을 홈 말풍선·이름판 틀 (ui_panel)")]
         public Sprite panelSprite;
