@@ -174,8 +174,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(_gen.GetCapacity(WheatBasket), _gen.GetRemaining(WheatBasket), "생산량은 그대로");
 
             var buttons = popups.EnergyShortagePopup.GetComponentsInChildren<Button>(true);
-            CollectionAssert.AreEquivalent(new[] { "WaitButton", "AdButton" }, buttons.Select(b => b.name).ToArray(),
-                "선택지는 기다리기·광고 두 개뿐");
+            CollectionAssert.AreEquivalent(new[] { "WaitButton", "AdButton", "GoldButton" }, buttons.Select(b => b.name).ToArray(),
+                "선택지는 기다리기·광고·골드로 충전 (플레이테스트 후 골드 사용처 추가)");
             var texts = popups.EnergyShortagePopup.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text).ToList();
             Assert.IsFalse(texts.Any(t => t.Contains("상점") || t.Contains("구매") || t.Contains("다이아")), "상점 버튼 없음");
             Assert.IsTrue(popups.ShortageAdButton.interactable);
@@ -248,6 +248,26 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(popups.IsFakeAdOpen, "3초 뒤 닫힘");
             Assert.AreEqual(5, _energy.Current);
             Assert.AreEqual(4, _limits.GetRemaining(AdType.EnergyRefill));
+        }
+
+        [Test]
+        public void ShortagePopup_GoldButton_SpendsGoldForEnergy()
+        {
+            var popups = NewPopups();
+            DrainEnergy();
+            popups.Gold = new GoldWallet(popups.GoldRefillPrice - 1);
+            popups.OpenEnergyShortage();
+            Assert.IsFalse(popups.ShortageGoldButton.interactable, "골드가 모자라면 꺼짐");
+            Assert.IsFalse(popups.BuyEnergyWithGold());
+            Assert.AreEqual(0, _energy.Current);
+
+            popups.Gold.Add(1);
+            popups.RefreshUi();
+            Assert.IsTrue(popups.ShortageGoldButton.interactable);
+            popups.ShortageGoldButton.onClick.Invoke();
+            Assert.AreEqual(0, popups.Gold.Amount, "가격만큼 차감");
+            Assert.AreEqual(popups.GoldRefillEnergy, _energy.Current);
+            Assert.IsFalse(popups.IsEnergyShortageOpen, "충전하면 팝업이 닫힌다");
         }
 
         [Test]

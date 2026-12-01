@@ -527,7 +527,7 @@ namespace CatMergeTown.Hud
                 _activeLog.DetachAll();
                 _activeLog = null;
             }
-            if (hud != null) hud.Unbind();
+            if (hud != null) hud.Unbind(keepGold: true);
             if (orderPanel != null) orderPanel.Unbind();
             if (restoreView != null) restoreView.Unbind();
             if (dialogue != null) dialogue.Unbind();

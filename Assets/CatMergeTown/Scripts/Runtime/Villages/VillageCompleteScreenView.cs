@@ -250,8 +250,9 @@ namespace CatMergeTown.Villages
             AdUi.Text(AdUi.Rect("RewardHeader", panel, new Vector2(0.05f, 0.71f), new Vector2(0.95f, 0.78f)), "스테이지 보상", 40,
                 new Color(0.3f, 0.3f, 0.3f));
 
-            _goldText = RewardRow("GoldRow", panel, 0.60f, goldIcon, new Color(1f, 0.8f, 0.2f));
-            _energyText = RewardRow("EnergyRow", panel, 0.49f, energyIcon, new Color(0.4f, 0.8f, 1f));
+            // 단독 골드·에너지 아이콘 아트가 없으면 코드로 그린 코인·번개 (색 칸 플레이스홀더 대신)
+            _goldText = RewardRow("GoldRow", panel, 0.60f, goldIcon != null ? goldIcon : CatMergeTown.Hud.TopHudView.CoinSprite(), new Color(1f, 0.8f, 0.2f));
+            _energyText = RewardRow("EnergyRow", panel, 0.49f, energyIcon != null ? energyIcon : CatMergeTown.Hud.TopHudView.EnergySprite(), new Color(0.4f, 0.8f, 1f));
 
             _claimedText = AdUi.Text(AdUi.Rect("Claimed", panel, new Vector2(0.05f, 0.30f), new Vector2(0.95f, 0.42f)), "", 44, BonusColor);
             _claimedText.fontStyle = FontStyles.Bold;

@@ -161,7 +161,10 @@ namespace CatMergeTown.Orders
             _board = board ?? throw new ArgumentNullException(nameof(board));
             _energy = energy ?? throw new ArgumentNullException(nameof(energy));
             _gold = gold ?? throw new ArgumentNullException(nameof(gold));
-            Progress = new OrderProgress(db.Config, villageId, db.GetOrders(villageId));
+            Progress = new OrderProgress(db.Config, villageId, db.GetOrders(villageId))
+            {
+                GeneratorChainOf = genId => db.GetGenerator(genId)?.ChainId,
+            };
             Progress.Opened += o => OrderOpened?.Invoke(o);
         }
 

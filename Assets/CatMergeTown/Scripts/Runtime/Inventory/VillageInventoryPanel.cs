@@ -357,6 +357,7 @@ namespace CatMergeTown.Inventory
             {
                 _messageText.text = msg;
                 _messageText.gameObject.SetActive(true);
+                _messageText.transform.parent.gameObject.SetActive(true);
             }
         }
 
@@ -375,11 +376,14 @@ namespace CatMergeTown.Inventory
             var bg = CmtImage.CreateSlicedImage(gameObject, panelSprite, panelColor);
             bg.raycastTarget = false;
 
-            _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.42f), new Vector2(0.84f, 0.98f));
+            // 패널이 화면 맨 아래 낮은 띠(높이 약 9%)라서 버튼 줄을 안에 두면 잘린다 (플레이테스트).
+            // 슬롯은 패널 높이를 다 쓰고, 꺼내기·버리기 줄은 패널 바로 위에 떠 있는 띠로 둔다.
+            _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.06f), new Vector2(0.84f, 0.94f));
             _closeButton = NewButton(transform, "CloseButton", closeLabel, buttonSprite, buttonColor,
-                new Vector2(0.86f, 0.46f), new Vector2(0.98f, 0.96f), Close);
+                new Vector2(0.86f, 0.12f), new Vector2(0.98f, 0.88f), Close);
 
-            var actions = NewRect("Actions", transform, new Vector2(0.02f, 0.03f), new Vector2(0.98f, 0.38f));
+            var actions = NewRect("Actions", transform, new Vector2(0.02f, 1.04f), new Vector2(0.98f, 1.9f));
+            CmtImage.CreateSlicedImage(actions.gameObject, panelSprite, panelColor).raycastTarget = false; // 떠 있는 버튼 줄 바탕
             _storeButton = NewButton(actions, "StoreButton", storeLabel, buttonSprite, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnStoreClicked);
             _takeOutButton = NewButton(actions, "TakeOutButton", takeOutLabel, buttonSprite, buttonColor, new Vector2(0f, 0f), new Vector2(0.24f, 1f), OnTakeOutClicked);
             _discardButton = NewButton(actions, "DiscardButton", discardLabel, discardButtonSprite, discardButtonColor, new Vector2(0.26f, 0f), new Vector2(0.5f, 1f), OnDiscardClicked);
@@ -460,6 +464,10 @@ namespace CatMergeTown.Inventory
             _takeOutButton.gameObject.SetActive(hasActions && Actions.CanTakeOutSelected);
             // 생산기를 선택하면 버리기 버튼이 나타나지 않는다
             _discardButton.gameObject.SetActive(hasActions && Actions.CanDiscardSelected);
+            // 떠 있는 버튼 줄: 누를 버튼이나 안내 문구가 있을 때만 보인다 (평소엔 보드를 가리지 않게)
+            var actionsRow = _storeButton.transform.parent.gameObject;
+            actionsRow.SetActive(_storeButton.gameObject.activeSelf || _takeOutButton.gameObject.activeSelf ||
+                                 _discardButton.gameObject.activeSelf || (_messageText != null && _messageText.gameObject.activeSelf));
 
             bool confirming = hasActions && Actions.IsConfirmingDiscard;
             if (_popup != null)
@@ -468,7 +476,7 @@ namespace CatMergeTown.Inventory
                 {
                     var pending = Actions.PendingDiscard;
                     string pieceName = board != null ? board.DisplayName(pending) : pending.ToString();
-                    _popupText.text = string.Format(confirmFormat, pieceName.Replace("\n", " "));
+                    _popupText.text = DiscardText(confirmFormat, pieceName);
                     _popup.transform.SetAsLastSibling();
                 }
                 _popup.SetActive(confirming);
@@ -488,6 +496,27 @@ namespace CatMergeTown.Inventory
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             rt.pivot = new Vector2(0.5f, 0.5f);
             return rt;
+        }
+
+        /// <summary>
+        /// 버리기 확인 문구: 이름의 첫 줄만 쓰고(단계 숫자 줄 제외) "을(를)" 을 받침에 맞게 바꾼다.
+        /// 플레이테스트: "사과 1 / 을(를) 버릴까요?" 로 보였다.
+        /// </summary>
+        public static string DiscardText(string format, string pieceName)
+        {
+            string name = (pieceName ?? "").Split('\n')[0].Trim();
+            string text = string.Format(format ?? "{0}", name);
+            string josa = HasBatchim(name) ? "을" : "를";
+            return text.Replace("\n을(를)", josa).Replace("을(를)", josa); // "사과\n을(를)" → "사과를"
+        }
+
+        /// <summary>마지막 글자가 한글이고 받침이 있으면 true (한글이 아니면 false → "를").</summary>
+        public static bool HasBatchim(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return false;
+            char c = word[word.Length - 1];
+            if (c < '가' || c > '힣') return false;
+            return (c - 0xAC00) % 28 != 0;
         }
 
         private TMP_Text NewText(Transform parent, string name, string text, Vector2 anchorMin, Vector2 anchorMax)

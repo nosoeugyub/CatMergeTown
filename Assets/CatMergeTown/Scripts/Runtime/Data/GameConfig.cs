@@ -19,7 +19,7 @@ namespace CatMergeTown.Data
         [Range(6, 8)] public int boardHeight = 7;
 
         [Header("M4 에너지")]
-        [Tooltip("energy_max — 자연 회복 상한 (컨셉 고정)")]
+        [Tooltip("energy_max — 자연 회복 상한. 플레이테스트(2026-12-01): 5 는 광고 없이 마을을 끝낼 수 없어 30 으로 올림")]
         [Min(1)] public int energyMax = 5;
 
         [Tooltip("energy_regen_sec — 자연 회복 주기(초) (컨셉 고정)")]

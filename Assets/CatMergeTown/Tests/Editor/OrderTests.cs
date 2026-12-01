@@ -204,6 +204,20 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void OrderNeedingLockedGenerator_WaitsUntilUnlockOrderCompleted()
+        {
+            // 마을 1: 주문 3 이 공구 상자(B)를 연다 → 판자(B)가 필요한 주문 4 는 주문 3 완료 전까지 열리지 않는다
+            _orders.StartVillage();
+            Deliver(1);
+            Deliver(2);
+            CollectionAssert.AreEqual(new[] { 3 }, OpenNos, "주문 4(판자)는 공구 상자가 열릴 때까지 대기");
+            Assert.IsTrue(_orders.Progress.IsWaitingForGenerator(_orders.Progress.GetOrder(4)));
+            Deliver(3);
+            CollectionAssert.AreEqual(new[] { 4, 5 }, OpenNos, "주문 3 완료(공구 상자 해금) → 주문 4·5 열림");
+            Assert.IsFalse(_orders.Progress.IsWaitingForGenerator(_orders.Progress.GetOrder(4)));
+        }
+
+        [Test]
         public void Restore_KeepsCompletedAndOpen_CappedAtMax()
         {
             var p = new OrderProgress(_config, "V01", _db.GetOrders("V01"));

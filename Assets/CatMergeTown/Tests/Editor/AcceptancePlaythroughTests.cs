@@ -93,7 +93,7 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(_db.GetOrders(v.VillageId).Count, v.CompletionOrder.Count, "필수 주문 6개 모두 완료");
 
                 int spec = QaAcceptanceScenarios.SpecProductionCount(_db, v.VillageId);
-                Assert.AreEqual(58, spec, "레벨 §2 마을당 생산 58회");
+                Assert.AreEqual(50, spec, "마을당 생산 50회 (플레이테스트 후 58 → 50)");
                 Assert.AreEqual(v.SuccessfulTaps, v.LoggedProductions, "로그 생산 횟수 = 실제 탭 성공");
                 Assert.AreEqual(spec - v.StartItemProductionEquivalent, v.LoggedProductions,
                     "증강 없으면 레벨 표 생산 횟수 - 시작 배치 아이템");
@@ -240,8 +240,8 @@ namespace CatMergeTown.Tests
                    $"평균 {study.AugmentedAverage:0.00} / 58회 대비 감소 {study.ReductionVsSpec:P1} / " +
                    $"증강 없음({study.BaselineProductions}) 대비 {study.ReductionVsBaseline:P1} / 최악 시드 58 대비 {study.WorstReductionVsSpec:P1}");
 
-            Assert.AreEqual(58, study.SpecProductions);
-            Assert.AreEqual(56, study.BaselineProductions, "증강 없음 로그 = 58 - 시작 밀 2개");
+            Assert.AreEqual(50, study.SpecProductions);
+            Assert.AreEqual(48, study.BaselineProductions, "증강 없음 로그 = 50 - 시작 밀 2개");
             Assert.GreaterOrEqual(study.ReductionVsSpec, 0.10, "58회 대비 10% 이상 감소 (레벨 §6)");
             Assert.GreaterOrEqual(study.ReductionVsBaseline, 0.10, "같은 빌드 증강 없음 대비도 10% 이상");
 

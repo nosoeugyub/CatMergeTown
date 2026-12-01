@@ -130,6 +130,7 @@ namespace CatMergeTown.Save
                 screen.VillageLeft += OnVillageLeft;
             }
             if (adPopups != null) adPopups.DailyStore = save.AdStore;
+            if (adPopups != null && screen != null) adPopups.Gold = screen.Gold; // 에너지 0 팝업의 [골드로 충전]
 
             board.ModelBound += OnBoardModelBound;
 

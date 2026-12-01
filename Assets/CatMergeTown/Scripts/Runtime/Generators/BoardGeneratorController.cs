@@ -40,6 +40,7 @@ namespace CatMergeTown.Generators
         private GameObject _adButton;
         private float _toastHideAt;
         private string _adGenId;
+        private BoardPiece _lastTapped;
 
         public GeneratorService Service { get; private set; }
 
@@ -138,6 +139,7 @@ namespace CatMergeTown.Generators
         private void OnPieceTapped(BoardPiece piece)
         {
             if (Service == null || piece == null || !piece.IsGenerator) return;
+            _lastTapped = piece;
             var result = Service.Tap(piece);
             if (result == ProduceResult.Locked) Debug.Log($"[CatMergeTown] 잠긴 생산기 탭: {piece.GenId}");
         }
@@ -175,6 +177,7 @@ namespace CatMergeTown.Generators
             _adButton.GetComponent<Button>().interactable = adGenId != null && (CooldownAdAvailable?.Invoke() ?? true);
             _toast.gameObject.SetActive(true);
             _toast.SetAsLastSibling();
+            PlaceToast(adGenId != null);
             _toastHideAt = Time.unscaledTime + toastSeconds * (adGenId != null ? 2f : 1f);
         }
 
@@ -188,6 +191,34 @@ namespace CatMergeTown.Generators
             else Debug.Log($"[CatMergeTown] 광고(쿨타임 초기화) 요청: {id} — 광고 작업(M8) 연결 전");
         }
 
+        public const float ToastWidth = 340f;
+        public const float ToastHeight = 132f;
+
+        /// <summary>
+        /// 쿨타임 안내는 누른 생산기 바로 위에 작은 말풍선으로 (플레이테스트: 보드 가운데 큰 회색 상자가 3칸을 가림).
+        /// 생산기를 못 찾거나 일반 안내(보드 꽉 참)면 보드 위쪽 가운데.
+        /// </summary>
+        private void PlaceToast(bool nearGenerator)
+        {
+            var parent = (RectTransform)transform;
+            var size = parent.rect.size;
+            Vector2 pos = new Vector2(0f, size.y * 0.5f - ToastHeight * 0.5f - 8f);
+            if (nearGenerator && _lastTapped != null && _view != null &&
+                _view.PieceViews.TryGetValue(_lastTapped.Id, out var pv) && pv != null)
+            {
+                var prt = (RectTransform)pv.transform;
+                Vector2 local = (Vector2)parent.InverseTransformPoint(prt.TransformPoint(prt.rect.center)) - parent.rect.center; // 가운데 기준 좌표
+                float cell = prt.rect.height;
+                pos = new Vector2(local.x, local.y + cell * 0.5f + ToastHeight * 0.5f + 6f);
+                // 보드 밖으로 나가지 않게 (위가 모자라면 생산기 아래로)
+                float halfW = size.x * 0.5f - ToastWidth * 0.5f;
+                pos.x = Mathf.Clamp(pos.x, -halfW, halfW);
+                if (pos.y + ToastHeight * 0.5f > size.y * 0.5f) pos.y = local.y - cell * 0.5f - ToastHeight * 0.5f - 6f;
+            }
+            _toast.anchorMin = _toast.anchorMax = new Vector2(0.5f, 0.5f);
+            _toast.anchoredPosition = pos;
+        }
+
         private void EnsureToast()
         {
             if (_toast != null) return;
@@ -197,8 +228,8 @@ namespace CatMergeTown.Generators
             _toast = go.GetComponent<RectTransform>();
             _toast.SetParent(transform, false);
             _toast.anchorMin = _toast.anchorMax = new Vector2(0.5f, 0.5f);
-            _toast.sizeDelta = new Vector2(560f, 180f);
-            CmtImage.CreateSolidImage(go, new Color(0f, 0f, 0f, 0.75f)); // 안내 바탕 (반투명 단색)
+            _toast.sizeDelta = new Vector2(ToastWidth, ToastHeight);
+            CmtImage.CreateSolidImage(go, new Color(0.18f, 0.12f, 0.08f, 0.86f)).raycastTarget = false; // 안내 말풍선 바탕 (진한 갈색 단색, 칸 탭을 막지 않음)
 
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.layer = go.layer;
@@ -207,14 +238,14 @@ namespace CatMergeTown.Generators
             trt.anchorMin = new Vector2(0f, 0.45f);
             trt.anchorMax = Vector2.one;
             trt.offsetMin = trt.offsetMax = Vector2.zero;
-            _toastText = CmtText.Add(textGo, "", 44, Color.white);
+            _toastText = CmtText.Add(textGo, "", 34, Color.white);
 
             _adButton = new GameObject("AdButton", typeof(RectTransform));
             _adButton.layer = go.layer;
             var brt = _adButton.GetComponent<RectTransform>();
             brt.SetParent(_toast, false);
-            brt.anchorMin = new Vector2(0.2f, 0.08f);
-            brt.anchorMax = new Vector2(0.8f, 0.42f);
+            brt.anchorMin = new Vector2(0.07f, 0.08f);
+            brt.anchorMax = new Vector2(0.93f, 0.42f);
             brt.offsetMin = brt.offsetMax = Vector2.zero;
             var adImg = CmtImage.CreateSlicedImage(_adButton, adButtonSprite, new Color(1f, 0.8f, 0.3f));
             var adBtn = _adButton.AddComponent<Button>();
@@ -228,7 +259,8 @@ namespace CatMergeTown.Generators
             lrt.anchorMin = Vector2.zero;
             lrt.anchorMax = Vector2.one;
             lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-            CmtText.Add(labelGo, "광고 보고 바로 충전", 36, Color.black);
+            var adLabel = CmtText.Add(labelGo, "광고 보고 바로 충전", 26, Color.black);
+            CmtText.Fit(adLabel, TextSlots.GeneratorBadge); // 말풍선이 작아져서 글자가 버튼을 넘지 않게 (생산기 글자 규격)
 
             go.SetActive(false);
         }

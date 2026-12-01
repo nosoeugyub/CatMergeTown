@@ -119,9 +119,17 @@ namespace CatMergeTown.Dialogue
             _director.QueueChanged -= OnQueueChanged;
             _director.Dispose();
             _director = null;
+            // 마을을 떠나면 떠 있던 대사도 닫는다. 남겨 두면 다음 마을 첫 화면에 이전 마을 대사가 그대로 보인다.
+            if (IsShowing) Hide();
         }
 
-        private void OnDestroy() => Unbind();
+        private void OnDestroy()
+        {
+            if (_director == null) return;
+            _director.QueueChanged -= OnQueueChanged;
+            _director.Dispose();
+            _director = null;
+        }
 
         private void OnQueueChanged()
         {

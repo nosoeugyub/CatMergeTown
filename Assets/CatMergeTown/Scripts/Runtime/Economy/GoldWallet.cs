@@ -18,6 +18,15 @@ namespace CatMergeTown.Economy
             Amount = Math.Max(0, initial);
         }
 
+        /// <summary>골드 사용. 모자라면 아무것도 하지 않고 false (플레이테스트: 골드 사용처가 없었다).</summary>
+        public bool TrySpend(int amount)
+        {
+            if (amount <= 0 || Amount < amount) return false;
+            Amount -= amount;
+            Changed?.Invoke(Amount);
+            return true;
+        }
+
         /// <summary>골드 지급. amount 가 1 미만이면 무시.</summary>
         public void Add(int amount)
         {

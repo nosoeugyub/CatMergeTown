@@ -49,6 +49,19 @@ namespace CatMergeTown.Ads
         private static readonly Color PopupFallback = new Color(1f, 0.97f, 0.9f);
 
         private EnergyService _energy;
+
+        // ───────── 골드로 에너지 충전 (플레이테스트 2026-12-01: 골드가 쌓이기만 하고 쓸 곳이 없었다) ─────────
+        [Tooltip("에너지 0 팝업 [골드로 충전] 가격")]
+        [Min(1)] [SerializeField] private int goldRefillPrice = 50;
+        [Tooltip("[골드로 충전] 으로 받는 에너지")]
+        [Min(1)] [SerializeField] private int goldRefillEnergy = 10;
+
+        /// <summary>골드 지갑 (GameSaveBootstrap 이 넣는다). 없으면 [골드로 충전] 버튼은 꺼진다.</summary>
+        public CatMergeTown.Economy.GoldWallet Gold { get; set; }
+        public int GoldRefillPrice => goldRefillPrice;
+        public int GoldRefillEnergy => goldRefillEnergy;
+        private Button _shortageGold;
+        public Button ShortageGoldButton => _shortageGold;
         private GeneratorService _generators;
         private bool _connected;
 
@@ -222,6 +235,18 @@ namespace CatMergeTown.Ads
 
         private void OnShortageWait() => CloseAll(); // 기다리기: 팝업만 닫는다 (자연 회복)
 
+        /// <summary>[골드로 충전]: goldRefillPrice 골드로 goldRefillEnergy 에너지. 골드가 모자라면 아무 일도 없다.</summary>
+        public bool BuyEnergyWithGold()
+        {
+            var energy = Energy;
+            if (energy == null || Gold == null || !Gold.TrySpend(goldRefillPrice)) return false;
+            energy.Grant(goldRefillEnergy);
+            CloseAll();
+            return true;
+        }
+
+        private void OnShortageGold() => BuyEnergyWithGold();
+
         private void OnShortageAd()
         {
             if (!CanWatch(AdType.EnergyRefill)) return;
@@ -295,6 +320,9 @@ namespace CatMergeTown.Ads
                 AdUi.SetEnabled(_shortageAd, hasRewards && Rewards.CanWatch(AdType.EnergyRefill) && energy != null,
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
+                bool canBuy = Gold != null && energy != null && Gold.Amount >= goldRefillPrice;
+                AdUi.SetEnabled(_shortageGold, canBuy, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+                SetLabel(_shortageGold, $"골드 {goldRefillPrice} → 에너지 +{goldRefillEnergy}");
             }
 
             if (_confirm.activeSelf)
@@ -346,6 +374,8 @@ namespace CatMergeTown.Ads
         {
             _dim.gameObject.SetActive(on);
             if (on) _dim.SetAsLastSibling();
+            // 팝업 층 전체를 캔버스 맨 앞으로: 이 오브젝트가 보드보다 앞 순서면 생산기 배지·충전 숫자가 덮개 위로 비친다 (플레이테스트)
+            if (on && _dim.parent == transform) transform.SetAsLastSibling();
             if (_fakeAd.activeSelf) _fakeAd.transform.SetAsLastSibling();
         }
 
@@ -371,6 +401,12 @@ namespace CatMergeTown.Ads
                 secondaryButtonSprite, SecondaryFallback, "기다리기", 36, OnShortageWait, out _);
             _shortageAd = AdUi.Button("AdButton", _shortage.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
                 primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnShortageAd, out _);
+            // [골드로 충전]: 남은 광고 줄 자리에 가로로 (광고를 다 써도 골드로 이어 간다)
+            _shortageGold = AdUi.Button("GoldButton", _shortage.transform, new Vector2(0.18f, 0.32f), new Vector2(0.82f, 0.48f),
+                primaryButtonSprite, PrimaryFallback, "골드로 충전", 32, OnShortageGold, out _);
+            _shortageRemaining.rectTransform.anchorMin = new Vector2(0.05f, 0.49f);
+            _shortageRemaining.rectTransform.anchorMax = new Vector2(0.95f, 0.58f);
+            _shortageTimer.rectTransform.anchorMin = new Vector2(0.05f, 0.58f);
 
             // 광고 확인 팝업
             _confirm = NewPopup(ConfirmPopupName, _dim, "광고 보기", out _confirmTitle);

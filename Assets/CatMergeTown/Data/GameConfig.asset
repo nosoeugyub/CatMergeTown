@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   boardWidth: 7
   boardHeight: 7
-  energyMax: 5
+  energyMax: 30
   energyRegenSec: 120
   energyStartFirst: 20
   genCapacity: 10

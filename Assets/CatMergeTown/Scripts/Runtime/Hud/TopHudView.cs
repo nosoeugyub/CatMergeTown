@@ -33,8 +33,11 @@ namespace CatMergeTown.Hud
 
         private TMP_Text _goldText;
         private int _shownGold = -1;
-        private int _coinsInFlight;
+        // 코인이 날아가는 동안(이 시각까지)은 Refresh 가 숫자를 덮어쓰지 않는다.
+        // 개수로 세면 코인이 도착 전에 사라질 때(화면 전환 등) 0 으로 돌아오지 않아 골드 표시가 영영 멈춘다 (2배 보상 버그).
+        private float _flyUntil;
         private static Sprite _coinSprite;
+        private static Sprite _energySprite;
         private TMP_Text _restoreText;
         private RectTransform _restoreFill;
 
@@ -71,16 +74,33 @@ namespace CatMergeTown.Hud
             Refresh();
         }
 
-        public void Unbind()
+        public void Unbind() => Unbind(false);
+
+        /// <summary>
+        /// keepGold: 마을을 떠날 때(완료 화면·로비) 골드는 계속 따라간다. 골드 지갑은 마을과 상관없이 하나라서,
+        /// 끊으면 완료 화면의 2배 보상처럼 마을을 떠난 뒤 들어오는 골드가 상단에 반영되지 않는다.
+        /// </summary>
+        public void Unbind(bool keepGold)
         {
-            if (_gold != null) _gold.Changed -= OnGoldChanged;
             if (_orders != null) _orders.OrderCompleted -= OnOrderCompleted;
-            _gold = null;
             _orders = null;
             _restore = null;
+            if (keepGold) return;
+            if (_gold != null) _gold.Changed -= OnGoldChanged;
+            _gold = null;
         }
 
         private void OnDestroy() => Unbind();
+
+        // 비행이 끝났는데 코인이 도착하지 못했어도(사라짐) 최종 값으로 맞춘다.
+        private void Update()
+        {
+            if (_flyUntil > 0f && Time.unscaledTime >= _flyUntil)
+            {
+                _flyUntil = 0f;
+                Refresh();
+            }
+        }
 
         private void OnGoldChanged(int _) => Refresh();
 
@@ -92,14 +112,15 @@ namespace CatMergeTown.Hud
             BuildUi();
             if (_gold == null) _goldText.text = "-";
             else if (!UiTween.Live) { _shownGold = _gold.Amount; _goldText.text = HudFormat.Gold(_gold.Amount); }
-            else if (_coinsInFlight == 0 && _shownGold != _gold.Amount)
+            else if (Time.unscaledTime >= _flyUntil && _shownGold != _gold.Amount)
             {
                 int from = _shownGold < 0 ? _gold.Amount : _shownGold;
                 _shownGold = _gold.Amount;
                 UiTween.CountTo(_goldText, from, _gold.Amount, 0.4f, 0f, v => _goldText.text = HudFormat.Gold(v));
             }
 
-            int pct = _restore != null ? _restore.RestorePct : _orders != null ? _orders.Progress.RestorePct : 0;
+            if (_restore == null && _orders == null) return; // 마을 밖(골드만 연결): 복구율은 마지막 값 그대로
+            int pct = _restore != null ? _restore.RestorePct : _orders.Progress.RestorePct;
             _restoreText.text = HudFormat.RestorePct(pct);
             _restoreFill.anchorMax = new Vector2(HudFormat.RestoreFill(pct), 1f);
             _restoreFill.offsetMin = _restoreFill.offsetMax = Vector2.zero;
@@ -137,17 +158,16 @@ namespace CatMergeTown.Hud
             float h = corners[1].y - corners[0].y;
 
             int count = Mathf.Clamp(gold / 5 + 3, 3, MaxCoins);
+            _flyUntil = Time.unscaledTime + 0.12f + count * 0.06f + 0.55f + 0.05f;
             for (int i = 0; i < count; i++)
             {
                 int index = i;
                 var coin = NewCoin(layer, h * 0.9f);
                 var jitter = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * h * 0.6f;
-                _coinsInFlight++;
                 UiTween.ScaleFromTo(coin, 0f, 1f, 0.18f, UiTween.OutBack, index * 0.05f);
                 UiTween.FlyArc(coin, fromWorld + jitter, target, h * Random.Range(1.5f, 3f), 0.55f, 0.12f + index * 0.06f, () =>
                 {
                     Destroy(coin.gameObject);
-                    _coinsInFlight = Mathf.Max(0, _coinsInFlight - 1);
                     int value = index == count - 1 ? end : start + gold * (index + 1) / count;
                     _shownGold = value;
                     _goldText.text = HudFormat.Gold(value);
@@ -161,6 +181,50 @@ namespace CatMergeTown.Hud
             }
         }
 
+        /// <summary>
+        /// 에너지 아이콘 (리소스 없이 코드로 그림: 하늘색 원 + 노란 번개). 단독 에너지 아이콘 아트가 없어서
+        /// 완료 화면 등에서 색 칸 대신 쓴다 (플레이테스트: 보상 아이콘이 단색 사각형).
+        /// </summary>
+        public static Sprite EnergySprite()
+        {
+            if (_energySprite != null) return _energySprite;
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var rim = new Color32(40, 110, 190, 255);
+            var body = new Color32(90, 180, 245, 255);
+            var bolt = new Color32(255, 225, 70, 255);
+            // 번개 다각형 (0~1, 아래가 0)
+            var poly = new[] { new Vector2(0.58f, 0.92f), new Vector2(0.28f, 0.46f), new Vector2(0.48f, 0.46f),
+                               new Vector2(0.40f, 0.08f), new Vector2(0.74f, 0.58f), new Vector2(0.53f, 0.58f) };
+            var px = new Color32[n * n];
+            float c = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                Color32 col;
+                if (d > 1f) col = new Color32(0, 0, 0, 0);
+                else if (d > 0.86f) col = rim;
+                else col = Inside(poly, new Vector2(x / (float)(n - 1), y / (float)(n - 1))) ? bolt : body;
+                if (d > 0.96f && d <= 1f) col.a = (byte)(255 * (1f - (d - 0.96f) / 0.04f));
+                px[y * n + x] = col;
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _energySprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            return _energySprite;
+        }
+
+        private static bool Inside(Vector2[] poly, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+                if ((poly[i].y > p.y) != (poly[j].y > p.y) &&
+                    p.x < (poly[j].x - poly[i].x) * (p.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)
+                    inside = !inside;
+            return inside;
+        }
+
         private static RectTransform NewCoin(Transform layer, float size)
         {
             var rt = AdUi.Rect("FlyCoin", layer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
@@ -172,7 +236,7 @@ namespace CatMergeTown.Hud
         }
 
         /// <summary>코인 그림 (리소스 없이 코드로 그린 금화: 테두리 + 안쪽 원 + 하이라이트).</summary>
-        private static Sprite CoinSprite()
+        public static Sprite CoinSprite()
         {
             if (_coinSprite != null) return _coinSprite;
             const int n = 64;

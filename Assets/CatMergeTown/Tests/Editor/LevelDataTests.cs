@@ -98,7 +98,7 @@ namespace CatMergeTown.Tests
         public void Orders_ProductionsSum58_RestoreSum100()
         {
             var db = Load();
-            int[] expectedProductions = { 2, 4, 8, 8, 12, 24 };
+            int[] expectedProductions = { 2, 4, 8, 8, 12, 16 }; // 플레이테스트 2026-12-01: 마지막 주문 크림빵→식빵·이불→쿠션
             int[] expectedRestore = { 10, 15, 15, 15, 20, 25 };
             int[] expectedCumulative = { 10, 25, 40, 55, 75, 100 };
 
@@ -111,7 +111,7 @@ namespace CatMergeTown.Tests
                 int cum = 0;
                 CollectionAssert.AreEqual(expectedCumulative, orders.Select(o => cum += o.RestorePct).ToArray(), $"{v} 누적 복구율");
 
-                Assert.AreEqual(58, db.GetVillageProductions(v), $"{v} 생산 횟수 합");
+                Assert.AreEqual(50, db.GetVillageProductions(v), $"{v} 생산 횟수 합 (58 → 50)");
                 Assert.AreEqual(100, orders.Sum(o => o.RestorePct), $"{v} 복구 기여 합");
             }
         }
@@ -126,7 +126,7 @@ namespace CatMergeTown.Tests
                     "V01", new[]
                     {
                         ("N01", "A:2x1"), ("N01", "A:3x1"), ("N02", "A:4x1"),
-                        ("N03", "B:2x2;A:3x1"), ("N02", "B:3x1;A:4x1"), ("N04", "B:4x1;A:5x1"),
+                        ("N03", "B:2x2;A:3x1"), ("N02", "B:3x1;A:4x1"), ("N04", "B:4x1;A:4x1"),
                     }
                 },
                 // N05 과수원 할머니, N06 재봉사, N07 우체부, N08 언덕 촌장
@@ -134,7 +134,7 @@ namespace CatMergeTown.Tests
                     "V02", new[]
                     {
                         ("N05", "C:2x1"), ("N05", "C:3x1"), ("N06", "D:2x2;C:3x1"),
-                        ("N07", "C:4x1"), ("N06", "D:4x1;C:3x1"), ("N08", "D:5x1;C:4x1"),
+                        ("N07", "C:4x1"), ("N06", "D:4x1;C:3x1"), ("N08", "D:4x1;C:4x1"),
                     }
                 },
             };
@@ -159,7 +159,7 @@ namespace CatMergeTown.Tests
         {
             var db = Load();
             int[] expectedGold = { 10, 15, 15, 20, 25, 30 };
-            int[] expectedEnergy = { 2, 2, 3, 3, 4, 0 };
+            int[] expectedEnergy = { 2, 2, 3, 3, 4, 5 }; // 마지막 주문도 에너지 5 (플레이테스트)
 
             foreach (var v in Villages)
             {
@@ -167,7 +167,7 @@ namespace CatMergeTown.Tests
                 CollectionAssert.AreEqual(expectedGold, orders.Select(o => o.Gold).ToArray(), $"{v} 주문 골드");
                 CollectionAssert.AreEqual(expectedEnergy, orders.Select(o => o.Energy).ToArray(), $"{v} 주문 에너지");
                 Assert.AreEqual(115, orders.Sum(o => o.Gold), $"{v} 주문 골드 합");
-                Assert.AreEqual(14, orders.Sum(o => o.Energy), $"{v} 주문 에너지 합");
+                Assert.AreEqual(19, orders.Sum(o => o.Energy), $"{v} 주문 에너지 합 (14 → 19)");
 
                 var village = db.GetVillage(v);
                 Assert.AreEqual(50, village.StageGold, $"{v} 스테이지 골드");
@@ -320,7 +320,7 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(c, CatMergeTownDataAssets.GameConfigPath);
             Assert.AreEqual(7, c.boardWidth);
             Assert.AreEqual(7, c.boardHeight, "보드 기본 7×7 (성엽님 결정 11-29)");
-            Assert.AreEqual(5, c.energyMax);
+            Assert.AreEqual(30, c.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30");
             Assert.AreEqual(120, c.energyRegenSec);
             Assert.AreEqual(20, c.energyStartFirst);
             Assert.AreEqual(10, c.genCapacity);

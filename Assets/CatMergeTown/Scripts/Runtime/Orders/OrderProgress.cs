@@ -38,6 +38,29 @@ namespace CatMergeTown.Orders
         /// <summary>주문이 새로 열리면 호출된다.</summary>
         public event Action<OrderRow> Opened;
 
+        /// <summary>
+        /// 생산기 id → 체인 id (generators.csv). 있으면 "아직 열리지 않은 생산기" 의 재료가 필요한 주문은
+        /// 그 생산기를 여는 주문(unlock_gen)을 끝낼 때까지 열지 않는다.
+        /// 플레이테스트: 마을 1 주문 4(판자)가 공구 상자를 여는 주문 3 과 동시에 열려 만들 방법이 없었다.
+        /// </summary>
+        public Func<string, string> GeneratorChainOf { get; set; }
+
+        /// <summary>order 가 아직 열리지 않은 생산기를 기다리는 중인가 (그 생산기를 여는 주문이 완료 전).</summary>
+        public bool IsWaitingForGenerator(OrderRow order)
+        {
+            if (GeneratorChainOf == null || order == null) return false;
+            foreach (var other in _orders)
+            {
+                if (other.OrderNo == order.OrderNo || string.IsNullOrEmpty(other.UnlockGen)) continue;
+                if (_status[other.OrderNo] == OrderStatus.Completed) continue;
+                string chain = GeneratorChainOf(other.UnlockGen);
+                if (string.IsNullOrEmpty(chain)) continue;
+                foreach (var req in order.Req)
+                    if (req.Item.ChainId == chain) return true;
+            }
+            return false;
+        }
+
         public OrderProgress(GameConfig config, string villageId, IEnumerable<OrderRow> orders)
         {
             _config = config ? config : throw new ArgumentNullException(nameof(config));
@@ -110,6 +133,7 @@ namespace CatMergeTown.Orders
             {
                 if (OpenCount >= target) break;
                 if (_status[o.OrderNo] != OrderStatus.Locked) continue;
+                if (IsWaitingForGenerator(o)) break; // 순서를 지킨다: 뒤 주문도 대개 같은 재료라 건너뛰지 않는다
                 _status[o.OrderNo] = OrderStatus.Open;
                 Opened?.Invoke(o);
             }
