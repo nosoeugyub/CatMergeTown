@@ -16,59 +16,95 @@ MonoBehaviour:
   pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
   pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
   pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
-  mapZoom: 3
+  mapZoom: 5
   pinSize: {x: 160, y: 160}
   backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
   pins:
   - villageId: V01
-    mapPosition: {x: 0.493, y: 0.354}
+    mapPosition: {x: 0.5677, y: 0.3204}
   - villageId: V02
-    mapPosition: {x: 0.783, y: 0.462}
+    mapPosition: {x: 0.4538, y: 0.3187}
+  - villageId: V03
+    mapPosition: {x: 0.4488, y: 0.3644}
+  - villageId: V04
+    mapPosition: {x: 0.5756, y: 0.3644}
+  - villageId: V05
+    mapPosition: {x: 0.7979, y: 0.3942}
+  - villageId: V06
+    mapPosition: {x: 0.7294, y: 0.4507}
+  - villageId: V07
+    mapPosition: {x: 0.8361, y: 0.4871}
+  - villageId: V08
+    mapPosition: {x: 0.8511, y: 0.4421}
+  - villageId: V09
+    mapPosition: {x: 0.672, y: 0.6114}
+  - villageId: V10
+    mapPosition: {x: 0.7248, y: 0.6725}
+  - villageId: V11
+    mapPosition: {x: 0.8105, y: 0.6336}
+  - villageId: V12
+    mapPosition: {x: 0.7873, y: 0.5835}
+  - villageId: V13
+    mapPosition: {x: 0.3244, y: 0.6963}
+  - villageId: V14
+    mapPosition: {x: 0.4345, y: 0.7161}
+  - villageId: V15
+    mapPosition: {x: 0.4498, y: 0.6576}
+  - villageId: V16
+    mapPosition: {x: 0.3243, y: 0.6481}
+  - villageId: V17
+    mapPosition: {x: 0.1896, y: 0.5526}
+  - villageId: V18
+    mapPosition: {x: 0.2724, y: 0.5018}
+  - villageId: V19
+    mapPosition: {x: 0.1765, y: 0.4579}
+  - villageId: V20
+    mapPosition: {x: 0.1211, y: 0.5093}
   guideSprite: {fileID: 21300000, guid: 6c612f578ea30744e947b85aba214dcb, type: 3}
   guideName: "\uB098\uBE44"
-  guideMapPosition: {x: 0.449, y: 0.349}
+  guideMapPosition: {x: 0.537, y: 0.313}
   residents:
   - npcId: N01
     sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
     villageId: V01
-    mapPosition: {x: 0.475, y: 0.344}
+    mapPosition: {x: 0.557, y: 0.311}
     wander: 0
   - npcId: N02
     sprite: {fileID: 21300000, guid: 30a81f7c424adf4439486f1bc2971512, type: 3}
     villageId: V01
-    mapPosition: {x: 0.495, y: 0.296}
+    mapPosition: {x: 0.579, y: 0.288}
     wander: 0.004
   - npcId: N03
     sprite: {fileID: 21300000, guid: e1d3953fc2c80264a99a91e004526d05, type: 3}
     villageId: V01
-    mapPosition: {x: 0.414, y: 0.352}
+    mapPosition: {x: 0.522, y: 0.314}
     wander: 0.006
   - npcId: N04
     sprite: {fileID: 21300000, guid: f993c9b9bfe2dc14eb78e80a7d754d5d, type: 3}
     villageId: V01
-    mapPosition: {x: 0.566, y: 0.334}
+    mapPosition: {x: 0.604, y: 0.305}
     wander: 0.002
   - npcId: N05
     sprite: {fileID: 21300000, guid: 47e9ceb409003294bab3d47c5f6b7eb1, type: 3}
     villageId: V02
-    mapPosition: {x: 0.756, y: 0.451}
+    mapPosition: {x: 0.437, y: 0.309}
     wander: 0.004
   - npcId: N06
     sprite: {fileID: 21300000, guid: f3caacbb0ca1a8948969db8296bee4b4, type: 3}
     villageId: V02
-    mapPosition: {x: 0.698, y: 0.447}
+    mapPosition: {x: 0.404, y: 0.306}
     wander: 0.006
   - npcId: N07
     sprite: {fileID: 21300000, guid: ee043914eaa17b540aa2a096134acdba, type: 3}
     villageId: V02
-    mapPosition: {x: 0.745, y: 0.412}
+    mapPosition: {x: 0.432, y: 0.284}
     wander: 0.008
   - npcId: N08
     sprite: {fileID: 21300000, guid: 235dbba98199e8242a9fdf30229703ae, type: 3}
     villageId: V02
-    mapPosition: {x: 0.846, y: 0.445}
+    mapPosition: {x: 0.487, y: 0.304}
     wander: 0.002
-  standeeHeight: 0.06
+  standeeHeight: 0.03
   comingSoonText: "\uB2E4\uC74C \uB9C8\uC744 \uC900\uBE44 \uC911"
   titleBackground: {fileID: 0}
   titleText: CatMergeTown

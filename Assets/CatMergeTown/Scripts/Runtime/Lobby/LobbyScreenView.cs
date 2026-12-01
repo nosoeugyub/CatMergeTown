@@ -614,7 +614,11 @@ namespace CatMergeTown.Lobby
             if (guideOnMap)
             {
                 // 섬 위 나비 머리 위 말풍선 (다음 마을 이름)
-                _bubble = AdUi.Rect("Bubble", guide, new Vector2(-0.7f, 1.02f), new Vector2(1.7f, 1.34f));
+                // 말풍선 크기는 화면 기준 고정 (나비 크기는 지도 배율에 따라 달라지므로)
+                _bubble = AdUi.Rect("Bubble", guide, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+                _bubble.pivot = new Vector2(0.5f, 0f);
+                _bubble.anchoredPosition = new Vector2(0f, 6f);
+                _bubble.sizeDelta = new Vector2(440f, 64f);
                 CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
                 _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 30, new Color(0.3f, 0.2f, 0.15f));
                 _bubbleText.fontStyle = FontStyles.Bold;
