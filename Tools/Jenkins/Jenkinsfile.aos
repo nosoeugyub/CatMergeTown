@@ -60,7 +60,17 @@ copy /Y "Builds\\Android\\${env.CMT_NAME}" "${params.COPY_TO}\\"
       archiveArtifacts artifacts: 'unity_build.log', allowEmptyArchive: true
     }
     failure {
-      bat 'if exist unity_build.log powershell -NoProfile -Command "Get-Content unity_build.log -Tail 60 | Select-String -Pattern \'error|Error|CMT-BUILD|Exception\' | Select-Object -Last 30"'
+      // 실패 원인 요약: 로그 전체에서 원인 줄을 찾고(컴파일 에러는 로그 앞쪽에 있다), 마지막 50줄도 그대로 보여 준다.
+      powershell '''
+$log = Join-Path $env:WORKSPACE 'unity_build.log'
+if (-not (Test-Path $log)) { Write-Output '[CMT-LOG] unity_build.log 없음 - Unity 가 시작되지 않음 (UNITY_EXE 경로·라이선스 확인)'; exit 0 }
+$lines = Get-Content $log -Encoding UTF8
+$pattern = 'error CS\\d+|\\[CMT-BUILD\\]|BuildFailedException|Build Finished, Result|Error building Player|Scripts have compiler errors|Aborting batchmode|FAILURE: Build failed|What went wrong|Gradle build failed|CommandInvokationFailure|Exception:|license|return code|Unable to|Could not resolve|failed with exit code'
+Write-Output "[CMT-LOG] 원인 후보 (로그 $($lines.Count)줄 전체에서 검색, 최대 60개)"
+$lines | Select-String -Pattern $pattern | Select-Object -First 60 | ForEach-Object { '  ' + $_.LineNumber + ': ' + $_.Line.Trim() }
+Write-Output '[CMT-LOG] 로그 마지막 50줄'
+$lines | Select-Object -Last 50
+'''
     }
   }
 }

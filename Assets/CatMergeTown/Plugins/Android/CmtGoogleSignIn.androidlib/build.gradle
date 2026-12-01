@@ -2,13 +2,18 @@
 // 구글 로그인 SDK(play-services-auth)는 빌드할 때 Gradle 이 google() 저장소에서 받는다.
 apply plugin: 'com.android.library'
 
+// SDK 버전은 Unity 가 만든 unityLibrary 와 똑같이 맞춘다.
+// 숫자를 고정하면(예: 33) Unity 내장 SDK 에 없는 플랫폼·build-tools 를 Gradle 이 받으려다
+// "licences have not been accepted" 로 빌드가 실패한다 (Jenkins CatMergeTown-AOS #10).
+def unityAndroid = project(':unityLibrary').android
+
 android {
     namespace 'com.nosoeugyub.catmergetown.googlesignin'
-    compileSdkVersion 33
+    compileSdkVersion unityAndroid.compileSdkVersion
+    buildToolsVersion unityAndroid.buildToolsVersion
 
     defaultConfig {
         minSdkVersion 22
-        targetSdkVersion 33
         consumerProguardFiles 'proguard-rules.pro'
     }
 
