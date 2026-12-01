@@ -203,6 +203,8 @@ namespace CatMergeTown.Lobby
                         : FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
                     if (_homeSource != null) _homeSource.HomeClicked += OnHomeClicked;
                 }
+                if (layout != null && layout.homes != null && layout.homes.Count > 0 && GetComponent<VillageHomeView>() == null)
+                    gameObject.AddComponent<VillageHomeView>().Init(this);
                 if (openAfterOpening)
                 {
                     _opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
@@ -226,10 +228,20 @@ namespace CatMergeTown.Lobby
         }
 
         /// <summary>[홈]: 카메라 이동 없이 로비를 연다. 지금 마을 핀을 누르면 보드가 그대로 이어진다.</summary>
+        /// <summary>보드의 [홈] 이 로비를 연다 (마을 홈이 있으면 마을 홈이 받는다 → false).</summary>
+        public bool HomeButtonOpensLobby { get; set; } = true;
+
         private void OnHomeClicked()
+        {
+            if (HomeButtonOpensLobby && !IsShown) ShowOnStart();
+        }
+
+        /// <summary>섬 지도(로비)를 바로 연다 (마을 홈의 [섬] 버튼).</summary>
+        public void OpenFromVillage()
         {
             if (!IsShown) ShowOnStart();
         }
+
 
         /// <summary>오프닝 끝 → 로비 (다음 마을 = 마을 1 핀을 비춘다). 보드는 뒤에 이미 열려 있다.</summary>
         private void OnOpeningFinished(bool skipped)

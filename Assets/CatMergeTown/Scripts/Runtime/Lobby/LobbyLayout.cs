@@ -67,6 +67,57 @@ namespace CatMergeTown.Lobby
         [Tooltip("섬 위 캐릭터(나비·주민) 키 = 지도 너비 × 이 값")]
         [Range(0.01f, 0.2f)] public float standeeHeight = 0.05f;
 
+        // ───────── 마을 홈 (가십하버 홈처럼: 마을 장면 + 복구 퀘스트 + [머지] 버튼) ─────────
+
+        [Serializable]
+        public sealed class HomeTask
+        {
+            [Tooltip("저장 키 (마을 안에서 유일)")]
+            public string taskId;
+            [Tooltip("말풍선·확인 창에 보이는 이름")]
+            public string title;
+            [Tooltip("복구 비용 (골드)")]
+            [Min(1)] public int cost = 10;
+            [Tooltip("장면 그림 위 위치 (0~1, 왼쪽 아래 0,0)")]
+            public Vector2 scenePosition = new Vector2(0.5f, 0.5f);
+        }
+
+        [Serializable]
+        public sealed class HomeResident
+        {
+            public Sprite sprite;
+            [Tooltip("장면 그림 위 발 위치 (0~1)")]
+            public Vector2 scenePosition;
+            [Tooltip("키 = 화면 너비 × 이 값")]
+            public float height = 0.22f;
+            [Tooltip("좌우로 거니는 폭 (화면 너비 비율)")]
+            public float wander = 0.03f;
+        }
+
+        [Serializable]
+        public sealed class VillageHome
+        {
+            public string villageId;
+            [Tooltip("복구 단계별 장면 그림 (0 = 폐허). 완료한 과제 수에 따라 바뀐다. 한 장만 있으면 그대로 두고 복구한 자리에 표시만 한다")]
+            public List<Sprite> stages = new List<Sprite>();
+            public List<HomeTask> tasks = new List<HomeTask>();
+            public List<HomeResident> residents = new List<HomeResident>();
+        }
+
+        [Header("마을 홈")]
+        public List<VillageHome> homes = new List<VillageHome>();
+        [Tooltip("마을 홈 말풍선·이름판 틀 (ui_panel)")]
+        public Sprite panelSprite;
+        [Tooltip("마을 홈 [섬 지도] 버튼 틀 (ui_btn_secondary). [머지] 는 buttonSprite")]
+        public Sprite secondaryButtonSprite;
+
+        public VillageHome GetHome(string villageId)
+        {
+            foreach (var h in homes)
+                if (h != null && h.villageId == villageId) return h;
+            return null;
+        }
+
         [Header("문구")]
         [Tooltip("모든 마을을 완료했을 때 (볼륨 §3 최종 콘텐츠)")]
         public string comingSoonText = "다음 마을 준비 중";
