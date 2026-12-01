@@ -78,7 +78,9 @@ namespace CatMergeTown.Tests
             var s = Launch(new MemorySaveStorage());
             CompleteVillage(s, Village1);
             s.Lobby.TapSkip();
-            Assert.IsNull(s.View.Model, "마을 1 완료 뒤 보드는 비어 있다");
+            // 마을 완료 뒤 보드 모델은 남아 있되 내용물만 비워진다 (VillageDataCleaner). 마을 2 보드는 아직 열리지 않았다.
+            Assert.AreNotEqual(Village2, s.View.VillageId, "[머지] 전에는 마을 2 보드가 아니다");
+            Assert.IsNull(s.Screen.Orders, "[머지] 전에는 주문이 없다");
 
             OpenIslandHome(s, NotchSafeArea);
             Assert.IsTrue(s.Lobby.IsShown);
