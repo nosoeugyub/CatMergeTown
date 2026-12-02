@@ -44,7 +44,7 @@ v1.C.update({
 })
 
 S = 0.3  # 시안 좌표 → 월드 (섬을 크게: 마을 사이를 가십하버처럼 넉넉히 띄운다)
-VS = 2.4  # 마을 하나 크기 (건물·주민 간격)
+VS = 2.0  # 마을 하나 크기 (12-02: 2.4 → 2.0, V01 아이소 마을 그림의 집 크기와 맞춘다)
 
 
 def W(x, y):
@@ -75,9 +75,11 @@ def village_centers():
     out = []
     for r, c in enumerate(REGION_CENTERS):
         for k in range(4):
-            a = k / 4 * math.tau + r
+            # 12-02: V01 이 지도 너비 0.12 짜리 아이소 마을 그림이 되면서, 화면 위쪽(아이소라 세로가 눌린다)에 붙은 V04 를 덮었다
+            # → 간격 16 → 20, 1지역만 320° 돌려 V01 그림 둘레에 다른 마을이 들어오지 않게 한다 (village01_iso 와 함께 탐색한 값)
+            a = k / 4 * math.tau + (math.radians(320) if r == 0 else r)
             # 시안과 같은 배치 (시안 y 반전이므로 각도도 반전)
-            v = c + Vector((math.cos(a), -math.sin(a))) * 16.0
+            v = c + Vector((math.cos(a), -math.sin(a))) * 20.0
             # 해안 밖으로 나가지 않게 (마을 반지름 ≈ 3 + 모래사장)
             if v.length > ISLAND_R - 10.0:
                 v = v.normalized() * (ISLAND_R - 10.0)

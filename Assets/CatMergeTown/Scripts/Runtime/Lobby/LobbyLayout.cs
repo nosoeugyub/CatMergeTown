@@ -57,8 +57,8 @@ namespace CatMergeTown.Lobby
             public string villageId;
             [Tooltip("섬 위 발 위치 (지도 비율, 왼쪽 아래 0,0)")]
             public Vector2 mapPosition;
-            [Tooltip("좌우로 거니는 폭 (지도 너비 비율). 0 이면 제자리에서 숨쉬기만")]
-            public float wander = 0.006f;
+            [Tooltip("좌우로 거니는 폭 (지도 너비 비율). 0 = 자기 건물 앞에 가만히 서서 숨쉬기만 (12-02 기본)")]
+            public float wander = 0f;
         }
 
         [Header("섬 주민 (가십하버 홈처럼 섬 위에서 생활하는 모습)")]
@@ -92,8 +92,8 @@ namespace CatMergeTown.Lobby
             public Vector2 scenePosition;
             [Tooltip("키 = 화면 너비 × 이 값")]
             public float height = 0.22f;
-            [Tooltip("좌우로 거니는 폭 (화면 너비 비율)")]
-            public float wander = 0.03f;
+            [Tooltip("좌우로 거니는 폭 (화면 너비 비율). 0 = 제자리 (12-02 기본)")]
+            public float wander = 0f;
         }
 
         [Serializable]
@@ -104,6 +104,63 @@ namespace CatMergeTown.Lobby
             public List<Sprite> stages = new List<Sprite>();
             public List<HomeTask> tasks = new List<HomeTask>();
             public List<HomeResident> residents = new List<HomeResident>();
+        }
+
+        /// <summary>
+        /// 섬 지도 위 마을 손그림 (12-02 피드백: 마을이 캐릭터 손그림 퀄리티를 따라가게).
+        /// 지도 렌더(island_crayon.py)는 이 마을 자리를 비워 두고, 여기 그림(Art/Restore 디오라마)을 복구 단계별로 얹는다.
+        /// </summary>
+        [Serializable]
+        public sealed class VillageArt
+        {
+            public string villageId;
+            [Tooltip("복구 단계별 그림 (0 = 폐허 … 마지막 = 복구 완료)")]
+            public List<Sprite> stages = new List<Sprite>();
+            [Tooltip("그림 중심 (지도 비율, 왼쪽 아래 0,0)")]
+            public Vector2 mapPosition = new Vector2(0.5f, 0.5f);
+            [Tooltip("그림 너비 = 지도 너비 × 이 값")]
+            [Range(0.01f, 0.3f)] public float width = 0.095f;
+            [Tooltip("그림 높이 / 너비 (1 = 정사각)")]
+            [Min(0.1f)] public float aspect = 1f;
+            [Tooltip("가십하버식 복구 오브젝트: 과제를 끝내면 그 자리 그림만 파손 → 복구로 바뀐다 (배경 = stages[0])")]
+            public List<VillageObjectArt> objects = new List<VillageObjectArt>();
+
+            /// <summary>그림 안 좌표(0~1, 왼쪽 아래 0,0) → 지도 좌표.</summary>
+            public Vector2 ArtToMap(Vector2 uv) =>
+                mapPosition + new Vector2((uv.x - 0.5f) * width, (uv.y - 0.5f) * width * aspect);
+        }
+
+        /// <summary>마을 그림 위에 겹치는 복구 오브젝트 하나 (village01_iso.py 가 같은 카메라로 따로 렌더한 스프라이트).</summary>
+        [Serializable]
+        public sealed class VillageObjectArt
+        {
+            [Tooltip("VillageHome.tasks 의 taskId")]
+            public string taskId;
+            public Sprite broken;
+            public Sprite repaired;
+            [Tooltip("배경 그림 안 자리 (0~1, 왼쪽 아래 0,0)")]
+            public Rect rect = new Rect(0f, 0f, 1f, 1f);
+        }
+
+        [Header("섬 위 마을 손그림")]
+        public List<VillageArt> villageArts = new List<VillageArt>();
+
+        public VillageArt GetVillageArt(string villageId)
+        {
+            foreach (var a in villageArts)
+                if (a != null && a.villageId == villageId) return a;
+            return null;
+        }
+
+        /// <summary>복구 단계 그림 번호: 과제가 있으면 완료 수(0 → 폐허, 일부 → 중간, 전부 → 완료), 없으면 마을 완료 여부.</summary>
+        public static int StageIndex(int stageCount, int tasksDone, int tasksTotal, bool villageCompleted)
+        {
+            if (stageCount <= 1) return 0;
+            int last = stageCount - 1;
+            if (tasksTotal <= 0) return villageCompleted ? last : 0;
+            if (tasksDone <= 0) return 0;
+            if (tasksDone >= tasksTotal) return last;
+            return Mathf.Clamp(1 + (tasksDone - 1) * (last - 1) / Mathf.Max(1, tasksTotal - 1), 1, last - 1);
         }
 
         [Tooltip("핀을 누르면 그 마을 보드로 들어간다. false = 핀은 이름표만 (로비의 [머지] 버튼으로 들어간다)")]
@@ -119,8 +176,8 @@ namespace CatMergeTown.Lobby
         public Vector2 mergeButtonAnchorMin = DefaultMergeButtonAnchorMin;
         public Vector2 mergeButtonAnchorMax = DefaultMergeButtonAnchorMax;
         /// <summary>LobbyLayout 에셋이 없을 때도 쓰는 [머지] 버튼 기본 자리 (SafeArea 안 오른쪽 아래).</summary>
-        public static readonly Vector2 DefaultMergeButtonAnchorMin = new Vector2(0.64f, 0.025f);
-        public static readonly Vector2 DefaultMergeButtonAnchorMax = new Vector2(0.97f, 0.12f);
+        public static readonly Vector2 DefaultMergeButtonAnchorMin = new Vector2(0.75f, 0.03f); // 가십하버처럼 작게 (12-02 피드백: 너무 큼)
+        public static readonly Vector2 DefaultMergeButtonAnchorMax = new Vector2(0.96f, 0.09f);
 
         public VillageHome GetHome(string villageId)
         {

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
@@ -25,15 +27,119 @@ namespace CatMergeTown.Editor
         private const string AutoSessionKey = "CatMergeTown.LobbySceneChecked";
         private const string ArtRoot = "Assets/CatMergeTown/Art/";
 
-        // 로비 지도 = 강으로 나뉜 5지역·최대 20마을 섬 (Tools/Blender/island_b.py → Art/Lobby/lobby_world.jpg 8192, 끌어서 둘러본다).
-        // 마을 핀 위치 = 렌더할 때 계산한 구역 중심 (lobby_pins.txt, 왼쪽 아래 0,0). 남쪽 해안 = 마을 1 빵집 항구, 동쪽 언덕 = 마을 2 과수원.
-        // 예전 손그림 지도는 Lobby/lobby_map (핀: V01 0.174,0.365 / V02 0.41,0.517).
+        // 로비 지도 = 강으로 나뉜 5지역·20마을 섬 (12-02 5차: Tools/Blender/island_iso.py → Art/Lobby/lobby_world.jpg 8192, 끌어서 둘러본다).
+        // 섬 전체를 V01 아이소 마을과 같은 카메라·밀도·화풍으로 렌더한다. 마을 핀·주민 자리·V02 그림 자리는 렌더가 함께 쓴 lobby_world.json 을 따른다.
+        // 예전 지도: island_b.py/island_crayon.py (V01·V02 자리를 비우고 디오라마를 얹던 방식), 그 전 손그림 Lobby/lobby_map.
         private const string MapArt = "Lobby/lobby_world";
+        private const string MapInfoPath = ArtRoot + "Lobby/lobby_world.json";
         private static readonly (string id, Vector2 pos)[] DefaultPins =
         {
             ("V01", new Vector2(0.5715f, 0.3049f)), // island_b.py 8192 렌더 lobby_pins.txt 와 같게 (빌드 전 다시 연결해도 안 밀리게)
             ("V02", new Vector2(0.4506f, 0.3031f)),
         };
+
+        // V02 복구 3단계: 지도와 같은 카메라로 V02 둘레를 확대해 단계별로 렌더한 그림 (가장자리가 투명해 지도와 이어진다).
+        // 자리·크기는 lobby_world.json(v02) 을 따르고, 없으면 아래 기본값.
+        private static readonly (string id, string art, Vector2 center, float width)[] DefaultVillageArts =
+        {
+            ("V02", "Lobby/VillageArt/V02_iso", new Vector2(0.4506f, 0.3031f), 0.095f),
+        };
+        private static readonly string[] StageSuffix = { "_0_파손", "_1_중간40", "_2_복구100" };
+
+        // 12-02 3차: V01 은 가십하버식 아이소메트릭 마을 (Tools/Blender/village01_iso.py) — 배경 1장 + 복구 오브젝트 6개(파손/복구).
+        // layout.json 이 오브젝트 자리·퀘스트 말풍선 자리·주민 생활 지점을 함께 준다. 없으면 예전 디오라마로 돌아간다.
+        private static readonly (string id, string folder, Vector2 center, float width)[] IsoVillages =
+        {
+            ("V01", "Restore/V01_iso", new Vector2(0.5715f, 0.3049f), 0.12f),
+        };
+
+        [Serializable] private sealed class IsoLayout { public int[] size; public float[] mapCenter; public float mapWidth; public float charWidthFrac; public IsoObject[] objects; public IsoResident[] residents; }
+        [Serializable] private sealed class MapInfo { public IsoResident[] pinList; public IsoResident[] spotList; public MapArtInfo v02; }
+        [Serializable] private sealed class MapArtInfo { public float[] center; public float width; public float aspect; }
+
+        private static MapInfo LoadMapInfo()
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(MapInfoPath);
+            return json == null ? null : JsonUtility.FromJson<MapInfo>(json.text);
+        }
+        [Serializable] private sealed class IsoObject { public string id; public float[] rect; public float[] quest; }
+        [Serializable] private sealed class IsoResident { public string id; public float x; public float y; }
+
+        /// <summary>
+        /// 섬 위 캐릭터 키(standeeHeight, 지도 너비 비율)를 마을 그림에 맞춘다: 캐릭터 ≈ 문 높이 (가십하버·트래블타운 비율, 건물 ≈ 캐릭터 2.5~3배).
+        /// 마을 그림 너비는 이웃 마을 핀 간격(0.05~0.12) 때문에 키울 수 없어서, 캐릭터 쪽을 맞추고 지도 배율로 화면 크기를 보탠다.
+        /// </summary>
+        public static float IsoStandeeHeight(float villageWidth, float charWidthFrac, float fallback) =>
+            charWidthFrac > 0f ? Mathf.Clamp(villageWidth * charWidthFrac * StandeePadding, 0.004f, 0.05f) : fallback;
+
+        /// <summary>캐릭터 그림 위아래 투명 여백만큼 키를 보탠다 (보이는 몸 ≈ 문 높이가 되게, 12-02 빌드 화면 확인).</summary>
+        public const float StandeePadding = 1.3f;
+
+        /// <summary>섬 위 캐릭터 키가 화면 너비에서 차지할 비율 (12-02 빌드 화면에서 맞춘 크기: 540 화면에 약 68px).</summary>
+        public const float StandeeScreenFrac = 0.126f;
+
+        /// <summary>지도 배율 = 캐릭터가 화면에서 StandeeScreenFrac 크기로 보이게 (지도 = 화면 너비 × 배율).</summary>
+        public static float IsoMapZoomFor(float standeeHeight) => Mathf.Clamp(StandeeScreenFrac / Mathf.Max(standeeHeight, 1e-4f), 4f, 20f);
+
+        /// <summary>아이소 마을 그림을 연결한다. 그림·layout.json 이 없으면 false (디오라마를 쓴다).</summary>
+        private static bool ApplyIsoVillage(LobbyLayout layout, string villageId, string folder, Vector2 center, float width, bool relink)
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtRoot + folder + "/layout.json");
+            var bg = Load(folder + "/bg");
+            if (json == null || bg == null) return false;
+            var va = layout.GetVillageArt(villageId);
+            // layout.json 이 그림과 한 묶음(렌더 결과)이라 매번 그대로 다시 적용한다 (그림만 바뀌고 자리가 옛값으로 남지 않게)
+            var data = JsonUtility.FromJson<IsoLayout>(json.text);
+            if (data == null || data.size == null || data.size.Length < 2 || data.objects == null) return false;
+
+            // 섬 전체 지도(island_iso.py)에서 잘라낸 그림이면 자리·크기도 layout.json 이 준다 (지도와 정확히 겹치게)
+            if (data.mapCenter != null && data.mapCenter.Length >= 2 && data.mapWidth > 0f)
+            {
+                center = new Vector2(data.mapCenter[0], data.mapCenter[1]);
+                width = data.mapWidth;
+                var pin = layout.GetPin(villageId);
+                if (pin != null) pin.mapPosition = center;
+            }
+            if (va == null) layout.villageArts.Add(va = new LobbyLayout.VillageArt { villageId = villageId });
+            va.stages.Clear();
+            va.stages.Add(bg);
+            va.mapPosition = center;
+            va.width = width;
+            layout.standeeHeight = IsoStandeeHeight(width, data.charWidthFrac, layout.standeeHeight);
+            layout.mapZoom = IsoMapZoomFor(layout.standeeHeight);
+            va.aspect = data.size[1] / (float)data.size[0];
+            if (va.objects == null) va.objects = new List<LobbyLayout.VillageObjectArt>();
+            va.objects.Clear();
+            var home = layout.GetHome(villageId);
+            foreach (var o in data.objects)
+            {
+                if (o == null || string.IsNullOrEmpty(o.id) || o.rect == null || o.rect.Length < 4) continue;
+                va.objects.Add(new LobbyLayout.VillageObjectArt
+                {
+                    taskId = o.id,
+                    broken = Load(folder + "/" + o.id + "_0"),
+                    repaired = Load(folder + "/" + o.id + "_1"),
+                    rect = Rect.MinMaxRect(o.rect[0], o.rect[1], o.rect[2], o.rect[3]),
+                });
+                if (home?.tasks == null || o.quest == null || o.quest.Length < 2) continue;
+                foreach (var t in home.tasks)
+                    if (t != null && t.taskId == o.id) t.mapPosition = va.ArtToMap(new Vector2(o.quest[0], o.quest[1]));
+            }
+            // 주민은 자기 건물 문 앞에 가만히 선다 (id = npcId, GUIDE = 섬 위 나비)
+            if (data.residents != null)
+            {
+                foreach (var sp in data.residents)
+                {
+                    if (sp == null || string.IsNullOrEmpty(sp.id)) continue;
+                    var pos = va.ArtToMap(new Vector2(sp.x, sp.y));
+                    if (sp.id == "GUIDE") { layout.guideMapPosition = pos; continue; }
+                    if (layout.residents == null) continue;
+                    foreach (var r in layout.residents)
+                        if (r != null && r.npcId == sp.id && r.villageId == villageId) r.mapPosition = pos;
+                }
+            }
+            return true;
+        }
 
         // 기기 저장 셋업(delayCall 5번) 다음에 실행한다.
         static CatMergeTownLobbySceneSetup()
@@ -108,11 +214,65 @@ namespace CatMergeTown.Editor
             if (relink || layout.guideSprite == null) layout.guideSprite = Load("Characters/N09_나비_기본");
             if (relink || layout.buttonSprite == null) layout.buttonSprite = Load("UI/ui_btn_primary");
 
-            foreach (var (id, pos) in DefaultPins)
+            var map = LoadMapInfo();
+            if (map?.pinList != null && map.pinList.Length > 0)
             {
-                var pin = layout.GetPin(id);
-                if (pin == null) layout.pins.Add(new LobbyLayout.VillagePin { villageId = id, mapPosition = pos });
-                else if (relink) pin.mapPosition = pos;
+                // 렌더 결과(lobby_world.json)와 지도 그림은 한 묶음 → 매번 그대로 적용
+                foreach (var p in map.pinList)
+                {
+                    if (p == null || string.IsNullOrEmpty(p.id)) continue;
+                    var pin = layout.GetPin(p.id);
+                    var pos = new Vector2(p.x, p.y);
+                    if (pin == null) layout.pins.Add(new LobbyLayout.VillagePin { villageId = p.id, mapPosition = pos });
+                    else pin.mapPosition = pos;
+                }
+            }
+            else
+            {
+                foreach (var (id, pos) in DefaultPins)
+                {
+                    var pin = layout.GetPin(id);
+                    if (pin == null) layout.pins.Add(new LobbyLayout.VillagePin { villageId = id, mapPosition = pos });
+                    else if (relink) pin.mapPosition = pos;
+                }
+            }
+            // V02 등 지도 위 주민 자리 (자기 집 문 앞)
+            if (map?.spotList != null && layout.residents != null)
+                foreach (var sp in map.spotList)
+                    foreach (var r in layout.residents)
+                        if (sp != null && r != null && r.npcId == sp.id) r.mapPosition = new Vector2(sp.x, sp.y);
+
+            // 12-02: 주민은 돌아다니지 않고 자기 건물 앞에 가만히 서는 게 기본
+            if (layout.residents != null)
+                foreach (var r in layout.residents)
+                    if (r != null) r.wander = 0f;
+
+            var isoDone = new HashSet<string>();
+            foreach (var (id, folder, center, width) in IsoVillages)
+                if (ApplyIsoVillage(layout, id, folder, center, width, relink)) isoDone.Add(id);
+
+            foreach (var (id, art, defCenter, defWidth) in DefaultVillageArts)
+            {
+                if (isoDone.Contains(id)) continue;
+                var va = layout.GetVillageArt(id);
+                bool linked = va != null && va.stages.Count > 0 && va.stages[0] != null && AssetDatabase.GetAssetPath(va.stages[0]).StartsWith(ArtRoot + art);
+                if (va == null) layout.villageArts.Add(va = new LobbyLayout.VillageArt { villageId = id });
+                if (relink || !linked)
+                {
+                    va.stages.Clear();
+                    foreach (var suffix in StageSuffix)
+                    {
+                        var sp = Load(art + suffix);
+                        if (sp != null) va.stages.Add(sp);
+                    }
+                }
+                var info = id == "V02" ? map?.v02 : null;
+                bool hasInfo = info != null && info.center != null && info.center.Length >= 2 && info.width > 0f;
+                va.mapPosition = hasInfo ? new Vector2(info.center[0], info.center[1]) : defCenter;
+                va.width = hasInfo ? info.width : defWidth;
+                va.aspect = hasInfo && info.aspect > 0f ? info.aspect : 1f;
+                var vpin = layout.GetPin(id);
+                if (vpin != null) vpin.mapPosition = va.mapPosition;
             }
 
             EditorUtility.SetDirty(layout);

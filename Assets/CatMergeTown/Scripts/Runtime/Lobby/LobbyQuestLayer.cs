@@ -97,6 +97,13 @@ namespace CatMergeTown.Lobby
 
         private static string Key(string vid) => "cmt.home." + vid;
 
+        /// <summary>이 마을 홈 과제 중 복구한 수 (섬 위 마을 그림 단계에 쓴다).</summary>
+        public static int DoneCount(string vid) => string.IsNullOrEmpty(vid) ? 0 : Done(vid).Count;
+
+        /// <summary>그 마을 홈 과제를 끝냈는지 (복구 오브젝트 그림 교체용).</summary>
+        public static bool IsDone(string vid, string taskId) =>
+            !string.IsNullOrEmpty(vid) && !string.IsNullOrEmpty(taskId) && Done(vid).Contains(taskId);
+
         private static HashSet<string> Done(string vid)
         {
             var set = new HashSet<string>();
@@ -116,6 +123,7 @@ namespace CatMergeTown.Lobby
             Haptics.Heavy();
             _builtFor = null;
             Rebuild();
+            _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
             return true;
         }
 
@@ -217,7 +225,7 @@ namespace CatMergeTown.Lobby
             var aMin = l != null ? l.mergeButtonAnchorMin : LobbyLayout.DefaultMergeButtonAnchorMin;
             var aMax = l != null ? l.mergeButtonAnchorMax : LobbyLayout.DefaultMergeButtonAnchorMax;
             MergeButton = AdUi.Button("MergeButton", _layer, aMin, aMax,
-                Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 44, () => _lobby.OpenMerge(), out var ml);
+                Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 34, () => _lobby.OpenMerge(), out var ml);
             ml.fontStyle = FontStyles.Bold;
             _layer.SetAsLastSibling();
             OnGold(0);

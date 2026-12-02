@@ -64,13 +64,13 @@ namespace CatMergeTown.Editor
 
         private static readonly Color LoadingBackgroundColor = new Color(0.98f, 0.94f, 0.86f, 1f);
 
-        // 시작(로딩) 화면 그림: 동물 마을 3D 월드 렌더와 입체 글자 로고 (Tools/Blender/lobby_world.py).
+        // 시작(로딩) 화면 그림: 인트로와 같은 손그림 톤 (bg_board_village01 + 빵집항구 복구 디오라마 + 모카·보리 합성, 1080x2400).
         // Art/Loading 은 Addressables 규칙 밖이라 로딩 씬이 직접 참조해도 된다 (Addressables 를 읽기 전 화면).
         public const string LoadingBackgroundArtPath = "Assets/CatMergeTown/Art/Loading/loading_bg.png";
         public const string LoadingLogoArtPath = "Assets/CatMergeTown/Art/Loading/loading_logo.png";
         public const string LoadingBackgroundArtName = "Art";
         private static readonly Color LogoFallbackColor = new Color(0.95f, 0.70f, 0.45f, 1f);
-        private static readonly Color ProgressTrackColor = new Color(0f, 0f, 0f, 0.25f);
+        private static readonly Color ProgressTrackColor = new Color(0.35f, 0.22f, 0.12f, 0.45f);
         private static readonly Color ProgressFillColor = new Color(0.95f, 0.62f, 0.30f, 1f);
         private static readonly Color ProgressTextColor = new Color(0.35f, 0.25f, 0.18f, 1f);
         private static readonly Color TouchPromptColor = new Color(0.24f, 0.14f, 0.07f, 1f);
@@ -269,19 +269,21 @@ namespace CatMergeTown.Editor
             logo.raycastTarget = false;
 
             // 진행 바: 트랙 + 채움 막대 (anchorMax.x = 진행률)
-            var bar = Child(safe, LoadingProgressBarName, new Vector2(0.15f, 0.2f), new Vector2(0.85f, 0.225f));
+            var bar = Child(safe, LoadingProgressBarName, new Vector2(0.15f, 0.07f), new Vector2(0.85f, 0.09f)); // 12-02: 그림(마을 디오라마)을 가리지 않게 아래로
             CmtImage.CreateSolidImage(bar, ProgressTrackColor).raycastTarget = false;
             var fill = Child(bar, LoadingProgressFillName, Vector2.zero, new Vector2(0f, 1f));
             CmtImage.CreateSolidImage(fill, ProgressFillColor).raycastTarget = false;
 
             // 진행 문구
-            var textRect = Child(safe, LoadingProgressTextName, new Vector2(0.1f, 0.235f), new Vector2(0.9f, 0.29f));
+            var textRect = Child(safe, LoadingProgressTextName, new Vector2(0.1f, 0.095f), new Vector2(0.9f, 0.145f));
             TMP_Text text = CmtText.Add(textRect.gameObject, "", ProgressTextSize, ProgressTextColor);
 
             // "화면을 터치하여 시작" 깜빡임 문구 (검증이 끝나기 전에는 꺼 둔다, T-066)
-            var promptRect = Child(safe, LoadingTouchPromptName, new Vector2(0.1f, 0.30f), new Vector2(0.9f, 0.37f));
+            var promptRect = Child(safe, LoadingTouchPromptName, new Vector2(0.1f, 0.15f), new Vector2(0.9f, 0.21f));
             TMP_Text prompt = CmtText.Add(promptRect.gameObject, "화면을 터치하여 시작", TouchPromptTextSize, TouchPromptColor);
-            prompt.fontStyle = FontStyles.Bold; // 3D 월드 배경(하늘색 바다) 위에서도 읽히게 진한 갈색 굵게
+            prompt.fontStyle = FontStyles.Bold; // 손그림 배경(풀밭) 위에서도 읽히게 진한 갈색 굵게 + 흰 테두리
+            CmtText.SetOutline(prompt, Color.white, 0.3f);
+            CmtText.SetOutline(text, Color.white, 0.25f);
 
             // 검증 실패·업데이트 필요 안내 팝업 (다시 시도 / 스토어 이동), 처음에는 꺼 둔다
             var layout = AssetDatabase.LoadAssetAtPath<CatMergeTown.Lobby.LobbyLayout>(CatMergeTownSceneBuilder.Root + "/Data/LobbyLayout.asset");

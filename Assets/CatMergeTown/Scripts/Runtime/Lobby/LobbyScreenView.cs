@@ -65,6 +65,8 @@ namespace CatMergeTown.Lobby
             public float HeightScale = 1f;
         }
         private readonly List<Standee> _standees = new List<Standee>();
+        private readonly List<(LobbyLayout.VillageArt art, Image image)> _villageArts = new List<(LobbyLayout.VillageArt, Image)>();
+        private readonly List<(string villageId, LobbyLayout.VillageObjectArt obj, Image image)> _villageObjects = new List<(string, LobbyLayout.VillageObjectArt, Image)>();
 
         // 로비를 만드는 시점에는 Addressables 미리 불러오기가 끝나지 않았을 수 있다 → 그림을 찾을 때까지 매 프레임 다시 찾는다
         private readonly List<(Image img, string key, bool sliced)> _pendingSprites = new List<(Image, string, bool)>();
@@ -483,6 +485,57 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        /// <summary>LobbyLayout.villageArts: 지도에서 비워 둔 마을 자리에 손그림 디오라마를 얹는다 (복구 단계별 그림).</summary>
+        private void BuildVillageArts()
+        {
+            if (layout == null || layout.villageArts == null) return;
+            foreach (var a in layout.villageArts)
+            {
+                if (a == null || string.IsNullOrEmpty(a.villageId) || a.stages == null || a.stages.Count == 0) continue;
+                var half = new Vector2(a.width, a.width * a.aspect) * 0.5f; // 지도는 정사각 → 지도 비율 = 그림 비율
+                var rt = AdUi.Rect("VillageArt_" + a.villageId, _mapContent, a.mapPosition - half, a.mapPosition + half);
+                var img = CmtImage.CreateIconImage(rt, a.stages[0], Color.clear); // 마을 손그림 (Art/Restore)
+                img.raycastTarget = false; // 끌기는 지도가 받는다
+                _villageArts.Add((a, img));
+                if (a.objects == null) continue;
+                // 복구 오브젝트: 화면 위쪽(뒤)부터 그려 아래쪽(앞) 오브젝트가 위에 겹친다
+                var objs = new List<LobbyLayout.VillageObjectArt>(a.objects);
+                objs.RemoveAll(o => o == null || (o.broken == null && o.repaired == null));
+                objs.Sort((p, q) => q.rect.yMin.CompareTo(p.rect.yMin));
+                foreach (var o in objs)
+                {
+                    var ort = AdUi.Rect("VillageObj_" + o.taskId, rt, o.rect.min, o.rect.max);
+                    var oimg = CmtImage.CreateIconImage(ort, o.broken != null ? o.broken : o.repaired, Color.clear); // 복구 오브젝트 그림
+                    oimg.raycastTarget = false;
+                    _villageObjects.Add((a.villageId, o, oimg));
+                }
+            }
+            RefreshVillageArts();
+        }
+
+        /// <summary>섬 위 마을 그림을 지금 복구 단계로 바꾼다 (홈 과제 완료 수 / 마을 완료).</summary>
+        public void RefreshVillageArts()
+        {
+            foreach (var (a, img) in _villageArts)
+            {
+                if (img == null) continue;
+                var home = layout != null ? layout.GetHome(a.villageId) : null;
+                int total = home != null && home.tasks != null ? home.tasks.Count : 0;
+                int done = total > 0 ? LobbyQuestLayer.DoneCount(a.villageId) : 0;
+                bool completed = Progress != null && GetPinState(a.villageId) == LobbyPinState.Completed;
+                int i = LobbyLayout.StageIndex(a.stages.Count, done, total, completed);
+                var sprite = a.stages[Mathf.Clamp(i, 0, a.stages.Count - 1)];
+                if (sprite != null) img.sprite = sprite;
+            }
+            foreach (var (vid, o, img) in _villageObjects)
+            {
+                if (img == null) continue;
+                bool done = LobbyQuestLayer.IsDone(vid, o.taskId) || (Progress != null && GetPinState(vid) == LobbyPinState.Completed);
+                var sprite = done && o.repaired != null ? o.repaired : o.broken != null ? o.broken : o.repaired;
+                if (sprite != null) img.sprite = sprite;
+            }
+        }
+
         /// <summary>LobbyLayout.residents 를 섬 위에 세운다 (그림은 Addressables 캐릭터 주소).</summary>
         private void BuildResidents()
         {
@@ -516,6 +569,7 @@ namespace CatMergeTown.Lobby
 
             foreach (var st in _standees)
                 if (st.VillageId != null) st.Rt.gameObject.SetActive(GetPinState(st.VillageId) != LobbyPinState.Locked);
+            RefreshVillageArts();
 
             foreach (var kv in _pins)
             {
@@ -665,13 +719,14 @@ namespace CatMergeTown.Lobby
             // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)
             // 섬 위에 세우기 (가십하버 홈처럼 캐릭터가 장소 안에 있다): 주민 먼저, 나비는 그 위에
             bool guideOnMap = layout != null && layout.guideMapPosition.x >= 0f;
+            BuildVillageArts(); // 마을 손그림은 지도 바로 위, 주민·핀 아래
             BuildResidents();
             RectTransform guide;
             if (guideOnMap)
             {
                 guide = AdUi.Rect("Guide", _mapContent, layout.guideMapPosition, layout.guideMapPosition);
                 guide.pivot = new Vector2(0.5f, 0f); // 발 위치
-                _standees.Add(new Standee { Rt = guide, VillageId = null, Wander = 0f, Phase = 0.7f, HeightScale = 1.7f }); // 나비는 안내역이라 주민보다 크게
+                _standees.Add(new Standee { Rt = guide, VillageId = null, Wander = 0f, Phase = 0.7f, HeightScale = 1f }); // 12-02: 마을 건물과 비율을 맞춰 주민과 같은 키
             }
             else guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
             var guideImg = CmtImage.CreateIconImage(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
