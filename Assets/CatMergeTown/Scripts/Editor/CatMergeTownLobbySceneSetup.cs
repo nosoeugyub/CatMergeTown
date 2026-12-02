@@ -31,8 +31,8 @@ namespace CatMergeTown.Editor
         private const string MapArt = "Lobby/lobby_world";
         private static readonly (string id, Vector2 pos)[] DefaultPins =
         {
-            ("V01", new Vector2(0.568f, 0.320f)),
-            ("V02", new Vector2(0.454f, 0.319f)),
+            ("V01", new Vector2(0.5715f, 0.3049f)), // island_b.py 8192 렌더 lobby_pins.txt 와 같게 (빌드 전 다시 연결해도 안 밀리게)
+            ("V02", new Vector2(0.4506f, 0.3031f)),
         };
 
         // 기기 저장 셋업(delayCall 5번) 다음에 실행한다.
@@ -183,6 +183,19 @@ namespace CatMergeTown.Editor
             return rt;
         }
 
-        private static Sprite Load(string relativeNoExt) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + relativeNoExt + ".png");
+        /// <summary>
+        /// 그림 불러오기 (.png, 없으면 .jpg). 섬 지도(lobby_world)는 8192 라 .jpg 다.
+        /// .png 만 찾으면 빌드 전 씬 조립(EnsureLayout(true))이 지도 참조를 비워 폰에서 지도가 안 보인다.
+        /// </summary>
+        public static Sprite Load(string relativeNoExt)
+        {
+            foreach (var ext in new[] { ".png", ".jpg" })
+            {
+                var s = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + relativeNoExt + ext);
+                if (s != null) return s;
+            }
+            Debug.LogError($"[CatMergeTown] 로비 그림 없음: {ArtRoot}{relativeNoExt}(.png/.jpg)");
+            return null;
+        }
     }
 }

@@ -156,6 +156,9 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(s.View.AppearWaveDuration, appear, 0.0001f, "보드 등장 물결 시간만큼 기다린다");
             Assert.IsFalse(view.IsOverlayVisible);
             Assert.IsFalse(view.IsMergeButtonRaised);
+            var leftCanvas = s.Lobby.MergeButton.GetComponent<Canvas>();
+            Assert.IsTrue(leftCanvas == null || leftCanvas.enabled,
+                "안내가 끝난 [머지] 버튼에 꺼진 Canvas 가 남으면 버튼이 안 그려진다 (보드 → [홈] 복귀 시 [머지] 사라짐)");
 
             view.Tick(appear * 0.5f);
             guide.Tick(0f);

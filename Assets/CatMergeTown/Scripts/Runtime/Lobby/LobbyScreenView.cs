@@ -658,6 +658,8 @@ namespace CatMergeTown.Lobby
             _mapImage = CmtImage.CreateIconImage(AdUi.Stretch("Map", _mapContent), layout != null ? layout.mapSprite : null,
                 new Color(0.95f, 0.9f, 0.7f)); // 지도: 비율 유지
             _mapImage.raycastTarget = true; // 끌기 입력을 받는다 (핀 버튼은 그대로 눌린다)
+            if (layout != null && layout.mapSprite == null)
+                Debug.LogWarning("[Lobby] 섬 지도 그림(LobbyLayout.mapSprite)이 비어 있음 → 단색 바탕만 보인다");
             _viewport.gameObject.AddComponent<MapDrag>().Owner = this;
 
             // 동료 나비 (콘텐츠 §2-3 "동료 나비가 지도를 펼치고") + 말풍선(다음 마을 이름)

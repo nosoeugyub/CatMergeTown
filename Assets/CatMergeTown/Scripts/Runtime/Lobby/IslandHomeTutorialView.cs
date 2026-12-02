@@ -374,11 +374,21 @@ namespace CatMergeTown.Lobby
             }
             else if (_raisedCanvas != null)
             {
-                _raisedCanvas.overrideSorting = false;
-                _raisedCanvas.enabled = false;
-                if (_raisedRaycaster != null) _raisedRaycaster.enabled = false;
+                // 꺼 두기만 하면 안 된다: 버튼에 붙은 Canvas 를 끄면 그 아래 그래픽이 통째로 안 그려져
+                // 안내가 끝난 뒤 [머지] 버튼이 사라진다 (폰에서 보드 → [홈] 복귀 후 재현). 붙였던 컴포넌트를 떼어 낸다.
                 if (UiTween.IsLooping(btn.transform)) UiTween.StopLoop(btn.transform);
+                if (_raisedRaycaster != null) DestroyComponent(_raisedRaycaster); // GraphicRaycaster 는 Canvas 를 요구하므로 먼저
+                DestroyComponent(_raisedCanvas);
+                _raisedRaycaster = null;
+                _raisedCanvas = null;
             }
+        }
+
+        private static void DestroyComponent(Component c)
+        {
+            if (c == null) return;
+            if (Application.isPlaying) Destroy(c);
+            else DestroyImmediate(c);
         }
 
         /// <summary>덮개 정렬 (로비 루트 Canvas 와 같은 층, 형제 중 맨 위).</summary>
