@@ -375,9 +375,24 @@ namespace CatMergeTown.Editor
             var task = Lobby.Layout.GetHome(vid).tasks.First(t => t.taskId == "roof");
             int goldBefore = ctl.Gold.Amount;
             var bubble = ButtonNamed("Quest_roof");
-            Check("TC-08", bubble != null && bubble.interactable, "빵집 지붕 과제 말풍선을 누를 수 있다");
+            Check("TC-08", bubble != null && bubble.interactable, "빵집 과제 말풍선을 누를 수 있다");
             if (bubble != null) Click(bubble.gameObject);
-            yield return Wait(0.5f);
+            yield return Wait(0.4f);
+            Check("TC-08", quest.Story.IsOpen && quest.Story.StoryText.Length > 5, "사연 창이 뜬다");
+            Snap("사연창");
+            Click(quest.Story.FixButton.gameObject);
+            yield return Wait(1.2f);
+            Check("TC-08", quest.Story.IsPlaying && Lobby.IsInputLocked && Lobby.IsMergeLocked, "복구 연출 중에는 다른 입력이 막힌다");
+            Check("TC-08", Lobby.MapRect.Find("QuestFx") != null, "먼지 그림이 나온다");
+            Snap("복구연출_먼지");
+            yield return Wait(0.75f);
+            Snap("복구연출_완성");
+            yield return Wait(0.9f);
+            Snap("복구연출_감사");
+            yield return WaitUntil(() => !quest.Story.IsPlaying, 8f);
+            Check("TC-08", _ok, "복구 연출이 끝난다");
+            yield return Wait(0.3f); // 버튼 색이 돌아오는 시간
+            Check("TC-08", Lobby.MergeButton.interactable, "연출 뒤 [머지] 가 다시 눌린다");
             Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && ctl.Gold.Amount == goldBefore - task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (비용 {task.cost})");
             Check("TC-08", ButtonNamed("Quest_roof") == null, "복구한 말풍선이 사라진다");
             Snap("섬홈_지붕복구");

@@ -25,6 +25,10 @@ namespace CatMergeTown.Lobby
         private readonly List<(RectTransform rt, Image bg, TMP_Text label, LobbyLayout.HomeTask task)> _bubbles =
             new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
         private string _builtFor;
+        private QuestStoryView _story;
+
+        /// <summary>사연 창·복구 연출 (Init 뒤).</summary>
+        public QuestStoryView Story => _story;
 
         /// <summary>섬 홈 [머지] 버튼 (로비를 처음 열 때 만든다. 그 전에는 null).</summary>
         public Button MergeButton { get; private set; }
@@ -32,6 +36,10 @@ namespace CatMergeTown.Lobby
         public void Init(LobbyScreenView lobby)
         {
             _lobby = lobby;
+            _story = GetComponent<QuestStoryView>();
+            if (_story == null) _story = gameObject.AddComponent<QuestStoryView>();
+            _story.Init(lobby);
+            _lobby.QuestLock = () => _story != null && _story.IsPlaying;
             _lobby.Shown += Rebuild;
             if (_lobby.IsShown) Rebuild();
         }
@@ -63,13 +71,18 @@ namespace CatMergeTown.Lobby
             BindGold();
             if (_layer == null) BuildFixedUi(root);
             string vid = _lobby.CurrentVillageId;
-            var home = vid != null ? Layout?.GetHome(vid) : null;
-            if (_builtFor != vid)
+            // 지금 마을 + 이미 완료했지만 안 고친 과제가 남은 마을 (나중에 와서 고칠 수 있다)
+            var villages = new List<string>();
+            if (Layout != null && Layout.homes != null)
+                foreach (var h in Layout.homes)
+                    if (h != null && (h.villageId == vid || _lobby.GetPinState(h.villageId) == LobbyPinState.Completed)) villages.Add(h.villageId);
+            string key = string.Join(",", villages);
+            if (_builtFor != key)
             {
                 foreach (var b in _bubbles) if (b.rt != null) Destroy(b.rt.gameObject);
                 _bubbles.Clear();
-                _builtFor = vid;
-                if (home != null) BuildBubbles(map, vid, home);
+                _builtFor = key;
+                foreach (var v in villages) BuildBubbles(map, v, Layout.GetHome(v));
             }
             RefreshBubbles();
         }
@@ -114,12 +127,7 @@ namespace CatMergeTown.Lobby
         /// <summary>복구 (골드 차감). 성공하면 true.</summary>
         public bool TryRestore(string vid, LobbyLayout.HomeTask task)
         {
-            if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중
-            var done = Done(vid);
-            if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
-            done.Add(task.taskId);
-            PlayerPrefs.SetString(Key(vid), string.Join(",", done));
-            PlayerPrefs.Save();
+            if (!Pay(vid, task)) return false;
             Haptics.Heavy();
             _builtFor = null;
             Rebuild();
@@ -127,11 +135,59 @@ namespace CatMergeTown.Lobby
             return true;
         }
 
+        /// <summary>골드를 쓰고 완료를 기록한다 (화면은 바꾸지 않는다).</summary>
+        private bool Pay(string vid, LobbyLayout.HomeTask task)
+        {
+            if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중·복구 연출 중
+            var done = Done(vid);
+            if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
+            done.Add(task.taskId);
+            PlayerPrefs.SetString(Key(vid), string.Join(",", done));
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        /// <summary>말풍선을 눌렀다 → 사연 창. [고쳐 주기] 를 누르면 골드를 쓰고 복구 연출을 재생한다.</summary>
+        public void OpenStory(string vid, LobbyLayout.HomeTask task)
+        {
+            if (_story == null || task == null || (_lobby != null && _lobby.IsInputLocked)) return;
+            var portrait = PortraitOf(task.npcId, out var npcName);
+            _story.Open(task, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
+            {
+                if (!Pay(vid, task)) return;
+                HideBubbles();
+                _story.PlayRestore(vid, task, Ui("ui_panel"), portrait, npcName, _lobby.RefreshVillageArts, () =>
+                {
+                    _builtFor = null;
+                    Rebuild();
+                });
+                ApplyInputLock();
+            });
+        }
+
+        private void HideBubbles()
+        {
+            foreach (var b in _bubbles) if (b.rt != null) b.rt.gameObject.SetActive(false);
+        }
+
+        private Sprite PortraitOf(string npcId, out string npcName)
+        {
+            npcName = "";
+            var l = Layout;
+            if (l == null || string.IsNullOrEmpty(npcId)) return null;
+            if (npcId == "GUIDE") { npcName = l.guideName; return l.guideSprite; }
+            foreach (var r in l.residents)
+                if (r != null && r.npcId == npcId) return r.sprite;
+            return null;
+        }
+
         private void BuildBubbles(RectTransform map, string vid, LobbyLayout.VillageHome home)
         {
             var done = Done(vid);
+            int open = 0, max = Layout != null ? Mathf.Max(1, Layout.maxQuestBubbles) : 3;
             foreach (var t in home.tasks)
             {
+                if (t != null && !done.Contains(t.taskId) && ++open > max) continue; // 한 번에 몇 개만 — 끝내면 다음 과제가 뜬다
                 if (t == null || t.mapPosition.x < 0f) continue;
                 // 복구 그림이 따로 있는 곳은 그림이 바뀐 것으로 충분하다 → 완료 ✓ 표시를 남기지 않는다
                 if (done.Contains(t.taskId) && HasRepairedArt(vid, t.taskId)) continue;
@@ -151,7 +207,7 @@ namespace CatMergeTown.Lobby
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = bg;
                 var task = t;
-                btn.onClick.AddListener(() => TryRestore(vid, task));
+                btn.onClick.AddListener(() => OpenStory(vid, task));
                 CmtImage.CreateIconImage(AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f)),
                     CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
                 var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.13f, 0.12f), new Vector2(0.87f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));

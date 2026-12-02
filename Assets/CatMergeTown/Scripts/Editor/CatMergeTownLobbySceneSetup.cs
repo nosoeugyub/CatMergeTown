@@ -213,6 +213,9 @@ namespace CatMergeTown.Editor
             if (relink || layout.pinLocked == null) layout.pinLocked = Load("Lobby/pin_lock");
             if (relink || layout.guideSprite == null) layout.guideSprite = Load("Characters/N09_나비_기본");
             if (relink || layout.buttonSprite == null) layout.buttonSprite = Load("UI/ui_btn_primary");
+            if (relink || layout.fxPoof == null) layout.fxPoof = Load("Effects/fx_poof");
+            if (relink || layout.fxSparkle == null) layout.fxSparkle = Load("Effects/fx_sparkle");
+            if (relink || layout.fxStar == null) layout.fxStar = Load("Effects/fx_star");
 
             var map = LoadMapInfo();
             if (map?.pinList != null && map.pinList.Length > 0)

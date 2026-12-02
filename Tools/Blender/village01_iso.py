@@ -35,7 +35,7 @@ YS = 2.1      # 세로로 늘려 화면(세로형)을 채운다
 CENTER = (340, 290)
 
 # 복구 오브젝트 = V01 의 6개 퀘스트 (LobbyLayout task id)
-OBJECTS = ["roof", "plaza", "crates", "garden", "pier", "boat"]
+OBJECTS = ["roof", "hall", "carp", "moka", "capt", "plaza", "crates", "garden", "pier", "boat"]
 
 for k, v in {
     "blue_roof": (0.45, 0.58, 0.80), "barn": (0.88, 0.45, 0.34), "pink_roof": (0.95, 0.62, 0.62),
@@ -210,6 +210,12 @@ HOUSE = {  # 이름: (시안 위치 키, 크기, 지붕색)
 BAKERY_SIZE = 1.9
 C.setdefault("leaf_roof", (0.55, 0.66, 0.36))
 C.setdefault("cobble", (0.86, 0.78, 0.62))
+for _k, _v in {"old_wall": (0.66, 0.60, 0.50), "old_wall_dk": (0.50, 0.44, 0.36), "old_roof": (0.50, 0.42, 0.37), "old_wood": (0.48, 0.38, 0.29),
+               "hollow": (0.16, 0.12, 0.10), "moss": (0.42, 0.50, 0.24), "brick": (0.74, 0.46, 0.36), "gold_trim": (0.98, 0.80, 0.34),
+               "tarp": (0.42, 0.56, 0.66), "wall_brick": (0.90, 0.66, 0.52), "wall_log": (0.84, 0.62, 0.38), "wall_pink": (0.99, 0.87, 0.84),
+               "wall_sea": (0.86, 0.94, 0.95), "wall_hall": (0.99, 0.95, 0.82), "navy": (0.26, 0.38, 0.56), "smoke": (0.96, 0.95, 0.92),
+               "faded_roof": (0.62, 0.54, 0.46)}.items():
+    C.setdefault(_k, _v)
 
 
 def WINV(x, y):
@@ -292,35 +298,6 @@ def crate(name, sx, sy, z=0.0, s=1.0, rot=0.0):
 
 
 def static_houses(rng):
-    for name, (key, size, roof) in HOUSE.items():
-        ic.cozy_house(name, W(*P[key]), size, ("wall", roof), rot=0.0, door_side=-1)
-    # 마을회관 깃대
-    p = WV(P["hall"][0] + 62, P["hall"][1] - 30)
-    cyl("HallPole", (p.x, p.y, 1.5), 0.04, 3.0, "lamp", verts=8, outline=0.006)
-    box("HallFlag", (p.x + 0.25, p.y, 2.75), (0.5, 0.03, 0.32), "flag1", outline=0.006)
-    # 목공소: 통나무 더미 + 작업대
-    cx, cy = P["carp"]
-    for k in range(5):
-        q = WV(cx + 70 + (k % 3) * 7, cy + 32 - (k // 3) * 4)
-        cyl(f"Log{k}", (q.x, q.y, 0.22 + (k // 3) * 0.3), 0.15, 1.1, "wood", verts=10, rot=(math.radians(90), 0, SCREEN_ROT), outline=0.008)
-    q = WV(cx - 60, cy + 40)
-    box("SawBench", (q.x, q.y, 0.45), (0.9, 0.4, 0.08), "wood_light", outline=0.008)
-    for s in (-1, 1):
-        box(f"SawLeg{s}", (q.x + s * 0.35, q.y, 0.22), (0.07, 0.35, 0.44), "wood_dark", outline=0.006)
-    # 선장 집: 구명환
-    cx, cy = P["capt"]
-    q = WV(cx + 48, cy + 30)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.22, minor_radius=0.07, location=(q.x, q.y, 0.85), rotation=(math.radians(90), 0, math.radians(45)))
-    finish(bpy.context.active_object, "buoy_red", outline=0.008)
-    # 모카네: 빨래줄
-    cx, cy = P["moka"]
-    a, b = WV(cx - 75, cy + 10), WV(cx - 40, cy + 45)
-    for i, q in enumerate((a, b)):
-        cyl(f"LinePost{i}", (q.x, q.y, 0.7), 0.035, 1.4, "wood_dark", verts=8, outline=0.006)
-    for k in range(3):
-        q = a.lerp(b, 0.25 + k * 0.25)
-        box(f"Laundry{k}", (q.x, q.y, 1.15), (0.28, 0.03, 0.34), ["flower_white", "shutter_blue", "flower_pink"][k],
-            rot=(0, 0, math.atan2(b.y - a.y, b.x - a.x)), outline=0.005)
     # 창고 (부두 옆)
     wx, wy = W(*P["warehouse"])
     box("WareWall", (wx, wy, 0.75), (2.0, 1.4, 1.2), "wood_light", outline=0.02, bevel=0.03)
@@ -396,9 +373,500 @@ def scenery(rng):
 
 # ───────── 복구 오브젝트 (파손 0 / 복구 1) ─────────
 
+# 낡은 집 5종: 집마다 무너진 정도·모양이 다르다 (사연에 맞춤). 카메라는 앞(-y)·오른쪽(+x) 위에서 보므로
+# 앞벽·오른쪽 벽은 낮게 무너뜨리고, 뒤벽(+y)·왼쪽 벽(-x)의 안쪽이 들여다보이게 한다.
+
+class Ruin:
+    """한 집의 폐허 부품 (cozy_house 와 같은 자리·크기)."""
+
+    def __init__(self, name, loc, s, rng):
+        self.n, self.s, self.rng = name, s, rng
+        self.x0, self.y0 = loc
+        self.w, self.d, self.h = 1.3 * s, 1.1 * s, 0.95 * s
+        self.z0 = 0.15 + 0.12 * s
+        self.k = 0
+
+    def q(self, lx, ly, z):
+        """집 안 비율 좌표 (-0.5~0.5) → 월드. z 는 바닥 위 높이(집 크기 비율)."""
+        return (self.x0 + lx * self.w, self.y0 + ly * self.d, self.z0 + z * self.s)
+
+    def nm(self, t):
+        self.k += 1
+        return f"{self.n}{t}{self.k}"
+
+    def b(self, t, lx, ly, z, size, color, rot=(0, 0, 0), outline=0.01):
+        return box(self.nm(t), self.q(lx, ly, z), tuple(v * self.s for v in size), color, rot=rot, outline=outline)
+
+    def floor(self, broken=True):
+        box(self.nm("Found"), (self.x0, self.y0, 0.15 + 0.06 * self.s), (self.w + 0.14 * self.s, self.d + 0.14 * self.s, 0.12 * self.s), "stone", outline=0.014, bevel=0.02)
+        box(self.nm("Dirt"), (self.x0, self.y0, self.z0 + 0.005), (self.w * 0.96, self.d * 0.96, 0.02), "soil", outline=0.0)
+        n = 8
+        for a in range(n):
+            if broken and self.rng.random() < 0.35:
+                continue
+            ln = self.rng.uniform(0.5, 0.92)
+            self.b("FloorPlank", (a + 0.5) / n - 0.5, self.rng.uniform(-0.04, 0.04) + (ln - 0.92) * self.rng.choice((-0.5, 0.5)), 0.03,
+                   (1.2 / n, 1.1 * ln, 0.03), self.rng.choice(["old_wood", "old_wall_dk", "old_wood"]), rot=(0, 0, self.rng.uniform(-0.05, 0.05)), outline=0.007)
+        self.b("Step", -0.09, -0.65, -0.06, (0.5, 0.24, 0.1), "stone", rot=(0, 0.05, 0.12))
+
+    def wall(self, side, tops, color="old_wall", thick=0.09):
+        """side: back/front(가로) left/right(세로). tops = [(위치 -0.5~0.5, 높이)] 들쭉날쭉한 윗선."""
+        s = self.s
+        if side in ("back", "front"):
+            L, y = self.w, (0.5 if side == "back" else -0.5) * self.d
+            pts = [(-t * L, 0.0 + self.z0 + z * s) for t, z in tops]  # 90도 돌리면 로컬 y = 월드 -x
+            pts = [(-tops[0][0] * L, self.z0)] + pts + [(-tops[-1][0] * L, self.z0)]
+            ic._prism(self.nm("Wall"), pts, thick * s, color, (self.x0, self.y0 + y, 0), math.radians(90), outline=0.016)
+        else:
+            L, x = self.d, (0.5 if side == "right" else -0.5) * self.w
+            pts = [(tops[0][0] * L, self.z0)] + [(t * L, self.z0 + z * s) for t, z in tops] + [(tops[-1][0] * L, self.z0)]
+            ic._prism(self.nm("Wall"), pts, thick * s, color, (self.x0 + x, self.y0, 0), 0.0, outline=0.016)
+
+    def bricks_on(self, side, spots):
+        """벽 안쪽/바깥쪽 벗겨진 벽돌 자국."""
+        for t, z, ww, hh in spots:
+            if side == "back":
+                self.b("Peel", t, 0.5 - 0.055, z, (ww, 0.02, hh), "brick", rot=(0, self.rng.uniform(-0.1, 0.1), 0), outline=0.008)
+            elif side == "left":
+                self.b("Peel", -0.5 + 0.045, t, z, (0.02, ww, hh), "brick", rot=(self.rng.uniform(-0.1, 0.1), 0, 0), outline=0.008)
+            elif side == "front":
+                self.b("Peel", t, -0.5 - 0.05, z, (ww, 0.02, hh), "brick", rot=(0, self.rng.uniform(-0.1, 0.1), 0), outline=0.008)
+            else:
+                self.b("Peel", 0.5 + 0.045, t, z, (0.02, ww, hh), "brick", rot=(self.rng.uniform(-0.1, 0.1), 0, 0), outline=0.008)
+
+    def hole_back(self, t, z, ww=0.26, hh=0.28):
+        """뒤벽의 깨진 창 (안쪽에서 본 모습) + 기울어진 판자."""
+        self.b("Frame", t, 0.5 - 0.06, z, (ww + 0.1, 0.03, hh + 0.1), "old_wood", outline=0.008)
+        self.b("Hole", t, 0.5 - 0.08, z, (ww, 0.03, hh), "hollow", outline=0.0)
+        self.b("Board", t, 0.5 - 0.12, z, (ww + 0.18, 0.03, 0.06), "wood", rot=(0, 0.45, 0), outline=0.008)
+
+    def post(self, lx, ly, hz, lean=0.06):
+        self.b("Post", lx, ly, hz / 2, (0.09, 0.09, hz), "old_wood", rot=(self.rng.uniform(-lean, lean), self.rng.uniform(-lean, lean), 0), outline=0.012)
+
+    def beam(self, a, b_, thick=0.08, color="old_wood"):
+        """두 점 사이 기둥 (비율 좌표)."""
+        pa, pb = Vector(self.q(*a)), Vector(self.q(*b_))
+        v = pb - pa
+        o = box(self.nm("Beam"), tuple((pa + pb) / 2), (v.length, thick * self.s, thick * self.s), color, outline=0.012)
+        o.rotation_euler = v.to_track_quat("X", "Z").to_euler()
+        return o
+
+    def chimney(self, lx, ly, height, lean=0.0):
+        n = max(2, int(height / 0.18))
+        for a in range(n):
+            t = a / n
+            self.b("Chim", lx + lean * t * t, ly, height * (a + 0.5) / n, (0.24 - 0.06 * t, 0.23 - 0.05 * t, height / n), "stone" if a == n - 2 else "brick",
+                   rot=(0, lean * t, self.rng.uniform(-0.08, 0.08)), outline=0.01)
+        self.b("ChimTop", lx + lean - 0.03, ly, height + 0.03, (0.12, 0.2, 0.08), "brick", rot=(0, 0, 0.3), outline=0.008)
+
+    def rubble(self, n_wood=8, n_brick=10, inside=4):
+        r, s = self.rng, self.s
+        for a in range(n_wood):
+            on = a < inside
+            self.b("DebW", r.uniform(-0.35, 0.35) if on else r.uniform(-0.6, 0.6), r.uniform(-0.3, 0.3) if on else -0.5 - r.uniform(0.22, 0.5), 0.07 if on else -0.08 + 0.03 * (a % 3),
+                   (r.uniform(0.25, 0.55), 0.08, 0.04), r.choice(["old_wood", "wood", "old_roof"]), rot=(0, r.uniform(-0.15, 0.15), r.uniform(0, 3.1)), outline=0.008)
+        for a in range(n_brick):
+            lx, ly = r.choice([(0.5 + r.uniform(0.08, 0.3), r.uniform(-0.5, 0.45)), (r.uniform(-0.6, 0.6), -0.5 - r.uniform(0.15, 0.45)), (r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4))])
+            inside_ = abs(lx) < 0.5 and abs(ly) < 0.5
+            self.b("DebB", lx, ly, 0.06 if inside_ else -0.08, (r.uniform(0.09, 0.17), r.uniform(0.08, 0.12), 0.08), r.choice(["brick", "stone", "brick"]),
+                   rot=(r.uniform(-0.3, 0.3), 0, r.uniform(0, 3)), outline=0.007)
+
+    def weeds(self, n=14, inside=4):
+        r = self.rng
+        for a in range(n):
+            if a < inside:
+                lx, ly, z = r.uniform(-0.42, 0.42), r.uniform(-0.4, 0.4), 0.1
+            elif a % 2:
+                lx, ly, z = r.uniform(-0.6, 0.55), -0.5 - r.uniform(0.08, 0.5), -0.02
+            else:
+                lx, ly, z = 0.5 + r.uniform(0.08, 0.28), r.uniform(-0.55, 0.5), -0.02
+            hz = r.uniform(0.18, 0.36)
+            cone(self.nm("Weed"), self.q(lx, ly, z + hz * 0.3), 0.07 * self.s, 0.0, hz * self.s, r.choice(["weed", "dry", "moss"]), verts=4, outline=0.006)
+
+
+def ruin_bakery(name, loc, s, rng):
+    """빵집: 뒤벽·왼벽만 서 있고 꺼지지 않던 벽돌 오븐과 굴뚝이 남았다. 간판은 바닥에."""
+    r = Ruin(name, loc, s, rng)
+    r.floor()
+    r.wall("back", [(-0.5, 0.95), (-0.34, 1.2), (-0.2, 1.02), (-0.06, 1.12), (0.1, 0.78), (0.24, 0.86), (0.36, 0.5), (0.5, 0.36)])
+    r.wall("left", [(-0.5, 0.3), (-0.3, 0.46), (-0.12, 0.4), (0.08, 0.8), (0.28, 0.7), (0.5, 0.95)])
+    r.wall("front", [(-0.5, 0.3), (-0.4, 0.36), (-0.32, 0.12), (-0.28, 0.06)])
+    r.wall("front", [(0.1, 0.1), (0.2, 0.3), (0.34, 0.22), (0.5, 0.4)])
+    r.wall("right", [(-0.5, 0.4), (-0.32, 0.26), (-0.1, 0.34), (0.12, 0.14), (0.5, 0.3)])
+    r.bricks_on("back", [(-0.36, 0.3, 0.26, 0.26), (0.04, 0.5, 0.2, 0.22)])
+    r.bricks_on("right", [(-0.2, 0.14, 0.26, 0.16)])
+    r.hole_back(-0.16, 0.62)
+    # 벽돌 오븐 (아치 입구) + 굴뚝
+    ox, oy = 0.22, 0.2
+    r.b("Oven", ox, oy, 0.24, (0.56, 0.5, 0.46), "brick", outline=0.016)
+    ball(r.nm("OvenDome"), r.q(ox, oy, 0.46), 0.27 * s, "brick", scale=(1.0, 0.9, 0.6), outline=0.014)
+    r.b("OvenMouth", ox, oy - 0.235, 0.22, (0.26, 0.03, 0.22), "hollow", outline=0.01)
+    r.b("OvenSill", ox, oy - 0.27, 0.09, (0.4, 0.1, 0.05), "stone", outline=0.008)
+    r.chimney(0.3, 0.34, 1.5, lean=0.04)
+    r.beam((-0.45, 0.45, 1.0), (0.05, -0.55, 0.0))
+    r.beam((-0.2, 0.45, 0.95), (-0.35, -0.45, 0.05), thick=0.06)
+    # 떨어진 간판
+    r.b("Sign", -0.26, -0.78, -0.02, (0.6, 0.3, 0.05), "wood_light", rot=(0.25, 0.08, 0.35), outline=0.012)
+    ball(r.nm("SignBread"), r.q(-0.26, -0.78, 0.05), 0.08 * s, "bread", scale=(1.6, 1, 0.5), outline=0.006, sub=1)
+    r.rubble(9, 14, 3)
+    r.weeds(14, 3)
+
+
+def ruin_hall(name, loc, s, rng):
+    """마을 회관: 큰 벽이 들쭉날쭉 무너지고 대들보가 안으로 쓰러졌다. 빛바랜 깃발."""
+    r = Ruin(name, loc, s, rng)
+    r.floor()
+    r.wall("back", [(-0.5, 0.6), (-0.38, 0.9), (-0.22, 0.72), (-0.1, 0.35), (0.02, 0.3), (0.12, 0.66), (0.28, 1.05), (0.4, 1.28), (0.5, 1.1)])
+    r.wall("left", [(-0.5, 0.2), (-0.34, 0.5), (-0.16, 0.34), (0.1, 0.22), (0.3, 0.5), (0.5, 0.6)])
+    r.wall("right", [(-0.5, 0.75), (-0.38, 0.62), (-0.26, 0.2), (-0.05, 0.12), (0.14, 0.3), (0.3, 0.8), (0.5, 1.1)])
+    r.wall("front", [(0.16, 0.2), (0.28, 0.5), (0.4, 0.66), (0.5, 0.75)])
+    r.wall("front", [(-0.5, 0.2), (-0.4, 0.28), (-0.3, 0.1)])
+    r.bricks_on("back", [(0.34, 0.5, 0.22, 0.4), (-0.36, 0.4, 0.2, 0.24)])
+    r.bricks_on("front", [(0.36, 0.3, 0.2, 0.24)])
+    r.bricks_on("right", [(0.36, 0.5, 0.22, 0.3), (-0.42, 0.3, 0.14, 0.2)])
+    r.post(-0.47, -0.47, 1.0, 0.12)
+    r.post(0.47, 0.47, 1.35, 0.04)
+    r.beam((0.42, 0.4, 1.2), (-0.42, -0.2, 0.1), thick=0.12)
+    r.beam((0.2, 0.46, 0.85), (0.32, -0.62, 0.0), thick=0.09)
+    r.beam((-0.4, 0.4, 0.72), (0.12, -0.3, 0.1), thick=0.09)
+    # 무너진 지붕판 한 장이 안에 비스듬히
+    r.b("RoofSlab", -0.12, 0.1, 0.3, (0.6, 0.46, 0.06), "old_roof", rot=(0.5, 0.18, 0.2), outline=0.014)
+    r.b("RoofSlab", 0.2, -0.2, 0.16, (0.42, 0.34, 0.06), "old_roof", rot=(-0.2, 0.22, -0.4), outline=0.014)
+    # 부러진 깃대와 빛바랜 깃발
+    r.beam((0.62, -0.5, -0.1), (0.72, -0.42, 1.0), thick=0.05)
+    r.b("OldFlag", 0.84, -0.42, 0.84, (0.36, 0.03, 0.22), "tarp", rot=(0, 0.35, 0.1), outline=0.008)
+    # 잔치용 긴 의자
+    r.b("BenchTop", -0.28, -0.8, 0.02, (0.6, 0.14, 0.05), "old_wood", rot=(0, 0.28, 0.3), outline=0.01)
+    r.rubble(8, 18, 3)
+    r.weeds(14, 4)
+
+
+def ruin_carp(name, loc, s, rng):
+    """목공소: 벽이 다 뜯기고 기둥·서까래 뼈대만 기울어 서 있다. 톱과 통나무가 흩어졌다."""
+    r = Ruin(name, loc, s, rng)
+    r.floor()
+    for lx, ly, hz in ((-0.48, -0.48, 1.0), (0.48, -0.48, 0.55), (0.48, 0.48, 1.0), (-0.48, 0.48, 1.0), (0.0, 0.48, 1.0), (-0.1, -0.48, 0.96)):
+        r.post(lx, ly, hz, 0.07)
+    r.beam((-0.5, 0.48, 1.0), (0.5, 0.48, 1.0), thick=0.09)
+    r.beam((-0.5, -0.48, 1.02), (0.0, -0.48, 0.95), thick=0.09)
+    r.beam((-0.48, -0.5, 1.0), (-0.48, 0.5, 1.0), thick=0.09)
+    r.beam((0.48, 0.5, 1.0), (0.52, -0.62, 0.05), thick=0.09)
+    # 남은 지붕틀 (삼각형 둘) + 용마루 반쪽
+    for lx in (-0.48, -0.02):
+        r.beam((lx, 0.5, 1.0), (lx, 0.0, 1.62), thick=0.07)
+        r.beam((lx, -0.5, 1.0), (lx, 0.0, 1.62), thick=0.07)
+    r.beam((-0.56, 0.0, 1.62), (0.1, 0.0, 1.6), thick=0.08)
+    r.beam((0.44, 0.5, 1.0), (0.4, 0.12, 1.4), thick=0.06)
+    for a, lx in enumerate((-0.4, -0.3)):   # 지붕 널 몇 장
+        r.beam((lx, -0.52, 0.99 + a * 0.02), (lx, -0.02, 1.64), thick=0.1, color="old_roof")
+    # 뒤쪽에 남은 널빤지 벽
+    for a in range(6):
+        hz = (0.8, 0.5, 0.9, 0.3, 0.62, 0.2)[a]
+        r.b("Slat", -0.42 + a * 0.12, 0.5, hz / 2, (0.12, 0.04, hz), "old_wood" if a % 2 else "old_wall_dk", rot=(0, rng.uniform(-0.06, 0.06), 0), outline=0.01)
+    for a in range(4):
+        hz = (0.36, 0.7, 0.24, 0.5)[a]
+        r.b("SlatL", -0.5, -0.3 + a * 0.2, hz / 2, (0.04, 0.15, hz), "old_wall_dk" if a % 2 else "old_wood", rot=(rng.uniform(-0.06, 0.06), 0, 0), outline=0.01)
+    # 작업대 + 톱 + 통나무
+    r.b("Bench", 0.14, 0.08, 0.3, (0.56, 0.28, 0.06), "wood", rot=(0, 0.24, 0.15), outline=0.012)
+    r.b("BenchLeg", -0.06, 0.08, 0.15, (0.07, 0.22, 0.3), "old_wood", outline=0.008)
+    r.b("Saw", 0.1, 0.04, 0.4, (0.34, 0.02, 0.1), "stone", rot=(0, 0.24, 0.5), outline=0.008)
+    for a, (lx, ly, ro) in enumerate(((0.75, -0.3, 0.3), (0.78, 0.1, -0.2), (0.66, -0.72, 1.0))):
+        cyl(r.nm("Log"), r.q(lx, ly, -0.04), 0.1 * s, 0.6 * s, "wood_dark" if a % 2 else "wood", verts=10, rot=(math.radians(90), 0, ro), outline=0.01)
+    r.rubble(14, 3, 5)
+    r.weeds(12, 3)
+
+
+def ruin_moka(name, loc, s, rng):
+    """모카네: 집터만 남았다. 주춧돌·무릎 높이 벽·홀로 선 문틀과 굴뚝, 할머니 문패."""
+    r = Ruin(name, loc, s, rng)
+    r.floor()
+    r.wall("back", [(-0.5, 0.2), (-0.3, 0.3), (-0.1, 0.14), (0.16, 0.2), (0.34, 0.1), (0.5, 0.16)], color="old_wall_dk")
+    r.wall("left", [(-0.5, 0.1), (-0.2, 0.2), (0.1, 0.08), (0.3, 0.22), (0.5, 0.2)], color="old_wall_dk")
+    r.wall("right", [(0.0, 0.06), (0.2, 0.18), (0.5, 0.16)], color="old_wall_dk")
+    for a in range(7):  # 흩어진 주춧돌
+        t = -0.5 + a / 6
+        if a != 2:
+            r.b("Stone", t, -0.5, 0.04 + 0.02 * (a % 2), (0.17, 0.13, 0.12), "stone", rot=(rng.uniform(-0.2, 0.2), 0, rng.uniform(-0.4, 0.4)), outline=0.01)
+    # 홀로 선 문틀 + 문패
+    for lx in (-0.24, 0.04):
+        r.b("DoorPost", lx, -0.46, 0.42, (0.08, 0.08, 0.84), "old_wood", rot=(0, 0.04, 0), outline=0.014)
+    r.b("DoorTop", -0.1, -0.46, 0.86, (0.5, 0.09, 0.09), "old_wood", rot=(0, 0.07, 0), outline=0.014)
+    r.b("Plate", -0.1, -0.54, 0.72, (0.26, 0.03, 0.12), "wood_light", rot=(0, -0.2, 0), outline=0.01)
+    r.chimney(0.3, 0.26, 1.15, lean=0.1)
+    r.b("Hearth", 0.3, 0.12, 0.08, (0.36, 0.14, 0.14), "stone", outline=0.01)
+    r.b("HearthIn", 0.3, 0.08, 0.16, (0.18, 0.05, 0.16), "hollow", outline=0.0)
+    # 남겨진 흔들의자 + 들꽃
+    r.b("ChairSeat", -0.24, 0.1, 0.16, (0.22, 0.2, 0.04), "wood", rot=(0.1, 0, 0.5), outline=0.008)
+    r.b("ChairBack", -0.28, 0.2, 0.32, (0.22, 0.03, 0.32), "wood", rot=(-0.25, 0, 0.5), outline=0.008)
+    for a in range(9):
+        lx, ly = rng.uniform(-0.45, 0.45), rng.uniform(-0.42, 0.42)
+        ball(r.nm("WildFl"), r.q(lx, ly, 0.14), 0.045 * s, rng.choice(["flower_white", "flower_yellow"]), outline=0.004, sub=1)
+        cone(r.nm("WildStem"), r.q(lx, ly, 0.07), 0.04 * s, 0.0, 0.16 * s, "moss", verts=4, outline=0.004)
+    r.rubble(5, 12, 2)
+    r.weeds(20, 8)
+
+
+def ruin_capt(name, loc, s, rng):
+    """선장집: 지붕이 통째로 주저앉아 낮은 벽 위에 걸쳤다. 찢어진 천막·그물·부러진 돛대."""
+    r = Ruin(name, loc, s, rng)
+    r.floor(broken=False)
+    r.wall("back", [(-0.5, 0.5), (-0.2, 0.56), (0.1, 0.4), (0.5, 0.5)])
+    r.wall("left", [(-0.5, 0.36), (0.0, 0.5), (0.5, 0.5)])
+    r.wall("right", [(-0.5, 0.2), (-0.2, 0.42), (0.1, 0.36), (0.3, 0.52), (0.5, 0.5)])
+    r.wall("front", [(-0.5, 0.36), (-0.36, 0.3), (-0.28, 0.1)])
+    r.wall("front", [(0.12, 0.12), (0.3, 0.3), (0.5, 0.2)])
+    r.bricks_on("right", [(0.05, 0.2, 0.28, 0.2)])
+    # 주저앉은 지붕 두 판 (꺾인 용마루)
+    r.b("RoofA", -0.2, -0.2, 0.52, (0.74, 0.84, 0.07), "old_roof", rot=(0.5, 0.2, 0.1), outline=0.018)
+    r.b("RoofB", 0.28, -0.26, 0.36, (0.6, 0.76, 0.07), "old_roof", rot=(0.42, 0.34, -0.22), outline=0.018)
+    r.b("RoofC", 0.0, 0.32, 0.66, (1.3, 0.5, 0.07), "old_roof", rot=(-0.55, 0.1, 0.04), outline=0.018)
+    r.beam((-0.55, 0.08, 0.86), (0.1, 0.06, 0.78), thick=0.09)
+    r.beam((0.1, 0.06, 0.78), (0.6, -0.02, 0.45), thick=0.09)
+    for a, (lx, ly) in enumerate(((-0.35, -0.1), (-0.1, -0.3), (0.3, -0.1))):
+        r.b("Moss", lx, ly, 0.62 - 0.3 * max(0, lx), (0.2, 0.16, 0.03), "moss", rot=(0.48, 0.24, 0.1), outline=0.0)
+    r.b("Hole", -0.3, -0.34, 0.5, (0.22, 0.24, 0.03), "hollow", rot=(0.5, 0.2, 0.3), outline=0.008)
+    # 찢어진 천막
+    r.b("Tarp", 0.36, 0.02, 0.6, (0.5, 0.5, 0.03), "tarp", rot=(0.36, 0.36, 0.2), outline=0.012)
+    r.b("TarpHang", 0.58, -0.2, 0.28, (0.03, 0.34, 0.36), "tarp", rot=(0.1, 0.12, 0.1), outline=0.012)
+    # 부러진 돛대 + 구명환 + 그물 + 닻
+    r.beam((-0.62, -0.66, -0.1), (-0.5, -0.1, 1.35), thick=0.07, color="wood")
+    r.beam((-0.72, -0.2, 0.98), (-0.3, -0.5, 1.02), thick=0.05, color="wood")
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.17 * s, minor_radius=0.05 * s, location=r.q(0.2, -0.82, -0.04), rotation=(0.3, 0.1, 0))
+    finish(bpy.context.active_object, "buoy_red", outline=0.01)
+    for a in range(5):
+        r.b("Net", -0.2 + a * 0.07, -0.74, 0.0, (0.02, 0.42, 0.02), "rope", rot=(0, 0, 0.3), outline=0.004)
+        r.b("Net", -0.06, -0.88 + a * 0.07, 0.01, (0.42, 0.02, 0.02), "rope", rot=(0, 0, 0.3), outline=0.004)
+    r.rubble(8, 8, 0)
+    r.weeds(12, 0)
+
+
+RUINS = {"roof": ruin_bakery, "hall": ruin_hall, "carp": ruin_carp, "moka": ruin_moka, "capt": ruin_capt}
+
+
+class Home:
+    """새로 고친 집의 부품 (cozy_house 위에 얹는다). 좌표는 Ruin 과 같은 집 안 비율."""
+
+    def __init__(self, name, loc, s, wall, roof, rng):
+        ic.cozy_house(name, loc, s, (wall, roof), rot=0.0, door_side=-1)
+        self.r = Ruin(name + "X", loc, s, rng)
+        self.s, self.rng, self.roof = s, rng, roof
+        self.top, self.rh = 0.95, 0.62
+
+    def pots(self, colors=("flower_pink", "flower_yellow", "flower_white")):
+        for sg in (-1, 1):
+            lx = -0.09 + sg * 0.33
+            cyl(self.r.nm("Pot"), self.r.q(lx, -0.78, 0.02), 0.12 * self.s, 0.24 * self.s, "pot", verts=12, outline=0.008)
+            ball(self.r.nm("PotLeaf"), self.r.q(lx, -0.78, 0.2), 0.16 * self.s, "leaf", outline=0.008)
+            for k in range(3):
+                ball(self.r.nm("PotFl"), self.r.q(lx + (k - 1) * 0.06, -0.86, 0.27), 0.05 * self.s, colors[k], outline=0.004, sub=1)
+
+    def side_flowers(self, colors=("flower_pink", "flower_yellow", "flower_white")):
+        for k in range(5):
+            ly = -0.4 + k * 0.2
+            ball(self.r.nm("SideLeaf"), self.r.q(0.64, ly, 0.0), 0.12 * self.s, "leaf", outline=0.007)
+            ball(self.r.nm("SideFl"), self.r.q(0.69, ly - 0.03, 0.1), 0.055 * self.s, colors[k % 3], outline=0.004, sub=1)
+
+    def bunting(self, colors):
+        for k in range(7):
+            t = k / 6
+            cone(self.r.nm("Bunt"), self.r.q((t - 0.5) * 1.08, -0.74, 0.79 - 0.1 * math.sin(math.pi * t)), 0.07 * self.s, 0.0, 0.15 * self.s,
+                 colors[k % len(colors)], verts=3, rot=(math.radians(180), 0, 0), outline=0.004)
+
+    def dormer(self, lx, wall, size=0.36):
+        """앞지붕의 다락창."""
+        b = self.r.b
+        b("DormWall", lx, -0.36, self.top + 0.24, (size, 0.34, 0.34), wall, outline=0.014)
+        b("DormWin", lx, -0.36 - 0.17, self.top + 0.25, (size * 0.5, 0.04, 0.2), "glass", outline=0.01)
+        x, y, _ = self.r.q(lx, -0.36, 0)
+        z = self.r.z0 + (self.top + 0.4) * self.s
+        ic._prism(self.r.nm("DormRoof"), [(-size * 0.68 * self.s, z), (size * 0.68 * self.s, z), (0, z + 0.24 * self.s)], 0.46 * self.s, self.roof, (x, y, 0), math.radians(90), outline=0.014)
+
+    def brick_base(self, color="brick"):
+        self.r.b("BaseF", 0.3, -0.5, 0.1, (0.44, 0.05, 0.2), color, outline=0.01)
+        self.r.b("BaseF", -0.4, -0.5, 0.1, (0.24, 0.05, 0.2), color, outline=0.01)
+        self.r.b("BaseR", 0.5, 0.0, 0.1, (0.05, 1.06, 0.2), color, outline=0.01)
+
+
+def home_bakery(name, loc, s, rng):
+    """빵집: 벽돌빛 벽 + 굵은 오븐 굴뚝과 연기 + 다락창."""
+    h = Home(name, loc, s, "wall_brick", "roof", rng)
+    h.brick_base("brick")
+    h.r.b("BigChim", 0.28, -0.1, h.top + 0.62, (0.34, 0.32, 0.8), "brick", outline=0.014)
+    h.r.b("BigChimCap", 0.28, -0.1, h.top + 1.04, (0.44, 0.42, 0.08), "stone", outline=0.012)
+    for k, (dx, dz, rr) in enumerate(((0.0, 1.17, 0.08), (0.06, 1.28, 0.1), (0.14, 1.37, 0.13), (0.25, 1.44, 0.1))):
+        ball(h.r.nm("Smoke"), h.r.q(0.28 + dx, -0.1, h.top + dz), rr * s, "smoke", scale=(1.1, 1, 0.85), outline=0.01)
+    h.dormer(-0.22, "wall_brick")
+    h.pots(("flower_yellow", "flower_white", "flower_yellow"))
+    h.side_flowers()
+
+
+def home_hall(name, loc, s, rng):
+    """마을 회관: 앞쪽 종탑 + 시계 + 넓은 계단 + 만국기."""
+    h = Home(name, loc, s, "wall_hall", "blue_roof", rng)
+    b = h.r.b
+    tx, ty = 0.1, -0.16
+    b("Tower", tx, ty, h.top + 0.5, (0.46, 0.46, 1.0), "wall_hall", outline=0.018)
+    for sx in (-1, 1):
+        b("TowerPost", tx + sx * 0.175, ty - 0.21, h.top + 0.5, (0.06, 0.06, 1.0), "wood_dark", outline=0.008)
+    cyl(h.r.nm("Clock"), h.r.q(tx, ty - 0.27, h.top + 0.62), 0.14 * s, 0.05 * s, "flower_white", verts=20, rot=(math.radians(90), 0, 0), outline=0.012)
+    b("Hand", tx, ty - 0.31, h.top + 0.66, (0.02, 0.02, 0.1), "wood_dark", outline=0.0)
+    b("Hand", tx + 0.025, ty - 0.31, h.top + 0.62, (0.08, 0.02, 0.02), "wood_dark", outline=0.0)
+    cone(h.r.nm("TowerRoof"), h.r.q(tx, ty, h.top + 1.26), 0.44 * s, 0.0, 0.56 * s, "blue_roof", verts=4, rot=(0, 0, math.radians(45)), outline=0.016)
+    ball(h.r.nm("TowerBall"), h.r.q(tx, ty, h.top + 1.56), 0.06 * s, "gold_trim", outline=0.008)
+    for k in range(2):
+        b("Stair", -0.09, -0.66 - k * 0.12, -0.03 - k * 0.05, (0.8 + k * 0.14, 0.16, 0.09), "stone", outline=0.01)
+    h.bunting(("flag1", "gold_trim", "flower_white"))
+    h.pots(("flower_white", "flower_pink", "flower_white"))
+    h.side_flowers(("flower_white", "flower_yellow", "flower_white"))
+
+
+def home_carp(name, loc, s, rng):
+    """목공소: 통나무 벽 + 옆으로 낸 작업장 지붕 + 톱니 간판."""
+    h = Home(name, loc, s, "wall_log", "barn", rng)
+    b = h.r.b
+    for k in range(5):
+        z = 0.1 + k * 0.19
+        b("LogF", 0.02, -0.505, z, (1.28, 0.03, 0.03), "wood_dark", outline=0.0)
+        b("LogR", 0.505, 0.0, z, (0.03, 1.08, 0.03), "wood_dark", outline=0.0)
+    # 오른쪽 작업장 (기둥 둘 + 기운 지붕)
+    b("Lean", 0.78, -0.02, 0.74, (0.66, 1.1, 0.06), "wood", rot=(0, 0.32, 0), outline=0.016)
+    for ly in (-0.45, 0.42):
+        b("LeanPost", 1.0, ly, 0.26, (0.07, 0.07, 0.72), "wood_dark", outline=0.01)
+    b("WorkTop", 0.78, -0.12, 0.2, (0.3, 0.62, 0.06), "wood_light", outline=0.01)
+    b("WorkLeg", 0.78, -0.36, 0.08, (0.24, 0.06, 0.24), "wood_dark", outline=0.008)
+    b("Chair", 0.78, 0.02, 0.32, (0.18, 0.18, 0.16), "wood", outline=0.008)
+    # 톱니 간판
+    for k in range(8):
+        t = math.tau * k / 8
+        b("Tooth", 0.02 + math.cos(t) * 0.17, -0.62, 1.02 + math.sin(t) * 0.2, (0.1, 0.05, 0.1), "gold_trim", rot=(0, -t, 0), outline=0.008)
+    cyl(h.r.nm("Gear"), h.r.q(0.02, -0.63, 1.02), 0.19 * s, 0.06 * s, "gold_trim", verts=18, rot=(math.radians(90), 0, 0), outline=0.012)
+    cyl(h.r.nm("GearHole"), h.r.q(0.02, -0.67, 1.02), 0.07 * s, 0.04 * s, "wood_dark", verts=12, rot=(math.radians(90), 0, 0), outline=0.0)
+    h.pots(("flower_yellow", "flower_yellow", "flower_white"))
+
+
+def home_moka(name, loc, s, rng):
+    """모카네: 분홍 벽 + 다락창 + 문 앞 꽃 아치 + 덩굴꽃 (할머니의 정원)."""
+    h = Home(name, loc, s, "wall_pink", "pink_roof", rng)
+    b = h.r.b
+    h.dormer(0.16, "wall_pink", 0.42)
+    for sg in (-1, 1):
+        b("ArchPost", -0.09 + sg * 0.27, -0.98, 0.28, (0.06, 0.06, 0.82), "fence", outline=0.01)
+    for k in range(11):
+        t = math.pi * k / 10
+        q = h.r.q(-0.09 + math.cos(t) * 0.28, -0.98, 0.66 + math.sin(t) * 0.26)
+        ball(h.r.nm("ArchLeaf"), q, 0.1 * s, "leaf", outline=0.008)
+        ball(h.r.nm("ArchFl"), (q[0], q[1] - 0.09 * s, q[2] + 0.02), 0.055 * s, ("flower_pink", "flower_white", "flower_yellow")[k % 3], outline=0.004, sub=1)
+    for k in range(9):  # 오른쪽 벽 덩굴
+        z = 0.06 + k * 0.1
+        ly = -0.36 + 0.1 * math.sin(k * 1.3)
+        ball(h.r.nm("Vine"), h.r.q(0.52, ly, z), 0.085 * s, "leaf", outline=0.007)
+        if k % 2:
+            ball(h.r.nm("VineFl"), h.r.q(0.58, ly - 0.02, z + 0.02), 0.05 * s, "flower_pink", outline=0.004, sub=1)
+    for k in range(6):
+        lx = 0.16 + (k % 3) * 0.16
+        ball(h.r.nm("Gard"), h.r.q(lx, -0.72 - 0.16 * (k // 3), -0.02), 0.1 * s, "leaf", outline=0.007)
+        ball(h.r.nm("GardFl"), h.r.q(lx, -0.76 - 0.16 * (k // 3), 0.08), 0.055 * s, ("flower_pink", "flower_yellow", "flower_white")[k % 3], outline=0.004, sub=1)
+    h.side_flowers()
+
+
+def home_capt(name, loc, s, rng):
+    """선장집: 하늘빛 벽 + 지붕 위 전망탑 + 문 위 조타륜 + 닻."""
+    h = Home(name, loc, s, "wall_sea", "teal_roof", rng)
+    b = h.r.b
+    tx, ty = -0.18, -0.06
+    cyl(h.r.nm("Look"), h.r.q(tx, ty, h.top + 0.62), 0.25 * s, 0.62 * s, "flower_white", verts=20, outline=0.016)
+    cyl(h.r.nm("LookBand"), h.r.q(tx, ty, h.top + 0.56), 0.257 * s, 0.14 * s, "navy", verts=20, outline=0.0)
+    cyl(h.r.nm("LookDeck"), h.r.q(tx, ty, h.top + 0.94), 0.33 * s, 0.06 * s, "wood", verts=20, outline=0.012)
+    cyl(h.r.nm("LookGlass"), h.r.q(tx, ty, h.top + 1.1), 0.2 * s, 0.26 * s, "lamp_light", verts=16, outline=0.012)
+    cone(h.r.nm("LookRoof"), h.r.q(tx, ty, h.top + 1.36), 0.32 * s, 0.0, 0.28 * s, "flag1", verts=16, outline=0.014)
+    # 조타륜
+    wz, wx, wy = 1.0, 0.06, -0.64
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.16 * s, minor_radius=0.03 * s, location=h.r.q(wx, wy, wz), rotation=(math.radians(90), 0, 0))
+    finish(bpy.context.active_object, "wood", outline=0.01)
+    for k in range(4):
+        b("Spoke", wx, wy, wz, (0.48, 0.04, 0.035), "wood", rot=(0, math.pi * k / 4, 0), outline=0.006)
+    # 닻 (오른쪽 벽 앞)
+    b("AnchorS", 0.6, -0.1, 0.3, (0.05, 0.06, 0.5), "navy", outline=0.01)
+    b("AnchorB", 0.6, -0.1, 0.46, (0.05, 0.26, 0.05), "navy", outline=0.01)
+    for sg in (-1, 1):
+        b("AnchorA", 0.6, -0.1 + sg * 0.11, 0.1, (0.05, 0.24, 0.06), "navy", rot=(sg * 0.6, 0, 0), outline=0.01)
+    h.bunting(("navy", "flower_white", "flag1"))
+    h.pots(("flower_white", "flower_yellow", "flower_white"))
+
+
+HOMES = {"hall": home_hall, "carp": home_carp, "moka": home_moka, "capt": home_capt}
+
+
+def neighbor(house, st):
+    """뒤쪽 이웃집: 앞집을 고칠 때 같이 고쳐진다 (낡은 상태 = 빛바랜 지붕·판자 덧댄 자국)."""
+    key, size, roof = HOUSE[house]
+    if st:
+        ic.cozy_house(house, W(*P[key]), size, ("wall", roof), rot=0.0, door_side=-1)
+        return
+    rng = random.Random(zlib.crc32(house.encode()))
+    ic.cozy_house(house + "Old", W(*P[key]), size, ("old_wall", "faded_roof"), rot=0.0, door_side=-1)
+    r = Ruin(house + "Patch", W(*P[key]), size, rng)
+    for k, (lx, z, ly) in enumerate(((-0.24, 1.26, -0.36), (0.2, 1.1, -0.5))):
+        r.b("Patch", lx, ly, z, (0.34, 0.3, 0.05), ("tarp", "old_wood")[k], rot=(0.84, 0, 0.2 - 0.4 * k), outline=0.012)
+    r.weeds(10, 0)
+
+
+def props_hall():
+    p = WV(P["hall"][0] + 62, P["hall"][1] - 30)
+    cyl("HallPole", (p.x, p.y, 1.5), 0.04, 3.0, "lamp", verts=8, outline=0.006)
+    box("HallFlag", (p.x + 0.25, p.y, 2.75), (0.5, 0.03, 0.32), "flag1", outline=0.006)
+
+
+def props_carp():
+    cx, cy = P["carp"]
+    for k in range(5):
+        q = WV(cx + 70 + (k % 3) * 7, cy + 32 - (k // 3) * 4)
+        cyl(f"Log{k}", (q.x, q.y, 0.22 + (k // 3) * 0.3), 0.15, 1.1, "wood", verts=10, rot=(math.radians(90), 0, SCREEN_ROT), outline=0.008)
+    q = WV(cx - 60, cy + 40)
+    box("SawBench", (q.x, q.y, 0.45), (0.9, 0.4, 0.08), "wood_light", outline=0.008)
+    for s in (-1, 1):
+        box(f"SawLeg{s}", (q.x + s * 0.35, q.y, 0.22), (0.07, 0.35, 0.44), "wood_dark", outline=0.006)
+
+
+def props_capt():
+    cx, cy = P["capt"]
+    q = WV(cx + 48, cy + 30)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.22, minor_radius=0.07, location=(q.x, q.y, 0.85), rotation=(math.radians(90), 0, math.radians(45)))
+    finish(bpy.context.active_object, "buoy_red", outline=0.008)
+
+
+def props_moka():
+    cx, cy = P["moka"]
+    a, b = WV(cx - 75, cy + 10), WV(cx - 40, cy + 45)
+    for i, q in enumerate((a, b)):
+        cyl(f"LinePost{i}", (q.x, q.y, 0.7), 0.035, 1.4, "wood_dark", verts=8, outline=0.006)
+    for k in range(3):
+        q = a.lerp(b, 0.25 + k * 0.25)
+        box(f"Laundry{k}", (q.x, q.y, 1.15), (0.28, 0.03, 0.34), ["flower_white", "shutter_blue", "flower_pink"][k],
+            rot=(0, 0, math.atan2(b.y - a.y, b.x - a.x)), outline=0.005)
+
+
+def obj_house(key, house, props):
+    def f(st, rng):
+        _, size, roof = HOUSE[house]
+        if st:
+            HOMES[key](house, W(*P[key]), size, rng)
+            props()
+        else:
+            RUINS[key](house + "Old", W(*P[key]), size, rng)
+        if key == "hall":
+            neighbor("BgHouse4", st)
+    return f
+
+
 def obj_roof(st, rng):
     s = BAKERY_SIZE
-    ic.cozy_house("Bakery", W(*P["bakery"]), s, ("wall", "roof") if st else ("ruin_wall", "ruin_roof"), rot=0.0, door_side=-1)
+    if st:
+        home_bakery("Bakery", W(*P["bakery"]), s, rng)
+    else:
+        ruin_bakery("BakeryOld", W(*P["bakery"]), s, rng)
+    for b_ in ("BgHouse1", "BgHouse2"):
+        neighbor(b_, st)
     c = WV(*P["bakery"])
     fy = c.y - 1.1 * s / 2
     if st:
@@ -411,9 +879,6 @@ def obj_roof(st, rng):
             cyl(f"BakPot{k}", (c.x + dx, fy - 0.45, 0.3), 0.16, 0.3, "pot", verts=12, outline=0.008)
             ball(f"BakPotLeaf{k}", (c.x + dx, fy - 0.45, 0.55), 0.22, "leaf", outline=0.008)
     else:
-        for k in range(8):
-            box(f"BakDebris{k}", (c.x + rng.uniform(-1.5, 1.5), fy - rng.uniform(0.3, 0.9), 0.17), (rng.uniform(0.4, 0.8), 0.1, 0.05),
-                rng.choice(["wood", "wood_light", "wood_dark"]), rot=(0, 0, rng.uniform(0, math.pi)), outline=0.008)
         box("BakTape", (c.x, fy - 0.8, 0.45), (2.4, 0.04, 0.06), "tape", rot=(0, 0, 0.1), outline=0.0)
         cone("BakCone", (c.x + 1.2, fy - 0.7, 0.35), 0.16, 0.02, 0.45, "cone_orange", verts=10, outline=0.008)
 
@@ -542,10 +1007,14 @@ def obj_boat(st, rng):
         cyl("BoatMastBroken", (q.x - 0.7, q.y - 0.3, 0.08), 0.035, 0.9, "wood_dark", verts=8, rot=(0, math.radians(90), 0.8), outline=0.006)
 
 
-OBJ_FUNCS = {"roof": obj_roof, "plaza": obj_plaza, "crates": obj_crates, "garden": obj_garden, "pier": obj_pier, "boat": obj_boat}
+OBJ_FUNCS = {"roof": obj_roof, "hall": obj_house("hall", "Hall", props_hall), "carp": obj_house("carp", "Carpentry", props_carp),
+             "moka": obj_house("moka", "Moka", props_moka), "capt": obj_house("capt", "Captain", props_capt),
+             "plaza": obj_plaza, "crates": obj_crates, "garden": obj_garden, "pier": obj_pier, "boat": obj_boat}
 
 # 퀘스트 말풍선 자리 (오브젝트 위, 월드 높이 z)
-QUEST_AT = {"roof": (P["bakery"][0], P["bakery"][1], 3.6), "plaza": (P["fountain"][0] + 14, P["fountain"][1], 2.0),
+QUEST_AT = {"roof": (P["bakery"][0], P["bakery"][1], 3.6),
+            **{k: (P[k][0], P[k][1], 3.0) for k in ("hall", "carp", "moka", "capt")},
+            "plaza": (P["fountain"][0] + 14, P["fountain"][1], 2.0),
             "crates": (P["stall"][0] - 14, P["stall"][1], 2.0), "garden": (P["garden"][0], P["garden"][1], 1.0),
             "pier": (P["pier0"][0], (P["pier0"][1] + P["pier1"][1]) / 2, 0.9), "boat": (P["boat"][0], P["boat"][1], 2.1)}
 # 주민은 자기 건물 문 앞에 가만히 (npcId: 건물). 나비(가이드)는 모카네 앞.

@@ -78,6 +78,12 @@ namespace CatMergeTown.Lobby
             public string title;
             [Tooltip("복구 비용 (골드)")]
             [Min(1)] public int cost = 10;
+            [Tooltip("사연을 말하는 주민 (residents 의 npcId, 나비 = GUIDE). 비우면 얼굴 없이")]
+            public string npcId;
+            [Tooltip("말풍선을 누르면 나오는 사연")]
+            [TextArea(1, 3)] public string story;
+            [Tooltip("고친 뒤 주민의 한마디")]
+            [TextArea(1, 2)] public string thanks;
             [Tooltip("장면 그림 위 위치 (0~1, 왼쪽 아래 0,0)")]
             public Vector2 scenePosition = new Vector2(0.5f, 0.5f);
             [Tooltip("섬 지도 위 위치 (지도 비율, 왼쪽 아래 0,0). 로비 퀘스트 말풍선 자리")]
@@ -162,6 +168,14 @@ namespace CatMergeTown.Lobby
             if (tasksDone >= tasksTotal) return last;
             return Mathf.Clamp(1 + (tasksDone - 1) * (last - 1) / Mathf.Max(1, tasksTotal - 1), 1, last - 1);
         }
+
+        [Tooltip("한 마을에서 한 번에 보여 주는 복구 말풍선 수 (끝내면 다음 과제가 뜬다). 다 띄우면 집이 가려진다")]
+        [Min(1)] public int maxQuestBubbles = 3;
+
+        [Header("복구 연출 그림 (Addressables 미리 불러오기 목록에 없어 직접 연결한다)")]
+        public Sprite fxPoof;
+        public Sprite fxSparkle;
+        public Sprite fxStar;
 
         [Tooltip("핀을 누르면 그 마을 보드로 들어간다. false = 핀은 이름표만 (로비의 [머지] 버튼으로 들어간다)")]
         public bool pinsEnterVillage = true;

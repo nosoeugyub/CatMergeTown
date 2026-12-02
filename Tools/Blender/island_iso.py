@@ -858,6 +858,8 @@ def mst_edges(nodes):
 def build_world():
     global OUTLINE
     v1.reset()
+    # 크레용 재질은 빛(Shader to RGB)으로 음영을 만든다. 조명이 없으면 전부 그늘색이 되어 섬이 칙칙해진다 (12-03 톤 다운 원인)
+    ib.iw.lw.light()
     vi.OFFSET[:] = list(P2W(*V01_AT))
     OUTLINE = build_outline()
     rng = random.Random(2026)

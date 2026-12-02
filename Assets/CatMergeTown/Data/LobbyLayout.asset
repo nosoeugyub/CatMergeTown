@@ -118,10 +118,46 @@ MonoBehaviour:
       repaired: {fileID: 21300000, guid: cb1c9a62b4483d2409856fa94d8e2762, type: 3}
       rect:
         serializedVersion: 2
-        x: 0.3435
+        x: 0.261
         y: 0.5308
-        width: 0.27090004
-        height: 0.2812
+        width: 0.4333
+        height: 0.32270002
+    - taskId: hall
+      broken: {fileID: 21300000, guid: 8a9e9a948c99a0f42a25172a882beb54, type: 3}
+      repaired: {fileID: 21300000, guid: b2e5a46b12323984994c5c368f45b4c2, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.0254
+        y: 0.4585
+        width: 0.3493
+        height: 0.3066
+    - taskId: carp
+      broken: {fileID: 21300000, guid: f9fafcb8687bcd74593cdfc865d17058, type: 3}
+      repaired: {fileID: 21300000, guid: f15692b1210de2b4fb0344125c5b4558, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.5797
+        y: 0.4473
+        width: 0.29729998
+        height: 0.27050003
+    - taskId: moka
+      broken: {fileID: 21300000, guid: cbc7eb8c300a4e842ad85b8d3cf5c7a8, type: 3}
+      repaired: {fileID: 21300000, guid: edb08d9d54f9807419aab3d2d9d01b62, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.1412
+        y: 0.2563
+        width: 0.2324
+        height: 0.24520001
+    - taskId: capt
+      broken: {fileID: 21300000, guid: e016f705d90eadb40a7769ad18cee192, type: 3}
+      repaired: {fileID: 21300000, guid: 414e333ec353f54429f540e62d255479, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.5584
+        y: 0.269
+        width: 0.2439
+        height: 0.2759
     - taskId: plaza
       broken: {fileID: 21300000, guid: 38f74f27f01247d4888df785840cc58d, type: 3}
       repaired: {fileID: 21300000, guid: 405988c46aa8693429bae4dba81a47ff, type: 3}
@@ -129,16 +165,16 @@ MonoBehaviour:
         serializedVersion: 2
         x: 0.4048
         y: 0.3794
-        width: 0.17900002
+        width: 0.18629998
         height: 0.11229998
     - taskId: crates
       broken: {fileID: 21300000, guid: 2b19ba67038cb494ba12ac304f155bb0, type: 3}
       repaired: {fileID: 21300000, guid: 55d7a47a8b3b5b04f956dea4889072a7, type: 3}
       rect:
         serializedVersion: 2
-        x: 0.2896
+        x: 0.2854
         y: 0.3872
-        width: 0.14269999
+        width: 0.1469
         height: 0.12010002
     - taskId: garden
       broken: {fileID: 21300000, guid: 6d212d8b1b21616428a26eca2991e4c0, type: 3}
@@ -176,6 +212,10 @@ MonoBehaviour:
     width: 0.17098
     aspect: 0.74154
     objects: []
+  maxQuestBubbles: 3
+  fxPoof: {fileID: 21300000, guid: 5cc70d52696d07447b7b89eedc81a9f6, type: 3}
+  fxSparkle: {fileID: 21300000, guid: 24125ed2f4e08fd4fbaa8ec19ac3a4c0, type: 3}
+  fxStar: {fileID: 21300000, guid: e99a31c8b3bad8f4194eb9be97b9c37f, type: 3}
   pinsEnterVillage: 0
   homes:
   - villageId: V01
@@ -183,35 +223,99 @@ MonoBehaviour:
     - {fileID: 21300000, guid: a16d0f94ca418914bbb87bd1789c3481, type: 3}
     tasks:
     - taskId: roof
-      title: "\uBE75\uC9D1 \uC9C0\uBD95 \uACE0\uCE58\uAE30"
-      cost: 26
+      title: "\uBE75\uC9D1 \uACE0\uCE58\uAE30"
+      cost: 20
+      npcId: N01
+      story: "\uD560\uBA38\uB2C8 \uB54C\uBD80\uD130 \uD558\uB8E8\uB3C4 \uC548 \uAEBC\uC9C4
+        \uC624\uBE10\uC778\uB370\u2026 \uD0DC\uD48D\uC774 \uC9C0\uBD95\uC744 \uAC00\uC838\uAC14\uC5B4."
+      thanks: "\uC624\uBE10\uC5D0 \uB2E4\uC2DC \uBD88\uC774 \uB4E4\uC5B4\uC654\uC5B4!
+        \uCCAB \uBE75\uC740 \uB124 \uAC70\uC57C."
       scenePosition: {x: 0.25, y: 0.76}
       mapPosition: {x: 0.548484, y: 0.22089456}
-    - taskId: pier
-      title: "\uBD80\uB450 \uD310\uC790 \uAE54\uAE30"
-      cost: 30
-      scenePosition: {x: 0.6, y: 0.62}
-      mapPosition: {x: 0.548484, y: 0.12622748}
-    - taskId: boat
-      title: "\uB3DB\uB2E8\uBC30 \uACE0\uCE58\uAE30"
-      cost: 40
-      scenePosition: {x: 0.84, y: 0.7}
-      mapPosition: {x: 0.5688952, y: 0.13118863}
-    - taskId: plaza
-      title: "\uAD11\uC7A5 \uC794\uD574 \uCE58\uC6B0\uAE30"
-      cost: 16
-      scenePosition: {x: 0.7, y: 0.5}
-      mapPosition: {x: 0.5518401, y: 0.17793038}
     - taskId: crates
       title: "\uBE75 \uC0C1\uC790 \uC815\uB9AC"
-      cost: 12
+      cost: 8
+      npcId: N01
+      story: "\uBC30\uB2EC\uD558\uB824\uB358 \uBE75 \uC0C1\uC790\uAC00 \uB2E4 \uC3DF\uC544\uC84C\uC5B4.
+        \uAC19\uC774 \uC8FC\uC6CC \uC904\uB798?"
+      thanks: "\uC774\uC81C \uB2E4\uC2DC \uBE75\uC744 \uB0B4\uB193\uC744 \uC218 \uC788\uACA0\uC5B4!"
       scenePosition: {x: 0.16, y: 0.37}
       mapPosition: {x: 0.5287898, y: 0.17739537}
+    - taskId: plaza
+      title: "\uAD11\uC7A5 \uC794\uD574 \uCE58\uC6B0\uAE30"
+      cost: 10
+      npcId: N04
+      story: "\uC544\uC774\uB4E4\uC774 \uBB3C\uC7A5\uAD6C\uCE58\uB358 \uBD84\uC218\uB77C\uB124.
+        \uBB3C\uC18C\uB9AC\uAC00 \uADF8\uB9BD\uAD6C\uBA3C."
+      thanks: "\uC878\uC878\uC878\u2026 \uBC14\uB85C \uC774 \uC18C\uB9AC\uC600\uC9C0."
+      scenePosition: {x: 0.7, y: 0.5}
+      mapPosition: {x: 0.5518401, y: 0.17793038}
+    - taskId: hall
+      title: "\uB9C8\uC744 \uD68C\uAD00 \uACE0\uCE58\uAE30"
+      cost: 22
+      npcId: N04
+      story: "\uC5EC\uAE30\uC11C \uC628 \uB9C8\uC744\uC774 \uC794\uCE58\uB97C \uD588\uC9C0.
+        \uB2E4\uC2DC \uBD88\uC744 \uCF1C\uACE0 \uC2F6\uAD6C\uBA3C."
+      thanks: "\uC885\uC18C\uB9AC\uAC00 \uB2E4\uC2DC \uC6B8\uB9AC\uB294\uAD6C\uBA3C.
+        \uC794\uCE58\uB97C \uC5F4\uC5B4\uC57C\uACA0\uC5B4!"
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.5129551, y: 0.20424391}
     - taskId: garden
       title: "\uAF43\uBC2D \uAC00\uAFB8\uAE30"
-      cost: 20
+      cost: 10
+      npcId: GUIDE
+      story: "\uB2E4\uB4E4 \uD798\uB4E4 \uB54C \uC81C\uC77C \uBA3C\uC800 \uC78A\uD788\uB294
+        \uAC8C \uAF43\uC774\uB354\uB77C."
+      thanks: "\uBD10, \uB9C8\uC744\uC774 \uC6C3\uB294 \uAC83 \uAC19\uC9C0 \uC54A\uC544?"
       scenePosition: {x: 0.24, y: 0.12}
       mapPosition: {x: 0.6073073, y: 0.17298546}
+    - taskId: carp
+      title: "\uBAA9\uACF5\uC18C \uACE0\uCE58\uAE30"
+      cost: 16
+      npcId: N03
+      story: "\uB0A8\uC758 \uC9D1\uC740 \uB2E4 \uACE0\uCCD0 \uC92C\uB294\uB370, \uC815\uC791
+        \uB0B4 \uC9D1\uC740 \uC190\uB3C4 \uBABB \uB314\uB124, \uD5E4\uD5E4."
+      thanks: "\uD5E4\uD5E4, \uC774\uC81C \uBB50\uB4E0 \uB9CC\uB4E4\uC5B4 \uC904\uAC8C!"
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.5840282, y: 0.20424391}
+    - taskId: boat
+      title: "\uB3DB\uB2E8\uBC30 \uACE0\uCE58\uAE30"
+      cost: 14
+      npcId: N02
+      story: "\uC80A\uC744 \uB54C \uCC98\uC74C \uC0B0 \uBC30\uB77C\uB124. \uBC84\uB9AC\uC9C8
+        \uBABB\uD558\uACA0\uB354\uAD70."
+      thanks: "\uBC14\uB78C\uC744 \uBC1B\uC73C\uB2C8 \uC544\uC9C1 \uC4F8 \uB9CC\uD558\uAD70!"
+      scenePosition: {x: 0.84, y: 0.7}
+      mapPosition: {x: 0.5688952, y: 0.13118863}
+    - taskId: moka
+      title: "\uBAA8\uCE74\uB124 \uACE0\uCE58\uAE30"
+      cost: 14
+      npcId: GUIDE
+      story: "\uC5EC\uAE30, \uB124 \uD560\uBA38\uB2C8\uAC00 \uC0B4\uB358 \uC9D1\uC774\uB798.
+        \uBB38\uD328\uAC00 \uC544\uC9C1 \uB0A8\uC544 \uC788\uC5B4."
+      thanks: "\uC774\uC81C \uC5EC\uAE30\uAC00 \uB124 \uC9D1\uC774\uC57C, \uBAA8\uCE74."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.51606715, y: 0.17270984}
+    - taskId: pier
+      title: "\uBD80\uB450 \uD310\uC790 \uAE54\uAE30"
+      cost: 14
+      npcId: N02
+      story: "\uBD80\uB450\uAC00 \uB04A\uAE30\uB2C8 \uBC30\uAC00 \uC544\uBB34\uB3C4
+        \uC548 \uB4E4\uC5B4\uC624\uB294\uAD70."
+      thanks: "\uC774\uC81C \uB2E4\uB978 \uB9C8\uC744 \uBC30\uB3C4 \uB4E4\uC5B4\uC62C
+        \uAC78\uC138."
+      scenePosition: {x: 0.6, y: 0.62}
+      mapPosition: {x: 0.548484, y: 0.12622748}
+    - taskId: capt
+      title: "\uC120\uC7A5\uC9D1 \uACE0\uCE58\uAE30"
+      cost: 18
+      npcId: N02
+      story: "\uBA3C\uBC14\uB2E4\uC5D0\uC11C \uC774 \uCC3D\uBB38 \uBD88\uBE5B\uC744
+        \uBCF4\uACE0 \uB3CC\uC544\uC654\uC5C8\uB124."
+      thanks: "\uC774 \uBD88\uBE5B\uC774\uBA74 \uC5B4\uB514\uC11C\uB4E0 \uB3CC\uC544\uC62C
+        \uC218 \uC788\uC9C0."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.5809009, y: 0.17270984}
     residents:
     - sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
       scenePosition: {x: 0.36, y: 0.55}

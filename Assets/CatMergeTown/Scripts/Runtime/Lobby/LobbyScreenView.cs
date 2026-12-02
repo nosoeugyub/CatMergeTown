@@ -353,8 +353,13 @@ namespace CatMergeTown.Lobby
         /// <summary>T-097: true 인 동안 [머지] 를 막는다 (섬 홈 튜토리얼 대사 중).</summary>
         public Func<bool> MergeLock { get; set; }
 
-        public bool IsInputLocked => InputLock != null && InputLock();
-        public bool IsMergeLocked => MergeLock != null && MergeLock();
+        /// <summary>복구 연출 중 지도·말풍선·[머지] 를 막는다 (LobbyQuestLayer 가 넣는다).</summary>
+        public Func<bool> QuestLock { get; set; }
+
+        private bool IsQuestLocked => QuestLock != null && QuestLock();
+
+        public bool IsInputLocked => IsQuestLocked || (InputLock != null && InputLock());
+        public bool IsMergeLocked => IsQuestLocked || (MergeLock != null && MergeLock());
 
         /// <summary>마을 핀 끝 위치 (지도 정규화 좌표). 배치가 없으면 지도 가운데.</summary>
         public Vector2 GetPinPosition(string villageId) => PinPosition(villageId);
@@ -366,6 +371,29 @@ namespace CatMergeTown.Lobby
             CameraPosition = mapPosition;
             RefreshUi();
             ApplyCamera();
+        }
+
+        /// <summary>카메라만 옮긴다 (화면 다시 그리기 없이 — 복구 연출이 매 프레임 부른다).</summary>
+        public void MoveCamera(Vector2 mapPosition)
+        {
+            CameraPosition = mapPosition;
+            ApplyCamera();
+        }
+
+        /// <summary>복구 오브젝트 그림 (없으면 null).</summary>
+        public RectTransform GetVillageObject(string villageId, string taskId)
+        {
+            foreach (var (vid, o, img) in _villageObjects)
+                if (vid == villageId && o.taskId == taskId && img != null) return img.rectTransform;
+            return null;
+        }
+
+        /// <summary>지도 위 그림의 가운데 → 지도 정규화 좌표.</summary>
+        public Vector2 MapPositionOf(RectTransform rt)
+        {
+            Vector2 local = _mapContent.InverseTransformPoint(rt.TransformPoint(rt.rect.center));
+            var r = _mapContent.rect;
+            return new Vector2((local.x - r.xMin) / r.width, (local.y - r.yMin) / r.height);
         }
 
         /// <summary>[머지]: 지금 마을의 머지 보드로 (로비를 닫는다).</summary>
@@ -530,7 +558,8 @@ namespace CatMergeTown.Lobby
             foreach (var (vid, o, img) in _villageObjects)
             {
                 if (img == null) continue;
-                bool done = LobbyQuestLayer.IsDone(vid, o.taskId) || (Progress != null && GetPinState(vid) == LobbyPinState.Completed);
+                // 마을을 완료해도 안 고친 집은 낡은 채로 남는다 (12-03 성엽님: 나중에 와서 고친다)
+                bool done = LobbyQuestLayer.IsDone(vid, o.taskId);
                 var sprite = done && o.repaired != null ? o.repaired : o.broken != null ? o.broken : o.repaired;
                 if (sprite != null) img.sprite = sprite;
             }
