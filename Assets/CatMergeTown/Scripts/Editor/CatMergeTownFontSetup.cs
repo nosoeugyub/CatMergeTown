@@ -42,6 +42,9 @@ namespace CatMergeTown.Editor
         // 그래서 2,700자 안팎이 한 장에 다 들어갈 때까지 아래 순서로 다시 만든다.
         public static readonly AtlasConfig[] AtlasConfigs =
         {
+            // 12-02: 글씨가 뭉개져 보여 원본을 키움. 여백(pad)/크기 비율이 커야 굵은 글씨·외곽선이 잘리지 않는다 (5/40 → 10/54).
+            new AtlasConfig(54, 10, 4096, 4096),
+            new AtlasConfig(50, 9, 4096, 4096),
             new AtlasConfig(40, 5, 4096, 2048),
             new AtlasConfig(40, 5, 4096, 4096),
             new AtlasConfig(32, 4, 4096, 4096),

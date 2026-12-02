@@ -62,9 +62,14 @@ namespace CatMergeTown.Hud
         }
 
         /// <summary>
-        /// 손님 초상 크기(정사각, 캔버스 단위)와 카드 윗변 위로 보이는 높이 — 대사 창·인트로와 같은 반신 규칙(HalfBodyPortrait, T-093).
+        /// 주문 손님은 대사 창·인트로와 같은 반신 비율(HalfBodyPortrait, T-093)이지만 크기만 줄인다
+        /// (12-02 성엽님: 주문이 너무 크고 위 HUD 에 잘린다 → 작게, 보드 쪽으로 내림).
         /// </summary>
-        public const float PortraitSize = HalfBodyPortrait.Size, PortraitVisible = HalfBodyPortrait.Visible;
+        public const float PortraitScale = 0.7f;
+        public const float PortraitSize = HalfBodyPortrait.Size * PortraitScale, PortraitVisible = HalfBodyPortrait.Visible * PortraitScale;
+
+        /// <summary>아이템 판 아래·위 끝 (주문 영역 아래 = 보드 바로 위 기준, 캔버스 단위). 손님은 판 윗변에 바로 선다.</summary>
+        public const float PlateBottom = 4f, PlateTop = 150f;
 
         private readonly List<Card> _cards = new List<Card>();
         private OrderService _orders;
@@ -264,26 +269,32 @@ namespace CatMergeTown.Hud
                 // 손님(반신) 아래 작은 아이템 판 하나 + 판 위 작은 보상 + 다 모이면 판 오른쪽 아래 둥근 ✓ 버튼.
                 var cardBg = AdUi.Image(rt, null, Color.clear);
                 cardBg.raycastTarget = false;
-                var plate = AdUi.Rect("Plate", rt, new Vector2(0.2f, 0.12f), new Vector2(0.8f, 0.76f));
+                var plate = AdUi.Rect("Plate", rt, new Vector2(0.22f, 0f), new Vector2(0.78f, 0f));
+                plate.offsetMin = new Vector2(0f, PlateBottom);
+                plate.offsetMax = new Vector2(0f, PlateTop);
                 AdUi.Image(plate, cardSprite, cardColor).raycastTarget = false;
                 card.NpcText = AdUi.Text(AdUi.Rect("Npc", rt, new Vector2(0.06f, 0.80f), new Vector2(0.6f, 0.97f)), "", 40,
                     new Color(0.3f, 0.2f, 0.15f));
                 card.NpcText.fontStyle = FontStyles.Bold;
                 card.NpcText.gameObject.SetActive(false); // 이름은 대사 창에서 보인다 (가십하버 주문 카드에도 이름 없음)
                 card.ReqRow = AdUi.Rect("Reqs", plate, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f));
-                // 보상 (T-087): 아이템 판 바로 위에 작게
-                card.RewardText = AdUi.Text(AdUi.Rect("Reward", rt, new Vector2(0.2f, 0.77f), new Vector2(0.8f, 0.97f)), "", 26,
-                    new Color(0.75f, 0.45f, 0.05f));
+                // 보상 (T-087): 손님 오른쪽, 판 바로 위의 크림색 이름표에 진한 글씨 두 줄 (배경 그림에 묻히지 않게)
+                var rewardTag = AdUi.Rect("RewardTag", rt, new Vector2(0.66f, 0f), new Vector2(1f, 0f));
+                rewardTag.offsetMin = new Vector2(0f, PlateTop + 8f);
+                rewardTag.offsetMax = new Vector2(0f, PlateTop + 92f);
+                AdUi.Image(rewardTag, cardSprite, cardColor).raycastTarget = false;
+                card.RewardText = AdUi.Text(AdUi.Rect("Reward", rewardTag, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f)), "", 26,
+                    new Color(0.35f, 0.2f, 0.08f));
                 card.RewardText.fontStyle = FontStyles.Bold;
-                CmtText.SetOutline(card.RewardText, Color.white, 0.25f);
-                // 손님 초상 (T-094, 성엽님): 대사 창과 같은 반신·같은 크기로 카드 위에 선다.
-                // 카드 윗변에서 허리가 잘린 모습 → 카드 윗변 위 PortraitVisible 높이만 보이는 자르기 영역 안에 전신 그림을 둔다.
-                var clip = AdUi.Rect("PortraitClip", rt, new Vector2(0f, 1f), new Vector2(1f, 1f));
-                clip.offsetMin = new Vector2(0f, 0f);
-                clip.offsetMax = new Vector2(0f, PortraitVisible);
+                // 손님 초상 (T-094): 대사 창과 같은 반신. 판 윗변에서 허리가 잘린 모습
+                // → 판 윗변 위 PortraitVisible 높이만 보이는 자르기 영역 안에 전신 그림을 둔다. 판·보상 뒤에 그린다.
+                var clip = AdUi.Rect("PortraitClip", rt, new Vector2(0f, 0f), new Vector2(1f, 0f));
+                clip.offsetMin = new Vector2(0f, PlateTop - 6f);
+                clip.offsetMax = new Vector2(0f, PlateTop - 6f + PortraitVisible);
+                clip.SetAsFirstSibling();
                 HalfBodyPortrait.AddClip(clip);
                 var portraitRt = AdUi.Rect("Portrait", clip, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-                HalfBodyPortrait.PlaceInClip(portraitRt); // 반신 규칙 하나 (T-093): 대사 창·인트로와 같은 크기·잘림
+                HalfBodyPortrait.PlaceInClip(portraitRt, PortraitScale); // 반신 규칙 하나 (T-093): 대사 창·인트로와 같은 잘림, 크기만 작게
                 card.Portrait = CmtImage.CreateIconImage(portraitRt); // 캐릭터: Simple + Preserve Aspect
                 card.Portrait.raycastTarget = false;
                 card.Portrait.gameObject.SetActive(false);
@@ -291,8 +302,9 @@ namespace CatMergeTown.Hud
                 card.NpcText.alignment = TextAlignmentOptions.MidlineLeft;
                 CmtText.Fit(card.NpcText, TextSlots.OrderNpcName);
                 // 납품 = 판 오른쪽 아래에 걸친 작은 ✓ 버튼 (다 모였을 때만 보인다)
-                var btnRt = AdUi.Rect("DeliverSlot", rt, new Vector2(0.8f, 0.12f), new Vector2(0.8f, 0.12f));
+                var btnRt = AdUi.Rect("DeliverSlot", rt, new Vector2(0.78f, 0f), new Vector2(0.78f, 0f));
                 btnRt.sizeDelta = new Vector2(96f, 96f);
+                btnRt.anchoredPosition = new Vector2(34f, PlateBottom + 48f);
                 card.DeliverButton = AdUi.Button("DeliverButton", btnRt, Vector2.zero, Vector2.one,
                     deliverSprite, checkColor, checkLabel, 48, null, out var deliverText);
                 deliverText.fontStyle = FontStyles.Bold;
@@ -322,13 +334,13 @@ namespace CatMergeTown.Hud
                 var rt = AdUi.Rect($"Req_{card.Slots.Count}", card.ReqRow, Vector2.zero, Vector2.one);
                 slot.Root = rt.gameObject;
                 AdUi.Image(rt, null, Color.clear).raycastTarget = false; // 판 안에 칸 테두리를 또 두지 않는다 (심플)
-                var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.12f, 0.32f), new Vector2(0.88f, 0.92f));
+                var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.02f, 0.27f), new Vector2(0.98f, 1f));
                 slot.Icon = CmtImage.CreateIconImage(iconRt);
                 slot.Icon.raycastTarget = false;
                 slot.NameText = AdUi.Text(AdUi.Rect("Name", rt, new Vector2(0.05f, 0.32f), new Vector2(0.95f, 0.92f)), "", 24, Color.black);
                 CmtText.Fit(slot.NameText, TextSlots.OrderReqName);
                 // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
-                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.32f)), "", 30,
+                slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0f), new Vector2(0.95f, 0.28f)), "", 32,
                     new Color(0.4f, 0.28f, 0.2f));
                 slot.CountText.fontStyle = FontStyles.Bold;
 

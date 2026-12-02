@@ -115,10 +115,9 @@ namespace CatMergeTown.Tests
         [Test]
         public void SharedRule_SameValuesAsOrderPanel_AndDialogue()
         {
-            Assert.AreEqual(560f, HalfBodyPortrait.Size, "주문 카드 손님 크기 그대로");
-            Assert.AreEqual(300f, HalfBodyPortrait.Visible, "주문 카드 손님 보이는 높이 그대로");
-            Assert.AreEqual(OrderPanelView.PortraitSize, HalfBodyPortrait.Size);
-            Assert.AreEqual(OrderPanelView.PortraitVisible, HalfBodyPortrait.Visible);
+            Assert.AreEqual(560f, HalfBodyPortrait.Size, "대사 창·인트로 크기");
+            Assert.AreEqual(300f, HalfBodyPortrait.Visible, "대사 창·인트로 보이는 높이");
+            Assert.AreEqual(HalfBodyPortrait.VisibleRatio, OrderPanelView.PortraitVisible / OrderPanelView.PortraitSize, 1e-6f, "주문 손님도 같은 잘림 비율");
             Assert.AreEqual(HalfBodyPortrait.Visible / HalfBodyPortrait.Size, HalfBodyPortrait.VisibleRatio, 1e-6f);
 
             // 대사 창 기본값도 같은 규칙
@@ -131,15 +130,18 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void OrderCardPortrait_Unchanged_560Body_300Visible()
+        public void OrderCardPortrait_SmallerThanDialogue_SameCutRatio()
         {
             var (clip, body) = NewOrderCardPortrait();
             Assert.IsNotNull(clip.GetComponent<RectMask2D>(), "주문 카드 초상 자르기 영역");
             var m = Measure(clip, body);
-            Assert.AreEqual(300f, m.ClipHeight, Px);
-            Assert.AreEqual(560f, m.BodyHeight, Px);
+            Assert.AreEqual(300f * OrderPanelView.PortraitScale, m.ClipHeight, Px);
+            Assert.AreEqual(560f * OrderPanelView.PortraitScale, m.BodyHeight, Px);
             Assert.AreEqual(300f / 560f, m.VisibleRatio, 1e-4f);
-            Assert.Less(m.BodyBottom, m.ClipBottom, "허리 아래는 카드 윗변 아래");
+            Assert.Less(m.BodyBottom, m.ClipBottom, "허리 아래는 판 윗변 아래");
+            // 12-02: 손님 머리가 위 HUD 에 잘리지 않는다 — 주문 영역(300) + 마을 장소 최소 높이(160) 안에 들어온다
+            var layout = UnityEditor.AssetDatabase.LoadAssetAtPath<BoardScreenLayoutConfig>("Assets/CatMergeTown/Data/BoardScreenLayoutConfig.asset");
+            Assert.LessOrEqual(OrderPanelView.PlateTop + OrderPanelView.PortraitVisible + 6f, layout.ordersHeight + layout.restoreMinHeight, "가장 짧은 화면에서도 HUD 아래");
         }
 
         // ───────── 2) 인트로 캐릭터 = 주문 카드 손님과 같은 크기·잘림 ─────────
@@ -159,9 +161,9 @@ namespace CatMergeTown.Tests
                 var body = view.CharacterBodyRectOf(id);
                 Assert.IsNotNull(clip, id);
                 Assert.IsNotNull(clip.GetComponent<RectMask2D>(), id + ": 반신 자르기 영역");
-                Assert.AreEqual(order.ClipHeight, clip.rect.height, Px, id + ": 보이는 높이 = 주문 카드 손님");
-                Assert.AreEqual(order.BodyHeight, body.rect.height, Px, id + ": 그림 크기 = 주문 카드 손님");
-                Assert.AreEqual(orderBody.rect.width, body.rect.width, Px, id + ": 그림 너비 = 주문 카드 손님");
+                Assert.AreEqual(HalfBodyPortrait.Visible, clip.rect.height, Px, id + ": 보이는 높이 = 대사 창");
+                Assert.AreEqual(HalfBodyPortrait.Size, body.rect.height, Px, id + ": 그림 크기 = 대사 창");
+                Assert.AreEqual(HalfBodyPortrait.Size, body.rect.width, Px, id + ": 그림 너비 = 대사 창");
             }
 
             // 움직임(숨쉬기·통통)이 없는 기본 자세의 잘림 비율이 주문 카드와 같다
@@ -233,8 +235,8 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(clip);
             Assert.IsNotNull(clip.GetComponent<RectMask2D>());
             var m = Measure(clip, body);
-            Assert.AreEqual(OrderPanelView.PortraitVisible, m.ClipHeight, Px);
-            Assert.AreEqual(OrderPanelView.PortraitSize, m.BodyHeight, Px);
+            Assert.AreEqual(HalfBodyPortrait.Visible, m.ClipHeight, Px);
+            Assert.AreEqual(HalfBodyPortrait.Size, m.BodyHeight, Px);
             Assert.AreEqual(HalfBodyPortrait.VisibleRatio, m.VisibleRatio, 1e-4f);
             Assert.Less(m.BodyBottom, m.ClipBottom, "발끝 안 보임");
         }

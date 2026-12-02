@@ -692,7 +692,7 @@ namespace CatMergeTown.Augments
             cv.Frame.raycastTarget = false;
             cv.Icon = CmtImage.CreateIconImage(AdUi.Rect("Icon", art, new Vector2(0.27f, 0.37f), new Vector2(0.73f, 0.75f)));
             cv.Icon.raycastTarget = false;
-            cv.Name = AdUi.Text(AdUi.Rect("Name", art, new Vector2(0.26f, 0.1f), new Vector2(0.74f, 0.28f)), "", 26, Color.black);
+            cv.Name = AdUi.Text(AdUi.Rect("Name", art, new Vector2(0.24f, 0.055f), new Vector2(0.76f, 0.205f)), "", 26, Color.black);
             cv.Name.fontStyle = FontStyles.Bold;
             CmtText.Fit(cv.Name, TextSlots.AugmentCardName);
 

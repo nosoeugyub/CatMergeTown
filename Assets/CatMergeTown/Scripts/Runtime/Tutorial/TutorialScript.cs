@@ -47,7 +47,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string mergeText = "밀 2개를 겹쳐서 밀가루를 만들어요.";
 
         [Tooltip("4단계: 납품 버튼 강조 — 임시 문구")]
-        [TextArea(1, 3)] public string deliverText = "주문의 \"납품\" 버튼을 눌러요.";
+        [TextArea(1, 3)] public string deliverText = "손님 아래 ✓ 버튼을 눌러 전해 줘요.";
 
         [Tooltip("4단계 뒤 복구 연출 — 임시 문구. {0} = 복구율(%)")]
         [TextArea(1, 3)] public string restoreText = "복구율 {0}%! 빵집 간판이 다시 걸렸어요.";

@@ -188,8 +188,8 @@ namespace CatMergeTown.Hud
         public static Sprite EnergySprite()
         {
             if (_energySprite != null) return _energySprite;
-            const int n = 64;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            const int n = 256; // 64 는 큰 화면에서 계단이 보였다 (밉맵으로 작게 그려도 매끈하게)
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
             var rim = new Color32(40, 110, 190, 255);
             var body = new Color32(90, 180, 245, 255);
             var bolt = new Color32(255, 225, 70, 255);
@@ -211,7 +211,7 @@ namespace CatMergeTown.Hud
             }
             tex.SetPixels32(px);
             tex.Apply();
-            _energySprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            _energySprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 400f);
             return _energySprite;
         }
 
@@ -239,8 +239,8 @@ namespace CatMergeTown.Hud
         public static Sprite CoinSprite()
         {
             if (_coinSprite != null) return _coinSprite;
-            const int n = 64;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            const int n = 256; // 64 는 큰 화면에서 계단이 보였다 (밉맵으로 작게 그려도 매끈하게)
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
             var rim = new Color32(176, 112, 32, 255);
             var body = new Color32(255, 204, 64, 255);
             var inner = new Color32(240, 176, 40, 255);
@@ -264,7 +264,7 @@ namespace CatMergeTown.Hud
             }
             tex.SetPixels32(px);
             tex.Apply();
-            _coinSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            _coinSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 400f);
             return _coinSprite;
         }
 
@@ -277,12 +277,16 @@ namespace CatMergeTown.Hud
             var restore = restoreRoot != null ? restoreRoot : Child("RestoreBar");
 
             var goldBg = AdUi.Stretch("Background", gold);
-            AdUi.Image(goldBg, goldSprite, itemColor).raycastTarget = false;
+            var goldImg = AdUi.Image(goldBg, goldSprite, itemColor);
+            goldImg.raycastTarget = false;
+            SliceFitHeight.Attach(goldImg); // 왼쪽 아이콘이 홀쭉해지지 않게
             _goldText = AdUi.Text(AdUi.Rect("Value", gold, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "-", 44, Color.black);
             _goldText.fontStyle = FontStyles.Bold;
 
             var restoreBg = AdUi.Stretch("Background", restore);
-            AdUi.Image(restoreBg, restoreSprite, itemColor).raycastTarget = false;
+            var restoreImg = AdUi.Image(restoreBg, restoreSprite, itemColor);
+            restoreImg.raycastTarget = false;
+            SliceFitHeight.Attach(restoreImg); // 왼쪽 아이콘이 홀쭉해지지 않게
             // 바: 아이콘 자리(왼쪽)를 비우고 오른쪽에 채움 띠 + 퍼센트
             var track = AdUi.Rect("Track", restore, new Vector2(0.28f, 0.3f), new Vector2(0.95f, 0.7f));
             // 채움 막대는 그림에 넣지 않는다 (규격표 §3 HUD 바) → 트랙·채움은 단색

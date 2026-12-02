@@ -151,13 +151,12 @@ namespace CatMergeTown.Inventory
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = frame;
             button.onClick.AddListener(onClick);
-            var iconRt = NewRect("Icon", rt, new Vector2(0.14f, 0.26f), new Vector2(0.86f, 0.94f));
+            var iconRt = NewRect("Icon", rt, new Vector2(0.16f, 0.34f), new Vector2(0.84f, 0.92f));
             CmtImage.CreateIconImage(iconRt.gameObject, icon, Color.clear).raycastTarget = false;
-            var text = NewText(rt, "Label", label, new Vector2(0f, 0.02f), new Vector2(1f, 0.3f));
+            var text = NewText(rt, "Label", label, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.36f));
             CmtText.Fit(text, TextSlots.InventoryBarLabel);
             text.fontStyle = FontStyles.Bold;
-            text.color = Color.white;
-            CmtText.SetOutline(text, new Color(0.35f, 0.2f, 0.1f), 0.2f);
+            text.color = new Color(0.3f, 0.17f, 0.08f); // 크림색 칸 위라 흰 글씨는 안 읽힌다 → 진한 갈색, 외곽선 없음
         }
 
         private void OnHomeClicked()
@@ -515,7 +514,7 @@ namespace CatMergeTown.Inventory
         {
             if (string.IsNullOrEmpty(word)) return false;
             char c = word[word.Length - 1];
-            if (c < '가' || c > '힣') return false;
+            if (c < '가' || c > 0xD7A3) return false;
             return (c - 0xAC00) % 28 != 0;
         }
 

@@ -90,7 +90,7 @@ namespace CatMergeTown.Tests
                     Assert.AreEqual(ppu, ti.spritePixelsPerUnit, path + " PPU");
                     var st = Settings(ti);
                     Assert.AreEqual(mesh, st.spriteMeshType, path + " Mesh Type");
-                    Assert.IsFalse(st.mipmapEnabled, path + " Mipmap");
+                    Assert.AreEqual(folder == "Items" || folder == "Augments", st.mipmapEnabled, path + " Mipmap (작게 줄여 그리는 아이콘만 켬)");
                     Assert.AreEqual(FilterMode.Bilinear, st.filterMode, path + " Filter");
                     var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                     Assert.IsNotNull(s, path + " 스프라이트로 불러오지 못했다");

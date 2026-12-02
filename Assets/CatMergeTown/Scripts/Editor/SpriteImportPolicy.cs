@@ -25,9 +25,15 @@ namespace CatMergeTown.Editor
             public readonly float PixelsPerUnit;
             public readonly SpriteMeshType MeshType;
             public readonly int MaxTextureSize;
+            /// <summary>화면에서 원본보다 많이 작게 그리는 그림(아이템·캐릭터 등)은 밉맵을 켠다. 끄면 테두리가 지글거리고 선이 끊겨 보인다.</summary>
+            public readonly bool Mipmaps;
+            public readonly TextureImporterCompression Compression;
 
-            public FolderRule(string folder, float ppu, SpriteMeshType meshType, int maxTextureSize)
+            public FolderRule(string folder, float ppu, SpriteMeshType meshType, int maxTextureSize, bool mipmaps = false,
+                TextureImporterCompression compression = TextureImporterCompression.CompressedHQ)
             {
+                Mipmaps = mipmaps;
+                Compression = compression;
                 Folder = folder;
                 PixelsPerUnit = ppu;
                 MeshType = meshType;
@@ -38,15 +44,18 @@ namespace CatMergeTown.Editor
         /// <summary>규격표 §2 폴더별 표.</summary>
         public static readonly FolderRule[] Rules =
         {
+            // 파일 하나만 다른 규칙 (폴더 규칙보다 먼저). 섬 지도는 8192 렌더를 화면 너비의 약 10배로 확대해 보여 주므로 줄이면 안 된다.
+            new FolderRule("Lobby/lobby_world.jpg", 200f, SpriteMeshType.Tight, 8192, false, TextureImporterCompression.Compressed), // 커서 압축은 기본
             new FolderRule("UI", 200f, SpriteMeshType.FullRect, 2048),
-            new FolderRule("Items", 100f, SpriteMeshType.Tight, 2048),
-            new FolderRule("Augments", 100f, SpriteMeshType.Tight, 2048),
-            new FolderRule("Characters", 100f, SpriteMeshType.Tight, 2048),
+            new FolderRule("Items", 100f, SpriteMeshType.Tight, 2048, true),
+            new FolderRule("Augments", 100f, SpriteMeshType.Tight, 2048, true),
+            new FolderRule("Characters", 100f, SpriteMeshType.Tight, 2048, true),
             new FolderRule("Effects", 100f, SpriteMeshType.Tight, 2048),
             new FolderRule("Backgrounds", 100f, SpriteMeshType.Tight, 4096),
-            new FolderRule("Restore", 200f, SpriteMeshType.Tight, 2048),
+            new FolderRule("Restore", 200f, SpriteMeshType.Tight, 2048, true),
             new FolderRule("Lobby", 200f, SpriteMeshType.Tight, 2048),
             new FolderRule("Opening", 200f, SpriteMeshType.Tight, 2048),
+            new FolderRule("Loading", 100f, SpriteMeshType.Tight, 4096), // 시작 화면 배경 1080x2400 (2048 이면 줄어듦)
         };
 
         /// <summary>규격표에 없는 Art 하위 폴더에 쓰는 규칙 (T-072 이전 ArtImportRules 의 기본값과 같다).</summary>
@@ -55,7 +64,8 @@ namespace CatMergeTown.Editor
         // 규격표 §2 공통 설정
         public const FilterMode Filter = FilterMode.Bilinear;
         public const TextureWrapMode Wrap = TextureWrapMode.Clamp;
-        public const TextureImporterCompression Compression = TextureImporterCompression.Compressed; // 기본(Normal Quality)
+        /// <summary>밉맵을 고를 때 조금 더 선명한 단계를 쓰게 하는 값 (밉맵을 켠 폴더만).</summary>
+        public const float MipBias = -0.6f;
         public const SpriteAlignment Pivot = SpriteAlignment.Center;
 
         private const string AutoSessionKey = "CatMergeTown.SpriteImportChecked";
@@ -81,7 +91,7 @@ namespace CatMergeTown.Editor
             if (!IsArtPath(assetPath)) return null;
             var p = assetPath.Replace('\\', '/');
             foreach (var r in Rules)
-                if (p.StartsWith(ArtRoot + "/" + r.Folder + "/")) return r;
+                if (p == ArtRoot + "/" + r.Folder || p.StartsWith(ArtRoot + "/" + r.Folder + "/")) return r;
             return Fallback;
         }
 
@@ -104,7 +114,9 @@ namespace CatMergeTown.Editor
             {
                 st.spriteMode = (int)SpriteImportMode.Single;
                 st.alphaIsTransparency = true;
-                st.mipmapEnabled = false;
+                st.mipmapEnabled = rule.Mipmaps;
+                st.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+                st.mipmapBias = rule.Mipmaps ? MipBias : 0f;
                 st.spritePixelsPerUnit = rule.PixelsPerUnit;
                 st.spriteMeshType = rule.MeshType;
                 st.spriteAlignment = (int)Pivot;
@@ -121,9 +133,9 @@ namespace CatMergeTown.Editor
                 ti.maxTextureSize = rule.MaxTextureSize;
                 changed = true;
             }
-            if (ti.textureCompression != Compression)
+            if (ti.textureCompression != rule.Compression)
             {
-                ti.textureCompression = Compression;
+                ti.textureCompression = rule.Compression;
                 changed = true;
             }
             return changed;
@@ -132,7 +144,8 @@ namespace CatMergeTown.Editor
         private static bool IsConform(TextureImporterSettings st, FolderRule rule) =>
             st.spriteMode == (int)SpriteImportMode.Single &&
             st.alphaIsTransparency &&
-            !st.mipmapEnabled &&
+            st.mipmapEnabled == rule.Mipmaps &&
+            (!rule.Mipmaps || (st.mipmapFilter == TextureImporterMipFilter.KaiserFilter && Mathf.Abs(st.mipmapBias - MipBias) < 0.001f)) &&
             st.spritePixelsPerUnit == rule.PixelsPerUnit &&
             st.spriteMeshType == rule.MeshType &&
             st.spriteAlignment == (int)Pivot &&
@@ -147,7 +160,7 @@ namespace CatMergeTown.Editor
             if (ti.textureType != TextureImporterType.Sprite) return false;
             var st = new TextureImporterSettings();
             ti.ReadTextureSettings(st);
-            return IsConform(st, rule) && ti.maxTextureSize == rule.MaxTextureSize && ti.textureCompression == Compression;
+            return IsConform(st, rule) && ti.maxTextureSize == rule.MaxTextureSize && ti.textureCompression == rule.Compression;
         }
 
         /// <summary>Art 아래 모든 이미지(TextureImporter) 경로. 폰트 에셋 안의 텍스처는 제외된다.</summary>

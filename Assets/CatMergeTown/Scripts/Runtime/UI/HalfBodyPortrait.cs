@@ -32,12 +32,15 @@ namespace CatMergeTown.UI
         /// 자르기 영역(clip) 아래 끝 = 잘림선. 그림 칸을 가로 가운데에 두고 위 Visible 만 영역 안에 들어오게 놓는다.
         /// pivot 은 아래 가운데 (주문 카드 손님과 같은 배치).
         /// </summary>
-        public static void PlaceInClip(RectTransform body)
+        public static void PlaceInClip(RectTransform body) => PlaceInClip(body, 1f);
+
+        /// <summary>PlaceInClip 과 같은 잘림 비율로 크기만 scale 배 (주문 손님). 자르기 영역 높이는 Visible × scale.</summary>
+        public static void PlaceInClip(RectTransform body, float scale)
         {
             body.anchorMin = body.anchorMax = new Vector2(0.5f, 0f);
             body.pivot = new Vector2(0.5f, 0f);
-            body.sizeDelta = SizeVector;
-            body.anchoredPosition = new Vector2(0f, BottomFromCut);
+            body.sizeDelta = SizeVector * scale;
+            body.anchoredPosition = new Vector2(0f, BottomFromCut * scale);
         }
 
         /// <summary>

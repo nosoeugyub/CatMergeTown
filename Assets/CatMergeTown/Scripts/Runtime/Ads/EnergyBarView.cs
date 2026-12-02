@@ -76,12 +76,12 @@ namespace CatMergeTown.Ads
             if (_value != null) return;
             var root = (RectTransform)transform;
             var bg = AdUi.Stretch("Background", root);
-            AdUi.Image(bg, backgroundSprite, new Color(1f, 1f, 1f, 0.85f));
+            SliceFitHeight.Attach(AdUi.Image(bg, backgroundSprite, new Color(1f, 1f, 1f, 0.85f))); // 왼쪽 번개가 홀쭉해지지 않게
             bg.GetComponent<Image>().raycastTarget = false;
 
-            _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.08f, 0f), new Vector2(0.45f, 1f)), "-", 44, Color.black);
+            _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.24f, 0f), new Vector2(0.48f, 1f)), "-", 44, Color.black);
             _value.fontStyle = FontStyles.Bold;
-            _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.45f, 0f), new Vector2(0.75f, 1f)), "", 32,
+            _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.48f, 0f), new Vector2(0.76f, 1f)), "", 32,
                 new Color(0.3f, 0.3f, 0.3f));
             _adButton = AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f),
                 adButtonSprite, AdFallback, "+", 44, OnAdButton, out _);

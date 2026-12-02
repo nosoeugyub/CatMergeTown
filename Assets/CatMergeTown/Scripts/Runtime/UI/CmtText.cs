@@ -85,6 +85,13 @@ namespace CatMergeTown.UI
         public static void SetOutline(TMP_Text t, Color color, float width)
         {
             if (t == null) return;
+            // 저장된 씬의 꺼져 있는 글자는 Awake 전이라, 폰트 에셋을 다시 만든 뒤 예전 머티리얼 참조가 비어 있을 수 있다
+            // (로딩 씬 "화면을 터치하여 시작"). 폰트의 머티리얼로 채우지 않으면 fontMaterial 이 예외를 낸다 → 씬 조립·빌드 실패.
+            if (t.fontSharedMaterial == null)
+            {
+                if (t.font == null || t.font.material == null) return;
+                t.fontSharedMaterial = t.font.material;
+            }
             // 글자마다 머티리얼 사본을 만들어 외곽선 값을 넣는다 (공유 폰트 머티리얼은 그대로).
             var m = t.fontMaterial;
             m.EnableKeyword(ShaderUtilities.Keyword_Outline);

@@ -28,11 +28,17 @@
 
 | 폴더 | 원본 배율 | PPU | Mesh Type | Filter | Mipmap | 압축 | 최대 크기 |
 |---|---|---|---|---|---|---|---|
-| `Art/UI` | @2x (화면 크기의 2배로 그림) | **200** | **Full Rect** | Bilinear | 끔 | 기본(Normal Quality) | 2048 |
-| `Art/Items` · `Art/Augments` | 512 정사각 | **100** | Tight | Bilinear | 끔 | 기본 | 2048 |
-| `Art/Characters` · `Art/Effects` | 512 / 256 정사각 | 100 | Tight | Bilinear | 끔 | 기본 | 2048 |
+| `Art/UI` | @2x (화면 크기의 2배로 그림) | **200** | **Full Rect** | Bilinear | 끔 | High Quality | 2048 |
+| `Art/Items` · `Art/Augments` | 512 정사각 | **100** | Tight | Bilinear | **켬** | High | 2048 |
+| `Art/Characters` | 512 정사각 | 100 | Tight | Bilinear | **켬** | High | 2048 |
+| `Art/Effects` | 256 정사각 | 100 | Tight | Bilinear | 끔 | High | 2048 |
 | `Art/Backgrounds` (보드 배경, T-068) | 1080 x 2400 | **100** | Tight (불투명이라 사각형) | Bilinear | 끔 | 기본 | 2048 → **4096**(긴 변 2400이라 2048이면 줄어듦) |
 | `Art/Restore` · `Art/Lobby` · `Art/Opening` | 1024 정사각 | 200 | Tight | Bilinear | 끔 | 기본 | 2048 |
+| `Art/Lobby/lobby_world.jpg` (섬 지도) | 8192 정사각 | 200 | Tight | Bilinear | 끔 | 기본 | **8192**(화면 너비 약 10배로 확대해 보므로 줄이면 깨짐) |
+| `Art/Loading` (시작 화면) | 1080 x 2400 | 100 | Tight | Bilinear | 끔 | 기본 | **4096** |
+
+화질 (12-02): 화면에서 원본의 1/3~1/5 로 작게 그리는 그림(아이템·증강·캐릭터·`Art/Restore`)은 **밉맵을 켠다** (Kaiser, bias -0.6). 끄면 테두리가 지글거린다.
+압축은 섬 지도(`lobby_world.jpg`, 용량 때문에 기본)만 빼고 모두 High Quality. 왼쪽에 아이콘이 있는 HUD 막대는 `SliceFitHeight` 를 붙인다.
 
 공통 설정: Texture Type Sprite (2D and UI), Sprite Mode Single, Alpha Is Transparency 켬, 피벗 Center (0.5, 0.5), Wrap Clamp.
 
@@ -155,7 +161,7 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 ## 10. 캐릭터 초상 (T-094)
 
 - 캐릭터 스프라이트: 512×512, 발끝 y=487, 키 454 (`Art/Characters/<id>_<표정>.png`).
-- 대사 창·주문 카드 손님은 **같은 크기·같은 반신**: 그림 560×560 을 두고 위 300 만 보인다 (허리 아래는 상자·카드 윗변에서 잘림).
-  값: `OrderPanelView.PortraitSize`·`PortraitVisible` (대사 창도 같은 값을 쓴다).
+- 대사 창·인트로는 그림 560×560 을 두고 위 300 만 보인다 (허리 아래는 상자 윗변에서 잘림). 값: `HalfBodyPortrait.Size`·`Visible`.
+- 주문 손님은 같은 잘림 비율로 **0.7배**(392×392, 위 210)이고 아이템 판 윗변에 선다 (12-02 성엽님: 주문이 너무 커서 HUD 에 잘림). 값: `OrderPanelView.PortraitScale`·`PlateTop`.
 - T-093: 반신 규칙은 `UI/HalfBodyPortrait` 하나로 모았다 (Size 560 · Visible 300 · VisibleRatio). 주문 카드·대사 창·**인트로 캐릭터**가 같이 쓴다.
   인트로는 캐릭터마다 자르기 영역(RectMask2D, 아래 끝 = 대사 상자 위 끝 `CharacterMotionSettings.areaMin.y`) 안에 그림을 허리 pivot 으로 둔다 → 발끝이 보이지 않는다.

@@ -159,6 +159,14 @@
 - 씬: 메뉴 `CatMergeTown/Setup/Add Title And Lobby To Main Scene` → 캔버스 아래 `Lobby`·`Title` (각자 Canvas sortingOrder 50·100 으로 보드 화면 위).
   `GameSave` 의 "로비 없이 다음 마을 바로 시작" 임시 옵션을 끈다. 없으면 에디터 로드 시 자동 추가.
 
+## 섬 홈 (12-01~12-02, 위 "타이틀·로비" 의 핀 입장 설명보다 이 절이 우선)
+- 로비 = 섬 지도 하나가 곧 홈. `LobbyLayout.pinsEnterVillage = false` → 핀은 이름표만 (열린 마을 핀은 숨김), 마을 입장은 오른쪽 아래 [머지] (`LobbyScreenView.OpenMerge`). 보드 [홈] = 섬 홈. 지도는 끌어서 둘러본다 (`PanBy`).
+- `LobbyQuestLayer` — 지금 마을의 복구 과제 말풍선(골드). 데이터 `LobbyLayout.homes`(지금 V01 만 6개), 완료 기록은 PlayerPrefs `cmt.home.<마을>`. 복구하면 `villageArts.objects` 의 그림이 broken → repaired 로 바뀌고 말풍선은 사라진다.
+- `IslandHomeTutorialView` / `IslandHomeTutorial` — 첫 진입 안내: 집터 → 대사 → [머지] 강조 → 보드 등장 → 마을 1 튜토리얼 (T-097).
+- 그림: `Art/Lobby/lobby_world.jpg` (8192, `Tools/Blender/island_iso.py`) + `lobby_world.json`(핀 20개·주민·V02 자리) + `Art/Restore/V01_iso/`(배경·오브젝트·layout.json) + `Art/Lobby/VillageArt/V02_iso_*`.
+  그림과 json 은 한 묶음이다. `CatMergeTownLobbySceneSetup` 이 json 자리를 매번 다시 적용하므로 자리는 에셋이 아니라 Blender 스크립트에서 고친다.
+- 지도는 화면 너비의 약 10배로 확대된다 → `SpriteImportPolicy` 가 이 파일만 최대 8192 로 들여온다 (2048 이면 깨져 보임).
+
 ## 마을 완료 화면·보상 2배 광고 (T-022, 메커닉 M6·M8, 볼륨 §2 UI)
 - 흐름: 마지막 납품 → 스테이지 보상 지급·완료 기록 저장(M6 순서 1) → 복구 완료 연출 → 마을 데이터 삭제(`VillageLeft`)
   → **마을 완료 화면** → [확인] → 로비(카메라 이동). 로비는 `LobbyScreenView.CompleteScreen` 이 닫힐 때까지 기다린다.

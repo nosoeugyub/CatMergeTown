@@ -27,7 +27,7 @@ namespace CatMergeTown.Loading
         [Tooltip("깜빡임 한 주기(초). 0 이하면 깜빡이지 않는다")]
         [SerializeField] private float touchBlinkPeriodSec = 1.2f;
         [Tooltip("깜빡일 때 가장 흐린 알파")]
-        [Range(0f, 1f)] [SerializeField] private float touchBlinkMinAlpha = 0.2f;
+        [Range(0f, 1f)] [SerializeField] private float touchBlinkMinAlpha = 0.6f;
 
         [Header("안내 팝업 (T-066)")]
         [SerializeField] private GameObject popup;

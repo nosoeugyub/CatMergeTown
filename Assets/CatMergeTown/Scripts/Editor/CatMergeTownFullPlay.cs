@@ -1,0 +1,531 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using CatMergeTown.Ads;
+using CatMergeTown.Augments;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Dialogue;
+using CatMergeTown.Generators;
+using CatMergeTown.Hud;
+using CatMergeTown.Loading;
+using CatMergeTown.Lobby;
+using CatMergeTown.Opening;
+using CatMergeTown.Save;
+using CatMergeTown.Tutorial;
+using CatMergeTown.UI;
+using CatMergeTown.Villages;
+using TMPro;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Build.DataBuilders;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Editor
+{
+    /// <summary>
+    /// 전체 플레이 TC 자동 실행 (QA/TC_전체플레이.md). 새 저장으로 로딩 화면부터 마을 1 완료 → 마을 2 입장까지 실제 화면 버튼·보드 조작으로 플레이한다.
+    /// 장면마다 1080×2340(노치) 그림을 프로젝트의 Logs/FullPlay 에 남기고, 그때 떠 있는 글자의 넘침·빠진 글자를 검사한다.
+    /// 배치: Unity.exe -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownFullPlay.RunBatch (-nographics 없이, -quit 없이)
+    /// 주의: 저장 파일과 이 프로젝트의 PlayerPrefs 를 지운다.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class CatMergeTownFullPlay
+    {
+        public const string OutputFolder = "Logs/FullPlay";
+        private const string Tag = "[FullPlay]";
+        private const string KActive = "cmt.fullplay.active", KBatch = "cmt.fullplay.batch", KLog = "cmt.fullplay.log", KFail = "cmt.fullplay.fail", KDone = "cmt.fullplay.done";
+        private static readonly Vector2Int Res = new Vector2Int(1080, 2340);
+        private static readonly Rect Safe = new Rect(0f, 66f, 1080f, 2340f - 66f - 110f);
+
+        private static readonly Stack<IEnumerator> Routine = new Stack<IEnumerator>();
+        private static readonly HashSet<string> TextProblems = new HashSet<string>();
+        private static Camera _cam;
+        private static RenderTexture _rt;
+        private static int _shot;
+        private static bool _ok;
+
+        static CatMergeTownFullPlay()
+        {
+            EditorApplication.playModeStateChanged += OnPlayMode;
+            EditorApplication.update += OnUpdate;
+            Application.logMessageReceived += OnLog;
+        }
+
+        private static bool Active => SessionState.GetBool(KActive, false);
+
+        [MenuItem("CatMergeTown/QA/Full Play TC (deletes save)")]
+        private static void RunFromMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (!EditorUtility.DisplayDialog("전체 플레이 TC", "저장 파일과 이 프로젝트의 PlayerPrefs 를 지우고 처음부터 자동으로 플레이합니다.", "시작", "취소")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Begin(false);
+        }
+
+        public static void RunBatch() => Begin(true);
+
+        private static void Begin(bool batch)
+        {
+            if (Directory.Exists(OutputFolder)) Directory.Delete(OutputFolder, true);
+            Directory.CreateDirectory(OutputFolder);
+            UseAssetDatabasePlayMode();
+            SessionState.SetBool(KActive, true);
+            SessionState.SetBool(KBatch, batch);
+            SessionState.SetString(KLog, "");
+            SessionState.SetInt(KFail, 0);
+            SessionState.SetBool(KDone, false);
+            CatMergeTownFirstFlowQaMenu.ResetToNewSave();
+            EditorSceneManager.OpenScene(CatMergeTownSceneAssembler.LoadingScenePath, OpenSceneMode.Single);
+            EditorApplication.EnterPlaymode();
+        }
+
+        /// <summary>그림을 Addressables 빌드 없이 에셋에서 바로 읽게 한다 (이 PC 의 에디터 설정만 바뀐다).</summary>
+        private static void UseAssetDatabasePlayMode()
+        {
+            var s = AddressableAssetSettingsDefaultObject.Settings;
+            if (s == null)
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/AddressableAssetsData")) AssetDatabase.CreateFolder("Assets", "AddressableAssetsData");
+                s = AssetDatabase.LoadAssetAtPath<AddressableAssetSettings>("Assets/CatMergeTown/AddressableAssetsData/AddressableAssetSettings.asset");
+                AddressableAssetSettingsDefaultObject.Settings = s;
+            }
+            for (int i = 0; s != null && i < s.DataBuilders.Count; i++)
+                if (s.DataBuilders[i] is BuildScriptFastMode) s.ActivePlayModeDataBuilderIndex = i;
+        }
+
+        private static void OnPlayMode(PlayModeStateChange change)
+        {
+            if (!Active) return;
+            if (change == PlayModeStateChange.EnteredPlayMode)
+            {
+                Routine.Clear();
+                TextProblems.Clear();
+                _shot = 0;
+                Routine.Push(Play());
+            }
+            else if (change == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += Finish;
+        }
+
+        private static void OnUpdate()
+        {
+            if (!Active || !EditorApplication.isPlaying || Routine.Count == 0) return;
+            while (Routine.Count > 0)
+            {
+                var top = Routine.Peek();
+                bool moved;
+                try { moved = top.MoveNext(); }
+                catch (Exception e)
+                {
+                    Check("중단", false, e.GetType().Name + " " + e.Message);
+                    Debug.Log(Tag + " " + e.StackTrace);
+                    try { Snap("중단"); } catch (Exception) { /* 그림 없이 끝낸다 */ }
+                    Routine.Clear();
+                    EditorApplication.ExitPlaymode();
+                    return;
+                }
+                if (!moved) { Routine.Pop(); continue; }
+                if (top.Current is IEnumerator nested) { Routine.Push(nested); continue; }
+                return;
+            }
+            SessionState.SetBool(KDone, true);
+            EditorApplication.ExitPlaymode();
+        }
+
+        private static void OnLog(string msg, string stack, LogType type)
+        {
+            if (!Active || !EditorApplication.isPlaying || (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)) return;
+            if (msg != null && msg.StartsWith(Tag, StringComparison.Ordinal)) return;
+            Check("TC-12", false, "콘솔 " + type + ": " + (msg ?? "").Split('\n')[0]);
+        }
+
+        private static void Finish()
+        {
+            if (!Active) return;
+            bool done = SessionState.GetBool(KDone, false);
+            int fail = SessionState.GetInt(KFail, 0);
+            bool batch = SessionState.GetBool(KBatch, false);
+            SessionState.EraseBool(KActive);
+            string text = $"# 전체 플레이 TC 결과 {DateTime.Now:yyyy-MM-dd HH:mm}\n\n끝까지 진행: {(done ? "예" : "아니오")} · 실패 {fail}개\n\n```\n{SessionState.GetString(KLog, "")}```\n";
+            File.WriteAllText(OutputFolder + "/result.md", text, new UTF8Encoding(false));
+            Debug.Log($"{Tag} 끝. 완료={done} 실패={fail} → {OutputFolder}/result.md");
+            if (batch) EditorApplication.Exit(done && fail == 0 ? 0 : 1);
+        }
+
+        private static void Log(string line)
+        {
+            Debug.Log(Tag + " " + line);
+            SessionState.SetString(KLog, SessionState.GetString(KLog, "") + line.Replace('\n', ' ') + "\n");
+        }
+
+        private static bool Check(string id, bool ok, string what)
+        {
+            Log($"{(ok ? "O" : "X")} {id} {what}");
+            if (!ok) SessionState.SetInt(KFail, SessionState.GetInt(KFail, 0) + 1);
+            return ok;
+        }
+
+        private static void Require(string id, bool ok, string what)
+        {
+            if (!Check(id, ok, what)) throw new InvalidOperationException("진행 불가: " + id + " " + what);
+        }
+
+        private static IEnumerator WaitUntil(Func<bool> cond, float sec)
+        {
+            float end = Time.realtimeSinceStartup + sec;
+            while (true)
+            {
+                if (cond()) { _ok = true; yield break; }
+                if (Time.realtimeSinceStartup > end) { _ok = false; yield break; }
+                yield return null;
+            }
+        }
+
+        private static IEnumerator Wait(float sec)
+        {
+            float end = Time.realtimeSinceStartup + sec;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        private static T Find<T>() where T : Component => UnityEngine.Object.FindObjectOfType<T>(true);
+
+        private static void Click(GameObject go)
+        {
+            ExecuteEvents.Execute(go, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
+        }
+
+        private static Button ButtonNamed(string name) =>
+            UnityEngine.Object.FindObjectsOfType<Button>().FirstOrDefault(b => b.name == name && b.isActiveAndEnabled);
+
+        // ───────── 화면 그림·글자 검사 ─────────
+
+        /// <summary>모든 Overlay 캔버스를 1080×2340 그림에 그리도록 바꾼다 (배치 모드의 640×480 창과 상관없이 폰 화면으로 본다).</summary>
+        private static void PhoneScreen()
+        {
+            if (_cam == null)
+            {
+                var go = new GameObject("FullPlayCamera");
+                UnityEngine.Object.DontDestroyOnLoad(go);
+                _cam = go.AddComponent<Camera>();
+                _cam.orthographic = true;
+                _cam.clearFlags = CameraClearFlags.SolidColor;
+                _cam.backgroundColor = Color.black;
+                _cam.enabled = false;
+                _rt = new RenderTexture(Res.x, Res.y, 24, RenderTextureFormat.ARGB32);
+                _cam.targetTexture = _rt;
+            }
+            foreach (var c in UnityEngine.Object.FindObjectsOfType<Canvas>(true))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                c.renderMode = RenderMode.ScreenSpaceCamera;
+                c.worldCamera = _cam;
+                c.planeDistance = 1f;
+            }
+            foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true))
+            {
+                f.enabled = false;
+                f.ApplySafeArea(Safe, new Vector2(Res.x, Res.y));
+            }
+            Canvas.ForceUpdateCanvases();
+        }
+
+        private static void Snap(string name)
+        {
+            PhoneScreen();
+            _cam.Render();
+            Canvas.ForceUpdateCanvases();
+            _cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = _rt;
+            var tex = new Texture2D(Res.x, Res.y, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, Res.x, Res.y), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes($"{OutputFolder}/{++_shot:00}_{name}.png", tex.EncodeToPNG());
+            UnityEngine.Object.Destroy(tex);
+
+            foreach (var t in UnityEngine.Object.FindObjectsOfType<TMP_Text>())
+            {
+                if (string.IsNullOrEmpty(t.text) || t.text.Length == 1 || !t.isActiveAndEnabled || t.color.a < 0.05f) continue;
+                string why = null;
+                if (t.isTextOverflowing) why = "칸을 넘친다";
+                else if (t.font != null && !t.font.HasCharacters(t.text.Replace("\n", "").Replace("\r", ""), out List<char> missing) && !t.text.Contains("<"))
+                    why = "폰트에 없는 글자 " + string.Join("", missing);
+                if (why != null && TextProblems.Add(t.name + t.text)) Check("TC-13", false, $"[{name}] \"{t.text}\" ({t.transform.parent?.name}/{t.name}) {why}");
+            }
+        }
+
+        // ───────── 플레이 ─────────
+
+        private static BoardScreenController Ctl => Find<BoardScreenController>();
+        private static LobbyScreenView Lobby => Find<LobbyScreenView>();
+
+        private static IEnumerator Play()
+        {
+            // TC-01 로딩 → 터치 → 인트로 → SKIP → 섬 홈
+            LoadingFlowController loading = null;
+            yield return WaitUntil(() => (loading = Find<LoadingFlowController>()) != null && loading.Flow != null && loading.Flow.State == LoadingFlowState.WaitingForTouch, 30f);
+            Require("TC-01", _ok, "로딩이 끝나고 터치를 기다린다");
+            PhoneScreen();
+            yield return Wait(0.6f);
+            Snap("로딩");
+            yield return Wait(0.5f);
+            Snap("로딩2");
+            var prompt = loading.View.TouchPrompt;
+            Check("TC-01", prompt != null && prompt.isActiveAndEnabled && prompt.text.Length > 0, $"터치 문구 \"{(prompt != null ? prompt.text : "")}\" 투명도 {(prompt != null ? prompt.alpha : 0f):0.00}");
+            loading.OnScreenTouched();
+            yield return WaitUntil(() => SceneManager.GetActiveScene().buildIndex == 1 && Lobby != null && Find<OpeningView>() != null && Find<OpeningView>().IsPlaying, 20f);
+            Require("TC-01", _ok, "터치 → 인트로 재생");
+            PhoneScreen();
+            yield return Wait(5f);
+            Snap("인트로");
+            Find<OpeningView>().Skip();
+            yield return WaitUntil(() => Lobby.IsShown && !Find<OpeningView>().IsPlaying, 5f);
+            Require("TC-01", _ok, "SKIP → 섬 홈");
+
+            // TC-02 섬 홈 안내 → [머지]
+            var isl = Lobby.GetComponent<IslandHomeTutorialView>();
+            yield return WaitUntil(() => isl.IsOverlayVisible && !isl.IsCovered && isl.IsTextComplete, 15f);
+            Require("TC-02", _ok, "섬 홈 대사가 나온다");
+            Snap("섬홈_대사");
+            for (int i = 0; i < 12 && isl.Step == IslandHomeStep.Dialogue; i++) { isl.Tap(); yield return Wait(0.15f); }
+            Require("TC-02", isl.Step == IslandHomeStep.PressMerge, "대사 뒤 [머지] 안내");
+            yield return Wait(1.5f);
+            Snap("섬홈_머지안내");
+            Click(Lobby.MergeButton.gameObject);
+            yield return WaitUntil(() => !Lobby.IsShown && isl.Step == IslandHomeStep.Done, 10f);
+            Require("TC-02", _ok, "[머지] → 보드");
+
+            // TC-03 튜토리얼: 주문 소개 → 생산기 → 머지 → ✓ 납품, TC-04 첫 증강
+            var guide = Find<TutorialGuideView>();
+            yield return DialogueShot("주문대사");
+            yield return WaitUntil(() => guide.IsOverlayVisible && guide.IsTextComplete, 15f);
+            Require("TC-03", _ok, "튜토리얼 안내가 뜬다");
+            Snap("튜토리얼_주문소개");
+            guide.Tap();
+            var seen = new HashSet<TutorialStep>();
+            float end = Time.realtimeSinceStartup + 60f;
+            var ctl = Ctl;
+            while (guide.Flow.IsActive && Time.realtimeSinceStartup < end && ctl.Orders.Progress.CompletedCount == 0)
+            {
+                if (guide.IsOverlayVisible && seen.Add(guide.Flow.Step)) { yield return Wait(1.2f); Snap("튜토리얼_" + guide.Flow.Step); }
+                yield return BoardStep(true);
+            }
+            Require("TC-03", ctl.Orders.Progress.CompletedCount > 0, "주문 1 을 만들어 ✓ 로 납품했다");
+            Check("TC-03", guide.Script.deliverText.Contains("✓"), "납품 안내 문구가 ✓ 버튼을 말한다");
+            for (int i = 0; i < 40 && !Find<AugmentSelectionView>().IsOpen; i++) { yield return Pass(); yield return Wait(0.3f); }
+            Require("TC-04", Find<AugmentSelectionView>().IsOpen, "주문 1 뒤 첫 증강 화면");
+            yield return Augment("증강1", true);
+
+            // TC-05 주문 진행 (주문 3개까지)
+            yield return PlayOrders(3, 400f);
+            yield return Wait(1.5f);
+            yield return Pass();
+            Snap("보드_주문2개");
+
+            // TC-06 에너지 부족 팝업 → 골드 충전
+            var ads = Find<AdPopupController>();
+            // 시험용 골드: 충전(50)과 빵집 지붕(26)을 둘 다 해 볼 수 있게 채운다
+            if (ctl.Gold.Amount < 90) { Log($"시험용 골드 {ctl.Gold.Amount} → 90"); ctl.Gold.Add(90 - ctl.Gold.Amount); }
+            int had = ctl.Energy.Current;
+            if (had > 0) ctl.Energy.TrySpend(had);
+            var gen = ctl.Board.Model.Pieces().First(p => p.Value.IsGenerator && Gens.CanProduceIgnoringEnergy(p.Value.GenId)).Value;
+            ctl.Board.TapPiece(gen);
+            yield return Wait(0.6f);
+            if (Check("TC-06", ads.IsEnergyShortageOpen, "에너지 0 에서 생산기 탭 → 부족 팝업"))
+            {
+                Snap("에너지부족");
+                int gold = ctl.Gold.Amount;
+                bool can = gold >= ads.GoldRefillPrice;
+                if (can) Click(ads.ShortageGoldButton.gameObject);
+                else ads.CloseAll();
+                yield return null;
+                Check("TC-06", !can || (ctl.Energy.Current >= ads.GoldRefillEnergy && ctl.Gold.Amount == gold - ads.GoldRefillPrice), can ? "골드로 충전 (골드 차감·에너지 증가)" : $"골드 {gold} < {ads.GoldRefillPrice} 라 버튼을 누르지 않음");
+            }
+            ctl.Energy.Grant(Mathf.Max(0, had - ctl.Energy.Current)); // 시험하려고 비운 만큼 되돌린다
+
+            // TC-07 인벤토리
+            var inv = ButtonNamed("InventoryButton");
+            if (Check("TC-07", inv != null, "[인벤토리] 버튼"))
+            {
+                Click(inv.gameObject);
+                yield return Wait(0.6f);
+                Snap("인벤토리");
+                Find<CatMergeTown.Inventory.VillageInventoryPanel>().Close();
+            }
+
+            // TC-08 [홈] → 복구 과제 → TC-09 [머지]
+            var home = ButtonNamed("HomeButton");
+            Require("TC-08", home != null, "[홈] 버튼");
+            Click(home.gameObject);
+            yield return WaitUntil(() => Lobby.IsShown, 3f);
+            Require("TC-08", _ok, "[홈] → 섬 홈");
+            yield return Wait(0.8f);
+            Snap("섬홈_과제");
+            var quest = Lobby.GetComponent<LobbyQuestLayer>();
+            string vid = Lobby.CurrentVillageId;
+            var task = Lobby.Layout.GetHome(vid).tasks.First(t => t.taskId == "roof");
+            int goldBefore = ctl.Gold.Amount;
+            var bubble = ButtonNamed("Quest_roof");
+            Check("TC-08", bubble != null && bubble.interactable, "빵집 지붕 과제 말풍선을 누를 수 있다");
+            if (bubble != null) Click(bubble.gameObject);
+            yield return Wait(0.5f);
+            Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && ctl.Gold.Amount == goldBefore - task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (비용 {task.cost})");
+            Check("TC-08", ButtonNamed("Quest_roof") == null, "복구한 말풍선이 사라진다");
+            Snap("섬홈_지붕복구");
+            Lobby.PanBy(new Vector2(-500f, -300f));
+            yield return Wait(0.2f);
+            Snap("섬홈_끌기");
+            Check("TC-09", Lobby.MergeButton != null && Lobby.MergeButton.isActiveAndEnabled, "[머지] 가 그대로 보인다");
+            Click(Lobby.MergeButton.gameObject);
+            yield return WaitUntil(() => !Lobby.IsShown, 3f);
+            Require("TC-09", _ok, "[머지] → 이어서 보드");
+            Check("TC-09", ctl.Orders.Progress.CompletedCount >= 3, "주문 진행이 그대로");
+
+            // TC-10 마을 1 완료
+            yield return PlayOrders(6, 900f);
+            yield return Wait(1f);
+            Snap("복구완료연출");
+            var complete = Find<VillageCompleteScreenView>();
+            yield return WaitUntil(() => complete.IsShown, 20f);
+            Require("TC-10", _ok, "마을 완료 화면");
+            yield return Wait(1f);
+            Snap("마을완료");
+            complete.Confirm();
+            yield return WaitUntil(() => Lobby.IsShown, 5f);
+            Require("TC-11", _ok, "완료 → 섬 홈");
+            yield return WaitUntil(() => !Lobby.IsCameraMoving, 10f);
+            yield return Wait(0.5f);
+            Check("TC-11", Lobby.CurrentVillageId == "V02", "다음 마을 = V02");
+            Snap("섬홈_마을2");
+            Click(Lobby.MergeButton.gameObject);
+            yield return WaitUntil(() => !Lobby.IsShown && Ctl.Board.VillageId == "V02", 5f);
+            Require("TC-11", _ok, "[머지] → 마을 2 보드");
+            for (int i = 0; i < 20 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.3f);
+            if (Check("TC-11", Find<AugmentSelectionView>().IsOpen, "마을 2 입장 증강")) yield return Augment("마을2_입장증강", false);
+            yield return Pass();
+            yield return Wait(0.8f);
+            Snap("마을2_보드");
+            Log("플레이 끝");
+        }
+
+        private static IEnumerator DialogueShot(string name)
+        {
+            var d = Ctl.Dialogue;
+            if (d == null || !d.IsShowing) yield break;
+            yield return WaitUntil(() => d.IsLineComplete, 10f);
+            Snap(name);
+            yield return Pass();
+        }
+
+        /// <summary>떠 있는 주민 대사·눌러서 넘기는 안내를 넘긴다.</summary>
+        private static IEnumerator Pass()
+        {
+            var d = Ctl.Dialogue;
+            for (int i = 0; i < 30 && d != null && d.IsShowing; i++) { d.Tap(); yield return null; }
+            var g = Find<TutorialGuideView>();
+            for (int i = 0; i < 4 && g != null && g.IsTapCatcherActive; i++) { g.Tap(); yield return null; }
+        }
+
+        private static IEnumerator Augment(string shot, bool detail)
+        {
+            var v = Find<AugmentSelectionView>();
+            yield return Wait(1f); // 열린 직후 0.5초 입력 무시
+            Snap(shot);
+            int index = 0;
+            v.TapCard(index);
+            yield return Wait(0.3f);
+            if (detail)
+            {
+                Check("TC-04", v.IsOpen && v.SelectedCard == index, "첫 탭은 선택만");
+                Snap(shot + "_선택");
+            }
+            v.TapCard(index);
+            yield return WaitUntil(() => !v.IsOpen, 5f);
+            Check("TC-04", _ok, "두 번째 탭으로 확정");
+        }
+
+        private static IEnumerator PlayOrders(int target, float sec)
+        {
+            var ctl = Ctl;
+            float end = Time.realtimeSinceStartup + sec;
+            while (ctl.Orders != null && ctl.Orders.Progress.CompletedCount < target && Time.realtimeSinceStartup < end)
+            {
+                if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
+                yield return Pass();
+                yield return BoardStep(false);
+                if (Find<VillageCompleteScreenView>().IsShown || ctl.IsAwaitingLeave) break;
+            }
+            int now = ctl.Orders != null ? ctl.Orders.Progress.CompletedCount : target;
+            Require("TC-05", now >= target || ctl.IsAwaitingLeave || Find<VillageCompleteScreenView>().IsShown, $"주문 {target}개까지 진행 (지금 {now})");
+        }
+
+        private static class Gens
+        {
+            public static GeneratorService Svc => Ctl.Board.GetComponent<BoardGeneratorController>().Service;
+            public static bool CanProduceIgnoringEnergy(string gen) => Svc.IsUnlocked(gen) && Svc.GetRemaining(gen) > 0;
+        }
+
+        /// <summary>납품 → 머지 → 생산 순서로 한 번 조작한다.</summary>
+        private static IEnumerator BoardStep(bool tutorial)
+        {
+            yield return Wait(tutorial ? 0.35f : 0.06f);
+            var ctl = Ctl;
+            if (ctl.Orders == null || ctl.IsAwaitingLeave || Find<AugmentSelectionView>().IsOpen) yield break;
+            var model = ctl.Board.Model;
+            var open = ctl.Orders.OpenOrders;
+
+            // 납품: 화면의 ✓ 버튼
+            foreach (var card in ctl.OrderPanel.Cards)
+            {
+                if (!card.Root.activeSelf || !card.DeliverButton.gameObject.activeInHierarchy || !card.DeliverButton.interactable) continue;
+                if (Find<TutorialGuideView>().IsOrderPanelBlocked) continue;
+                if (!SnapOnce.Contains("납품가능")) { SnapOnce.Add("납품가능"); yield return Wait(0.5f); Snap("납품가능"); }
+                Click(card.DeliverButton.gameObject);
+                yield return Wait(0.5f);
+                yield break;
+            }
+
+            // 필요한 것: 체인별 (단계, 개수)
+            var needs = open.SelectMany(o => ctl.Orders.GetRequirements(o)).ToList();
+            var items = model.Pieces().Where(p => p.Value.IsItem).ToList();
+            foreach (var g in items.GroupBy(p => p.Value.Item).OrderByDescending(g => g.Key.Tier))
+            {
+                int keep = needs.Where(n => n.Item.Equals(g.Key)).Sum(n => n.Count);
+                bool higher = needs.Any(n => n.Item.ChainId == g.Key.ChainId && n.Item.Tier > g.Key.Tier);
+                if (!higher || g.Count() - keep < 2) continue;
+                var two = g.Take(2).ToList();
+                ctl.Board.DropPiece(two[0].Value, ctl.Board.Layout.CellCenter(two[1].Key));
+                yield break;
+            }
+
+            // 생산: 모자란 체인의 생산기
+            var db = ctl.Board.Database;
+            // 튜토리얼 "바구니를 눌러요" 전에 밀을 먼저 합쳐 버린 경우: 안내대로 바구니를 누르면 이어져야 한다
+            if (tutorial && Find<TutorialGuideView>().Flow.Step == TutorialStep.TapGenerator)
+            {
+                ctl.Board.TapPiece(model.Pieces().First(p => p.Value.IsGenerator).Value);
+                yield break;
+            }
+            foreach (var p in model.Pieces().Where(p => p.Value.IsGenerator).ToList())
+            {
+                var row = db.GetGenerator(p.Value.GenId);
+                if (row == null || !needs.Any(n => n.Item.ChainId == row.ChainId && ctl.Orders.CountOnBoard(n.Item) < n.Count)) continue;
+                if (!Gens.CanProduceIgnoringEnergy(p.Value.GenId) || ctl.Energy.Current <= 0) continue;
+                ctl.Board.TapPiece(p.Value);
+                yield break;
+            }
+            yield return Wait(0.5f); // 쿨타임·에너지 회복 기다리기
+        }
+
+        private static readonly HashSet<string> SnapOnce = new HashSet<string>();
+    }
+}

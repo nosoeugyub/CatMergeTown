@@ -133,6 +133,8 @@ namespace CatMergeTown.Lobby
             foreach (var t in home.tasks)
             {
                 if (t == null || t.mapPosition.x < 0f) continue;
+                // 복구 그림이 따로 있는 곳은 그림이 바뀐 것으로 충분하다 → 완료 ✓ 표시를 남기지 않는다
+                if (done.Contains(t.taskId) && HasRepairedArt(vid, t.taskId)) continue;
                 var rt = AdUi.Rect("Quest_" + t.taskId, map, t.mapPosition, t.mapPosition);
                 rt.pivot = new Vector2(0.5f, 0f);
                 if (done.Contains(t.taskId))
@@ -144,7 +146,7 @@ namespace CatMergeTown.Lobby
                     _bubbles.Add((rt, null, null, t));
                     continue;
                 }
-                rt.sizeDelta = new Vector2(120f, 120f);
+                rt.sizeDelta = new Vector2(140f, 124f); // "복구하기" 가 테두리에 걸리지 않는 너비
                 var bg = CmtImage.CreateSlicedImage(rt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.targetGraphic = bg;
@@ -152,13 +154,19 @@ namespace CatMergeTown.Lobby
                 btn.onClick.AddListener(() => TryRestore(vid, task));
                 CmtImage.CreateIconImage(AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f)),
                     CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
-                var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
+                var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.13f, 0.12f), new Vector2(0.87f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
                 var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.title, 24, Color.white);
                 title.fontStyle = FontStyles.Bold;
                 CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
                 _bubbles.Add((rt, bg, label, t));
             }
+        }
+
+        private bool HasRepairedArt(string vid, string taskId)
+        {
+            var art = Layout != null ? Layout.GetVillageArt(vid) : null;
+            return art != null && art.objects != null && art.objects.Exists(o => o != null && o.taskId == taskId && o.repaired != null);
         }
 
         private void RefreshBubbles()
