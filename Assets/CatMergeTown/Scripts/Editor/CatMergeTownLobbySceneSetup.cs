@@ -38,24 +38,16 @@ namespace CatMergeTown.Editor
             ("V02", new Vector2(0.4506f, 0.3031f)),
         };
 
-        // V02 복구 3단계: 지도와 같은 카메라로 V02 둘레를 확대해 단계별로 렌더한 그림 (가장자리가 투명해 지도와 이어진다).
-        // 자리·크기는 lobby_world.json(v02) 을 따르고, 없으면 아래 기본값.
-        private static readonly (string id, string art, Vector2 center, float width)[] DefaultVillageArts =
-        {
-            ("V02", "Lobby/VillageArt/V02_iso", new Vector2(0.4506f, 0.3031f), 0.095f),
-        };
-        private static readonly string[] StageSuffix = { "_0_파손", "_1_중간40", "_2_복구100" };
-
-        // 12-02 3차: V01 은 가십하버식 아이소메트릭 마을 (Tools/Blender/village01_iso.py) — 배경 1장 + 복구 오브젝트 6개(파손/복구).
+        // 12-02 3차: V01 은 가십하버식 아이소메트릭 마을 (Tools/Blender/village01_iso.py) — 배경 1장 + 복구 오브젝트(파손/복구). V02 도 같은 방식 (12-03, village02_iso.py, 둘 다 island_iso.py 가 렌더).
         // layout.json 이 오브젝트 자리·퀘스트 말풍선 자리·주민 생활 지점을 함께 준다. 없으면 예전 디오라마로 돌아간다.
         private static readonly (string id, string folder, Vector2 center, float width)[] IsoVillages =
         {
             ("V01", "Restore/V01_iso", new Vector2(0.5715f, 0.3049f), 0.12f),
+            ("V02", "Restore/V02_iso", new Vector2(0.4506f, 0.3031f), 0.12f),
         };
 
         [Serializable] private sealed class IsoLayout { public int[] size; public float[] mapCenter; public float mapWidth; public float charWidthFrac; public IsoObject[] objects; public IsoResident[] residents; }
-        [Serializable] private sealed class MapInfo { public IsoResident[] pinList; public IsoResident[] spotList; public MapArtInfo v02; }
-        [Serializable] private sealed class MapArtInfo { public float[] center; public float width; public float aspect; }
+        [Serializable] private sealed class MapInfo { public IsoResident[] pinList; public IsoResident[] spotList; }
 
         private static MapInfo LoadMapInfo()
         {
@@ -258,33 +250,8 @@ namespace CatMergeTown.Editor
             layout.guideFrames = LoadFrames(GuideNpcId);
             ApplySpecialTasks(layout);
 
-            var isoDone = new HashSet<string>();
             foreach (var (id, folder, center, width) in IsoVillages)
-                if (ApplyIsoVillage(layout, id, folder, center, width, relink)) isoDone.Add(id);
-
-            foreach (var (id, art, defCenter, defWidth) in DefaultVillageArts)
-            {
-                if (isoDone.Contains(id)) continue;
-                var va = layout.GetVillageArt(id);
-                bool linked = va != null && va.stages.Count > 0 && va.stages[0] != null && AssetDatabase.GetAssetPath(va.stages[0]).StartsWith(ArtRoot + art);
-                if (va == null) layout.villageArts.Add(va = new LobbyLayout.VillageArt { villageId = id });
-                if (relink || !linked)
-                {
-                    va.stages.Clear();
-                    foreach (var suffix in StageSuffix)
-                    {
-                        var sp = Load(art + suffix);
-                        if (sp != null) va.stages.Add(sp);
-                    }
-                }
-                var info = id == "V02" ? map?.v02 : null;
-                bool hasInfo = info != null && info.center != null && info.center.Length >= 2 && info.width > 0f;
-                va.mapPosition = hasInfo ? new Vector2(info.center[0], info.center[1]) : defCenter;
-                va.width = hasInfo ? info.width : defWidth;
-                va.aspect = hasInfo && info.aspect > 0f ? info.aspect : 1f;
-                var vpin = layout.GetPin(id);
-                if (vpin != null) vpin.mapPosition = va.mapPosition;
-            }
+                ApplyIsoVillage(layout, id, folder, center, width, relink);
 
             EditorUtility.SetDirty(layout);
             AssetDatabase.SaveAssets();
@@ -362,6 +329,8 @@ namespace CatMergeTown.Editor
         {
             ("V01", "hall", 25),
             ("V01", "capt", 35),
+            ("V02", "post", 25),
+            ("V02", "chief", 35),
         };
 
         public static void ApplySpecialTasks(LobbyLayout layout)

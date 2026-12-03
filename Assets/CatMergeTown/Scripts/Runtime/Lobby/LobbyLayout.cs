@@ -183,7 +183,7 @@ namespace CatMergeTown.Lobby
             return Mathf.Clamp(1 + (tasksDone - 1) * (last - 1) / Mathf.Max(1, tasksTotal - 1), 1, last - 1);
         }
 
-        [Tooltip("한 마을에서 한 번에 보여 주는 복구 말풍선 수 (끝내면 다음 과제가 뜬다). 다 띄우면 집이 가려진다")]
+        [Tooltip("한 마을에서 한 번에 보여 주는 일반 복구 말풍선 수 (끝내면 다음 과제가 뜬다). 스페셜은 이 수와 상관없이 늘 보인다")]
         [Min(1)] public int maxQuestBubbles = 3;
 
         [Header("복구 연출 그림 (Addressables 미리 불러오기 목록에 없어 직접 연결한다)")]

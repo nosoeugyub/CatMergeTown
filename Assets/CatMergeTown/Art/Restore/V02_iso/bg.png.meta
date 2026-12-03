@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: 2c2c7527703d6dd41aa22199cef82f0b
+guid: 8a64512e20e6cd047b91f09aaf2251e8
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
-    mipMapMode: 0
-    enableMipMap: 0
+    mipMapMode: 1
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -36,7 +36,7 @@ TextureImporter:
     serializedVersion: 2
     filterMode: 1
     aniso: 2
-    mipBias: 0
+    mipBias: -0.6
     wrapU: 1
     wrapV: 1
     wrapW: 1

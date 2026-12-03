@@ -2,7 +2,7 @@
 # 피드백: "카메라에 처음 담긴 부분만 이쁘고 주위는 퀄리티가 떨어지면 안 된다, 가십하버 맵처럼 전체가 풍성하게"
 #   - 섬 하나에 5지역(강으로 나뉨) × 마을 4개 = 20마을. 마을마다 집 5~6채·광장·랜드마크·소품, 마을 사이는 길·밭·숲·연못·바위로 빈틈없이
 #   - V01 빵집 항구는 village01_iso.py 의 마을을 남쪽 해안에 그대로 놓는다 (같은 카메라라 지도와 한 장처럼 이어진다)
-#   - V01 복구 오브젝트 6개(파손/복구)와 V02 복구 3단계는 같은 각도의 확대 카메라로 따로 잘라 게임이 얹는다
+#   - V01·V02 복구 오브젝트(마을마다 10개, 파손/복구)는 같은 각도의 확대 카메라로 따로 잘라 게임이 얹는다 (V02 = village02_iso.py)
 #   - 속도: 블렌더 ops 대신 메시를 직접 만들고(장면이 커져도 느려지지 않게), 나무·덤불·작물 등 반복 소품은 컬렉션 인스턴스로
 #
 # 실행:
@@ -28,6 +28,8 @@ OUT_DIR = os.path.abspath(ARGV[0]) if ARGV else os.path.abspath("island_iso_rend
 MODE = ARGV[1] if len(ARGV) > 1 else "full"
 sys.path.insert(0, TOOLS)
 import village01_iso as vi  # noqa: E402  (island_crayon → island_b → village01_bakery_harbor 를 함께 불러온다)
+
+import village02_iso as v2  # noqa: E402  (마을 2 과수원 언덕 복구 오브젝트)
 
 ic, ib, v1 = vi.ic, vi.ib, vi.v1
 C = v1.C
@@ -928,6 +930,17 @@ def build_world():
         v = Village(vid, c, theme, 0, random.Random(H(vid)))
         v.road_angles = VILLAGES.get(vid, [])
         plan_village(v)
+        if vid == "V02":  # 복구 집은 문이 화면 앞(-y)을 본다 (village02_iso 의 폐허·새 집이 그 방향으로 만들어져 있다)
+            shift = ((-0.5, 0.5), (0.9, 0.0), (-0.1, -1.0), (0.9, -0.5))  # 앞집이 뒷집·광장을 가리지 않게 벌린다
+            v.houses = [(a + dx, b + dy, 1.32, 0.0, roof) for (a, b, _, _, roof), (dx, dy) in zip(v.houses, shift)]
+            for a, b, size, _, _ in v.houses:
+                occupy(a, b, size * 1.2)
+                occupy(a, b - 2.4, 1.5)
+            v.doors = [door_point(a, b, sz, rot) for a, b, sz, rot, _ in v.houses]
+            for k in v2.SPOT:
+                a, b = v2.plan_of(v, k)
+                occupy(a, b, 2.0)
+                occupy(a, b - 2.2, 1.6)  # 바로 앞에 나무가 서서 가리지 않게
         villages.append(v)
     VILLAGES.clear()
     for v in villages:
@@ -966,11 +979,7 @@ def build_world():
         use_collection("BG")
         build_village_static(v)
         if v.vid == "V02":
-            for st in (0, 1, 2):
-                use_collection(f"V02_s{st}")
-                v.state = st
-                build_village_dynamic(v)
-            v.state = 0
+            v2.build(v, P2W, use_collection)
             use_collection("BG")
         else:
             build_village_dynamic(v)
@@ -984,7 +993,7 @@ def build_world():
         if kind == "none":
             continue
         made = 0
-        for k in range(16):
+        for k in range(80 if v.vid == "V02" else 16):  # 과수원 언덕은 밭 둘이 꼭 있게
             if made >= 2:
                 break
             t = frng.uniform(0, math.tau)
@@ -1172,6 +1181,40 @@ def render(path, transparent=False):
     print("RENDERED", path, flush=True)
 
 
+def state_set(st):
+    """두 마을의 복구 오브젝트를 모두 파손(0) 또는 복구(1) 상태로."""
+    return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS}
+
+
+def render_village(vdir, cam, res, uv, w, prefix, objects, quest_of, residents):
+    """마을 배경(오브젝트 없이) + 오브젝트 파손/복구(배경은 홀드아웃)를 잘라 저장하고 layout.json 을 쓴다."""
+    raw = os.path.join(vdir, "_raw")
+    os.makedirs(raw, exist_ok=True)
+    scene_setup(cam, *res)
+    show_only(set(), False)
+    render(os.path.join(vdir, "bg.png"))
+    feather(os.path.join(vdir, "bg.png"))
+    for k in objects:
+        for st in (0, 1):
+            show_only({f"{prefix}{k}_{st}"}, True)
+            render(os.path.join(raw, f"{k}_{st}.png"), transparent=True)
+    W_, H_ = res
+    char_frac = vi.CHAR_HEIGHT * math.sin(math.radians(58)) / cam.data.ortho_scale * (max(W_, H_) / W_)
+    layout = {"size": [W_, H_], "mapCenter": list(uv), "mapWidth": w, "charWidthFrac": round(char_frac, 5), "objects": [],
+              "residents": [dict(zip(("id", "x", "y"), [rid] + uv_of(cam, p, res))) for rid, p in residents.items()]}
+    for k in objects:
+        arrs = [vi.load_rgba(os.path.join(raw, f"{k}_{st}.png")) for st in (0, 1)]
+        boxes = [b for b in (vi.alpha_bbox(a) for a in arrs) if b]
+        x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
+        x1 = max(b[2] for b in boxes); y1 = max(b[3] for b in boxes)
+        for st, a in enumerate(arrs):
+            vi.save_rgba(np.ascontiguousarray(a[y0:y1, x0:x1]), os.path.join(vdir, f"{k}_{st}.png"))
+        layout["objects"].append({"id": k, "rect": [round(x0 / W_, 4), round(y0 / H_, 4), round(x1 / W_, 4), round(y1 / H_, 4)],
+                                  "quest": uv_of(cam, quest_of(k), res)})
+    with open(os.path.join(vdir, "layout.json"), "w", encoding="utf-8") as f:
+        json.dump(layout, f, indent=1)
+
+
 def feather(path, frac=0.04):
     """배경 잘라낸 그림 가장자리를 투명하게 (지도와 이음새 없이)."""
     arr = vi.load_rgba(path)
@@ -1235,23 +1278,23 @@ def main():
         v01_pts.append(vi.WV(sx, sy, 0))
     v01_cam, v01_res, v01_uv, v01_w = crop_camera(map_cam, v01_pts, "V01Cam")
     v02 = VILLAGES["V02"]
-    v02_pts = [P2V(v02.c[0] + math.cos(t) * 8.5, v02.c[1] + math.sin(t) * 8.5, z) for t in [math.tau * i / 16 for i in range(16)] for z in (0.0, 4.0)]
-    v02_cam, v02_res, v02_uv, v02_w = crop_camera(map_cam, v02_pts, "V02Cam", res_long=1536)
+    v02_pts = [P2V(v02.c[0] + math.cos(t) * 9.5, v02.c[1] + math.sin(t) * 9.5, z) for t in [math.tau * i / 16 for i in range(16)] for z in (0.0, 4.0)]
+    v02_cam, v02_res, v02_uv, v02_w = crop_camera(map_cam, v02_pts, "V02Cam", res_long=2048)
 
     if MODE == "preview":
-        show_only({"OBJ_%s_0" % k for k in vi.OBJECTS} | {"V02_s0"}, False)
+        show_only(state_set(0), False)
         scene_setup(map_cam, 2048, 2048)
         render(os.path.join(OUT_DIR, "map_preview.png"))
         scene_setup(v01_cam, *v01_res)
         render(os.path.join(OUT_DIR, "v01_preview.png"))
-        show_only({"OBJ_%s_1" % k for k in vi.OBJECTS} | {"V02_s2"}, False)
+        show_only(state_set(1), False)
         scene_setup(v02_cam, *v02_res)
         render(os.path.join(OUT_DIR, "v02_preview_2.png"))
         print("PREVIEW DONE", round(time.time() - t0, 1), flush=True)
         return
 
     # 1) 지도 4x4 타일 (V01 파손 상태·V02 폐허 상태로)
-    show_only({"OBJ_%s_0" % k for k in vi.OBJECTS} | {"V02_s0"}, False)
+    show_only(state_set(0), False)
     scene_setup(map_cam, 8192, 8192)
     sc.render.use_border = True
     sc.render.use_crop_to_border = True
@@ -1266,42 +1309,11 @@ def main():
             render(path)
     sc.render.use_border = False
 
-    # 2) V01: 배경(오브젝트 없이) + 오브젝트 파손/복구 (배경은 홀드아웃)
-    v01_dir = os.path.join(OUT_DIR, "V01_iso")
-    raw = os.path.join(v01_dir, "_raw")
-    os.makedirs(raw, exist_ok=True)
-    scene_setup(v01_cam, *v01_res)
-    show_only({"V02_s0"}, False)
-    render(os.path.join(v01_dir, "bg.png"))
-    feather(os.path.join(v01_dir, "bg.png"))
-    for k in vi.OBJECTS:
-        for st in (0, 1):
-            show_only({f"OBJ_{k}_{st}"}, True)
-            render(os.path.join(raw, f"{k}_{st}.png"), transparent=True)
-    W_, H_ = v01_res
-    char_frac = vi.CHAR_HEIGHT * math.sin(math.radians(58)) / v01_cam.data.ortho_scale * (max(W_, H_) / W_)
-    layout = {"size": [W_, H_], "mapCenter": list(v01_uv), "mapWidth": v01_w, "charWidthFrac": round(char_frac, 5), "objects": [],
-              "residents": [dict(zip(("id", "x", "y"), [rid] + uv_of(v01_cam, vi.door_front(*v), v01_res))) for rid, v in vi.RESIDENT_AT.items()]}
-    for k in vi.OBJECTS:
-        arrs = [vi.load_rgba(os.path.join(raw, f"{k}_{st}.png")) for st in (0, 1)]
-        boxes = [b for b in (vi.alpha_bbox(a) for a in arrs) if b]
-        x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
-        x1 = max(b[2] for b in boxes); y1 = max(b[3] for b in boxes)
-        for st, a in enumerate(arrs):
-            vi.save_rgba(np.ascontiguousarray(a[y0:y1, x0:x1]), os.path.join(v01_dir, f"{k}_{st}.png"))
-        qx, qy, qz = vi.QUEST_AT[k]
-        layout["objects"].append({"id": k, "rect": [round(x0 / W_, 4), round(y0 / H_, 4), round(x1 / W_, 4), round(y1 / H_, 4)],
-                                  "quest": uv_of(v01_cam, vi.WV(qx, qy, qz), v01_res)})
-    with open(os.path.join(v01_dir, "layout.json"), "w", encoding="utf-8") as f:
-        json.dump(layout, f, indent=1)
-
-    # 3) V02 복구 3단계 (지도와 같은 그림을 잘라 단계별로)
-    scene_setup(v02_cam, *v02_res)
-    for st, suffix in enumerate(("0_파손", "1_중간40", "2_복구100")):
-        show_only({"OBJ_%s_0" % k for k in vi.OBJECTS} | {f"V02_s{st}"}, False)
-        path = os.path.join(OUT_DIR, f"V02_iso_{suffix}.png")
-        render(path)
-        feather(path)
+    # 2) V01·V02: 배경 + 오브젝트 파손/복구 + layout.json
+    render_village(os.path.join(OUT_DIR, "V01_iso"), v01_cam, v01_res, v01_uv, v01_w, "OBJ_", vi.OBJECTS,
+                   lambda k: vi.WV(*vi.QUEST_AT[k]), {rid: vi.door_front(*v) for rid, v in vi.RESIDENT_AT.items()})
+    render_village(os.path.join(OUT_DIR, "V02_iso"), v02_cam, v02_res, v02_uv, v02_w, "OBJ2_", v2.OBJECTS,
+                   lambda k: P2V(*v2.plan_of(v02, k), v2.QUEST_Z[k]), {rid: P2V(*v02.doors[i]) for rid, i in v2.RESIDENT_OF.items()})
 
     # 4) map.json: 마을 핀(광장 중심, V01·V02 는 확대 그림 중심) + V02 주민(문 앞)
     scene_setup(map_cam, 8192, 8192)

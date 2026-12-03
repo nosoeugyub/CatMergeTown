@@ -421,6 +421,27 @@ namespace CatMergeTown.Editor
             yield return Wait(0.5f);
             Check("TC-11", Lobby.CurrentVillageId == "V02", "다음 마을 = V02");
             Snap("섬홈_마을2");
+            // TC-14 마을 2 복구 과제 (산사태로 무너진 과수원)
+            var quest2 = Lobby.GetComponent<LobbyQuestLayer>();
+            var home2 = Lobby.Layout.GetHome("V02");
+            Check("TC-14", home2.tasks.Where(t => t.special).All(t => ButtonNamed("Quest_" + t.taskId) != null), "스페셜 말풍선 둘이 처음부터 보인다");
+            var apple = home2.tasks.First(t => t.taskId == "apple");
+            int gold2 = Ctl.Gold.Amount;
+            var bubble2 = ButtonNamed("Quest_apple");
+            if (Check("TC-14", bubble2 != null && gold2 >= apple.cost, $"사과 할멈 집을 고칠 수 있다 (골드 {gold2})"))
+            {
+                Click(bubble2.gameObject);
+                yield return Wait(0.4f);
+                Snap("마을2_사연창");
+                Click(quest2.Story.FixButton.gameObject);
+                yield return WaitUntil(() => quest2.Story.IsPlaying, 2f);
+                yield return Wait(3f);
+                Snap("마을2_복구연출");
+                yield return WaitUntil(() => !quest2.Story.IsPlaying, 8f);
+                yield return Wait(0.3f);
+                Check("TC-14", LobbyQuestLayer.IsDone("V02", "apple") && Ctl.Gold.Amount == gold2 - apple.cost, $"복구: 골드 {gold2} → {Ctl.Gold.Amount}");
+                Snap("마을2_복구후");
+            }
             Click(Lobby.MergeButton.gameObject);
             yield return WaitUntil(() => !Lobby.IsShown && Ctl.Board.VillageId == "V02", 5f);
             Require("TC-11", _ok, "[머지] → 마을 2 보드");

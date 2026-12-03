@@ -103,6 +103,25 @@ namespace CatMergeTown.Tests
             }
         }
 
+        /// <summary>위 골드 계산은 "스페셜부터 살 수 있다" 는 전제다 → 처음부터 스페셜 말풍선이 모두 떠 있어야 한다 (일반은 maxQuestBubbles 개).</summary>
+        [Test]
+        public void SpecialTasks_AreVisibleFromStart_RegardlessOfBubbleLimit()
+        {
+            foreach (var home in _layout.homes)
+            {
+                var open = LobbyQuestLayer.OpenTasks(home, new HashSet<string>(), _layout.maxQuestBubbles);
+                foreach (var t in home.tasks.Where(t => t != null && t.special))
+                    Assert.IsTrue(open.Contains(t), $"{home.villageId} 스페셜 {t.taskId} 말풍선이 처음부터 보인다");
+                Assert.AreEqual(Mathf.Min(_layout.maxQuestBubbles, home.tasks.Count(t => t != null && !t.special)),
+                    open.Count(t => !t.special), $"{home.villageId} 일반 과제는 {_layout.maxQuestBubbles}개까지");
+
+                var first = open.First(t => !t.special);
+                var next = LobbyQuestLayer.OpenTasks(home, new HashSet<string> { first.taskId }, _layout.maxQuestBubbles);
+                Assert.IsFalse(next.Contains(first), "끝낸 과제는 빠지고");
+                Assert.AreEqual(open.Count, next.Count, "다음 일반 과제가 채운다");
+            }
+        }
+
         [Test]
         public void MinGoldAfter_UsesCheapestOrdersInOpenWindow()
         {

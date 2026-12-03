@@ -7,7 +7,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-02 피드백: 섬 마을이 캐릭터 손그림 퀄리티를 못 따라감 → (5차) 섬 전체를 V01 아이소 마을과 같은 화풍으로 렌더(island_iso.py)하고,
-    /// V01 복구 오브젝트·V02 복구 단계는 같은 카메라로 잘라 얹는다.
+    /// V01·V02 복구 오브젝트는 같은 카메라로 잘라 얹는다.
     /// </summary>
     public partial class LobbyTests
     {
@@ -23,31 +23,23 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(0, LobbyLayout.StageIndex(1, 6, 6, true), "그림 한 장이면 그대로");
         }
 
-        [Test]
-        public void LobbySetup_LinksVillageArtStages_ForV02()
+        /// <summary>12-02 3차: 가십하버식 아이소 마을 (V02 는 12-03) — 배경 1장 + 홈 과제마다 파손/복구 오브젝트 그림.</summary>
+        [TestCase("V01")]
+        [TestCase("V02")]
+        public void LobbySetup_LinksIsoVillageObjects(string vid)
         {
             var layout = CatMergeTownLobbySceneSetup.EnsureLayout(false);
-            var art = layout.GetVillageArt("V02");
-            Assert.IsNotNull(art, "V02 섬 위 손그림");
-            Assert.AreEqual(3, art.stages.Count, "V02 폐허·중간·완료 3단계");
-            foreach (var s in art.stages) Assert.IsNotNull(s, "V02 단계 그림");
-            Assert.AreEqual(layout.GetPin("V02").mapPosition, art.mapPosition, "그림 중심 = 핀 자리");
-        }
-
-        /// <summary>12-02 3차: V01 = 가십하버식 아이소 마을 — 배경 1장 + 홈 과제마다 파손/복구 오브젝트 그림.</summary>
-        [Test]
-        public void LobbySetup_LinksIsoVillageObjects_ForV01()
-        {
-            var layout = CatMergeTownLobbySceneSetup.EnsureLayout(false);
-            var art = layout.GetVillageArt("V01");
-            Assert.IsNotNull(art, "V01 섬 위 마을 그림");
+            var art = layout.GetVillageArt(vid);
+            Assert.IsNotNull(art, vid + " 섬 위 마을 그림");
             Assert.AreEqual(1, art.stages.Count, "배경 1장");
             Assert.IsNotNull(art.stages[0]);
-            Assert.AreEqual(layout.GetPin("V01").mapPosition, art.mapPosition, "그림 중심 = 핀 자리");
-            var home = layout.GetHome("V01");
+            Assert.AreEqual(layout.GetPin(vid).mapPosition, art.mapPosition, "그림 중심 = 핀 자리");
+            var home = layout.GetHome(vid);
             Assert.IsNotNull(home);
+            Assert.AreEqual(10, home.tasks.Count, vid + " 복구 과제");
             foreach (var t in home.tasks)
             {
+                Assert.IsFalse(string.IsNullOrEmpty(t.story) || string.IsNullOrEmpty(t.thanks), t.taskId + " 사연·고맙다는 말");
                 var obj = art.objects.Find(o => o.taskId == t.taskId);
                 Assert.IsNotNull(obj, t.taskId + " 복구 오브젝트");
                 Assert.IsNotNull(obj.broken, t.taskId + " 파손 그림");

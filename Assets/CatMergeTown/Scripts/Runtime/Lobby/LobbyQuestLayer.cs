@@ -206,13 +206,30 @@ namespace CatMergeTown.Lobby
             return null;
         }
 
+        /// <summary>
+        /// 지금 말풍선으로 띄우는 안 끝난 과제: 일반 과제는 순서대로 max 개, 스페셜은 늘 모두.
+        /// 스페셜까지 개수에 넣으면 뒤쪽 스페셜은 앞 과제를 다 사야 나타나, 증강이 쓸모없는 마지막 주문 뒤에야 고칠 수 있다.
+        /// </summary>
+        public static List<LobbyLayout.HomeTask> OpenTasks(LobbyLayout.VillageHome home, ICollection<string> done, int max)
+        {
+            var list = new List<LobbyLayout.HomeTask>();
+            if (home?.tasks == null) return list;
+            int normal = 0;
+            foreach (var t in home.tasks)
+            {
+                if (t == null || (done != null && done.Contains(t.taskId))) continue;
+                if (t.special || normal++ < Mathf.Max(1, max)) list.Add(t);
+            }
+            return list;
+        }
+
         private void BuildBubbles(RectTransform map, string vid, LobbyLayout.VillageHome home)
         {
             var done = Done(vid);
-            int open = 0, max = Layout != null ? Mathf.Max(1, Layout.maxQuestBubbles) : 3;
+            var open = OpenTasks(home, done, Layout != null ? Layout.maxQuestBubbles : 3);
             foreach (var t in home.tasks)
             {
-                if (t != null && !done.Contains(t.taskId) && ++open > max) continue; // 한 번에 몇 개만 — 끝내면 다음 과제가 뜬다
+                if (t != null && !done.Contains(t.taskId) && !open.Contains(t)) continue; // 한 번에 몇 개만 — 끝내면 다음 과제가 뜬다
                 if (t == null || t.mapPosition.x < 0f) continue;
                 // 복구 그림이 따로 있는 곳은 그림이 바뀐 것으로 충분하다 → 완료 ✓ 표시를 남기지 않는다
                 if (done.Contains(t.taskId) && HasRepairedArt(vid, t.taskId)) continue;
