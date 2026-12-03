@@ -1,0 +1,5 @@
+temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
+wheat_sack,V01,A,5,1,A:4,15,2,2,작은 밀 자루
+twig_bundle,V01,B,5,1,B:3,10,3,1,나뭇가지 묶음
+apple_crate,V02,C,5,1,C:4,15,1,2,사과 상자
+thread_spool,V02,D,5,1,D:3,10,2,1,작은 실패

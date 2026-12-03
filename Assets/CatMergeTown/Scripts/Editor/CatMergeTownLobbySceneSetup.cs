@@ -360,8 +360,8 @@ namespace CatMergeTown.Editor
         /// </summary>
         public static readonly (string villageId, string taskId, int cost)[] SpecialTasks =
         {
-            ("V01", "hall", 40),
-            ("V01", "capt", 36),
+            ("V01", "hall", 25),
+            ("V01", "capt", 35),
         };
 
         public static void ApplySpecialTasks(LobbyLayout layout)

@@ -374,7 +374,7 @@ MonoBehaviour:
       special: 0
     - taskId: hall
       title: "\uB9C8\uC744 \uD68C\uAD00 \uACE0\uCE58\uAE30"
-      cost: 40
+      cost: 25
       npcId: N04
       story: "\uC5EC\uAE30\uC11C \uC628 \uB9C8\uC744\uC774 \uC794\uCE58\uB97C \uD588\uC9C0.
         \uB2E4\uC2DC \uBD88\uC744 \uCF1C\uACE0 \uC2F6\uAD6C\uBA3C."
@@ -436,7 +436,7 @@ MonoBehaviour:
       special: 0
     - taskId: capt
       title: "\uC120\uC7A5\uC9D1 \uACE0\uCE58\uAE30"
-      cost: 36
+      cost: 35
       npcId: N02
       story: "\uBA3C\uBC14\uB2E4\uC5D0\uC11C \uC774 \uCC3D\uBB38 \uBD88\uBE5B\uC744
         \uBCF4\uACE0 \uB3CC\uC544\uC654\uC5C8\uB124."

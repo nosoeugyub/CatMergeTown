@@ -1,0 +1,7 @@
+village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
+V01,1,1,produce,wheat_basket,6,0,3,밀 수확하기
+V01,2,3,make,B:2,2,5,2,판자 만들기
+V01,3,4,make,A:5,1,5,3,크림빵 도전
+V02,1,0,produce,fruit_basket,6,0,3,사과 따기
+V02,2,2,make,D:2,2,5,2,천 조각 만들기
+V02,3,4,make,C:5,1,5,3,과일 타르트 도전
