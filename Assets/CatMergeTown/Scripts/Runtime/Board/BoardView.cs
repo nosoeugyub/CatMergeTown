@@ -79,6 +79,9 @@ namespace CatMergeTown.Board
         /// <summary>조각을 탭(드래그 없이 클릭)하면 호출된다 (M9 선택).</summary>
         public event System.Action<BoardPiece> PieceClicked;
 
+        /// <summary>조각을 끌기 시작했다 (선택 표시를 끄는 조각으로 옮기는 데 쓴다 — 12-03 선택 효과 남는 버그).</summary>
+        public event System.Action<BoardPiece> PieceDragStarted;
+
         /// <summary>
         /// 드래그를 놓을 때 보드보다 먼저 묻는다 (조각, 화면 좌표, 카메라). true 를 돌려주면 처리된 것으로 보고 보드 판정을 건너뛴다.
         /// 마을 인벤토리 칸 위에 놓기(M9)에 쓴다.
@@ -199,6 +202,8 @@ namespace CatMergeTown.Board
         }
 
         internal void NotifyClicked(BoardPiece piece) => PieceClicked?.Invoke(piece);
+
+        internal void NotifyDragStarted(BoardPiece piece) => PieceDragStarted?.Invoke(piece);
 
         /// <summary>화면 좌표가 가리키는 보드 칸 (보드 밖이면 null).</summary>
         public Vector2Int? CellAtScreen(Vector2 screen, Camera cam) =>
@@ -476,6 +481,8 @@ namespace CatMergeTown.Board
             if (piece.IsGenerator)
             {
                 var g = Database?.GetGenerator(piece.GenId);
+                if (g == null && Database?.Extras?.GetTempGenerator(piece.GenId) is TempGeneratorRow temp)
+                    return string.IsNullOrEmpty(temp.Name) ? piece.GenId : temp.Name;
                 return g != null && !string.IsNullOrEmpty(g.Name) ? g.Name : piece.GenId;
             }
             if (Database != null && Database.TryGetItem(piece.Item, out var row) && !string.IsNullOrEmpty(row.Name))

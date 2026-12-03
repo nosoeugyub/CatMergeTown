@@ -125,6 +125,12 @@ namespace CatMergeTown.Save
         public string genId;
         public string chainId;
         public int tier;
+
+        /// <summary>소멸형 생산기 남은 생산 횟수 (12-03, 일반 생산기·아이템 0).</summary>
+        public int usesLeft;
+
+        /// <summary>버블이 사라지는 게임 시각 (12-03, 버블이 아니면 0).</summary>
+        public double bubbleExpireAt;
     }
 
     /// <summary>아이템 1개 (체인:단계).</summary>

@@ -65,7 +65,7 @@ namespace CatMergeTown.Inventory
         }
 
         /// <summary>인벤토리에 넣을 수 있는 종류인지 (아이템만, 생산기 불가).</summary>
-        public static bool CanStore(BoardPiece piece) => piece != null && piece.IsItem;
+        public static bool CanStore(BoardPiece piece) => piece != null && piece.IsItem && !piece.IsBubble;
 
         public bool Contains(BoardPiece piece) => piece != null && _items.Contains(piece);
 

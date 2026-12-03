@@ -85,9 +85,11 @@
   스페셜 지정은 `LobbyLayout` 홈 과제의 `special` (셋업 `CatMergeTownLobbySceneSetup.SpecialTasks`: V01 hall·capt).
   스페셜을 고치면 바로 보드로 들어가고, `AugmentTriggerService.EnterVillage()` 가 `SpecialRepairCounter` 로 수리 수를 따라잡아 3택1 을 연다.
   골드 타이밍 확인: `SpecialRepairTimingTests` (주문 골드만으로 스페셜 n개째를 고칠 때 필수 주문 ≥ 2 남음).
-- 12-03 레벨 부가 테이블 (`LevelExtras`, 아직 보드 동작 없음 — 데이터·검증만): `missions.csv`(보드 안 목표형 미션),
+- 12-03 레벨 부가 요소 (`LevelExtras` 데이터 + `Extras/LevelExtrasService` 동작 + `LevelExtrasView` 표시, `BoardScreenController.Extras`): `missions.csv`(보드 안 목표형 미션),
   `bubbles.csv`(고단계 머지 때 확률 버블), `temp_generators.csv`(머지 확률 드롭 소멸형 생산기, 5회 생산 뒤 사라짐).
   규칙: 모두 필수 주문 2개 이상 남은 시점(주문 4 뒤)까지만 새로 등장, 대상 체인은 그때 이미 생산 가능. 확인: `LevelExtrasTests`.
+  버블은 머지·납품·인벤토리 불가(`BoardPiece.IsBubble`), 골드로 꺼내거나 시간이 지나면 골드. 소멸형 생산기는 `BoardPiece.IsTempGenerator`·`UsesLeft`.
+  둘 다 보드 저장(`BoardCellSave.usesLeft`·`bubbleExpireAt`)에 들어가고, 미션 진행·드롭 수는 `cmt.extras.{마을}` 에 저장된다. 확인: `LevelExtrasServiceTests`.
 
 ### 셀 표기
 | 항목 | 표기 | 예 |

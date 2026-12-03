@@ -224,6 +224,8 @@ namespace CatMergeTown.Save
                     genId = p.IsGenerator ? p.GenId : "",
                     chainId = p.IsItem ? p.Item.ChainId : "",
                     tier = p.IsItem ? p.Item.Tier : 0,
+                    usesLeft = p.IsTempGenerator ? p.UsesLeft : 0,
+                    bubbleExpireAt = p.IsBubble ? p.BubbleExpireAt : 0d,
                 });
             }
             return list;
@@ -260,11 +262,14 @@ namespace CatMergeTown.Save
                 if (c.isGenerator)
                 {
                     if (db.GetGenerator(c.genId) != null) piece = BoardPiece.CreateGenerator(c.genId);
+                    else if (c.usesLeft > 0 && db.Extras?.GetTempGenerator(c.genId) != null)
+                        piece = BoardPiece.CreateTempGenerator(c.genId, c.usesLeft); // 12-03 소멸형 생산기
                 }
                 else
                 {
                     var item = new ItemRef(c.chainId, c.tier);
-                    if (db.HasItem(item)) piece = BoardPiece.CreateItem(item);
+                    if (db.HasItem(item))
+                        piece = c.bubbleExpireAt > 0d ? BoardPiece.CreateBubble(item, c.bubbleExpireAt) : BoardPiece.CreateItem(item);
                 }
                 if (piece != null && !board.InBounds(cell))
                 {

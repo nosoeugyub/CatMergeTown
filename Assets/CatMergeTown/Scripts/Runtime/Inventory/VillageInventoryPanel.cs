@@ -220,8 +220,12 @@ namespace CatMergeTown.Inventory
             if (board == null) return;
             board.ModelBound -= OnBoardModelBound;
             board.PieceClicked -= OnBoardPieceClicked;
+            board.PieceDragStarted -= OnBoardPieceDragStarted;
+            board.Merged -= OnBoardMerged;
             board.ModelBound += OnBoardModelBound;
             board.PieceClicked += OnBoardPieceClicked;
+            board.PieceDragStarted += OnBoardPieceDragStarted;
+            board.Merged += OnBoardMerged;
             board.ExternalDropHandler = HandleBoardDrop;
         }
 
@@ -230,6 +234,8 @@ namespace CatMergeTown.Inventory
             if (board == null) return;
             board.ModelBound -= OnBoardModelBound;
             board.PieceClicked -= OnBoardPieceClicked;
+            board.PieceDragStarted -= OnBoardPieceDragStarted;
+            board.Merged -= OnBoardMerged;
             if (board.ExternalDropHandler == (System.Func<BoardPiece, Vector2, Camera, bool>)HandleBoardDrop)
                 board.ExternalDropHandler = null;
         }
@@ -282,6 +288,24 @@ namespace CatMergeTown.Inventory
             if (Actions == null) return;
             HideMessage();
             Actions.Select(Actions.Selected == piece ? null : piece);
+        }
+
+        /// <summary>
+        /// 12-03 버그: 조각을 선택한 뒤 다른 조각을 끌어 놓으면 앞 조각의 선택 효과가 남았다.
+        /// 끌기 시작한 조각으로 선택을 옮긴다 (이미 선택한 조각이면 그대로).
+        /// </summary>
+        private void OnBoardPieceDragStarted(BoardPiece piece)
+        {
+            if (Actions == null || piece == null || Actions.Selected == null || Actions.Selected == piece) return;
+            HideMessage();
+            Actions.Select(piece);
+        }
+
+        /// <summary>선택한 조각이 머지로 사라지면 결과 조각을 선택한다 (사라진 조각에 선택이 남지 않게).</summary>
+        private void OnBoardMerged(MergeEvent e)
+        {
+            if (Actions == null || Actions.Selected == null) return;
+            if (Actions.Selected == e.Dragged || Actions.Selected == e.Target) Actions.Select(e.Result);
         }
 
         internal bool HasItemAt(int index) => Inventory != null && Inventory.Get(index) != null;

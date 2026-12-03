@@ -63,6 +63,12 @@ namespace CatMergeTown.Data
         public Sprite GetGeneratorIcon(string genId)
         {
             string key = _db?.GetGenerator(genId)?.Sprite;
+            if (key == null && _db?.Extras?.GetTempGenerator(genId) is TempGeneratorRow temp)
+            {
+                // 소멸형 생산기 (12-03): 전용 그림 전까지 같은 체인 생산기 그림을 쓴다
+                var same = _db.Generators.Find(g => g.ChainId == temp.ChainId);
+                key = same?.Sprite;
+            }
             return Resolve(key, $"{GameDatabase.GeneratorsTable} {genId}");
         }
 

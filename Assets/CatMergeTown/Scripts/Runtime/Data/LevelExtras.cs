@@ -54,6 +54,9 @@ namespace CatMergeTown.Data
         public int LifeSec;
 
         public int ExpireGold;
+
+        /// <summary>버블을 바로 터뜨리는 골드 (재화로 꺼내기).</summary>
+        public int PopGold;
     }
 
     /// <summary>temp_generators.csv 한 줄 — 소멸형 생산기: summons 번 생산하면 사라진다. 머지 때 확률 드롭 (12-03).</summary>
@@ -113,6 +116,9 @@ namespace CatMergeTown.Data
         public List<TempGeneratorRow> GetTempGenerators(string villageId) =>
             TempGenerators.Where(t => t.VillageId == villageId).ToList();
 
+        public TempGeneratorRow GetTempGenerator(string tempGenId) =>
+            string.IsNullOrEmpty(tempGenId) ? null : TempGenerators.FirstOrDefault(t => t.TempGenId == tempGenId);
+
         public static LevelExtras FromCsv(GameDatabase db, string missionsCsv, string bubblesCsv, string tempGeneratorsCsv)
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
@@ -171,6 +177,7 @@ namespace CatMergeTown.Data
                     ChancePct = Int(r, BubblesTable, "chance_pct"),
                     LifeSec = Int(r, BubblesTable, "life_sec"),
                     ExpireGold = Int(r, BubblesTable, "expire_gold"),
+                    PopGold = Int(r, BubblesTable, "pop_gold", 5),
                 });
         }
 
@@ -279,6 +286,8 @@ namespace CatMergeTown.Data
                 if (b.ChancePct < 1 || b.ChancePct > 30) Err(BubblesTable, b.Line, "chance_pct", "1~30% (버블이 너무 흔하면 보드가 막힌다)");
                 if (b.LifeSec < 10) Err(BubblesTable, b.Line, "life_sec", "10초 이상");
                 if (b.ExpireGold < 0) Err(BubblesTable, b.Line, "expire_gold", "0 이상");
+                if (b.PopGold < 1) Err(BubblesTable, b.Line, "pop_gold", "1 이상");
+                else if (b.PopGold <= b.ExpireGold) Err(BubblesTable, b.Line, "pop_gold", "터뜨리는 골드는 만료 골드보다 커야 한다");
             }
 
             var ids = new HashSet<string>();

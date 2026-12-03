@@ -175,7 +175,7 @@ namespace CatMergeTown.Orders
 
         /// <summary>보드 위 아이템 수 (생산기 제외).</summary>
         public int CountOnBoard(ItemRef item) =>
-            _board.Pieces().Count(p => p.Value.IsItem && p.Value.Item.Equals(item));
+            _board.Pieces().Count(p => p.Value.IsItem && !p.Value.IsBubble && p.Value.Item.Equals(item));
 
         /// <summary>요구 아이템 1종이 보드에 요구 수량만큼 있는가 (주문 패널 "보드에 있음" 체크용).</summary>
         public bool HasOnBoard(ItemCount req) => CountOnBoard(req.Item) >= req.Count;
@@ -206,7 +206,7 @@ namespace CatMergeTown.Orders
             foreach (var req in delivered)
             {
                 var cells = _board.Pieces()
-                    .Where(p => p.Value.IsItem && p.Value.Item.Equals(req.Item))
+                    .Where(p => p.Value.IsItem && !p.Value.IsBubble && p.Value.Item.Equals(req.Item))
                     .Select(p => p.Key)
                     .Take(req.Count)
                     .ToList();

@@ -17,6 +17,11 @@ namespace CatMergeTown.Data
         public TextAsset orders;
         public TextAsset augments;
 
+        [Header("레벨 부가 테이블 (12-03, 비우면 미션·버블·소멸형 생산기 없음)")]
+        public TextAsset missions;
+        public TextAsset bubbles;
+        public TextAsset tempGenerators;
+
         [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
         public string tableVersion = "1";
 

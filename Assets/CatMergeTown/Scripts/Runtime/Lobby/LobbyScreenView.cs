@@ -683,7 +683,7 @@ namespace CatMergeTown.Lobby
             if (_viewport == null || _mapContent == null) return;
             var vp = _viewport.rect.size;
             if (vp.x <= 0f || vp.y <= 0f) return;
-            float zoom = layout != null ? Mathf.Max(1f, layout.mapZoom) : 2f;
+            float zoom = EffectiveZoom;
             float aspect = 1f; // 높이 / 너비
             var sprite = _mapImage != null ? _mapImage.sprite : null;
             if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
@@ -712,28 +712,121 @@ namespace CatMergeTown.Lobby
             if (size.x <= 0f || size.y <= 0f) return;
             var d = screenDelta / Mathf.Max(0.0001f, scale);
             var cam = CameraPosition - new Vector2(d.x / size.x, d.y / size.y);
-            // 지도 가장자리 밖으로 끌려 가지 않게 카메라 범위를 제한한다 (밖으로 쌓이면 되돌릴 때 한참 끌어야 한다)
+            CameraPosition = ClampCamera(cam, size);
+            ApplyCamera();
+        }
+
+        /// <summary>지도 가장자리 밖으로 끌려 가지 않게 카메라 범위를 제한한다 (밖으로 쌓이면 되돌릴 때 한참 끌어야 한다).</summary>
+        private Vector2 ClampCamera(Vector2 cam, Vector2 size)
+        {
             var vp = _viewport != null ? _viewport.rect.size : size;
             float hx = Mathf.Max(0f, (size.x - vp.x) * 0.5f) / size.x;
             float hy = Mathf.Max(0f, (size.y - vp.y) * 0.5f) / size.y;
             cam.x = Mathf.Clamp(cam.x, 0.5f - hx, 0.5f + hx);
             cam.y = Mathf.Clamp(cam.y, 0.5f - hy, 0.5f + hy);
-            CameraPosition = cam;
+            return cam;
+        }
+
+        // ───────── 두 손가락 확대·축소 (12-03) ─────────
+
+        /// <summary>손가락으로 바꾼 확대 배율 (기본 1 = LobbyLayout.mapZoom 그대로).</summary>
+        public float UserZoom { get; private set; } = 1f;
+
+        /// <summary>가장 크게 볼 때 기본의 몇 배.</summary>
+        public const float MaxUserZoom = 2f;
+
+        /// <summary>가장 작게 볼 때 기본의 몇 배 (실제 지도는 화면을 덮는 크기보다 작아지지 않는다).</summary>
+        public const float MinUserZoom = 0.5f;
+
+        /// <summary>지도 너비 = 화면 너비 × 이 값 (1 이상).</summary>
+        public float EffectiveZoom => Mathf.Max(1f, (layout != null ? Mathf.Max(1f, layout.mapZoom) : 2f) * UserZoom);
+
+        /// <summary>
+        /// 확대·축소 (factor &gt; 1 = 확대). screenFocus(화면 좌표) 아래의 지도 지점이 그 자리에 머물도록 카메라를 옮긴다.
+        /// 카메라 연출·입력 잠금 중에는 무시한다.
+        /// </summary>
+        public void ZoomBy(float factor, Vector2 screenFocus)
+        {
+            if (IsCameraMoving || _mapContent == null || _viewport == null || IsInputLocked) return;
+            if (factor <= 0f || float.IsNaN(factor)) return;
+            float next = Mathf.Clamp(UserZoom * factor, MinUserZoom, MaxUserZoom);
+            if (Mathf.Approximately(next, UserZoom)) return;
+
+            var before = _mapContent.sizeDelta;
+            var canvas = _root != null ? _root.GetComponentInParent<Canvas>() : null;
+            var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector2 focus = Vector2.zero; // 화면 가운데에서 손가락 중심까지 (캔버스 단위)
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_viewport, screenFocus, cam, out var local))
+                focus = local - _viewport.rect.center;
+            var point = before.x > 0f && before.y > 0f
+                ? CameraPosition + new Vector2(focus.x / before.x, focus.y / before.y)
+                : CameraPosition;
+
+            UserZoom = next;
+            ApplyCamera(); // 새 크기
+            var after = _mapContent.sizeDelta;
+            if (after.x > 0f && after.y > 0f)
+                CameraPosition = ClampCamera(point - new Vector2(focus.x / after.x, focus.y / after.y), after);
             ApplyCamera();
         }
 
-        /// <summary>지도 끌기 입력 (지도 그림이 받은 드래그를 로비에 넘긴다).</summary>
+        /// <summary>확대 배율을 기본으로 되돌린다.</summary>
+        public void ResetZoom()
+        {
+            UserZoom = 1f;
+            ApplyCamera();
+        }
+
+        /// <summary>두 손가락 사이 거리 변화 → 확대 배율 (이전 거리 / 지금 거리). 너무 가까우면 1.</summary>
+        public static float PinchFactor(Vector2 a0, Vector2 b0, Vector2 a1, Vector2 b1)
+        {
+            float d0 = Vector2.Distance(a0, b0);
+            float d1 = Vector2.Distance(a1, b1);
+            return d0 < 1f || d1 < 1f ? 1f : d1 / d0;
+        }
+
+        /// <summary>
+        /// 지도 끌기 입력 (지도 그림이 받은 드래그를 로비에 넘긴다).
+        /// 두 손가락이면 끌기 대신 확대·축소 (12-03), 에디터는 마우스 휠로 확대·축소.
+        /// </summary>
         private sealed class MapDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
         {
             public LobbyScreenView Owner;
             private Vector2 _last;
+            private bool _pinching;
+            private Vector2 _pa, _pb;
+
             public void OnBeginDrag(PointerEventData e) => _last = e.position;
+
             public void OnDrag(PointerEventData e)
             {
                 // 이동량은 위치 차이로 계산한다 (입력 모듈마다 delta 를 채우는 방식이 달라도 같게 움직이도록)
                 var d = e.position - _last;
                 _last = e.position;
+                if (_pinching || Input.touchCount > 1) return; // 두 손가락 = 확대·축소 (끌기 아님)
                 Owner?.PanBy(d);
+            }
+
+            private void Update()
+            {
+                if (Owner == null || !Owner.IsShown) { _pinching = false; return; }
+                if (Input.touchCount >= 2)
+                {
+                    var a = Input.GetTouch(0).position;
+                    var b = Input.GetTouch(1).position;
+                    if (_pinching) Owner.ZoomBy(PinchFactor(_pa, _pb, a, b), (a + b) * 0.5f);
+                    _pa = a;
+                    _pb = b;
+                    _pinching = true;
+                    return;
+                }
+                if (_pinching)
+                {
+                    _pinching = false;
+                    if (Input.touchCount == 1) _last = Input.GetTouch(0).position; // 남은 손가락으로 끌기 이어서 (튀지 않게)
+                }
+                float wheel = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(wheel) > 0.01f) Owner.ZoomBy(1f + wheel * 0.1f, Input.mousePosition);
             }
         }
 

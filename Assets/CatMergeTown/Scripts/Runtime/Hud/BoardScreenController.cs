@@ -4,6 +4,7 @@ using CatMergeTown.Common;
 using CatMergeTown.Dialogue;
 using CatMergeTown.Economy;
 using CatMergeTown.Energy;
+using CatMergeTown.Extras;
 using CatMergeTown.Generators;
 using CatMergeTown.Inventory;
 using CatMergeTown.Orders;
@@ -57,6 +58,17 @@ namespace CatMergeTown.Hud
 
         /// <summary>생산기 상태 저장소 (T-019). 앱 재시작 후 삭제 대기 마을 정리에 쓴다. null 이면 플레이 중 PlayerPrefs.</summary>
         public IGeneratorStateStore GeneratorStore { get; set; }
+
+        /// <summary>미션 진행·소멸형 생산기 드롭 수 저장소 (12-03). null 이면 플레이 중 PlayerPrefs, 편집 모드는 메모리.</summary>
+        public ILevelExtrasStateStore ExtrasStore { get; set; }
+
+        /// <summary>미션·버블·소멸형 생산기 (12-03 레벨 부가 요소). 마을마다 새로 만든다.</summary>
+        public LevelExtrasService Extras { get; private set; }
+
+        private LevelExtrasView _extrasView;
+
+        private ILevelExtrasStateStore ResolveExtrasStore() =>
+            ExtrasStore ?? (Application.isPlaying ? new PlayerPrefsLevelExtrasStateStore() : (ExtrasStore = new MemoryLevelExtrasStateStore()));
 
         /// <summary>
         /// 골드 지갑을 바꾼다 (T-019 저장 복원). 마을이 연결되기 전에 부른다 — 이미 연결된 HUD 는 다음 마을 연결부터 새 지갑을 본다.
@@ -374,6 +386,13 @@ namespace CatMergeTown.Hud
                 _activeLog.AttachRestore(Restore);
             }
 
+            // 레벨 부가 요소 (12-03): 미션·버블·소멸형 생산기. 테이블이 없으면 아무것도 하지 않는다.
+            Extras = new LevelExtrasService(db, board.VillageId, model, Orders, Gold, energy, () => Timing.GameTime.Now, ResolveExtrasStore());
+            if (randomSeed != 0) Extras.Random = new SeededRandom(unchecked(randomSeed + 2));
+            if (_extrasView == null) _extrasView = GetComponent<LevelExtrasView>();
+            if (_extrasView == null) _extrasView = gameObject.AddComponent<LevelExtrasView>();
+            _extrasView.Bind(Extras, board, _generators);
+
             AugmentTriggers.EnterVillage();
             UpdateBoardBlock();
             VillageStarted?.Invoke(this);
@@ -487,6 +506,7 @@ namespace CatMergeTown.Hud
                 Inventory = inventory != null ? inventory.Inventory : null,
                 Generators = genService != null && genService.VillageId == villageId ? genService : null,
                 Augments = Augments,
+                ExtrasStore = ResolveExtrasStore(),
             });
             if (_generators != null) _generators.ReleaseService();
             OrderStore?.Clear(villageId);
@@ -506,6 +526,7 @@ namespace CatMergeTown.Hud
                 VillageId = id,
                 GeneratorStore = GeneratorStore ?? (Application.isPlaying ? new PlayerPrefsGeneratorStateStore() : null),
                 AugmentStore = AugmentStore ?? (Application.isPlaying ? new PlayerPrefsAugmentStateStore() : null),
+                ExtrasStore = ResolveExtrasStore(),
             });
             OrderStore?.Clear(id);
             _villageProgress.MarkCleanupDone(id);
@@ -531,6 +552,12 @@ namespace CatMergeTown.Hud
             if (orderPanel != null) orderPanel.Unbind();
             if (restoreView != null) restoreView.Unbind();
             if (dialogue != null) dialogue.Unbind();
+            if (_extrasView != null) _extrasView.Unbind();
+            if (Extras != null)
+            {
+                Extras.Dispose();
+                Extras = null;
+            }
             if (AugmentTriggers != null)
             {
                 AugmentTriggers.RequestOpened -= OnAugmentRequestOpened;

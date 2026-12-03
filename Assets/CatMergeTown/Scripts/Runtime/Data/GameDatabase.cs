@@ -42,6 +42,9 @@ namespace CatMergeTown.Data
         /// </summary>
         public IconService Icons { get; set; }
 
+        /// <summary>레벨 부가 테이블 (미션·버블·소멸형 생산기, 12-03). 데이터 소스에 없으면 null.</summary>
+        public LevelExtras Extras { get; set; }
+
         // 중복 ID 는 첫 행을 쓴다 (중복 자체는 DataValidator 가 보고).
         private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
         private readonly Dictionary<string, GeneratorRow> _generators = new Dictionary<string, GeneratorRow>(StringComparer.Ordinal);
@@ -67,6 +70,13 @@ namespace CatMergeTown.Data
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
             db.Icons = new IconService(db, source.icons);
+            if (source.missions != null || source.bubbles != null || source.tempGenerators != null)
+            {
+                db.Extras = LevelExtras.FromCsv(db, source.missions != null ? source.missions.text : null,
+                    source.bubbles != null ? source.bubbles.text : null,
+                    source.tempGenerators != null ? source.tempGenerators.text : null);
+                foreach (var issue in db.Extras.Issues) Debug.LogWarning($"[CatMergeTown] 레벨 부가 테이블: {issue}");
+            }
             return db;
         }
 

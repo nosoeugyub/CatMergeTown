@@ -104,6 +104,9 @@ namespace CatMergeTown.Villages
         public IGeneratorStateStore GeneratorStore;
 
         public IAugmentStateStore AugmentStore;
+
+        /// <summary>미션 진행·소멸형 생산기 드롭 수 (12-03).</summary>
+        public Extras.ILevelExtrasStateStore ExtrasStore;
     }
 
     /// <summary>
@@ -129,6 +132,9 @@ namespace CatMergeTown.Villages
             // 증강·남은 리롤·대기 후보 (마을별 저장본 삭제).
             if (refs.Augments != null) refs.Augments.ClearSaved();
             if (refs.AugmentStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.AugmentStore.Clear(refs.VillageId);
+
+            // 미션 진행·소멸형 생산기 드롭 수 (12-03). 버블·소멸형 생산기 조각은 아래 보드 비우기로 지워진다.
+            if (refs.ExtrasStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.ExtrasStore.Clear(refs.VillageId);
 
             // 보드 내용물 (생산기 포함 전부).
             if (refs.Board != null)

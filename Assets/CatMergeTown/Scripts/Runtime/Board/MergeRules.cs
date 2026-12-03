@@ -24,6 +24,9 @@ namespace CatMergeTown.Board
 
         /// <summary>체인 최고 단계 (M2 "최고 단계 아이템은 머지할 수 없다").</summary>
         MaxTier,
+
+        /// <summary>버블에 담긴 아이템 — 터뜨려야 쓸 수 있다 (12-03).</summary>
+        Bubble,
     }
 
     /// <summary>머지 결과 보정 (M7 효율 증강 merge_luck). 증강 서비스가 구현한다.</summary>
@@ -82,6 +85,7 @@ namespace CatMergeTown.Board
             result = default;
             if (dragged == null || target == null || ReferenceEquals(dragged, target)) return MergeBlockReason.Invalid;
             if (!dragged.IsItem || !target.IsItem) return MergeBlockReason.Generator;
+            if (dragged.IsBubble || target.IsBubble) return MergeBlockReason.Bubble;
 
             var a = dragged.Item;
             var b = target.Item;

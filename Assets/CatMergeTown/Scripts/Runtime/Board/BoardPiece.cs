@@ -39,9 +39,31 @@ namespace CatMergeTown.Board
         public static BoardPiece CreateItem(ItemRef item) =>
             new BoardPiece(BoardPieceKind.Item, null, item);
 
+        /// <summary>소멸형 생산기 (temp_generators.csv temp_gen_id) — uses 번 생산하면 사라진다 (12-03).</summary>
+        public static BoardPiece CreateTempGenerator(string tempGenId, int uses) =>
+            new BoardPiece(BoardPieceKind.Generator, tempGenId, default) { UsesLeft = uses };
+
+        /// <summary>버블에 담긴 아이템 (12-03) — expireAt(게임 시각)까지 터뜨리면 일반 아이템, 아니면 골드로 바뀐다.</summary>
+        public static BoardPiece CreateBubble(ItemRef item, double expireAt) =>
+            new BoardPiece(BoardPieceKind.Item, null, item) { BubbleExpireAt = expireAt };
+
         public bool IsGenerator => Kind == BoardPieceKind.Generator;
         public bool IsItem => Kind == BoardPieceKind.Item;
 
-        public override string ToString() => IsGenerator ? $"gen:{GenId}" : $"item:{Item}";
+        /// <summary>소멸형 생산기의 남은 생산 횟수 (일반 생산기·아이템은 0).</summary>
+        public int UsesLeft { get; set; }
+
+        /// <summary>소멸형 생산기인가 (남은 횟수가 있는 생산기).</summary>
+        public bool IsTempGenerator => IsGenerator && UsesLeft > 0;
+
+        /// <summary>버블이 사라지는 게임 시각 (버블이 아니면 0). 버블은 머지·납품·인벤토리에 쓸 수 없다.</summary>
+        public double BubbleExpireAt { get; set; }
+
+        public bool IsBubble => IsItem && BubbleExpireAt > 0d;
+
+        /// <summary>버블을 터뜨려 일반 아이템으로 만든다.</summary>
+        public void PopBubble() => BubbleExpireAt = 0d;
+
+        public override string ToString() => IsGenerator ? $"gen:{GenId}" : IsBubble ? $"bubble:{Item}" : $"item:{Item}";
     }
 }
