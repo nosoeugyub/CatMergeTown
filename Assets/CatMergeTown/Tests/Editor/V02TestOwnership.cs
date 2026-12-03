@@ -94,6 +94,7 @@ namespace CatMergeTown.Tests
             ["LobbyTests"] = new Owner(V02Area.게임시스템, "T-021·T-089"),
             ["VillageCompleteScreenTests"] = new Owner(V02Area.게임시스템, "T-022"),
             ["OpeningTests"] = new Owner(V02Area.게임시스템, "T-023"),
+            ["UiFxTests"] = new Owner(V02Area.스프라이트, "T-087"), // 12-03 UIEffect·UIParticle 연출 (T-087 손맛 후속)
             ["OrderDialogueTests"] = new Owner(V02Area.게임시스템, "T-024"),
             ["TutorialTests"] = new Owner(V02Area.게임시스템, "T-025·T-090·T-098"),
             ["DialogueTouchAdvanceTests"] = new Owner(V02Area.게임시스템, "T-098"),

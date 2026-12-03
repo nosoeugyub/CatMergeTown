@@ -399,12 +399,20 @@ namespace CatMergeTown.Board
                     view.SlideTarget = target;
                     if (isNew && UiTween.Live)
                     {
+                        var icon = view.GetComponent<Graphic>();
                         if (_pendingMergeCell == pair.Key)
+                        {
                             UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack); // 머지 결과: 크게 튀었다 자리 잡기
+                            UiFx.ShineOnce(icon, 0.45f, 0.12f); // 12-03: 빛줄기가 훑고 지나감
+                            UiFx.SparkleBurst(_piecesRoot, rt.position, layout.CellSize, UiFx.SparkleGold); // + 금빛 반짝이
+                        }
                         else if (firstFill)
                             UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * AppearWaveStep); // 보드 등장 물결
                         else
+                        {
                             UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack);
+                            UiFx.DissolveIn(icon, 0.35f); // 12-03: 생산·보상으로 새로 나온 아이템은 녹아 나타남
+                        }
                     }
                 }
                 else if (view.SlideTarget != target || (!UiTween.IsMoving(rt) && (rt.anchoredPosition - target).sqrMagnitude > 0.25f))

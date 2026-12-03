@@ -96,6 +96,7 @@ namespace CatMergeTown.Editor
             ("주민 대사", CatMergeTownDialogueAssets.AddToMainSceneFromMenu),
             ("튜토리얼", CatMergeTownTutorialSetup.AddToMainSceneFromMenu),
             ("사운드·이펙트", CatMergeTownAudioSetup.AddToMainSceneFromMenu),
+            ("UI 셰이더 연출", CatMergeTownUiFxSetup.RegisterShaderVariants), // 12-03 UIEffect 디졸브·광택 변형을 빌드에 포함
             // 마지막에 둔다: UICanvas 첫 자식(형제 순서 0)으로 다시 맞춘다 (T-067)
             ("보드 화면 배경", CatMergeTownBoardBackgroundSetup.AddToMainSceneFromMenu),
             // 저장된 Image 를 규격표 §3 에 맞춘다 (Border → Sliced, 아이콘 → Preserve Aspect). 형제 순서는 바꾸지 않는다 (T-073)

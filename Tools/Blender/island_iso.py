@@ -1190,12 +1190,37 @@ def uv_of(cam, p, res):
     return [round(q.x, 4), round(q.y, 4)]
 
 
+def apply_shingles():
+    """(선택, 12-03) 집 지붕 판에 geometry-script 기와 그룹(gn_shingles.py)을 붙인다. CMT_SHINGLES=1 일 때만."""
+    import re
+    import addon_utils
+    addon_utils.enable("bl_ext.user_default.geometry_script", default_set=True)
+    from geometry_script import agent
+    res = agent.run(os.path.join(TOOLS, "gn_shingles.py"), echo=False)
+    group = bpy.data.node_groups.get("CMT Shingles")
+    if not res.get("ok") or group is None:
+        print("SHINGLES FAILED", res.get("report"), flush=True)
+        return
+    rx = re.compile(r"H\d+Roof-?1$")
+    n = 0
+    for o in bpy.data.objects:
+        if o.type != "MESH" or not rx.search(o.name):
+            continue
+        m = o.modifiers.new("Shingles", "NODES")
+        m.node_group = group
+        o.modifiers.move(len(o.modifiers) - 1, 0)  # 외곽선(Solidify)보다 먼저 → 기와에도 크레용 선
+        n += 1
+    print("SHINGLES", n, "roofs", flush=True)
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     import time
     t0 = time.time()
     build_world()
     print("BUILD", round(time.time() - t0, 1), "s", len(bpy.data.objects), "objects", flush=True)
+    if os.environ.get("CMT_SHINGLES") == "1":
+        apply_shingles()
     sc = bpy.context.scene
     map_cam = map_camera()
     S = map_cam.data.ortho_scale

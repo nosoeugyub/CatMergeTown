@@ -163,6 +163,7 @@ namespace CatMergeTown.Hud
             {
                 int index = i;
                 var coin = NewCoin(layer, h * 0.9f);
+                UiFx.AttachTrail(coin, h * 0.9f, UiFx.SparkleGold); // 12-03: 날아가는 코인 뒤 반짝이 꼬리
                 var jitter = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * h * 0.6f;
                 UiTween.ScaleFromTo(coin, 0f, 1f, 0.18f, UiTween.OutBack, index * 0.05f);
                 UiTween.FlyArc(coin, fromWorld + jitter, target, h * Random.Range(1.5f, 3f), 0.55f, 0.12f + index * 0.06f, () =>
@@ -174,6 +175,8 @@ namespace CatMergeTown.Hud
                     UiTween.Punch(goldRect, 0.12f, 0.25f);
                     if (index == count - 1)
                     {
+                        UiFx.SparkleBurst(layer, target, h * 1.2f, UiFx.SparkleGold, 18); // 12-03: 골드 칸 도착 반짝
+                        UiFx.ShineOnce(goldRect.GetComponent<Graphic>(), 0.4f);
                         Haptics.Heavy();
                         Refresh(); // 그사이 골드가 또 바뀌었으면 맞춘다
                     }

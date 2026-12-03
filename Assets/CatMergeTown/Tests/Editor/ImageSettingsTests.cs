@@ -353,7 +353,7 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>씬·에셋을 만드는 준비 단계와 마지막 검사 단계 — 씬 오브젝트(Image)를 만들지 않으므로 다시 조립 테스트에서 뺀다.</summary>
-        private static readonly string[] NonSceneAssemblerSteps = { "씬·폴더", "시간 배율 설정", "데이터 에셋", "대사 에셋", "Image 설정" };
+        private static readonly string[] NonSceneAssemblerSteps = { "씬·폴더", "시간 배율 설정", "데이터 에셋", "대사 에셋", "UI 셰이더 연출", "Image 설정" }; // UI 셰이더 연출: 프로젝트 설정의 셰이더 변형만 등록
 
         /// <summary>
         /// 씬 조립(CatMergeTownSceneAssembler.Steps)의 각 단계를 저장 없이 다시 실행하는 방법. 이름은 Steps 와 같다.

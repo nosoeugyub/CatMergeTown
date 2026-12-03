@@ -9,6 +9,8 @@
         "Unity.Addressables",
         "Unity.Addressables.Editor",
         "Unity.ResourceManager",
+        "Coffee.UIEffect",
+        "Coffee.UIParticle",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

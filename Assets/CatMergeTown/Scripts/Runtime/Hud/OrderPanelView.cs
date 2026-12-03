@@ -249,8 +249,13 @@ namespace CatMergeTown.Hud
             {
                 UiTween.Punch(card.Root.transform, 0.08f, 0.35f);
                 UiTween.PulseLoop(t, 0.07f, 0.8f);
+                UiFx.ShineLoop(card.DeliverButton.targetGraphic); // 12-03: 납품 버튼에 광택이 주기적으로 훑음
             }
-            else if (!canDeliver && card.WasDeliverable) UiTween.StopLoop(t);
+            else if (!canDeliver && card.WasDeliverable)
+            {
+                UiTween.StopLoop(t);
+                UiFx.StopShine(card.DeliverButton.targetGraphic);
+            }
             card.WasDeliverable = canDeliver;
         }
 
