@@ -457,15 +457,14 @@ namespace CatMergeTown.Editor
             Snap(shot);
             int index = 0;
             v.TapCard(index);
-            yield return Wait(0.3f);
             if (detail)
             {
-                Check("TC-04", v.IsOpen && v.SelectedCard == index, "첫 탭은 선택만");
+                yield return Wait(0.3f);
+                Check("TC-04", v.SelectedCard == index, "탭한 카드가 확대된다");
                 Snap(shot + "_선택");
             }
-            v.TapCard(index);
             yield return WaitUntil(() => !v.IsOpen, 5f);
-            Check("TC-04", _ok, "두 번째 탭으로 확정");
+            Check("TC-04", _ok, "한 번 탭으로 확정 (12-03)");
         }
 
         private static IEnumerator PlayOrders(int target, float sec)

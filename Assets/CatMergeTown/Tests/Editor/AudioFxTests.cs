@@ -405,9 +405,8 @@ namespace CatMergeTown.Tests
 
             d.ScanButtons();
             s.Augment.CardViews[0].Button.onClick.Invoke();
-            Assert.IsFalse(s.Augment.IsPlayingAcquire, "첫 탭 = 카드 선택(확대)만");
-            s.Augment.CardViews[0].Button.onClick.Invoke();
-            Assert.IsTrue(s.Augment.IsPlayingAcquire, "같은 카드 두 번째 탭 → 확정");
+            Assert.IsTrue(s.Augment.IsPlayingAcquire, "카드 한 번 탭 → 바로 확정 (12-03)");
+            s.Augment.CardViews[0].Button.onClick.Invoke(); // 연출 중 추가 탭은 무시
             AssertOnly(Flush(), SfxEvent.AugmentSelect);
         }
 

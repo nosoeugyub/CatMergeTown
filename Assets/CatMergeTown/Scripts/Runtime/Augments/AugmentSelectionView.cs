@@ -94,7 +94,7 @@ namespace CatMergeTown.Augments
 
         // 실수 방지 (플레이테스트: 보드를 탭하던 손가락에 카드가 바로 골라짐)
         // - 화면이 열린 뒤 OpenGuardSec 동안은 카드 탭을 무시
-        // - 첫 탭 = 카드 선택(확대), 같은 카드를 한 번 더 탭 = 확정
+        // - 12-03: 카드 한 번 탭 = 바로 확정 (예전엔 첫 탭 선택·두 번째 탭 확정이라 답답하다는 피드백)
         public const float OpenGuardSec = 0.5f;
         public const float SelectedScale = 1.07f;
         private float _openedAt = -10f;
@@ -391,13 +391,19 @@ namespace CatMergeTown.Augments
         // ───────── 버튼 ─────────
 
         /// <summary>
-        /// 카드 버튼 탭: 열린 직후(OpenGuardSec)는 무시, 처음 누른 카드는 선택만, 선택된 카드를 다시 누르면 확정(ChooseCard).
+        /// 카드 버튼 탭: 열린 직후(OpenGuardSec)는 무시, 그 뒤엔 한 번 탭으로 바로 확정(ChooseCard) — 12-03.
         /// </summary>
         public AugmentSelectResult TapCard(int index)
         {
             if (_playing || index < 0 || index >= _cards.Count) return AugmentSelectResult.NoRequest;
             if (UiTween.Live && Time.unscaledTime - _openedAt < OpenGuardSec) return AugmentSelectResult.NoRequest;
-            if (_selectedCard == index) return ChooseCard(index);
+            HighlightCard(index);
+            return ChooseCard(index);
+        }
+
+        /// <summary>고른 카드를 살짝 키워 보여 준다 (획득 연출 직전).</summary>
+        private void HighlightCard(int index)
+        {
             _selectedCard = index;
             for (int i = 0; i < _cardViews.Count; i++)
             {
@@ -407,7 +413,6 @@ namespace CatMergeTown.Augments
                 else t.localScale = new Vector3(target, target, 1f);
             }
             Haptics.Light();
-            return AugmentSelectResult.NoRequest;
         }
 
         /// <summary>카드 고르기 (index = 표시 순서). 효과를 바로 적용하고 획득 연출을 시작한다.</summary>
