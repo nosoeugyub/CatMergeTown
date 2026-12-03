@@ -97,6 +97,11 @@ namespace CatMergeTown.Lobby
             public Vector2 scenePosition = new Vector2(0.5f, 0.5f);
             [Tooltip("섬 지도 위 위치 (지도 비율, 왼쪽 아래 0,0). 로비 퀘스트 말풍선 자리")]
             public Vector2 mapPosition = new Vector2(-1f, -1f);
+            [Tooltip("스페셜 가구·특이 건물 (난이도 매우 어려움, 비싸다). 고치면 랜덤 증강 3택1 이 뜬다 (12-03, villages.csv special:n)")]
+            public bool special;
+
+            /// <summary>말풍선·사연 창 제목 (스페셜이면 앞에 금색 "스페셜").</summary>
+            public string DisplayTitle => special ? "<color=#FFD54A>스페셜</color> " + title : title;
         }
 
         [Serializable]

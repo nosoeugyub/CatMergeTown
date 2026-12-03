@@ -47,6 +47,21 @@ namespace CatMergeTown.Tests
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
+        /// <summary>
+        /// 12-03 이전 데이터 (주문 진행 중 복구율 50% 에 두 번째 증강). 증강 2개 효율·로그 측정용 —
+        /// 두 번째 증강은 지금 규칙의 스페셜 수리 증강 자리를 대신한다.
+        /// </summary>
+        private GameDatabase LegacyTwoAugmentDb()
+        {
+            string villages = ReadTable("villages.csv")
+                .Replace("after_order:1;special:1;special:2", "after_order:1;50")
+                .Replace("entry;special:1;special:2", "entry;50");
+            var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+                villages, ReadTable("orders.csv"), ReadTable("augments.csv"));
+            CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
+            return db;
+        }
+
         [TearDown]
         public void TearDown()
         {
@@ -112,10 +127,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
         }
 
-        // ───────── 레벨 §6-2: 주문 순서를 바꿔도 두 번째 증강 뒤 필수 주문 2개 ─────────
+        // ───────── 레벨 §6-2 (12-03 갱신): 보드 주문만으로는 튜토리얼 후 증강 1회 — 나머지는 섬 홈 스페셜 수리 ─────────
 
         [Test]
-        public void Level6_2_Village1_TwoDifferentOrderSequences_TwoOrdersLeftAfterSecondAugment()
+        public void Level6_2_Village1_TwoDifferentOrderSequences_OnlyTutorialAugmentFromOrders()
         {
             var low = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.LowestFirst, null);
             var high = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.HighestFirst, null);
@@ -123,14 +138,9 @@ namespace CatMergeTown.Tests
             foreach (var r in new[] { low, high })
             {
                 Assert.IsTrue(r.Completed, r.FailReason);
-                Assert.AreEqual(2, r.AugmentTriggers.Count, "마을 1 증강 2회 (튜토리얼 후 + 50%)");
-                var second = r.AugmentTriggers[1];
-                Report($"V01 순서 {string.Join("→", r.CompletionOrder)}: 두 번째 증강 {second.Trigger} " +
-                       $"복구율 {second.RestorePct}% 완료 [{string.Join(",", second.CompletedOrders)}] 남은 필수 주문 {second.RemainingOrders}");
+                Report($"V01 순서 {string.Join("→", r.CompletionOrder)}: 증강 {string.Join(",", r.AugmentTriggers.Select(a => a.Trigger))}");
+                Assert.AreEqual(1, r.AugmentTriggers.Count, "주문만으로는 튜토리얼 후 1회 (복구율 증강 없음)");
                 Assert.AreEqual("after_order:1", r.AugmentTriggers[0].Trigger);
-                Assert.AreEqual("50%", second.Trigger);
-                Assert.AreEqual(_config.minOrdersAfterLastAugment, second.RemainingOrders, "N=2");
-                Assert.AreEqual(2, second.RemainingOrders);
             }
             CollectionAssert.AreNotEqual(low.CompletionOrder, high.CompletionOrder, "주문 완료 순서 2가지");
         }
@@ -138,7 +148,7 @@ namespace CatMergeTown.Tests
         /// <summary>열린 주문 중 무엇을 먼저 끝내든 가능한 모든 순서를 전부 확인한다 (아이템은 보드에 직접 놓는다).</summary>
         [TestCase("V01")]
         [TestCase("V02")]
-        public void Level6_2_EveryPossibleOrderSequence_TwoOrdersLeftAfterLastAugment(string village)
+        public void Level6_2_EveryPossibleOrderSequence_OrdersAloneOpenOnlyFirstAugment(string village)
         {
             var sequences = new List<List<int>>();
             Explore(village, new List<int>(), sequences);
@@ -149,9 +159,8 @@ namespace CatMergeTown.Tests
             {
                 var state = Replay(village, seq, out var remainingAtTrigger);
                 Assert.IsTrue(state.Progress.AllCompleted);
-                Assert.AreEqual(2, remainingAtTrigger.Count, $"{string.Join("", seq)}: 증강 2회");
-                Assert.AreEqual(_config.minOrdersAfterLastAugment, remainingAtTrigger[1],
-                    $"{village} 순서 {string.Join("", seq)}: 마지막 증강 기준 뒤 남은 필수 주문");
+                // 12-03: 복구율 증강이 없어져 주문만으로는 첫 증강(튜토리얼/입장) 1회 — 나머지는 섬 홈 스페셜 수리
+                Assert.AreEqual(1, remainingAtTrigger.Count, $"{village} 순서 {string.Join("", seq)}: 주문만으로는 증강 1회");
             }
         }
 
@@ -235,7 +244,8 @@ namespace CatMergeTown.Tests
         [Test]
         public void Level6_4_TwoEfficiencyAugments_ReduceLoggedProductions_AtLeast10Percent_vs58()
         {
-            var study = QaAcceptanceScenarios.Efficiency(_db, _time, "V01", new[] { "A1", "A4" }, 20);
+            var legacy = LegacyTwoAugmentDb();
+            var study = QaAcceptanceScenarios.Efficiency(legacy, _time, "V01", new[] { "A1", "A4" }, 20);
             Report($"V01 A1+A4 시드 {study.Seeds}개: 로그 생산 [{string.Join(",", study.AugmentedProductions)}] " +
                    $"평균 {study.AugmentedAverage:0.00} / 58회 대비 감소 {study.ReductionVsSpec:P1} / " +
                    $"증강 없음({study.BaselineProductions}) 대비 {study.ReductionVsBaseline:P1} / 최악 시드 58 대비 {study.WorstReductionVsSpec:P1}");
@@ -246,7 +256,7 @@ namespace CatMergeTown.Tests
             Assert.GreaterOrEqual(study.ReductionVsBaseline, 0.10, "같은 빌드 증강 없음 대비도 10% 이상");
 
             // 같은 시드 1회 플레이의 테스트 로그에 증강 화면·선택이 남는다.
-            var one = QaAcceptanceScenarios.PlaySingle(_db, _time, "V01", QaOrderPolicy.LowestFirst, new[] { "A1", "A4" });
+            var one = QaAcceptanceScenarios.PlaySingle(legacy, _time, "V01", QaOrderPolicy.LowestFirst, new[] { "A1", "A4" });
             CollectionAssert.AreEqual(new[] { "A1", "A4" }, one.Log.SelectedAugmentIds, "테스트 로그 선택 ID");
             Assert.AreEqual(2, one.Log.augmentScreens.Count);
             foreach (var s in one.Log.augmentScreens)
@@ -277,7 +287,7 @@ namespace CatMergeTown.Tests
                 Report(line);
 
             Assert.IsTrue(run.PassNoAugmentNoAd, "완료 기준 2: 증강·광고 없이 두 마을");
-            Assert.IsTrue(run.PassOrderSequences, "완료 기준 3: 주문 순서 2가지 → 남은 필수 주문 2");
+            Assert.IsTrue(run.PassOrderSequences, "완료 기준 3: 주문 순서 2가지 → 주문만으로는 증강 1회");
             Assert.IsTrue(run.PassEfficiency, "완료 기준 4: 58회 대비 10% 이상 감소");
 
             string checklist = File.ReadAllText(CatMergeTown.EditorTools.CatMergeTownQaMenu.ChecklistPath);

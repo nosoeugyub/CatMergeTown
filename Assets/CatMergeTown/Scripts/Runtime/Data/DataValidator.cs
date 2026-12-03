@@ -125,6 +125,8 @@ namespace CatMergeTown.Data
                         Err(issues, T, v.Line, "augment_thresholds", $"없는 주문 번호 after_order:{th.Value}");
                     if (th.Kind == AugmentTriggerKind.RestorePct && (th.Value <= 0 || th.Value > 100))
                         Err(issues, T, v.Line, "augment_thresholds", $"복구율 기준은 1~100 이어야 한다 ({th.Value})");
+                    if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
+                        Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
                 }
 
                 ValidateRestoreStages(v, issues);

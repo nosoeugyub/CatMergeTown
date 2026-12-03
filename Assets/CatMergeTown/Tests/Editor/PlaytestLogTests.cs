@@ -40,8 +40,13 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(_config);
+            // 로그 기록 확인용: 보드 안에서 증강 화면이 2번 열리도록 12-03 이전 기준(복구율 50%)을 쓴다.
+            // (지금 규칙의 두 번째 증강은 섬 홈 스페셜 수리 뒤 보드 입장 때 열리며, 로그 형식은 같다.)
+            string villages = ReadTable("villages.csv")
+                .Replace("after_order:1;special:1;special:2", "after_order:1;50")
+                .Replace("entry;special:1;special:2", "entry;50");
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                villages, ReadTable("orders.csv"), ReadTable("augments.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 

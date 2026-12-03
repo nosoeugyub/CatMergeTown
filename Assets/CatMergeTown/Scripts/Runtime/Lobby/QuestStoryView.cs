@@ -44,9 +44,10 @@ namespace CatMergeTown.Lobby
             Build(panel, button);
             bool can = gold >= task.cost;
             _onFix = onFix;
-            _title.text = task.title;
+            _title.text = task.DisplayTitle;
             _story.text = string.IsNullOrEmpty(task.story) ? "이곳을 고쳐 볼까?" : (string.IsNullOrEmpty(npcName) ? task.story : npcName + "\n" + task.story);
             _buttonText.text = can ? $"고쳐 주기  (골드 {task.cost})" : $"골드가 모자라요  ({gold}/{task.cost})";
+            if (task.special && can) _buttonText.text += "  + 증강";
             _fix.interactable = can;
             _fix.targetGraphic.color = can ? Color.white : new Color(0.75f, 0.75f, 0.75f);
             CmtImage.ApplyIcon(_portraitImage, portrait, Color.clear);

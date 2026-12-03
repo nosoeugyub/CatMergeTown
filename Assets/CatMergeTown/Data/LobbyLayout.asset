@@ -351,6 +351,7 @@ MonoBehaviour:
         \uCCAB \uBE75\uC740 \uB124 \uAC70\uC57C."
       scenePosition: {x: 0.25, y: 0.76}
       mapPosition: {x: 0.548484, y: 0.22089456}
+      special: 0
     - taskId: crates
       title: "\uBE75 \uC0C1\uC790 \uC815\uB9AC"
       cost: 8
@@ -360,6 +361,7 @@ MonoBehaviour:
       thanks: "\uC774\uC81C \uB2E4\uC2DC \uBE75\uC744 \uB0B4\uB193\uC744 \uC218 \uC788\uACA0\uC5B4!"
       scenePosition: {x: 0.16, y: 0.37}
       mapPosition: {x: 0.5287898, y: 0.17739537}
+      special: 0
     - taskId: plaza
       title: "\uAD11\uC7A5 \uC794\uD574 \uCE58\uC6B0\uAE30"
       cost: 10
@@ -369,9 +371,10 @@ MonoBehaviour:
       thanks: "\uC878\uC878\uC878\u2026 \uBC14\uB85C \uC774 \uC18C\uB9AC\uC600\uC9C0."
       scenePosition: {x: 0.7, y: 0.5}
       mapPosition: {x: 0.5518401, y: 0.17793038}
+      special: 0
     - taskId: hall
       title: "\uB9C8\uC744 \uD68C\uAD00 \uACE0\uCE58\uAE30"
-      cost: 22
+      cost: 40
       npcId: N04
       story: "\uC5EC\uAE30\uC11C \uC628 \uB9C8\uC744\uC774 \uC794\uCE58\uB97C \uD588\uC9C0.
         \uB2E4\uC2DC \uBD88\uC744 \uCF1C\uACE0 \uC2F6\uAD6C\uBA3C."
@@ -379,6 +382,7 @@ MonoBehaviour:
         \uC794\uCE58\uB97C \uC5F4\uC5B4\uC57C\uACA0\uC5B4!"
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5129551, y: 0.20424391}
+      special: 1
     - taskId: garden
       title: "\uAF43\uBC2D \uAC00\uAFB8\uAE30"
       cost: 10
@@ -388,6 +392,7 @@ MonoBehaviour:
       thanks: "\uBD10, \uB9C8\uC744\uC774 \uC6C3\uB294 \uAC83 \uAC19\uC9C0 \uC54A\uC544?"
       scenePosition: {x: 0.24, y: 0.12}
       mapPosition: {x: 0.6073073, y: 0.17298546}
+      special: 0
     - taskId: carp
       title: "\uBAA9\uACF5\uC18C \uACE0\uCE58\uAE30"
       cost: 16
@@ -397,6 +402,7 @@ MonoBehaviour:
       thanks: "\uD5E4\uD5E4, \uC774\uC81C \uBB50\uB4E0 \uB9CC\uB4E4\uC5B4 \uC904\uAC8C!"
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5840282, y: 0.20424391}
+      special: 0
     - taskId: boat
       title: "\uB3DB\uB2E8\uBC30 \uACE0\uCE58\uAE30"
       cost: 14
@@ -406,6 +412,7 @@ MonoBehaviour:
       thanks: "\uBC14\uB78C\uC744 \uBC1B\uC73C\uB2C8 \uC544\uC9C1 \uC4F8 \uB9CC\uD558\uAD70!"
       scenePosition: {x: 0.84, y: 0.7}
       mapPosition: {x: 0.5688952, y: 0.13118863}
+      special: 0
     - taskId: moka
       title: "\uBAA8\uCE74\uB124 \uACE0\uCE58\uAE30"
       cost: 14
@@ -415,6 +422,7 @@ MonoBehaviour:
       thanks: "\uC774\uC81C \uC5EC\uAE30\uAC00 \uB124 \uC9D1\uC774\uC57C, \uBAA8\uCE74."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.51606715, y: 0.17270984}
+      special: 0
     - taskId: pier
       title: "\uBD80\uB450 \uD310\uC790 \uAE54\uAE30"
       cost: 14
@@ -425,9 +433,10 @@ MonoBehaviour:
         \uAC78\uC138."
       scenePosition: {x: 0.6, y: 0.62}
       mapPosition: {x: 0.548484, y: 0.12622748}
+      special: 0
     - taskId: capt
       title: "\uC120\uC7A5\uC9D1 \uACE0\uCE58\uAE30"
-      cost: 18
+      cost: 36
       npcId: N02
       story: "\uBA3C\uBC14\uB2E4\uC5D0\uC11C \uC774 \uCC3D\uBB38 \uBD88\uBE5B\uC744
         \uBCF4\uACE0 \uB3CC\uC544\uC654\uC5C8\uB124."
@@ -435,6 +444,7 @@ MonoBehaviour:
         \uC218 \uC788\uC9C0."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5809009, y: 0.17270984}
+      special: 1
     residents:
     - sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
       scenePosition: {x: 0.36, y: 0.55}

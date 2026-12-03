@@ -109,8 +109,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(new ItemRef("A", 1), v1.StartItems.Single().Item);
             Assert.AreEqual(2, v1.StartItems.Single().Count);
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1.AugmentThresholds[0].Kind);
-            Assert.AreEqual(AugmentTriggerKind.RestorePct, v1.AugmentThresholds[1].Kind);
-            Assert.AreEqual(50, v1.AugmentThresholds[1].Value);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1.AugmentThresholds[1].Kind);
+            Assert.AreEqual(1, v1.AugmentThresholds[1].Value);
             Assert.AreEqual(AugmentTriggerKind.Entry, db.GetVillage("V02").AugmentThresholds[0].Kind);
 
             var a1 = db.GetAugment("A1");

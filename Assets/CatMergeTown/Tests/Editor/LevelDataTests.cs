@@ -202,26 +202,25 @@ namespace CatMergeTown.Tests
         // ───────── 증강 등장 기준 ─────────
 
         [Test]
-        public void AugmentThresholds_TutorialOrEntry_Then50()
+        public void AugmentThresholds_TutorialOrEntry_ThenSpecials()
         {
             var db = Load();
 
+            // 12-03: 첫 증강(튜토리얼/입장) 1 + 스페셜 가구·특이 건물 수리마다 1 (마을당 스페셜 2)
             var v1 = db.GetVillage("V01").AugmentThresholds;
-            Assert.AreEqual(2, v1.Count, "일반 마을 증강 2회");
+            Assert.AreEqual(3, v1.Count, "첫 증강 1 + 스페셜 2");
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1[0].Kind, "마을 1 = 튜토리얼(주문 1) 후");
             Assert.AreEqual(1, v1[0].Value);
-            Assert.AreEqual(AugmentTriggerKind.RestorePct, v1[1].Kind);
-            Assert.AreEqual(50, v1[1].Value);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[1].Kind);
+            Assert.AreEqual(1, v1[1].Value);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[2].Kind);
+            Assert.AreEqual(2, v1[2].Value);
 
             var v2 = db.GetVillage("V02").AugmentThresholds;
-            Assert.AreEqual(2, v2.Count, "일반 마을 증강 2회");
+            Assert.AreEqual(3, v2.Count, "첫 증강 1 + 스페셜 2");
             Assert.AreEqual(AugmentTriggerKind.Entry, v2[0].Kind, "마을 2 = 입장 직후");
-            Assert.AreEqual(AugmentTriggerKind.RestorePct, v2[1].Kind);
-            Assert.AreEqual(50, v2[1].Value);
-
-            // 레벨 §2·§6: 어떤 순서로 끝내도 두 번째 증강 뒤 필수 주문 2개가 남는다 (동시 주문 2개)
-            foreach (var v in Villages)
-                Assert.AreEqual(2, DataValidator.MinOrdersLeftWhenCrossing(db.GetOrders(v), 50, _config.openOrdersMax), v);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[1].Kind);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[2].Kind);
         }
 
         // ───────── 완료 기준 4: 증강 21행 ─────────
@@ -375,8 +374,8 @@ namespace CatMergeTown.Tests
         [Test]
         public void Validator_LastAugmentTooLate_Reported()
         {
-            // 마을 1 두 번째 증강을 80% 로 올리면 주문 6 완료와 동시에 넘어 남는 주문이 0개
-            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "after_order:1;50", "after_order:1;80");
+            // (예전 복구율 규칙) 마을 1 두 번째 증강을 80% 로 두면 주문 6 완료와 동시에 넘어 남는 주문이 0개
+            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "after_order:1;special:1;special:2", "after_order:1;80");
             var issues = DataValidator.Validate(Load(villages: villages));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.VillagesTable && i.Line == 2 && i.Column == "augment_thresholds"),
                 string.Join("\n", issues));

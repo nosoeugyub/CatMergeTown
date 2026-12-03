@@ -256,6 +256,7 @@ namespace CatMergeTown.Editor
                 foreach (var r in layout.residents)
                     if (r != null) r.frames = LoadFrames(r.npcId);
             layout.guideFrames = LoadFrames(GuideNpcId);
+            ApplySpecialTasks(layout);
 
             var isoDone = new HashSet<string>();
             foreach (var (id, folder, center, width) in IsoVillages)
@@ -351,6 +352,32 @@ namespace CatMergeTown.Editor
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             rt.pivot = new Vector2(0.5f, 0.5f);
             return rt;
+        }
+
+        /// <summary>
+        /// 12-03: 스페셜 가구·특이 건물 (난이도 매우 어려움 = 비싸다). 고치면 랜덤 증강 3택1 (villages.csv special:n).
+        /// 마을당 2개 — 일반 과제보다 2배쯤 비싸게.
+        /// </summary>
+        public static readonly (string villageId, string taskId, int cost)[] SpecialTasks =
+        {
+            ("V01", "hall", 40),
+            ("V01", "capt", 36),
+        };
+
+        public static void ApplySpecialTasks(LobbyLayout layout)
+        {
+            if (layout?.homes == null) return;
+            foreach (var home in layout.homes)
+            {
+                if (home?.tasks == null) continue;
+                foreach (var t in home.tasks)
+                {
+                    if (t == null) continue;
+                    t.special = false;
+                    foreach (var (vid, tid, cost) in SpecialTasks)
+                        if (vid == home.villageId && tid == t.taskId) { t.special = true; t.cost = cost; }
+                }
+            }
         }
 
         public const string GuideNpcId = "N09";

@@ -37,13 +37,14 @@ namespace CatMergeTown.Augments
 
     /// <summary>
     /// 메커닉 M7 증강 등장 시점 (T-015) — 증강 선택 요청 큐.
-    /// 등장 기준은 villages.csv augment_thresholds 에서 읽는다 (예: V01 = after_order:1;50, V02 = entry;50).
+    /// 등장 기준은 villages.csv augment_thresholds 에서 읽는다 (예: V01 = after_order:1;special:1;special:2, V02 = entry;special:1;special:2).
     /// - entry: EnterVillage() (마을 입장 직후, 보드 조작 전) 에 충족.
     /// - after_order:n: 주문 n 납품 직후 충족 (첫 마을 튜토리얼 후).
-    /// - n(%): 복구율이 n 이상이 되는 순간 충족. 각 기준은 마을당 1회만 충족한다.
+    /// - special:n: 섬 홈에서 스페셜 가구·특이 건물(매우 어려움)을 n개째 수리했으면 다음 입장 때 충족 (12-03 결정, 현재 규칙).
+    /// - n(%): 복구율이 n 이상이 되는 순간 충족 (예전 규칙). 각 기준은 마을당 1회만 충족한다.
     /// 한 번에 여러 기준을 넘기면 데이터 순서대로 모두 큐에 넣고 차례대로 연다 (컨셉 §2).
     /// 후보는 요청이 큐 맨 앞이 되어 열릴 때(OpenCurrent) 뽑으므로, 연속 선택의 다음 후보는 앞 선택을 적용한 뒤 뽑힌다 (M7).
-    /// 마을당 선택 횟수 = 기준 개수 (일반 마을 2 = 입장/튜토리얼 1 + 복구율 1).
+    /// 마을당 선택 횟수 = 기준 개수 (= 입장/튜토리얼 1 + 마을의 스페셜 수).
     /// 큐 상태(충족한 기준·처리한 수)는 AugmentService 상태에 같이 저장된다.
     /// </summary>
     public sealed class AugmentTriggerService : IDisposable
@@ -52,6 +53,21 @@ namespace CatMergeTown.Augments
         private readonly OrderService _orders;
         private readonly AugmentService _augments;
         private readonly List<AugmentThreshold> _thresholds;
+
+        /// <summary>
+        /// 마을 ID → 그 마을에서 수리를 마친 스페셜 가구·특이 건물 수 (special:n 기준용, 12-03).
+        /// 섬 홈(LobbyQuestLayer)이 연결한다. 스페셜 수리는 보드 밖(섬 지도)에서 일어나므로
+        /// 다음 보드 입장(EnterVillage) 때 따라잡아 증강 선택을 연다. 연결 전이면 0개로 본다.
+        /// </summary>
+        public static Func<string, int> SpecialRepairCounter;
+
+        /// <summary>이 마을에서 수리를 마친 스페셜 수.</summary>
+        public static int SpecialRepairsDone(string villageId)
+        {
+            if (SpecialRepairCounter == null || string.IsNullOrEmpty(villageId)) return 0;
+            try { return Math.Max(0, SpecialRepairCounter(villageId)); }
+            catch (Exception e) { Debug.LogException(e); return 0; }
+        }
 
         public string VillageId => _augments.VillageId;
 
@@ -118,12 +134,14 @@ namespace CatMergeTown.Augments
         {
             var completed = new HashSet<int>(_orders.Progress.CompletedOrderNos);
             int pct = _orders.Progress.RestorePct;
+            int specials = SpecialRepairsDone(VillageId);
             for (int i = 0; i < _thresholds.Count; i++)
             {
                 var th = _thresholds[i];
                 bool met = th.Kind == AugmentTriggerKind.Entry
                            || (th.Kind == AugmentTriggerKind.AfterOrder && completed.Contains(th.Value))
-                           || (th.Kind == AugmentTriggerKind.RestorePct && pct >= th.Value);
+                           || (th.Kind == AugmentTriggerKind.RestorePct && pct >= th.Value)
+                           || (th.Kind == AugmentTriggerKind.SpecialRepair && specials >= th.Value);
                 if (met) _augments.MarkThresholdTriggered(i);
             }
             RaiseCurrent();

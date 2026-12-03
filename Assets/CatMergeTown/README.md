@@ -80,7 +80,10 @@
 - 계산 도우미: `GameDatabase.RequiredProductions(order)` (= Σ 2^(단계-1)×수량), `GetVillageProductions(village)`, `GetUnlockOrder(village, gen)`.
 - 검증기 레벨 규칙 (`DataValidator.ValidateLevels`): 마을별 복구 기여 합 100, 주문 번호 1부터 연속,
   요구 체인의 생산기가 그 주문 전에 있음(시작 배치 또는 앞 주문 unlock_gen), unlock_gen 중복·시작 배치와 겹침 금지,
-  마지막 복구율 증강을 넘는 순간 남은 필수 주문 ≥ `GameConfig.minOrdersAfterLastAugment`(N=2, 동시 주문 `openOrdersMax` 기준으로 가능한 완료 순서 전부 확인).
+  (복구율 증강 기준이 있을 때만) 마지막 복구율 증강을 넘는 순간 남은 필수 주문 ≥ `GameConfig.minOrdersAfterLastAugment`(N=2, 동시 주문 `openOrdersMax` 기준으로 가능한 완료 순서 전부 확인).
+- 12-03 증강 규칙: 첫 증강(마을 1 튜토리얼 후 / 이후 입장) + 섬 홈 스페셜 가구·특이 건물 수리마다 1개 (`special:n`).
+  스페셜 지정은 `LobbyLayout` 홈 과제의 `special` (셋업 `CatMergeTownLobbySceneSetup.SpecialTasks`: V01 hall·capt).
+  스페셜을 고치면 바로 보드로 들어가고, `AugmentTriggerService.EnterVillage()` 가 `SpecialRepairCounter` 로 수리 수를 따라잡아 3택1 을 연다.
 
 ### 셀 표기
 | 항목 | 표기 | 예 |
@@ -88,7 +91,7 @@
 | 아이템 ID | `체인:단계` | `A:2` (밀가루) |
 | 아이템×수량 (req, start_items) | `체인:단계x수량`, 여러 개는 `;` | `B:2x2;A:3x1` |
 | board_layout | `gen_id` 또는 `gen_id@x,y`, `;` 구분 | `wheat_basket` |
-| augment_thresholds | `entry` / `after_order:n` / 복구율 숫자, `;` 구분 | `after_order:1;50` |
+| augment_thresholds | `entry` / `after_order:n` / `special:n` (스페셜 n개째 수리) / 복구율 숫자(예전), `;` 구분 | `after_order:1;special:1;special:2` |
 | villages.restore_stages | 복구 연출 단계 기준 복구율, 0 시작·100 끝·오름차순, `;` 구분 | `0;40;100` |
 | augments.pool | `village_id` 또는 `fallback` | `V01` |
 | augments.target | bonus_output·cooldown_down·capacity_up = `gen_id`/`*`, extra_recipe = `gen_id>chain_id`, merge_luck = `chain_id`/`*`, return_on_deliver = `chain_id`/`*`/`most_used`, order_discount = `체인:단계`, gold_up·stage_gold_up = `*` | `tool_box>A` |

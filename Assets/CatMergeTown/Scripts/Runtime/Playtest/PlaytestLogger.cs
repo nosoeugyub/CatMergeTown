@@ -400,6 +400,7 @@ namespace CatMergeTown.Playtest
             {
                 case AugmentTriggerKind.Entry: return "entry";
                 case AugmentTriggerKind.AfterOrder: return "after_order:" + t.Value;
+                case AugmentTriggerKind.SpecialRepair: return "special:" + t.Value;
                 default: return t.Value + "%";
             }
         }

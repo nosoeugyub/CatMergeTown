@@ -119,11 +119,17 @@ namespace CatMergeTown.Data
         /// <summary>특정 주문 완료 직후 (첫 마을 튜토리얼 후).</summary>
         AfterOrder,
 
-        /// <summary>복구율 n% 도달.</summary>
+        /// <summary>복구율 n% 도달 (12-03 이전 규칙 — 섬 홈 구조에선 쓰지 않는다).</summary>
         RestorePct,
+
+        /// <summary>
+        /// 이 마을의 스페셜 가구·특이 건물(난이도 매우 어려움)을 n개째 수리 완료 (12-03 결정).
+        /// 수리할 때마다 랜덤 증강 3택1 이 뜬다.
+        /// </summary>
+        SpecialRepair,
     }
 
-    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "50".</summary>
+    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "special:1" | "50".</summary>
     public struct AugmentThreshold
     {
         public AugmentTriggerKind Kind;
@@ -145,6 +151,14 @@ namespace CatMergeTown.Data
                 if (!int.TryParse(text.Substring(after.Length), NumberStyles.Integer,
                         CultureInfo.InvariantCulture, out int no)) return false;
                 value = new AugmentThreshold { Kind = AugmentTriggerKind.AfterOrder, Value = no };
+                return true;
+            }
+            const string special = "special:";
+            if (text.StartsWith(special, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!int.TryParse(text.Substring(special.Length), NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out int k)) return false;
+                value = new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = k };
                 return true;
             }
             if (int.TryParse(text.TrimEnd('%'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pct))

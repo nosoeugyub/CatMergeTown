@@ -166,7 +166,7 @@ namespace CatMergeTown.Playtest
             }
             sb.AppendLine();
             sb.AppendLine($"- 자동 판정: {Verdict(run.PassOrderSequences)} — 두 순서가 다름={run.OrderSequencesDiffer}, " +
-                          $"두 번째 증강 뒤 남은 필수 주문이 모두 {run.MinOrdersAfterLastAugment}개");
+                          "주문만으로는 증강 1회 (12-03: 복구율 증강 없음, 스페셜 수리 증강은 섬 홈에서)");
             return sb.ToString();
         }
 
@@ -212,10 +212,13 @@ namespace CatMergeTown.Playtest
 
         public bool OrderSequencesDiffer => !OrderLowestFirst.CompletionOrder.SequenceEqual(OrderHighestFirst.CompletionOrder);
 
+        /// <summary>
+        /// 12-03: 복구율 증강이 없어져, 보드 주문만으로는 어떤 순서든 튜토리얼 후 증강 1회만 열린다
+        /// (나머지 증강은 섬 홈 스페셜 수리 → 다음 보드 입장 때).
+        /// </summary>
         public bool PassOrderSequences =>
             OrderSequencesDiffer &&
-            new[] { OrderLowestFirst, OrderHighestFirst }.All(r =>
-                r.Completed && r.AugmentTriggers.Count == 2 && r.AugmentTriggers[1].RemainingOrders == MinOrdersAfterLastAugment);
+            new[] { OrderLowestFirst, OrderHighestFirst }.All(r => r.Completed && r.AugmentTriggers.Count == 1);
 
         public bool PassEfficiency => EfficiencyMain.SpecProductions > 0 && EfficiencyMain.ReductionVsSpec >= 0.10;
 

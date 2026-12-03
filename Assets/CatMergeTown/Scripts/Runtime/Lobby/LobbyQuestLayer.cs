@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CatMergeTown.Ads;
+using CatMergeTown.Augments;
 using CatMergeTown.Economy;
 using CatMergeTown.UI;
 using TMPro;
@@ -48,6 +49,7 @@ namespace CatMergeTown.Lobby
             if (_story == null) _story = gameObject.AddComponent<QuestStoryView>();
             _story.Init(lobby);
             _lobby.QuestLock = () => _story != null && _story.IsPlaying;
+            AugmentTriggerService.SpecialRepairCounter = v => SpecialDoneCount(Layout, v);
             _lobby.Shown += Rebuild;
             if (_lobby.IsShown) Rebuild();
         }
@@ -123,6 +125,17 @@ namespace CatMergeTown.Lobby
         /// <summary>이 마을 홈 과제 중 복구한 수 (섬 위 마을 그림 단계에 쓴다).</summary>
         public static int DoneCount(string vid) => string.IsNullOrEmpty(vid) ? 0 : Done(vid).Count;
 
+        /// <summary>이 마을에서 고친 스페셜 가구·특이 건물 수 (증강 기준 special:n, 12-03).</summary>
+        public static int SpecialDoneCount(LobbyLayout layout, string vid)
+        {
+            var home = layout != null ? layout.GetHome(vid) : null;
+            if (home?.tasks == null) return 0;
+            var done = Done(vid);
+            int n = 0;
+            foreach (var t in home.tasks) if (t != null && t.special && done.Contains(t.taskId)) n++;
+            return n;
+        }
+
         /// <summary>그 마을 홈 과제를 끝냈는지 (복구 오브젝트 그림 교체용).</summary>
         public static bool IsDone(string vid, string taskId) =>
             !string.IsNullOrEmpty(vid) && !string.IsNullOrEmpty(taskId) && Done(vid).Contains(taskId);
@@ -170,6 +183,8 @@ namespace CatMergeTown.Lobby
                 {
                     _builtFor = null;
                     Rebuild();
+                    // 스페셜을 고치면 바로 보드로 → 입장 때 special:n 기준을 따라잡아 증강 3택1 이 열린다 (12-03)
+                    if (task.special && vid == _lobby.CurrentVillageId) _lobby.OpenMerge();
                 });
                 ApplyInputLock();
             });
@@ -223,7 +238,7 @@ namespace CatMergeTown.Lobby
                 _coins.Add(coin);
                 var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.13f, 0.12f), new Vector2(0.87f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
-                var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.title, 24, Color.white);
+                var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.DisplayTitle, 24, Color.white);
                 title.fontStyle = FontStyles.Bold;
                 CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
                 _bubbles.Add((rt, bg, label, t));
