@@ -69,42 +69,161 @@ MonoBehaviour:
     villageId: V01
     mapPosition: {x: 0.5327409, y: 0.18486951}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 977833d9807a36c46a2d442ddadb7e68, type: 3}
+    - {fileID: 21300000, guid: 6d6a483be19e8ba4b8b8a029190de862, type: 3}
+    - {fileID: 21300000, guid: 9ee226c2a4ed78a49b1542dd73ee25ec, type: 3}
+    - {fileID: 21300000, guid: 394d8a6c1b2a7454e9e40cf7adf28951, type: 3}
+    - {fileID: 21300000, guid: 430615d4d3fa40a48b69da418e084df2, type: 3}
+    - {fileID: 21300000, guid: fee78c58cf979b748aa9162e14ca1e66, type: 3}
+    - {fileID: 21300000, guid: 4b259e93b80702847be0924e8f285732, type: 3}
+    - {fileID: 21300000, guid: b06438e0a52d4714f8af937cd6f5a534, type: 3}
+    - {fileID: 21300000, guid: 0fdee4d92bd506f47acd311e27d961f2, type: 3}
+    - {fileID: 21300000, guid: 6bc492ed4db0eed48b66d90be6c5163b, type: 3}
+    - {fileID: 21300000, guid: d4bebdebd438c8542a5eddf91df3dce4, type: 3}
+    - {fileID: 21300000, guid: 0488c1e13d61e5347a6549de9c8124ba, type: 3}
   - npcId: N02
     sprite: {fileID: 21300000, guid: 30a81f7c424adf4439486f1bc2971512, type: 3}
     villageId: V01
     mapPosition: {x: 0.5680562, y: 0.14281327}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: ba892e424712dbd45b0484b599f4519a, type: 3}
+    - {fileID: 21300000, guid: ba97aaa436d8d4b41a4ac3b4eecd1a1e, type: 3}
+    - {fileID: 21300000, guid: 6b6e5fa9b7ba1ac4daf7ea65af5d69f3, type: 3}
+    - {fileID: 21300000, guid: 8047581b06938ec418016e8ed2f5e9f6, type: 3}
+    - {fileID: 21300000, guid: 42c769f4869fc8f4dbc9e2b219fb6f4a, type: 3}
+    - {fileID: 21300000, guid: d3152068a07c97c4891395b0701d011f, type: 3}
+    - {fileID: 21300000, guid: 9c9d462bbf293704ebe71ff589ab11ad, type: 3}
+    - {fileID: 21300000, guid: f0d14f94d49fa8342a2f8b64f7722ea7, type: 3}
+    - {fileID: 21300000, guid: b5a873b5e1b6a9442ab09bf83918d2c2, type: 3}
+    - {fileID: 21300000, guid: 7ec83d95efcea6e47b70d0c744335cc9, type: 3}
+    - {fileID: 21300000, guid: da21949c1dd7f164b98b421034fa0c3c, type: 3}
+    - {fileID: 21300000, guid: e343d6fe6d5895a499e027969da22690, type: 3}
   - npcId: N03
     sprite: {fileID: 21300000, guid: e1d3953fc2c80264a99a91e004526d05, type: 3}
     villageId: V01
     mapPosition: {x: 0.5699326, y: 0.17381231}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 38cc5d479edeca84db35bd0171fb0167, type: 3}
+    - {fileID: 21300000, guid: f107cdda344399f48a0eb22e4ec6f1f6, type: 3}
+    - {fileID: 21300000, guid: 2288bb2706eb178498af74b8e4d60514, type: 3}
+    - {fileID: 21300000, guid: 79a157f87348a1d4c8b0d58ab52fe4c2, type: 3}
+    - {fileID: 21300000, guid: ec0e5bfa8fd5d1f47b4ad3f7cce958a2, type: 3}
+    - {fileID: 21300000, guid: 375af4de86f994b419e1dc0dc0ca8b42, type: 3}
+    - {fileID: 21300000, guid: d238e6814bd11844c8c46875db32c947, type: 3}
+    - {fileID: 21300000, guid: e5d951cfbc2e3f743b81739ad5af4799, type: 3}
+    - {fileID: 21300000, guid: 704568f936bb14d488de2e897f7d8da6, type: 3}
+    - {fileID: 21300000, guid: ad6371c125b891b428d248a789ef9508, type: 3}
+    - {fileID: 21300000, guid: 2824c9cd8639d9642bd72622ad3de06f, type: 3}
+    - {fileID: 21300000, guid: 3676d30841fb9be418d714a8346a1300, type: 3}
   - npcId: N04
     sprite: {fileID: 21300000, guid: f993c9b9bfe2dc14eb78e80a7d754d5d, type: 3}
     villageId: V01
     mapPosition: {x: 0.49803576, y: 0.17345564}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 0e9720537847c3640a47be36628dcec8, type: 3}
+    - {fileID: 21300000, guid: cd4fe9fc320a08a49ba0683d8dfbe15b, type: 3}
+    - {fileID: 21300000, guid: ad67871eafec2b049b55fa71649e0840, type: 3}
+    - {fileID: 21300000, guid: d7f2c1644548b334a9a35e2f10fec668, type: 3}
+    - {fileID: 21300000, guid: b251a98875355bc409e38d76fe944072, type: 3}
+    - {fileID: 21300000, guid: d86d788900e77ae42ae940630b37f8c2, type: 3}
+    - {fileID: 21300000, guid: a0754eb93c47ed747985db4e7861b824, type: 3}
+    - {fileID: 21300000, guid: c736b816b3ddf7d4b9e3bc0ede466144, type: 3}
+    - {fileID: 21300000, guid: 663f7a5361f18a34a8dd322b0409834b, type: 3}
+    - {fileID: 21300000, guid: c2b7eea0fde91a64b9685761d9e878b2, type: 3}
+    - {fileID: 21300000, guid: 477371c2492925f48b73059a71a617b6, type: 3}
+    - {fileID: 21300000, guid: cebd3534a1b04324ebea396749df0917, type: 3}
   - npcId: N05
     sprite: {fileID: 21300000, guid: 47e9ceb409003294bab3d47c5f6b7eb1, type: 3}
     villageId: V02
     mapPosition: {x: 0.2286, y: 0.2093}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: b7923fd07f691a147a4c2f42f28e8b27, type: 3}
+    - {fileID: 21300000, guid: 25a8f4047972cda49b653c27dc8fb4dd, type: 3}
+    - {fileID: 21300000, guid: 383ab0a2518def74283e7cff698a3c79, type: 3}
+    - {fileID: 21300000, guid: 14124f0caed879d4d8255d4bd0ed86af, type: 3}
+    - {fileID: 21300000, guid: 6030be09c20cb3a45aa525728f45db52, type: 3}
+    - {fileID: 21300000, guid: 468e81df52050724083aab171ad33dba, type: 3}
+    - {fileID: 21300000, guid: 88849a3804321844abc47087052db2c1, type: 3}
+    - {fileID: 21300000, guid: f716adf0d8fa6104e9f02ae929cdff01, type: 3}
+    - {fileID: 21300000, guid: 3ef6bf38d3ec2064c8838a8ea958d5ce, type: 3}
+    - {fileID: 21300000, guid: a23dc698858c40d4fa83f97a3daa7979, type: 3}
+    - {fileID: 21300000, guid: bfa0e867e2bd0214ca41c04c78ee8d18, type: 3}
+    - {fileID: 21300000, guid: 9894f6fc5de9dc449a57dec583b7b09c, type: 3}
   - npcId: N06
     sprite: {fileID: 21300000, guid: f3caacbb0ca1a8948969db8296bee4b4, type: 3}
     villageId: V02
     mapPosition: {x: 0.2878, y: 0.1801}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 215500450e9638d418d72b023d8a9a64, type: 3}
+    - {fileID: 21300000, guid: 40d66095cd96eea4887b4c4ecc4ac636, type: 3}
+    - {fileID: 21300000, guid: 5724d4c89fcb682449abdb0a4acd397f, type: 3}
+    - {fileID: 21300000, guid: 331bd1c9d23aa3544852bb4b0cda0e82, type: 3}
+    - {fileID: 21300000, guid: f6d3851fffd72d246aa1f48d43499cec, type: 3}
+    - {fileID: 21300000, guid: 24d3e166e263fcd448eeaf2faf2ba151, type: 3}
+    - {fileID: 21300000, guid: c36fbb0067b9b7c4eafe16f74be75bc6, type: 3}
+    - {fileID: 21300000, guid: 2254c1587e5eefc4488d3eb616ecc8a8, type: 3}
+    - {fileID: 21300000, guid: 69db1ca591335c044b0b895d212c4522, type: 3}
+    - {fileID: 21300000, guid: 2cddc41050bd37e48a6910dc8d07f450, type: 3}
+    - {fileID: 21300000, guid: f378164a15810e54a85ca8884fda8a7b, type: 3}
+    - {fileID: 21300000, guid: 4b085cad0125fad469f589a3a96618ad, type: 3}
   - npcId: N07
     sprite: {fileID: 21300000, guid: ee043914eaa17b540aa2a096134acdba, type: 3}
     villageId: V02
     mapPosition: {x: 0.2261, y: 0.1786}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 46647eaa99ac19149a9d1f730b81347a, type: 3}
+    - {fileID: 21300000, guid: eba3d7443266c684c8b8292d3f02c44a, type: 3}
+    - {fileID: 21300000, guid: 6220caeea82fd1f4185ef20414e39741, type: 3}
+    - {fileID: 21300000, guid: 964b9954b8f09c94099ec905533d4296, type: 3}
+    - {fileID: 21300000, guid: 26a1ebf806c4b7d43ab2da6aa2c833b3, type: 3}
+    - {fileID: 21300000, guid: ed779a19e208ddc4390a36073f6ada16, type: 3}
+    - {fileID: 21300000, guid: bab37a221fdf16f45ba0fa41d2488ba0, type: 3}
+    - {fileID: 21300000, guid: d8f733c7d15e0b749a2382b11fa8aaa7, type: 3}
+    - {fileID: 21300000, guid: 9dd018e42bb3e26439925d474564b164, type: 3}
+    - {fileID: 21300000, guid: 4de5f893ddf9d5f49baef3c4c32d2bfd, type: 3}
+    - {fileID: 21300000, guid: 830f002c15009274fb0e8efa71f4b188, type: 3}
+    - {fileID: 21300000, guid: 99bc34d0bd649424191f0136c84ad6ae, type: 3}
   - npcId: N08
     sprite: {fileID: 21300000, guid: 235dbba98199e8242a9fdf30229703ae, type: 3}
     villageId: V02
     mapPosition: {x: 0.2506, y: 0.1674}
     wander: 0
+    frames:
+    - {fileID: 21300000, guid: 6d7698e438f47c74b9155b8dce1ccc4e, type: 3}
+    - {fileID: 21300000, guid: 1b828f29ac5222f46b83c73b1e76dae1, type: 3}
+    - {fileID: 21300000, guid: 08ffd5b7a2fc5324e840896e7441231d, type: 3}
+    - {fileID: 21300000, guid: e0e4e506bd85f1b479a1c339484a9112, type: 3}
+    - {fileID: 21300000, guid: 6d2ad64159c48fe40b3be07ac57594da, type: 3}
+    - {fileID: 21300000, guid: 8a8b605cf9f627a44ad3016564c9924f, type: 3}
+    - {fileID: 21300000, guid: 79a3ac097fc9ba24b9312f2b3ccf24b0, type: 3}
+    - {fileID: 21300000, guid: f8ad81066fde52644a70b13148c43afb, type: 3}
+    - {fileID: 21300000, guid: 29704e3f98c0fb84aa99a3de08f67ee8, type: 3}
+    - {fileID: 21300000, guid: 015334e3c1ac37b419c8745bbcf03b6f, type: 3}
+    - {fileID: 21300000, guid: 9bc0dfa51f579d64f86fe99b3ee2b037, type: 3}
+    - {fileID: 21300000, guid: 47b68dc7bd2b89e4da65b79b68dd29c5, type: 3}
   standeeHeight: 0.012176541
+  guideFrames:
+  - {fileID: 21300000, guid: ae2e245ecb6c67c42a6fb14b0ca7c419, type: 3}
+  - {fileID: 21300000, guid: 851a10d94de5078458bbba5ee6383357, type: 3}
+  - {fileID: 21300000, guid: cd0686f90bcd9e74da943f67ad4ea5a2, type: 3}
+  - {fileID: 21300000, guid: e07b91c53fe5aee4bb0ec90e5ef77701, type: 3}
+  - {fileID: 21300000, guid: 3702056a285433a4bab9836267523c51, type: 3}
+  - {fileID: 21300000, guid: 35db95b515bcb7344a99ff9b39f1c71c, type: 3}
+  - {fileID: 21300000, guid: 0b5ca8bb61bd7bb418570f62a135ab77, type: 3}
+  - {fileID: 21300000, guid: 146b21823a047e74fa86866f9af0b341, type: 3}
+  - {fileID: 21300000, guid: 869d9117dd35b4843913a41c02c02645, type: 3}
+  - {fileID: 21300000, guid: 180b993794f75dc4989d17681d1eb7c0, type: 3}
+  - {fileID: 21300000, guid: 8f58a38528310f44ca84847499344fdd, type: 3}
+  - {fileID: 21300000, guid: b74b1932d78350a449939eda5b27e164, type: 3}
+  residentFps: 10
+  residentFootFrac: 0.1
   villageArts:
   - villageId: V01
     stages:

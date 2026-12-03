@@ -250,6 +250,12 @@ namespace CatMergeTown.Editor
                 foreach (var r in layout.residents)
                     if (r != null) r.wander = 0f;
 
+            // 12-03: 3D 렌더 동작 프레임 (Tools/Blender/residents_iso.py → Art/Characters/Anim/Nxx/anim_Nxx_00.png …)
+            if (layout.residents != null)
+                foreach (var r in layout.residents)
+                    if (r != null) r.frames = LoadFrames(r.npcId);
+            layout.guideFrames = LoadFrames(GuideNpcId);
+
             var isoDone = new HashSet<string>();
             foreach (var (id, folder, center, width) in IsoVillages)
                 if (ApplyIsoVillage(layout, id, folder, center, width, relink)) isoDone.Add(id);
@@ -344,6 +350,30 @@ namespace CatMergeTown.Editor
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             rt.pivot = new Vector2(0.5f, 0.5f);
             return rt;
+        }
+
+        public const string GuideNpcId = "N09";
+        public const string AnimFolder = ArtRoot + "Characters/Anim";
+
+        /// <summary>주민 동작 프레임 (Art/Characters/Anim/&lt;id&gt;/anim_&lt;id&gt;_NN.png, 번호 순). 없으면 빈 목록 → 스탠딩 한 장.</summary>
+        public static List<Sprite> LoadFrames(string npcId)
+        {
+            var list = new List<Sprite>();
+            string folder = AnimFolder + "/" + npcId;
+            if (string.IsNullOrEmpty(npcId) || !AssetDatabase.IsValidFolder(folder)) return list;
+            var paths = new List<string>();
+            foreach (var g in AssetDatabase.FindAssets("t:Sprite", new[] { folder }))
+            {
+                var p = AssetDatabase.GUIDToAssetPath(g);
+                if (System.IO.Path.GetFileName(p).StartsWith("anim_" + npcId + "_")) paths.Add(p);
+            }
+            paths.Sort(StringComparer.Ordinal);
+            foreach (var p in paths)
+            {
+                var s = AssetDatabase.LoadAssetAtPath<Sprite>(p);
+                if (s != null) list.Add(s);
+            }
+            return list;
         }
 
         /// <summary>

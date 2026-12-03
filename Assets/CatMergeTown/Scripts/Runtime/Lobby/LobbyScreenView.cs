@@ -63,8 +63,11 @@ namespace CatMergeTown.Lobby
             public float Wander;       // 지도 너비 비율
             public float Phase;
             public float HeightScale = 1f;
+            public Image Img;
+            public List<Sprite> Frames; // 3D 렌더 동작 프레임 (없으면 한 장 + 숨쉬기)
         }
         private readonly List<Standee> _standees = new List<Standee>();
+        private RectTransform _standeeLayer;
         private readonly List<(LobbyLayout.VillageArt art, Image image)> _villageArts = new List<(LobbyLayout.VillageArt, Image)>();
         private readonly List<(string villageId, LobbyLayout.VillageObjectArt obj, Image image)> _villageObjects = new List<(string, LobbyLayout.VillageObjectArt, Image)>();
 
@@ -331,6 +334,8 @@ namespace CatMergeTown.Lobby
 
         /// <summary>지도 그림 RectTransform (T-049 레이아웃 확인용, BuildUi 전에는 null).</summary>
         public RectTransform MapRect => _mapContent;
+        /// <summary>섬 위 주민·나비가 사는 중첩 캔버스 (동작 프레임을 바꿔도 큰 지도 캔버스를 다시 그리지 않게).</summary>
+        public RectTransform StandeeLayer => _standeeLayer;
 
         /// <summary>로비 화면 루트 (퀘스트 층이 버튼·골드를 붙인다).</summary>
         public RectTransform RootRect => _root;
@@ -496,7 +501,7 @@ namespace CatMergeTown.Lobby
         }
 
         /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 좌우로 천천히 거닐며 걷는 방향을 바라본다.</summary>
-        private void AnimateStandees(float t)
+        public void AnimateStandees(float t)
         {
             if (_mapContent == null || !IsShown) return;
             float mapW = _mapContent.sizeDelta.x;
@@ -507,7 +512,13 @@ namespace CatMergeTown.Lobby
                 float x = st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
                 float hop = st.Wander > 0f ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
                 st.Rt.anchoredPosition = new Vector2(x, hop);
-                float breathe = 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f;
+                bool animated = st.Frames != null && st.Frames.Count > 1;
+                if (animated && st.Img != null)
+                {
+                    var frame = st.Frames[FrameIndex(t, st.Phase, layout != null ? layout.residentFps : 10f, st.Frames.Count)];
+                    if (frame != null && st.Img.sprite != frame) st.Img.sprite = frame;
+                }
+                float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다
                 float face = st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
                 st.Rt.localScale = new Vector3(face * (2f - breathe), breathe, 1f);
             }
@@ -565,19 +576,41 @@ namespace CatMergeTown.Lobby
             }
         }
 
-        /// <summary>LobbyLayout.residents 를 섬 위에 세운다 (그림은 Addressables 캐릭터 주소).</summary>
+        /// <summary>동작 프레임 번호: 초당 fps 장, 주민마다 phase 만큼 어긋나게 (모두 같은 순간에 같은 동작을 하지 않게).</summary>
+        public static int FrameIndex(float time, float phase, float fps, int count)
+        {
+            if (count <= 0) return 0;
+            int i = Mathf.FloorToInt((time + phase) * Mathf.Max(1f, fps));
+            return ((i % count) + count) % count;
+        }
+
+        /// <summary>주민·나비 층: 지도 위 중첩 캔버스 (정렬은 부모를 따르고 다시 그리기만 따로).</summary>
+        private RectTransform EnsureStandeeLayer()
+        {
+            if (_standeeLayer != null) return _standeeLayer;
+            _standeeLayer = AdUi.Stretch("Standees", _mapContent);
+            var c = _standeeLayer.gameObject.AddComponent<Canvas>();
+            var parentCanvas = _mapContent.GetComponentInParent<Canvas>();
+            if (parentCanvas != null) c.additionalShaderChannels = parentCanvas.rootCanvas.additionalShaderChannels; // 글자 외곽선 채널
+            _standeeLayer.gameObject.AddComponent<GraphicRaycaster>(); // 나비 말풍선 누르기
+            return _standeeLayer;
+        }
+
+        /// <summary>LobbyLayout.residents 를 섬 위에 세운다. 동작 프레임(3D 렌더)이 있으면 그걸 돌리고, 없으면 스탠딩 한 장.</summary>
         private void BuildResidents()
         {
+            var layer = EnsureStandeeLayer();
             if (layout == null || layout.residents == null) return;
             int i = 0;
             foreach (var r in layout.residents)
             {
                 if (r == null || string.IsNullOrEmpty(r.npcId)) continue;
-                var rt = AdUi.Rect("Resident_" + r.npcId, _mapContent, r.mapPosition, r.mapPosition);
-                rt.pivot = new Vector2(0.5f, 0f);
-                var img = CmtImage.CreateIconImage(rt, r.sprite, new Color(0f, 0f, 0f, 0f)); // 섬 위 주민 그림
+                bool animated = r.frames != null && r.frames.Count > 0 && r.frames[0] != null;
+                var rt = AdUi.Rect("Resident_" + r.npcId, layer, r.mapPosition, r.mapPosition);
+                rt.pivot = new Vector2(0.5f, animated ? layout.residentFootFrac : 0f); // 발끝이 자리
+                var img = CmtImage.CreateIconImage(rt, animated ? r.frames[0] : r.sprite, new Color(0f, 0f, 0f, 0f)); // 섬 위 주민 그림
                 img.raycastTarget = false;
-                _standees.Add(new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, Phase = 1.3f * i++ });
+                _standees.Add(new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null });
             }
         }
 
@@ -753,13 +786,22 @@ namespace CatMergeTown.Lobby
             RectTransform guide;
             if (guideOnMap)
             {
-                guide = AdUi.Rect("Guide", _mapContent, layout.guideMapPosition, layout.guideMapPosition);
+                guide = AdUi.Rect("Guide", EnsureStandeeLayer(), layout.guideMapPosition, layout.guideMapPosition);
                 guide.pivot = new Vector2(0.5f, 0f); // 발 위치
                 _standees.Add(new Standee { Rt = guide, VillageId = null, Wander = 0f, Phase = 0.7f, HeightScale = 1f }); // 12-02: 마을 건물과 비율을 맞춰 주민과 같은 키
             }
             else guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
-            var guideImg = CmtImage.CreateIconImage(guide, layout != null ? layout.guideSprite : null, new Color(0.3f, 0.3f, 0.3f, 0.8f));
+            bool guideAnimated = guideOnMap && layout.guideFrames != null && layout.guideFrames.Count > 0 && layout.guideFrames[0] != null;
+            var guideImg = CmtImage.CreateIconImage(guide, guideAnimated ? layout.guideFrames[0] : layout != null ? layout.guideSprite : null,
+                new Color(0.3f, 0.3f, 0.3f, 0.8f));
             guideImg.raycastTarget = false;
+            if (guideAnimated)
+            {
+                guide.pivot = new Vector2(0.5f, layout.residentFootFrac);
+                var st = _standees[_standees.Count - 1];
+                st.Img = guideImg;
+                st.Frames = layout.guideFrames;
+            }
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
             CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);

@@ -24,6 +24,14 @@ namespace CatMergeTown.Lobby
         private GoldWallet _gold;
         private readonly List<(RectTransform rt, Image bg, TMP_Text label, LobbyLayout.HomeTask task)> _bubbles =
             new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
+        private readonly List<RectTransform> _coins = new List<RectTransform>();
+        private RectTransform _bubbleLayer;
+
+        /// <summary>
+        /// 퀘스트 말풍선만 담는 자체 캔버스 (12-03 폰 깜빡임 수정). 지도(8192 그림)와 같은 캔버스에 있으면
+        /// 말풍선이 움직일 때마다 지도 캔버스 전체를 다시 만든다. 지도 내용(MapRect)을 그대로 덮어 같은 좌표를 쓴다.
+        /// </summary>
+        public RectTransform BubbleLayer => _bubbleLayer;
         private string _builtFor;
         private QuestStoryView _story;
 
@@ -81,6 +89,8 @@ namespace CatMergeTown.Lobby
             {
                 foreach (var b in _bubbles) if (b.rt != null) Destroy(b.rt.gameObject);
                 _bubbles.Clear();
+                _coins.Clear();
+                map = EnsureBubbleLayer(map);
                 _builtFor = key;
                 foreach (var v in villages) BuildBubbles(map, v, Layout.GetHome(v));
             }
@@ -208,8 +218,9 @@ namespace CatMergeTown.Lobby
                 btn.targetGraphic = bg;
                 var task = t;
                 btn.onClick.AddListener(() => OpenStory(vid, task));
-                CmtImage.CreateIconImage(AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f)),
-                    CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
+                var coin = AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f));
+                CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
+                _coins.Add(coin);
                 var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.13f, 0.12f), new Vector2(0.87f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
                 var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.title, 24, Color.white);
@@ -264,12 +275,48 @@ namespace CatMergeTown.Lobby
             if (MergeButton != null) MergeButton.interactable = _lobby == null || !_lobby.IsMergeLocked;
         }
 
+        /// <summary>코인이 통통 튀는 주기(초)와 높이(캔버스 단위).</summary>
+        public const float CoinHopPeriod = 2.4f, CoinHopHeight = 10f;
+
+        /// <summary>
+        /// 12-03: 말풍선 전체를 매 프레임 키웠다 줄이면(이전 숨쉬기) 글자(TMP)·9칸 테두리가 매 프레임 다시 계산돼 폰에서 깜빡여 보였다.
+        /// 이제 말풍선은 가만히 두고 코인만 주기마다 한 번 통통 튄다 (정수 단위로 옮겨 글자가 떨리지 않는다).
+        /// </summary>
+        public static float CoinHopOffset(float time, int index)
+        {
+            float local = Mathf.Repeat(time + index * 0.37f, CoinHopPeriod);
+            const float hop = 0.45f;
+            if (local > hop) return 0f;
+            return Mathf.Round(Mathf.Sin(local / hop * Mathf.PI) * CoinHopHeight);
+        }
+
         private void Update()
         {
             if (_lobby == null || !_lobby.IsShown) return;
             float t = Time.unscaledTime;
-            foreach (var b in _bubbles)
-                if (b.rt != null && b.label != null) b.rt.localScale = Vector3.one * (1f + Mathf.Sin(t * 3f + b.rt.GetInstanceID()) * 0.03f);
+            for (int i = 0; i < _coins.Count; i++)
+            {
+                var c = _coins[i];
+                if (c == null) continue;
+                var p = new Vector2(0f, CoinHopOffset(t, i));
+                if (c.anchoredPosition != p) c.anchoredPosition = p; // 바뀔 때만 (멈춰 있는 동안은 다시 그리지 않음)
+            }
+        }
+
+        private RectTransform EnsureBubbleLayer(RectTransform map)
+        {
+            if (_bubbleLayer != null && _bubbleLayer.parent == map)
+            {
+                _bubbleLayer.SetAsLastSibling();
+                return _bubbleLayer;
+            }
+            _bubbleLayer = AdUi.Stretch("QuestBubbles", map);
+            var c = _bubbleLayer.gameObject.AddComponent<Canvas>(); // 중첩 캔버스: 정렬은 부모를 따르고 다시 그리기만 따로
+            var parentCanvas = map.GetComponentInParent<Canvas>();
+            if (parentCanvas != null) c.additionalShaderChannels = parentCanvas.rootCanvas.additionalShaderChannels; // 글자 외곽선 채널
+            _bubbleLayer.gameObject.AddComponent<GraphicRaycaster>(); // 말풍선 버튼 누르기
+            _bubbleLayer.SetAsLastSibling();
+            return _bubbleLayer;
         }
 
         // ───────── [머지]·골드 ─────────

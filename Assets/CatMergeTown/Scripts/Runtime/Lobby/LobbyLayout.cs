@@ -59,6 +59,8 @@ namespace CatMergeTown.Lobby
             public Vector2 mapPosition;
             [Tooltip("좌우로 거니는 폭 (지도 너비 비율). 0 = 자기 건물 앞에 가만히 서서 숨쉬기만 (12-02 기본)")]
             public float wander = 0f;
+            [Tooltip("3D 렌더 동작 프레임 (Art/Characters/Anim/Nxx, 12-03). 있으면 sprite 대신 이걸 돌려 보여 준다")]
+            public List<Sprite> frames = new List<Sprite>();
         }
 
         [Header("섬 주민 (가십하버 홈처럼 섬 위에서 생활하는 모습)")]
@@ -66,6 +68,13 @@ namespace CatMergeTown.Lobby
 
         [Tooltip("섬 위 캐릭터(나비·주민) 키 = 지도 너비 × 이 값")]
         [Range(0.01f, 0.2f)] public float standeeHeight = 0.05f;
+
+        [Tooltip("섬 위 나비 동작 프레임 (Art/Characters/Anim/N09). 비어 있으면 guideSprite 한 장")]
+        public List<Sprite> guideFrames = new List<Sprite>();
+        [Tooltip("동작 프레임 재생 속도 (초당 장 수). Tools/Blender/residents_iso.py FPS 와 같게")]
+        [Min(1f)] public float residentFps = 10f;
+        [Tooltip("동작 프레임 그림에서 발끝 높이 (그림 아래에서 비율). residents_iso.py FOOT_FRAC 과 같게")]
+        [Range(0f, 0.5f)] public float residentFootFrac = 0.10f;
 
         // ───────── 마을 홈 (가십하버 홈처럼: 마을 장면 + 복구 퀘스트 + [머지] 버튼) ─────────
 

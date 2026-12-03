@@ -181,8 +181,8 @@ namespace CatMergeTown.Tests
             if (guideOnMap)
             {
                 // 나비·말풍선은 섬 위(지도 안)에 서 있어 지도와 함께 움직인다 → 화면 안전 영역 고정 검사 대상이 아니다
-                Assert.IsNotNull(l.Find("MapViewport/MapContent/Guide"), "섬 위 나비");
-                Assert.IsNotNull(l.Find("MapViewport/MapContent/Guide/Bubble"), "나비 머리 위 말풍선");
+                Assert.IsNotNull(l.Find("MapViewport/MapContent/Standees/Guide"), "섬 위 나비");
+                Assert.IsNotNull(l.Find("MapViewport/MapContent/Standees/Guide/Bubble"), "나비 머리 위 말풍선");
                 AssertInsideSafeAndApart(s, "로비 (다음 마을 준비 중)", ("ComingSoon", Find(l, "ComingSoon")));
             }
             else
