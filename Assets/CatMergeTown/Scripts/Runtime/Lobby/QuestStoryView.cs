@@ -15,6 +15,9 @@ namespace CatMergeTown.Lobby
     /// </summary>
     public sealed class QuestStoryView : MonoBehaviour
     {
+        /// <summary>사연·고맙다는 말 글자 크기 (12-04 T-111: 30 → 38).</summary>
+        public const int StoryFontSize = 38;
+
         private const float CameraSec = 0.45f, HammerSec = 1.1f, ThanksSec = 2.6f;
 
         private LobbyScreenView _lobby;
@@ -88,7 +91,9 @@ namespace CatMergeTown.Lobby
             var dark = new Color(0.3f, 0.18f, 0.1f);
             _title = AdUi.Text(AdUi.Rect("Title", frame, new Vector2(0.06f, 0.76f), new Vector2(0.94f, 0.94f)), "", 32, new Color(0.72f, 0.34f, 0.16f));
             _title.fontStyle = FontStyles.Bold;
-            _story = AdUi.Text(AdUi.Rect("Story", frame, new Vector2(0.07f, 0.34f), new Vector2(0.93f, 0.77f)), "", 30, dark);
+            _story = AdUi.Text(AdUi.Rect("Story", frame, new Vector2(0.07f, 0.34f), new Vector2(0.93f, 0.77f)), "", StoryFontSize, dark); // 12-04 T-111
+            CmtText.Fit(_story, TextSlots.DialogueLine);
+            _story.fontSizeMax = StoryFontSize;
             _fix = AdUi.Button("FixButton", frame, new Vector2(0.3f, 0.07f), new Vector2(0.94f, 0.32f), buttonSprite, new Color(1f, 0.8f, 0.3f), "", 32, OnFix, out _buttonText);
             _buttonText.fontStyle = FontStyles.Bold;
             var second = Fx != null && Fx.secondaryButtonSprite != null ? Fx.secondaryButtonSprite : buttonSprite;
@@ -169,7 +174,9 @@ namespace CatMergeTown.Lobby
                 CmtImage.CreateIconImage(body, portrait, Color.clear).raycastTarget = false;
                 var frame = AdUi.Stretch("Frame", say);
                 CmtImage.CreateSlicedImage(frame, panel, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
-                AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), task.thanks, 30, new Color(0.3f, 0.18f, 0.1f));
+                var thanks = AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), task.thanks, StoryFontSize, new Color(0.3f, 0.18f, 0.1f));
+                CmtText.Fit(thanks, TextSlots.DialogueLine);
+                thanks.fontSizeMax = StoryFontSize;
                 UiTween.ScaleFromTo(say, 0.7f, 1f, 0.25f, UiTween.OutBack);
                 for (float t = 0f; t < ThanksSec; t += Time.unscaledDeltaTime) yield return null;
                 Destroy(say.gameObject);

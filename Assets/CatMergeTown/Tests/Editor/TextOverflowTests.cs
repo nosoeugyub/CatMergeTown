@@ -260,7 +260,9 @@ namespace CatMergeTown.Tests
             foreach (var r in config.rules)
             {
                 Assert.GreaterOrEqual(r.min, 18f, $"{r.slot} 최소");
-                Assert.LessOrEqual(r.max, 32f, $"{r.slot} 최대");
+                // 12-04 T-111 (성엽님): 대화·안내 글자만 예외로 더 크게 (최대 TextFitConfig.DialogueMaxSize)
+                bool talk = r.slot == TextSlots.DialogueLine || r.slot == TextSlots.TutorialText;
+                Assert.LessOrEqual(r.max, talk ? TextFitConfig.DialogueMaxSize : 32f, $"{r.slot} 최대");
             }
 
             Assert.IsTrue(config.TryGetRule(TextSlots.BoardPieceLabel, out var rule));

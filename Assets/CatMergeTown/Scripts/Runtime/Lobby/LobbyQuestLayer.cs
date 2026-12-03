@@ -82,6 +82,7 @@ namespace CatMergeTown.Lobby
             BindGold();
             if (_layer == null) BuildFixedUi(root);
             string vid = _lobby.CurrentVillageId;
+            RefreshMergeIcon(vid);
             // 지금 마을 + 이미 완료했지만 안 고친 과제가 남은 마을 (나중에 와서 고칠 수 있다)
             var villages = new List<string>();
             if (Layout != null && Layout.homes != null)
@@ -388,6 +389,24 @@ namespace CatMergeTown.Lobby
 
         // ───────── [머지]·골드 ─────────
 
+        /// <summary>섬 홈 [머지] 아이콘 버튼 한 변 (캔버스 단위, 보드 하단 아이콘 버튼보다 조금 크다).</summary>
+        public const float MergeIconSize = 190f;
+        private Image _mergeIcon;
+
+        /// <summary>[머지] 아이콘 = 지금 마을의 첫 생산기 그림 (마을 1 밀 바구니, 마을 2 과일 바구니).</summary>
+        public string MergeIconGenerator { get; private set; }
+
+        private void RefreshMergeIcon(string vid)
+        {
+            if (_mergeIcon == null) return;
+            var db = _lobby.Screen != null && _lobby.Screen.Board != null ? _lobby.Screen.Board.Database : null;
+            var village = db != null && !string.IsNullOrEmpty(vid) ? db.GetVillage(vid) : null;
+            string gen = village != null && village.BoardLayout.Count > 0 ? village.BoardLayout[0].GenId : null;
+            if (gen == MergeIconGenerator && _mergeIcon.sprite != null) return;
+            MergeIconGenerator = gen;
+            CmtImage.ApplyIcon(_mergeIcon, gen != null ? db.Icons?.GetGeneratorIcon(gen) : null, new Color(1f, 0.8f, 0.3f));
+        }
+
         private void BuildFixedUi(RectTransform root)
         {
             _layer = AdUi.Stretch("QuestUi", root);
@@ -402,9 +421,21 @@ namespace CatMergeTown.Lobby
             var l = Layout;
             var aMin = l != null ? l.mergeButtonAnchorMin : LobbyLayout.DefaultMergeButtonAnchorMin;
             var aMax = l != null ? l.mergeButtonAnchorMax : LobbyLayout.DefaultMergeButtonAnchorMax;
-            MergeButton = AdUi.Button("MergeButton", _layer, aMin, aMax,
-                Ui("ui_btn_primary"), new Color(1f, 0.8f, 0.3f), "머지", 34, () => _lobby.OpenMerge(), out var ml);
+            // 12-04 T-110: 글자 버튼 → 아이콘 버튼 (보드 하단 [인벤토리]·[홈] 과 같은 칸 틀 + 지금 마을 생산기 그림 + 작은 이름)
+            var corner = new Vector2(aMax.x, aMin.y);
+            var mrt = AdUi.Rect("MergeButton", _layer, corner, corner);
+            mrt.pivot = new Vector2(1f, 0f);
+            mrt.sizeDelta = new Vector2(MergeIconSize, MergeIconSize);
+            var bar = FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
+            var frame = CmtImage.CreateSlicedImage(mrt, bar != null && bar.SlotSprite != null ? bar.SlotSprite : Ui("ui_btn_primary"), new Color(1f, 0.95f, 0.82f));
+            MergeButton = mrt.gameObject.AddComponent<Button>();
+            MergeButton.targetGraphic = frame;
+            MergeButton.onClick.AddListener(() => _lobby.OpenMerge());
+            _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.14f, 0.3f), new Vector2(0.86f, 0.94f)));
+            _mergeIcon.raycastTarget = false;
+            var ml = AdUi.Text(AdUi.Rect("Label", mrt, new Vector2(0.06f, 0.04f), new Vector2(0.94f, 0.32f)), "머지", 40, new Color(0.3f, 0.17f, 0.08f));
             ml.fontStyle = FontStyles.Bold;
+            ml.raycastTarget = false;
             _layer.SetAsLastSibling();
             OnGold(0);
             ApplyInputLock();

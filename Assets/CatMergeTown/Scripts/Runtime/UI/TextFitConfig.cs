@@ -101,6 +101,9 @@ namespace CatMergeTown.UI
             return false;
         }
 
+        /// <summary>대화·안내 글자 최대 (12-04 T-111: 규격 최대 32 의 예외, 폰에서 읽기 편하게).</summary>
+        public const float DialogueMaxSize = 44f;
+
         /// <summary>굵은 글씨 칸의 기본 안쪽 여백 (캔버스 단위).</summary>
         public const float BoldInkPadding = 4f;
 
@@ -122,8 +125,8 @@ namespace CatMergeTown.UI
             new TextFitRule(TextSlots.GeneratorBadge, 18f, 30f),
             new TextFitRule(TextSlots.InventoryText, 18f, 32f),
             new TextFitRule(TextSlots.InventoryBarLabel, 18f, 30f),
-            new TextFitRule(TextSlots.TutorialText, 18f, 32f),
-            new TextFitRule(TextSlots.DialogueLine, 18f, 32f),
+            new TextFitRule(TextSlots.TutorialText, 24f, DialogueMaxSize - 2f), // 12-04 T-111: 폰에서 작다 → 크게
+            new TextFitRule(TextSlots.DialogueLine, 26f, DialogueMaxSize), // 12-04 T-111
             new TextFitRule(TextSlots.OpeningBody, 24f, 32f), // 규격 최대 32. 최소를 올려 상자(13%)에 비해 글자가 작아지지 않게
         };
     }

@@ -32,7 +32,7 @@ namespace CatMergeTown.Dialogue
         [SerializeField] private Color silhouetteColor = new Color(0.18f, 0.16f, 0.2f, 0.85f);
         [SerializeField] private Color panelColor = new Color(1f, 0.97f, 0.9f, 0.95f);
         [SerializeField] private int nameFontSize = 34;
-        [SerializeField] private int lineFontSize = 38;
+        [SerializeField] private int lineFontSize = 44;
 
         private DialogueDatabase _db;
         private OrderDialogueDirector _director;

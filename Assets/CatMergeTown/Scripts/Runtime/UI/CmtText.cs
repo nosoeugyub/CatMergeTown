@@ -70,6 +70,9 @@ namespace CatMergeTown.UI
                 if (rule.padding > 0f) t.margin = Vector4.one * rule.padding;
             }
             SetAutoSize(t, min, max);
+            // 12-04 T-111: 대화·안내 칸 규칙만 규격 최대(32)를 넘을 수 있다 (TextFitConfig.DialogueMaxSize 까지)
+            if ((slot == TextSlots.DialogueLine || slot == TextSlots.TutorialText) && max > t.fontSizeMax)
+                t.fontSizeMax = Mathf.Min(max, TextFitConfig.DialogueMaxSize);
             t.fontSize = t.fontSizeMax;
         }
 
