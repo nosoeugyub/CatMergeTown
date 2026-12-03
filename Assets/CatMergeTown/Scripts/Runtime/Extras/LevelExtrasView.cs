@@ -113,6 +113,7 @@ namespace CatMergeTown.Extras
             {
                 _nextOverlay = Time.unscaledTime + 0.2f;
                 RefreshOverlays();
+                LayoutChip();
             }
         }
 
@@ -122,14 +123,31 @@ namespace CatMergeTown.Extras
         {
             if (_chip != null) { _chip.gameObject.SetActive(true); return; }
             var parent = _board.BoardRect;
-            _chip = AdUi.Rect(MissionChipName, parent, new Vector2(0.05f, 1f), new Vector2(0.95f, 1f));
-            _chip.pivot = new Vector2(0.5f, 0f);
-            _chip.offsetMin = new Vector2(0f, 6f);
-            _chip.offsetMax = new Vector2(0f, 6f + 52f);
-            CmtImage.CreateSolidImage(_chip.gameObject, new Color(1f, 0.97f, 0.88f, 0.92f));
+            _chip = AdUi.Rect(MissionChipName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _chip.pivot = new Vector2(0.5f, 1f);
+            CmtImage.CreateSolidImage(_chip.gameObject, new Color(1f, 0.97f, 0.88f, 0.92f)).raycastTarget = false;
+            LayoutChip();
             _chipText = AdUi.Text(AdUi.Stretch("Text", _chip), "", 22, new Color(0.35f, 0.22f, 0.12f));
             CmtText.SetTruncate(_chipText);
             _chipText.raycastTarget = false;
+        }
+
+        public const float ChipGap = 8f;
+        public const float ChipHeight = 44f;
+
+        /// <summary>
+        /// 미션 칩 자리 (보드 영역 가운데 기준, 위쪽 가운데 피벗): 격자 바로 아래.
+        /// 12-03: 예전엔 보드 영역 위에 붙어 주문 카드의 진행 숫자(0/1)를 가렸다.
+        /// </summary>
+        public static Vector2 ChipPosition(BoardGridLayout layout) => new Vector2(0f, -layout.GridSize.y * 0.5f - ChipGap);
+
+        private void LayoutChip()
+        {
+            if (_chip == null || _board == null) return;
+            var layout = _board.Layout;
+            float w = layout.GridSize.x > 0f ? layout.GridSize.x * 0.9f : _board.BoardRect.rect.width * 0.9f;
+            _chip.anchoredPosition = ChipPosition(layout);
+            _chip.sizeDelta = new Vector2(w, ChipHeight);
         }
 
         /// <summary>미션 칩 글자: "미션 이름 진행/목표 · 보상". 열린 미션이 없으면 칩을 숨긴다.</summary>
@@ -148,6 +166,7 @@ namespace CatMergeTown.Extras
             var m = Service.CurrentMission;
             _chip.gameObject.SetActive(m != null);
             if (m != null) _chipText.text = MissionLabel(m, Service.MissionProgress);
+            LayoutChip();
         }
 
         // ───────── 버블·소멸형 생산기 표시 ─────────
