@@ -223,7 +223,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8f58a38528310f44ca84847499344fdd, type: 3}
   - {fileID: 21300000, guid: b74b1932d78350a449939eda5b27e164, type: 3}
   residentFps: 10
-  residentFootFrac: 0.1
+  residentFootFrac: 0.11650391
   villageArts:
   - villageId: V01
     stages:

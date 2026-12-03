@@ -59,7 +59,7 @@ namespace CatMergeTown.Lobby
             public Vector2 mapPosition;
             [Tooltip("좌우로 거니는 폭 (지도 너비 비율). 0 = 자기 건물 앞에 가만히 서서 숨쉬기만 (12-02 기본)")]
             public float wander = 0f;
-            [Tooltip("3D 렌더 동작 프레임 (Art/Characters/Anim/Nxx, 12-03). 있으면 sprite 대신 이걸 돌려 보여 준다")]
+            [Tooltip("동작 프레임 (Art/Characters/Anim/Nxx, Tools/Art/animate_2d.py 로 원화를 움직인 것). 있으면 sprite 대신 이걸 돌려 보여 준다")]
             public List<Sprite> frames = new List<Sprite>();
         }
 
@@ -71,10 +71,10 @@ namespace CatMergeTown.Lobby
 
         [Tooltip("섬 위 나비 동작 프레임 (Art/Characters/Anim/N09). 비어 있으면 guideSprite 한 장")]
         public List<Sprite> guideFrames = new List<Sprite>();
-        [Tooltip("동작 프레임 재생 속도 (초당 장 수). Tools/Blender/residents_iso.py FPS 와 같게")]
+        [Tooltip("동작 프레임 재생 속도 (초당 장 수). 12장 = 1.2초 한 바퀴")]
         [Min(1f)] public float residentFps = 10f;
-        [Tooltip("동작 프레임 그림에서 발끝 높이 (그림 아래에서 비율). residents_iso.py FOOT_FRAC 과 같게")]
-        [Range(0f, 0.5f)] public float residentFootFrac = 0.10f;
+        [Tooltip("스탠딩 칸(가로 0.85 : 세로 1) 아래에서 발끝까지 비율. 512 정사각 원화(발끝 y=487)를 비율 유지로 넣으면 0.075 + 0.85×25/512 ≈ 0.117")]
+        [Range(0f, 0.5f)] public float residentFootFrac = 0.117f;
 
         // ───────── 마을 홈 (가십하버 홈처럼: 마을 장면 + 복구 퀘스트 + [머지] 버튼) ─────────
 

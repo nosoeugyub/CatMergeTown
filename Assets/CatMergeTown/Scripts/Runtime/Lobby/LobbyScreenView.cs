@@ -64,7 +64,7 @@ namespace CatMergeTown.Lobby
             public float Phase;
             public float HeightScale = 1f;
             public Image Img;
-            public List<Sprite> Frames; // 3D 렌더 동작 프레임 (없으면 한 장 + 숨쉬기)
+            public List<Sprite> Frames; // 동작 프레임 (없으면 한 장 + 숨쉬기)
         }
         private readonly List<Standee> _standees = new List<Standee>();
         private RectTransform _standeeLayer;
@@ -596,7 +596,7 @@ namespace CatMergeTown.Lobby
             return _standeeLayer;
         }
 
-        /// <summary>LobbyLayout.residents 를 섬 위에 세운다. 동작 프레임(3D 렌더)이 있으면 그걸 돌리고, 없으면 스탠딩 한 장.</summary>
+        /// <summary>LobbyLayout.residents 를 섬 위에 세운다. 동작 프레임(원화를 움직인 것)이 있으면 그걸 돌리고, 없으면 스탠딩 한 장.</summary>
         private void BuildResidents()
         {
             var layer = EnsureStandeeLayer();

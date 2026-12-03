@@ -11,7 +11,7 @@
 #   --sheet: <out_dir>/residents_sheet.png (확인용 한 장)
 #
 # 역할별 동작
-#   N01 보리(빵집)      반죽 치대기        N02 갈매 선장(항구)  망원경으로 바다 살피기
+#   N01 보리(빵집)      반죽 치대기        N02 갈매 선장(항구)  두리번거리며 바다 살피기
 #   N03 톱니(목수)      망치질             N04 느림보 이장       지팡이 짚고 끄덕끄덕
 #   N05 사과 할멈(과수원) 사과 던졌다 받기   N06 바늘(재봉)        바느질
 #   N07 쪽지(우체부)    편지 흔들기        N08 언덕 촌장         지팡이로 땅 두드리기
@@ -251,25 +251,65 @@ def n01():
 
 
 def n02():
-    r = body("N02", "gull", "navy", sleeve="gull_wing", leg="beak", torso=(0.36, 0.30, 0.44))
-    cyl("N02_Beak", r.neck, (0, -r.head_r * 0.95, r.hz - 0.06), 0.09, 0.26, "beak", r2=0.0, seg=6, rot=(math.radians(90), 0, 0))
-    for i, z in enumerate((0.25, 0.42, 0.59)):
+    """갈매 선장: 공통 꼬마 몸 대신 새 전용 몸 (길쭉한 머리·큰 갈고리 부리·옆눈·깃털 날개·가는 다리·물갈퀴)."""
+    cid = "N02"
+    r = Rig()
+    r.id = cid
+    r.root = pivot(cid, None, (0, 0, 0), (0, 0, FACE))
+    hip_z = 0.40
+    # 가는 노란 다리 + 물갈퀴 발
+    for sx, n in ((1, "L"), (-1, "R")):
+        cyl(f"{cid}_Leg{n}", r.root, (0.10 * sx, 0, 0.21), 0.032, 0.40, "beak", seg=8)
+        cyl(f"{cid}_Foot{n}", r.root, (0.10 * sx, -0.07, 0.02), 0.11, 0.035, "beak", seg=3, rot=(0, 0, math.radians(-90)))
+    r.hips = pivot(f"{cid}_Hips", r.root, (0, 0, hip_z))
+    # 몸: 아래가 퍼진 남색 코트 + 흰 가슴·목
+    cyl(f"{cid}_CoatSkirt", r.hips, (0, 0.02, 0.10), 0.24, 0.26, "navy", r2=0.29, seg=18, rot=(math.pi, 0, 0))
+    ball(f"{cid}_Torso", r.hips, (0, 0.02, 0.40), 1.0, "navy", s=(0.27, 0.25, 0.36))
+    box(f"{cid}_Chest", r.hips, (0, -0.215, 0.62), (0.09, 0.04, 0.14), "gull", outline=0)
+    box(f"{cid}_Tie", r.hips, (0, -0.24, 0.60), (0.025, 0.02, 0.10), "ink", outline=0)
+    for i, z in enumerate((0.22, 0.34, 0.46)):
         for sx in (1, -1):
-            ball(f"N02_Btn{i}{sx}", r.hips, (0.1 * sx, -0.32, z), 0.03, "gold", outline=0, sub=1)
-    cyl("N02_CapBand", r.neck, (0, 0.02, r.hz + 0.36), 0.28, 0.10, "navy", seg=18)
-    cyl("N02_CapTop", r.neck, (0, 0.04, r.hz + 0.45), 0.31, 0.08, "white", r2=0.28, seg=18)
-    box("N02_CapBrim", r.neck, (0, -0.30, r.hz + 0.33), (0.30, 0.12, 0.025), "navy", rot=(0.35, 0, 0))
-    ball("N02_Badge", r.neck, (0, -0.27, r.hz + 0.38), 0.04, "gold", outline=0, sub=1)
-    g = hand_prop(r, "R")
-    cyl("N02_Scope", g, (0, -0.16, 0.02), 0.05, 0.42, "brass", r2=0.07, rot=(math.radians(90), 0, 0))
+            ball(f"{cid}_Btn{i}{sx}", r.hips, (0.085 * sx, -0.245, z), 0.026, "gold", outline=0, sub=1)
+    for sx in (1, -1):
+        box(f"{cid}_Epaulet{sx}", r.hips, (0.22 * sx, 0.0, 0.66), (0.10, 0.12, 0.03), "gold", outline=0.01)
+    # 꼬리 깃
+    cyl(f"{cid}_Tail", r.hips, (0, 0.30, 0.05), 0.10, 0.22, "gull_wing", r2=0.0, seg=4, rot=(math.radians(-70), 0, math.radians(45)))
+    # 목·머리 (앞뒤로 긴 새 머리, 이마는 납작)
+    r.neck = pivot(f"{cid}_Neck", r.hips, (0, 0, 0.70))
+    cyl(f"{cid}_NeckCol", r.neck, (0, -0.02, 0.06), 0.12, 0.16, "gull", seg=12, smooth=True)
+    r.head = ball(f"{cid}_Head", r.neck, (0, -0.05, 0.27), 0.25, "gull", s=(0.88, 1.18, 0.95))
+    r.head_r, r.hz = 0.25, 0.27
+    # 큰 갈고리 부리: 윗부리 + 끝 갈고리 + 아랫부리 + 빨간 점
+    cyl(f"{cid}_BeakUp", r.neck, (0, -0.42, 0.24), 0.075, 0.28, "beak", r2=0.025, seg=6, rot=(math.radians(97), 0, 0))
+    ball(f"{cid}_BeakHook", r.neck, (0, -0.555, 0.215), 0.032, "beak", s=(1, 1, 1.3))
+    cyl(f"{cid}_BeakLow", r.neck, (0, -0.39, 0.18), 0.05, 0.20, "beak", r2=0.02, seg=6, rot=(math.radians(80), 0, 0))
+    ball(f"{cid}_BeakSpot", r.neck, (0, -0.45, 0.175), 0.022, "apple", outline=0, sub=1)
+    # 눈: 머리 옆, 작게 (볼터치 없음)
+    for sx in (1, -1):
+        ball(f"{cid}_Eye{sx}", r.neck, (0.19 * sx, -0.20, 0.32), 0.038, "ink", s=(0.6, 1, 1.1), outline=0, sub=2)
+    # 선장모: 흰 윗판 + 남색 띠 + 검은 챙 + 금 닻
+    cyl(f"{cid}_CapBand", r.neck, (0, 0.0, 0.47), 0.22, 0.09, "navy", seg=18)
+    cyl(f"{cid}_CapTop", r.neck, (0, 0.02, 0.55), 0.27, 0.08, "white", r2=0.24, seg=18)
+    box(f"{cid}_CapBrim", r.neck, (0, -0.21, 0.465), (0.22, 0.10, 0.02), "navy", rot=(0.15, 0, 0))
+    box(f"{cid}_AnchorV", r.neck, (0, -0.225, 0.485), (0.014, 0.012, 0.07), "gold", outline=0)
+    box(f"{cid}_AnchorH", r.neck, (0, -0.225, 0.505), (0.05, 0.012, 0.012), "gold", outline=0)
+    ball(f"{cid}_AnchorB", r.neck, (0, -0.225, 0.455), 0.016, "gold", s=(1.6, 0.6, 0.6), outline=0, sub=1)
+    # 날개: 회색 깃털 판 + 검은 끝 + 흰 점 (팔 대신)
+    r.arm = {}
+    for sx, n in ((1, "L"), (-1, "R")):
+        p = pivot(f"{cid}_Shoulder{n}", r.hips, (0.25 * sx, 0.04, 0.60), (0, -0.10 * sx, 0))
+        ball(f"{cid}_Wing{n}", p, (0.02 * sx, 0.04, -0.20), 1.0, "gull_wing", s=(0.07, 0.17, 0.27))
+        ball(f"{cid}_WingTip{n}", p, (0.02 * sx, 0.10, -0.42), 1.0, "ink", s=(0.05, 0.09, 0.12))
+        ball(f"{cid}_WingDot{n}", p, (0.07 * sx, 0.10, -0.40), 0.022, "white", outline=0, sub=1)
+        r.arm[n] = p
 
     def pose(t, ph):
         s = math.sin(ph)
         r.hips.rotation_euler.z = 0.30 * s
         r.neck.rotation_euler.z = 0.12 * s
-        r.arm["R"].rotation_euler = (-1.65, 0.0, 0.55)  # 망원경을 눈에
-        r.arm["L"].rotation_euler = (-0.15, 0.18, 0)
-        r.hips.location.z = 0.34 + 0.01 * math.sin(2 * ph)
+        r.arm["R"].rotation_euler = (-0.05, -0.10 - 0.12 * max(0.0, s), 0)  # 날개는 내리고 살짝 들썩
+        r.arm["L"].rotation_euler = (-0.05, 0.10 + 0.12 * max(0.0, -s), 0)
+        r.hips.location.z = hip_z + 0.01 * math.sin(2 * ph)
     r.pose = pose
     return r
 

@@ -250,7 +250,8 @@ namespace CatMergeTown.Editor
                 foreach (var r in layout.residents)
                     if (r != null) r.wander = 0f;
 
-            // 12-03: 3D 렌더 동작 프레임 (Tools/Blender/residents_iso.py → Art/Characters/Anim/Nxx/anim_Nxx_00.png …)
+            // 12-03: 원화를 움직인 동작 프레임 (Tools/Art/animate_2d.py → Art/Characters/Anim/Nxx/anim_Nxx_00.png …)
+            layout.residentFootFrac = AnimFootFrac;
             if (layout.residents != null)
                 foreach (var r in layout.residents)
                     if (r != null) r.frames = LoadFrames(r.npcId);
@@ -353,6 +354,8 @@ namespace CatMergeTown.Editor
         }
 
         public const string GuideNpcId = "N09";
+        /// <summary>512 정사각 원화(발끝 y=487)를 0.85:1 스탠딩 칸에 비율 유지로 넣었을 때 칸 아래에서 발끝까지 비율.</summary>
+        public const float AnimFootFrac = 0.075f + 0.85f * (512f - 487f) / 512f;
         public const string AnimFolder = ArtRoot + "Characters/Anim";
 
         /// <summary>주민 동작 프레임 (Art/Characters/Anim/&lt;id&gt;/anim_&lt;id&gt;_NN.png, 번호 순). 없으면 빈 목록 → 스탠딩 한 장.</summary>

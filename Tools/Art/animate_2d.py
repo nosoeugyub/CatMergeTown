@@ -1,0 +1,218 @@
+"""
+섬 주민 2D 원화 움직이기 (12-03). 원화(Art/Characters/Nxx_이름_기본.png)를 부위별로 부드럽게 돌리고 휘어
+한 바퀴 도는 동작 프레임을 만든다. 3D 렌더 대신 원화 그림체를 그대로 쓰기 위한 도구.
+
+방식 (뼈대 변형, 그림을 자르지 않는다)
+- 부위(handle) = 캡슐 모양 영향 범위(선분 a→b, 반지름 r, 부드러운 가장자리 f) + 회전 중심 + 매 프레임 회전·이동·크기.
+- 출력 픽셀마다 거꾸로 따라가 원본 위치를 찾는다: 몸 전체(숨쉬기) → 부모 부위 → 자식 부위 순서.
+- 영향 범위 가장자리는 부드럽게 줄어들어 찢어짐 없이 휘어진다. 프리멀티플 알파 + 쌍선형 보간.
+
+실행 (venv: D:/WorkSpace/CatMergeTown_Builds/venv_art, numpy·Pillow):
+    python Tools/Art/animate_2d.py <out_dir> [N01 N02 ...] [--sheet] [--gif]
+결과: <out_dir>/Nxx/anim_Nxx_00.png … (512x512, 원화와 같은 크기·발끝 y=487)
+"""
+import glob
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+CHAR_DIR = os.path.join(ROOT, "Assets", "CatMergeTown", "Art", "Characters")
+FRAMES = 12
+SIZE = 512
+FOOT_Y = 487  # 원화 발끝 (README_ResourceSpec: 발끝 y=487)
+TAU = 2 * math.pi
+
+
+# ───────── 변형 ─────────
+
+
+class Handle:
+    """캡슐 영향 범위 + 회전 중심. 프레임마다 angle(도)·dx·dy·scale 을 준다."""
+
+    def __init__(self, a, b, r, f, pivot, motion):
+        self.a, self.b = np.array(a, float), np.array(b, float)
+        self.r, self.f = r, f
+        self.pivot = np.array(pivot, float)
+        self.motion = motion  # t(0~1) -> dict(angle, dx, dy, sx, sy)
+
+    def weight(self, x, y):
+        ab = self.b - self.a
+        L2 = max(float(ab @ ab), 1e-6)
+        t = np.clip(((x - self.a[0]) * ab[0] + (y - self.a[1]) * ab[1]) / L2, 0, 1)
+        px, py = self.a[0] + t * ab[0], self.a[1] + t * ab[1]
+        d = np.hypot(x - px, y - py)
+        k = np.clip((self.r + self.f - d) / max(self.f, 1e-6), 0, 1)
+        return k * k * (3 - 2 * k)  # smoothstep
+
+    def inverse(self, x, y, t):
+        """출력 좌표 → 이 부위가 움직이기 전 좌표."""
+        m = self.motion(t)
+        ang = math.radians(m.get("angle", 0.0))
+        sx, sy = m.get("sx", 1.0), m.get("sy", 1.0)
+        cx, cy = self.pivot
+        # 정방향: p' = R·S·(p - c) + c + d  →  역방향: p = S⁻¹·R⁻¹·(p' - c - d) + c
+        ux, uy = x - cx - m.get("dx", 0.0), y - cy - m.get("dy", 0.0)
+        c, s = math.cos(-ang), math.sin(-ang)
+        rx, ry = c * ux - s * uy, s * ux + c * uy
+        return rx / sx + cx, ry / sy + cy
+
+
+def body_inverse(x, y, t, bob):
+    """몸 전체 숨쉬기: 발끝 기준으로 세로로 살짝 늘었다 줄었다 (가로는 반대로)."""
+    sy = 1.0 + bob(t)
+    sx = 1.0 - bob(t) * 0.5
+    cx = SIZE / 2
+    return (x - cx) / sx + cx, (y - FOOT_Y) / sy + FOOT_Y
+
+
+def sample(img, x, y):
+    """프리멀티플 RGBA 쌍선형 샘플 (범위 밖 = 투명)."""
+    h, w = img.shape[:2]
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = (x - x0)[..., None], (y - y0)[..., None]
+    out = np.zeros(x.shape + (4,), np.float32)
+    for dx, dy, wt in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+        xi, yi = x0 + dx, y0 + dy
+        ok = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+        v = np.zeros(x.shape + (4,), np.float32)
+        v[ok] = img[yi[ok], xi[ok]]
+        out += v * wt
+    return out
+
+
+def render(src, rig, t):
+    """src: 프리멀티플 float RGBA. rig: dict(bob=fn, handles=[Handle…] 부모 먼저)."""
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    x, y = body_inverse(xx, yy, t, rig.get("bob", lambda t: 0.0))
+    for hnd in rig["handles"]:
+        w = hnd.weight(x, y)
+        ix, iy = hnd.inverse(x, y, t)
+        x, y = x + w * (ix - x), y + w * (iy - y)
+    out = sample(src, x, y)
+    a = out[..., 3:4]
+    rgb = np.where(a > 1e-4, out[..., :3] / np.maximum(a, 1e-4), 0)
+    return Image.fromarray(np.concatenate([rgb, a], -1).clip(0, 1).__mul__(255).astype(np.uint8), "RGBA")
+
+
+# ───────── 동작 곡선 ─────────
+
+
+def wave(amp, phase=0.0, freq=1):
+    return lambda t: amp * math.sin(TAU * (freq * t + phase))
+
+
+def bump(amp, phase=0.0, freq=1):
+    """0 → amp → 0 (한 바퀴에 한 번 위로만)."""
+    return lambda t: amp * max(0.0, math.sin(TAU * (freq * t + phase)))
+
+
+def rot(fn):
+    return lambda t: {"angle": fn(t)}
+
+
+# ───────── 주민별 뼈대 (원화 512 좌표, y 아래로) ─────────
+# 회전 각도: 양수 = 화면에서 시계 방향.
+
+RIGS = {
+    # 빵집 보리: 반죽 치대듯 두 팔을 번갈아 안쪽으로 누르고, 몸이 꾹꾹 눌리며 요리사 모자가 흔들린다
+    "N01": dict(bob=lambda t: -0.015 * max(0.0, math.sin(TAU * 2 * t)), handles=[
+        Handle((255, 150), (255, 175), 70, 30, (255, 190), rot(wave(3.0))),                                 # 머리
+        Handle((255, 70), (255, 40), 50, 20, (255, 90), rot(wave(-6.0, 0.15))),                             # 모자
+        Handle((178, 215), (170, 345), 26, 14, (182, 205), rot(lambda t: -9 * max(0.0, math.sin(TAU * 2 * t)))),       # 오른팔(화면 왼쪽)
+        Handle((332, 215), (338, 345), 26, 14, (328, 205), rot(lambda t: 9 * max(0.0, math.sin(TAU * (2 * t + 0.5))))),  # 왼팔
+    ]),
+    # 갈매 선장: 고개를 돌리며 바다를 살피고, 날개를 두 번 퍼덕인다
+    "N02": dict(bob=wave(0.008, 0, 2), handles=[
+        Handle((235, 120), (240, 185), 62, 26, (240, 190), rot(wave(7.0))),                                  # 머리
+        Handle((322, 245), (352, 370), 34, 16, (318, 225), rot(lambda t: -14 * max(0.0, math.sin(TAU * 4 * t)) if t > 0.5 else 0.0)),  # 날개
+    ]),
+    # 목수 톱니: 망치 든 손을 들었다 내리치고 꼬리를 탁 친다
+    "N03": dict(bob=lambda t: -0.012 * (1.0 if 0.62 < t < 0.72 else 0.0), handles=[
+        Handle((255, 130), (255, 175), 72, 26, (255, 195), rot(wave(3.0))),                                  # 머리(안전모 포함)
+        Handle((300, 240), (290, 330), 32, 14, (305, 225), rot(lambda t: -22 * (math.sin(math.pi * t / 0.6) if t < 0.6 else max(0.0, 1 - (t - 0.6) / 0.08)))),  # 망치 팔
+        Handle((330, 370), (365, 420), 40, 16, (320, 365), rot(lambda t: 10 * (1.0 if 0.62 < t < 0.75 else 0.0))),  # 꼬리
+    ]),
+    # 느림보 이장: 지팡이에 기대 천천히 끄덕끄덕, 몸이 살짝 흔들
+    "N04": dict(bob=wave(0.006), handles=[
+        Handle((215, 110), (215, 160), 70, 26, (215, 175), rot(lambda t: 6 * max(0.0, math.sin(TAU * 2 * t)))),  # 머리 끄덕
+        Handle((290, 200), (300, 330), 70, 30, (250, 440), rot(wave(1.5))),                                  # 몸·등껍질 흔들
+    ]),
+    # 사과 할멈: 사과를 살짝 던졌다 받고, 고개를 갸웃
+    "N05": dict(bob=wave(0.008, 0, 2), handles=[
+        Handle((235, 120), (235, 175), 68, 26, (240, 190), rot(wave(-4.0))),                                 # 머리(두건)
+        Handle((215, 245), (162, 232), 30, 14, (225, 245), lambda t: {"dy": -22 * max(0.0, math.sin(TAU * t)), "angle": -8 * max(0.0, math.sin(TAU * t))}),  # 사과 든 손
+    ]),
+    # 바늘: 바느질하듯 손을 들썩이고 귀가 번갈아 까딱
+    "N06": dict(bob=wave(0.008, 0, 2), handles=[
+        Handle((255, 130), (255, 170), 50, 22, (255, 185), rot(wave(4.0))),                                  # 머리
+        Handle((235, 50), (238, 105), 18, 10, (238, 110), rot(wave(-8.0, 0.0))),                             # 오른귀
+        Handle((300, 50), (288, 105), 18, 10, (285, 110), rot(wave(8.0, 0.25))),                             # 왼귀
+        Handle((260, 285), (295, 290), 26, 12, (245, 270), lambda t: {"dy": -10 * max(0.0, math.sin(TAU * 2 * t))}),  # 바느질 손
+    ]),
+    # 우체부 쪽지: 편지를 든 손을 흔들고 꼬리가 출렁
+    "N07": dict(bob=lambda t: 0.012 * abs(math.sin(TAU * t)), handles=[
+        Handle((215, 120), (215, 170), 68, 26, (225, 190), rot(wave(-3.0))),                                 # 머리(모자)
+        Handle((165, 215), (115, 180), 46, 20, (180, 235), rot(wave(12.0))),                                 # 편지 든 팔
+        Handle((350, 200), (385, 300), 60, 24, (330, 340), rot(wave(6.0, 0.2))),                             # 꼬리
+    ]),
+    # 언덕 촌장: 지팡이를 들었다 땅을 콩 두드리고 고개를 끄덕
+    "N08": dict(bob=lambda t: -0.01 * (1.0 if 0.70 < t < 0.80 else 0.0), handles=[
+        Handle((262, 90), (262, 160), 55, 24, (265, 175), rot(lambda t: 5 * (1.0 if 0.70 < t < 0.85 else 0.0))),  # 머리
+        Handle((195, 110), (195, 470), 22, 12, (195, 215), lambda t: {"dy": -14 * max(0.0, math.sin(math.pi * t / 0.7)) if t < 0.7 else 0.0}),  # 지팡이+손
+    ]),
+    # 안내 나비: 고개를 갸웃하며 꼬리를 살랑
+    "N09": dict(bob=wave(0.008, 0, 2), handles=[
+        Handle((255, 100), (255, 160), 70, 26, (255, 180), rot(wave(5.0))),                                  # 머리
+        Handle((345, 300), (360, 340), 40, 18, (330, 345), rot(wave(10.0, 0.3))),                            # 꼬리
+    ]),
+}
+
+
+def load_src(cid):
+    path = glob.glob(os.path.join(CHAR_DIR, f"{cid}_*_기본.png"))[0]
+    a = np.asarray(Image.open(path).convert("RGBA"), np.float32) / 255.0
+    a[..., :3] *= a[..., 3:4]
+    return a
+
+
+def main():
+    args = sys.argv[1:]
+    out = os.path.abspath(args[0]) if args else os.path.abspath("anim2d")
+    ids = [a for a in args[1:] if not a.startswith("--")] or list(RIGS)
+    sheet_rows = {}
+    for cid in ids:
+        src = load_src(cid)
+        d = os.path.join(out, cid)
+        os.makedirs(d, exist_ok=True)
+        frames = []
+        for i in range(FRAMES):
+            im = render(src, RIGS[cid], i / FRAMES)
+            im.save(os.path.join(d, f"anim_{cid}_{i:02d}.png"), optimize=True)
+            frames.append(im)
+        sheet_rows[cid] = frames
+        print("MADE", cid, flush=True)
+    if "--sheet" in args or "--gif" in args:
+        W = 170
+        bgc = (240, 236, 226, 255)
+        if "--sheet" in args:
+            sheet = Image.new("RGBA", (W * FRAMES, W * len(sheet_rows)), bgc)
+            for r, (cid, frames) in enumerate(sheet_rows.items()):
+                for c, im in enumerate(frames):
+                    sheet.alpha_composite(im.resize((W, W), Image.LANCZOS), (c * W, r * W))
+            sheet.convert("RGB").save(os.path.join(out, "anim2d_sheet.jpg"), quality=88)
+        if "--gif" in args:
+            gif = []
+            for i in range(FRAMES):
+                row = Image.new("RGBA", (W * len(sheet_rows), W), bgc)
+                for c, frames in enumerate(sheet_rows.values()):
+                    row.alpha_composite(frames[i].resize((W, W), Image.LANCZOS), (c * W, 0))
+                gif.append(row.convert("P", palette=Image.ADAPTIVE))
+            gif[0].save(os.path.join(out, "anim2d_preview.gif"), save_all=True, append_images=gif[1:], duration=100, loop=0)
+
+
+if __name__ == "__main__":
+    main()
