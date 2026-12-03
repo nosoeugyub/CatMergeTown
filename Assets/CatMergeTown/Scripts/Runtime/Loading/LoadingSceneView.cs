@@ -52,6 +52,12 @@ namespace CatMergeTown.Loading
         public float FillAmount => progressFill != null ? progressFill.anchorMax.x : 0f;
 
         public bool IsTouchPromptShown => touchPrompt != null && touchPrompt.gameObject.activeSelf;
+
+        /// <summary>진행 바(채움 막대의 부모 트랙)가 보이는가. 12-03: 검증 중에만 보이고 "터치하여 시작" 화면에서는 숨긴다.</summary>
+        public bool IsProgressBarShown => ProgressBar != null && ProgressBar.gameObject.activeSelf;
+
+        private Transform ProgressBar => progressFill == null ? null
+            : progressFill.parent != null && progressFill.parent != transform ? progressFill.parent : progressFill;
         public bool IsPopupShown => popup != null && popup.activeSelf;
         public bool IsStoreButtonShown => storeButton != null && storeButton.gameObject.activeSelf;
 
@@ -88,6 +94,13 @@ namespace CatMergeTown.Loading
             if (progressFill == null) return;
             progressFill.anchorMin = new Vector2(0f, progressFill.anchorMin.y);
             progressFill.anchorMax = new Vector2(Progress, progressFill.anchorMax.y);
+        }
+
+        /// <summary>진행 바를 켜고 끈다 (12-03: 검증 중에만 보인다).</summary>
+        public void ShowProgressBar(bool show)
+        {
+            var bar = ProgressBar;
+            if (bar != null) bar.gameObject.SetActive(show);
         }
 
         /// <summary>진행 문구(지금 하는 단계)를 표시한다.</summary>

@@ -190,22 +190,26 @@ namespace CatMergeTown.Loading
             {
                 case LoadingFlowState.WaitingForTouch:
                     view.HidePopup();
+                    view.ShowProgressBar(false); // 12-03: "터치하여 시작" 화면에는 로딩바를 두지 않는다
                     view.SetStage(string.Empty);
                     if (view.TouchPrompt != null) view.TouchPrompt.text = touchPromptText;
                     view.ShowTouchPrompt(true);
                     break;
                 case LoadingFlowState.Blocked:
                     view.ShowTouchPrompt(false);
+                    view.ShowProgressBar(false);
                     view.SetStage(string.Empty);
                     view.ShowPopup(PopupMessageFor(_flow.Result), _flow.IsUpdateRequired);
                     break;
                 case LoadingFlowState.Entering:
                     view.ShowTouchPrompt(false);
+                    view.ShowProgressBar(false);
                     view.SetStage(enterText);
                     break;
                 case LoadingFlowState.Verifying:
                     view.HidePopup();
                     view.ShowTouchPrompt(false);
+                    view.ShowProgressBar(true);
                     view.SetProgress(0f);
                     break;
             }

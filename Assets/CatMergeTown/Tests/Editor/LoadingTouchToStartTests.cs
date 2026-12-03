@@ -80,12 +80,13 @@ namespace CatMergeTown.Tests
                 view.SetProgress(0.4f);
                 Assert.AreEqual(LoadingFlowState.Verifying, controller.Flow.State);
                 Assert.IsFalse(view.IsTouchPromptShown, "로딩 진행 중에는 '터치하여 시작' 숨김");
+                Assert.IsTrue(view.IsProgressBarShown, "로딩 진행 중에는 진행 바 보임");
 
                 controller.OnVerificationFinished(Success());
                 Assert.AreEqual(LoadingFlowState.WaitingForTouch, controller.Flow.State, "로딩이 끝나도 자동으로 들어가지 않는다");
                 Assert.IsTrue(view.IsTouchPromptShown, "로딩이 끝나면 '터치하여 시작' 보임");
                 Assert.AreEqual("화면을 터치하여 시작", view.TouchPrompt.text);
-                Assert.AreEqual(1f, view.FillAmount, 1e-5f, "진행 바는 가득 찬 채 같은 화면에 남는다");
+                Assert.IsFalse(view.IsProgressBarShown, "'터치하여 시작' 화면에는 로딩바가 없다 (12-03)");
                 Assert.IsTrue(view.TouchPrompt.transform.IsChildOf(view.transform), "문구는 로딩 화면 위에 있다");
                 Assert.IsEmpty(loads);
             }
