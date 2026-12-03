@@ -210,7 +210,10 @@ namespace CatMergeTown.Lobby
                 }
                 // 로비 = 섬 지도 하나가 곧 홈 (가십하버처럼): 지도 위 복구 퀘스트 + [머지] 버튼. 마을 장면으로 넘어가지 않는다.
                 if (layout != null && layout.homes != null && layout.homes.Count > 0 && GetComponent<LobbyQuestLayer>() == null)
+                {
                     gameObject.AddComponent<LobbyQuestLayer>().Init(this);
+                    gameObject.AddComponent<HomeRestoreHint>().Init(this, _homeSource); // 골드가 모이면 보드 [홈] 에 알림
+                }
                 // T-097 섬 홈 튜토리얼: 첫 마을 집터 → 대사 → [머지] 안내 (퀘스트 층 뒤에 붙여 그 위에 그린다)
                 if (layout != null && !layout.pinsEnterVillage && GetComponent<IslandHomeTutorialView>() == null)
                     gameObject.AddComponent<IslandHomeTutorialView>().Init(this);

@@ -113,6 +113,9 @@ namespace CatMergeTown.Inventory
 
         public RectTransform BottomBar => _bottomBar;
 
+        /// <summary>하단 바 버튼 틀 그림 (그 사이 미션 칩도 같은 틀을 쓴다).</summary>
+        public Sprite SlotSprite => slotSprite;
+
         public void Open() { IsOpen = true; RefreshUi(); }
 
         public void Close()

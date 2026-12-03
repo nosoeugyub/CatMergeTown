@@ -26,6 +26,7 @@ namespace CatMergeTown.Lobby
         private readonly List<(RectTransform rt, Image bg, TMP_Text label, LobbyLayout.HomeTask task)> _bubbles =
             new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
         private readonly List<RectTransform> _coins = new List<RectTransform>();
+        private readonly List<(RectTransform rt, float half)> _titles = new List<(RectTransform, float)>();
         private RectTransform _bubbleLayer;
 
         /// <summary>
@@ -92,6 +93,7 @@ namespace CatMergeTown.Lobby
                 foreach (var b in _bubbles) if (b.rt != null) Destroy(b.rt.gameObject);
                 _bubbles.Clear();
                 _coins.Clear();
+                _titles.Clear();
                 map = EnsureBubbleLayer(map);
                 _builtFor = key;
                 foreach (var v in villages) BuildBubbles(map, v, Layout.GetHome(v));
@@ -223,6 +225,23 @@ namespace CatMergeTown.Lobby
             return list;
         }
 
+        /// <summary>지금 골드로 고칠 수 있는 과제가 하나라도 있는가 (보드 [홈] 안내용).</summary>
+        public static bool CanRestoreAny(LobbyLayout layout, string vid, int gold)
+        {
+            var home = layout != null && !string.IsNullOrEmpty(vid) ? layout.GetHome(vid) : null;
+            return home != null && OpenTasks(home, Done(vid), layout.maxQuestBubbles).Exists(t => t.cost <= gold);
+        }
+
+        /// <summary>
+        /// 화면 가장자리 말풍선의 이름표를 안쪽으로 미는 거리 (가로, 화면 가운데 = 0). 말풍선이 화면 밖이면 0.
+        /// </summary>
+        public static float TitleShift(float x, float halfTitle, float halfScreen, float margin = 12f)
+        {
+            float limit = halfScreen - margin - halfTitle;
+            if (Mathf.Abs(x) > halfScreen || limit < 0f) return 0f;
+            return Mathf.Round(Mathf.Clamp(x, -limit, limit) - x);
+        }
+
         private void BuildBubbles(RectTransform map, string vid, LobbyLayout.VillageHome home)
         {
             var done = Done(vid);
@@ -258,6 +277,7 @@ namespace CatMergeTown.Lobby
                 var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.DisplayTitle, 24, Color.white);
                 title.fontStyle = FontStyles.Bold;
                 CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
+                _titles.Add((title.rectTransform, Mathf.Min(title.preferredWidth, 308f) * 0.5f));
                 _bubbles.Add((rt, bg, label, t));
             }
         }
@@ -332,6 +352,21 @@ namespace CatMergeTown.Lobby
                 if (c == null) continue;
                 var p = new Vector2(0f, CoinHopOffset(t, i));
                 if (c.anchoredPosition != p) c.anchoredPosition = p; // 바뀔 때만 (멈춰 있는 동안은 다시 그리지 않음)
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_lobby == null || !_lobby.IsShown || _lobby.RootRect == null) return;
+            var root = _lobby.RootRect;
+            foreach (var (rt, half) in _titles)
+            {
+                if (rt == null) continue;
+                var bubble = rt.parent;
+                float scale = bubble.lossyScale.x / Mathf.Max(1e-5f, root.lossyScale.x); // 핀치 줌
+                if (scale <= 0f) continue;
+                float shift = TitleShift(root.InverseTransformPoint(bubble.position).x - root.rect.center.x, half * scale, root.rect.width * 0.5f) / scale;
+                if (Mathf.Abs(rt.anchoredPosition.x - shift) > 0.5f) rt.anchoredPosition = new Vector2(shift, rt.anchoredPosition.y);
             }
         }
 

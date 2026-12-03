@@ -170,8 +170,9 @@
 
 ## 섬 홈 (12-01~12-02, 위 "타이틀·로비" 의 핀 입장 설명보다 이 절이 우선)
 - 로비 = 섬 지도 하나가 곧 홈. `LobbyLayout.pinsEnterVillage = false` → 핀은 이름표만 (열린 마을 핀은 숨김), 마을 입장은 오른쪽 아래 [머지] (`LobbyScreenView.OpenMerge`). 보드 [홈] = 섬 홈. 지도는 끌어서 둘러본다 (`PanBy`).
-- `LobbyQuestLayer` — 지금 마을의 복구 과제 말풍선(골드). 데이터 `LobbyLayout.homes`(지금 V01 만 10개), 완료 기록은 PlayerPrefs `cmt.home.<마을>`. 복구하면 `villageArts.objects` 의 그림이 broken → repaired 로 바뀌고 말풍선은 사라진다. 말풍선은 일반 과제가 한 마을에 `maxQuestBubbles`(3)개까지 순서대로, 스페셜은 늘 모두 뜬다 (`LobbyQuestLayer.OpenTasks`).
+- `LobbyQuestLayer` — 지금 마을의 복구 과제 말풍선(골드). 데이터 `LobbyLayout.homes`(V01·V02 10개씩), 완료 기록은 PlayerPrefs `cmt.home.<마을>`. 복구하면 `villageArts.objects` 의 그림이 broken → repaired 로 바뀌고 말풍선은 사라진다. 말풍선은 일반 과제가 한 마을에 `maxQuestBubbles`(3)개까지 순서대로, 스페셜은 늘 모두 뜬다 (`LobbyQuestLayer.OpenTasks`).
 - `QuestStoryView` — 말풍선 → 사연 창(`HomeTask.npcId·story`) → [고쳐 주기] → 복구 연출 → 한마디(`thanks`). 연출 중에는 지도·말풍선·[머지] 를 막는다.
+- `HomeRestoreHint` — 보드에서 고칠 골드가 모이면 [홈] 버튼에 ! , 막 모인 순간엔 말풍선 5초 (튜토리얼·대사 중엔 기다린다).
 - 마을을 완료해도 안 고친 과제는 낡은 채로 남고, 나중에 섬 홈에서 고칠 수 있다.
 - `IslandHomeTutorialView` / `IslandHomeTutorial` — 첫 진입 안내: 집터 → 대사 → [머지] 강조 → 보드 등장 → 마을 1 튜토리얼 (T-097).
 - 그림: `Art/Lobby/lobby_world.jpg` (8192, `Tools/Blender/island_iso.py`) + `lobby_world.json`(핀 20개·주민 자리) + `Art/Restore/V01_iso/`·`Art/Restore/V02_iso/`(배경·복구 오브젝트 10개씩 파손/복구·layout.json). 마을 2 폐허·새 집 = `Tools/Blender/village02_iso.py`.

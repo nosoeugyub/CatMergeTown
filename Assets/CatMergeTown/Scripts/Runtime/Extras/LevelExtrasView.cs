@@ -125,15 +125,19 @@ namespace CatMergeTown.Extras
             var parent = _board.BoardRect;
             _chip = AdUi.Rect(MissionChipName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _chip.pivot = new Vector2(0.5f, 1f);
-            CmtImage.CreateSolidImage(_chip.gameObject, new Color(1f, 0.97f, 0.88f, 0.92f)).raycastTarget = false;
+            var bar = FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
+            CmtImage.CreateSlicedImage(_chip, bar != null ? bar.SlotSprite : null, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
             LayoutChip();
-            _chipText = AdUi.Text(AdUi.Stretch("Text", _chip), "", 22, new Color(0.35f, 0.22f, 0.12f));
+            _chipText = AdUi.Text(AdUi.Stretch("Text", _chip), "", 28, new Color(0.3f, 0.17f, 0.08f));
+            _chipText.fontStyle = FontStyles.Bold;
             CmtText.SetTruncate(_chipText);
             _chipText.raycastTarget = false;
         }
 
         public const float ChipGap = 8f;
-        public const float ChipHeight = 44f;
+        public const float ChipHeight = 64f;
+        /// <summary>칩 너비 = 격자 너비의 비율. 하단 바 양 끝 [인벤토리]·[홈] 버튼 사이에 들어간다.</summary>
+        public const float ChipWidthFrac = 0.7f;
 
         /// <summary>
         /// 미션 칩 자리 (보드 영역 가운데 기준, 위쪽 가운데 피벗): 격자 바로 아래.
@@ -145,7 +149,7 @@ namespace CatMergeTown.Extras
         {
             if (_chip == null || _board == null) return;
             var layout = _board.Layout;
-            float w = layout.GridSize.x > 0f ? layout.GridSize.x * 0.9f : _board.BoardRect.rect.width * 0.9f;
+            float w = layout.GridSize.x > 0f ? layout.GridSize.x * ChipWidthFrac : _board.BoardRect.rect.width * ChipWidthFrac;
             _chip.anchoredPosition = ChipPosition(layout);
             _chip.sizeDelta = new Vector2(w, ChipHeight);
         }

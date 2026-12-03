@@ -325,6 +325,10 @@ namespace CatMergeTown.Editor
             Require("TC-04", Find<AugmentSelectionView>().IsOpen, "주문 1 뒤 첫 증강 화면");
             yield return Augment("증강1", true);
 
+            var hint = Lobby.GetComponent<HomeRestoreHint>();
+            for (int i = 0; i < 30 && !hint.IsBubbleShown; i++) { yield return Pass(); yield return Wait(0.3f); }
+            if (Check("TC-15", hint.IsBubbleShown, $"고칠 골드({ctl.Gold.Amount})가 모이면 [홈] 안내 말풍선")) { yield return Wait(0.5f); Snap("보드_홈안내말풍선"); }
+
             // TC-05 주문 진행 (주문 3개까지)
             yield return PlayOrders(3, 400f);
             yield return Wait(1.5f);
@@ -361,6 +365,12 @@ namespace CatMergeTown.Editor
                 Snap("인벤토리");
                 Find<CatMergeTown.Inventory.VillageInventoryPanel>().Close();
             }
+
+            // TC-15 고칠 골드가 모이면 [홈] 안내
+            yield return Pass();
+            yield return Wait(0.5f);
+            Check("TC-15", hint.IsBadgeShown, "[홈] 버튼에 ! 표시");
+            Snap("보드_홈안내표시");
 
             // TC-08 [홈] → 복구 과제 → TC-09 [머지]
             var home = ButtonNamed("HomeButton");

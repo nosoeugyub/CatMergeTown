@@ -34,6 +34,41 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void QuestTitle_StaysOnScreen_NearEdges()
+        {
+            Assert.AreEqual(0f, LobbyQuestLayer.TitleShift(0f, 140f, 540f), "가운데는 그대로");
+            Assert.AreEqual(112f, LobbyQuestLayer.TitleShift(-500f, 140f, 540f), "왼쪽 끝이면 오른쪽으로");
+            Assert.AreEqual(-112f, LobbyQuestLayer.TitleShift(500f, 140f, 540f));
+            Assert.AreEqual(0f, LobbyQuestLayer.TitleShift(-700f, 140f, 540f), "화면 밖 말풍선은 건드리지 않는다");
+        }
+
+        [Test]
+        public void HomeHint_CanRestoreAny_FollowsCheapestOpenTask()
+        {
+            const string vid = "V_HINT_TEST";
+            var layout = ScriptableObject.CreateInstance<LobbyLayout>();
+            try
+            {
+                PlayerPrefs.DeleteKey("cmt.home." + vid);
+                var home = new LobbyLayout.VillageHome { villageId = vid };
+                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "a", cost = 20 });
+                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "b", cost = 8 });
+                layout.homes.Add(home);
+                layout.maxQuestBubbles = 1;
+                Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, vid, 10), "아직 안 뜬 싼 과제는 세지 않는다");
+                Assert.IsTrue(LobbyQuestLayer.CanRestoreAny(layout, vid, 20));
+                PlayerPrefs.SetString("cmt.home." + vid, "a,b");
+                Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, vid, 999), "다 고쳤으면 알리지 않는다");
+                Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, "V99", 999), "과제 없는 마을");
+            }
+            finally
+            {
+                PlayerPrefs.DeleteKey("cmt.home." + vid);
+                Object.DestroyImmediate(layout);
+            }
+        }
+
+        [Test]
         public void QuestCoinHop_IsWholeUnits_AndMostlyStill()
         {
             int still = 0, n = 0;
