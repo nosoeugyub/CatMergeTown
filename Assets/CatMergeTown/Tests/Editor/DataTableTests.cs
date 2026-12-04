@@ -98,11 +98,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(2, o4.Req[0].Count);
             Assert.AreEqual(20, o4.Gold);
             Assert.AreEqual(3, o4.Energy);
-            Assert.AreEqual(15, o4.RestorePct);
-            Assert.AreEqual("tool_box", db.GetOrder("V01", 3).UnlockGen);
-
-            foreach (var v in db.Villages)
-                Assert.AreEqual(100, db.GetOrders(v.VillageId).Sum(o => o.RestorePct), $"{v.VillageId} 복구 기여 합");
+            Assert.IsTrue(db.GetOrders("V01").All(o => string.IsNullOrEmpty(o.UnlockGen)), "12-04: 생산기는 섬 홈 집 건물이 준다 (homes.csv)");
 
             var v1 = db.GetVillage("V01");
             Assert.AreEqual("wheat_basket", v1.BoardLayout.Single().GenId);
@@ -135,7 +131,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReadTable("orders.csv");
             orders = ReplaceOnLine(orders, 2, "A:2x1", "Z:9x1");         // V01-1 req → 없는 아이템
-            orders = ReplaceOnLine(orders, 4, "tool_box", "ghost_gen");  // V01-3 unlock_gen → 없는 생산기
+            orders = ReplaceOnLine(orders, 4, "A:4x1,15,3,", "A:4x1,15,3,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
 
             string augments = ReadTable("augments.csv");
             augments = ReplaceOnLine(augments, 2, "wheat_basket", "no_such_gen"); // A1 target → 없는 생산기
@@ -187,7 +183,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Loader_FormatErrors_ReportedWithLineNumbers()
         {
-            string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,15,", ",many,2,15,");
+            string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
             Assert.AreEqual(12, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");

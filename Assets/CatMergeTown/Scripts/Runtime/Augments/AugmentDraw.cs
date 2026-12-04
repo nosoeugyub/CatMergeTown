@@ -19,15 +19,12 @@ namespace CatMergeTown.Augments
     public static class AugmentDraw
     {
         /// <summary>
-        /// 남은 필수 주문 = 아직 납품하지 않은 주문 (잠김·열림). OrderProgress 가 없으면 마을의 모든 주문.
+        /// 남은 주문 = 마을의 모든 주문 (12-04: 주민 주문은 끝나지 않고 다시 나온다 → 납품한 주문도 다시 온다).
         /// </summary>
         public static List<int> RemainingOrderNos(GameDatabase db, string villageId, OrderProgress progress)
         {
             var orders = progress != null ? progress.Orders : (IReadOnlyList<OrderRow>)db.GetOrders(villageId);
-            return orders
-                .Where(o => progress == null || progress.GetStatus(o.OrderNo) != OrderStatus.Completed)
-                .Select(o => o.OrderNo)
-                .ToList();
+            return orders.Select(o => o.OrderNo).ToList();
         }
 
         /// <summary>마을 전용 후보 유효성: 남은 필수 주문 중 valid_orders 에 든 것이 1개 이상. 대체 증강은 항상 true.</summary>

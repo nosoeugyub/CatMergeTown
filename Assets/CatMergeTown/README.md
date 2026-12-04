@@ -78,17 +78,26 @@
 ### 챕터 1·2 레벨 데이터 (T-003)
 - 내용 = 레벨 기획서 §1 체인 표, §2 주문 표·시작 배치·생산기 해금·스테이지 보상·증강 21종. 기대값은 `Tests/Editor/LevelDataTests.cs` 에 기획서 표 그대로 적혀 있다.
 - 계산 도우미: `GameDatabase.RequiredProductions(order)` (= Σ 2^(단계-1)×수량), `GetVillageProductions(village)`, `GetUnlockOrder(village, gen)`.
-- 검증기 레벨 규칙 (`DataValidator.ValidateLevels`): 마을별 복구 기여 합 100, 주문 번호 1부터 연속,
-  요구 체인의 생산기가 그 주문 전에 있음(시작 배치 또는 앞 주문 unlock_gen), unlock_gen 중복·시작 배치와 겹침 금지,
-  (복구율 증강 기준이 있을 때만) 마지막 복구율 증강을 넘는 순간 남은 필수 주문 ≥ `GameConfig.minOrdersAfterLastAugment`(N=2, 동시 주문 `openOrdersMax` 기준으로 가능한 완료 순서 전부 확인).
-- 12-03 증강 규칙: 첫 증강(마을 1 튜토리얼 후 / 이후 입장) + 섬 홈 스페셜 가구·특이 건물 수리마다 1개 (`special:n`).
-  스페셜 지정은 `LobbyLayout` 홈 과제의 `special` (셋업 `CatMergeTownLobbySceneSetup.SpecialTasks`: V01 hall·capt).
+- 검증기 레벨 규칙 (`DataValidator.ValidateLevels`): 주문 번호 1부터 연속,
+  요구 체인의 생산기가 마을에 있음(시작 배치·앞 주문 unlock_gen·섬 홈 집 생산기), unlock_gen 중복·시작 배치와 겹침 금지.
+- 12-04 섬 홈 규칙 (T-105·107·108, `Data/Tables/homes.csv` → `HomeTable`, `GameDatabase.Homes`):
+  복구율은 없다 (orders.restore_pct·villages.restore_stages 삭제, HUD 복구 바 숨김). 주민 주문은 끝나지 않고 계속 나온다
+  (`OrderProgress`: 안 연 주문 먼저 → 다 돌면 마지막 납품 다음 번호부터 다시 연다, `PreferredOpenOrder` = 아직 납품 안 한 열린 주문).
+  마을 완료 = 섬 홈 **해금 건물**(role `unlock`, 가장 비싼 건물: V01 capt · V02 chief)을 고칠 때 (`BoardScreenController.CompleteVillageFromHome`).
+  **증강 건물**(role `augment` = `special:n`: V01 carp·hall, V02 sew·post) 을 고치면 3택1. 과제는 `requires` 선행 그래프로 열린다 (`LobbyQuestLayer.OpenTasks`).
+  주민·생산기는 집 건물에만: `resident` 주민은 그 집을 고쳐야 오고(주문 `HomeProgress.IsOrderEligible`), `gen_id` 생산기(V01 tool_box·V02 yarn)는 그 집을 고쳐야 보드에 생긴다.
+  진행 저장 = `cmt.home.{마을}` (`HomeProgress`). 확인: `SpecialRepairTimingTests`, `RestoreTests`, `OrderTests`.
+- 12-03 증강 규칙: 첫 증강(마을 1 튜토리얼 후 / 이후 입장) + 섬 홈 증강 건물 수리마다 1개 (`special:n`).
+  스페셜·해금·선행 지정은 `homes.csv` → `LobbyLayout` (셋업 `CatMergeTownLobbySceneSetup.ApplyHomeTable`).
   스페셜을 고치면 바로 보드로 들어가고, `AugmentTriggerService.EnterVillage()` 가 `SpecialRepairCounter` 로 수리 수를 따라잡아 3택1 을 연다.
-  골드 타이밍 확인: `SpecialRepairTimingTests` (주문 골드만으로 스페셜 n개째를 고칠 때 필수 주문 ≥ 2 남음).
 - 12-03 레벨 부가 요소 (`LevelExtras` 데이터 + `Extras/LevelExtrasService` 동작 + `LevelExtrasView` 표시, `BoardScreenController.Extras`): `missions.csv`(보드 안 목표형 미션),
   `bubbles.csv`(고단계 머지 때 확률 버블), `temp_generators.csv`(머지 확률 드롭 소멸형 생산기, 5회 생산 뒤 사라짐).
   규칙: 모두 필수 주문 2개 이상 남은 시점(주문 4 뒤)까지만 새로 등장, 대상 체인은 그때 이미 생산 가능. 확인: `LevelExtrasTests`.
-  버블은 머지·납품·인벤토리 불가(`BoardPiece.IsBubble`), 골드로 꺼내거나 시간이 지나면 골드. 소멸형 생산기는 `BoardPiece.IsTempGenerator`·`UsesLeft`.
+  버블(방울)은 머지·납품·인벤토리 불가(`BoardPiece.IsBubble`). 12-04 T-109: 누르면 팝업 [다이아 n] [광고 보기] [닫기]
+  (다이아 = 3단계 이하 3·4단계 5·5단계 이상 8, 모자라면 버튼 꺼짐 / 광고 `AdType.BubbleUnlock` 끝까지 봐야, 하루 5번).
+  팝업이 떠 있어도 시간은 흐르고, 끝나면 반짝 효과와 함께 터져 골드 expire_gold(1). pop_gold 열은 더 쓰지 않는다.
+  다이아(`Economy/Diamonds`, `cmt.diamond`): 처음 10 · 마을 해금 10 · 미션 완료 1 (`GameConfig` diamond*).
+  소멸형 생산기는 `BoardPiece.IsTempGenerator`·`UsesLeft`.
   둘 다 보드 저장(`BoardCellSave.usesLeft`·`bubbleExpireAt`)에 들어가고, 미션 진행·드롭 수는 `cmt.extras.{마을}` 에 저장된다. 확인: `LevelExtrasServiceTests`.
 
 ### 셀 표기
@@ -98,7 +107,9 @@
 | 아이템×수량 (req, start_items) | `체인:단계x수량`, 여러 개는 `;` | `B:2x2;A:3x1` |
 | board_layout | `gen_id` 또는 `gen_id@x,y`, `;` 구분 | `wheat_basket` |
 | augment_thresholds | `entry` / `after_order:n` / `special:n` (스페셜 n개째 수리) / 복구율 숫자(예전), `;` 구분 | `after_order:1;special:1;special:2` |
-| villages.restore_stages | 복구 연출 단계 기준 복구율, 0 시작·100 끝·오름차순, `;` 구분 | `0;40;100` |
+| villages.locked_rows | 시작할 때 잠긴 아래쪽 줄 수 (12-04 T-112, 없으면 0) | `2` |
+| homes.requires | 선행 과제 task_id, `;` 구분 (모두 고쳐야 열림) | `pier;hall;moka` |
+| homes.role | 빈칸 / `augment`(증강 건물) / `unlock`(다음 마을 해금 건물, 마을에 1개·가장 비쌈) | `unlock` |
 | augments.pool | `village_id` 또는 `fallback` | `V01` |
 | augments.target | bonus_output·cooldown_down·capacity_up = `gen_id`/`*`, extra_recipe = `gen_id>chain_id`, merge_luck = `chain_id`/`*`, return_on_deliver = `chain_id`/`*`/`most_used`, order_discount = `체인:단계`, gold_up·stage_gold_up = `*` | `tool_box>A` |
 | augments.valid_orders | 주문 번호, 범위, `;` 구분, 전부 = `*` (대체 증강은 `*` 만) | `1-6`, `4`, `*` |
@@ -111,7 +122,9 @@
 - 시작 배치: `gen_id@x,y` 는 그 칸 (CSV 에서는 쉼표 때문에 `"wheat_basket@3,4"` 처럼 따옴표로 감싼다),
   좌표 없는 `gen_id` 는 가운데 칸 (Width/2, Height/2), `start_items` 는 첫 생산기에서 가장 가까운 빈칸부터 (맨해튼 거리, 같으면 위 줄→왼쪽).
   마을 1 = 밀 바구니 (3,3), 밀 (3,2)·(2,3).
-- 놓기: 빈칸 → 이동, 다른 조각(아이템·생산기) 위 → 자리 바꾸기, 보드 밖·같은 칸 → 원래 칸. 잠긴 칸 없음.
+- 놓기: 빈칸 → 이동, 다른 조각(아이템·생산기) 위 → 자리 바꾸기, 보드 밖·같은 칸·잠긴 칸 → 원래 칸.
+- 잠긴 칸 (12-04 T-112): 보드는 7×7 그대로, `villages.locked_rows`(2) 만큼 아래 줄 빈칸을 잠근 채 시작 (`BoardSetup.LockRows`).
+  바로 옆(상하좌우) 칸에서 머지하면 열린다 (`BoardModel.CellUnlocked`). 저장 = `VillageSaveData.lockedCells` (옛 저장본은 잠금 없음). 확인: `BoardLockTests`.
 - 씬: 메뉴 `CatMergeTown/Setup/Add Merge Board To Main Scene` (메인 씬에 `MergeBoard` 가 없으면 에디터 로드 시 자동 추가).
   `MergeBoard` 의 `villageId`(기본 V01) 마을로 플레이 시 보드를 만든다. 아트 연결 전에는 색 칸 + 이름 글자로 표시.
 
@@ -123,9 +136,8 @@
 
 ## 마을 복구 M6 (T-010)
 - 코드: `Scripts/Runtime/Restore/`
-  - `RestoreService` — 복구율(= `OrderProgress.RestorePct`, 완료한 필수 주문 restore_pct 합)과 단계 판정.
-    `OrderService.OrderCompleted` 마다 단계를 다시 보고, 바뀌면 `StageChanged`, 모든 필수 주문 완료 시 `VillageCompleted` 를 **1회** 보낸다
-    (저장 복원으로 이미 완료된 마을은 다시 보내지 않는다). 스테이지 보상 지급·로비 이동은 이 이벤트를 받는 쪽(마을 흐름 작업)에서 한다.
+  - `RestoreService` — 12-04: 복구율·단계 없음. `CompleteVillage()`(섬 홈 해금 건물 수리) 때 `VillageCompleted` 를 **1회** 보낸다
+    (주문으로는 끝나지 않는다). 스테이지 보상 지급·로비 이동은 이 이벤트를 받는 쪽(마을 흐름 작업)에서 한다.
   - `RestorePresentation` — 연출 시간 진행 (순수 로직). 중간 전환 = `GameConfig.restoreStageTransitionSec`(2초)·스킵 없음,
     완료 = `restoreCompleteSec`(4초)·탭 스킵 (`restoreStageSkippable`/`restoreCompleteSkippable`). 연이어 바뀌면 차례로 재생.
   - `RestoreSceneView` — 화면 위쪽 대표 장소. 배경 + 이전/다음 단계 레이어를 교차 전환한다. 완료 연출 중에만 전체 화면 탭 영역(`RestoreSkipOverlay`)이 켜진다.

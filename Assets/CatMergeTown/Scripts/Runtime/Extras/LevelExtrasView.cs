@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
+using CatMergeTown.Economy;
 using CatMergeTown.Generators;
 using CatMergeTown.Timing;
 using CatMergeTown.UI;
@@ -21,6 +22,7 @@ namespace CatMergeTown.Extras
         public const string MissionChipName = "MissionChip";
         public const string BubbleOverlayName = "BubbleOverlay";
         public const string UsesBadgeName = "UsesBadge";
+        public const string BubblePopupName = "BubblePopup";
 
         private BoardView _board;
         private BoardGeneratorController _generators;
@@ -30,10 +32,33 @@ namespace CatMergeTown.Extras
         private TMP_Text _toast;
         private float _toastHideAt;
         private float _nextOverlay;
+        private RectTransform _popup;
+        private TMP_Text _popupText;
+        private Button _diamondButton;
+        private Button _adButton;
+        private Button _closeButton;
+        private TMP_Text _diamondLabel;
+        private TMP_Text _adLabel;
+        private BoardPiece _popupBubble;
+        private AdPopupController _ads;
 
         public LevelExtrasService Service { get; private set; }
         public RectTransform MissionChip => _chip;
         public string MissionChipText => _chipText != null ? _chipText.text : "";
+
+        /// <summary>광고 흐름 (없으면 씬에서 찾는다). 테스트가 직접 넣는다.</summary>
+        public AdPopupController Ads
+        {
+            get => _ads != null ? _ads : (_ads = FindObjectOfType<AdPopupController>());
+            set => _ads = value;
+        }
+
+        public bool IsBubblePopupOpen => _popup != null && _popup.gameObject.activeSelf;
+        public BoardPiece PopupBubble => IsBubblePopupOpen ? _popupBubble : null;
+        public Button BubbleDiamondButton => _diamondButton;
+        public Button BubbleAdButton => _adButton;
+        public Button BubbleCloseButton => _closeButton;
+        public string BubblePopupText => _popupText != null ? _popupText.text : "";
 
         public void Bind(LevelExtrasService service, BoardView board, BoardGeneratorController generators)
         {
@@ -46,6 +71,7 @@ namespace CatMergeTown.Extras
             Service.MissionChanged += RefreshChip;
             Service.MissionCompleted += OnMissionCompleted;
             Service.BoardFull += ShowToast;
+            Service.BubbleExpired += OnBubbleExpired;
             AttachGenerators();
             EnsureChip();
             RefreshChip();
@@ -60,7 +86,9 @@ namespace CatMergeTown.Extras
                 Service.MissionChanged -= RefreshChip;
                 Service.MissionCompleted -= OnMissionCompleted;
                 Service.BoardFull -= ShowToast;
+                Service.BubbleExpired -= OnBubbleExpired;
             }
+            CloseBubblePopup();
             if (_boundGenerators != null) _boundGenerators.Produced -= OnProduced;
             _boundGenerators = null;
             Service = null;
@@ -90,8 +118,8 @@ namespace CatMergeTown.Extras
             }
             else if (piece.IsBubble)
             {
-                if (Service.TryPopBubble(piece)) Haptics.Medium();
-                else ShowToast($"골드 {Service.BubblePopCost} 이 있으면 꺼낼 수 있어요");
+                Haptics.Light();
+                OpenBubblePopup(piece); // 12-04 T-109: 다이아·광고로 꺼내는 팝업
             }
         }
 
@@ -100,6 +128,7 @@ namespace CatMergeTown.Extras
             var reward = new List<string>();
             if (m.RewardGold > 0) reward.Add($"골드 +{m.RewardGold}");
             if (m.RewardEnergy > 0) reward.Add($"에너지 +{m.RewardEnergy}");
+            if (Service != null && Service.MissionDiamonds > 0) reward.Add($"다이아 +{Service.MissionDiamonds}");
             ShowToast($"미션 완료! {m.Name}  ({string.Join(", ", reward)})");
         }
 
@@ -114,7 +143,110 @@ namespace CatMergeTown.Extras
                 _nextOverlay = Time.unscaledTime + 0.2f;
                 RefreshOverlays();
                 LayoutChip();
+                if (IsBubblePopupOpen) RefreshBubblePopup();
             }
+        }
+
+        // ───────── 방울 팝업 (12-04 T-109) ─────────
+
+        /// <summary>방울을 눌렀다 → [다이아 n] [광고 보기] [닫기]. 팝업이 떠 있어도 타이머는 흐르고, 터지면 닫힌다.</summary>
+        public void OpenBubblePopup(BoardPiece bubble)
+        {
+            if (Service == null || _board == null || !Service.IsBubbleOnBoard(bubble)) return;
+            EnsureBubblePopup();
+            _popupBubble = bubble;
+            _popup.gameObject.SetActive(true);
+            _popup.SetAsLastSibling();
+            RefreshBubblePopup();
+        }
+
+        public void CloseBubblePopup()
+        {
+            _popupBubble = null;
+            if (_popup != null) _popup.gameObject.SetActive(false);
+        }
+
+        /// <summary>[다이아] — 모자라면 버튼이 꺼져 있다. 꺼냈으면 true (정확히 한 번 차감).</summary>
+        public bool PressBubbleDiamond()
+        {
+            if (!IsBubblePopupOpen || Service == null || _diamondButton == null || !_diamondButton.interactable) return false;
+            if (!Service.TryPopBubble(_popupBubble)) { RefreshBubblePopup(); return false; }
+            Haptics.Medium();
+            CloseBubblePopup();
+            return true;
+        }
+
+        /// <summary>[광고 보기] — 광고를 끝까지 봐야 꺼낸다 (중간에 닫으면 그대로).</summary>
+        public void PressBubbleAd()
+        {
+            if (!IsBubblePopupOpen || Service == null) return;
+            var ads = Ads;
+            if (ads == null || !ads.EnsureRewards()) { ShowToast("지금은 광고를 볼 수 없어요"); return; }
+            var bubble = _popupBubble;
+            var service = Service;
+            ads.Rewards.Watch(AdType.BubbleUnlock, () => service.IsBubbleOnBoard(bubble), () => service.PopBubbleFree(bubble), outcome =>
+            {
+                if (outcome == AdWatchOutcome.Rewarded)
+                {
+                    Haptics.Medium();
+                    if (ReferenceEquals(_popupBubble, bubble)) CloseBubblePopup();
+                }
+                else if (IsBubblePopupOpen) RefreshBubblePopup();
+            });
+        }
+
+        public static string BubblePopupMessage(string itemName, double secondsLeft, int expireGold) =>
+            $"방울 속 {itemName}\n{AdUi.FormatTime(secondsLeft)} 뒤 터지면 골드 {expireGold}";
+
+        private void RefreshBubblePopup()
+        {
+            if (_popup == null) return;
+            if (Service == null || !Service.IsBubbleOnBoard(_popupBubble)) { CloseBubblePopup(); return; }
+            ItemRow item = null;
+            if (_board.Database != null) _board.Database.TryGetItem(_popupBubble.Item, out item);
+            string name = item != null && !string.IsNullOrEmpty(item.Name) ? item.Name : _popupBubble.Item.ToString();
+            int gold = Service.CurrentBubbleRule?.ExpireGold ?? 0;
+            _popupText.text = BubblePopupMessage(name, System.Math.Max(0d, _popupBubble.BubbleExpireAt - GameTime.Now), gold);
+
+            int cost = Service.BubbleDiamondCost(_popupBubble);
+            bool afford = Diamonds.CanAfford(cost);
+            _diamondButton.interactable = afford;
+            _diamondLabel.text = $"다이아 {cost}  (보유 {Diamonds.Amount})";
+            ((Image)_diamondButton.targetGraphic).color = afford ? new Color(0.45f, 0.75f, 1f) : new Color(0.7f, 0.7f, 0.7f);
+
+            var ads = Ads;
+            bool canAd = ads != null && ads.CanWatch(AdType.BubbleUnlock);
+            int left = ads != null && ads.Rewards != null ? ads.Rewards.GetRemaining(AdType.BubbleUnlock) : 0;
+            _adButton.interactable = canAd;
+            _adLabel.text = $"광고 보기  (오늘 {left}번)";
+            ((Image)_adButton.targetGraphic).color = canAd ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.7f, 0.7f);
+        }
+
+        private void EnsureBubblePopup()
+        {
+            if (_popup != null) return;
+            _popup = AdUi.Stretch(BubblePopupName, _board.BoardRect);
+            CmtImage.CreateSolidImage(_popup.gameObject, new Color(0f, 0f, 0f, 0.45f)); // 뒤 보드 터치 막기
+            var panel = AdUi.Rect("Panel", _popup, new Vector2(0.08f, 0.3f), new Vector2(0.92f, 0.7f));
+            CmtImage.CreateSolidImage(panel.gameObject, new Color(1f, 0.97f, 0.88f)).raycastTarget = true;
+            _popupText = AdUi.Text(AdUi.Rect("Text", panel, new Vector2(0.06f, 0.55f), new Vector2(0.94f, 0.95f)), "", 30, new Color(0.3f, 0.17f, 0.08f));
+            _popupText.raycastTarget = false;
+            _diamondButton = AdUi.Button("DiamondButton", panel, new Vector2(0.06f, 0.3f), new Vector2(0.94f, 0.5f), null,
+                new Color(0.45f, 0.75f, 1f), "", 28, () => PressBubbleDiamond(), out _diamondLabel);
+            _adButton = AdUi.Button("AdButton", panel, new Vector2(0.06f, 0.06f), new Vector2(0.62f, 0.26f), null,
+                new Color(1f, 0.85f, 0.45f), "", 26, PressBubbleAd, out _adLabel);
+            _closeButton = AdUi.Button("CloseButton", panel, new Vector2(0.66f, 0.06f), new Vector2(0.94f, 0.26f), null,
+                new Color(0.85f, 0.85f, 0.85f), "닫기", 26, CloseBubblePopup, out _);
+        }
+
+        private void OnBubbleExpired(Vector2Int cell, ItemRef item, int gold)
+        {
+            if (_board == null) return;
+            var rect = _board.BoardRect;
+            var world = rect.TransformPoint((Vector3)(rect.rect.center + _board.Layout.CellCenter(cell)));
+            UiFx.SparkleBurst(rect, world, _board.Layout.CellSize * 1.4f, new Color(0.6f, 0.85f, 1f), 18); // 방울이 터지는 효과
+            Haptics.Light();
+            ShowToast(gold > 0 ? $"방울이 터졌어요 · 골드 +{gold}" : "방울이 터졌어요");
         }
 
         // ───────── 미션 칩 ─────────

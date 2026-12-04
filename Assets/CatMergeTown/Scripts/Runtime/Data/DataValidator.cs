@@ -123,13 +123,9 @@ namespace CatMergeTown.Data
                 {
                     if (th.Kind == AugmentTriggerKind.AfterOrder && db.GetOrder(v.VillageId, th.Value) == null)
                         Err(issues, T, v.Line, "augment_thresholds", $"없는 주문 번호 after_order:{th.Value}");
-                    if (th.Kind == AugmentTriggerKind.RestorePct && (th.Value <= 0 || th.Value > 100))
-                        Err(issues, T, v.Line, "augment_thresholds", $"복구율 기준은 1~100 이어야 한다 ({th.Value})");
                     if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
                         Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
                 }
-
-                ValidateRestoreStages(v, issues);
 
                 foreach (int no in v.PreviewOrders.Distinct())
                 {
@@ -137,26 +133,6 @@ namespace CatMergeTown.Data
                         Err(issues, T, v.Line, "preview_orders", $"없는 주문 번호 {v.VillageId}-{no}");
                 }
             }
-        }
-
-        /// <summary>
-        /// 복구 연출 단계 (M6, 레벨 §4): 0 으로 시작, 100 으로 끝, 오름차순, 2단계 이상.
-        /// </summary>
-        private static void ValidateRestoreStages(VillageRow v, List<DataIssue> issues)
-        {
-            const string T = GameDatabase.VillagesTable;
-            const string C = "restore_stages";
-            var s = v.RestoreStages;
-            if (s.Count < 2)
-            {
-                Err(issues, T, v.Line, C, $"복구 단계 기준이 2개 이상 있어야 한다 (예: 0;40;100), 지금 {s.Count}개");
-                return;
-            }
-            if (s[0] != 0) Err(issues, T, v.Line, C, $"첫 단계(복구 전)는 0 이어야 한다 ({s[0]})");
-            if (s[s.Count - 1] != 100) Err(issues, T, v.Line, C, $"마지막 단계(복구 후)는 100 이어야 한다 ({s[s.Count - 1]})");
-            for (int i = 1; i < s.Count; i++)
-                if (s[i] <= s[i - 1])
-                    Err(issues, T, v.Line, C, $"단계 기준은 오름차순이어야 한다 ({string.Join(";", s)})");
         }
 
         // ───────── orders ─────────
@@ -182,9 +158,6 @@ namespace CatMergeTown.Data
 
                 if (!string.IsNullOrEmpty(o.UnlockGen) && db.GetGenerator(o.UnlockGen) == null)
                     Err(issues, T, o.Line, "unlock_gen", $"없는 생산기 ID '{o.UnlockGen}'");
-
-                if (o.RestorePct < 0 || o.RestorePct > 100)
-                    Err(issues, T, o.Line, "restore_pct", $"복구 기여는 0~100 이어야 한다 ({o.RestorePct})");
             }
         }
 
@@ -329,10 +302,6 @@ namespace CatMergeTown.Data
                     continue;
                 }
 
-                int restoreSum = orders.Sum(o => o.RestorePct);
-                if (restoreSum != 100)
-                    Err(issues, OT, orders[0].Line, "restore_pct", $"{v.VillageId} 필수 주문 복구 기여 합이 100 이 아니다 ({restoreSum})");
-
                 var nos = orders.Select(o => o.OrderNo).Distinct().OrderBy(n => n).ToList();
                 for (int i = 0; i < nos.Count; i++)
                 {
@@ -344,6 +313,9 @@ namespace CatMergeTown.Data
                 // 생산기 해금
                 var startGens = new HashSet<string>(v.BoardLayout.Select(p => p.GenId), StringComparer.Ordinal);
                 var unlockedAt = new Dictionary<string, int>(StringComparer.Ordinal);
+                // 12-04: 집 건물을 고치면 생기는 생산기 (homes.csv gen_id). 그 체인 주문은 집을 고친 뒤에 열린다 (OrderProgress.Eligible).
+                // 섬 홈 표 없이 부분으로 불러온 DB(테스트)는 집 생산기를 알 수 없어 모든 생산기를 후보로 본다
+                var houseGens = new HashSet<string>(db.Homes != null ? db.Homes.AllHouseGenerators(v.VillageId) : db.Generators.Select(g => g.GenId).ToList(), StringComparer.Ordinal);
                 foreach (var o in orders)
                 {
                     if (string.IsNullOrEmpty(o.UnlockGen)) continue;
@@ -359,65 +331,13 @@ namespace CatMergeTown.Data
                     foreach (string chain in o.Req.Select(r => r.Item.ChainId).Distinct())
                     {
                         bool producible = db.Generators.Any(g => g.ChainId == chain && g.GenId != null &&
-                            (startGens.Contains(g.GenId) || (unlockedAt.TryGetValue(g.GenId, out int no) && no < o.OrderNo)));
+                            (startGens.Contains(g.GenId) || houseGens.Contains(g.GenId) || (unlockedAt.TryGetValue(g.GenId, out int no) && no < o.OrderNo)));
                         if (!producible)
                             Err(issues, OT, o.Line, "req",
-                                $"체인 {chain} 을 만드는 생산기가 {v.VillageId} 주문 {o.OrderNo} 전에 없다 (board_layout 또는 앞 주문의 unlock_gen)");
+                                $"체인 {chain} 을 만드는 생산기가 {v.VillageId} 주문 {o.OrderNo} 전에 없다 (board_layout, 앞 주문의 unlock_gen, 집 건물 gen_id)");
                     }
                 }
-
-                // 마지막 복구율 증강 뒤 남는 주문 수
-                var pctThresholds = v.AugmentThresholds.Where(t => t.Kind == AugmentTriggerKind.RestorePct).ToList();
-                if (pctThresholds.Count > 0 && db.Config != null && orders.Count <= 24)
-                {
-                    int last = pctThresholds.Max(t => t.Value);
-                    int openMax = Math.Max(1, db.Config.openOrdersMax);
-                    int need = db.Config.minOrdersAfterLastAugment;
-                    int worst = MinOrdersLeftWhenCrossing(orders, last, openMax);
-                    if (worst >= 0 && worst < need)
-                        Err(issues, VT, v.Line, "augment_thresholds",
-                            $"복구율 {last}% 증강 뒤 남는 필수 주문이 {worst}개일 수 있다 (최소 {need}개, 동시 주문 {openMax}개 기준)");
-                }
             }
-        }
-
-        /// <summary>
-        /// 주문을 열리는 순서(번호 순, 동시에 openMax 개)대로 끝낼 수 있는 모든 경우를 따라가며,
-        /// 복구율이 threshold 를 넘는 순간 남은 필수 주문 수의 최솟값. 넘는 경우가 없으면 -1.
-        /// </summary>
-        public static int MinOrdersLeftWhenCrossing(IList<OrderRow> orders, int threshold, int openMax)
-        {
-            int n = orders.Count;
-            if (n == 0 || n > 30) return -1;
-            var seen = new HashSet<int> { 0 };
-            var queue = new Queue<int>();
-            queue.Enqueue(0);
-            int worst = int.MaxValue;
-
-            while (queue.Count > 0)
-            {
-                int state = queue.Dequeue();
-                int pct = 0, done = 0;
-                for (int i = 0; i < n; i++)
-                {
-                    if ((state & (1 << i)) == 0) continue;
-                    pct += orders[i].RestorePct;
-                    done++;
-                }
-
-                int opened = 0;
-                for (int i = 0; i < n && opened < openMax; i++)
-                {
-                    if ((state & (1 << i)) != 0) continue;
-                    opened++;
-                    int after = pct + orders[i].RestorePct;
-                    if (pct < threshold && after >= threshold)
-                        worst = Math.Min(worst, n - done - 1);
-                    int next = state | (1 << i);
-                    if (seen.Add(next)) queue.Enqueue(next);
-                }
-            }
-            return worst == int.MaxValue ? -1 : worst;
         }
 
         // ───────── config ─────────

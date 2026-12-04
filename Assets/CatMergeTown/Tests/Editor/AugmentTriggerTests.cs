@@ -53,9 +53,6 @@ namespace CatMergeTown.Tests
         private const string V02Now = "entry;special:1;special:2";
 
         /// <summary>12-03 이전 데이터 (복구율 50% 증강) — 복구율 기준 엔진 테스트용.</summary>
-        private GameDatabase LegacyPctDb() =>
-            Load(ReadTable("villages.csv").Replace(V01Now, "after_order:1;50").Replace(V02Now, "entry;50"));
-
         private GameDatabase Load(string villagesCsv)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
@@ -143,7 +140,7 @@ namespace CatMergeTown.Tests
             return run;
         }
 
-        /// <summary>동시 주문 규칙으로 가능한 모든 완료 순서.</summary>
+        /// <summary>동시 주문 규칙으로 가능한 모든 한 바퀴 완료 순서 (모든 주문을 한 번씩, 12-04 주문은 다시 나온다).</summary>
         private List<int[]> AllCompletionOrders(string village)
         {
             var result = new List<int[]>();
@@ -155,13 +152,13 @@ namespace CatMergeTown.Tests
                     run.Deliver(no);
                     run.ChooseAllPending();
                 }
-                var open = run.Orders.Progress.OpenOrderNos;
-                if (open.Count == 0)
+                if (run.Orders.Progress.AllCompleted)
                 {
                     result.Add(prefix.ToArray());
                     return;
                 }
-                foreach (int no in open) Explore(new List<int>(prefix) { no });
+                foreach (int no in run.Orders.Progress.OpenOrderNos.Where(n => !prefix.Contains(n)))
+                    Explore(new List<int>(prefix) { no });
             }
             Explore(new List<int>());
             return result;
@@ -186,7 +183,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentTriggerKind.Entry, v2[0].Kind);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[1].Kind);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[2].Kind);
-            CollectionAssert.IsEmpty(v1.Concat(v2).Where(t => t.Kind == AugmentTriggerKind.RestorePct), "복구율 증강은 없다 (12-03)");
+            Assert.IsFalse(AugmentThreshold.TryParse("50", out _), "복구율 기준(숫자)은 없다 (12-04 복구율 삭제)");
         }
 
         // ───────── 완료 기준 1: 마을 1 주문 1 납품 직후 첫 증강 ─────────
@@ -271,44 +268,13 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(controller.Augments.IsSelected(c[0].AugId));
         }
 
-        // ───────── 완료 기준 3: 복구율 50% 이상이 되는 순간 1회 ─────────
-
-        [TestCase("V01")]
-        [TestCase("V02")]
-        public void RestorePct50_OpensSecondAugmentOnce(string village)
-        {
-            var run = Start(village, LegacyPctDb()); // V02: 입장 증강
-            run.Deliver(1); // V01: 튜토리얼 후 증강
-            Assert.AreEqual(1, run.Opened.Count);
-            run.ChooseAllPending();
-
-            foreach (int no in new[] { 2, 3 })
-            {
-                run.Deliver(no);
-                Assert.Less(run.Orders.Progress.RestorePct, 50);
-                Assert.AreEqual(1, run.Opened.Count, "50% 전에는 열리지 않는다");
-            }
-
-            run.Deliver(4); // 40% → 55%
-            Assert.GreaterOrEqual(run.Orders.Progress.RestorePct, 50);
-            Assert.AreEqual(2, run.Opened.Count, "50% 를 넘는 순간 두 번째 증강");
-            Assert.AreEqual(AugmentTriggerKind.RestorePct, run.Opened[1].Threshold.Kind);
-            Assert.AreEqual(2, run.Opened[1].Sequence);
-            run.ChooseAllPending();
-
-            run.Deliver(5);
-            run.Deliver(6);
-            Assert.AreEqual(2, run.Opened.Count, "50% 이후에는 다시 열리지 않는다");
-            Assert.IsFalse(run.Triggers.HasPendingRequest);
-        }
-
         // ───────── 완료 기준 4: 기준 2개를 한 번에 넘김 ─────────
 
         [Test]
         public void TwoThresholdsAtOnce_OpenTwiceInOrder_SecondDrawnAfterFirstApplied()
         {
-            // 테스트 데이터: V01 기준을 20%·25% 로 바꾼다 → 주문 2(10%→25%) 납품 한 번에 둘 다 넘는다.
-            string villages = ReadTable("villages.csv").Replace(V01Now, "20;25");
+            // 테스트 데이터: V01 기준을 주문 2 뒤 2개로 바꾼다 → 주문 2 납품 한 번에 둘 다 충족.
+            string villages = ReadTable("villages.csv").Replace(V01Now, "after_order:2;after_order:2");
             var db = Load(villages);
             Assert.AreEqual(2, db.GetVillage("V01").AugmentThresholds.Count);
 
@@ -316,19 +282,19 @@ namespace CatMergeTown.Tests
             {
                 var run = Start("V01", db, seed: seed);
                 run.Deliver(1);
-                CollectionAssert.IsEmpty(run.Opened, "10% 에서는 열리지 않는다");
+                CollectionAssert.IsEmpty(run.Opened, "주문 1 뒤에는 열리지 않는다");
 
                 run.Deliver(2);
                 Assert.AreEqual(1, run.Opened.Count, "한 번에 하나씩 연다");
                 Assert.AreEqual(2, run.Triggers.PendingCount, "두 기준 모두 큐에 있다");
-                Assert.AreEqual(20, run.Opened[0].Threshold.Value, "데이터 순서대로");
+                Assert.AreEqual(0, run.Opened[0].ThresholdIndex, "데이터 순서대로");
 
                 var first = run.Triggers.OpenCurrent(run.Random);
                 string firstPick = first[0].AugId;
                 Assert.AreEqual(AugmentSelectResult.Selected, run.Triggers.Choose(firstPick));
 
                 Assert.AreEqual(2, run.Opened.Count, "첫 선택 직후 두 번째 선택 화면이 이어서 열린다");
-                Assert.AreEqual(25, run.Opened[1].Threshold.Value);
+                Assert.AreEqual(1, run.Opened[1].ThresholdIndex);
                 Assert.AreEqual(2, run.Opened[1].Sequence);
                 Assert.AreEqual(1, run.OpenedState[1].selected, "두 번째가 열릴 때 첫 선택은 이미 적용됐다");
                 Assert.AreEqual(0, run.OpenedState[1].pendingCandidates, "두 번째 후보는 아직 뽑지 않았다 (적용 뒤 추첨)");
@@ -361,7 +327,7 @@ namespace CatMergeTown.Tests
                     run.ChooseAllPending();
                 }
                 string path = string.Join(",", seq);
-                Assert.AreEqual(1, run.Opened.Count, $"{village} [{path}] 주문만으로는 첫 증강 1회 (복구율 증강 없음)");
+                Assert.AreEqual(1, run.Opened.Count, $"{village} [{path}] 주문만으로는 첫 증강 1회 (나머지는 섬 홈 증강 건물)");
                 Assert.AreEqual(1, run.Augments.SelectedIds.Count, $"{village} [{path}]");
                 Assert.AreEqual(3, run.Triggers.TotalRequests, "첫 증강 1 + 스페셜 2");
                 Assert.AreEqual(1, run.Triggers.ResolvedCount);

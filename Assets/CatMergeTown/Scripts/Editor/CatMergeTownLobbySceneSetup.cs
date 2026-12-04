@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.Data;
 using CatMergeTown.Hud;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
@@ -248,7 +249,7 @@ namespace CatMergeTown.Editor
                 foreach (var r in layout.residents)
                     if (r != null) r.frames = LoadFrames(r.npcId);
             layout.guideFrames = LoadFrames(GuideNpcId);
-            ApplySpecialTasks(layout);
+            ApplyHomeTable(layout);
 
             foreach (var (id, folder, center, width) in IsoVillages)
                 ApplyIsoVillage(layout, id, folder, center, width, relink);
@@ -321,30 +322,34 @@ namespace CatMergeTown.Editor
             return rt;
         }
 
-        /// <summary>
-        /// 12-03: 스페셜 가구·특이 건물 (난이도 매우 어려움 = 비싸다). 고치면 랜덤 증강 3택1 (villages.csv special:n).
-        /// 마을당 2개 — 일반 과제보다 2배쯤 비싸게.
-        /// </summary>
-        public static readonly (string villageId, string taskId, int cost)[] SpecialTasks =
-        {
-            ("V01", "hall", 25),
-            ("V01", "capt", 35),
-            ("V02", "post", 25),
-            ("V02", "chief", 35),
-        };
+        public const string HomesCsvPath = "Assets/CatMergeTown/Data/Tables/homes.csv";
 
-        public static void ApplySpecialTasks(LobbyLayout layout)
+        /// <summary>
+        /// 12-04: 섬 홈 과제의 비용·선행 과제·역할을 homes.csv 에서 옮긴다 (스페셜 = role augment, 해금 건물 = role unlock).
+        /// 12-03 의 SpecialTasks 상수를 대신한다. 표에 없는 과제는 그대로 둔다.
+        /// </summary>
+        public static HomeTable LoadHomeTable()
         {
-            if (layout?.homes == null) return;
+            var text = AssetDatabase.LoadAssetAtPath<TextAsset>(HomesCsvPath);
+            return HomeTable.FromCsv(null, text != null ? text.text : null);
+        }
+
+        public static void ApplyHomeTable(LobbyLayout layout) => ApplyHomeTable(layout, LoadHomeTable());
+
+        public static void ApplyHomeTable(LobbyLayout layout, HomeTable table)
+        {
+            if (layout?.homes == null || table == null) return;
             foreach (var home in layout.homes)
             {
                 if (home?.tasks == null) continue;
                 foreach (var t in home.tasks)
                 {
-                    if (t == null) continue;
-                    t.special = false;
-                    foreach (var (vid, tid, cost) in SpecialTasks)
-                        if (vid == home.villageId && tid == t.taskId) { t.special = true; t.cost = cost; }
+                    var row = t != null ? table.Get(home.villageId, t.taskId) : null;
+                    if (row == null) continue;
+                    t.cost = row.Cost;
+                    t.special = row.Role == HomeTaskRole.Augment;
+                    t.unlockNext = row.Role == HomeTaskRole.Unlock;
+                    t.requires = new List<string>(row.Requires);
                 }
             }
         }

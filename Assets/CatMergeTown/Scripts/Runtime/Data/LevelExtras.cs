@@ -55,7 +55,7 @@ namespace CatMergeTown.Data
 
         public int ExpireGold;
 
-        /// <summary>버블을 바로 터뜨리는 골드 (재화로 꺼내기).</summary>
+        /// <summary>예전 골드로 꺼내기 값 (12-04 T-109 부터 다이아·광고로 꺼낸다 — 열이 있어도 쓰지 않는다).</summary>
         public int PopGold;
     }
 
@@ -213,6 +213,9 @@ namespace CatMergeTown.Data
             var gens = new HashSet<string>(v.BoardLayout.Select(p => p.GenId));
             foreach (var o in db.GetOrders(v.VillageId))
                 if (o.OrderNo <= afterOrder && !string.IsNullOrEmpty(o.UnlockGen)) gens.Add(o.UnlockGen);
+            // 12-04: 집 건물을 고치면 생기는 생산기 (homes.csv). 미션·드롭은 그 집을 고치기 전엔 진행할 수 없다.
+            if (db.Homes != null) gens.UnionWith(db.Homes.AllHouseGenerators(v.VillageId));
+            else gens.UnionWith(db.Generators.Select(g => g.GenId)); // 섬 홈 표 없이 부분으로 불러온 DB(테스트): 집 생산기를 알 수 없다
             return db.Generators.Any(g => g.ChainId == chainId && gens.Contains(g.GenId));
         }
 
@@ -286,8 +289,6 @@ namespace CatMergeTown.Data
                 if (b.ChancePct < 1 || b.ChancePct > 30) Err(BubblesTable, b.Line, "chance_pct", "1~30% (버블이 너무 흔하면 보드가 막힌다)");
                 if (b.LifeSec < 10) Err(BubblesTable, b.Line, "life_sec", "10초 이상");
                 if (b.ExpireGold < 0) Err(BubblesTable, b.Line, "expire_gold", "0 이상");
-                if (b.PopGold < 1) Err(BubblesTable, b.Line, "pop_gold", "1 이상");
-                else if (b.PopGold <= b.ExpireGold) Err(BubblesTable, b.Line, "pop_gold", "터뜨리는 골드는 만료 골드보다 커야 한다");
             }
 
             var ids = new HashSet<string>();

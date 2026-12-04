@@ -80,13 +80,11 @@ namespace CatMergeTown.Restore
             Presentation = new RestorePresentation(config, service.CurrentStage);
             Presentation.Started += OnStarted;
             Presentation.Finished += OnFinished;
-            _service.StageChanged += Presentation.Enqueue;
             Render();
         }
 
         public void Unbind()
         {
-            if (_service != null && Presentation != null) _service.StageChanged -= Presentation.Enqueue;
             _service = null;
             if (Presentation != null)
             {

@@ -24,6 +24,7 @@ namespace CatMergeTown.Tests
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 마을별 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
@@ -86,12 +87,12 @@ namespace CatMergeTown.Tests
         [Test]
         public void Validator_LateOrUnproducibleEntries_Reported()
         {
-            // V01 주문 5 뒤 미션 = 남은 필수 주문 1개 → 늦다. 주문 1 뒤 판자 = 공구 상자가 아직 없다.
+            // V01 주문 5 뒤 미션 = 남은 필수 주문 1개 → 늦다. 마을 1 에는 실(D) 생산기가 없다 (실타래 = 마을 2 재봉소).
             string missions = "village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name\n" +
-                              "V01,1,1,make,B:2,1,0,1,x\nV01,2,5,produce,wheat_basket,3,0,1,y\n";
+                              "V01,1,1,make,D:2,1,0,1,x\nV01,2,5,produce,wheat_basket,3,0,1,y\n";
             string bubbles = "village_id,from_order,min_tier,chance_pct,life_sec,expire_gold\nV01,0,1,50,5,0\n";
             string temps = "temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name\n" +
-                           "wheat_basket,V01,B,5,1,B:3,10,0,1,z\n";
+                           "wheat_basket,V01,B,5,1,D:3,10,0,1,z\n";
             var x = Load(missions, bubbles, temps);
             string all = string.Join("\n", x.Issues);
             Assert.IsTrue(x.Issues.Any(i => i.Table == LevelExtras.MissionsTable && i.Column == "target"), all);

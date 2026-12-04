@@ -46,6 +46,7 @@ namespace CatMergeTown.Tests
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv);
+            db.Homes = HomeTable.FromCsv(db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }
@@ -181,7 +182,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(10, gen.GetCapacity(WheatBasket), "A7 은 공구 상자만");
 
             // 주문 3 완료로 해금되면 14회로 시작한다.
-            Assert.AreEqual(ToolBox, gen.OnOrderCompleted(3));
+            Assert.IsTrue(gen.Unlock(ToolBox), "섬 홈 목공소 수리");
             Assert.AreEqual(14, gen.GetRemaining(ToolBox));
             gen.Dispose();
         }
@@ -411,6 +412,7 @@ namespace CatMergeTown.Tests
                         Assert.IsTrue(Board.TryPlace(BoardPiece.CreateItem(r.Item), cell));
                     }
                 Assert.AreEqual(DeliverResult.Delivered, Orders.TryDeliver(orderNo, out LastCompleted), $"{Village} 주문 {orderNo}");
+                if (Orders.Progress.AllCompleted) Restore.CompleteVillage(); // 12-04: 섬 홈 해금 건물을 고친 셈
             }
         }
 

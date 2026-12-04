@@ -54,6 +54,7 @@ namespace CatMergeTown.Tests
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv);
+            db.Homes = HomeTable.FromCsv(db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }
@@ -146,7 +147,7 @@ namespace CatMergeTown.Tests
         public void A2_ToolBox_ProducesWheat_RecipesAtMostCap()
         {
             var gen = NewGenerators(NewAugments("A2"), out _, Seed);
-            Assert.AreEqual(ToolBox, gen.OnOrderCompleted(3), "주문 3 완료 → 공구 상자 해금");
+            Assert.IsTrue(gen.Unlock(ToolBox), "섬 홈 목공소 수리 → 공구 상자 해금");
 
             var outputs = new HashSet<ItemRef>();
             for (int i = 0; i < 1000; i++) outputs.Add(gen.RollOutput(ToolBox));
@@ -171,7 +172,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEqual(new[] { "A", "C" }, aug.GetExtraRecipeChains(ToolBox), "고른 순서로 2개까지");
 
             var gen = NewGenerators(aug, out _, Seed);
-            gen.OnOrderCompleted(3);
+            gen.Unlock(ToolBox);
             var outputs = new HashSet<string>();
             for (int i = 0; i < 2000; i++) outputs.Add(gen.RollOutput(ToolBox).ChainId);
             CollectionAssert.AreEquivalent(new[] { "B", "A", "C" }, outputs);
@@ -427,7 +428,11 @@ namespace CatMergeTown.Tests
             if (withGenerators)
             {
                 run.Generators = new GeneratorService(_db, board, energy, () => _now, V01, new MemoryGeneratorStateStore(), aug);
-                orders.OrderCompleted += e => run.Generators.OnOrderCompleted(e.OrderNo);
+                orders.OrderCompleted += e =>
+                {
+                    run.Generators.OnOrderCompleted(e.OrderNo);
+                    if (e.OrderNo == 3) run.Generators.Unlock(ToolBox); // 12-04: 주문 3 무렵 섬 홈 목공소를 고친 셈
+                };
             }
             orders.StartVillage();
             return run;

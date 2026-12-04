@@ -354,9 +354,7 @@ namespace CatMergeTown.Audio
         private void SetRestoreService(RestoreService r)
         {
             if (ReferenceEquals(_restoreService, r)) return;
-            if (_restoreService != null) _restoreService.StageChanged -= OnRestoreStageChanged;
-            _restoreService = r;
-            if (_restoreService != null) _restoreService.StageChanged += OnRestoreStageChanged;
+            _restoreService = r; // 복구율 단계 삭제 (12-04) — 복구 효과음은 RestoreSceneView 연출·섬 홈 복구 연출이 낸다
         }
 
         private void OnMerged(MergeEvent e)
@@ -390,8 +388,6 @@ namespace CatMergeTown.Audio
             RequestSfx(SfxEvent.RestoreStage);
             SpawnOnRect(FxEvent.RestoreStage, _restoreView != null ? _restoreView.transform as RectTransform : null);
         }
-
-        private void OnRestoreStageChanged(RestoreStageChange change) => RequestSfx(SfxEvent.RestoreStage);
 
         // ───────── 이펙트 ─────────
 

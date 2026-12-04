@@ -43,10 +43,11 @@ namespace CatMergeTown.Tests
             // 로그 기록 확인용: 보드 안에서 증강 화면이 2번 열리도록 12-03 이전 기준(복구율 50%)을 쓴다.
             // (지금 규칙의 두 번째 증강은 섬 홈 스페셜 수리 뒤 보드 입장 때 열리며, 로그 형식은 같다.)
             string villages = ReadTable("villages.csv")
-                .Replace("after_order:1;special:1;special:2", "after_order:1;50")
-                .Replace("entry;special:1;special:2", "entry;50");
+                .Replace("after_order:1;special:1;special:2", "after_order:1;after_order:3")
+                .Replace("entry;special:1;special:2", "entry;after_order:3");
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 villages, ReadTable("orders.csv"), ReadTable("augments.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
@@ -117,7 +118,7 @@ namespace CatMergeTown.Tests
                 }
             }
 
-            /// <summary>열린 주문을 하나씩 채워 마을을 끝낸다.</summary>
+            /// <summary>열린 주문을 하나씩 채워 모든 주문을 한 번씩 끝내고, 섬 홈 해금 건물을 고친 것으로 마을을 끝낸다 (12-04).</summary>
             public void PlayToEnd()
             {
                 for (int guard = 0; guard < 20000; guard++)
@@ -125,11 +126,16 @@ namespace CatMergeTown.Tests
                     HandleAugments();
                     if (Orders.Progress.AllCompleted) return;
                     bool delivered = false;
-                    foreach (int no in Orders.Progress.OpenOrderNos)
+                    // 아직 납품 안 한 주문 먼저 (12-04: 주문은 다시 열린다)
+                    foreach (int no in Orders.Progress.OpenOrderNos.OrderBy(n => Orders.Progress.CompletedOrderNos.Contains(n)))
                     {
                         if (!Orders.CanDeliver(no)) continue;
                         Assert.AreEqual(DeliverResult.Delivered, Orders.TryDeliver(no));
-                        if (Orders.Progress.AllCompleted) CompletedAt = Now;
+                        if (Orders.Progress.AllCompleted)
+                        {
+                            CompletedAt = Now;
+                            Restore.CompleteVillage();
+                        }
                         delivered = true;
                         break;
                     }
@@ -142,7 +148,9 @@ namespace CatMergeTown.Tests
             private Dictionary<ItemRef, int> Demand()
             {
                 var d = new Dictionary<ItemRef, int>();
-                foreach (var order in Orders.OpenOrders)
+                // 12-04: 주문은 다시 열린다 → 아직 납품 안 한 주문 하나만 노린다 (다시 열린 쉬운 주문만 돌지 않게)
+                var order = Orders.Progress.PreferredOpenOrder;
+                if (order != null)
                 foreach (var r in Orders.GetRequirements(order))
                     d[r.Item] = (d.TryGetValue(r.Item, out var n) ? n : 0) + r.Count;
                 return d;
@@ -223,6 +231,8 @@ namespace CatMergeTown.Tests
             sim.Orders.OrderCompleted += e =>
             {
                 if (e.HasUnlock) sim.Gen.OnOrderCompleted(e.OrderNo);
+                // 12-04: 주문 2 무렵 섬 홈 집(목공소·재봉소)을 고친 셈 → 집 생산기 해금
+                if (e.OrderNo == 2) foreach (var g in _db.Homes.AllHouseGenerators(village)) sim.Gen.Unlock(g);
             };
             sim.Triggers = new AugmentTriggerService(_db, sim.Orders, sim.Augments);
 
@@ -234,7 +244,6 @@ namespace CatMergeTown.Tests
             sim.Log.AttachRestore(sim.Restore);
 
             sim.Orders.StartVillage();
-            sim.Restore.SyncSilently();
             sim.Triggers.EnterVillage();
             return sim;
         }
@@ -309,7 +318,7 @@ namespace CatMergeTown.Tests
                 CollectionAssert.Contains(log.FinalCandidateIds, log.selectedId);
             }
             Assert.AreEqual("after_order:1", screens[0].trigger);
-            Assert.AreEqual("50%", screens[1].trigger);
+            Assert.AreEqual("after_order:3", screens[1].trigger);
             Assert.IsTrue(screens[0].rerolled);
             Assert.IsFalse(screens[1].rerolled);
             CollectionAssert.AreEqual(sim.Augments.SelectedIds.ToList(), sim.Log.Current.SelectedAugmentIds);

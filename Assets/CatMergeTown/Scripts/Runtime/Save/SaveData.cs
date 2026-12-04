@@ -91,6 +91,10 @@ namespace CatMergeTown.Save
         public int boardHeight;
         public List<BoardCellSave> cells = new List<BoardCellSave>();
 
+        /// <summary>잠긴 칸 (12-04 T-112, y*폭+x). hasLocks 가 false 인 옛 저장본은 잠금 없이 복원한다.</summary>
+        public bool hasLocks;
+        public List<int> lockedCells = new List<int>();
+
         // 생산기 (M3)
         public bool hasGenerators;
         public List<GeneratorState> generators = new List<GeneratorState>();
@@ -100,7 +104,7 @@ namespace CatMergeTown.Save
         public List<int> completedOrders = new List<int>();
         public List<int> openOrders = new List<int>();
 
-        /// <summary>저장 시점 복구율 (기록용 — 복원할 때는 완료 주문의 restore_pct 합으로 다시 계산한다).</summary>
+        /// <summary>옛 저장본의 복구율 (12-04 복구율 삭제 — 더 쓰지 않는다, 읽기 호환용).</summary>
         public int restorePct;
 
         // 증강 (M7): 증강 목록·남은 리롤·대기 중 증강 화면 후보(순서)·등장 기준 진행

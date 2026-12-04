@@ -23,7 +23,7 @@ namespace CatMergeTown.Board
     /// <summary>
     /// 머지 보드(M1) 칸 상태 모델. 순수 C# 이라 EditMode 테스트로 확인한다.
     /// 좌표: x = 0(왼쪽) ~ Width-1, y = 0(맨 위 줄) ~ Height-1.
-    /// 잠긴 칸은 첫 테스트에서 쓰지 않으므로(M1 [제안]) 모든 칸이 사용 가능하다 — 칸 상태는 "비었음 / 조각 있음" 뿐이다.
+    /// 칸 상태 = 비었음 / 조각 있음 / 잠김 (12-04 T-112). 잠긴 칸에는 놓거나 옮길 수 없고, 바로 옆(상하좌우) 칸에서 머지하면 열린다.
     /// </summary>
     public sealed class BoardModel
     {
@@ -32,6 +32,7 @@ namespace CatMergeTown.Board
         public int CellCount => Width * Height;
 
         private readonly BoardPiece[] _cells;
+        private readonly bool[] _locked;
         private int _nextId = 1;
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
@@ -39,6 +40,9 @@ namespace CatMergeTown.Board
 
         /// <summary>머지 성공 (M2). Changed 보다 먼저 호출된다 — 연출·로그·증강 효과 연결용.</summary>
         public event Action<MergeEvent> Merged;
+
+        /// <summary>잠긴 칸이 열렸다 (머지 옆 칸). Changed 보다 먼저 호출된다.</summary>
+        public event Action<Vector2Int> CellUnlocked;
 
         /// <summary>머지 판정. null 이면 머지하지 않고 M1 이동·자리 바꾸기만 한다.</summary>
         public MergeRules MergeRules { get; set; }
@@ -50,6 +54,7 @@ namespace CatMergeTown.Board
             Width = width;
             Height = height;
             _cells = new BoardPiece[width * height];
+            _locked = new bool[width * height];
         }
 
         public BoardModel(Vector2Int size) : this(size.x, size.y) { }
@@ -62,14 +67,32 @@ namespace CatMergeTown.Board
 
         public BoardPiece Get(Vector2Int cell) => InBounds(cell) ? _cells[Index(cell)] : null;
 
-        public bool IsEmpty(Vector2Int cell) => InBounds(cell) && _cells[Index(cell)] == null;
+        public bool IsEmpty(Vector2Int cell) => InBounds(cell) && !_locked[Index(cell)] && _cells[Index(cell)] == null;
+
+        public bool IsLocked(Vector2Int cell) => InBounds(cell) && _locked[Index(cell)];
+
+        public int LockedCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (bool l in _locked) if (l) n++;
+                return n;
+            }
+        }
+
+        public IEnumerable<Vector2Int> LockedCells()
+        {
+            foreach (var c in AllCells())
+                if (_locked[Index(c)]) yield return c;
+        }
 
         public int EmptyCount
         {
             get
             {
                 int n = 0;
-                foreach (var p in _cells) if (p == null) n++;
+                for (int i = 0; i < _cells.Length; i++) if (_cells[i] == null && !_locked[i]) n++;
                 return n;
             }
         }
@@ -143,6 +166,27 @@ namespace CatMergeTown.Board
             return true;
         }
 
+        /// <summary>빈칸을 잠근다 (시작 배치·저장 복원). 보드 밖이거나 조각이 있으면 false.</summary>
+        public bool Lock(Vector2Int cell)
+        {
+            if (!InBounds(cell) || _cells[Index(cell)] != null || _locked[Index(cell)]) return false;
+            _locked[Index(cell)] = true;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>잠긴 칸을 연다. 잠겨 있지 않으면 false.</summary>
+        public bool Unlock(Vector2Int cell)
+        {
+            if (!IsLocked(cell)) return false;
+            _locked[Index(cell)] = false;
+            CellUnlocked?.Invoke(cell);
+            Changed?.Invoke();
+            return true;
+        }
+
+        private static readonly Vector2Int[] Neighbors = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
         /// <summary>칸의 조각을 빼낸다 (없으면 null).</summary>
         public BoardPiece Remove(Vector2Int cell)
         {
@@ -163,7 +207,7 @@ namespace CatMergeTown.Board
         public BoardMoveResult Drop(Vector2Int from, Vector2Int to)
         {
             var piece = Get(from);
-            if (piece == null || !InBounds(to) || from == to) return BoardMoveResult.Returned;
+            if (piece == null || !InBounds(to) || from == to || IsLocked(to)) return BoardMoveResult.Returned;
 
             int fi = Index(from), ti = Index(to);
             var target = _cells[ti];
@@ -174,7 +218,16 @@ namespace CatMergeTown.Board
                 result.Id = _nextId++;
                 _cells[fi] = null;
                 _cells[ti] = result;
+                var opened = new List<Vector2Int>();
+                foreach (var d in Neighbors)
+                {
+                    var n = to + d;
+                    if (!IsLocked(n)) continue;
+                    _locked[Index(n)] = false;
+                    opened.Add(n);
+                }
                 Merged?.Invoke(new MergeEvent(from, to, piece, target, result));
+                foreach (var n in opened) CellUnlocked?.Invoke(n);
                 Changed?.Invoke();
                 return BoardMoveResult.Merged;
             }

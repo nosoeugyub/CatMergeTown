@@ -12,7 +12,7 @@ namespace CatMergeTown.Board
     /// 2. 좌표 없는 "gen_id" → 보드 가운데 칸 (Width/2, Height/2) 에서 가장 가까운 빈칸.
     /// 3. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
     ///    M3 "생산기 근처 가장 가까운 빈칸" 과 같은 규칙이다.
-    /// 잠긴 칸은 만들지 않는다 (M1 [제안] 첫 테스트 미사용).
+    /// 4. locked_rows (12-04 T-112) → 생산기·아이템을 놓은 뒤 아래쪽 줄의 빈칸을 잠근다 (조각이 있는 칸은 열린 채 둔다).
     /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
     /// </summary>
     public static class BoardSetup
@@ -36,7 +36,19 @@ namespace CatMergeTown.Board
             }
 
             Fill(board, db, village, issues);
+            LockRows(board, village.LockedRows);
             return board;
+        }
+
+        /// <summary>아래쪽 rows 줄의 빈칸을 잠근다. 잠근 수.</summary>
+        public static int LockRows(BoardModel board, int rows)
+        {
+            int n = 0;
+            rows = Mathf.Clamp(rows, 0, board.Height - 1);
+            for (int y = board.Height - rows; y < board.Height; y++)
+                for (int x = 0; x < board.Width; x++)
+                    if (board.Lock(new Vector2Int(x, y))) n++;
+            return n;
         }
 
         public static Vector2Int CenterCell(BoardModel board) => new Vector2Int(board.Width / 2, board.Height / 2);

@@ -71,7 +71,8 @@ namespace CatMergeTown.Tutorial
         public bool IsActive => _orders != null && !IsFinished;
 
         /// <summary>복구율 연출에 보여 줄 복구율 (납품 직후 값).</summary>
-        public int RestorePct => _orders != null ? _orders.Progress.RestorePct : 0;
+        /// <summary>튜토리얼 주문으로 받은 골드 (RestoreFx 단계 문구: "골드 +N! [홈]에서 마을을 고쳐요").</summary>
+        public int LastOrderGold { get; private set; }
 
         /// <summary>납품 단계 전에는 주문 패널(납품 버튼)을 막는다.</summary>
         public bool BlocksDelivery => IsActive && Step < TutorialStep.Deliver;
@@ -207,6 +208,7 @@ namespace CatMergeTown.Tutorial
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             if (!IsActive || e.OrderNo != _script.orderNo || Step >= TutorialStep.RestoreFx) return;
+            LastOrderGold = e.GoldGranted;
             SetStep(TutorialStep.RestoreFx);
         }
 
@@ -252,7 +254,7 @@ namespace CatMergeTown.Tutorial
                     case TutorialStep.TapGenerator: return _script.FormatTapGenerator(GeneratorService.EnergyPerProduction);
                     case TutorialStep.Merge: return _script.mergeText;
                     case TutorialStep.Deliver: return _script.deliverText;
-                    case TutorialStep.RestoreFx: return _script.FormatRestore(RestorePct);
+                    case TutorialStep.RestoreFx: return _script.FormatRestore(LastOrderGold);
                     default: return "";
                 }
             }

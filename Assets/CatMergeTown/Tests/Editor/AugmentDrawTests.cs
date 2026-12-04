@@ -148,7 +148,7 @@ namespace CatMergeTown.Tests
         {
             var progress = new OrderProgress(_config, "V01", _db.GetOrders("V01"));
             progress.Restore(new[] { 1, 2, 3, 4 }, new[] { 5, 6 });
-            CollectionAssert.AreEqual(new[] { 5, 6 }, AugmentDraw.RemainingOrderNos(_db, "V01", progress));
+            CollectionAssert.AreEqual(AllOrders, AugmentDraw.RemainingOrderNos(_db, "V01", progress), "12-04: 주문은 다시 열리므로 모든 주문이 남은 주문");
             CollectionAssert.AreEqual(AllOrders, AugmentDraw.RemainingOrderNos(_db, "V01", null));
         }
 

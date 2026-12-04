@@ -35,6 +35,8 @@ namespace CatMergeTown.Tests
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
+            HomeProgress.BoardSource = null;
         }
 
         [TearDown]
@@ -196,13 +198,14 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEqual(new[] { "fruit_basket", "yarn" }, p.Generators.Select(g => g.GenId).ToArray());
             Assert.IsFalse(p.Generators[0].Locked);
             Assert.IsTrue(p.Generators[1].Locked, "실타래 잠금");
-            Assert.AreEqual(2, p.Generators[1].UnlockOrderNo);
+            Assert.AreEqual(0, p.Generators[1].UnlockOrderNo, "12-04: 주문이 아니라 섬 홈 재봉소가 연다");
             Assert.AreEqual(2, run.View.PreviewGeneratorViews.Count);
             Assert.AreEqual("과일 바구니", run.View.PreviewGeneratorViews[0].name.text);
             Assert.AreEqual("실타래", run.View.PreviewGeneratorViews[1].name.text);
             Assert.IsFalse(run.View.PreviewGeneratorViews[0].lockText.gameObject.activeSelf);
             Assert.IsTrue(run.View.PreviewGeneratorViews[1].lockText.gameObject.activeSelf);
             StringAssert.Contains("잠김", run.View.PreviewGeneratorViews[1].lockText.text);
+            StringAssert.Contains("섬 홈", run.View.PreviewGeneratorViews[1].lockText.text);
 
             CollectionAssert.AreEqual(new[] { 4, 6 }, p.Orders.Select(o => o.OrderNo).ToArray());
             Assert.AreEqual(2, run.View.PreviewOrderViews.Count);
@@ -237,10 +240,10 @@ namespace CatMergeTown.Tests
             foreach (var id in new[] { "A1", "A3", "A5", "A6", "A7", "A8" })
                 Assert.IsFalse(AugmentScreenModel.BuildCard(_db, "V01", _db.GetAugment(id), run.Orders.Progress).HasLockNote, id);
 
-            // 공구 상자 해금(주문 3 완료) 뒤에는 표시하지 않는다.
-            var progress = new OrderProgress(_config, "V01", _db.GetOrders("V01"));
-            progress.Restore(new List<int> { 1, 2, 3 }, new List<int> { 4, 5 });
-            Assert.IsFalse(AugmentScreenModel.BuildCard(_db, "V01", _db.GetAugment("A2"), progress).HasLockNote);
+            // 공구 상자 해금(섬 홈 목공소 수리, 12-04) 뒤에는 표시하지 않는다.
+            HomeProgress.BoardSource = v => new HashSet<string> { "roof", "crates", "carp" };
+            try { Assert.IsFalse(AugmentScreenModel.BuildCard(_db, "V01", _db.GetAugment("A2"), run.Orders.Progress).HasLockNote); }
+            finally { HomeProgress.BoardSource = null; }
         }
 
         [Test]

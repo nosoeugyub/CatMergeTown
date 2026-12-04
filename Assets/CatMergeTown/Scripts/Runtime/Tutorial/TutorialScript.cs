@@ -50,7 +50,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string deliverText = "손님 아래 ✓ 버튼을 눌러 전해 줘요.";
 
         [Tooltip("4단계 뒤 복구 연출 — 임시 문구. {0} = 복구율(%)")]
-        [TextArea(1, 3)] public string restoreText = "복구율 {0}%! 빵집 간판이 다시 걸렸어요.";
+        [TextArea(1, 3)] public string restoreText = "골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.";
 
         [Tooltip("5단계: 첫 증강 화면 안내 (레벨 §5 문구)")]
         [TextArea(1, 3)] public string augmentIntroText = "이번 마을에서만 쓰이는 능력이에요. 하나를 골라 보세요.";
@@ -158,7 +158,7 @@ namespace CatMergeTown.Tutorial
 
         public string FormatTapGenerator(int energyPerTap) => SafeFormat(tapGeneratorText, energyPerTap);
 
-        public string FormatRestore(int restorePct) => SafeFormat(restoreText, restorePct);
+        public string FormatRestore(int gold) => SafeFormat(restoreText, gold);
 
         private static string SafeFormat(string format, int value)
         {

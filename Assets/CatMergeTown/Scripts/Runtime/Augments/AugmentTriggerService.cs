@@ -127,20 +127,18 @@ namespace CatMergeTown.Augments
 
         /// <summary>
         /// 마을 입장 직후(주문 시작 뒤, 보드 조작 전) 호출한다.
-        /// entry 기준을 충족시키고, 저장 복원 등으로 이미 지난 주문·복구율 기준도 따라잡는다.
+        /// entry 기준을 충족시키고, 저장 복원 등으로 이미 지난 주문·스페셜 수리 기준도 따라잡는다.
         /// 대기 중 요청이 있으면(저장된 화면 포함) 맨 앞 요청으로 RequestOpened 를 보낸다.
         /// </summary>
         public void EnterVillage()
         {
             var completed = new HashSet<int>(_orders.Progress.CompletedOrderNos);
-            int pct = _orders.Progress.RestorePct;
             int specials = SpecialRepairsDone(VillageId);
             for (int i = 0; i < _thresholds.Count; i++)
             {
                 var th = _thresholds[i];
                 bool met = th.Kind == AugmentTriggerKind.Entry
                            || (th.Kind == AugmentTriggerKind.AfterOrder && completed.Contains(th.Value))
-                           || (th.Kind == AugmentTriggerKind.RestorePct && pct >= th.Value)
                            || (th.Kind == AugmentTriggerKind.SpecialRepair && specials >= th.Value);
                 if (met) _augments.MarkThresholdTriggered(i);
             }
@@ -149,15 +147,12 @@ namespace CatMergeTown.Augments
 
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
-            // 마을 완료 납품에서는 열지 않는다 — 데이터 규칙(마지막 기준 뒤 필수 주문 N개)으로 생기지 않아야 한다.
-            if (e.VillageCompleted) return;
             bool wasPending = HasPendingRequest;
             bool added = false;
             for (int i = 0; i < _thresholds.Count; i++)
             {
                 var th = _thresholds[i];
-                bool met = (th.Kind == AugmentTriggerKind.AfterOrder && e.OrderNo == th.Value)
-                           || (th.Kind == AugmentTriggerKind.RestorePct && e.RestorePctAfter >= th.Value);
+                bool met = th.Kind == AugmentTriggerKind.AfterOrder && e.OrderNo == th.Value;
                 if (met && _augments.MarkThresholdTriggered(i)) added = true;
             }
             if (added && !wasPending) RaiseCurrent();

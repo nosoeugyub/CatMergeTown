@@ -154,13 +154,15 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(orderNo), $"주문 {orderNo} 납품");
         }
 
-        /// <summary>현재 마을의 필수 주문을 모두 납품 → 복구 완료 연출이 끝난 것처럼 마을을 떠난다 (M6 순서 2→4).</summary>
+        /// <summary>현재 마을 주문을 한 바퀴 납품 + 섬 홈 해금 건물 → 복구 완료 연출이 끝난 것처럼 마을을 떠난다 (M6 순서 2→4).</summary>
         private static void CompleteVillage(Session s, string villageId)
         {
             Assert.AreEqual(villageId, s.Screen.Orders.VillageId);
             int guard = 0;
-            while (s.Screen.Orders.OpenOrders.Count > 0 && guard++ < 50)
-                Deliver(s.Screen.Orders, s.View.Model, s.Screen.Orders.OpenOrders[0].OrderNo);
+            while (!s.Screen.Orders.Progress.AllCompleted && guard++ < 50)
+                Deliver(s.Screen.Orders, s.View.Model, s.Screen.Orders.Progress.PreferredOpenOrder.OrderNo);
+            Assert.IsFalse(s.Screen.IsAwaitingLeave, "주문만으로는 끝나지 않는다 (12-04)");
+            Assert.IsTrue(s.Screen.CompleteVillageFromHome(villageId), "섬 홈 해금 건물");
             Assert.IsTrue(s.Screen.IsAwaitingLeave, $"{villageId} 완료 기록");
             Assert.IsFalse(s.Lobby.IsShown, "복구 완료 연출이 끝나기 전에는 로비가 아니다");
             Assert.IsTrue(s.Screen.LeaveCompletedVillage(), "연출 끝 → 마을 데이터 삭제 → 로비");

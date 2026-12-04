@@ -85,6 +85,7 @@ namespace CatMergeTown.EditorTools
                 Directory.CreateDirectory(dir);
                 var db = GameDatabase.FromCsv(config, Read("items.csv"), Read("generators.csv"), Read("villages.csv"),
                     Read("orders.csv"), Read("augments.csv"));
+                db.Homes = HomeTable.FromCsv(db, Read("homes.csv")); // 12-04: 섬 홈 집 생산기·주민
                 if (db.LoadIssues.Count > 0)
                     Debug.LogWarning("[CatMergeTown] 데이터 문제:\n" + string.Join("\n", db.LoadIssues));
 

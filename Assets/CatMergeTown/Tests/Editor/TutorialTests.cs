@@ -214,11 +214,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, s.Panel.Deliver(s.Panel.Cards.ToList().IndexOf(card)));
             s.Guide.Tick(0f);
 
-            // 4-1. 복구율 10% 연출 — 증강 화면은 아직 열리지 않는다
+            // 4-1. 골드 안내 (12-04: 복구율 대신 "골드 +10! [홈]에서 마을을 고쳐요") — 증강 화면은 아직 열리지 않는다
             Assert.AreEqual(TutorialStep.RestoreFx, s.Step);
-            Assert.AreEqual(10, s.Controller.Orders.Progress.RestorePct);
-            StringAssert.Contains("10%", s.Guide.ShownText);
-            Assert.AreSame(s.Hud.RestoreText.rectTransform, s.Guide.HighlightTarget, "복구율 바 강조");
+            StringAssert.Contains("+" + _db.GetOrder("V01", 1).Gold, s.Guide.ShownText);
+            Assert.AreSame(s.Hud.GoldText.rectTransform, s.Guide.HighlightTarget, "골드 강조");
             Assert.IsTrue(s.Controller.AugmentTriggers.HasPendingRequest, "첫 증강 요청은 큐에 있다");
             Assert.IsTrue(s.Controller.IsAugmentScreenHeld);
             Assert.IsFalse(s.Augment.IsOpen, "복구율 연출이 먼저");
@@ -428,7 +427,7 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(s.Dialogue.IsShowing, "마지막 줄 터치 → 대화 닫힘");
             s.Guide.Tick(0f);
             Assert.IsTrue(s.Guide.IsOverlayVisible);
-            StringAssert.Contains("10%", s.Guide.ShownText);
+            StringAssert.Contains("[홈]", s.Guide.ShownText); // 12-04: 복구율 대신 골드 안내
             TapGuideToNextStep(s);
             Assert.AreEqual(TutorialStep.AugmentIntro, s.Step, "튜토리얼 다음 단계 (첫 증강)");
             Assert.IsTrue(s.Augment.IsOpen);
@@ -494,8 +493,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentSelectResult.Selected, s.Augment.ChooseCard(0));
             s.Augment.Tick(10f);
             Assert.IsFalse(s.Augment.IsOpen);
-            var req = new AugmentRequest("V02", 1, new AugmentThreshold { Kind = AugmentTriggerKind.RestorePct, Value = 50 }, 2);
-            Assert.IsNull(s.Guide.GuideFor(req), "복구율 기준 증강에는 입장 안내가 없다");
+            var req = new AugmentRequest("V02", 1, new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = 1 }, 2);
+            Assert.IsNull(s.Guide.GuideFor(req), "스페셜 수리 기준 증강에는 입장 안내가 없다");
         }
 
         // ───────── 저장 ─────────

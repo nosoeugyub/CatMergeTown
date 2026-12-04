@@ -119,9 +119,6 @@ namespace CatMergeTown.Data
         /// <summary>특정 주문 완료 직후 (첫 마을 튜토리얼 후).</summary>
         AfterOrder,
 
-        /// <summary>복구율 n% 도달 (12-03 이전 규칙 — 섬 홈 구조에선 쓰지 않는다).</summary>
-        RestorePct,
-
         /// <summary>
         /// 이 마을의 스페셜 가구·특이 건물(난이도 매우 어려움)을 n개째 수리 완료 (12-03 결정).
         /// 수리할 때마다 랜덤 증강 3택1 이 뜬다.
@@ -129,7 +126,7 @@ namespace CatMergeTown.Data
         SpecialRepair,
     }
 
-    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "special:1" | "50".</summary>
+    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "special:1".</summary>
     public struct AugmentThreshold
     {
         public AugmentTriggerKind Kind;
@@ -161,11 +158,6 @@ namespace CatMergeTown.Data
                 value = new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = k };
                 return true;
             }
-            if (int.TryParse(text.TrimEnd('%'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pct))
-            {
-                value = new AugmentThreshold { Kind = AugmentTriggerKind.RestorePct, Value = pct };
-                return true;
-            }
             return false;
         }
     }
@@ -182,10 +174,9 @@ namespace CatMergeTown.Data
         public int StageEnergy;
 
         /// <summary>
-        /// 복구 연출 단계 기준 복구율 (M6, 레벨 §4). 표기 = "0;40;100" → 단계 0(복구 전)·1(중간)·2(복구 후).
-        /// 열이 없거나 비면 빈 목록 (DataValidator 가 보고).
+        /// 시작할 때 잠긴 보드 아래쪽 줄 수 (12-04 T-112, 열이 없으면 0). 잠긴 칸은 옆 칸에서 머지하면 열린다.
         /// </summary>
-        public List<int> RestoreStages = new List<int>();
+        public int LockedRows;
 
         /// <summary>
         /// 입장 증강 화면 미리보기의 대표 주문 번호 (컨셉 §2, 레벨 §2 "대표 주문 = 주문 4·6"). 표기 = "4;6".
@@ -203,9 +194,8 @@ namespace CatMergeTown.Data
         public List<ItemCount> Req = new List<ItemCount>();
         public int Gold;
         public int Energy;
-        public int RestorePct;
 
-        /// <summary>완료 시 해금되는 생산기 ID. 없으면 빈 문자열.</summary>
+        /// <summary>완료 시 해금되는 생산기 ID. 없으면 빈 문자열 (12-04 부터 생산기는 섬 홈 집 건물이 준다 = homes.csv gen_id).</summary>
         public string UnlockGen;
     }
 

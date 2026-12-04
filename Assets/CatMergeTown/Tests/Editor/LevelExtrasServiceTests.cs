@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -183,18 +184,74 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Bubble_Pop_CostsGold_BecomesNormalItem()
+        public void Bubble_Pop_CostsDiamondsExactlyOnce_BecomesNormalItem()
         {
             var r = Start(Load(bubbles: AlwaysBubble), roll: 0.0);
             Place(r.Board, new ItemRef("A", 2), 2);
             Merge(r.Board, new ItemRef("A", 2));
             var bubble = r.Board.Pieces().Single(p => p.Value.IsBubble).Value;
-            Assert.IsFalse(r.Extras.TryPopBubble(bubble), "골드 0 이면 못 꺼낸다");
-            r.Gold.Add(5);
+            Assert.AreEqual(3, r.Extras.BubbleDiamondCost(bubble), "3단계 = 다이아 3");
+
+            Diamonds.ResetForTests(2);
+            Assert.IsFalse(r.Extras.TryPopBubble(bubble), "다이아 2 < 3 이면 못 꺼낸다");
+            Assert.AreEqual(2, Diamonds.Amount, "모자라면 차감 없음");
+            Assert.IsTrue(r.Extras.IsBubbleOnBoard(bubble));
+
+            Diamonds.ResetForTests(10);
             Assert.IsTrue(r.Extras.TryPopBubble(bubble));
-            Assert.AreEqual(0, r.Gold.Amount, "pop_gold 5");
+            Assert.AreEqual(7, Diamonds.Amount, "정확히 한 번 차감");
+            Assert.IsFalse(r.Extras.TryPopBubble(bubble), "이미 꺼낸 방울");
+            Assert.AreEqual(7, Diamonds.Amount);
+            Assert.AreEqual(0, r.Gold.Amount, "골드는 쓰지 않는다");
             Assert.IsFalse(r.Board.Pieces().Any(p => p.Value.IsBubble));
             Assert.AreEqual(2, r.Orders.CountOnBoard(new ItemRef("A", 3)), "이제 납품에 쓸 수 있다");
+        }
+
+        [Test]
+        public void Bubble_DiamondCost_ByTier_3_5_8()
+        {
+            var r = Start(Load(bubbles: AlwaysBubble), roll: 0.0);
+            Assert.AreEqual(3, r.Extras.BubbleDiamondCost(BoardPiece.CreateBubble(new ItemRef("A", 3), 1d)));
+            Assert.AreEqual(5, r.Extras.BubbleDiamondCost(BoardPiece.CreateBubble(new ItemRef("A", 4), 1d)));
+            Assert.AreEqual(8, r.Extras.BubbleDiamondCost(BoardPiece.CreateBubble(new ItemRef("A", 5), 1d)));
+            Assert.AreEqual(8, r.Extras.BubbleDiamondCost(BoardPiece.CreateBubble(new ItemRef("A", 7), 1d)));
+        }
+
+        [Test]
+        public void Bubble_Ad_UnlocksOnlyWhenWatchedToEnd_FivePerDay()
+        {
+            var r = Start(Load(bubbles: AlwaysBubble), roll: 0.0);
+            Place(r.Board, new ItemRef("A", 2), 2);
+            Merge(r.Board, new ItemRef("A", 2));
+            var bubble = r.Board.Pieces().Single(p => p.Value.IsBubble).Value;
+            Diamonds.ResetForTests(0);
+
+            var fake = new FakeAdService(() => 3f);
+            var limits = new AdDailyLimits(_config, () => new System.DateTime(2026, 12, 4), new MemoryAdDailyStore());
+            var ads = new AdRewardService(_config, fake, limits);
+            AdWatchOutcome outcome = AdWatchOutcome.Busy;
+            ads.Watch(AdType.BubbleUnlock, () => r.Extras.IsBubbleOnBoard(bubble), () => r.Extras.PopBubbleFree(bubble), o => outcome = o);
+            fake.Close(); // 중간에 닫음
+            Assert.AreEqual(AdWatchOutcome.Cancelled, outcome);
+            Assert.IsTrue(r.Extras.IsBubbleOnBoard(bubble), "끝까지 안 보면 그대로");
+
+            ads.Watch(AdType.BubbleUnlock, () => r.Extras.IsBubbleOnBoard(bubble), () => r.Extras.PopBubbleFree(bubble), o => outcome = o);
+            fake.Tick(3.1f);
+            Assert.AreEqual(AdWatchOutcome.Rewarded, outcome);
+            Assert.IsFalse(r.Extras.IsBubbleOnBoard(bubble), "끝까지 보면 꺼낸다");
+            Assert.AreEqual(0, Diamonds.Amount, "다이아는 쓰지 않는다");
+            Assert.AreEqual(_config.adDailyLimit - 1, ads.GetRemaining(AdType.BubbleUnlock), "하루 5번 중 1번");
+        }
+
+        [Test]
+        public void Diamonds_StartTen_MissionGivesOne()
+        {
+            Diamonds.ResetForTests(0);
+            Diamonds.Store.Clear();
+            Diamonds.StartAmount = _config.diamondStart;
+            Assert.AreEqual(10, Diamonds.Amount, "처음 10");
+            Assert.AreEqual(1, _config.diamondPerMission);
+            Assert.AreEqual(10, _config.diamondPerVillage);
         }
 
         [Test]

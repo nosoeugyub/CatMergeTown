@@ -28,7 +28,7 @@ namespace CatMergeTown.Restore
         public override string ToString() => $"{VillageId} 복구 단계 {FromStage}→{ToStage} ({RestorePct}%){(IsFinal ? " 완료" : "")}";
     }
 
-    /// <summary>마을 완료 (M6: 모든 필수 주문 완료 → 복구율 100%). 마을마다 1회만 발생한다.</summary>
+    /// <summary>마을 완료 (12-04: 섬 홈 해금 건물을 고쳤다). 마을마다 1회만 발생한다.</summary>
     public readonly struct VillageCompletedEvent
     {
         public readonly string VillageId;
@@ -53,36 +53,22 @@ namespace CatMergeTown.Restore
     }
 
     /// <summary>
-    /// 메커닉 M6 마을 복구.
-    /// 복구율 = 완료한 필수 주문의 restore_pct 합 (OrderProgress.RestorePct 를 그대로 읽는다 → 따로 누적하지 않아 항상 일치).
-    /// 단계 = villages.csv restore_stages (예: 0;40;100) 중 복구율 이하인 마지막 기준의 번호.
-    /// 주문 완료(OrderService.OrderCompleted)마다 단계를 다시 판정해, 바뀌면 StageChanged 를,
-    /// 모든 필수 주문을 마치면 VillageCompleted 를 1회 보낸다.
+    /// 마을 완료 (12-04 T-105: 복구율 삭제). 마을 완료 = 섬 홈의 해금 건물(homes.csv role unlock, 마을에서 가장 비싼 건물)을 고쳤다.
+    /// 주민 주문은 끝나지 않으므로 주문으로는 끝나지 않는다. 로비가 해금 건물을 고치면 <see cref="CompleteVillage"/> 를 부르고,
+    /// 이 서비스가 VillageCompleted 를 1회 보낸다 (VillageCompletionService 가 스테이지 보상·완료 기록·다음 마을 해금).
     /// </summary>
     public sealed class RestoreService : IDisposable
     {
-        private readonly OrderService _orders;
-        private readonly OrderProgress _progress;
         private readonly VillageRow _village;
-        private readonly List<int> _stages;
 
-        public string VillageId => _progress.VillageId;
+        public string VillageId { get; }
 
-        /// <summary>현재 복구율 (0~100).</summary>
-        public int RestorePct => _progress.RestorePct;
+        /// <summary>복구 장면 그림 단계 (복구율이 없어 늘 0 = 보드 위 마을 그림 그대로).</summary>
+        public int CurrentStage => 0;
 
-        /// <summary>단계 기준 복구율 (오름차순). 단계 번호 = 이 목록의 인덱스.</summary>
-        public IReadOnlyList<int> StageThresholds => _stages;
+        public bool IsVillageCompleted => CompletionRaised;
 
-        public int StageCount => _stages.Count;
-        public int FinalStage => Math.Max(0, _stages.Count - 1);
-
-        /// <summary>지금 보여야 하는 단계 (마지막으로 알린 단계).</summary>
-        public int CurrentStage { get; private set; }
-
-        public bool IsVillageCompleted => _progress.AllCompleted;
-
-        /// <summary>마을 완료 이벤트를 이미 보냈다 (또는 완료 상태로 복원되어 다시 보내지 않는다).</summary>
+        /// <summary>마을 완료 이벤트를 이미 보냈다.</summary>
         public bool CompletionRaised { get; private set; }
 
         /// <summary>증강 완료 골드 보정 (M7). null 이면 villages.csv stage_gold 그대로.</summary>
@@ -100,63 +86,25 @@ namespace CatMergeTown.Restore
             }
         }
 
-        public event Action<RestoreStageChange> StageChanged;
         public event Action<VillageCompletedEvent> VillageCompleted;
 
         public RestoreService(GameDatabase db, OrderService orders)
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
-            _orders = orders ?? throw new ArgumentNullException(nameof(orders));
-            _progress = orders.Progress;
-            _village = db.GetVillage(orders.VillageId);
-            _stages = new List<int>(_village != null ? _village.RestoreStages : new List<int>());
-            _stages.Sort();
-            if (_stages.Count == 0) _stages.Add(0); // 데이터 누락 시 단계 1개 (DataValidator 가 오류로 보고)
-            SyncSilently();
-            _orders.OrderCompleted += OnOrderCompleted;
+            if (orders == null) throw new ArgumentNullException(nameof(orders));
+            VillageId = orders.VillageId;
+            _village = db.GetVillage(VillageId);
         }
 
-        public void Dispose() => _orders.OrderCompleted -= OnOrderCompleted;
+        public void Dispose() { }
 
-        /// <summary>복구율 → 단계 번호. 기준 이하인 마지막 단계 (0% 미만이어도 0).</summary>
-        public static int StageFor(IReadOnlyList<int> thresholds, int pct)
+        /// <summary>해금 건물을 고쳤다 → 마을 완료 이벤트 1회. 이미 보냈으면 false.</summary>
+        public bool CompleteVillage()
         {
-            int stage = 0;
-            if (thresholds == null) return 0;
-            for (int i = 0; i < thresholds.Count; i++)
-                if (pct >= thresholds[i]) stage = i;
-            return stage;
-        }
-
-        public int StageForPct(int pct) => StageFor(_stages, pct);
-
-        /// <summary>
-        /// 저장 복원·마을 시작 직후 호출: 이벤트 없이 현재 복구율에 맞춰 단계를 맞춘다.
-        /// 이미 완료된 마을이면 완료 이벤트를 다시 보내지 않는다 (M6 "보상은 다시 주지 않는다").
-        /// </summary>
-        public void SyncSilently()
-        {
-            CurrentStage = StageForPct(RestorePct);
-            CompletionRaised = IsVillageCompleted;
-        }
-
-        private void OnOrderCompleted(OrderCompletedEvent e)
-        {
-            int pct = RestorePct;
-            int stage = StageForPct(pct);
-            if (stage != CurrentStage)
-            {
-                int from = CurrentStage;
-                CurrentStage = stage;
-                StageChanged?.Invoke(new RestoreStageChange(VillageId, from, stage, pct, stage == FinalStage && FinalStage > 0));
-            }
-
-            if (IsVillageCompleted && !CompletionRaised)
-            {
-                CompletionRaised = true;
-                VillageCompleted?.Invoke(new VillageCompletedEvent(VillageId,
-                    StageGold, _village != null ? _village.StageEnergy : 0));
-            }
+            if (CompletionRaised) return false;
+            CompletionRaised = true;
+            VillageCompleted?.Invoke(new VillageCompletedEvent(VillageId, StageGold, _village != null ? _village.StageEnergy : 0));
+            return true;
         }
     }
 }

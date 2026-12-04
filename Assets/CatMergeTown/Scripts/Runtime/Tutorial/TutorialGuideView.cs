@@ -352,8 +352,8 @@ namespace CatMergeTown.Tutorial
                 case TutorialStep.TapGenerator: return PieceView(p => p.IsGenerator && p.GenId == Script.generatorId);
                 case TutorialStep.Merge: return PieceView(p => p.IsItem && p.Item.Tier == 1);
                 case TutorialStep.RestoreFx:
-                    return controller.Hud != null && controller.Hud.RestoreText != null
-                        ? controller.Hud.RestoreText.rectTransform
+                    return controller.Hud != null && controller.Hud.GoldText != null
+                        ? controller.Hud.GoldText.rectTransform
                         : null;
                 default: return null;
             }

@@ -118,6 +118,25 @@ namespace CatMergeTown.Data
         [Tooltip("가짜 광고 대기 시간(실제 초). SDK 연동 전 테스트용 (M8: 3초 대기 화면)")]
         [Min(0.1f)] public float fakeAdSeconds = 3f;
 
+        [Header("다이아·방울 (12-04 T-109, 가십하버·머지 맨션 참고)")]
+        [Tooltip("처음 주는 다이아")]
+        [Min(0)] public int diamondStart = 10;
+
+        [Tooltip("섬 홈 해금 건물을 고쳐 다음 마을을 열 때 주는 다이아")]
+        [Min(0)] public int diamondPerVillage = 10;
+
+        [Tooltip("미션 1개 완료 때 주는 다이아")]
+        [Min(0)] public int diamondPerMission = 1;
+
+        [Tooltip("방울을 바로 꺼내는 다이아 — 3단계 이하")]
+        [Min(1)] public int bubbleDiamondTier3 = 3;
+
+        [Tooltip("방울을 바로 꺼내는 다이아 — 4단계")]
+        [Min(1)] public int bubbleDiamondTier4 = 5;
+
+        [Tooltip("방울을 바로 꺼내는 다이아 — 5단계 이상")]
+        [Min(1)] public int bubbleDiamondTier5 = 8;
+
         [Header("개발·QA 빌드")]
         [Tooltip("time_scale — 에너지 회복·쿨타임 시간 배율. 개발·QA(Debug) 빌드에서만 적용, 출시 빌드는 1 고정")]
         [Range(1f, 60f)] public float devTimeScale = 10f;

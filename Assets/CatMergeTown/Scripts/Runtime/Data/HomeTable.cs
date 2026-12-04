@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using UnityEngine;
+
+namespace CatMergeTown.Data
+{
+    /// <summary>섬 홈 복구 과제의 역할 (12-04 T-108).</summary>
+    public enum HomeTaskRole
+    {
+        /// <summary>일반 복구.</summary>
+        None,
+
+        /// <summary>증강 건물: 고치면 랜덤 증강 3택1 (villages.csv special:n).</summary>
+        Augment,
+
+        /// <summary>해금 건물 (마을에서 가장 비싼 건물): 고치면 마을 완료 → 다음 마을 해금 (T-105).</summary>
+        Unlock,
+    }
+
+    /// <summary>homes.csv 한 줄 — 섬 홈 복구 과제의 비용·선행 과제·역할·주민·생산기 (12-04).</summary>
+    public sealed class HomeTaskRow
+    {
+        public int Line;
+        public string VillageId;
+        public string TaskId;
+        public int Cost;
+
+        /// <summary>먼저 고쳐야 하는 과제 (모두). 비면 처음부터 열린다 — A 를 고치면 B·C 가 열리는 노드 구조 (T-107).</summary>
+        public List<string> Requires = new List<string>();
+
+        public HomeTaskRole Role;
+
+        /// <summary>집 건물이면 고친 뒤 이사 오는 주민 (orders.csv npc_id). 이 주민의 주문은 그 뒤부터 나온다.</summary>
+        public string Resident;
+
+        /// <summary>집을 고치면 보드에 생기는 생산기 (generators.csv gen_id). 비면 없음.</summary>
+        public string GenId;
+
+        public bool IsHouse => !string.IsNullOrEmpty(Resident);
+    }
+
+    /// <summary>
+    /// 섬 홈 복구 과제 표 (homes.csv, 12-04 T-105·T-107·T-108).
+    /// - 마을 완료 = role unlock 과제(가장 비싼 건물)를 고친다 → 다음 마을 해금. 복구율은 없다.
+    /// - 주민: resident 가 있는 집을 고치면 그 주민의 주문이 보드에 나오고 gen_id 생산기가 생긴다.
+    ///   어느 집에도 적히지 않은 주민은 처음부터 마을에 있다.
+    /// - 노드: requires 를 모두 고쳐야 말풍선이 뜬다.
+    /// </summary>
+    public sealed class HomeTable
+    {
+        public const string Table = "homes.csv";
+
+        public readonly List<HomeTaskRow> Rows = new List<HomeTaskRow>();
+        public readonly List<DataIssue> Issues = new List<DataIssue>();
+
+        public List<HomeTaskRow> GetVillage(string villageId) => Rows.Where(r => r.VillageId == villageId).ToList();
+
+        public HomeTaskRow Get(string villageId, string taskId) =>
+            Rows.FirstOrDefault(r => r.VillageId == villageId && r.TaskId == taskId);
+
+        /// <summary>마을 완료(다음 마을 해금) 과제. 없으면 null.</summary>
+        public HomeTaskRow UnlockTask(string villageId) =>
+            Rows.FirstOrDefault(r => r.VillageId == villageId && r.Role == HomeTaskRole.Unlock);
+
+        /// <summary>그 주민이 사는 집 과제 (없으면 null = 처음부터 있는 주민).</summary>
+        public HomeTaskRow HouseOf(string villageId, string npcId) =>
+            string.IsNullOrEmpty(npcId) ? null : Rows.FirstOrDefault(r => r.VillageId == villageId && r.Resident == npcId);
+
+        /// <summary>주민이 지금 마을에 있는가 (집이 없거나, 집을 고쳤다).</summary>
+        public bool IsResidentActive(string villageId, string npcId, ICollection<string> done)
+        {
+            var house = HouseOf(villageId, npcId);
+            return house == null || (done != null && done.Contains(house.TaskId));
+        }
+
+        /// <summary>선행 과제를 모두 고쳐 말풍선을 띄울 수 있는가.</summary>
+        public bool IsAvailable(HomeTaskRow row, ICollection<string> done) =>
+            row != null && row.Requires.All(r => done != null && done.Contains(r));
+
+        /// <summary>고친 집이 보드에 주는 생산기 (마을 순서).</summary>
+        public List<string> HouseGenerators(string villageId, ICollection<string> done) =>
+            Rows.Where(r => r.VillageId == villageId && !string.IsNullOrEmpty(r.GenId) && done != null && done.Contains(r.TaskId))
+                .Select(r => r.GenId).ToList();
+
+        /// <summary>집을 고쳐야 생기는 생산기 (처음엔 잠김).</summary>
+        public List<string> AllHouseGenerators(string villageId) =>
+            Rows.Where(r => r.VillageId == villageId && !string.IsNullOrEmpty(r.GenId)).Select(r => r.GenId).ToList();
+
+        public static HomeTable FromCsv(GameDatabase db, string csv)
+        {
+            var t = new HomeTable();
+            if (string.IsNullOrEmpty(csv)) return t;
+            foreach (var r in CsvTable.Parse(Table, csv).Rows)
+            {
+                var row = new HomeTaskRow
+                {
+                    Line = r.Line,
+                    VillageId = r.Get("village_id").Trim(),
+                    TaskId = r.Get("task_id").Trim(),
+                    Resident = r.Get("resident").Trim(),
+                    GenId = r.Get("gen_id").Trim(),
+                };
+                string cost = r.Get("cost").Trim();
+                if (!int.TryParse(cost, NumberStyles.Integer, CultureInfo.InvariantCulture, out row.Cost))
+                    t.Err(r.Line, "cost", $"숫자가 아니다 '{cost}'");
+                foreach (var q in r.Get("requires").Split(';'))
+                    if (!string.IsNullOrWhiteSpace(q)) row.Requires.Add(q.Trim());
+                string role = r.Get("role").Trim();
+                if (role.Length == 0) row.Role = HomeTaskRole.None;
+                else if (!Enum.TryParse(role, true, out row.Role)) t.Err(r.Line, "role", $"모르는 역할 '{role}' (augment/unlock/빈칸)");
+                t.Rows.Add(row);
+            }
+            if (db != null) t.Validate(db);
+            return t;
+        }
+
+        private void Validate(GameDatabase db)
+        {
+            foreach (var g in Rows.GroupBy(r => r.VillageId))
+            {
+                var v = db.GetVillage(g.Key);
+                if (v == null) { Err(g.First().Line, "village_id", $"없는 마을 '{g.Key}'"); continue; }
+                var ids = new HashSet<string>();
+                foreach (var r in g)
+                {
+                    if (string.IsNullOrEmpty(r.TaskId) || !ids.Add(r.TaskId)) Err(r.Line, "task_id", $"비었거나 중복 '{r.TaskId}'");
+                    if (r.Cost < 1) Err(r.Line, "cost", "1 이상");
+                }
+                foreach (var r in g)
+                {
+                    foreach (var q in r.Requires)
+                        if (!ids.Contains(q) || q == r.TaskId) Err(r.Line, "requires", $"없는 과제 '{q}'");
+                    if (!string.IsNullOrEmpty(r.GenId) && db.GetGenerator(r.GenId) == null) Err(r.Line, "gen_id", $"없는 생산기 '{r.GenId}'");
+                    if (!string.IsNullOrEmpty(r.GenId) && !r.IsHouse) Err(r.Line, "gen_id", "생산기는 집 건물(resident 있음)에만 붙인다");
+                    if (r.IsHouse && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident))
+                        Err(r.Line, "resident", $"{r.Resident} 주문이 orders.csv 에 없다");
+                    if (r.IsHouse && r.Role == HomeTaskRole.Unlock)
+                        Err(r.Line, "resident", "해금 건물을 고치면 마을이 끝나 주민 주문을 받을 수 없다");
+                }
+                var unlock = g.Where(r => r.Role == HomeTaskRole.Unlock).ToList();
+                if (unlock.Count != 1) Err(g.First().Line, "role", $"{g.Key} 해금 건물(unlock)은 정확히 1개 ({unlock.Count}개)");
+                else if (g.Any(r => r != unlock[0] && r.Cost >= unlock[0].Cost))
+                    Err(unlock[0].Line, "cost", $"{g.Key} 해금 건물이 마을에서 가장 비싸야 한다");
+                int specials = v.AugmentThresholds.Count(th => th.Kind == AugmentTriggerKind.SpecialRepair);
+                int augments = g.Count(r => r.Role == HomeTaskRole.Augment);
+                if (augments != specials) Err(g.First().Line, "role", $"{g.Key} 증강 건물 {augments}개 ≠ villages.csv special 기준 {specials}개");
+                if (HasCycle(g.ToList())) Err(g.First().Line, "requires", $"{g.Key} 선행 과제가 돌고 돈다");
+                // 시작 주민 = 집이 없는 주민. 없으면 첫 골드를 벌 수 없다.
+                var houses = new HashSet<string>(g.Where(r => r.IsHouse).Select(r => r.Resident));
+                if (db.GetOrders(g.Key).All(o => houses.Contains(o.NpcId))) Err(g.First().Line, "resident", $"{g.Key} 처음부터 주문하는 주민이 없다");
+            }
+        }
+
+        private static bool HasCycle(List<HomeTaskRow> rows)
+        {
+            var map = rows.Where(r => !string.IsNullOrEmpty(r.TaskId)).GroupBy(r => r.TaskId).ToDictionary(g => g.Key, g => g.First());
+            var state = new Dictionary<string, int>();
+            bool Visit(string id)
+            {
+                if (!map.TryGetValue(id, out var r)) return false;
+                state.TryGetValue(id, out int s);
+                if (s == 1) return true;
+                if (s == 2) return false;
+                state[id] = 1;
+                foreach (var q in r.Requires) if (Visit(q)) return true;
+                state[id] = 2;
+                return false;
+            }
+            return map.Keys.Any(Visit);
+        }
+
+        private void Err(int line, string column, string message) =>
+            Issues.Add(new DataIssue(IssueSeverity.Error, Table, line, column, message));
+    }
+
+    /// <summary>섬 홈 과제 완료 기록 저장소.</summary>
+    public interface IHomeProgressStore
+    {
+        HashSet<string> Load(string villageId);
+        void Save(string villageId, HashSet<string> done);
+    }
+
+    /// <summary>기기 저장: 키 cmt.home.{마을} = "과제,과제" (12-02 부터 같은 키).</summary>
+    public sealed class PlayerPrefsHomeProgressStore : IHomeProgressStore
+    {
+        public static string Key(string villageId) => "cmt.home." + villageId;
+
+        public HashSet<string> Load(string villageId)
+        {
+            var set = new HashSet<string>();
+            if (string.IsNullOrEmpty(villageId)) return set;
+            foreach (var id in PlayerPrefs.GetString(Key(villageId), "").Split(','))
+                if (!string.IsNullOrEmpty(id)) set.Add(id);
+            return set;
+        }
+
+        public void Save(string villageId, HashSet<string> done)
+        {
+            if (string.IsNullOrEmpty(villageId)) return;
+            PlayerPrefs.SetString(Key(villageId), string.Join(",", done ?? new HashSet<string>()));
+            PlayerPrefs.Save();
+        }
+    }
+
+    public sealed class MemoryHomeProgressStore : IHomeProgressStore
+    {
+        private readonly Dictionary<string, HashSet<string>> _saved = new Dictionary<string, HashSet<string>>();
+
+        public HashSet<string> Load(string villageId) =>
+            villageId != null && _saved.TryGetValue(villageId, out var s) ? new HashSet<string>(s) : new HashSet<string>();
+
+        public void Save(string villageId, HashSet<string> done)
+        {
+            if (villageId != null) _saved[villageId] = new HashSet<string>(done ?? new HashSet<string>());
+        }
+    }
+
+    /// <summary>섬 홈 과제 완료 기록 (로비가 쓰고, 보드가 주민·생산기를 정할 때 읽는다). 테스트는 Store 를 바꿔 끼운다.</summary>
+    public static class HomeProgress
+    {
+        public static IHomeProgressStore Store = new PlayerPrefsHomeProgressStore();
+
+        /// <summary>
+        /// 보드(주문·생산기)가 읽는 완료 기록. null 이면 플레이 중엔 Store, 에디터 테스트(플레이 아님)에선 빈 기록
+        /// (개발 PC 에 남은 로비 기록이 EditMode 테스트 결과를 바꾸지 않게). 테스트는 이것을 바꿔 끼운다.
+        /// </summary>
+        public static Func<string, HashSet<string>> BoardSource;
+
+        public static HashSet<string> DoneForBoard(string villageId)
+        {
+            if (BoardSource != null) return BoardSource(villageId) ?? new HashSet<string>();
+            return Application.isPlaying ? Done(villageId) : new HashSet<string>();
+        }
+
+        /// <summary>
+        /// 이 주문을 지금 열 수 있는가 (12-04 T-107): 주민이 마을에 있고(집이 없거나 고쳤다),
+        /// 재료 체인을 만드는 생산기가 있다 (시작 배치·주문 해금·고친 집). homes.csv 가 없으면 늘 true.
+        /// </summary>
+        public static bool IsOrderEligible(GameDatabase db, string villageId, OrderRow order, ICollection<string> done)
+        {
+            if (db?.Homes == null || order == null || db.Homes.GetVillage(villageId).Count == 0) return true;
+            if (!db.Homes.IsResidentActive(villageId, order.NpcId, done)) return false;
+            var houseLocked = new HashSet<string>(db.Homes.AllHouseGenerators(villageId));
+            var gens = new HashSet<string>(db.Homes.HouseGenerators(villageId, done));
+            var village = db.GetVillage(villageId);
+            if (village != null) foreach (var p in village.BoardLayout) gens.Add(p.GenId);
+            foreach (var o in db.GetOrders(villageId))
+                if (!string.IsNullOrEmpty(o.UnlockGen) && !houseLocked.Contains(o.UnlockGen)) gens.Add(o.UnlockGen); // 주문 해금은 OrderProgress 가 따로 기다린다
+            foreach (var req in order.Req)
+                if (!db.Generators.Any(g => g.ChainId == req.Item.ChainId && gens.Contains(g.GenId))) return false;
+            return true;
+        }
+
+        public static HashSet<string> Done(string villageId) =>
+            string.IsNullOrEmpty(villageId) ? new HashSet<string>() : Store.Load(villageId);
+
+        public static bool IsDone(string villageId, string taskId) =>
+            !string.IsNullOrEmpty(taskId) && Done(villageId).Contains(taskId);
+
+        /// <summary>완료를 기록한다. 이미 있으면 false.</summary>
+        public static bool MarkDone(string villageId, string taskId)
+        {
+            if (string.IsNullOrEmpty(villageId) || string.IsNullOrEmpty(taskId)) return false;
+            var done = Done(villageId);
+            if (!done.Add(taskId)) return false;
+            Store.Save(villageId, done);
+            return true;
+        }
+    }
+}

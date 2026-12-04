@@ -54,7 +54,6 @@ namespace CatMergeTown.Playtest
     {
         public int ThresholdIndex;
         public string Trigger;
-        public int RestorePct;
         public List<int> CompletedOrders = new List<int>();
 
         /// <summary>그 순간 남은(완료 안 된) 필수 주문 수.</summary>
@@ -74,8 +73,8 @@ namespace CatMergeTown.Playtest
         public readonly List<QaAugmentTriggerRecord> AugmentTriggers = new List<QaAugmentTriggerRecord>();
         public readonly List<string> SelectedAugments = new List<string>();
 
-        /// <summary>복구 단계 (시작 단계 + 바뀐 단계들).</summary>
-        public readonly List<int> RestoreStages = new List<int>();
+        /// <summary>섬 홈에서 고친 과제 순서 (12-04: 골드로 고치고, 해금 건물을 고치면 마을 완료).</summary>
+        public readonly List<string> HomeRepairs = new List<string>();
 
         public int StartEnergy;
         public int EndEnergy;
@@ -215,6 +214,9 @@ namespace CatMergeTown.Playtest
             private readonly VillageCompletionService _completion;
 
             private int _triggeredSeen;
+            private readonly string _villageId;
+            private readonly HashSet<string> _homeDone = new HashSet<string>();
+            private readonly Func<string, int> _prevSpecialCounter;
 
             public VillageRun(QaPlaythrough owner, string villageId, QaPlaySettings settings, QaVillageResult result)
             {
@@ -241,12 +243,16 @@ namespace CatMergeTown.Playtest
                     ReturnModifiers = _augments,
                 };
                 _restore = new RestoreService(_db, _orders) { StageRewardModifiers = _augments };
+                _villageId = villageId;
+                // 12-04: 주민 주문은 집을 고친 뒤부터, 증강 건물 수리 수는 이 자동 플레이가 센다.
+                _orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(_db, _villageId, o, _homeDone);
+                _prevSpecialCounter = AugmentTriggerService.SpecialRepairCounter;
+                AugmentTriggerService.SpecialRepairCounter = v => v == _villageId ? CountAugmentRepairs() : 0;
                 _triggers = new AugmentTriggerService(_db, _orders, _augments);
                 _completion = new VillageCompletionService(owner.Progress, owner.Gold, owner.Energy);
                 _completion.Attach(_restore);
 
                 _orders.OrderCompleted += OnOrderCompleted;
-                _restore.StageChanged += c => _result.RestoreStages.Add(c.ToStage);
                 _completion.Completed += c =>
                 {
                     _result.StageGoldGranted = c.StageGoldGranted;
@@ -270,6 +276,7 @@ namespace CatMergeTown.Playtest
             public void Dispose()
             {
                 _orders.OrderCompleted -= OnOrderCompleted;
+                AugmentTriggerService.SpecialRepairCounter = _prevSpecialCounter;
                 _owner.Log.DetachAll();
                 _completion.Dispose();
                 _triggers.Dispose();
@@ -283,18 +290,16 @@ namespace CatMergeTown.Playtest
                 int goldStart = _owner.Gold.Amount;
 
                 _orders.StartVillage();
-                _restore.SyncSilently();
-                _result.RestoreStages.Add(_restore.CurrentStage);
                 _triggers.EnterVillage();
                 RecordNewTriggers();
 
                 for (int step = 0; step < MaxSteps; step++)
                 {
                     HandleAugments();
-                    if (_orders.Progress.AllCompleted)
+                    if (TryRepairHome())
                     {
-                        _result.Completed = true;
-                        break;
+                        if (_result.Completed) break;
+                        continue;
                     }
 
                     int focus = PickFocusOrder();
@@ -348,7 +353,6 @@ namespace CatMergeTown.Playtest
                     {
                         ThresholdIndex = index,
                         Trigger = PlaytestLogger.FormatTrigger(th),
-                        RestorePct = _orders.Progress.RestorePct,
                         CompletedOrders = completed,
                         RemainingOrders = _orders.Progress.Orders.Count - completed.Count,
                     });
@@ -385,6 +389,36 @@ namespace CatMergeTown.Playtest
                     if (r != AugmentSelectResult.Selected)
                         throw new InvalidOperationException($"{pick} 선택 실패: {r}");
                 }
+            }
+
+            // ───── 섬 홈 (12-04) ─────
+
+            private int CountAugmentRepairs() =>
+                _db.Homes == null ? 0 : _db.Homes.GetVillage(_villageId).Count(r => r.Role == HomeTaskRole.Augment && _homeDone.Contains(r.TaskId));
+
+            /// <summary>
+            /// 골드가 되면 지금 열린 섬 홈 과제 중 가장 싼 것을 고친다 (해금 건물은 가장 비싸 마지막에).
+            /// 집 → 생산기·주민 주문, 증강 건물 → 증강 3택1 따라잡기, 해금 건물 → 마을 완료. 고쳤으면 true.
+            /// </summary>
+            private bool TryRepairHome()
+            {
+                if (_db.Homes == null) return false;
+                var row = _db.Homes.GetVillage(_villageId)
+                    .Where(r => !_homeDone.Contains(r.TaskId) && _db.Homes.IsAvailable(r, _homeDone))
+                    .OrderBy(r => r.Cost).ThenBy(r => r.Line)
+                    .FirstOrDefault();
+                if (row == null || !_owner.Gold.TrySpend(row.Cost)) return false;
+                _homeDone.Add(row.TaskId);
+                _result.HomeRepairs.Add(row.TaskId);
+                if (!string.IsNullOrEmpty(row.GenId)) _gen.Unlock(row.GenId);
+                _orders.Progress.Refill();
+                if (row.Role == HomeTaskRole.Augment)
+                {
+                    _triggers.EnterVillage(); // 보드 입장 때처럼 special:n 을 따라잡는다
+                    RecordNewTriggers();
+                }
+                if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage()) _result.Completed = true;
+                return true;
             }
 
             // ───── 주문 ─────

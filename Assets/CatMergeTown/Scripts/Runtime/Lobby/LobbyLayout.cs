@@ -99,9 +99,14 @@ namespace CatMergeTown.Lobby
             public Vector2 mapPosition = new Vector2(-1f, -1f);
             [Tooltip("스페셜 가구·특이 건물 (난이도 매우 어려움, 비싸다). 고치면 랜덤 증강 3택1 이 뜬다 (12-03, villages.csv special:n)")]
             public bool special;
+            [Tooltip("먼저 고쳐야 하는 과제 (homes.csv requires). 모두 고쳐야 말풍선이 뜬다 — A 를 고치면 B·C 가 열리는 노드 구조 (12-04)")]
+            public List<string> requires = new List<string>();
+            [Tooltip("해금 건물 (homes.csv role unlock, 마을에서 가장 비싼 건물). 고치면 마을 완료 → 다음 마을 해금 (12-04, 복구율 대신)")]
+            public bool unlockNext;
 
-            /// <summary>말풍선·사연 창 제목 (스페셜이면 앞에 금색 "스페셜").</summary>
-            public string DisplayTitle => special ? "<color=#FFD54A>스페셜</color> " + title : title;
+            /// <summary>말풍선·사연 창 제목 (증강 건물 = 금색 "스페셜", 해금 건물 = 하늘색 "다음 마을").</summary>
+            public string DisplayTitle => unlockNext ? "<color=#8FE3FF>다음 마을</color> " + title
+                : special ? "<color=#FFD54A>스페셜</color> " + title : title;
         }
 
         [Serializable]

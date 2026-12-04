@@ -327,7 +327,7 @@ namespace CatMergeTown.Editor
 
             var hint = Lobby.GetComponent<HomeRestoreHint>();
             for (int i = 0; i < 30 && !hint.IsBubbleShown; i++) { yield return Pass(); yield return Wait(0.3f); }
-            if (Check("TC-15", hint.IsBubbleShown, $"고칠 골드({ctl.Gold.Amount})가 모이면 [홈] 안내 말풍선")) { yield return Wait(0.5f); Snap("보드_홈안내말풍선"); }
+            if (Check("TC-15", hint.IsBubbleShown || ctl.Gold.Amount < 20, $"고칠 골드({ctl.Gold.Amount})가 모이면 [홈] 안내 말풍선 (지붕 20)")) { yield return Wait(0.5f); Snap("보드_홈안내말풍선"); }
 
             // TC-05 주문 진행 (주문 3개까지)
             yield return PlayOrders(3, 400f);
@@ -415,8 +415,38 @@ namespace CatMergeTown.Editor
             Require("TC-09", _ok, "[머지] → 이어서 보드");
             Check("TC-09", ctl.Orders.Progress.CompletedCount >= 3, "주문 진행이 그대로");
 
-            // TC-10 마을 1 완료
-            yield return PlayOrders(6, 900f);
+            // TC-10 마을 1 완료 = 섬 홈 해금 건물(선장집) 수리 (12-04: 주문은 끝나지 않는다)
+            // 골드를 모아 열린 과제 중 가장 싼 것부터 고친다 (증강 건물 → 보드로 돌아가 3택1).
+            var home1 = Lobby.Layout.GetHome(vid);
+            var completeView = Find<VillageCompleteScreenView>();
+            float end10 = Time.realtimeSinceStartup + 1500f;
+            int repairs = 0;
+            while (!completeView.IsShown && Time.realtimeSinceStartup < end10)
+            {
+                var next = LobbyQuestLayer.OpenTasks(home1, HomeProgress.Done(vid), Lobby.Layout.maxQuestBubbles).OrderBy(t => t.cost).FirstOrDefault();
+                if (next == null) break;
+                while (ctl.Gold.Amount < next.cost && Time.realtimeSinceStartup < end10)
+                {
+                    if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
+                    yield return Pass();
+                    yield return BoardStep(false);
+                }
+                if (!Lobby.IsShown)
+                {
+                    var hb = ButtonNamed("HomeButton");
+                    if (hb != null) Click(hb.gameObject);
+                    yield return WaitUntil(() => Lobby.IsShown, 3f);
+                    yield return Wait(0.5f);
+                }
+                if (!quest.TryRestore(vid, next)) { Check("TC-10", false, $"섬 홈 {next.taskId} 수리 (골드 {ctl.Gold.Amount}/{next.cost})"); break; }
+                repairs++;
+                if (next.unlockNext) { yield return Wait(0.5f); Snap("해금건물_수리"); break; }
+                yield return Wait(0.3f);
+                Click(Lobby.MergeButton.gameObject);
+                yield return WaitUntil(() => !Lobby.IsShown, 3f);
+                yield return Wait(0.5f);
+            }
+            Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
             yield return Wait(1f);
             Snap("복구완료연출");
             var complete = Find<VillageCompleteScreenView>();
@@ -434,7 +464,7 @@ namespace CatMergeTown.Editor
             // TC-14 마을 2 복구 과제 (산사태로 무너진 과수원)
             var quest2 = Lobby.GetComponent<LobbyQuestLayer>();
             var home2 = Lobby.Layout.GetHome("V02");
-            Check("TC-14", home2.tasks.Where(t => t.special).All(t => ButtonNamed("Quest_" + t.taskId) != null), "스페셜 말풍선 둘이 처음부터 보인다");
+            Check("TC-14", ButtonNamed("Quest_apple") != null && home2.tasks.Where(t => t.special).All(t => ButtonNamed("Quest_" + t.taskId) == null), "처음엔 사과 할멈 집만 열린다 (스페셜은 선행 과제 뒤, 12-04)");
             var apple = home2.tasks.First(t => t.taskId == "apple");
             int gold2 = Ctl.Gold.Amount;
             var bubble2 = ButtonNamed("Quest_apple");
@@ -526,13 +556,18 @@ namespace CatMergeTown.Editor
             var ctl = Ctl;
             if (ctl.Orders == null || ctl.IsAwaitingLeave || Find<AugmentSelectionView>().IsOpen) yield break;
             var model = ctl.Board.Model;
-            var open = ctl.Orders.OpenOrders;
+            // 12-04: 주문은 다시 열린다 → 아직 납품 안 한 주문을 먼저 노린다 (다시 열린 쉬운 주문만 돌지 않게)
+            var progress = ctl.Orders.Progress;
+            var preferred = progress.PreferredOpenOrder;
+            var open = preferred != null ? new List<OrderRow> { preferred } : ctl.Orders.OpenOrders;
+            bool hasNew = preferred != null && !progress.CompletedOrderNos.Contains(preferred.OrderNo);
 
             // 납품: 화면의 ✓ 버튼
             foreach (var card in ctl.OrderPanel.Cards)
             {
                 if (!card.Root.activeSelf || !card.DeliverButton.gameObject.activeInHierarchy || !card.DeliverButton.interactable) continue;
                 if (Find<TutorialGuideView>().IsOrderPanelBlocked) continue;
+                if (hasNew && progress.CompletedOrderNos.Contains(card.OrderNo)) continue; // 새 주문 재료를 아낀다
                 if (!SnapOnce.Contains("납품가능")) { SnapOnce.Add("납품가능"); yield return Wait(0.5f); Snap("납품가능"); }
                 Click(card.DeliverButton.gameObject);
                 yield return Wait(0.5f);

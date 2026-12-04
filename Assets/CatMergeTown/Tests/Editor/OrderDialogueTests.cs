@@ -125,9 +125,10 @@ namespace CatMergeTown.Tests
             var lines = new List<DialogueLine>();
             Drain(director, lines);
 
-            while (orders.OpenOrders.Count > 0)
+            int guard = 0;
+            while (!orders.Progress.AllCompleted && guard++ < 50) // 한 바퀴 (주문은 계속 나온다, 12-04)
             {
-                var o = orders.OpenOrders[0];
+                var o = orders.Progress.PreferredOpenOrder;
                 foreach (var r in o.Req) Put(board, r.Item, r.Count);
                 Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(o.OrderNo));
                 int before = lines.Count;
@@ -142,7 +143,7 @@ namespace CatMergeTown.Tests
             {
                 var req = lines.Where(l => l.OrderNo == s.no && l.Kind == DialogueLineKind.Request).ToList();
                 var thx = lines.Where(l => l.OrderNo == s.no && l.Kind == DialogueLineKind.Thanks).ToList();
-                Assert.AreEqual(1, req.Count, $"{villageId}-{s.no} 요청 1번");
+                Assert.GreaterOrEqual(req.Count, 1, $"{villageId}-{s.no} 요청 (다시 열리면 한 번 더)");
                 Assert.AreEqual(1, thx.Count, $"{villageId}-{s.no} 감사 1번");
                 Assert.AreEqual(s.request, req[0].Text);
                 Assert.AreEqual(s.thanks, thx[0].Text);

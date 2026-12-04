@@ -27,6 +27,11 @@ namespace CatMergeTown.Board
         [Header("임시 표시 (아트 연결 전)")]
         [SerializeField] private Color cellColorA = new Color(0.93f, 0.88f, 0.78f);
         [SerializeField] private Color cellColorB = new Color(0.88f, 0.82f, 0.70f);
+
+        /// <summary>잠긴 칸 색 (12-04 T-112). 옆 칸에서 머지하면 열린다.</summary>
+        [SerializeField] private Color lockedCellColor = new Color(0.45f, 0.36f, 0.27f);
+
+        public Color LockedCellColor => lockedCellColor;
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
         [SerializeField] private Color itemColor = new Color(1f, 0.97f, 0.90f);
         [Range(0.5f, 1f)] [SerializeField] private float pieceScale = DefaultPieceScale;
@@ -278,6 +283,37 @@ namespace CatMergeTown.Board
             Relayout();
         }
 
+        /// <summary>잠긴 칸은 어두운 색 + "잠김" 표시, 열린 칸은 바둑판 색.</summary>
+        private void RefreshCellColors()
+        {
+            int i = 0;
+            foreach (var cell in Model.AllCells())
+            {
+                if (i >= _cellImages.Count) break;
+                var img = _cellImages[i++];
+                if (img == null) continue;
+                bool locked = Model.IsLocked(cell);
+                img.color = locked ? lockedCellColor : (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
+                var mark = img.transform.Find("Lock");
+                if (locked && mark == null)
+                {
+                    var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
+                    rt.SetParent(img.transform, false);
+                    rt.anchorMin = new Vector2(0.2f, 0.2f);
+                    rt.anchorMax = new Vector2(0.8f, 0.8f);
+                    rt.offsetMin = rt.offsetMax = Vector2.zero;
+                    var t = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+                    t.text = "잠김";
+                    t.fontSize = 20;
+                    t.alignment = TMPro.TextAlignmentOptions.Center;
+                    t.color = new Color(1f, 0.92f, 0.75f, 0.85f);
+                    t.raycastTarget = false;
+                    CmtText.Apply(t);
+                }
+                else if (!locked && mark != null) DestroySafe(mark.gameObject);
+            }
+        }
+
         private void ClearPieces()
         {
             foreach (var v in _pieceViews.Values)
@@ -378,6 +414,7 @@ namespace CatMergeTown.Board
         private void RefreshInternal(bool snap)
         {
             if (Model == null || _piecesRoot == null) return;
+            RefreshCellColors();
             bool firstFill = !_boundOnce;
             var layout = Layout;
             var alive = new HashSet<int>();

@@ -10,11 +10,11 @@ using UnityEngine.UI;
 namespace CatMergeTown.Hud
 {
     /// <summary>
-    /// 상단 HUD (메커닉 §5 "상단: 에너지(숫자 + 다음 회복까지 남은 시간), 골드, 복구율 바").
+    /// 상단 HUD (메커닉 §5 "상단: 에너지(숫자 + 다음 회복까지 남은 시간), 골드").
     /// - 에너지: 같은 HUD 안의 EnergyBarView (T-017, 숫자·남은 시간·광고 [+]) 가 매 프레임 그린다.
     /// - 골드: GoldWallet.Changed 를 받아 즉시 갱신.
-    /// - 복구율 바: 주문 완료(OrderService.OrderCompleted) 를 받아 즉시 갱신.
-    /// 골드·복구율 칸(goldRoot·restoreRoot)은 씬에 빈 RectTransform 으로 두고, 안쪽 UI 는 처음 필요할 때 코드로 만든다.
+    /// - 복구율 바는 12-04 T-105 에서 뺐다 (복구율 삭제 → 마을 완료 = 섬 홈 해금 건물). 씬의 restoreRoot 칸은 숨긴다.
+    /// 골드 칸(goldRoot)은 씬에 빈 RectTransform 으로 두고, 안쪽 UI 는 처음 필요할 때 코드로 만든다.
     /// </summary>
     [DisallowMultipleComponent]
     public class TopHudView : MonoBehaviour
@@ -38,16 +38,11 @@ namespace CatMergeTown.Hud
         private float _flyUntil;
         private static Sprite _coinSprite;
         private static Sprite _energySprite;
-        private TMP_Text _restoreText;
-        private RectTransform _restoreFill;
 
         private GoldWallet _gold;
         private OrderService _orders;
-        private RestoreService _restore;
 
         public TMP_Text GoldText => _goldText;
-        public TMP_Text RestoreText => _restoreText;
-        public RectTransform RestoreFill => _restoreFill;
 
         public void SetRoots(RectTransform gold, RectTransform restore)
         {
@@ -61,14 +56,13 @@ namespace CatMergeTown.Hud
             restoreSprite = restore;
         }
 
-        /// <summary>골드·복구율 출처에 연결한다 (마을 시작 때마다).</summary>
+        /// <summary>골드 출처에 연결한다 (마을 시작 때마다). restore 는 쓰지 않는다 (복구율 삭제, 호출부 호환용).</summary>
         public void Bind(GoldWallet gold, OrderService orders, RestoreService restore)
         {
             Unbind();
             BuildUi();
             _gold = gold;
             _orders = orders;
-            _restore = restore;
             if (_gold != null) _gold.Changed += OnGoldChanged;
             if (_orders != null) _orders.OrderCompleted += OnOrderCompleted;
             Refresh();
@@ -84,7 +78,6 @@ namespace CatMergeTown.Hud
         {
             if (_orders != null) _orders.OrderCompleted -= OnOrderCompleted;
             _orders = null;
-            _restore = null;
             if (keepGold) return;
             if (_gold != null) _gold.Changed -= OnGoldChanged;
             _gold = null;
@@ -118,12 +111,6 @@ namespace CatMergeTown.Hud
                 _shownGold = _gold.Amount;
                 UiTween.CountTo(_goldText, from, _gold.Amount, 0.4f, 0f, v => _goldText.text = HudFormat.Gold(v));
             }
-
-            if (_restore == null && _orders == null) return; // 마을 밖(골드만 연결): 복구율은 마지막 값 그대로
-            int pct = _restore != null ? _restore.RestorePct : _orders.Progress.RestorePct;
-            _restoreText.text = HudFormat.RestorePct(pct);
-            _restoreFill.anchorMax = new Vector2(HudFormat.RestoreFill(pct), 1f);
-            _restoreFill.offsetMin = _restoreFill.offsetMax = Vector2.zero;
         }
 
         // ───────── 재화 날아가기 (T-087) ─────────
@@ -277,7 +264,6 @@ namespace CatMergeTown.Hud
         {
             if (_goldText != null) return;
             var gold = goldRoot != null ? goldRoot : Child("Gold");
-            var restore = restoreRoot != null ? restoreRoot : Child("RestoreBar");
 
             var goldBg = AdUi.Stretch("Background", gold);
             var goldImg = AdUi.Image(goldBg, goldSprite, itemColor);
@@ -285,19 +271,7 @@ namespace CatMergeTown.Hud
             SliceFitHeight.Attach(goldImg); // 왼쪽 아이콘이 홀쭉해지지 않게
             _goldText = AdUi.Text(AdUi.Rect("Value", gold, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "-", 44, Color.black);
             _goldText.fontStyle = FontStyles.Bold;
-
-            var restoreBg = AdUi.Stretch("Background", restore);
-            var restoreImg = AdUi.Image(restoreBg, restoreSprite, itemColor);
-            restoreImg.raycastTarget = false;
-            SliceFitHeight.Attach(restoreImg); // 왼쪽 아이콘이 홀쭉해지지 않게
-            // 바: 아이콘 자리(왼쪽)를 비우고 오른쪽에 채움 띠 + 퍼센트
-            var track = AdUi.Rect("Track", restore, new Vector2(0.28f, 0.3f), new Vector2(0.95f, 0.7f));
-            // 채움 막대는 그림에 넣지 않는다 (규격표 §3 HUD 바) → 트랙·채움은 단색
-            CmtImage.CreateSolidImage(track, barBackColor).raycastTarget = false;
-            _restoreFill = AdUi.Rect("Fill", track, Vector2.zero, new Vector2(0f, 1f));
-            CmtImage.CreateSolidImage(_restoreFill, barFillColor).raycastTarget = false;
-            _restoreText = AdUi.Text(AdUi.Stretch("Pct", track), "0%", 32, Color.black);
-            _restoreText.fontStyle = FontStyles.Bold;
+            if (restoreRoot != null) restoreRoot.gameObject.SetActive(false); // 복구율 바 삭제 (12-04 T-105)
         }
 
         private RectTransform Child(string name)

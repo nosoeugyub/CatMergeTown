@@ -14,8 +14,8 @@ using UnityEngine.UI;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// T-010 완료 기준: 복구율(M6)·복구 단계 전환(0%·40%·100%)·마을 완료 이벤트·연출 길이와 스킵.
-    /// 실제 villages.csv·orders.csv (레벨 §2·§4) 를 읽어 확인한다.
+    /// T-010 → 12-04 T-105: 복구율·복구 단계는 없다. 주문은 끝나지 않고, 마을 완료는 섬 홈 해금 건물(RestoreService.CompleteVillage) 이 정한다.
+    /// 복구 장면 연출(RestorePresentation·RestoreSceneView)의 길이·스킵은 그대로 확인한다.
     /// </summary>
     public class RestoreTests
     {
@@ -53,7 +53,6 @@ namespace CatMergeTown.Tests
             public BoardModel Board;
             public OrderService Orders;
             public RestoreService Restore;
-            public readonly List<RestoreStageChange> Changes = new List<RestoreStageChange>();
             public readonly List<VillageCompletedEvent> Completed = new List<VillageCompletedEvent>();
             public GameDatabase Db;
             public string Village;
@@ -69,9 +68,6 @@ namespace CatMergeTown.Tests
                     }
                 Assert.AreEqual(DeliverResult.Delivered, Orders.TryDeliver(orderNo), $"{Village} 주문 {orderNo} 납품");
             }
-
-            public int CompletedContributionSum =>
-                Orders.Progress.CompletedOrderNos.Sum(no => Db.GetOrder(Village, no).RestorePct);
         }
 
         private Run Start(string village)
@@ -82,179 +78,47 @@ namespace CatMergeTown.Tests
             var orders = new OrderService(_db, village, board, energy, new GoldWallet());
             orders.StartVillage();
             var run = new Run { Board = board, Orders = orders, Restore = new RestoreService(_db, orders), Db = _db, Village = village };
-            run.Restore.StageChanged += run.Changes.Add;
             run.Restore.VillageCompleted += run.Completed.Add;
             return run;
         }
 
-        /// <summary>동시 주문 규칙으로 가능한 모든 완료 순서.</summary>
-        private List<int[]> AllCompletionOrders(string village)
+        // ───────── 12-04 T-105: 복구율 없음 · 마을 완료 = 섬 홈 해금 건물 ─────────
+
+        [Test]
+        public void Data_HasNoRestorePctOrStages()
         {
-            var result = new List<int[]>();
-            void Explore(List<int> prefix)
+            Assert.IsFalse(ReadTable("orders.csv").Split('\n')[0].Contains("restore_pct"), "orders.csv 복구 기여 열 삭제");
+            Assert.IsFalse(ReadTable("villages.csv").Split('\n')[0].Contains("restore_stages"), "villages.csv 복구 단계 열 삭제");
+            CollectionAssert.IsEmpty(DataValidator.Validate(_db).Where(i => i.Severity == IssueSeverity.Error), "데이터 오류 없음");
+        }
+
+        [TestCase("V01")]
+        [TestCase("V02")]
+        public void Orders_NeverComplete_TheVillage(string village)
+        {
+            var run = Start(village);
+            for (int n = 0; n < 20; n++)
             {
-                var run = Start(village);
-                foreach (int no in prefix) run.Deliver(no);
                 var open = run.Orders.Progress.OpenOrderNos;
-                if (open.Count == 0)
-                {
-                    result.Add(prefix.ToArray());
-                    return;
-                }
-                foreach (int no in open) Explore(new List<int>(prefix) { no });
+                Assert.IsNotEmpty(open, $"{village} 납품 {n}번 뒤에도 주문이 열려 있다 (주문은 계속 나온다)");
+                run.Deliver(run.Orders.Progress.PreferredOpenOrder.OrderNo);
             }
-            Explore(new List<int>());
-            return result;
-        }
-
-        // ───────── 데이터 ─────────
-
-        [Test]
-        public void Villages_HaveRestoreStages_0_40_100()
-        {
-            foreach (var v in Villages)
-                CollectionAssert.AreEqual(new[] { 0, 40, 100 }, _db.GetVillage(v).RestoreStages, $"{v} restore_stages (레벨 §4)");
-            Assert.IsFalse(DataValidator.Validate(_db).Any(i => i.Column == "restore_stages"));
-        }
-
-        [TestCase("0;40;100", "0;100;40")]
-        [TestCase("0;40;100", "10;40;100")]
-        [TestCase("0;40;100", "0;40;90")]
-        [TestCase("0;40;100", "")]
-        [TestCase("0;40;100", "0;abc;100")]
-        public void Validator_ReportsBadRestoreStages(string from, string to)
-        {
-            var villages = ReadTable("villages.csv").Replace("10," + from, "10," + to);
-            var issues = DataValidator.Validate(Load(villages));
-            Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.VillagesTable && i.Column == "restore_stages"),
-                string.Join("\n", issues));
+            Assert.IsTrue(run.Orders.Progress.AllCompleted, "모든 주문을 한 번 이상 납품했다");
+            Assert.IsEmpty(run.Completed, "주문으로는 마을이 끝나지 않는다");
+            Assert.IsFalse(run.Restore.IsVillageCompleted);
         }
 
         [Test]
-        public void StageFor_PicksLastThresholdAtOrBelowPct()
-        {
-            var th = new[] { 0, 40, 100 };
-            Assert.AreEqual(0, RestoreService.StageFor(th, 0));
-            Assert.AreEqual(0, RestoreService.StageFor(th, 39));
-            Assert.AreEqual(1, RestoreService.StageFor(th, 40));
-            Assert.AreEqual(1, RestoreService.StageFor(th, 99));
-            Assert.AreEqual(2, RestoreService.StageFor(th, 100));
-        }
-
-        // ───────── 완료 기준 1: 복구율 = 완료 필수 주문 기여도 합 ─────────
-
-        [Test]
-        public void RestorePct_AlwaysEqualsCompletedContributionSum_InEveryOrder()
-        {
-            foreach (var v in Villages)
-            foreach (var seq in AllCompletionOrders(v))
-            {
-                var run = Start(v);
-                Assert.AreEqual(0, run.Restore.RestorePct);
-                foreach (int no in seq)
-                {
-                    run.Deliver(no);
-                    Assert.AreEqual(run.CompletedContributionSum, run.Restore.RestorePct,
-                        $"{v} 순서 {string.Join(",", seq)} / 주문 {no} 뒤");
-                }
-            }
-        }
-
-        // ───────── 완료 기준 2: 40% 를 넘는 순간 중간 단계 ─────────
-
-        [Test]
-        public void Stage_BecomesMiddle_TheMomentRestoreReaches40_InEveryOrder()
-        {
-            foreach (var v in Villages)
-            {
-                var sequences = AllCompletionOrders(v);
-                Assert.Greater(sequences.Count, 1, $"{v} 완료 순서가 여러 개여야 한다");
-                foreach (var seq in sequences)
-                {
-                    var run = Start(v);
-                    Assert.AreEqual(0, run.Restore.CurrentStage, "시작 = 복구 전");
-                    bool middleSeen = false;
-                    foreach (int no in seq)
-                    {
-                        int before = run.Restore.RestorePct;
-                        int changes = run.Changes.Count;
-                        run.Deliver(no);
-                        int after = run.Restore.RestorePct;
-                        string at = $"{v} 순서 {string.Join(",", seq)} / 주문 {no} ({before}%→{after}%)";
-
-                        int expected = after >= 100 ? 2 : after >= 40 ? 1 : 0;
-                        Assert.AreEqual(expected, run.Restore.CurrentStage, at);
-
-                        if (before < 40 && after >= 40 && after < 100)
-                        {
-                            Assert.AreEqual(changes + 1, run.Changes.Count, "40% 도달 순간 단계 변경 1회 " + at);
-                            var c = run.Changes.Last();
-                            Assert.AreEqual(0, c.FromStage);
-                            Assert.AreEqual(1, c.ToStage);
-                            Assert.IsFalse(c.IsFinal);
-                            middleSeen = true;
-                        }
-                        else if (after < 100)
-                            Assert.AreEqual(changes, run.Changes.Count, "단계가 그대로면 이벤트 없음 " + at);
-                    }
-                    Assert.IsTrue(middleSeen, $"{v} 순서 {string.Join(",", seq)}: 중간 단계 전환");
-                }
-            }
-        }
-
-        // ───────── 완료 기준 3: 100% → 복구 후 단계 + 마을 완료 1회 ─────────
-
-        [Test]
-        public void AllOrders_Reach100_FinalStage_AndVillageCompletedOnce()
-        {
-            foreach (var v in Villages)
-            foreach (var seq in AllCompletionOrders(v))
-            {
-                var run = Start(v);
-                for (int i = 0; i < seq.Length; i++)
-                {
-                    run.Deliver(seq[i]);
-                    if (i < seq.Length - 1) Assert.AreEqual(0, run.Completed.Count, "마지막 주문 전에는 완료 이벤트 없음");
-                }
-
-                Assert.AreEqual(100, run.Restore.RestorePct);
-                Assert.AreEqual(2, run.Restore.CurrentStage, "복구 후 단계");
-                Assert.IsTrue(run.Changes.Last().IsFinal);
-                Assert.AreEqual(1, run.Changes.Last().FromStage);
-                Assert.AreEqual(1, run.Completed.Count, $"{v} 마을 완료 이벤트 1회");
-                Assert.AreEqual(v, run.Completed[0].VillageId);
-                Assert.AreEqual(_db.GetVillage(v).StageGold, run.Completed[0].StageGold);
-                Assert.AreEqual(_db.GetVillage(v).StageEnergy, run.Completed[0].StageEnergy);
-
-                // 다시 납품을 시도해도 (열린 주문 없음) 이벤트가 또 나지 않는다
-                Assert.AreEqual(DeliverResult.NotOpen, run.Orders.TryDeliver(seq.Last()));
-                run.Restore.SyncSilently();
-                Assert.AreEqual(1, run.Completed.Count);
-            }
-        }
-
-        [Test]
-        public void RestoredCompletedVillage_DoesNotRaiseCompletionAgain()
+        public void CompleteVillage_RaisesOnce_WithStageReward()
         {
             var run = Start("V01");
-            run.Orders.Progress.Restore(new[] { 1, 2, 3, 4, 5, 6 }, new int[0]);
-            var restored = new RestoreService(_db, run.Orders);
-            int raised = 0;
-            restored.VillageCompleted += _ => raised++;
-            Assert.AreEqual(2, restored.CurrentStage);
-            Assert.IsTrue(restored.CompletionRaised);
-            Assert.AreEqual(0, raised);
-        }
-
-        [Test]
-        public void RestoredMidVillage_StartsAtMatchingStage_WithoutEvent()
-        {
-            var run = Start("V01");
-            run.Orders.Progress.Restore(new[] { 1, 2, 3 }, new[] { 4, 5 });
-            var restored = new RestoreService(_db, run.Orders);
-            Assert.AreEqual(40, restored.RestorePct);
-            Assert.AreEqual(1, restored.CurrentStage);
-            Assert.IsFalse(restored.CompletionRaised);
+            Assert.IsTrue(run.Restore.CompleteVillage(), "해금 건물을 고쳤다");
+            Assert.IsFalse(run.Restore.CompleteVillage(), "두 번째는 무시");
+            Assert.AreEqual(1, run.Completed.Count);
+            Assert.AreEqual("V01", run.Completed[0].VillageId);
+            Assert.AreEqual(_db.GetVillage("V01").StageGold, run.Completed[0].StageGold);
+            Assert.AreEqual(_db.GetVillage("V01").StageEnergy, run.Completed[0].StageEnergy);
+            Assert.AreEqual(0, run.Restore.CurrentStage, "복구 장면은 단계가 없다");
         }
 
         // ───────── 완료 기준 4: 연출 길이·스킵 ─────────
@@ -358,15 +222,15 @@ namespace CatMergeTown.Tests
             view.SkipOverlay = overlayGo.GetComponent<Button>();
             view.Bind(run.Restore, _config);
 
-            foreach (int no in new[] { 1, 2, 3 }) run.Deliver(no); // 40%
-            Assert.IsTrue(view.Presentation.IsPlaying, "40% 전환 연출 시작");
+            view.Presentation.Enqueue(Middle);
+            Assert.IsTrue(view.Presentation.IsPlaying, "중간 전환 연출 시작");
             Assert.IsFalse(view.Presentation.Current.IsFinal);
             Assert.IsFalse(overlayGo.activeSelf, "40% 전환에는 스킵 영역 없음");
             Assert.IsFalse(view.OnSkipTapped());
 
             view.Presentation.Tick(2f);
             view.Render();
-            foreach (int no in new[] { 4, 5, 6 }) run.Deliver(no); // 100%
+            view.Presentation.Enqueue(Final);
             Assert.IsTrue(view.Presentation.Current.IsFinal);
             Assert.IsTrue(overlayGo.activeSelf, "복구 완료 연출 중 스킵 영역");
             Assert.IsTrue(view.OnSkipTapped());

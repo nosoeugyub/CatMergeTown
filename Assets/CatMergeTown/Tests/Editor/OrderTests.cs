@@ -81,15 +81,17 @@ namespace CatMergeTown.Tests
         {
             // 매번 열린 주문 중 번호가 큰 것 / 작은 것을 먼저 끝내는 두 경로
             Assert.LessOrEqual(_orders.Progress.OpenCount, _config.openOrdersMax);
-            while (_orders.OpenOrders.Count > 0)
+            for (int n = 0; n < 15; n++) // 12-04: 주문은 끝나지 않는다 → 정해진 횟수만 납품
             {
                 var open = _orders.OpenOrders;
+                Assert.IsNotEmpty(open, $"납품 {n}번 뒤에도 주문이 있다");
                 int no = latestFirst ? open.Last().OrderNo : open.First().OrderNo;
                 Deliver(no);
                 Assert.LessOrEqual(_orders.Progress.OpenCount, _config.openOrdersMax, $"주문 {no} 뒤");
             }
-            Assert.IsTrue(_orders.Progress.AllCompleted);
-            Assert.AreEqual(100, _orders.Progress.RestorePct);
+            // 번호가 작은 것만 고르면 마지막 주문은 열린 채 남을 수 있다 (선택은 플레이어 몫)
+            if (latestFirst) Assert.IsTrue(_orders.Progress.AllCompleted, "모든 주문을 한 번 이상 납품");
+            Assert.AreEqual(15, _orders.Progress.DeliveredCount);
         }
 
         // ───────── 납품 판정 ─────────
@@ -185,7 +187,7 @@ namespace CatMergeTown.Tests
         // ───────── 완료 이벤트 ─────────
 
         [Test]
-        public void CompletedEvent_CarriesRestoreUnlockAndVillageCompletion()
+        public void CompletedEvent_CarriesRewardAndNewlyOpened()
         {
             var events = new List<OrderCompletedEvent>();
             _orders.OrderCompleted += events.Add;
@@ -193,28 +195,62 @@ namespace CatMergeTown.Tests
             for (int no = 1; no <= 6; no++) Deliver(no);
 
             Assert.AreEqual(6, events.Count);
-            CollectionAssert.AreEqual(new[] { 10, 25, 40, 55, 75, 100 }, events.Select(e => e.RestorePctAfter).ToArray());
-            Assert.AreEqual(40, events[3].RestorePctBefore);
-            Assert.AreEqual("tool_box", events[2].UnlockGen, "주문 3 완료 시 공구 상자 해금");
-            Assert.IsTrue(events.Where((e, i) => i != 2).All(e => !e.HasUnlock));
+            Assert.IsTrue(events.All(e => !e.HasUnlock), "12-04: 생산기는 주문이 아니라 섬 홈 집 건물이 준다 (unlock_gen 비움)");
             CollectionAssert.AreEqual(new[] { 2, 3 }, events[0].NewlyOpened.Select(o => o.OrderNo).ToArray());
-            Assert.IsTrue(events.Take(5).All(e => !e.VillageCompleted));
-            Assert.IsTrue(events[5].VillageCompleted);
             Assert.AreEqual(115, _gold.Amount, "마을 1 주문 골드 합 115 (레벨 §2)");
+            Assert.IsNotEmpty(OpenNos, "6개를 다 끝내도 주문이 계속 나온다");
+        }
+
+        [Test]
+        public void Orders_RepeatAfterAllDelivered_StartingAfterLastDelivered()
+        {
+            for (int no = 1; no <= 6; no++) Deliver(no);
+            Assert.IsTrue(_orders.Progress.AllCompleted);
+            // 새 주문이 없으면 마지막 납품 다음 번호부터 다시 연다: 5 뒤 → 1, 6 뒤 → 2
+            CollectionAssert.AreEqual(new[] { 1, 2 }, OpenNos);
+            Deliver(1);
+            Assert.AreEqual(2, OpenNos.Length, "다시 연 주문도 납품하면 다음 주문이 채운다");
+            Assert.AreEqual(OrderStatus.Completed, _orders.Progress.GetStatus(1));
+        }
+
+        [Test]
+        public void IneligibleOrders_AreSkipped_UntilRefill()
+        {
+            // 12-04 T-107: 주민이 아직 이사 오지 않은 주문(N03)은 건너뛰고, 집을 고친 뒤 Refill 로 열린다
+            bool n03Here = false;
+            var p = new OrderProgress(_config, "V01", _db.GetOrders("V01")) { Eligible = o => o.NpcId != "N03" || n03Here };
+            p.StartVillage();
+            p.Complete(1);
+            p.Complete(2);
+            p.Complete(3);
+            CollectionAssert.DoesNotContain(p.OpenOrderNos, 4, "N03 주문 4 는 아직");
+            CollectionAssert.Contains(p.OpenOrderNos, 5, "건너뛰고 다음 주문");
+            p.Complete(5);
+            n03Here = true;
+            Assert.GreaterOrEqual(p.Refill(), 0);
+            p.Complete(p.OpenOrderNos[0]);
+            CollectionAssert.Contains(p.OpenOrderNos.Concat(p.CompletedOrderNos), 4, "목수가 오면 주문 4 가 나온다");
         }
 
         [Test]
         public void OrderNeedingLockedGenerator_WaitsUntilUnlockOrderCompleted()
         {
-            // 마을 1: 주문 3 이 공구 상자(B)를 연다 → 판자(B)가 필요한 주문 4 는 주문 3 완료 전까지 열리지 않는다
-            _orders.StartVillage();
-            Deliver(1);
-            Deliver(2);
-            CollectionAssert.AreEqual(new[] { 3 }, OpenNos, "주문 4(판자)는 공구 상자가 열릴 때까지 대기");
-            Assert.IsTrue(_orders.Progress.IsWaitingForGenerator(_orders.Progress.GetOrder(4)));
-            Deliver(3);
-            CollectionAssert.AreEqual(new[] { 4, 5 }, OpenNos, "주문 3 완료(공구 상자 해금) → 주문 4·5 열림");
-            Assert.IsFalse(_orders.Progress.IsWaitingForGenerator(_orders.Progress.GetOrder(4)));
+            // unlock_gen 규칙(지금 데이터는 비어 있음): 주문 3 이 공구 상자(B)를 열면 판자(B)가 필요한 주문 4 는 주문 3 완료 전까지 열리지 않는다
+            var rows = _db.GetOrders("V01").Select(o => new OrderRow
+            {
+                Line = o.Line, VillageId = o.VillageId, OrderNo = o.OrderNo, NpcId = o.NpcId, Req = o.Req,
+                Gold = o.Gold, Energy = o.Energy, UnlockGen = o.OrderNo == 3 ? "tool_box" : "",
+            }).ToList();
+            var p = new OrderProgress(_config, "V01", rows) { GeneratorChainOf = g => _db.GetGenerator(g)?.ChainId };
+            p.StartVillage();
+            p.Complete(1);
+            p.Complete(2);
+            CollectionAssert.Contains(p.OpenOrderNos, 3);
+            CollectionAssert.DoesNotContain(p.OpenOrderNos, 4, "주문 4(판자)는 공구 상자가 열릴 때까지 대기");
+            Assert.IsTrue(p.IsWaitingForGenerator(p.GetOrder(4)));
+            p.Complete(3);
+            Assert.IsFalse(p.IsWaitingForGenerator(p.GetOrder(4)));
+            CollectionAssert.Contains(p.OpenOrderNos, 4, "주문 3 완료(공구 상자 해금) → 주문 4 열림");
         }
 
         [Test]
@@ -224,7 +260,6 @@ namespace CatMergeTown.Tests
             p.Restore(new[] { 1, 2 }, new[] { 3, 4, 5 });
             CollectionAssert.AreEqual(new[] { 1, 2 }, p.CompletedOrderNos);
             CollectionAssert.AreEqual(new[] { 3, 4 }, p.OpenOrderNos);
-            Assert.AreEqual(25, p.RestorePct);
         }
 
         [Test]

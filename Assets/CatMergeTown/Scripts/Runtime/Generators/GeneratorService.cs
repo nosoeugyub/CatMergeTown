@@ -164,6 +164,16 @@ namespace CatMergeTown.Generators
 
             BuildInitialStates();
             if (_store.TryLoad(villageId, out var saved)) ApplySaved(saved);
+            // 12-04: 이미 고친 집의 생산기 (로비에서 고친 뒤 앱을 다시 켰거나, 옛 저장본)
+            if (_db.Homes != null)
+                foreach (var g in _db.Homes.HouseGenerators(villageId, HomeProgress.DoneForBoard(villageId)))
+                    if (_states.TryGetValue(g, out var hs) && !hs.unlocked)
+                    {
+                        hs.unlocked = true;
+                        hs.remaining = GetCapacity(g);
+                        hs.cooldownEndGameSeconds = 0d;
+                        _states[g] = hs;
+                    }
             Persist();
 
             _board.Changed += OnBoardChanged;
@@ -360,8 +370,15 @@ namespace CatMergeTown.Generators
         {
             var order = _db.GetOrder(VillageId, orderNo);
             if (order == null || string.IsNullOrEmpty(order.UnlockGen)) return null;
-            string genId = order.UnlockGen;
-            if (!_states.TryGetValue(genId, out var s) || s.unlocked) return null;
+            return Unlock(order.UnlockGen) ? order.UnlockGen : null;
+        }
+
+        /// <summary>
+        /// 잠긴 생산기를 해금하고 보드에 놓는다 (주문 unlock_gen, 12-04 섬 홈 집 건물 gen_id). 이미 해금됐거나 없으면 false.
+        /// </summary>
+        public bool Unlock(string genId)
+        {
+            if (genId == null || !_states.TryGetValue(genId, out var s) || s.unlocked) return false;
 
             s.unlocked = true;
             s.remaining = GetCapacity(genId);
@@ -371,7 +388,7 @@ namespace CatMergeTown.Generators
             PlaceUnlockedGenerators();
             Unlocked?.Invoke(genId);
             StateChanged?.Invoke(genId);
-            return genId;
+            return true;
         }
 
         /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>
@@ -385,6 +402,9 @@ namespace CatMergeTown.Generators
             var unlockGens = new HashSet<string>(
                 _db.GetOrders(VillageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen),
                 StringComparer.Ordinal);
+
+            // 12-04: 섬 홈 집 건물을 고쳐야 생기는 생산기도 처음엔 잠겨 있다.
+            if (_db.Homes != null) unlockGens.UnionWith(_db.Homes.AllHouseGenerators(VillageId));
 
             var ids = new List<string>();
             if (village != null) ids.AddRange(village.BoardLayout.Select(p => p.GenId));

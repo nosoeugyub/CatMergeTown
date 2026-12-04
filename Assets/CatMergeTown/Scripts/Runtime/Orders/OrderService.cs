@@ -22,7 +22,7 @@ namespace CatMergeTown.Orders
     }
 
     /// <summary>
-    /// 주문 완료 이벤트. 복구율(M6)·생산기 해금(M3)·증강 등장(M7)·감사 대사 연결용.
+    /// 주문 완료 이벤트. 생산기 해금(M3)·증강 등장(M7)·감사 대사 연결용.
     /// 골드·에너지는 이미 지급된 뒤에 호출된다.
     /// </summary>
     public readonly struct OrderCompletedEvent
@@ -32,36 +32,20 @@ namespace CatMergeTown.Orders
         public readonly int GoldGranted;
         public readonly int EnergyGranted;
 
-        /// <summary>이 주문의 복구 기여도.</summary>
-        public readonly int RestorePctGained;
-
-        /// <summary>완료 후 마을 복구율.</summary>
-        public readonly int RestorePctAfter;
-
-        /// <summary>완료 전 마을 복구율 (복구율 기준 증강 "도달" 판정용).</summary>
-        public readonly int RestorePctBefore;
-
         /// <summary>해금되는 생산기 ID (없으면 빈 문자열).</summary>
         public readonly string UnlockGen;
-
-        /// <summary>마을의 모든 필수 주문을 마쳤다 (마을 완료).</summary>
-        public readonly bool VillageCompleted;
 
         /// <summary>이번 완료로 새로 열린 주문.</summary>
         public readonly IReadOnlyList<OrderRow> NewlyOpened;
 
         public OrderCompletedEvent(string villageId, OrderRow order, int gold, int energy,
-            int pctBefore, int pctAfter, bool villageCompleted, IReadOnlyList<OrderRow> newlyOpened)
+            IReadOnlyList<OrderRow> newlyOpened)
         {
             VillageId = villageId;
             Order = order;
             GoldGranted = gold;
             EnergyGranted = energy;
-            RestorePctGained = order.RestorePct;
-            RestorePctBefore = pctBefore;
-            RestorePctAfter = pctAfter;
             UnlockGen = order.UnlockGen ?? "";
-            VillageCompleted = villageCompleted;
             NewlyOpened = newlyOpened;
         }
 
@@ -221,7 +205,6 @@ namespace CatMergeTown.Orders
             _gold.Add(gold);
             _energy.Grant(order.Energy);
 
-            int before = Progress.RestorePct;
             var newly = new List<OrderRow>();
             Action<OrderRow> collect = o => newly.Add(o);
             Progress.Opened += collect;
@@ -229,7 +212,7 @@ namespace CatMergeTown.Orders
             Progress.Opened -= collect;
 
             completed = new OrderCompletedEvent(VillageId, order, gold, Math.Max(0, order.Energy),
-                before, Progress.RestorePct, Progress.AllCompleted, newly);
+                newly);
             OrderCompleted?.Invoke(completed);
 
             // 반환은 주문 완료 처리(생산기 해금 배치 등) 뒤에 놓는다 — 해금 생산기가 빈칸을 먼저 쓴다.

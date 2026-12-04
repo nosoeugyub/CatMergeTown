@@ -357,40 +357,28 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 1: 복구 단계 전환 · 증강 선택 ─────────
 
         [Test]
-        public void RestoreStageChange_PlaysRestoreSfxOncePerStage_WithFxOnRestoreArea()
+        public void Delivery_NoLongerPlaysRestoreStageSfx()
         {
+            // 12-04 T-105: 복구율·복구 단계가 없다 → 납품은 납품음만 (복구 연출은 섬 홈에서)
             var s = NewBoardScreen(true);
             var d = NewDirector(s.Controller);
             Flush();
-
-            int stageChanges = 0;
-            s.Controller.Restore.StageChanged += _ => stageChanges++;
             int restoreSfx = 0;
             d.SfxPlayed += e => { if (e == SfxEvent.RestoreStage) restoreSfx++; };
 
             var orders = s.Controller.Orders;
-            int guard = 0;
-            while (orders.OpenOrders.Count > 0 && guard++ < 20)
+            for (int n = 0; n < 6; n++)
             {
                 ResolveAugment(s);
                 Flush();
-                int no = orders.OpenOrders[0].OrderNo;
-                int before = stageChanges;
+                int no = orders.Progress.PreferredOpenOrder.OrderNo;
                 PutRequirements(orders, s.Board.Model, no);
                 Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(no), $"주문 {no}");
                 var played = Flush();
                 Assert.AreEqual(1, played[SfxEvent.Deliver], $"주문 {no} 납품음 1회");
-                if (stageChanges > before)
-                {
-                    Assert.AreEqual(1, played[SfxEvent.RestoreStage], $"주문 {no}: 복구 단계 전환음 1회");
-                    s.Restore.Presentation.Tick(100f); // 연출 끝
-                    s.Restore.Presentation.Tick(100f);
-                }
-                else Assert.IsFalse(played.ContainsKey(SfxEvent.RestoreStage), $"주문 {no}: 단계 그대로면 복구음 없음");
+                Assert.IsFalse(played.ContainsKey(SfxEvent.RestoreStage), $"주문 {no}: 복구음 없음");
             }
-            Assert.AreEqual(2, stageChanges, "마을 1 복구 0→40→100% (단계 전환 2회)");
-            Assert.AreEqual(stageChanges, restoreSfx, "단계 전환마다 1회");
-            Assert.AreEqual(stageChanges, d.Fx.SpawnCount(FxEvent.RestoreStage), "대표 장소 이펙트");
+            Assert.AreEqual(0, restoreSfx);
         }
 
         [Test]
@@ -482,12 +470,13 @@ namespace CatMergeTown.Tests
             // 마을 1 완료 → 로비
             var orders = screen.Orders;
             int guard = 0;
-            while (orders.OpenOrders.Count > 0 && guard++ < 50)
+            while (!orders.Progress.AllCompleted && guard++ < 50)
             {
-                int no = orders.OpenOrders[0].OrderNo;
+                int no = orders.Progress.PreferredOpenOrder.OrderNo;
                 PutRequirements(orders, view.Model, no);
                 Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(no));
             }
+            Assert.IsTrue(screen.CompleteVillageFromHome(screen.Orders.VillageId), "섬 홈 해금 건물 (12-04)");
             Assert.AreEqual(BgmTrack.Village, d.RefreshBgm(), "복구 완료 연출 중에는 아직 마을");
             Assert.IsTrue(screen.LeaveCompletedVillage());
             Assert.IsTrue(lobby.IsShown);

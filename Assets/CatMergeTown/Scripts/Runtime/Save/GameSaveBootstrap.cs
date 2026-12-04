@@ -212,8 +212,6 @@ namespace CatMergeTown.Save
         public bool FlushNow()
         {
             if (!IsBooted) return false;
-            if (screen != null && screen.Orders != null)
-                Save.SetRestorePct(screen.Orders.VillageId, screen.Orders.Progress.RestorePct);
             return Save.FlushIfDirty();
         }
 

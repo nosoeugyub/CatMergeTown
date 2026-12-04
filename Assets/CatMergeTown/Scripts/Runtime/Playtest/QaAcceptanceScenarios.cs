@@ -99,7 +99,7 @@ namespace CatMergeTown.Playtest
             run.Campaign = NoAugmentNoAd(db, time);
             run.OrderLowestFirst = PlaySingle(db, time, "V01", QaOrderPolicy.LowestFirst, null);
             run.OrderHighestFirst = PlaySingle(db, time, "V01", QaOrderPolicy.HighestFirst, null);
-            // A3(주문 4 전용)는 50% 기준(주문 4 완료 뒤)에는 후보에 못 나오므로 첫 증강에서 고른다.
+            // A3(주문 4 전용)는 첫 증강에서 고른다.
             run.EfficiencyMain = Efficiency(db, time, "V01", new[] { "A1", "A4" });
             run.EfficiencyReference = Efficiency(db, time, "V01", new[] { "A3", "A1" });
             foreach (var v in run.Campaign.Villages) run.SpecProductions[v.VillageId] = SpecProductionCount(db, v.VillageId);
@@ -134,7 +134,7 @@ namespace CatMergeTown.Playtest
             var sb = new StringBuilder();
             sb.AppendLine("## 1. 증강·광고 없이 두 마을 끝까지");
             sb.AppendLine();
-            sb.AppendLine("| 마을 | 완료 | 주문 완료 순서 | 레벨 표 생산 | 로그 생산 | 시작 에너지 | 끝 에너지(스테이지 보상 포함) | 에너지 대기(게임 초) | 쿨타임 대기(게임 초) | 실제 대기(초, 배율 적용) | 로그 에너지 0(초) | 복구 단계 | 다음 마을 |");
+            sb.AppendLine("| 마을 | 완료 | 주문 완료 순서 | 레벨 표 생산 | 로그 생산 | 시작 에너지 | 끝 에너지(스테이지 보상 포함) | 에너지 대기(게임 초) | 쿨타임 대기(게임 초) | 실제 대기(초, 배율 적용) | 로그 에너지 0(초) | 섬 홈 복구 순서 | 다음 마을 |");
             sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
             foreach (var v in run.Campaign.Villages)
             {
@@ -142,7 +142,7 @@ namespace CatMergeTown.Playtest
                 sb.AppendLine($"| {v.VillageId} | {(v.Completed ? "O" : "X " + v.FailReason)} | {string.Join("→", v.CompletionOrder)} | " +
                               $"{spec} | {v.LoggedProductions} (시작 아이템 {v.StartItemProductionEquivalent}회분) | " +
                               $"{v.StartEnergy} | {v.EndEnergy} | {Sec(v.EnergyWaitGameSec)} | {Sec(v.CooldownWaitGameSec)} | {Sec(v.WaitRealSec)} | " +
-                              $"{Sec(v.Log?.energyZeroSec ?? 0d)} | {string.Join("→", v.RestoreStages)} | {(string.IsNullOrEmpty(v.NextVillageId) ? "준비 중" : v.NextVillageId)} |");
+                              $"{Sec(v.Log?.energyZeroSec ?? 0d)} | {string.Join("→", v.HomeRepairs)} | {(string.IsNullOrEmpty(v.NextVillageId) ? "준비 중" : v.NextVillageId)} |");
             }
             sb.AppendLine();
             sb.AppendLine($"- 자동 판정: {Verdict(run.PassNoAugmentNoAd)} — 마을 {run.Campaign.Villages.Count}개, 모두 완료={run.Campaign.AllCompleted}, " +
@@ -156,12 +156,12 @@ namespace CatMergeTown.Playtest
             var sb = new StringBuilder();
             sb.AppendLine("## 2. 마을 1 주문 완료 순서 바꾸기 → 두 번째 증강 뒤 남은 필수 주문");
             sb.AppendLine();
-            sb.AppendLine("| 방식 | 주문 완료 순서 | 두 번째 증강 기준 | 그때 복구율 | 그때 완료 주문 | 남은 필수 주문 |");
-            sb.AppendLine("|---|---|---|---|---|---|");
+            sb.AppendLine("| 방식 | 주문 완료 순서 | 두 번째 증강 기준 | 그때 완료 주문 | 남은 필수 주문 |");
+            sb.AppendLine("|---|---|---|---|---|");
             foreach (var (policy, r) in new[] { (QaOrderPolicy.LowestFirst, run.OrderLowestFirst), (QaOrderPolicy.HighestFirst, run.OrderHighestFirst) })
             {
                 var t = r.AugmentTriggers.Count > 1 ? r.AugmentTriggers[1] : null;
-                sb.AppendLine($"| {policy} | {string.Join("→", r.CompletionOrder)} | {t?.Trigger ?? "-"} | {t?.RestorePct}% | " +
+                sb.AppendLine($"| {policy} | {string.Join("→", r.CompletionOrder)} | {t?.Trigger ?? "-"} | " +
                               $"{(t != null ? string.Join(",", t.CompletedOrders) : "-")} | {t?.RemainingOrders.ToString() ?? "-"} |");
             }
             sb.AppendLine();
@@ -186,8 +186,8 @@ namespace CatMergeTown.Playtest
             }
             sb.AppendLine();
             sb.AppendLine($"- 시드별 테스트 로그 TotalProductions ({string.Join("+", run.EfficiencyMain.Picks)}): {string.Join(", ", run.EfficiencyMain.AugmentedProductions)}");
-            sb.AppendLine($"- 자동 판정: {Verdict(run.PassEfficiency)} — {string.Join("+", run.EfficiencyMain.Picks)} 평균 기준 {run.EfficiencyMain.SpecProductions}회 대비 " +
-                          $"{Pct(run.EfficiencyMain.ReductionVsSpec)} 감소 (기준 ≥ 10%)");
+            sb.AppendLine($"- 자동 판정: {Verdict(run.PassEfficiency)} — {string.Join("+", run.EfficiencyMain.Picks)} 평균, 증강 없음 {run.EfficiencyMain.BaselineProductions}회 대비 " +
+                          $"{Pct(run.EfficiencyMain.ReductionVsBaseline)} 감소 (기준 ≥ 10%)");
             return sb.ToString();
         }
     }
@@ -218,9 +218,10 @@ namespace CatMergeTown.Playtest
         /// </summary>
         public bool PassOrderSequences =>
             OrderSequencesDiffer &&
-            new[] { OrderLowestFirst, OrderHighestFirst }.All(r => r.Completed && r.AugmentTriggers.Count == 1);
+            new[] { OrderLowestFirst, OrderHighestFirst }.All(r => r.Completed && r.AugmentTriggers.Count(a => !a.Trigger.StartsWith("special")) == 1);
 
-        public bool PassEfficiency => EfficiencyMain.SpecProductions > 0 && EfficiencyMain.ReductionVsSpec >= 0.10;
+        /// <summary>12-04: 마을 끝 = 해금 건물(골드)이라 레벨 표 생산 횟수 대신 같은 빌드의 증강 없는 플레이와 비교한다.</summary>
+        public bool PassEfficiency => EfficiencyMain.BaselineProductions > 0 && EfficiencyMain.ReductionVsBaseline >= 0.10;
 
         public bool AllPass => PassNoAugmentNoAd && PassOrderSequences && PassEfficiency;
     }

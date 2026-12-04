@@ -73,7 +73,7 @@ namespace CatMergeTown.Tests
             var items = pieces.Where(p => p.IsItem).ToList();
             Assert.AreEqual(2, items.Count);
             Assert.IsTrue(items.All(i => i.Item.Equals(new ItemRef("A", 1))), "시작 아이템은 밀(A:1) 2개");
-            Assert.AreEqual(46, board.EmptyCount);
+            Assert.AreEqual(32, board.EmptyCount); // 49 - 조각 3 - 잠긴 칸 14 (12-04 T-112)
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void ExplicitPosition_InBoardLayout_IsUsed()
         {
-            var db = Load(VillagesHeader + "V01,\"wheat_basket@0,6\",A:1x2,after_order:1;50,t,50,10\n");
+            var db = Load(VillagesHeader + "V01,\"wheat_basket@0,6\",A:1x2,after_order:1;after_order:3,t,50,10\n");
             CollectionAssert.IsEmpty(db.LoadIssues);
             var issues = new List<DataIssue>();
             var board = BoardSetup.CreateForVillage(db, "V01", issues);
@@ -151,7 +151,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(BoardMoveResult.Moved, board.Drop(V(3, 2), V(0, 0)));
             Assert.AreSame(wheat, board.Get(V(0, 0)));
             Assert.IsTrue(board.IsEmpty(V(3, 2)));
-            Assert.AreEqual(46, board.EmptyCount);
+            Assert.AreEqual(32, board.EmptyCount); // 49 - 조각 3 - 잠긴 칸 14 (12-04 T-112)
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace CatMergeTown.Tests
             var board = StartVillage1(out _);
             int n = 0;
             board.Changed += () => n++;
-            board.Drop(V(3, 2), V(6, 6));
+            board.Drop(V(3, 2), V(6, 4)); // (6,6) 은 잠긴 칸 (12-04)
             Assert.AreEqual(1, n);
         }
 
@@ -231,8 +231,8 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(BoardMoveResult.Moved, board.Drop(from, cell), $"{cell} 에 놓을 수 없다");
                 visited++;
             }
-            Assert.AreEqual(46, visited, "빈칸 46개 모두 사용 가능해야 한다");
-            Assert.AreEqual(46, board.EmptyCount);
+            Assert.AreEqual(32, visited, "열린 빈칸 32개 모두 사용 가능해야 한다 (아래 2줄은 잠김)");
+            Assert.AreEqual(32, board.EmptyCount); // 49 - 조각 3 - 잠긴 칸 14 (12-04 T-112)
         }
 
         // ───────── 보조: 가장 가까운 빈칸, 화면 좌표 변환 ─────────

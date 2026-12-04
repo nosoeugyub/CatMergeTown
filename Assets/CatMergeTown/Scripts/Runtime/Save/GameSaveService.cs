@@ -239,6 +239,9 @@ namespace CatMergeTown.Save
             v.boardWidth = board.Width;
             v.boardHeight = board.Height;
             v.cells = CaptureBoard(board);
+            v.hasLocks = true;
+            v.lockedCells = new List<int>();
+            foreach (var c in board.LockedCells()) v.lockedCells.Add(c.y * board.Width + c.x);
             IsDirty = true;
         }
 
@@ -286,6 +289,9 @@ namespace CatMergeTown.Save
                 if (!board.TryFindNearestEmpty(near, out var empty) || !board.TryPlace(piece, empty))
                     Report(issues, $"저장된 보드 칸 ({cell.x},{cell.y}) 이 지금 보드({size.x}×{size.y}) 밖이고 빈칸이 없어 건너뛴다");
             }
+            if (v.hasLocks && v.lockedCells != null && v.boardWidth == size.x && v.boardHeight == size.y)
+                foreach (int i in v.lockedCells)
+                    board.Lock(new Vector2Int(i % size.x, i / size.x)); // 조각이 있는 칸은 잠그지 않는다
             return board;
         }
 

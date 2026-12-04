@@ -15,6 +15,7 @@ namespace CatMergeTown.Ads
         public int energyRefill;
         public int cooldownReset;
         public int doubleReward;
+        public int bubbleUnlock;
 
         public int Get(AdType type)
         {
@@ -23,6 +24,7 @@ namespace CatMergeTown.Ads
                 case AdType.EnergyRefill: return energyRefill;
                 case AdType.CooldownReset: return cooldownReset;
                 case AdType.DoubleReward: return doubleReward;
+                case AdType.BubbleUnlock: return bubbleUnlock;
                 default: return 0;
             }
         }
@@ -34,6 +36,7 @@ namespace CatMergeTown.Ads
                 case AdType.EnergyRefill: energyRefill = value; break;
                 case AdType.CooldownReset: cooldownReset = value; break;
                 case AdType.DoubleReward: doubleReward = value; break;
+                case AdType.BubbleUnlock: bubbleUnlock = value; break;
             }
         }
     }

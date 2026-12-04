@@ -440,6 +440,8 @@ MonoBehaviour:
       scenePosition: {x: 0.25, y: 0.76}
       mapPosition: {x: 0.548484, y: 0.22089456}
       special: 0
+      requires: []
+      unlockNext: 0
     - taskId: crates
       title: "\uBE75 \uC0C1\uC790 \uC815\uB9AC"
       cost: 8
@@ -450,6 +452,9 @@ MonoBehaviour:
       scenePosition: {x: 0.16, y: 0.37}
       mapPosition: {x: 0.5287898, y: 0.17739537}
       special: 0
+      requires:
+      - roof
+      unlockNext: 0
     - taskId: plaza
       title: "\uAD11\uC7A5 \uC794\uD574 \uCE58\uC6B0\uAE30"
       cost: 10
@@ -460,6 +465,9 @@ MonoBehaviour:
       scenePosition: {x: 0.7, y: 0.5}
       mapPosition: {x: 0.5518401, y: 0.17793038}
       special: 0
+      requires:
+      - roof
+      unlockNext: 0
     - taskId: hall
       title: "\uB9C8\uC744 \uD68C\uAD00 \uACE0\uCE58\uAE30"
       cost: 25
@@ -471,6 +479,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5129551, y: 0.20424391}
       special: 1
+      requires:
+      - plaza
+      unlockNext: 0
     - taskId: garden
       title: "\uAF43\uBC2D \uAC00\uAFB8\uAE30"
       cost: 10
@@ -481,16 +492,22 @@ MonoBehaviour:
       scenePosition: {x: 0.24, y: 0.12}
       mapPosition: {x: 0.6073073, y: 0.17298546}
       special: 0
+      requires:
+      - plaza
+      unlockNext: 0
     - taskId: carp
       title: "\uBAA9\uACF5\uC18C \uACE0\uCE58\uAE30"
-      cost: 16
+      cost: 25
       npcId: N03
       story: "\uB0A8\uC758 \uC9D1\uC740 \uB2E4 \uACE0\uCCD0 \uC92C\uB294\uB370, \uC815\uC791
         \uB0B4 \uC9D1\uC740 \uC190\uB3C4 \uBABB \uB314\uB124, \uD5E4\uD5E4."
       thanks: "\uD5E4\uD5E4, \uC774\uC81C \uBB50\uB4E0 \uB9CC\uB4E4\uC5B4 \uC904\uAC8C!"
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5840282, y: 0.20424391}
-      special: 0
+      special: 1
+      requires:
+      - crates
+      unlockNext: 0
     - taskId: boat
       title: "\uB3DB\uB2E8\uBC30 \uACE0\uCE58\uAE30"
       cost: 14
@@ -501,6 +518,9 @@ MonoBehaviour:
       scenePosition: {x: 0.84, y: 0.7}
       mapPosition: {x: 0.5688952, y: 0.13118863}
       special: 0
+      requires:
+      - carp
+      unlockNext: 0
     - taskId: moka
       title: "\uBAA8\uCE74\uB124 \uACE0\uCE58\uAE30"
       cost: 14
@@ -511,6 +531,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.51606715, y: 0.17270984}
       special: 0
+      requires:
+      - garden
+      unlockNext: 0
     - taskId: pier
       title: "\uBD80\uB450 \uD310\uC790 \uAE54\uAE30"
       cost: 14
@@ -522,6 +545,9 @@ MonoBehaviour:
       scenePosition: {x: 0.6, y: 0.62}
       mapPosition: {x: 0.548484, y: 0.12622748}
       special: 0
+      requires:
+      - boat
+      unlockNext: 0
     - taskId: capt
       title: "\uC120\uC7A5\uC9D1 \uACE0\uCE58\uAE30"
       cost: 35
@@ -532,7 +558,12 @@ MonoBehaviour:
         \uC218 \uC788\uC9C0."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5809009, y: 0.17270984}
-      special: 1
+      special: 0
+      requires:
+      - pier
+      - hall
+      - moka
+      unlockNext: 1
     residents:
     - sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
       scenePosition: {x: 0.36, y: 0.55}
@@ -565,6 +596,8 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.2144652, y: 0.24243037}
       special: 0
+      requires: []
+      unlockNext: 0
     - taskId: well
       title: "\uAD11\uC7A5 \uC6B0\uBB3C \uACE0\uCE58\uAE30"
       cost: 10
@@ -576,6 +609,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.26032, y: 0.21517183}
       special: 0
+      requires:
+      - apple
+      unlockNext: 0
     - taskId: cart
       title: "\uC8FC\uC2A4 \uC218\uB808 \uC138\uC6B0\uAE30"
       cost: 8
@@ -586,6 +622,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.23629901, y: 0.21292539}
       special: 0
+      requires:
+      - apple
+      unlockNext: 0
     - taskId: tree
       title: "\uADF8\uB124 \uB098\uBB34 \uC0B4\uB9AC\uAE30"
       cost: 14
@@ -597,6 +636,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.33044308, y: 0.19236505}
       special: 0
+      requires:
+      - well
+      unlockNext: 0
     - taskId: post
       title: "\uC6B0\uCCB4\uAD6D \uACE0\uCE58\uAE30"
       cost: 25
@@ -608,9 +650,12 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.21650024, y: 0.2011864}
       special: 1
+      requires:
+      - tree
+      unlockNext: 0
     - taskId: sew
       title: "\uC7AC\uBD09\uC18C \uACE0\uCE58\uAE30"
-      cost: 16
+      cost: 25
       npcId: N06
       story: "\uBCBD\uC774 \uB72F\uACA8\uC11C \uCC9C\uC774 \uB2E4 \uC816\uC5C8\uC5B4.
         \uD560\uBA38\uB2C8\uAC00 \uC8FC\uC2E0 \uBCA0\uD2C0\uB9CC\uC740 \uC9C0\uCF30\uB294\uB370."
@@ -618,7 +663,10 @@ MonoBehaviour:
         \uC9DC \uC904\uAC8C."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.3092559, y: 0.21000777}
-      special: 0
+      special: 1
+      requires:
+      - cart
+      unlockNext: 0
     - taskId: scare
       title: "\uD5C8\uC218\uC544\uBE44 \uBC2D \uAC00\uAFB8\uAE30"
       cost: 12
@@ -630,6 +678,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.2391899, y: 0.17932478}
       special: 0
+      requires:
+      - sew
+      unlockNext: 0
     - taskId: rock
       title: "\uB9C9\uD78C \uAE38 \uC5F4\uAE30"
       cost: 10
@@ -641,6 +692,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.29778743, y: 0.22585608}
       special: 0
+      requires:
+      - tree
+      unlockNext: 0
     - taskId: barn
       title: "\uD5DB\uAC04 \uB2E4\uC2DC \uC9D3\uAE30"
       cost: 16
@@ -651,6 +705,9 @@ MonoBehaviour:
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.26032, y: 0.25629252}
       special: 0
+      requires:
+      - scare
+      unlockNext: 0
     - taskId: chief
       title: "\uC5B8\uB355 \uCD0C\uC7A5 \uC9D1 \uACE0\uCE58\uAE30"
       cost: 35
@@ -661,7 +718,12 @@ MonoBehaviour:
         \uACE0\uB9D9\uB124, \uBAA8\uCE74."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.27064732, y: 0.19574839}
-      special: 1
+      special: 0
+      requires:
+      - post
+      - barn
+      - rock
+      unlockNext: 1
     residents: []
   panelSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}
   secondaryButtonSprite: {fileID: 21300000, guid: f4d8fa2e03f0e6442840461fd7aa5024, type: 3}

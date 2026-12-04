@@ -5,38 +5,47 @@ using CatMergeTown.Data;
 
 namespace CatMergeTown.Orders
 {
-    /// <summary>필수 주문 1개의 진행 상태 (M5).</summary>
+    /// <summary>주문 1개의 진행 상태 (M5).</summary>
     public enum OrderStatus
     {
-        /// <summary>아직 열리지 않았다.</summary>
+        /// <summary>아직 한 번도 열리지 않았다.</summary>
         Locked,
 
         /// <summary>화면에 열려 있다 (납품 대기).</summary>
         Open,
 
-        /// <summary>납품을 마쳤다.</summary>
+        /// <summary>한 번 이상 납품했고 지금은 열려 있지 않다 (다시 열릴 수 있다).</summary>
         Completed,
     }
 
     /// <summary>
-    /// 마을 하나의 필수 주문 진행 상태 모델 (열림·완료).
-    /// 열기 규칙: 주문은 order_no 순서로 열린다. 마을 시작 시 openOrdersAtVillageStart 개,
-    /// 주문을 완료할 때마다 열린 주문이 open_orders_max 개가 될 때까지 다음 번호를 연다.
+    /// 마을 하나의 주민 주문 진행 상태 모델 (열림·완료).
+    /// 12-04 결정: 주문은 끝나지 않는다. orders.csv 의 주문을 order_no 순서로 열고, 한 바퀴를 다 돌면
+    /// 이미 납품한 주문을 다시 연다 (마지막으로 납품한 주문 다음 번호부터). 마을 완료는 섬 홈의 해금 건물이 정한다.
+    /// 열 수 없는 주문(주민이 아직 안 왔거나 재료 생산기가 없음 = <see cref="Eligible"/> false)은 건너뛴다.
     /// 수치는 GameConfig 에서 매번 읽는다.
     /// </summary>
     public sealed class OrderProgress
     {
         private readonly GameConfig _config;
         private readonly List<OrderRow> _orders;
-        private readonly Dictionary<int, OrderStatus> _status = new Dictionary<int, OrderStatus>();
+        private readonly HashSet<int> _done = new HashSet<int>();
+        private readonly List<int> _open = new List<int>();
+        private int _lastCompleted;
 
         public string VillageId { get; }
 
-        /// <summary>마을의 필수 주문 (order_no 순).</summary>
+        /// <summary>마을의 주문 (order_no 순).</summary>
         public IReadOnlyList<OrderRow> Orders => _orders;
 
         /// <summary>주문이 새로 열리면 호출된다.</summary>
         public event Action<OrderRow> Opened;
+
+        /// <summary>
+        /// 지금 열 수 있는 주문인가 (주민이 마을에 있고, 재료를 만드는 생산기가 보드에 있다). null 이면 모두 연다.
+        /// 보드(BoardScreenController)·QA 자동 플레이가 섬 홈 복구 상태로 채운다 (12-04 T-107).
+        /// </summary>
+        public Func<OrderRow, bool> Eligible { get; set; }
 
         /// <summary>
         /// 생산기 id → 체인 id (generators.csv). 있으면 "아직 열리지 않은 생산기" 의 재료가 필요한 주문은
@@ -45,14 +54,14 @@ namespace CatMergeTown.Orders
         /// </summary>
         public Func<string, string> GeneratorChainOf { get; set; }
 
-        /// <summary>order 가 아직 열리지 않은 생산기를 기다리는 중인가 (그 생산기를 여는 주문이 완료 전).</summary>
+        /// <summary>order 가 아직 열리지 않은 생산기를 기다리는 중인가 (그 생산기를 여는 주문을 한 번도 납품하지 않았다).</summary>
         public bool IsWaitingForGenerator(OrderRow order)
         {
             if (GeneratorChainOf == null || order == null) return false;
             foreach (var other in _orders)
             {
                 if (other.OrderNo == order.OrderNo || string.IsNullOrEmpty(other.UnlockGen)) continue;
-                if (_status[other.OrderNo] == OrderStatus.Completed) continue;
+                if (_done.Contains(other.OrderNo)) continue;
                 string chain = GeneratorChainOf(other.UnlockGen);
                 if (string.IsNullOrEmpty(chain)) continue;
                 foreach (var req in order.Req)
@@ -61,82 +70,124 @@ namespace CatMergeTown.Orders
             return false;
         }
 
+        /// <summary>지금 열 수 있는가 (<see cref="Eligible"/> + 생산기 해금 주문 대기).</summary>
+        public bool CanOpen(OrderRow order) =>
+            order != null && !IsWaitingForGenerator(order) && (Eligible == null || Eligible(order));
+
         public OrderProgress(GameConfig config, string villageId, IEnumerable<OrderRow> orders)
         {
             _config = config ? config : throw new ArgumentNullException(nameof(config));
             VillageId = villageId;
             _orders = (orders ?? throw new ArgumentNullException(nameof(orders)))
                 .OrderBy(o => o.OrderNo).ToList();
-            foreach (var o in _orders) _status[o.OrderNo] = OrderStatus.Locked;
         }
 
         public int OpenOrdersMax => Math.Max(1, _config.openOrdersMax);
         public int OpenOrdersAtStart => Math.Max(1, Math.Min(_config.openOrdersAtVillageStart, OpenOrdersMax));
 
-        public OrderStatus GetStatus(int orderNo) =>
-            _status.TryGetValue(orderNo, out var s) ? s : OrderStatus.Locked;
+        public OrderStatus GetStatus(int orderNo)
+        {
+            if (_open.Contains(orderNo)) return OrderStatus.Open;
+            return _done.Contains(orderNo) ? OrderStatus.Completed : OrderStatus.Locked;
+        }
 
         public OrderRow GetOrder(int orderNo) => _orders.FirstOrDefault(o => o.OrderNo == orderNo);
 
         /// <summary>열린 주문 (order_no 순).</summary>
-        public List<OrderRow> OpenOrders => _orders.Where(o => _status[o.OrderNo] == OrderStatus.Open).ToList();
+        public List<OrderRow> OpenOrders => _orders.Where(o => _open.Contains(o.OrderNo)).ToList();
 
-        public int OpenCount => _orders.Count(o => _status[o.OrderNo] == OrderStatus.Open);
-        public int CompletedCount => _orders.Count(o => _status[o.OrderNo] == OrderStatus.Completed);
-        public bool AllCompleted => _orders.Count > 0 && CompletedCount == _orders.Count;
+        public int OpenCount => _open.Count;
 
-        /// <summary>복구율 = 완료한 필수 주문의 restore_pct 합 (M6, 0~100).</summary>
-        public int RestorePct =>
-            Math.Min(100, _orders.Where(o => _status[o.OrderNo] == OrderStatus.Completed).Sum(o => o.RestorePct));
+        /// <summary>열린 주문 중 아직 한 번도 납품하지 않은 것을 먼저 (없으면 번호가 가장 작은 열린 주문). 자동 플레이·테스트용.</summary>
+        public OrderRow PreferredOpenOrder =>
+            _orders.FirstOrDefault(o => _open.Contains(o.OrderNo) && !_done.Contains(o.OrderNo)) ?? OpenOrders.FirstOrDefault();
+
+        /// <summary>한 번 이상 납품한 주문 수 (다시 열린 주문도 센다).</summary>
+        public int CompletedCount => _done.Count;
+
+        /// <summary>모든 주문을 한 번 이상 납품했다 (기록용 — 마을 완료가 아니다).</summary>
+        public bool AllCompleted => _orders.Count > 0 && _done.Count == _orders.Count;
+
+        /// <summary>이번 실행에서 납품한 횟수 (다시 연 주문 포함, 복원 시 = 완료 주문 수).</summary>
+        public int DeliveredCount { get; private set; }
 
         /// <summary>마을 시작: 모든 주문을 잠그고 시작 개수만큼 연다.</summary>
         public void StartVillage()
         {
-            foreach (var o in _orders) _status[o.OrderNo] = OrderStatus.Locked;
+            _done.Clear();
+            _open.Clear();
+            _lastCompleted = 0;
+            DeliveredCount = 0;
             OpenUpTo(OpenOrdersAtStart);
         }
 
         /// <summary>
         /// 저장된 상태 복원. 완료·열림 번호를 그대로 쓰고, 열린 주문이 상한을 넘으면 번호가 작은 것만 남긴다.
+        /// 완료이면서 열린 주문(다시 열린 주문)도 그대로 둔다.
         /// </summary>
         public void Restore(IEnumerable<int> completed, IEnumerable<int> open)
         {
-            foreach (var o in _orders) _status[o.OrderNo] = OrderStatus.Locked;
+            _done.Clear();
+            _open.Clear();
+            _lastCompleted = 0;
             if (completed != null)
                 foreach (int no in completed)
-                    if (_status.ContainsKey(no)) _status[no] = OrderStatus.Completed;
+                    if (GetOrder(no) != null) _done.Add(no);
             if (open != null)
-                foreach (int no in open.OrderBy(n => n))
-                    if (_status.TryGetValue(no, out var s) && s == OrderStatus.Locked && OpenCount < OpenOrdersMax)
-                        _status[no] = OrderStatus.Open;
+                foreach (int no in open.Distinct().OrderBy(n => n))
+                    if (GetOrder(no) != null && _open.Count < OpenOrdersMax) _open.Add(no);
+            DeliveredCount = _done.Count;
         }
 
         /// <summary>열린 주문을 완료로 바꾸고 빈자리를 다음 주문으로 채운다. 열려 있지 않으면 false.</summary>
         public bool Complete(int orderNo)
         {
-            if (GetStatus(orderNo) != OrderStatus.Open) return false;
-            _status[orderNo] = OrderStatus.Completed;
+            if (!_open.Remove(orderNo)) return false;
+            _done.Add(orderNo);
+            _lastCompleted = orderNo;
+            DeliveredCount++;
             OpenUpTo(OpenOrdersMax);
             return true;
         }
 
-        public List<int> CompletedOrderNos =>
-            _orders.Where(o => _status[o.OrderNo] == OrderStatus.Completed).Select(o => o.OrderNo).ToList();
+        /// <summary>빈자리를 지금 열 수 있는 주문으로 채운다 (주민이 새로 오거나 생산기가 생긴 뒤). 새로 연 수.</summary>
+        public int Refill()
+        {
+            int before = _open.Count;
+            OpenUpTo(OpenOrdersMax);
+            return _open.Count - before;
+        }
 
-        public List<int> OpenOrderNos =>
-            _orders.Where(o => _status[o.OrderNo] == OrderStatus.Open).Select(o => o.OrderNo).ToList();
+        /// <summary>한 번 이상 납품한 주문 번호 (order_no 순).</summary>
+        public List<int> CompletedOrderNos => _orders.Where(o => _done.Contains(o.OrderNo)).Select(o => o.OrderNo).ToList();
+
+        public List<int> OpenOrderNos => _orders.Where(o => _open.Contains(o.OrderNo)).Select(o => o.OrderNo).ToList();
 
         private void OpenUpTo(int target)
         {
             target = Math.Min(target, OpenOrdersMax);
+            // 1) 아직 한 번도 안 연 주문을 순서대로
             foreach (var o in _orders)
             {
-                if (OpenCount >= target) break;
-                if (_status[o.OrderNo] != OrderStatus.Locked) continue;
-                if (IsWaitingForGenerator(o)) break; // 순서를 지킨다: 뒤 주문도 대개 같은 재료라 건너뛰지 않는다
-                _status[o.OrderNo] = OrderStatus.Open;
-                Opened?.Invoke(o);
+                if (_open.Count >= target) return;
+                if (_done.Contains(o.OrderNo) || _open.Contains(o.OrderNo) || !CanOpen(o)) continue;
+                Open(o);
             }
+            // 2) 더 열 새 주문이 없으면 납품했던 주문을 다시 연다 (마지막 납품 다음 번호부터 돌아가며)
+            if (_open.Count >= target || _orders.Count == 0) return;
+            int start = _orders.FindIndex(o => o.OrderNo > _lastCompleted);
+            if (start < 0) start = 0;
+            for (int k = 0; k < _orders.Count && _open.Count < target; k++)
+            {
+                var o = _orders[(start + k) % _orders.Count];
+                if (_done.Contains(o.OrderNo) && !_open.Contains(o.OrderNo) && CanOpen(o)) Open(o);
+            }
+        }
+
+        private void Open(OrderRow o)
+        {
+            _open.Add(o.OrderNo);
+            Opened?.Invoke(o);
         }
     }
 }

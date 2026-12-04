@@ -126,7 +126,8 @@ namespace CatMergeTown.Extras
         public event Action MissionChanged;
         public event Action<MissionRow> MissionCompleted;
         public event Action<Vector2Int, BoardPiece> BubbleSpawned;
-        public event Action<ItemRef, int> BubbleExpired;
+        /// <summary>방울이 시간이 다 돼 터졌다 (칸, 아이템, 받은 골드).</summary>
+        public event Action<Vector2Int, ItemRef, int> BubbleExpired;
         public event Action<Vector2Int, BoardPiece> BubblePopped;
         public event Action<Vector2Int, BoardPiece, TempGeneratorRow> TempGeneratorDropped;
         public event Action<string> BoardFull;
@@ -143,6 +144,7 @@ namespace CatMergeTown.Extras
             _store = store ?? new MemoryLevelExtrasStateStore();
             VillageId = villageId;
             _x = db.Extras;
+            if (db.Config != null) Diamonds.StartAmount = db.Config.diamondStart;
             _missions = _x != null ? _x.GetMissions(villageId) : new List<MissionRow>();
             _state = _store.TryLoad(villageId, out var saved) && saved != null ? saved : new LevelExtrasState();
             if (_state.dropIds == null) _state.dropIds = new List<string>();
@@ -190,6 +192,7 @@ namespace CatMergeTown.Extras
             {
                 if (m.RewardGold > 0) _gold?.Add(m.RewardGold);
                 if (m.RewardEnergy > 0) _energy?.Grant(m.RewardEnergy);
+                Diamonds.Add(MissionDiamonds);
                 _state.missionIndex++;
                 _state.missionProgress = 0;
                 Save();
@@ -255,15 +258,40 @@ namespace CatMergeTown.Extras
 
         // ───────── 버블 ─────────
 
-        /// <summary>버블을 터뜨리는 골드 (지금 규칙 pop_gold).</summary>
-        public int BubblePopCost => CurrentBubbleRule?.PopGold ?? _x?.Bubbles.Where(b => b.VillageId == VillageId).Select(b => b.PopGold).DefaultIfEmpty(0).Min() ?? 0;
+        /// <summary>미션 1개 완료 다이아 (GameConfig.diamondPerMission).</summary>
+        public int MissionDiamonds => _db.Config != null ? _db.Config.diamondPerMission : 1;
 
-        /// <summary>골드로 버블을 터뜨린다 → 같은 칸에 일반 아이템. 골드가 모자라면 false.</summary>
+        /// <summary>
+        /// 방울을 바로 꺼내는 다이아 (12-04 T-109): 3단계 이하 3 · 4단계 5 · 5단계 이상 8 (GameConfig).
+        /// 가십하버도 아이템마다 값이 다르다 (예: 4·8 보석).
+        /// </summary>
+        public int BubbleDiamondCost(BoardPiece bubble)
+        {
+            if (bubble == null || !bubble.IsBubble) return 0;
+            var c = _db.Config;
+            int tier = bubble.Item.Tier;
+            if (tier <= 3) return c != null ? c.bubbleDiamondTier3 : 3;
+            if (tier == 4) return c != null ? c.bubbleDiamondTier4 : 5;
+            return c != null ? c.bubbleDiamondTier5 : 8;
+        }
+
+        /// <summary>방울이 아직 보드에 있다 (터지거나 꺼내지 않았다).</summary>
+        public bool IsBubbleOnBoard(BoardPiece bubble) => bubble != null && bubble.IsBubble && _board.TryFind(bubble, out _);
+
+        /// <summary>다이아로 방울을 꺼낸다 → 같은 칸에 일반 아이템. 다이아가 모자라면 아무것도 쓰지 않고 false.</summary>
         public bool TryPopBubble(BoardPiece bubble)
         {
-            if (bubble == null || !bubble.IsBubble || !_board.TryFind(bubble, out var cell)) return false;
-            int cost = BubblePopCost;
-            if (cost > 0 && (_gold == null || !_gold.TrySpend(cost))) return false;
+            if (!IsBubbleOnBoard(bubble)) return false;
+            if (!Diamonds.TrySpend(BubbleDiamondCost(bubble))) return false;
+            return Unwrap(bubble);
+        }
+
+        /// <summary>광고를 끝까지 본 보상으로 방울을 꺼낸다 (다이아 없음).</summary>
+        public bool PopBubbleFree(BoardPiece bubble) => IsBubbleOnBoard(bubble) && Unwrap(bubble);
+
+        private bool Unwrap(BoardPiece bubble)
+        {
+            if (!_board.TryFind(bubble, out var cell)) return false;
             var item = BoardPiece.CreateItem(bubble.Item);
             _board.Remove(cell);
             _board.TryPlace(item, cell);
@@ -282,7 +310,7 @@ namespace CatMergeTown.Extras
             {
                 _board.Remove(pair.Key);
                 if (gold > 0) _gold?.Add(gold);
-                BubbleExpired?.Invoke(pair.Value.Item, gold);
+                BubbleExpired?.Invoke(pair.Key, pair.Value.Item, gold);
             }
             return expired.Count;
         }

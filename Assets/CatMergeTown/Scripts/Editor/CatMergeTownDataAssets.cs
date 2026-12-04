@@ -27,6 +27,7 @@ namespace CatMergeTown.Editor
         public const string MissionsPath = TablesFolder + "/missions.csv";
         public const string BubblesPath = TablesFolder + "/bubbles.csv";
         public const string TempGeneratorsPath = TablesFolder + "/temp_generators.csv";
+        public const string HomesPath = TablesFolder + "/homes.csv";
 
         /// <summary>아이템·생산기 아이콘 묶음 (T-045). 내용 = IconArtFolder 의 Sprite 전부.</summary>
         public const string IconCatalogPath = DataFolder + "/IconCatalog.asset";
@@ -94,6 +95,7 @@ namespace CatMergeTown.Editor
             dirty |= Link(ref source.missions, AssetDatabase.LoadAssetAtPath<TextAsset>(MissionsPath));
             dirty |= Link(ref source.bubbles, AssetDatabase.LoadAssetAtPath<TextAsset>(BubblesPath));
             dirty |= Link(ref source.tempGenerators, AssetDatabase.LoadAssetAtPath<TextAsset>(TempGeneratorsPath));
+            dirty |= Link(ref source.homes, AssetDatabase.LoadAssetAtPath<TextAsset>(HomesPath));
             dirty |= Link(ref source.icons, EnsureIconCatalog());
 
             if (dirty) EditorUtility.SetDirty(source);

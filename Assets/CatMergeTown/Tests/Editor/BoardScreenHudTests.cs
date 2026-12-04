@@ -114,12 +114,11 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Hud_GoldAndRestoreBar_UpdateImmediately()
+        public void Hud_Gold_UpdatesImmediately_NoRestoreBar()
         {
             var controller = NewScreen(out _, out var hud, out _);
             Assert.AreEqual("0", hud.GoldText.text);
-            Assert.AreEqual("0%", hud.RestoreText.text);
-            Assert.AreEqual(0f, hud.RestoreFill.anchorMax.x, 1e-4f);
+            Assert.IsNull(hud.transform.Find("RestoreBar/Track"), "12-04: 복구율 바 없음");
 
             controller.Gold.Add(7);
             Assert.AreEqual("7", hud.GoldText.text, "골드 변경 즉시 갱신");
@@ -128,8 +127,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, controller.Orders.TryDeliver(1));
             var order1 = _db.GetOrder("V01", 1);
             Assert.AreEqual((7 + order1.Gold).ToString(), hud.GoldText.text, "주문 보상 골드 즉시 반영");
-            Assert.AreEqual($"{order1.RestorePct}%", hud.RestoreText.text, "복구율 즉시 반영");
-            Assert.AreEqual(order1.RestorePct / 100f, hud.RestoreFill.anchorMax.x, 1e-4f);
         }
 
         // ───────── 주문 패널 ─────────
@@ -155,7 +152,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(2, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 2개");
 
             // 모든 경로에서 최대 2개를 넘지 않는다
-            while (controller.Orders.OpenOrders.Count > 0)
+            for (int n = 0; n < 12; n++) // 주문은 계속 나온다 (12-04) → 두 바퀴
             {
                 Assert.LessOrEqual(panel.Cards.Count(c => c.Root.activeSelf), _config.openOrdersMax);
                 var next = controller.Orders.OpenOrders.First();
@@ -165,7 +162,7 @@ namespace CatMergeTown.Tests
                 if (_board.Pieces().Count(p => p.Value.IsItem) > 40) // 보드가 차지 않게 정리
                     foreach (var cell in _board.Pieces().Where(p => p.Value.IsItem).Select(p => p.Key).ToList()) _board.Remove(cell);
             }
-            Assert.AreEqual(0, panel.Cards.Count(c => c.Root.activeSelf));
+            Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "다 끝내도 다시 주문이 나온다");
         }
 
         [Test]

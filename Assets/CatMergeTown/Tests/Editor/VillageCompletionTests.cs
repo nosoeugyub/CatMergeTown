@@ -99,11 +99,11 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(orderNo), $"주문 {orderNo} 납품");
         }
 
-        /// <summary>열린 주문을 앞에서부터 모두 납품한다 (마을 완료까지).</summary>
+        /// <summary>열린 주문을 앞에서부터 한 바퀴(모든 주문 1회) 납품한다. 주문은 끝나지 않으므로 마을 완료는 따로 (12-04).</summary>
         private static void DeliverAll(OrderService orders, BoardModel board)
         {
             int guard = 0;
-            while (orders.OpenOrders.Count > 0 && guard++ < 50) Deliver(orders, board, orders.OpenOrders[0].OrderNo);
+            while (!orders.Progress.AllCompleted && guard++ < 50) Deliver(orders, board, orders.Progress.PreferredOpenOrder.OrderNo);
             Assert.IsTrue(orders.Progress.AllCompleted);
         }
 
@@ -136,48 +136,39 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 1: 보상 각 1회 ─────────
 
         [Test]
-        public void Village1_LastDelivery_GrantsOrderRewardAndStageRewardOnceEach()
+        public void Village1_Orders_GiveOrderRewardOnly_UnlockBuilding_GivesStageRewardOnce()
         {
+            // 12-04 T-105: 주문은 끝나지 않는다 → 주문 보상만. 마을 완료(스테이지 보상·다음 마을)는 섬 홈 해금 건물을 고칠 때 1회.
             var run = Start("V01");
             int energyStart = run.Energy.Current;
             var orders = _db.GetOrders("V01");
-            int lastNo = 0;
 
-            int guard = 0;
-            while (run.Orders.OpenOrders.Count > 0 && guard++ < 50)
+            for (int n = 0; n < orders.Count; n++)
             {
-                lastNo = run.Orders.OpenOrders[0].OrderNo;
-                bool isLast = run.Orders.Progress.CompletedCount == orders.Count - 1;
+                int no = run.Orders.Progress.PreferredOpenOrder.OrderNo;
                 int goldBefore = run.Gold.Amount;
                 int energyBefore = run.Energy.Current;
-                int savesBefore = run.ProgressStore.SaveCount;
-                Deliver(run.Orders, run.Board, lastNo);
-                var order = _db.GetOrder("V01", lastNo);
-
-                if (!isLast)
-                {
-                    Assert.AreEqual(order.Gold, run.Gold.Amount - goldBefore);
-                    Assert.AreEqual(order.Energy, run.Energy.Current - energyBefore);
-                    Assert.AreEqual(0, run.Completed.Count, "마지막 납품 전에는 완료 처리 없음");
-                    continue;
-                }
-
-                // 마지막 납품: 주문 보상 + 스테이지 보상(50·10) 이 각각 1회.
-                Assert.AreEqual(order.Gold + 50, run.Gold.Amount - goldBefore, "주문 골드 + 스테이지 골드 50");
-                Assert.AreEqual(order.Energy + 10, run.Energy.Current - energyBefore, "주문 에너지 + 스테이지 에너지 10");
-                Assert.AreEqual(1, run.Completed.Count);
-                Assert.AreEqual(50, run.Completed[0].StageGoldGranted);
-                Assert.AreEqual(10, run.Completed[0].StageEnergyGranted);
-                Assert.AreEqual(1, run.OrderEvents.Count(e => e.OrderNo == lastNo), "주문 보상 1회");
-                Assert.AreEqual(1, run.ProgressStore.SaveCount - savesBefore, "완료 기록·다음 마을 해금을 한 번에 저장");
+                Deliver(run.Orders, run.Board, no);
+                var order = _db.GetOrder("V01", no);
+                Assert.AreEqual(order.Gold, run.Gold.Amount - goldBefore);
+                Assert.AreEqual(order.Energy, run.Energy.Current - energyBefore);
             }
+            Assert.IsTrue(run.Orders.Progress.AllCompleted);
+            Assert.AreEqual(0, run.Completed.Count, "주문을 다 끝내도 마을 완료가 아니다");
+            Assert.IsNotEmpty(run.Orders.OpenOrders, "주문은 계속 나온다");
 
-            Assert.AreEqual(orders.Count, run.OrderEvents.Count);
+            int savesBefore = run.ProgressStore.SaveCount;
+            Assert.IsTrue(run.Restore.CompleteVillage(), "해금 건물(선장집)을 고쳤다");
+            Assert.AreEqual(1, run.Completed.Count);
+            Assert.AreEqual(50, run.Completed[0].StageGoldGranted);
+            Assert.AreEqual(10, run.Completed[0].StageEnergyGranted);
+            Assert.AreEqual(1, run.ProgressStore.SaveCount - savesBefore, "완료 기록·다음 마을 해금을 한 번에 저장");
             Assert.AreEqual(orders.Sum(o => o.Gold) + 50, run.Gold.Amount);
             Assert.AreEqual(energyStart + orders.Sum(o => o.Energy) + 10, run.Energy.Current);
 
             // 같은 완료를 다시 처리해도 보상을 다시 주지 않는다.
             int gold = run.Gold.Amount, energy = run.Energy.Current;
+            Assert.IsFalse(run.Restore.CompleteVillage());
             Assert.IsFalse(run.Completion.TryComplete(new VillageCompletedEvent("V01", 50, 10), out _));
             Assert.AreEqual(gold, run.Gold.Amount);
             Assert.AreEqual(energy, run.Energy.Current);
@@ -190,6 +181,7 @@ namespace CatMergeTown.Tests
             var store = new MemoryVillageProgressStore();
             var run = Start("V01", store);
             DeliverAll(run.Orders, run.Board);
+            Assert.IsTrue(run.Restore.CompleteVillage(), "해금 건물을 고쳤다");
 
             // 앱 재시작 (연출 중 꺼짐): 저장본에서 다시 읽는다.
             var progress = new VillageProgressService(_db, store);
@@ -304,6 +296,8 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(augStore.TryLoad("V01", out _));
 
             DeliverAll(controller.Orders, view.Model);
+            Assert.IsFalse(recorded.HasValue, "주문만으로는 끝나지 않는다");
+            Assert.IsTrue(controller.CompleteVillageFromHome("V01"), "섬 홈 해금 건물을 고쳤다");
             Assert.IsTrue(recorded.HasValue);
             Assert.AreEqual("V02", recorded.Value.NextVillageId);
             Assert.IsTrue(controller.IsAwaitingLeave);

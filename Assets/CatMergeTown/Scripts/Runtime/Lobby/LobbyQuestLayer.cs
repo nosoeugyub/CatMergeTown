@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CatMergeTown.Ads;
 using CatMergeTown.Augments;
+using CatMergeTown.Data;
 using CatMergeTown.Economy;
 using CatMergeTown.UI;
 using TMPro;
@@ -14,7 +15,8 @@ namespace CatMergeTown.Lobby
     /// - 섬 지도 위 복구할 곳마다 퀘스트 말풍선 (코인 + 보유/비용). 골드가 모이면 눌러서 복구 → 완료 표시.
     /// - 오른쪽 아래 [머지] (T-096, SafeArea 안) = 지금 마을의 머지 보드 (주문 납품으로 골드를 번다). 보드의 [홈] = 다시 섬.
     /// - 위쪽 골드 표시.
-    /// 데이터: LobbyLayout.homes[마을].tasks (mapPosition = 섬 지도 위 자리). 완료 기록 PlayerPrefs cmt.home.{마을}.
+    /// 데이터: LobbyLayout.homes[마을].tasks (mapPosition = 섬 지도 위 자리, 비용·선행 과제·역할 = homes.csv). 완료 기록 HomeProgress (PlayerPrefs cmt.home.{마을}).
+    /// 12-04: 집 건물을 고치면 보드에 주민·생산기가 생기고(BoardScreenController.OnHomeTaskRestored), 해금 건물을 고치면 마을 완료 → 다음 마을.
     /// LobbyScreenView 가 플레이 중에 붙인다.
     /// </summary>
     public sealed class LobbyQuestLayer : MonoBehaviour
@@ -123,8 +125,6 @@ namespace CatMergeTown.Lobby
 
         // ───────── 과제 ─────────
 
-        private static string Key(string vid) => "cmt.home." + vid;
-
         /// <summary>이 마을 홈 과제 중 복구한 수 (섬 위 마을 그림 단계에 쓴다).</summary>
         public static int DoneCount(string vid) => string.IsNullOrEmpty(vid) ? 0 : Done(vid).Count;
 
@@ -143,12 +143,7 @@ namespace CatMergeTown.Lobby
         public static bool IsDone(string vid, string taskId) =>
             !string.IsNullOrEmpty(vid) && !string.IsNullOrEmpty(taskId) && Done(vid).Contains(taskId);
 
-        private static HashSet<string> Done(string vid)
-        {
-            var set = new HashSet<string>();
-            foreach (var id in PlayerPrefs.GetString(Key(vid), "").Split(',')) if (!string.IsNullOrEmpty(id)) set.Add(id);
-            return set;
-        }
+        private static HashSet<string> Done(string vid) => HomeProgress.Done(vid);
 
         /// <summary>복구 (골드 차감). 성공하면 true.</summary>
         public bool TryRestore(string vid, LobbyLayout.HomeTask task)
@@ -158,6 +153,7 @@ namespace CatMergeTown.Lobby
             _builtFor = null;
             Rebuild();
             _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
+            AfterRestore(vid, task, false);
             return true;
         }
 
@@ -167,10 +163,23 @@ namespace CatMergeTown.Lobby
             if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중·복구 연출 중
             var done = Done(vid);
             if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
-            done.Add(task.taskId);
-            PlayerPrefs.SetString(Key(vid), string.Join(",", done));
-            PlayerPrefs.Save();
+            HomeProgress.MarkDone(vid, task.taskId);
+            // 집 건물: 보드에 주민 주문·생산기 (보드는 로비 뒤에 열려 있다)
+            if (_lobby != null && _lobby.Screen != null) _lobby.Screen.OnHomeTaskRestored(vid, task.taskId);
             return true;
+        }
+
+        /// <summary>복구 연출 뒤: 해금 건물이면 마을 완료(→ 완료 화면·다음 마을), 증강 건물이면 보드로 (증강 3택1).</summary>
+        private void AfterRestore(string vid, LobbyLayout.HomeTask task, bool openMerge)
+        {
+            if (task == null || _lobby == null || vid != _lobby.CurrentVillageId) return;
+            if (task.unlockNext)
+            {
+                if (_lobby.Screen != null) _lobby.Screen.CompleteVillageFromHome(vid);
+                return;
+            }
+            // 스페셜을 고치면 바로 보드로 → 입장 때 special:n 기준을 따라잡아 증강 3택1 이 열린다 (12-03)
+            if (openMerge && task.special) _lobby.OpenMerge();
         }
 
         /// <summary>말풍선을 눌렀다 → 사연 창. [고쳐 주기] 를 누르면 골드를 쓰고 복구 연출을 재생한다.</summary>
@@ -186,8 +195,7 @@ namespace CatMergeTown.Lobby
                 {
                     _builtFor = null;
                     Rebuild();
-                    // 스페셜을 고치면 바로 보드로 → 입장 때 special:n 기준을 따라잡아 증강 3택1 이 열린다 (12-03)
-                    if (task.special && vid == _lobby.CurrentVillageId) _lobby.OpenMerge();
+                    AfterRestore(vid, task, true);
                 });
                 ApplyInputLock();
             });
@@ -210,13 +218,22 @@ namespace CatMergeTown.Lobby
         }
 
         /// <summary>
-        /// 지금 말풍선으로 띄우는 안 끝난 과제: 일반 과제는 순서대로 max 개, 스페셜은 늘 모두.
-        /// 스페셜까지 개수에 넣으면 뒤쪽 스페셜은 앞 과제를 다 사야 나타나, 증강이 쓸모없는 마지막 주문 뒤에야 고칠 수 있다.
+        /// 지금 말풍선으로 띄우는 안 끝난 과제.
+        /// 12-04 노드 구조: 과제에 선행 과제(requires)가 있는 마을은 선행 과제를 모두 고친 과제가 모두 뜬다 (A 를 고치면 B·C).
+        /// 선행 과제가 하나도 없는 마을(옛 데이터)은 일반 과제 순서대로 max 개 + 스페셜 모두.
         /// </summary>
         public static List<LobbyLayout.HomeTask> OpenTasks(LobbyLayout.VillageHome home, ICollection<string> done, int max)
         {
             var list = new List<LobbyLayout.HomeTask>();
             if (home?.tasks == null) return list;
+            if (home.tasks.Exists(t => t != null && t.requires != null && t.requires.Count > 0))
+            {
+                foreach (var t in home.tasks)
+                    if (t != null && (done == null || !done.Contains(t.taskId)) &&
+                        (t.requires == null || t.requires.TrueForAll(r => done != null && done.Contains(r))))
+                        list.Add(t);
+                return list;
+            }
             int normal = 0;
             foreach (var t in home.tasks)
             {

@@ -95,25 +95,17 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 1: 생산 횟수 58, 복구 100% ─────────
 
         [Test]
-        public void Orders_ProductionsSum58_RestoreSum100()
+        public void Orders_ProductionsSum50_NoRestorePct()
         {
             var db = Load();
             int[] expectedProductions = { 2, 4, 8, 8, 12, 16 }; // 플레이테스트 2026-12-01: 마지막 주문 크림빵→식빵·이불→쿠션
-            int[] expectedRestore = { 10, 15, 15, 15, 20, 25 };
-            int[] expectedCumulative = { 10, 25, 40, 55, 75, 100 };
-
             foreach (var v in Villages)
             {
                 var orders = db.GetOrders(v);
                 CollectionAssert.AreEqual(expectedProductions, orders.Select(o => GameDatabase.RequiredProductions(o)).ToArray(), $"{v} 주문별 생산 횟수");
-                CollectionAssert.AreEqual(expectedRestore, orders.Select(o => o.RestorePct).ToArray(), $"{v} 복구 기여");
-
-                int cum = 0;
-                CollectionAssert.AreEqual(expectedCumulative, orders.Select(o => cum += o.RestorePct).ToArray(), $"{v} 누적 복구율");
-
                 Assert.AreEqual(50, db.GetVillageProductions(v), $"{v} 생산 횟수 합 (58 → 50)");
-                Assert.AreEqual(100, orders.Sum(o => o.RestorePct), $"{v} 복구 기여 합");
             }
+            StringAssert.DoesNotContain("restore_pct", ReadTable("orders.csv"), "12-04: 복구율 없음");
         }
 
         [Test]
@@ -182,12 +174,15 @@ namespace CatMergeTown.Tests
         {
             var db = Load();
 
-            Assert.AreEqual(3, db.GetUnlockOrder("V01", "tool_box")?.OrderNo, "공구 상자 = 마을 1 주문 3");
-            Assert.AreEqual(2, db.GetUnlockOrder("V02", "yarn")?.OrderNo, "실타래 = 마을 2 주문 2");
-
-            // 해금은 각 마을에 하나씩만
-            Assert.AreEqual(1, db.GetOrders("V01").Count(o => !string.IsNullOrEmpty(o.UnlockGen)));
-            Assert.AreEqual(1, db.GetOrders("V02").Count(o => !string.IsNullOrEmpty(o.UnlockGen)));
+            // 12-04: 생산기는 주문이 아니라 섬 홈 집 건물을 고치면 생긴다 (homes.csv gen_id)
+            var homes = HomeTable.FromCsv(db, ReadTable("homes.csv"));
+            CollectionAssert.IsEmpty(homes.Issues, string.Join(";", homes.Issues));
+            Assert.AreEqual("tool_box", homes.Get("V01", "carp").GenId, "공구 상자 = 마을 1 목공소");
+            Assert.AreEqual("yarn", homes.Get("V02", "sew").GenId, "실타래 = 마을 2 재봉소");
+            CollectionAssert.AreEqual(new[] { "tool_box" }, homes.AllHouseGenerators("V01"));
+            CollectionAssert.AreEqual(new[] { "yarn" }, homes.AllHouseGenerators("V02"));
+            Assert.IsNull(db.GetUnlockOrder("V01", "tool_box"), "주문으로 여는 생산기 없음");
+            Assert.IsNull(db.GetUnlockOrder("V02", "yarn"));
 
             // 시작 배치: 마을 1 = 밀 바구니 + 밀 2개, 마을 2 = 과일 바구니 (해금 생산기는 처음엔 없다)
             var v1 = db.GetVillage("V01");
@@ -341,23 +336,20 @@ namespace CatMergeTown.Tests
         // ───────── 레벨 규칙 검증 (잘못된 데이터를 잡는지) ─────────
 
         [Test]
-        public void Validator_RestoreSumNot100_Reported()
+        public void HomeTable_UnlockNotMostExpensive_Reported()
         {
-            // orders.csv 2행 = V01-1, 복구 기여 10 → 5
-            var orders = ReplaceOnLine(ReadTable("orders.csv"), 2, "A:2x1,10,2,10,", "A:2x1,10,2,5,");
-            var issues = DataValidator.Validate(Load(orders: orders));
-            Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Column == "restore_pct" && i.Message.Contains("V01")),
-                string.Join("\n", issues));
+            var csv = ReadTable("homes.csv").Replace("V01,capt,35,", "V01,capt,5,");
+            var table = HomeTable.FromCsv(Load(), csv);
+            Assert.IsTrue(table.Issues.Any(i => i.Message.Contains("V01")), "해금 건물은 가장 비싸야 한다");
         }
 
         [Test]
         public void Validator_GeneratorUnlockedTooLate_Reported()
         {
-            // 공구 상자 해금을 주문 3 → 주문 5 로 옮기면 주문 4(판자)를 만들 수 없다.
-            var orders = ReadTable("orders.csv");
-            orders = ReplaceOnLine(orders, 4, ",tool_box", ",");
-            orders = ReplaceOnLine(orders, 6, "B:3x1;A:4x1,25,4,20,", "B:3x1;A:4x1,25,4,20,tool_box");
-            var issues = DataValidator.Validate(Load(orders: orders));
+            // 12-04: 목공소(집)에서 공구 상자를 빼면 B(판자) 주문을 만들 수 없다.
+            var db = Load();
+            db.Homes = HomeTable.FromCsv(db, ReadTable("homes.csv").Replace("N03,tool_box,", "N03,,"));
+            var issues = DataValidator.Validate(db);
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Line == 5 && i.Column == "req" && i.Message.Contains("B")),
                 string.Join("\n", issues));
         }
@@ -366,7 +358,8 @@ namespace CatMergeTown.Tests
         public void Validator_UnlockGenAlreadyOnBoard_Reported()
         {
             var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "V01,wheat_basket,", "V01,wheat_basket;tool_box,");
-            var issues = DataValidator.Validate(Load(villages: villages));
+            var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,3,", "A:4x1,15,3,tool_box"); // 옛 방식 unlock_gen
+            var issues = DataValidator.Validate(Load(villages: villages, orders: orders));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Line == 4 && i.Column == "unlock_gen"),
                 string.Join("\n", issues));
         }

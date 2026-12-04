@@ -1,6 +1,7 @@
 using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
+using CatMergeTown.Data;
 using CatMergeTown.Dialogue;
 using CatMergeTown.Economy;
 using CatMergeTown.Energy;
@@ -346,19 +347,24 @@ namespace CatMergeTown.Hud
                 ReturnModifiers = Augments, // return_on_deliver
             };
             Restore = new RestoreService(db, Orders) { StageRewardModifiers = Augments };
+            // 12-04 T-107: 주민 주문은 그 주민의 집을 섬 홈에서 고친 뒤부터 나온다 (집이 없는 주민은 처음부터).
+            string homeVillage = board.VillageId;
+            Orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(db, homeVillage, o, HomeProgress.DoneForBoard(homeVillage));
             Orders.OrderCompleted += OnOrderCompleted;
             Completion.Attach(Restore); // 마지막 납품 → 스테이지 보상·완료 기록·다음 마을 해금 (M6 순서 1)
             Completion.Completed += OnCompletionRecorded;
             if (restoreView != null) restoreView.TransitionFinished += OnRestoreTransitionFinished;
 
             if (EnsureDialogue() != null) dialogue.Bind(Orders); // StartVillage 전 (요청 대사)
-            // 저장된 주문 진행이 있으면 그대로 복원한다 (T-019). 복구율은 완료 주문에서 다시 계산된다.
+            // 저장된 주문 진행이 있으면 그대로 복원한다 (T-019). 빈자리는 지금 열 수 있는 주문으로 채운다 (12-04 주문 계속).
             if (OrderStore != null && OrderStore.TryLoad(board.VillageId, out var savedCompleted, out var savedOpen))
+            {
                 Orders.Progress.Restore(savedCompleted, savedOpen);
+                Orders.Progress.Refill();
+            }
             else
                 Orders.StartVillage();
             SaveOrders();
-            Restore.SyncSilently();
 
             if (restoreView != null) restoreView.Bind(Restore, db.Config);
             if (hud != null) hud.Bind(Gold, Orders, Restore);
@@ -396,6 +402,40 @@ namespace CatMergeTown.Hud
             AugmentTriggers.EnterVillage();
             UpdateBoardBlock();
             VillageStarted?.Invoke(this);
+
+            // 옛 저장본·연출 중 종료: 해금 건물을 이미 고쳤는데 마을 완료가 안 됐으면 지금 끝낸다.
+            var unlock = db.Homes != null ? db.Homes.UnlockTask(board.VillageId) : null;
+            if (unlock != null && HomeProgress.DoneForBoard(board.VillageId).Contains(unlock.TaskId))
+                CompleteVillageFromHome(board.VillageId);
+        }
+
+        /// <summary>
+        /// 섬 홈에서 과제를 고쳤다 (로비가 부른다, 12-04). 지금 보드 마을이면:
+        /// 집 건물 → 생산기를 보드에 놓고 새 주민 주문으로 빈자리를 채운다. 해금 건물은 <see cref="CompleteVillageFromHome"/>.
+        /// </summary>
+        public void OnHomeTaskRestored(string villageId, string taskId)
+        {
+            var db = board != null ? board.Database : null;
+            if (db?.Homes == null || Orders == null || villageId != Orders.VillageId) return;
+            var row = db.Homes.Get(villageId, taskId);
+            if (row == null) return;
+            var gs = _generators != null ? _generators.Service : null;
+            if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
+            if (Orders.Progress.Refill() > 0) SaveOrders();
+        }
+
+        /// <summary>
+        /// 해금 건물(마을에서 가장 비싼 건물)을 고쳤다 → 마을 완료 (12-04 T-105: 복구율 대신).
+        /// 스테이지 보상·완료 기록·다음 마을 해금 후 다음 프레임에 마을 데이터를 지우고 VillageLeft 를 보낸다 (로비가 완료 화면·다음 마을로).
+        /// </summary>
+        public bool CompleteVillageFromHome(string villageId)
+        {
+            if (Restore == null || villageId != Restore.VillageId) return false;
+            if (!Restore.CompleteVillage()) return false;
+            var cfg = board != null && board.Database != null ? board.Database.Config : null;
+            CatMergeTown.Economy.Diamonds.Add(cfg != null ? cfg.diamondPerVillage : 10); // 12-04 T-109: 마을 해금 다이아
+            if (autoLeaveAfterCompletion && IsAwaitingLeave) _leaveNextFrame = true;
+            return true;
         }
 
         private void OnAugmentRequestOpened(AugmentRequest request)

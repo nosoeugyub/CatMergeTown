@@ -144,6 +144,9 @@ namespace CatMergeTown.Augments
             if (db == null || string.IsNullOrEmpty(genId)) return false;
             var village = db.GetVillage(villageId);
             if (village != null && village.BoardLayout.Any(p => p.GenId == genId)) return false;
+            // 12-04: 섬 홈 집 건물 생산기 — 그 집을 고치기 전엔 잠김
+            var house = db.Homes != null ? db.Homes.GetVillage(villageId).FirstOrDefault(r => r.GenId == genId) : null;
+            if (house != null) return !HomeProgress.DoneForBoard(villageId).Contains(house.TaskId);
             var unlock = db.GetUnlockOrder(villageId, genId);
             if (unlock == null) return false;
             return progress == null || progress.GetStatus(unlock.OrderNo) != OrderStatus.Completed;
@@ -162,6 +165,7 @@ namespace CatMergeTown.Augments
             var genIds = new List<string>();
             if (village != null) genIds.AddRange(village.BoardLayout.Select(p => p.GenId));
             genIds.AddRange(db.GetOrders(villageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen));
+            if (db.Homes != null) genIds.AddRange(db.Homes.AllHouseGenerators(villageId)); // 12-04 섬 홈 집 건물 생산기
             foreach (var id in genIds.Where(id => !string.IsNullOrEmpty(id)).Distinct())
             {
                 var gen = db.GetGenerator(id);
@@ -175,7 +179,7 @@ namespace CatMergeTown.Augments
                     Name = string.IsNullOrEmpty(gen.Name) ? id : gen.Name,
                     Locked = locked,
                     UnlockOrderNo = unlockNo,
-                    LockText = locked ? $"잠김 · 주문 {unlockNo} 후 해금" : "",
+                    LockText = !locked ? "" : unlockNo > 0 ? $"잠김 · 주문 {unlockNo} 후 해금" : "잠김 · 섬 홈 집을 고치면 해금",
                 });
             }
 

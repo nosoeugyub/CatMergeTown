@@ -23,7 +23,7 @@ namespace CatMergeTown.Data
         public static readonly string[] ItemColumns = { "chain_id", "tier", "name", "sprite" };
         public static readonly string[] GeneratorColumns = { "gen_id", "chain_id", "capacity", "cooldown_sec" };
         public static readonly string[] VillageColumns = { "village_id", "board_layout", "start_items", "augment_thresholds" };
-        public static readonly string[] OrderColumns = { "village_id", "order_no", "npc_id", "req", "gold", "energy", "restore_pct", "unlock_gen" };
+        public static readonly string[] OrderColumns = { "village_id", "order_no", "npc_id", "req", "gold", "energy", "unlock_gen" };
         public static readonly string[] AugmentColumns = { "aug_id", "pool", "effect_type", "target", "value", "cap_group", "valid_orders" };
 
         public GameConfig Config { get; }
@@ -44,6 +44,9 @@ namespace CatMergeTown.Data
 
         /// <summary>레벨 부가 테이블 (미션·버블·소멸형 생산기, 12-03). 데이터 소스에 없으면 null.</summary>
         public LevelExtras Extras { get; set; }
+
+        /// <summary>섬 홈 복구 과제 표 (homes.csv, 12-04). 데이터 소스에 없으면 null (주민·생산기 제한 없음).</summary>
+        public HomeTable Homes { get; set; }
 
         // 중복 ID 는 첫 행을 쓴다 (중복 자체는 DataValidator 가 보고).
         private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
@@ -70,6 +73,11 @@ namespace CatMergeTown.Data
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
             db.Icons = new IconService(db, source.icons);
+            if (source.homes != null)
+            {
+                db.Homes = HomeTable.FromCsv(db, source.homes.text);
+                foreach (var issue in db.Homes.Issues) Debug.LogWarning($"[CatMergeTown] 섬 홈 과제 표: {issue}");
+            }
             if (source.missions != null || source.bubbles != null || source.tempGenerators != null)
             {
                 db.Extras = LevelExtras.FromCsv(db, source.missions != null ? source.missions.text : null,
@@ -158,6 +166,7 @@ namespace CatMergeTown.Data
                     Name = r.Get("name"),
                     StageGold = ReadInt(t, r, "stage_gold", required: false),
                     StageEnergy = ReadInt(t, r, "stage_energy", required: false),
+                    LockedRows = ReadInt(t, r, "locked_rows", required: false),
                 };
 
                 foreach (var token in SplitList(r.Get("board_layout")))
@@ -169,13 +178,7 @@ namespace CatMergeTown.Data
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
-                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 entry / after_order:n / 복구율 숫자 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("restore_stages")))
-                {
-                    if (int.TryParse(token.TrimEnd('%'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pct))
-                        v.RestoreStages.Add(pct);
-                    else AddFormatIssue(t, r, "restore_stages", $"'{token}' 는 복구율 숫자가 아니다");
+                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 entry / after_order:n / special:n 형식이 아니다");
                 }
                 foreach (var token in SplitList(r.Get("preview_orders")))
                 {
@@ -201,7 +204,6 @@ namespace CatMergeTown.Data
                     Req = ReadItemCounts(t, r, "req"),
                     Gold = ReadInt(t, r, "gold", required: false),
                     Energy = ReadInt(t, r, "energy", required: false),
-                    RestorePct = ReadInt(t, r, "restore_pct", required: true),
                     UnlockGen = r.Get("unlock_gen"),
                 });
             }

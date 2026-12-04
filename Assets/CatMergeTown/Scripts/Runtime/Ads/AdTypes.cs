@@ -11,6 +11,9 @@ namespace CatMergeTown.Ads
 
         /// <summary>보상 2배 — 마을 완료 보상 화면. 보상: 스테이지 보상(골드·에너지) × adStageRewardMultiplier.</summary>
         DoubleReward = 2,
+
+        /// <summary>방울 아이템 꺼내기 (12-04 T-109) — 방울 팝업. 보상: 방울이 일반 아이템이 된다.</summary>
+        BubbleUnlock = 3,
     }
 
     /// <summary>광고 한 번의 시청 결과 (광고 서비스가 돌려준다).</summary>

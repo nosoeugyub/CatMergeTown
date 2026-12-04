@@ -197,7 +197,6 @@ namespace CatMergeTown.Tests
         {
             public List<BoardCellSave> Cells;
             public List<int> Completed, Open;
-            public int RestorePct;
             public List<GeneratorState> Generators;
             public List<string> Augments, Pending;
             public int Rerolls;
@@ -210,7 +209,6 @@ namespace CatMergeTown.Tests
             Cells = GameSaveService.CaptureBoard(s.Board),
             Completed = s.Screen.Orders.Progress.CompletedOrderNos,
             Open = s.Screen.Orders.Progress.OpenOrderNos,
-            RestorePct = s.Screen.Restore.RestorePct,
             Generators = s.Gens.Service.GeneratorIds.Select(id => s.Gens.Service.GetState(id)).ToList(),
             Augments = s.Screen.Augments.SelectedIds.ToList(),
             Pending = s.Screen.Augments.PendingCandidateIds.ToList(),
@@ -253,7 +251,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(TransferResult.Moved, InventoryTransfer.BoardToInventory(s.Board, toStore, s.Panel.Inventory));
 
             var before = Take(s);
-            Assert.AreEqual(10, before.RestorePct, "주문 1 복구 기여도 10%");
             Assert.AreEqual(1, before.Augments.Count);
             Assert.AreEqual(1, before.Inventory.Count);
             Assert.AreEqual(_db.GetOrder(Village1, 1).Gold, before.Gold);
@@ -272,7 +269,6 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEqual(before.Cells, after.Cells, "보드 칸별 아이템·생산기 배치");
             CollectionAssert.AreEqual(before.Completed, after.Completed, "완료 주문");
             CollectionAssert.AreEqual(before.Open, after.Open, "열린 주문");
-            Assert.AreEqual(before.RestorePct, after.RestorePct, "복구율");
             Assert.AreEqual(before.Generators.Count, after.Generators.Count);
             for (int i = 0; i < before.Generators.Count; i++)
             {
@@ -326,8 +322,9 @@ namespace CatMergeTown.Tests
             var s = Launch(storage);
             int energyStart = s.Screen.Energy.Current;
             int guard = 0;
-            while (s.Screen.Orders.OpenOrders.Count > 0 && guard++ < 50)
-                Deliver(s.Screen.Orders, s.Board, s.Screen.Orders.OpenOrders[0].OrderNo);
+            while (!s.Screen.Orders.Progress.AllCompleted && guard++ < 50)
+                Deliver(s.Screen.Orders, s.Board, s.Screen.Orders.Progress.PreferredOpenOrder.OrderNo);
+            Assert.IsTrue(s.Screen.CompleteVillageFromHome(Village1), "섬 홈 해금 건물 (12-04)");
             Assert.IsTrue(s.Screen.IsAwaitingLeave, "완료 기록 후 데이터 삭제 전 (연출 중)");
 
             var orders = _db.GetOrders(Village1);
@@ -370,8 +367,9 @@ namespace CatMergeTown.Tests
             var storage = new MemorySaveStorage();
             var s = Launch(storage);
             int guard = 0;
-            while (s.Screen.Orders.OpenOrders.Count > 0 && guard++ < 50)
-                Deliver(s.Screen.Orders, s.Board, s.Screen.Orders.OpenOrders[0].OrderNo);
+            while (!s.Screen.Orders.Progress.AllCompleted && guard++ < 50)
+                Deliver(s.Screen.Orders, s.Board, s.Screen.Orders.Progress.PreferredOpenOrder.OrderNo);
+            Assert.IsTrue(s.Screen.CompleteVillageFromHome(Village1));
             int gold = s.Screen.Gold.Amount;
             Quit(s);
 

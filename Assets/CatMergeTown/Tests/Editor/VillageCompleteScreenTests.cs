@@ -403,10 +403,10 @@ namespace CatMergeTown.Tests
         private static void CompleteVillage(Session s)
         {
             int guard = 0;
-            while (s.Screen.Orders.OpenOrders.Count > 0 && guard++ < 50)
+            while (!s.Screen.Orders.Progress.AllCompleted && guard++ < 50)
             {
                 var orders = s.Screen.Orders;
-                int orderNo = orders.OpenOrders[0].OrderNo;
+                int orderNo = orders.Progress.PreferredOpenOrder.OrderNo;
                 foreach (var r in orders.GetRequirements(orders.Progress.GetOrder(orderNo)))
                     for (int i = 0; i < r.Count; i++)
                     {
@@ -415,6 +415,7 @@ namespace CatMergeTown.Tests
                     }
                 Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(orderNo));
             }
+            Assert.IsTrue(s.Screen.CompleteVillageFromHome(s.Screen.Orders.VillageId), "섬 홈 해금 건물 (12-04)");
             Assert.IsTrue(s.Screen.IsAwaitingLeave);
             Assert.IsTrue(s.Screen.LeaveCompletedVillage(), "복구 완료 연출 끝 → 마을 데이터 삭제");
         }

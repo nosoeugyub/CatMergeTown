@@ -49,6 +49,7 @@ namespace CatMergeTown.Tests
             _time = new GameTimeService(_timeConfig, false, _clock, new MemoryTimeStateStore()); // 배율 1
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자 = 목공소(carp) 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
 
             _board = BoardSetup.CreateForVillage(_db, Village1);
@@ -92,7 +93,8 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(10, _db.GetCapacity(g), g.GenId);
                 Assert.AreEqual(180, _db.GetCooldownSec(g), g.GenId);
             }
-            Assert.AreEqual(ToolBox, _db.GetOrder(Village1, 3).UnlockGen);
+            Assert.AreEqual(ToolBox, _db.Homes.Get(Village1, "carp").GenId, "12-04: 공구 상자는 섬 홈 목공소를 고치면 생긴다");
+            Assert.IsTrue(_db.GetOrders(Village1).All(o => string.IsNullOrEmpty(o.UnlockGen)), "주문으로 여는 생산기 없음");
         }
 
         [Test]
@@ -285,12 +287,13 @@ namespace CatMergeTown.Tests
 
             Assert.IsNull(_gen.OnOrderCompleted(1));
             Assert.IsNull(_gen.OnOrderCompleted(2));
+            Assert.IsNull(_gen.OnOrderCompleted(3), "12-04: 주문으로는 열리지 않는다");
             Assert.IsFalse(_gen.IsUnlocked(ToolBox));
             Assert.IsFalse(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
 
             string unlocked = null;
             _gen.Unlocked += id => unlocked = id;
-            Assert.AreEqual(ToolBox, _gen.OnOrderCompleted(3));
+            Assert.IsTrue(_gen.Unlock(ToolBox), "섬 홈 목공소 수리");
             Assert.AreEqual(ToolBox, unlocked);
             Assert.IsTrue(_gen.IsUnlocked(ToolBox));
             Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
@@ -303,7 +306,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(new ItemRef("B", 1), produced);
             Assert.AreEqual(energy - 1, _energy.Current);
 
-            Assert.IsNull(_gen.OnOrderCompleted(3), "두 번 해금하지 않음");
+            Assert.IsFalse(_gen.Unlock(ToolBox), "두 번 해금하지 않음");
             Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
         }
 
@@ -317,7 +320,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(ProduceResult.Locked, _gen.Tap(ToolBox));
             Assert.AreEqual(energy, _energy.Current);
 
-            _gen.OnOrderCompleted(3);
+            _gen.Unlock(ToolBox); // 섬 홈 목공소 수리
             Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox), "중복 배치 없음");
             Assert.AreEqual(ProduceResult.Produced, _gen.Tap(ToolBox));
         }
@@ -326,7 +329,7 @@ namespace CatMergeTown.Tests
         public void ToolBox_UnlockedWhileBoardFull_PlacedWhenCellFrees()
         {
             FillBoard();
-            _gen.OnOrderCompleted(3);
+            _gen.Unlock(ToolBox); // 섬 홈 목공소 수리
             Assert.IsTrue(_gen.IsUnlocked(ToolBox));
             Assert.IsFalse(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
 
@@ -341,7 +344,7 @@ namespace CatMergeTown.Tests
         public void State_SavedAndRestored_CooldownContinuesWhileClosed()
         {
             for (int i = 0; i < 10; i++) _gen.Tap(WheatBasket);
-            _gen.OnOrderCompleted(3);
+            _gen.Unlock(ToolBox); // 섬 홈 목공소 수리
             _gen.Tap(ToolBox);
             _gen.Dispose();
 

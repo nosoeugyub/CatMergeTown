@@ -56,6 +56,7 @@ namespace CatMergeTown.Tests
             _time = new GameTimeService(_timeConfig, false, new FakeClock(), new MemoryTimeStateStore());
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
 
             _board = BoardSetup.CreateForVillage(_db, Village1);
@@ -296,7 +297,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void CooldownAd_WatchedToEnd_RefillsOnlyThatGenerator()
         {
-            _gen.OnOrderCompleted(3); // 공구 상자 해금
+            _gen.Unlock(ToolBox); // 공구 상자 해금 (섬 홈 목공소)
             Assert.AreEqual(ProduceResult.Produced, _gen.Tap(ToolBox));
             Assert.AreEqual(ProduceResult.Produced, _gen.Tap(ToolBox));
             ExhaustWheatBasket();
