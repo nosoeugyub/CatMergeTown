@@ -38,7 +38,7 @@ namespace CatMergeTown.UI
             var t = go.GetComponent<TextMeshProUGUI>();
             if (t == null) t = go.AddComponent<TextMeshProUGUI>();
             Apply(t);
-            size = Mathf.Clamp(size, TextFitConfig.StandardMin, StandardMax()); // 규격: 자동 크기 18~32
+            size = Mathf.Clamp(Mathf.Round(size * Scale()), TextFitConfig.StandardMin, StandardMax()); // 규격 18~32 × 전체 배율 (12-05)
             t.text = text ?? "";
             t.fontSize = size;
             t.color = color;
@@ -61,18 +61,18 @@ namespace CatMergeTown.UI
         {
             if (t == null) return;
             var config = TextFitConfig.Active;
-            float max = t.enableAutoSizing ? t.fontSizeMax : t.fontSize;
+            float max = t.enableAutoSizing ? t.fontSizeMax : t.fontSize; // Add 로 만든 글자는 이미 배율이 들어 있다
             float min = config != null ? config.DefaultMinFor(max) : max;
             if (config != null && config.TryGetRule(slot, out var rule))
             {
-                if (rule.max > 0f) max = rule.max;
+                if (rule.max > 0f) max = Mathf.Round(rule.max * Scale());
                 min = rule.min;
                 if (rule.padding > 0f) t.margin = Vector4.one * rule.padding;
             }
-            SetAutoSize(t, min, max);
-            // 12-04 T-111: 대화·안내 칸 규칙만 규격 최대(32)를 넘을 수 있다 (TextFitConfig.DialogueMaxSize 까지)
+            ApplyAutoSize(t, min, max);
+            // 12-04 T-111: 대화·안내 칸 규칙만 규격 최대(32)를 넘을 수 있다 (TextFitConfig.DialogueMaxSize × 배율까지)
             if ((slot == TextSlots.DialogueLine || slot == TextSlots.TutorialText) && max > t.fontSizeMax)
-                t.fontSizeMax = Mathf.Min(max, TextFitConfig.DialogueMaxSize);
+                t.fontSizeMax = Mathf.Min(max, Mathf.Round(TextFitConfig.DialogueMaxSize * Scale()));
             t.fontSize = t.fontSizeMax;
         }
 
@@ -112,19 +112,31 @@ namespace CatMergeTown.UI
         public static void SetAutoSize(TMP_Text t, float min, float max)
         {
             if (t == null) return;
+            ApplyAutoSize(t, min, Mathf.Round(max * Scale())); // 코드에 적힌 최대는 배율 전 값 (12-05)
+        }
+
+        private static void ApplyAutoSize(TMP_Text t, float min, float max)
+        {
             var config = TextFitConfig.Active;
             float floor = config != null ? config.readableMinSize : TextFitConfig.StandardMin;
-            max = Mathf.Clamp(max, floor, StandardMax()); // 규격: 어떤 칸도 32 를 넘지 않는다
+            max = Mathf.Clamp(max, floor, StandardMax()); // 규격: 어떤 칸도 32 × 배율을 넘지 않는다
             t.enableAutoSizing = true;
             t.fontSizeMin = Mathf.Clamp(min, floor, max);
             t.fontSizeMax = max;
         }
 
-        /// <summary>규격 최대 글자 크기 (TextFitConfig.standardMaxSize, 기본 32).</summary>
+        /// <summary>규격 최대 글자 크기 × 전체 배율 (기본 32 × 1.2 = 38).</summary>
         public static float StandardMax()
         {
             var c = TextFitConfig.Active;
-            return c != null ? c.standardMaxSize : TextFitConfig.StandardMax;
+            return c != null ? c.ScaledMax : Mathf.Round(TextFitConfig.StandardMax * TextFitConfig.DefaultFontScale);
+        }
+
+        /// <summary>전체 글자 배율 (12-05, TextFitConfig.fontScale).</summary>
+        public static float Scale()
+        {
+            var c = TextFitConfig.Active;
+            return c != null ? Mathf.Max(1f, c.fontScale) : TextFitConfig.DefaultFontScale;
         }
 
         /// <summary>넘치는 줄은 잘라낸다 (예전 VerticalWrapMode.Truncate).</summary>

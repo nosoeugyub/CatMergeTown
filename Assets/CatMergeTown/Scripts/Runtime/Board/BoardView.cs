@@ -304,7 +304,7 @@ namespace CatMergeTown.Board
                     rt.offsetMin = rt.offsetMax = Vector2.zero;
                     var t = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
                     t.text = "잠김";
-                    t.fontSize = 20;
+                    t.fontSize = Mathf.Round(20f * CmtText.Scale());
                     t.alignment = TMPro.TextAlignmentOptions.Center;
                     t.color = new Color(1f, 0.92f, 0.75f, 0.85f);
                     t.raycastTarget = false;

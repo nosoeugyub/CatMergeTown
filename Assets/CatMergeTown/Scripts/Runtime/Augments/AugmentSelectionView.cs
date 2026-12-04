@@ -706,6 +706,7 @@ namespace CatMergeTown.Augments
             cv.Orders = AdUi.Text(AdUi.Rect("Orders", cv.Root, new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.24f)), "", 26, SubTextColor);
             cv.LockNote = AdUi.Text(AdUi.Rect("LockNote", cv.Root, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.13f)), "", 24, LockNoteColor);
             cv.LockNote.fontStyle = FontStyles.Bold;
+            cv.LockNote.margin = new Vector4(TextFitConfig.BoldInkPadding, 0f, TextFitConfig.BoldInkPadding, 0f); // 굵은 글자 획이 칸 밖으로 나가지 않게 (글자 1.2배)
             return cv;
         }
     }

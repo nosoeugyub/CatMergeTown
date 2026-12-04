@@ -50,6 +50,12 @@ namespace CatMergeTown.UI
         /// <summary>규격 글자 크기 범위 (README_ResourceSpec §9).</summary>
         public const float StandardMin = 18f, StandardMax = 32f;
 
+        [Tooltip("12-05 성엽님: 게임 전체 글자를 키운다. 정한 크기·칸별 최대·규격 최대(32)에 곱한다. 최소(readableMinSize)는 그대로라 칸이 좁으면 지금처럼 줄어든다")]
+        [Range(1f, 1.5f)] public float fontScale = DefaultFontScale;
+
+        /// <summary>전체 글자 배율 기본값 (12-05: 1.2배).</summary>
+        public const float DefaultFontScale = 1.2f;
+
         [Tooltip("칸별 규칙이 없을 때 최소 크기 = 정한 크기 × 이 비율 (readableMinSize 보다 작으면 readableMinSize)")]
         [Range(0.3f, 1f)] public float defaultMinRatio = 0.6f;
 
@@ -83,7 +89,7 @@ namespace CatMergeTown.UI
         /// <summary>칸별 규칙이 없을 때의 최소 크기.</summary>
         public float DefaultMinFor(float size)
         {
-            size = Mathf.Min(size, standardMaxSize);
+            size = Mathf.Min(size, ScaledMax);
             float min = Mathf.Max(readableMinSize, Mathf.Round(size * defaultMinRatio));
             return Mathf.Min(size, min);
         }
@@ -101,11 +107,14 @@ namespace CatMergeTown.UI
             return false;
         }
 
-        /// <summary>대화·안내 글자 최대 (12-04 T-111: 규격 최대 32 의 예외, 폰에서 읽기 편하게).</summary>
+        /// <summary>규격 최대 × 전체 배율 (기본 32 × 1.2 ≈ 38).</summary>
+        public float ScaledMax => Mathf.Round(standardMaxSize * Mathf.Max(1f, fontScale));
+
+        /// <summary>대화·안내 글자 최대 (12-04 T-111: 규격 최대 32 의 예외, 폰에서 읽기 편하게). 전체 배율은 따로 곱한다.</summary>
         public const float DialogueMaxSize = 44f;
 
         /// <summary>굵은 글씨 칸의 기본 안쪽 여백 (캔버스 단위).</summary>
-        public const float BoldInkPadding = 4f;
+        public const float BoldInkPadding = 6f; // 12-05: 글자 1.2배 → 굵은 글자 그림이 더 넓게 삐져나와 4 → 6
 
         /// <summary>
         /// 칸별 기본 규칙. 예전 코드에 흩어져 있던 자동 크기 값(8·10·16 등)을 모았고,

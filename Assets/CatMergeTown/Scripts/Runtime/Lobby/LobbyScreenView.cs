@@ -915,6 +915,7 @@ namespace CatMergeTown.Lobby
                 CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
                 _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 30, new Color(0.3f, 0.2f, 0.15f));
                 _bubbleText.fontStyle = FontStyles.Bold;
+                _bubbleText.margin = Vector4.one * TextFitConfig.BoldInkPadding; // 굵은 글자가 칸 끝을 넘지 않게
             }
             else
             {

@@ -250,12 +250,12 @@ namespace CatMergeTown.Tests
             _cleanup.Add(go);
             var t = CmtText.Add(go, "모카", 28, Color.black);
             Assert.IsTrue(t.enableAutoSizing, "모든 글자는 자동 크기로 칸에 맞춘다");
-            Assert.AreEqual(28f, t.fontSizeMax, 0.01f, "정한 크기 = 최대");
+            Assert.AreEqual(Mathf.Round(28f * CmtText.Scale()), t.fontSizeMax, 0.01f, "정한 크기 × 전체 배율(12-05, 1.2) = 최대");
             Assert.GreaterOrEqual(t.fontSizeMin, config.readableMinSize);
 
-            // 규격(README_ResourceSpec §9): 자동 크기 18~32 — 더 크게 정해도 32 로 자른다
+            // 규격(README_ResourceSpec §9): 자동 크기 18~32 × 전체 배율 — 더 크게 정해도 38 로 자른다 (12-05)
             var big = CmtText.Add(go, "모카", 40, Color.black);
-            Assert.AreEqual(32f, big.fontSizeMax, 0.01f, "규격 최대 32");
+            Assert.AreEqual(38f, big.fontSizeMax, 0.01f, "규격 최대 32 × 1.2");
             Assert.AreEqual(18f, config.readableMinSize, 0.01f, "규격 최소 18");
             foreach (var r in config.rules)
             {
@@ -268,7 +268,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(config.TryGetRule(TextSlots.BoardPieceLabel, out var rule));
             CmtText.Fit(t, TextSlots.BoardPieceLabel);
             Assert.AreEqual(rule.min, t.fontSizeMin, 0.01f);
-            Assert.AreEqual(rule.max, t.fontSizeMax, 0.01f);
+            Assert.AreEqual(Mathf.Min(Mathf.Round(rule.max * CmtText.Scale()), CmtText.StandardMax()), t.fontSizeMax, 0.01f);
 
             CmtText.SetAutoSize(t, 8f, 40f);
             Assert.GreaterOrEqual(t.fontSizeMin, config.readableMinSize, "예전 도우미로 작은 최소를 넣어도 바닥값 아래로 내려가지 않는다");
