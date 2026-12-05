@@ -40,7 +40,7 @@ namespace CatMergeTown.Data
         [Range(2, 8)] public int villageInventoryBase = 4;
 
         [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
-        [Range(1, 3)] public int openOrdersMax = 2;
+        [Range(1, 3)] public int openOrdersMax = 3; // 12-05: 손님 최대 3명 (성엽님 요청)
 
         [Tooltip("마을 시작 시 열리는 필수 주문 수 (레벨 §2: 마을 1은 주문 1만 열리고 주문 2부터 동시 2개). open_orders_max 를 넘지 않는다")]
         [Range(1, 3)] public int openOrdersAtVillageStart = 1;

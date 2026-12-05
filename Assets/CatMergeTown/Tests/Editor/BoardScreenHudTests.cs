@@ -139,17 +139,16 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, panel.Cards.Count(c => c.Root.activeSelf), "마을 1 시작은 주문 1만");
 
             var card = panel.Cards[0];
-            Assert.IsFalse(card.Slots[0].CheckMark.activeSelf, "보드에 밀가루가 없으면 체크 없음");
             Assert.IsFalse(card.DeliverButton.interactable);
 
             Put(Flour); // 보드 변경 → 즉시 갱신
-            Assert.IsTrue(card.Slots[0].CheckMark.activeSelf, "보드에 있음 체크");
+            Assert.IsNull(card.Slots[0].Root.transform.Find("Check"), "12-05: 재료 그림 위 초록 체크 없음");
             Assert.IsTrue(card.DeliverButton.interactable, "납품 버튼 켜짐");
 
             Assert.AreEqual(DeliverResult.Delivered, panel.Deliver(0));
             var shown = panel.Shown.Select(c => c.OrderNo).ToArray();
             CollectionAssert.AreEqual(controller.Orders.OpenOrders.Select(o => o.OrderNo).ToArray(), shown);
-            Assert.AreEqual(2, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 2개");
+            Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 최대 (12-05: 3명)");
 
             // 모든 경로에서 최대 2개를 넘지 않는다
             for (int n = 0; n < 12; n++) // 주문은 계속 나온다 (12-04) → 두 바퀴
@@ -210,13 +209,13 @@ namespace CatMergeTown.Tests
             var genPiece = _board.Pieces().First(p => p.Value.IsGenerator && p.Value.GenId == WheatBasket).Value;
             Assert.IsTrue(overlay.Badges.TryGetValue(genPiece.Id, out var badge), "생산기 조각에 상태 띠");
             int capacity = gen.GetCapacity(WheatBasket);
-            Assert.AreEqual(capacity.ToString(), badge.Label.text, "남은 생산량");
+            Assert.AreEqual($"{capacity}/{capacity}", badge.Label.text, "남은 생산량/최대 (12-05)");
             Assert.IsFalse(badge.Clock.gameObject.activeSelf);
             Assert.AreEqual(1, overlay.Badges.Count, "아이템 조각에는 붙지 않는다");
 
             Assert.AreEqual(ProduceResult.Produced, gen.Tap(WheatBasket));
             overlay.Refresh();
-            Assert.AreEqual((capacity - 1).ToString(), badge.Label.text, "생산하면 바로 줄어든다");
+            Assert.AreEqual($"{capacity - 1}/{capacity}", badge.Label.text, "생산하면 바로 줄어든다");
 
             while (!gen.IsCoolingDown(WheatBasket)) Assert.AreEqual(ProduceResult.Produced, gen.Tap(WheatBasket));
             overlay.Refresh();
@@ -231,7 +230,7 @@ namespace CatMergeTown.Tests
             _now += cooldown;
             overlay.Refresh();
             Assert.IsFalse(badge.Clock.gameObject.activeSelf, "쿨타임이 끝나면 시계 사라짐");
-            Assert.AreEqual(capacity.ToString(), badge.Label.text);
+            Assert.AreEqual($"{capacity}/{capacity}", badge.Label.text);
         }
 
         // ───────── 화면 배치 ─────────

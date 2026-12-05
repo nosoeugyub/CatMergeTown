@@ -334,9 +334,7 @@ namespace CatMergeTown.Tests
             Put(s.Board.Model, new ItemRef("A", 2)); // 주문 1: 밀가루 ×1
             button.onClick.Invoke();
             AssertOnly(Flush(), SfxEvent.Deliver);
-            Assert.AreEqual(1, d.Fx.SpawnCount(FxEvent.Deliver), "납품 시 주민 반응 이펙트");
-            Assert.AreSame(s.Controller.OrderPanel.transform, d.Fx.Active[d.Fx.Active.Count - 1].Root.parent,
-                "대사 창이 없으면 주문 패널 위");
+            Assert.AreEqual(0, d.Fx.SpawnCount(FxEvent.Deliver), "12-05: 납품 하트 이펙트 없음");
         }
 
         [Test]

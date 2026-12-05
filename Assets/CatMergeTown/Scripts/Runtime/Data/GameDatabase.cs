@@ -175,6 +175,11 @@ namespace CatMergeTown.Data
                     else AddFormatIssue(t, r, "board_layout", $"'{token}' 는 gen_id 또는 gen_id@x,y 형식이 아니다");
                 }
                 v.StartItems = ReadItemCounts(t, r, "start_items");
+                foreach (var token in SplitList(r.Get("lock_keys")))
+                {
+                    if (LockKey.TryParse(token, out var k)) v.LockKeys.Add(k);
+                    else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+                }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);

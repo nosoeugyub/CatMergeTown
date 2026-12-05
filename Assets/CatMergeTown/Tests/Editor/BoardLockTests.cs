@@ -111,5 +111,70 @@ namespace CatMergeTown.Tests
             save.GetVillage("V01").hasLocks = false; // 12-04 이전 저장본
             Assert.AreEqual(0, save.RestoreBoard(_db, "V01").LockedCount, "옛 저장본은 막지 않는다");
         }
+
+        // ───────── 12-05 잠긴 칸 레벨디자인: 봉인 아이템 칸 + 안개 칸 ─────────
+
+        [TestCase("V01", "A")]
+        [TestCase("V02", "C")]
+        public void Village_HasSealedItemCells_InLockedRows(string village, string chain)
+        {
+            var board = BoardSetup.CreateForVillage(_db, village);
+            var sealedCells = board.SealedCells().ToList();
+            Assert.AreEqual(5, sealedCells.Count, "봉인 아이템 칸 5개 (첫 줄 3 + 맨 아래 줄 2)");
+            Assert.IsTrue(sealedCells.All(kv => kv.Key.y >= 5 && board.IsLocked(kv.Key)), "잠긴 줄 안");
+            Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "그 마을 체인 1~3단계");
+            Assert.AreEqual(14, board.LockedCount, "나머지 9칸은 안개 칸");
+        }
+
+        [Test]
+        public void SealedCell_OpensOnlyByMergingSameItem_AndOpensFogAround()
+        {
+            var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };
+            Assert.IsTrue(board.Seal(V(1, 5), new ItemRef("A", 1)));
+            Assert.IsTrue(board.Lock(V(0, 5)));
+            Assert.IsTrue(board.Lock(V(1, 6)));
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 2)), V(1, 3));
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(2, 3));
+
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(1, 3), V(1, 5)), "다른 아이템은 못 연다");
+            Assert.IsTrue(board.IsLocked(V(1, 5)));
+
+            // 옆 칸 머지로는 봉인 칸이 열리지 않는다
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(1, 4));
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(0, 4));
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(0, 4), V(1, 4)));
+            Assert.IsTrue(board.IsLocked(V(1, 5)), "봉인 칸은 옆 머지로 안 열림");
+
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(2, 3), V(1, 5)), "같은 아이템 → 머지");
+            Assert.IsFalse(board.IsLocked(V(1, 5)));
+            Assert.AreEqual(new ItemRef("A", 2), board.Get(V(1, 5)).Item, "한 단계 위 아이템이 그 칸에");
+            Assert.IsNull(board.Get(V(2, 3)), "끌어온 아이템은 없어진다");
+            Assert.IsFalse(board.IsLocked(V(0, 5)), "옆 안개 칸도 열림");
+            Assert.IsFalse(board.IsLocked(V(1, 6)), "아래 안개 칸도 열림");
+            Assert.IsFalse(board.TryGetKey(V(1, 5), out _));
+        }
+
+        [Test]
+        public void SealedCells_SavedAndRestored()
+        {
+            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var save = new GameSaveService(new MemorySaveStorage());
+            save.SaveBoard("V01", board);
+            var restored = save.RestoreBoard(_db, "V01");
+            CollectionAssert.AreEquivalent(board.SealedCells().ToList(), restored.SealedCells().ToList());
+            Assert.AreEqual(board.LockedCount, restored.LockedCount);
+        }
+
+        [Test]
+        public void LockedGeneratorMessage_NamesBuilding()
+        {
+            var homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
+            Assert.AreEqual("목공소를 복구하세요", homes.LockedGeneratorMessage("V01", "tool_box"));
+            Assert.AreEqual("재봉소를 복구하세요", homes.LockedGeneratorMessage("V02", "yarn"));
+            Assert.AreEqual("섬 홈에서 건물을 복구하세요", homes.LockedGeneratorMessage("V01", "nope"));
+            Assert.AreEqual("을", KoreanJosa.EulReul("선장집"));
+            Assert.AreEqual("을", KoreanJosa.EulReul("광장 우물"), "받침 ㄹ → 을");
+            Assert.AreEqual("를", KoreanJosa.EulReul("빵집 모카네"), "받침 없음 → 를");
+        }
     }
 }

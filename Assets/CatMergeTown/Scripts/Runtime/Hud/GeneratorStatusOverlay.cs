@@ -19,6 +19,7 @@ namespace CatMergeTown.Hud
     public class GeneratorStatusOverlay : MonoBehaviour
     {
         public const string BadgeObjectName = "GeneratorStatus";
+        public const string LockDimObjectName = "GeneratorLockDim";
 
         [SerializeField] private BoardScreenLayoutConfig layout;
 
@@ -28,6 +29,8 @@ namespace CatMergeTown.Hud
         [Header("임시 표시 (아트 연결 전)")]
         [SerializeField] private Color badgeColor = new Color(0f, 0f, 0f, 0.6f);
         [SerializeField] private Color cooldownBadgeColor = new Color(0.15f, 0.25f, 0.5f, 0.8f);
+        [SerializeField] private Color lockedBadgeColor = new Color(0.35f, 0.3f, 0.28f, 0.9f);
+        [SerializeField] private Color lockDimColor = new Color(0.2f, 0.17f, 0.15f, 0.55f);
         [SerializeField] private Color clockFallbackColor = new Color(1f, 1f, 1f, 0.9f);
 
         /// <summary>생산기 조각 1개의 상태 띠.</summary>
@@ -37,6 +40,7 @@ namespace CatMergeTown.Hud
             public Image Background;
             public Image Clock;
             public TMP_Text Label;
+            public Image LockDim;
         }
 
         private BoardView _view;
@@ -107,7 +111,8 @@ namespace CatMergeTown.Hud
         {
             badge.Root.gameObject.SetActive(hasService);
             if (!hasService) return;
-            badge.Background.color = status.IsCoolingDown ? cooldownBadgeColor : badgeColor;
+            badge.Background.color = status.IsLocked ? lockedBadgeColor : status.IsCoolingDown ? cooldownBadgeColor : badgeColor;
+            if (badge.LockDim != null) badge.LockDim.gameObject.SetActive(status.IsLocked); // 12-05: 잠긴 생산기는 어둡게
             badge.Clock.gameObject.SetActive(status.ShowClock);
             var lrt = badge.Label.rectTransform;
             lrt.anchorMin = new Vector2(status.ShowClock ? 0.36f : 0f, 0f);
@@ -122,6 +127,12 @@ namespace CatMergeTown.Hud
             var root = AdUi.Rect(BadgeObjectName, piece, new Vector2(0f, 0f), new Vector2(1f, h));
             root.SetAsLastSibling();
             var badge = new Badge { Root = root };
+            // 12-05: 잠긴 생산기 덮개 (조각 전체를 어둡게). 상태 띠보다 아래(먼저) 그린다
+            var dim = AdUi.Rect(LockDimObjectName, piece, Vector2.zero, Vector2.one);
+            dim.SetSiblingIndex(root.GetSiblingIndex());
+            badge.LockDim = CmtImage.CreateSolidImage(dim, lockDimColor); // 잠금 덮개 (반투명 단색)
+            badge.LockDim.raycastTarget = false;
+            dim.gameObject.SetActive(false);
             badge.Background = CmtImage.CreateSolidImage(root, badgeColor); // 상태 띠 (쿨타임이면 색이 바뀌는 단색)
             badge.Background.raycastTarget = false; // 생산기 탭·드래그를 막지 않는다
 

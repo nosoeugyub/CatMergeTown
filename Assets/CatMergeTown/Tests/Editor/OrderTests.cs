@@ -32,6 +32,7 @@ namespace CatMergeTown.Tests
         public void SetUp()
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
+            _config.openOrdersMax = 2; // 주문 진행 규칙은 2개 기준으로 검사 (실제 값 3 은 LevelDataTests·BoardScreenHudTests)
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
             _board = new BoardModel(_config.BoardSize);

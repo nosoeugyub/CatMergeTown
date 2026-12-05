@@ -179,6 +179,12 @@ namespace CatMergeTown.Data
         public int LockedRows;
 
         /// <summary>
+        /// 봉인 아이템 칸 (12-05 잠긴 칸 레벨디자인, villages.csv lock_keys "x,y=체인:단계;…"). 같은 아이템을 머지해야 열린다.
+        /// 나머지 잠긴 칸은 안개 칸 (옆 칸에서 머지하면 열린다).
+        /// </summary>
+        public List<LockKey> LockKeys = new List<LockKey>();
+
+        /// <summary>
         /// 입장 증강 화면 미리보기의 대표 주문 번호 (컨셉 §2, 레벨 §2 "대표 주문 = 주문 4·6"). 표기 = "4;6".
         /// 열이 없거나 비면 빈 목록 (미리보기에 대표 주문을 표시하지 않는다).
         /// </summary>
@@ -287,5 +293,34 @@ namespace CatMergeTown.Data
 
         public AugmentBranch Branch =>
             EffectTypes.TryGetBranch(EffectType, out var b) ? b : AugmentBranch.Efficiency;
+    }
+
+    /// <summary>봉인 아이템 칸 하나 (12-05). 좌표는 BoardModel 기준 (y=0 이 맨 위 줄).</summary>
+    public readonly struct LockKey
+    {
+        public readonly int X;
+        public readonly int Y;
+        public readonly ItemRef Item;
+
+        public LockKey(int x, int y, ItemRef item)
+        {
+            X = x;
+            Y = y;
+            Item = item;
+        }
+
+        /// <summary>"x,y=A:1"</summary>
+        public static bool TryParse(string token, out LockKey key)
+        {
+            key = default;
+            if (string.IsNullOrEmpty(token)) return false;
+            int eq = token.IndexOf('=');
+            if (eq <= 0) return false;
+            var xy = token.Substring(0, eq).Split(',');
+            if (xy.Length != 2 || !int.TryParse(xy[0].Trim(), out int x) || !int.TryParse(xy[1].Trim(), out int y)) return false;
+            if (!ItemRef.TryParse(token.Substring(eq + 1).Trim(), out var item)) return false;
+            key = new LockKey(x, y, item);
+            return true;
+        }
     }
 }

@@ -1,21 +1,21 @@
-village_id,task_id,cost,requires,role,resident,gen_id,note
-V01,roof,20,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
-V01,crates,8,roof,,,,
-V01,plaza,10,roof,,,,
-V01,carp,25,crates,augment,N03,tool_box,목공소 = 증강 + 목수 N03 이사 + 공구 상자
-V01,garden,10,plaza,,,,
-V01,hall,25,plaza,augment,N04,,마을 회관 = 증강 + 촌장 N04 이사
-V01,boat,14,carp,,,,
-V01,moka,14,garden,,,,
-V01,pier,14,boat,,,,
-V01,capt,35,pier;hall;moka,unlock,,,선장집 = 가장 비싼 건물 → 마을 2 해금
-V02,apple,20,,,,,
-V02,well,10,apple,,,,
-V02,cart,8,apple,,,,
-V02,sew,25,cart,augment,N06,yarn,재봉소 = 증강 + 재봉사 N06 이사 + 실타래
-V02,tree,14,well,,,,
-V02,post,25,tree,augment,N07,,우체국 = 증강 + 집배원 N07 이사
-V02,scare,12,sew,,,,
-V02,rock,10,tree,,,,
-V02,barn,16,scare,,,,
-V02,chief,35,post;barn;rock,unlock,,,촌장 집 = 가장 비싼 건물 → 다음 마을 해금
+village_id,task_id,name,cost,requires,role,resident,gen_id,note
+V01,roof,빵집,20,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
+V01,crates,빵 상자,8,roof,,,,
+V01,plaza,광장,10,roof,,,,
+V01,carp,목공소,25,crates,augment,N03,tool_box,목공소 = 증강 + 목수 N03 이사 + 공구 상자
+V01,garden,꽃밭,10,plaza,,,,
+V01,hall,마을 회관,25,plaza,augment,N04,,마을 회관 = 증강 + 촌장 N04 이사
+V01,boat,돛단배,14,carp,,,,
+V01,moka,모카네,14,garden,,,,
+V01,pier,부두,14,boat,,,,
+V01,capt,선장집,35,pier;hall;moka,unlock,,,선장집 = 가장 비싼 건물 → 마을 2 해금
+V02,apple,사과 할멈 집,20,,,,,
+V02,well,광장 우물,10,apple,,,,
+V02,cart,주스 수레,8,apple,,,,
+V02,sew,재봉소,25,cart,augment,N06,yarn,재봉소 = 증강 + 재봉사 N06 이사 + 실타래
+V02,tree,그네 나무,14,well,,,,
+V02,post,우체국,25,tree,augment,N07,,우체국 = 증강 + 집배원 N07 이사
+V02,scare,허수아비 밭,12,sew,,,,
+V02,rock,막힌 길,10,tree,,,,
+V02,barn,헛간,16,scare,,,,
+V02,chief,언덕 촌장 집,35,post;barn;rock,unlock,,,촌장 집 = 가장 비싼 건물 → 다음 마을 해금

@@ -25,6 +25,10 @@ namespace CatMergeTown.Data
         public int Line;
         public string VillageId;
         public string TaskId;
+
+        /// <summary>건물 이름 (12-05: 잠긴 생산기 안내 "목공소를 복구하세요").</summary>
+        public string Name;
+
         public int Cost;
 
         /// <summary>먼저 고쳐야 하는 과제 (모두). 비면 처음부터 열린다 — A 를 고치면 B·C 가 열리는 노드 구조 (T-107).</summary>
@@ -84,6 +88,18 @@ namespace CatMergeTown.Data
             Rows.Where(r => r.VillageId == villageId && !string.IsNullOrEmpty(r.GenId) && done != null && done.Contains(r.TaskId))
                 .Select(r => r.GenId).ToList();
 
+        /// <summary>생산기를 여는 건물 (없으면 null).</summary>
+        public HomeTaskRow HouseOfGenerator(string villageId, string genId) =>
+            string.IsNullOrEmpty(genId) ? null : Rows.FirstOrDefault(r => r.VillageId == villageId && r.GenId == genId);
+
+        /// <summary>잠긴 생산기를 눌렀을 때 안내 (12-05): "목공소를 복구하세요". 건물을 모르면 "섬 홈에서 건물을 복구하세요".</summary>
+        public string LockedGeneratorMessage(string villageId, string genId)
+        {
+            var row = HouseOfGenerator(villageId, genId);
+            string name = row != null && !string.IsNullOrEmpty(row.Name) ? row.Name : null;
+            return name == null ? "섬 홈에서 건물을 복구하세요" : $"{name}{KoreanJosa.EulReul(name)} 복구하세요";
+        }
+
         /// <summary>집을 고쳐야 생기는 생산기 (처음엔 잠김).</summary>
         public List<string> AllHouseGenerators(string villageId) =>
             Rows.Where(r => r.VillageId == villageId && !string.IsNullOrEmpty(r.GenId)).Select(r => r.GenId).ToList();
@@ -99,6 +115,7 @@ namespace CatMergeTown.Data
                     Line = r.Line,
                     VillageId = r.Get("village_id").Trim(),
                     TaskId = r.Get("task_id").Trim(),
+                    Name = r.Get("name").Trim(),
                     Resident = r.Get("resident").Trim(),
                     GenId = r.Get("gen_id").Trim(),
                 };
@@ -267,6 +284,18 @@ namespace CatMergeTown.Data
             if (!done.Add(taskId)) return false;
             Store.Save(villageId, done);
             return true;
+        }
+    }
+
+    /// <summary>한국어 조사 (받침 있으면 "을", 없으면 "를"). 한글이 아니면 "을(를)".</summary>
+    public static class KoreanJosa
+    {
+        public static string EulReul(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return "를";
+            char c = word[word.Length - 1];
+            if (c < 0xAC00 || c > 0xD7A3) return "을(를)";
+            return (c - 0xAC00) % 28 == 0 ? "를" : "을";
         }
     }
 }

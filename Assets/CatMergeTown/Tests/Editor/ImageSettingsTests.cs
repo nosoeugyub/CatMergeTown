@@ -59,7 +59,7 @@ namespace CatMergeTown.Tests
             (P("NamePlate"), "대사·튜토리얼 이름표 띠"),
             (P(BoardGeneratorController.ToastObjectName), "생산기 안내 바탕 (반투명)"),
             (P(GeneratorStatusOverlay.BadgeObjectName), "생산기 상태 띠 (쿨타임이면 색이 바뀜)"),
-            (P("Check"), "주문 재료 '보드에 있음' 체크 바탕"),
+            (P(GeneratorStatusOverlay.LockDimObjectName), "잠긴 생산기 덮개 (12-05)"),
             (P("Track"), "복구율 막대 트랙 (채움 막대는 그림에 넣지 않음, 규격표 §3)"),
             (P("Track/Fill"), "복구율 막대 채움"),
             (P(CatMergeTownBoardBackgroundSetup.BackgroundObjectName + "/" + BoardBackgroundView.DimObjectName), "보드 배경 위 반투명 덮개"),

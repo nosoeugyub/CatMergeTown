@@ -32,7 +32,7 @@ namespace CatMergeTown.Dialogue
         [SerializeField] private Color silhouetteColor = new Color(0.18f, 0.16f, 0.2f, 0.85f);
         [SerializeField] private Color panelColor = new Color(1f, 0.97f, 0.9f, 0.95f);
         [SerializeField] private int nameFontSize = 34;
-        [SerializeField] private int lineFontSize = 44;
+        [SerializeField] private int lineFontSize = 38; // 12-05 폴리싱
 
         private DialogueDatabase _db;
         private OrderDialogueDirector _director;
@@ -302,7 +302,7 @@ namespace CatMergeTown.Dialogue
             {
                 // 이름표: 대사 상자 맨 왼쪽 위 (가운데 정렬 아님)
                 var plate = NewChild("NamePlate", box, new Vector2(0f, 1f), new Vector2(0f, 1f));
-                var plateImg = CmtImage.CreateSolidImage(plate, new Color(0.77f, 0.38f, 0.24f, 1f)); // 이름표 띠 (단색)
+                var plateImg = CmtImage.CreateSolidImage(plate, DialogueStyle.NamePlateColor); // 이름표 띠 (단색)
                 plateImg.raycastTarget = false;
                 nameText = NewText("Name", plate, nameFontSize, TextAnchor.MiddleCenter, Color.white);
             }
@@ -318,7 +318,7 @@ namespace CatMergeTown.Dialogue
             {
                 // 다음 줄 표시 ▼: 글자 영역 오른쪽 아래 (초상 왼쪽)
                 var markRt = NewChild("AdvanceMark", box, new Vector2(1f, 0f), new Vector2(1f, 0f));
-                var mark = CmtText.Add(markRt.gameObject, "▼", lineFontSize, new Color(0.77f, 0.38f, 0.24f, 1f),
+                var mark = CmtText.Add(markRt.gameObject, "▼", DialogueStyle.MarkSize, DialogueStyle.MarkColor,
                     TextAnchor.MiddleCenter);
                 mark.enableAutoSizing = false;
                 mark.raycastTarget = false;
@@ -329,13 +329,15 @@ namespace CatMergeTown.Dialogue
             // 인스펙터로 연결한 글자도 게임 한글 폰트를 쓴다 (T-051)
             CmtText.Apply(nameText);
             CmtText.Apply(lineText);
+            DialogueStyle.Name(nameText);
+            DialogueStyle.Body(lineText);
             LayoutBottom();
         }
 
         [Header("T-094 대사 상자 배치 (캔버스 단위)")]
         [Tooltip("안전 영역 아래 끝부터 상자 위쪽까지 높이. 상자는 그 아래 화면 끝(제스처 바)까지 늘어난다")]
-        [SerializeField] private float boxHeight = 330f;
-        [SerializeField] private Vector2 namePlateSize = new Vector2(230f, 72f);
+        [SerializeField] private float boxHeight = 300f; // 12-05: 아래 빈 곳이 커 보여 330 → 300
+        [SerializeField] private Vector2 namePlateSize = new Vector2(240f, 76f);
         [SerializeField] private float namePlateLeft = 24f;
         [Tooltip("주민 초상 크기(정사각)와 상자 위로 보이는 높이 (나머지는 상자 뒤로 가려진다)")]
         [SerializeField] private float portraitSize = HalfBodyPortrait.Size; // 반신 규칙 하나 (T-093): 주문 카드 손님·인트로와 같은 크기
@@ -343,7 +345,7 @@ namespace CatMergeTown.Dialogue
         [Tooltip("글자 영역 가로 끝 (상자 너비 비율, 오른쪽은 초상 자리)")]
         [Range(0.4f, 0.95f)] [SerializeField] private float lineAreaRight = 0.64f;
         [Tooltip("다음 줄 표시(▼) 크기")]
-        [SerializeField] private float advanceMarkSize = 48f;
+        [SerializeField] private float advanceMarkSize = 40f;
 
         public const string LineBoxName = "LineBox";
 

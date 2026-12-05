@@ -161,4 +161,37 @@ namespace CatMergeTown.UI
             }
         }
     }
+
+    /// <summary>
+    /// 12-05 대화창 폴리싱: 보드 주민 대사·섬 홈 안내·튜토리얼·사연 창·인트로가 같은 글자 모양을 쓴다.
+    /// 글꼴은 그대로(Noto Sans CJK = 한·일·중·영 글로벌), 본문을 굵게·진한 갈색·줄 간격 넉넉히, 이름표는 같은 주황 띠.
+    /// </summary>
+    public static class DialogueStyle
+    {
+        public static readonly Color BodyColor = new Color(0.29f, 0.18f, 0.11f, 1f);
+        public static readonly Color NamePlateColor = new Color(0.77f, 0.38f, 0.24f, 1f);
+        public static readonly Color MarkColor = new Color(0.77f, 0.38f, 0.24f, 1f);
+        public const float LineSpacing = 10f;
+        public const float NameSize = 34f;
+        public const float MarkSize = 34f;
+
+        /// <summary>대사 본문: 굵게, 진한 갈색, 줄 간격, 굵은 획 여백.</summary>
+        public static void Body(TMP_Text t)
+        {
+            if (t == null) return;
+            t.fontStyle = FontStyles.Bold;
+            t.color = BodyColor;
+            t.lineSpacing = LineSpacing;
+            t.margin = new Vector4(TextFitConfig.BoldInkPadding, 0f, TextFitConfig.BoldInkPadding, 0f);
+        }
+
+        /// <summary>이름표 글자: 굵게, 흰색.</summary>
+        public static void Name(TMP_Text t)
+        {
+            if (t == null) return;
+            t.fontStyle = FontStyles.Bold;
+            t.color = Color.white;
+            t.margin = new Vector4(TextFitConfig.BoldInkPadding, 0f, TextFitConfig.BoldInkPadding, 0f);
+        }
+    }
 }

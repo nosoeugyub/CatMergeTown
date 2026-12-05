@@ -148,6 +148,9 @@ namespace CatMergeTown.Generators
         /// <summary>생산기가 해금됐다 (gen_id).</summary>
         public event Action<string> Unlocked;
 
+        /// <summary>잠긴 생산기를 눌렀다 (12-05: "목공소를 복구하세요" 안내).</summary>
+        public event Action<string> LockedTapped;
+
         /// <summary>상태(남은 생산량·쿨타임·해금)가 바뀌었다.</summary>
         public event Action<string> StateChanged;
 
@@ -260,7 +263,11 @@ namespace CatMergeTown.Generators
         {
             var row = _db.GetGenerator(genId);
             if (row == null || !TryRefresh(genId, out var s)) return ProduceResult.Invalid;
-            if (!s.unlocked) return ProduceResult.Locked;
+            if (!s.unlocked)
+            {
+                LockedTapped?.Invoke(genId);
+                return ProduceResult.Locked;
+            }
 
             if (s.IsCoolingDown || s.remaining <= 0)
             {
@@ -479,7 +486,9 @@ namespace CatMergeTown.Generators
             PlaceUnlockedGenerators();
         }
 
-        /// <summary>해금됐는데 보드에 없는 생산기를 놓는다. 잠긴 생산기는 놓지 않는다.</summary>
+        /// <summary>
+        /// 보드에 없는 생산기를 놓는다. 12-05: 잠긴 생산기도 처음부터 보드에 놓는다 (섬 홈에서 건물을 고치면 잠금이 풀린다).
+        /// </summary>
         private void PlaceUnlockedGenerators()
         {
             if (_placing) return;
@@ -488,7 +497,7 @@ namespace CatMergeTown.Generators
             {
                 foreach (var id in _order)
                 {
-                    if (!_states[id].unlocked || FindGeneratorCell(id, out _)) continue;
+                    if (FindGeneratorCell(id, out _)) continue;
                     BoardSetup.TryPlaceGenerator(_board, id, out _);
                 }
             }

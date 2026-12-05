@@ -320,7 +320,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(10, c.genCapacity);
             Assert.AreEqual(180, c.genCooldownSec);
             Assert.AreEqual(4, c.villageInventoryBase);
-            Assert.AreEqual(2, c.openOrdersMax);
+            Assert.AreEqual(3, c.openOrdersMax); // 12-05: 손님 최대 3명
             Assert.AreEqual(1, c.rerollPerVillage);
             Assert.AreEqual(2, c.capExtraRecipe);
             Assert.AreEqual(50f, c.capBonusOutputPct);
@@ -338,7 +338,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void HomeTable_UnlockNotMostExpensive_Reported()
         {
-            var csv = ReadTable("homes.csv").Replace("V01,capt,35,", "V01,capt,5,");
+            var csv = ReadTable("homes.csv").Replace("V01,capt,선장집,35,", "V01,capt,선장집,5,");
             var table = HomeTable.FromCsv(Load(), csv);
             Assert.IsTrue(table.Issues.Any(i => i.Message.Contains("V01")), "해금 건물은 가장 비싸야 한다");
         }

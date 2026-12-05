@@ -374,13 +374,7 @@ namespace CatMergeTown.Audio
         {
             RequestSfx(SfxEvent.Deliver);
             CatMergeTown.UI.Haptics.Heavy();
-            // 주민 반응: 감사 대사 창(T-024) 위, 없으면 주문 패널 위.
-            RectTransform target = null;
-            if (screen != null && screen.Dialogue != null && screen.Dialogue.gameObject.activeInHierarchy)
-                target = screen.Dialogue.transform as RectTransform;
-            if (target == null && screen != null && screen.OrderPanel != null)
-                target = screen.OrderPanel.transform as RectTransform;
-            SpawnOnRect(FxEvent.Deliver, target);
+            // 12-05: 납품 뒤 다음 주문이 나올 때 뜨던 하트 이펙트는 뺀다 (성엽님 요청). 효과음·진동만.
         }
 
         private void OnRestoreTransition(RestoreTransition t)

@@ -522,11 +522,13 @@ namespace CatMergeTown.Tutorial
             _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
                 new Color(0.25f, 0.18f, 0.14f, 1f));
             CmtText.Fit(_text, TextSlots.TutorialText);
+            DialogueStyle.Body(_text); // 12-05 대화창 폴리싱
             _text.raycastTarget = false;
 
             var plate = AdUi.Rect("NamePlate", _box, TutorialBoxLayout.NamePlateMin, TutorialBoxLayout.NamePlateMax);
-            CmtImage.CreateSolidImage(plate, new Color(0.45f, 0.3f, 0.22f, 1f)).raycastTarget = false; // 이름표 띠 (단색)
+            CmtImage.CreateSolidImage(plate, DialogueStyle.NamePlateColor).raycastTarget = false; // 이름표 띠 (단색)
             _speaker = AdUi.Text(AdUi.Stretch("Name", plate), "", 30, Color.white);
+            DialogueStyle.Name(_speaker);
             _speaker.raycastTarget = false;
 
             // 다음으로 넘길 수 있다는 표시 ▼ (상자 오른쪽 아래)

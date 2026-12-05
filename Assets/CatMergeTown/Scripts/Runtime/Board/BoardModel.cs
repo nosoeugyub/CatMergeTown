@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.Data;
 using UnityEngine;
 
 namespace CatMergeTown.Board
@@ -33,6 +34,9 @@ namespace CatMergeTown.Board
 
         private readonly BoardPiece[] _cells;
         private readonly bool[] _locked;
+
+        /// <summary>12-05 잠긴 칸 레벨디자인: 봉인 아이템 칸 (index → 열쇠 아이템). 없으면 안개 칸.</summary>
+        private readonly Dictionary<int, ItemRef> _keys = new Dictionary<int, ItemRef>();
         private int _nextId = 1;
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
@@ -175,11 +179,39 @@ namespace CatMergeTown.Board
             return true;
         }
 
+        /// <summary>
+        /// 봉인 아이템 칸으로 잠근다 (12-05): 칸 안에 회색 아이템이 보이고, 같은 아이템을 끌어다 놓아 머지하면 열린다
+        /// (Travel Town·Merge Mansion 방식). 옆 칸 머지로는 열리지 않는다.
+        /// </summary>
+        public bool Seal(Vector2Int cell, ItemRef key)
+        {
+            if (!InBounds(cell) || _cells[Index(cell)] != null) return false;
+            _locked[Index(cell)] = true;
+            _keys[Index(cell)] = key;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>봉인 아이템 칸이면 그 아이템.</summary>
+        public bool TryGetKey(Vector2Int cell, out ItemRef key)
+        {
+            key = default;
+            return InBounds(cell) && _locked[Index(cell)] && _keys.TryGetValue(Index(cell), out key);
+        }
+
+        /// <summary>봉인 아이템 칸 (저장용).</summary>
+        public IEnumerable<KeyValuePair<Vector2Int, ItemRef>> SealedCells()
+        {
+            foreach (var kv in _keys)
+                if (_locked[kv.Key]) yield return new KeyValuePair<Vector2Int, ItemRef>(new Vector2Int(kv.Key % Width, kv.Key / Width), kv.Value);
+        }
+
         /// <summary>잠긴 칸을 연다. 잠겨 있지 않으면 false.</summary>
         public bool Unlock(Vector2Int cell)
         {
             if (!IsLocked(cell)) return false;
             _locked[Index(cell)] = false;
+            _keys.Remove(Index(cell));
             CellUnlocked?.Invoke(cell);
             Changed?.Invoke();
             return true;
@@ -207,7 +239,8 @@ namespace CatMergeTown.Board
         public BoardMoveResult Drop(Vector2Int from, Vector2Int to)
         {
             var piece = Get(from);
-            if (piece == null || !InBounds(to) || from == to || IsLocked(to)) return BoardMoveResult.Returned;
+            if (piece == null || !InBounds(to) || from == to) return BoardMoveResult.Returned;
+            if (IsLocked(to)) return DropOnSealed(from, to, piece);
 
             int fi = Index(from), ti = Index(to);
             var target = _cells[ti];
@@ -218,14 +251,7 @@ namespace CatMergeTown.Board
                 result.Id = _nextId++;
                 _cells[fi] = null;
                 _cells[ti] = result;
-                var opened = new List<Vector2Int>();
-                foreach (var d in Neighbors)
-                {
-                    var n = to + d;
-                    if (!IsLocked(n)) continue;
-                    _locked[Index(n)] = false;
-                    opened.Add(n);
-                }
+                var opened = OpenFogAround(to);
                 Merged?.Invoke(new MergeEvent(from, to, piece, target, result));
                 foreach (var n in opened) CellUnlocked?.Invoke(n);
                 Changed?.Invoke();
@@ -236,6 +262,42 @@ namespace CatMergeTown.Board
             _cells[fi] = target;
             Changed?.Invoke();
             return target == null ? BoardMoveResult.Moved : BoardMoveResult.Swapped;
+        }
+
+        /// <summary>머지한 칸 옆의 안개 칸을 연다 (봉인 아이템 칸은 같은 아이템 머지로만 열린다).</summary>
+        private List<Vector2Int> OpenFogAround(Vector2Int at)
+        {
+            var opened = new List<Vector2Int>();
+            foreach (var d in Neighbors)
+            {
+                var n = at + d;
+                if (!IsLocked(n) || _keys.ContainsKey(Index(n))) continue;
+                _locked[Index(n)] = false;
+                opened.Add(n);
+            }
+            return opened;
+        }
+
+        /// <summary>봉인 아이템 칸에 같은 아이템을 놓으면 머지하며 칸이 열린다 (12-05). 아니면 Returned.</summary>
+        private BoardMoveResult DropOnSealed(Vector2Int from, Vector2Int to, BoardPiece piece)
+        {
+            if (MergeRules == null || !TryGetKey(to, out var key)) return BoardMoveResult.Returned;
+            var sealedPiece = BoardPiece.CreateItem(key);
+            if (!MergeRules.CanMerge(piece, sealedPiece, out var next)) return BoardMoveResult.Returned;
+            var result = BoardPiece.CreateItem(MergeRules.RollResult(next));
+            result.Id = _nextId++;
+            sealedPiece.Id = _nextId++;
+            int ti = Index(to);
+            _cells[Index(from)] = null;
+            _locked[ti] = false;
+            _keys.Remove(ti);
+            _cells[ti] = result;
+            var opened = OpenFogAround(to);
+            Merged?.Invoke(new MergeEvent(from, to, piece, sealedPiece, result));
+            CellUnlocked?.Invoke(to);
+            foreach (var n in opened) CellUnlocked?.Invoke(n);
+            Changed?.Invoke();
+            return BoardMoveResult.Merged;
         }
 
         /// <summary>

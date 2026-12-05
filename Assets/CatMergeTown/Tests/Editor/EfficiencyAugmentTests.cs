@@ -314,7 +314,7 @@ namespace CatMergeTown.Tests
 
             // 해금 전: 오류 없이 잠김, 반환 없음
             Assert.IsFalse(run.Generators.IsUnlocked(ToolBox));
-            Assert.AreEqual(ProduceResult.Invalid, run.Generators.Tap(ToolBox), "보드에 없는 잠긴 생산기");
+            Assert.AreEqual(ProduceResult.Locked, run.Generators.Tap(ToolBox), "12-05: 보드에 있지만 잠긴 생산기");
             CollectionAssert.AreEqual(new[] { "B", "A" }, run.Generators.GetRecipeChains(ToolBox));
             run.Deliver(1);
             run.Deliver(2);

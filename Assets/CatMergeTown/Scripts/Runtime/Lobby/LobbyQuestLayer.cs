@@ -448,11 +448,9 @@ namespace CatMergeTown.Lobby
             MergeButton = mrt.gameObject.AddComponent<Button>();
             MergeButton.targetGraphic = frame;
             MergeButton.onClick.AddListener(() => _lobby.OpenMerge());
-            _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.14f, 0.3f), new Vector2(0.86f, 0.94f)));
+            // 12-05: "머지" 글자 없이 생산기 그림만 (성엽님 폴리싱 요청)
+            _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f)));
             _mergeIcon.raycastTarget = false;
-            var ml = AdUi.Text(AdUi.Rect("Label", mrt, new Vector2(0.06f, 0.04f), new Vector2(0.94f, 0.32f)), "머지", 40, new Color(0.3f, 0.17f, 0.08f));
-            ml.fontStyle = FontStyles.Bold;
-            ml.raycastTarget = false;
             _layer.SetAsLastSibling();
             OnGold(0);
             ApplyInputLock();

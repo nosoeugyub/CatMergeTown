@@ -119,6 +119,7 @@ namespace CatMergeTown.Generators
             Service = new GeneratorService(view.Database, view.Model, Energy, () => GameTime.Now,
                 view.VillageId, StateStore ?? new PlayerPrefsGeneratorStateStore(), _modifiers);
             Service.BoardFull += OnBoardFull;
+            Service.LockedTapped += OnLockedTapped;
             Service.CooldownTapped += OnCooldownTapped;
             Service.EnergyShortage += OnEnergyShortage;
         }
@@ -130,6 +131,7 @@ namespace CatMergeTown.Generators
         {
             if (Service == null) return;
             Service.BoardFull -= OnBoardFull;
+            Service.LockedTapped -= OnLockedTapped;
             Service.CooldownTapped -= OnCooldownTapped;
             Service.EnergyShortage -= OnEnergyShortage;
             Service.Dispose();
@@ -141,10 +143,18 @@ namespace CatMergeTown.Generators
             if (Service == null || piece == null || !piece.IsGenerator) return;
             _lastTapped = piece;
             var result = Service.Tap(piece);
-            if (result == ProduceResult.Locked) Debug.Log($"[CatMergeTown] 잠긴 생산기 탭: {piece.GenId}");
         }
 
         private void OnBoardFull(string message) => ShowToast(message, null);
+
+        /// <summary>12-05: 잠긴 생산기 → "목공소를 복구하세요".</summary>
+        public string LockedMessage(string genId)
+        {
+            var db = _view != null ? _view.Database : null;
+            return db != null && db.Homes != null ? db.Homes.LockedGeneratorMessage(_view.VillageId, genId) : "섬 홈에서 건물을 복구하세요";
+        }
+
+        private void OnLockedTapped(string genId) => ShowToast(LockedMessage(genId), null);
 
         // 에너지 0 팝업(기다리기·광고)은 AdPopupController 가 이 이벤트를 받아 띄운다 (T-017).
         private void OnEnergyShortage(string genId)

@@ -37,6 +37,7 @@ namespace CatMergeTown.Board
 
             Fill(board, db, village, issues);
             LockRows(board, village.LockedRows);
+            SealKeys(board, db, village, issues);
             return board;
         }
 
@@ -48,6 +49,20 @@ namespace CatMergeTown.Board
             for (int y = board.Height - rows; y < board.Height; y++)
                 for (int x = 0; x < board.Width; x++)
                     if (board.Lock(new Vector2Int(x, y))) n++;
+            return n;
+        }
+
+        /// <summary>lock_keys 칸을 봉인 아이템 칸으로 (12-05). 조각이 있는 칸·보드 밖·없는 아이템은 건너뛴다. 봉인한 수.</summary>
+        public static int SealKeys(BoardModel board, GameDatabase db, VillageRow village, List<DataIssue> issues = null)
+        {
+            int n = 0;
+            foreach (var k in village.LockKeys)
+            {
+                var cell = new Vector2Int(k.X, k.Y);
+                if (!db.HasItem(k.Item)) { Report(issues, village.Line, "lock_keys", $"아이템 '{k.Item.ChainId}:{k.Item.Tier}' 가 items.csv 에 없다"); continue; }
+                if (!board.InBounds(cell) || board.Get(cell) != null) { Report(issues, village.Line, "lock_keys", $"'{k.X},{k.Y}' 칸을 봉인할 수 없다 (보드 밖이거나 조각이 있다)"); continue; }
+                if (board.Seal(cell, k.Item)) n++;
+            }
             return n;
         }
 

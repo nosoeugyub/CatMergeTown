@@ -20,7 +20,7 @@ MonoBehaviour:
   genCapacity: 10
   genCooldownSec: 180
   villageInventoryBase: 4
-  openOrdersMax: 2
+  openOrdersMax: 3
   rerollPerVillage: 1
   capExtraRecipe: 2
   capBonusOutputPct: 50

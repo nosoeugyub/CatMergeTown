@@ -58,7 +58,6 @@ namespace CatMergeTown.Hud
             public Image Icon;
             public TMP_Text NameText;
             public TMP_Text CountText;
-            public GameObject CheckMark;
         }
 
         /// <summary>
@@ -223,8 +222,7 @@ namespace CatMergeTown.Hud
             CmtImage.ApplyIcon(slot.Icon, sprite); // 아이템 아이콘: Simple + Preserve Aspect, 없으면 끈다
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
-            slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required);
-            slot.CheckMark.SetActive(req.HasOnBoard);
+            slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required); // 12-05: 재료 그림 위 초록 체크는 뺐다 (개수 글자로 충분)
         }
 
         private static void ApplyPortrait(Card card, Sprite sprite)
@@ -327,6 +325,18 @@ namespace CatMergeTown.Hud
                 rt.anchorMax = new Vector2((float)(i + 1) / n, 1f);
                 rt.offsetMin = new Vector2(8f, 6f);
                 rt.offsetMax = new Vector2(-8f, -6f);
+                // 12-05 손님 3명: 카드가 좁아지면 아이템 판을 카드 너비에 가깝게 넓힌다 (2명일 때는 그대로)
+                float side = n >= 3 ? 0.06f : 0.22f;
+                if (rt.Find("Plate") is RectTransform plate)
+                {
+                    plate.anchorMin = new Vector2(side, 0f);
+                    plate.anchorMax = new Vector2(1f - side, 0f);
+                }
+                if (rt.Find("DeliverSlot") is RectTransform slot)
+                {
+                    slot.anchorMin = slot.anchorMax = new Vector2(1f - side, 0f);
+                    slot.anchoredPosition = new Vector2(n >= 3 ? 0f : 34f, PlateBottom + 48f);
+                }
                 if (i >= count) _cards[i].Root.SetActive(false);
             }
         }
@@ -348,13 +358,6 @@ namespace CatMergeTown.Hud
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0f), new Vector2(0.95f, 0.28f)), "", 32,
                     new Color(0.4f, 0.28f, 0.2f));
                 slot.CountText.fontStyle = FontStyles.Bold;
-
-                // "보드에 있음" 체크: 칸 오른쪽 위 초록 표시
-                var check = AdUi.Rect("Check", rt, new Vector2(0.74f, 0.66f), new Vector2(0.96f, 0.94f)); // 테두리 안쪽 모서리
-                CmtImage.CreateSolidImage(check, checkColor).raycastTarget = false; // 체크 표시 바탕 (단색)
-                AdUi.Text(AdUi.Stretch("Label", check), checkLabel, 26, Color.white).fontStyle = FontStyles.Bold;
-                slot.CheckMark = check.gameObject;
-                slot.CheckMark.SetActive(false);
                 card.Slots.Add(slot);
             }
         }

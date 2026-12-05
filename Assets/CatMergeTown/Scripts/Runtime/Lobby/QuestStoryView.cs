@@ -93,6 +93,7 @@ namespace CatMergeTown.Lobby
             _title.fontStyle = FontStyles.Bold;
             _story = AdUi.Text(AdUi.Rect("Story", frame, new Vector2(0.07f, 0.34f), new Vector2(0.93f, 0.77f)), "", StoryFontSize, dark); // 12-04 T-111
             CmtText.Fit(_story, TextSlots.DialogueLine);
+            DialogueStyle.Body(_story); // 12-05 대화창 폴리싱
             _story.fontSizeMax = StoryFontSize;
             _fix = AdUi.Button("FixButton", frame, new Vector2(0.3f, 0.07f), new Vector2(0.94f, 0.32f), buttonSprite, new Color(1f, 0.8f, 0.3f), "", 32, OnFix, out _buttonText);
             _buttonText.fontStyle = FontStyles.Bold;
@@ -176,6 +177,7 @@ namespace CatMergeTown.Lobby
                 CmtImage.CreateSlicedImage(frame, panel, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
                 var thanks = AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), task.thanks, StoryFontSize, new Color(0.3f, 0.18f, 0.1f));
                 CmtText.Fit(thanks, TextSlots.DialogueLine);
+                DialogueStyle.Body(thanks);
                 thanks.fontSizeMax = StoryFontSize;
                 UiTween.ScaleFromTo(say, 0.7f, 1f, 0.25f, UiTween.OutBack);
                 for (float t = 0f; t < ThanksSec; t += Time.unscaledDeltaTime) yield return null;

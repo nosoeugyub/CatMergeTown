@@ -30,6 +30,11 @@ namespace CatMergeTown.Board
 
         /// <summary>잠긴 칸 색 (12-04 T-112). 옆 칸에서 머지하면 열린다.</summary>
         [SerializeField] private Color lockedCellColor = new Color(0.45f, 0.36f, 0.27f);
+        [SerializeField] private Color sealedCellColor = new Color(0.58f, 0.5f, 0.42f);
+        [SerializeField] private Color sealedIconTint = new Color(0.62f, 0.6f, 0.58f, 0.7f);
+
+        /// <summary>봉인 아이템 칸의 회색 아이템 그림 오브젝트 이름 (12-05).</summary>
+        public const string SealObjectName = "Seal";
 
         public Color LockedCellColor => lockedCellColor;
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
@@ -293,9 +298,26 @@ namespace CatMergeTown.Board
                 var img = _cellImages[i++];
                 if (img == null) continue;
                 bool locked = Model.IsLocked(cell);
-                img.color = locked ? lockedCellColor : (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
+                bool sealedCell = Model.TryGetKey(cell, out var key);
+                img.color = locked ? (sealedCell ? sealedCellColor : lockedCellColor) : (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
+                // 12-05: 봉인 아이템 칸 = 회색 아이템 그림 (같은 아이템을 끌어다 머지하면 열린다)
+                var seal = img.transform.Find(SealObjectName);
+                if (sealedCell && seal == null)
+                {
+                    var srt = new GameObject(SealObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+                    srt.SetParent(img.transform, false);
+                    srt.anchorMin = new Vector2(0.12f, 0.12f);
+                    srt.anchorMax = new Vector2(0.88f, 0.88f);
+                    srt.offsetMin = srt.offsetMax = Vector2.zero;
+                    var icon = CmtImage.CreateIconImage(srt, Database?.Icons != null ? Database.Icons.GetItemIcon(key) : null, sealedIconTint);
+                    icon.color = sealedIconTint; // 회색으로 (아직 내 것이 아님)
+                    icon.raycastTarget = false;
+                    seal = srt;
+                }
+                else if (!sealedCell && seal != null) DestroySafe(seal.gameObject);
                 var mark = img.transform.Find("Lock");
-                if (locked && mark == null)
+                if (sealedCell && mark != null) { DestroySafe(mark.gameObject); mark = null; }
+                if (locked && !sealedCell && mark == null)
                 {
                     var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
                     rt.SetParent(img.transform, false);

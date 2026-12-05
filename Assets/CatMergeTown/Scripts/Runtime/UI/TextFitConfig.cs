@@ -111,7 +111,7 @@ namespace CatMergeTown.UI
         public float ScaledMax => Mathf.Round(standardMaxSize * Mathf.Max(1f, fontScale));
 
         /// <summary>대화·안내 글자 최대 (12-04 T-111: 규격 최대 32 의 예외, 폰에서 읽기 편하게). 전체 배율은 따로 곱한다.</summary>
-        public const float DialogueMaxSize = 44f;
+        public const float DialogueMaxSize = 38f; // 12-05 폴리싱: 굵은 글자로 바꾸며 44 → 38 (× 전체 배율 1.2 ≈ 46)
 
         /// <summary>굵은 글씨 칸의 기본 안쪽 여백 (캔버스 단위).</summary>
         public const float BoldInkPadding = 6f; // 12-05: 글자 1.2배 → 굵은 글자 그림이 더 넓게 삐져나와 4 → 6

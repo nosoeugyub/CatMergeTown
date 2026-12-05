@@ -110,7 +110,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V02", v1.NextVillageId, "마을 1 완료 → 마을 2 해금");
             Assert.AreEqual(v1.EndEnergy, v2.StartEnergy, "마을 2 시작 에너지 = 마을 1 남은 에너지 + 스테이지 보상 (유지)");
             Assert.IsTrue(string.IsNullOrEmpty(v2.NextVillageId), "마을 2 완료 → 다음 마을 준비 중");
-            Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec, 0d, "에너지 대기가 생긴다 (레벨 §3)");
+            // 12-05: 봉인 아이템 칸(머지하면 한 단계 위 아이템)·손님 3명으로 에너지 여유가 생겨 에너지 대기 대신 생산기 쿨타임 대기가 생긴다
+            Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec + v1.CooldownWaitGameSec + v2.CooldownWaitGameSec, 0d, "기다림(에너지 또는 쿨타임)이 생긴다 (레벨 §3)");
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
         }
 

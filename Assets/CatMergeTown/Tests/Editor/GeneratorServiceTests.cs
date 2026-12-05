@@ -282,14 +282,17 @@ namespace CatMergeTown.Tests
         [Test]
         public void ToolBox_UnlocksOnlyAfterOrder3()
         {
-            Assert.IsFalse(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox), "주문 3 전 보드에 없음");
-            Assert.AreEqual(ProduceResult.Invalid, _gen.Tap(ToolBox));
+            // 12-05: 잠긴 생산기도 처음부터 보드에 있다 (누르면 "목공소를 복구하세요")
+            Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox), "잠긴 채로 보드에 있음");
+            string lockedTap = null;
+            _gen.LockedTapped += id => lockedTap = id;
+            Assert.AreEqual(ProduceResult.Locked, _gen.Tap(ToolBox));
+            Assert.AreEqual(ToolBox, lockedTap, "잠긴 생산기 탭 알림");
 
             Assert.IsNull(_gen.OnOrderCompleted(1));
             Assert.IsNull(_gen.OnOrderCompleted(2));
             Assert.IsNull(_gen.OnOrderCompleted(3), "12-04: 주문으로는 열리지 않는다");
             Assert.IsFalse(_gen.IsUnlocked(ToolBox));
-            Assert.IsFalse(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
 
             string unlocked = null;
             _gen.Unlocked += id => unlocked = id;
@@ -313,9 +316,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void ToolBox_OnBoardButLocked_CannotProduce()
         {
-            // 레이아웃에 해금 대상 생산기가 처음부터 놓여 있어도 주문 완료 전엔 사용 불가.
-            _board.TryFindNearestEmpty(Vector2Int.zero, out var cell);
-            _board.TryPlace(BoardPiece.CreateGenerator(ToolBox), cell);
+            // 12-05: 잠긴 생산기는 처음부터 보드에 있지만 섬 홈에서 고치기 전엔 사용 불가.
             int energy = _energy.Current;
             Assert.AreEqual(ProduceResult.Locked, _gen.Tap(ToolBox));
             Assert.AreEqual(energy, _energy.Current);
@@ -328,14 +329,15 @@ namespace CatMergeTown.Tests
         [Test]
         public void ToolBox_UnlockedWhileBoardFull_PlacedWhenCellFrees()
         {
+            // 12-05: 잠긴 생산기도 처음부터 보드에 있으므로 보드가 가득 차도 해금하면 그 자리에서 바로 쓴다 (중복 배치 없음)
             FillBoard();
             _gen.Unlock(ToolBox); // 섬 홈 목공소 수리
             Assert.IsTrue(_gen.IsUnlocked(ToolBox));
-            Assert.IsFalse(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
+            Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
 
             var anyItem = _board.Pieces().First(p => p.Value.IsItem).Key;
             _board.Remove(anyItem);
-            Assert.IsTrue(_board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == ToolBox));
+            Assert.AreEqual(1, _board.Pieces().Count(p => p.Value.IsGenerator && p.Value.GenId == ToolBox), "빈칸이 생겨도 하나만");
         }
 
         // ───────── 저장·복원 (§4 생산기별 남은 생산량·쿨타임 종료 시각) ─────────
