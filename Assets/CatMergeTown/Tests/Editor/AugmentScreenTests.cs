@@ -122,7 +122,7 @@ namespace CatMergeTown.Tests
                 var row = _db.GetAugment(info.AugId);
                 Assert.AreEqual(row.Name, cv.Name.text);
                 Assert.AreEqual(row.Desc, cv.Desc.text, "효과 문구 = augments.csv desc (레벨 증강 표 '효과')");
-                Assert.IsNotEmpty(cv.Orders.text, "영향받는 주문 표시");
+                Assert.AreEqual(!row.AllOrdersValid, cv.Orders.gameObject.activeSelf, "12-06: 모든 주문이면 주문 줄을 숨긴다");
                 if (!row.AllOrdersValid)
                     foreach (int no in row.ValidOrders)
                         StringAssert.Contains(no.ToString(), ExpandRange(cv.Orders.text));

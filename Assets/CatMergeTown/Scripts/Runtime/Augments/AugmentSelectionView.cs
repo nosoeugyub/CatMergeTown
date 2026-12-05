@@ -603,6 +603,8 @@ namespace CatMergeTown.Augments
                 cv.Name.text = c.Name;
                 cv.Desc.text = c.Desc;
                 cv.Orders.text = c.AffectedOrdersText;
+                // 12-06: 증강은 체인 기준(모든 주문) — 모두 같은 "모든 주문" 이라 안 보인다. 주문 제한이 있는 증강만 보인다.
+                cv.Orders.gameObject.SetActive(!c.AllOrders);
                 cv.LockNote.text = c.LockNote;
                 cv.LockNote.gameObject.SetActive(c.HasLockNote);
                 cv.Root.localScale = Vector3.one;
