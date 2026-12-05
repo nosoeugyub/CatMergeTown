@@ -22,7 +22,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
         }
 
         [TearDown]
@@ -95,7 +95,7 @@ namespace CatMergeTown.Tests
         public void Village1_StartWheat_Merges()
         {
             // 마을 1 시작 배치(밀 바구니 + 밀 2)에 BoardSetup 이 머지 규칙을 붙인다.
-            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var board = BoardSetup.CreateStartBoard(_db);
             Assert.IsNotNull(board.MergeRules);
             var wheat = board.Pieces().Where(p => p.Value.IsItem && p.Value.Item.Equals(new ItemRef("A", 1)))
                 .Select(p => p.Key).ToList();

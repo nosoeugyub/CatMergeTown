@@ -38,7 +38,7 @@ namespace CatMergeTown.Tests
         private GameDatabase Load(string augmentsCsv)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv);
+                ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv, ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }

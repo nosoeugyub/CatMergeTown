@@ -49,7 +49,7 @@ namespace CatMergeTown.Tests
                 generators ?? ReadTable("generators.csv"),
                 villages ?? ReadTable("villages.csv"),
                 orders ?? ReadTable("orders.csv"),
-                augments ?? ReadTable("augments.csv"));
+                augments ?? ReadTable("augments.csv"), ReadTable("start_board.csv"));
         }
 
         /// <summary>CSV 의 n번째 줄(1부터)에서 old 를 new 로 바꾼다.</summary>
@@ -101,9 +101,9 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(db.GetOrders("V01").All(o => string.IsNullOrEmpty(o.UnlockGen)), "12-04: 생산기는 섬 홈 집 건물이 준다 (homes.csv)");
 
             var v1 = db.GetVillage("V01");
-            Assert.AreEqual("wheat_basket", v1.BoardLayout.Single().GenId);
-            Assert.AreEqual(new ItemRef("A", 1), v1.StartItems.Single().Item);
-            Assert.AreEqual(2, v1.StartItems.Single().Count);
+            Assert.AreEqual("wheat_basket", db.StartBoard.BoardLayout.Single().GenId);
+            Assert.AreEqual(new ItemRef("A", 1), db.StartBoard.StartItems.Single().Item);
+            Assert.AreEqual(2, db.StartBoard.StartItems.Single().Count);
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1.AugmentThresholds[0].Kind);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1.AugmentThresholds[1].Kind);
             Assert.AreEqual(1, v1.AugmentThresholds[1].Value);

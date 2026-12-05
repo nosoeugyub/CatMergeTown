@@ -56,7 +56,7 @@ namespace CatMergeTown.Tests
         private GameDatabase Load(string villagesCsv)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villagesCsv, ReadTable("orders.csv"), ReadTable("augments.csv"));
+                villagesCsv, ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }
@@ -245,7 +245,7 @@ namespace CatMergeTown.Tests
             double now = 1_800_000_000d;
             generators.Energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
             view.VillageId = "V02";
-            view.Bind(_db, BoardSetup.CreateForVillage(_db, "V02"));
+            view.Bind(_db, BoardSetup.CreateStartBoard(_db));
 
             var controller = root.AddComponent<BoardScreenController>();
             controller.Board = view;

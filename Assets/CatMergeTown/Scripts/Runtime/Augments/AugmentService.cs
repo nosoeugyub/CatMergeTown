@@ -522,8 +522,7 @@ namespace CatMergeTown.Augments
         private static List<string> BuildVillageGenerators(GameDatabase db, string villageId)
         {
             var ids = new List<string>();
-            var village = db.GetVillage(villageId);
-            if (village != null) ids.AddRange(village.BoardLayout.Select(p => p.GenId));
+            ids.AddRange(db.StartBoard.StartGenerators);
             ids.AddRange(db.GetOrders(villageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen));
             if (db.Homes != null) ids.AddRange(db.Homes.AllHouseGenerators(villageId)); // 12-04 섬 홈 집 건물 생산기
             return ids.Where(id => !string.IsNullOrEmpty(id) && db.GetGenerator(id) != null).Distinct().ToList();

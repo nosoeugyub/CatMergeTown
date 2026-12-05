@@ -175,26 +175,50 @@ namespace CatMergeTown.Save
 
         // ───────── 마을 칸 ─────────
 
-        /// <summary>이 마을의 상태 칸. 다른 마을 칸이 남아 있으면 새 마을 칸으로 바꾼다 (진행 중인 마을은 1개).</summary>
+        /// <summary>
+        /// 이 마을의 상태 칸. 다른 마을 칸이면 마을 것(주문·증강)만 새로 하고
+        /// 보드·잠긴 칸·생산기·인벤토리는 그대로 이어 간다 (12-06: 보드는 게임 전체 1개).
+        /// </summary>
         public VillageSaveData EnsureVillage(string villageId)
         {
             if (Data.village.villageId != villageId)
             {
-                Data.village = new VillageSaveData { villageId = villageId ?? "" };
+                var old = Data.village;
+                Data.village = new VillageSaveData
+                {
+                    villageId = villageId ?? "",
+                    hasBoard = old.hasBoard,
+                    boardWidth = old.boardWidth,
+                    boardHeight = old.boardHeight,
+                    cells = old.cells,
+                    hasLocks = old.hasLocks,
+                    lockedCells = old.lockedCells,
+                    lockKeys = old.lockKeys,
+                    hasGenerators = old.hasGenerators,
+                    generators = old.generators,
+                    hasInventory = old.hasInventory,
+                    inventory = old.inventory,
+                };
                 IsDirty = true;
             }
             return Data.village;
         }
 
+        /// <summary>게임 전체 보드 저장본이 있다 (12-06: 마을과 상관없이 이어진다).</summary>
+        public bool HasBoard => Data.village != null && Data.village.hasBoard;
+
         /// <summary>이 마을의 저장 칸 (없으면 null).</summary>
         public VillageSaveData GetVillage(string villageId) =>
             !string.IsNullOrEmpty(villageId) && Data.village.villageId == villageId ? Data.village : null;
 
-        /// <summary>마을 데이터 삭제 (M6 처리 순서 4): 보드·생산기·주문·복구율·증강·리롤·후보·인벤토리 내용물. 구매 슬롯 수는 유지.</summary>
+        /// <summary>
+        /// 마을 데이터 삭제 (M6 처리 순서 4): 주문·복구율·증강·리롤·후보.
+        /// 12-06: 보드·잠긴 칸·생산기·인벤토리는 게임 전체 것이라 지우지 않는다 (다음 마을로 이어진다).
+        /// </summary>
         public void ClearVillage(string villageId)
         {
             if (!Data.HasVillage || Data.village.villageId != villageId) return;
-            Data.village = new VillageSaveData();
+            EnsureVillage("");
             IsDirty = true;
         }
 
@@ -252,9 +276,9 @@ namespace CatMergeTown.Save
         /// 크기는 지금 GameConfig(board_w × board_h) 를 따른다 — 데이터에 없는 조각·겹친 칸은 건너뛴다.
         /// 보드가 줄어 보드 밖이 된 조각은 가장 가까운 빈칸에 놓는다 (빈칸이 없으면 건너뛴다).
         /// </summary>
-        public BoardModel RestoreBoard(GameDatabase db, string villageId, List<DataIssue> issues = null)
+        public BoardModel RestoreBoard(GameDatabase db, string villageId = null, List<DataIssue> issues = null)
         {
-            var v = GetVillage(villageId);
+            var v = Data.village; // 12-06: 보드는 게임 전체 1개 — 어느 마을에서 저장했든 이어 쓴다
             if (db == null || v == null || !v.hasBoard) return null;
             var size = db.BoardSize;
             if (size.x <= 0 || size.y <= 0) return null;
@@ -309,11 +333,10 @@ namespace CatMergeTown.Save
 
         private BoardModel _boundBoard;
         private string _boundBoardVillage;
-        private Func<string, bool> _skipVillage;
 
         /// <summary>
         /// 보드가 바뀔 때마다(생산·머지·이동·납품·인벤토리 이동) 보드 칸을 저장한다.
-        /// skipVillage 가 true 를 돌려주는 마을(완료한 마을 등)은 저장하지 않는다.
+        /// 12-06: 보드는 게임 전체 1개라 완료한 마을에서도 저장한다 (skipVillage 는 옛 호출 호환용, 쓰지 않는다).
         /// </summary>
         public void BindBoard(BoardModel board, string villageId, Func<string, bool> skipVillage = null)
         {
@@ -321,7 +344,6 @@ namespace CatMergeTown.Save
             if (board == null || string.IsNullOrEmpty(villageId)) return;
             _boundBoard = board;
             _boundBoardVillage = villageId;
-            _skipVillage = skipVillage;
             _boundBoard.Changed += OnBoundBoardChanged;
             OnBoundBoardChanged();
         }
@@ -336,8 +358,7 @@ namespace CatMergeTown.Save
         private void OnBoundBoardChanged()
         {
             if (_boundBoard == null) return;
-            if (_skipVillage != null && _skipVillage(_boundBoardVillage)) return;
-            SaveBoard(_boundBoardVillage, _boundBoard);
+            SaveBoard(_boundBoardVillage, _boundBoard); // 12-06: 완료한 마을에서도 보드는 저장한다 (다음 마을로 이어진다)
         }
 
         // ───────── 골드 ─────────
@@ -379,7 +400,7 @@ namespace CatMergeTown.Save
             UnbindInventory();
             if (inventory == null || string.IsNullOrEmpty(villageId)) return;
             inventory.SetPurchasedSlots(Data.purchasedSlots);
-            var v = GetVillage(villageId);
+            var v = Data.village; // 12-06: 인벤토리는 게임 전체 것 (마을과 상관없이 이어진다)
             if (v != null && v.hasInventory && inventory.Count == 0)
             {
                 foreach (var it in v.inventory)
@@ -406,11 +427,6 @@ namespace CatMergeTown.Save
         {
             if (_boundInventory == null) return;
             Data.purchasedSlots = _boundInventory.PurchasedSlots;
-            if (_skipVillage != null && _skipVillage(_boundInventoryVillage))
-            {
-                IsDirty = true;
-                return;
-            }
             var v = EnsureVillage(_boundInventoryVillage);
             v.hasInventory = true;
             v.inventory = _boundInventory.Items
@@ -570,7 +586,7 @@ namespace CatMergeTown.Save
             public bool TryLoad(string villageId, out List<GeneratorState> states)
             {
                 states = null;
-                var v = _s.GetVillage(villageId);
+                var v = _s.Data.village; // 12-06: 생산기는 게임 전체 보드 것
                 if (v == null || !v.hasGenerators) return false;
                 states = new List<GeneratorState>(v.generators);
                 return true;
@@ -578,8 +594,7 @@ namespace CatMergeTown.Save
 
             public void Save(string villageId, List<GeneratorState> states)
             {
-                if (string.IsNullOrEmpty(villageId)) return;
-                var v = _s.EnsureVillage(villageId);
+                var v = _s.Data.village;
                 v.hasGenerators = true;
                 v.generators = new List<GeneratorState>(states ?? new List<GeneratorState>());
                 _s.IsDirty = true;
@@ -587,7 +602,7 @@ namespace CatMergeTown.Save
 
             public void Clear(string villageId)
             {
-                var v = _s.GetVillage(villageId);
+                var v = _s.Data.village;
                 if (v == null) return;
                 v.hasGenerators = false;
                 v.generators = new List<GeneratorState>();

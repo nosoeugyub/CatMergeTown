@@ -143,17 +143,7 @@ namespace CatMergeTown.Save
         {
             if (plan.Location == StartLocation.Village)
             {
-                if (plan.RestoreSavedVillage)
-                {
-                    var model = Save.RestoreBoard(Database, plan.VillageId);
-                    if (model != null)
-                    {
-                        board.VillageId = plan.VillageId;
-                        board.Bind(Database, model);
-                        return;
-                    }
-                }
-                board.StartVillage(Database, plan.VillageId);
+                OpenBoard(plan.VillageId);
                 return;
             }
 
@@ -165,7 +155,7 @@ namespace CatMergeTown.Save
             if (startNextVillageWithoutLobby && !string.IsNullOrEmpty(plan.VillageId))
             {
                 Debug.Log($"[CatMergeTown] 로비 화면이 없어 다음 마을 {plan.VillageId} 을 바로 시작한다");
-                board.StartVillage(Database, plan.VillageId);
+                OpenBoard(plan.VillageId);
             }
         }
 
@@ -175,23 +165,33 @@ namespace CatMergeTown.Save
             if (!IsBooted || !Progress.CanEnter(villageId)) return false;
             // T-089 (로비 → 마을): 지금 열려 있는 마을이면 보드를 그대로 둔다 (로비만 닫으면 됨)
             if (board.Model != null && board.VillageId == villageId) return true;
-            // 저장본이 있으면 이어서, 없으면 시작 배치 (앱 시작 복원 Open() 과 같은 순서)
-            var model = Save.RestoreBoard(Database, villageId);
-            if (model != null)
+            OpenBoard(villageId);
+            return true;
+        }
+
+        /// <summary>
+        /// 마을 보드 화면을 연다 (12-06: 보드는 게임 전체 1개). 열린 보드가 있으면 그대로, 없으면 저장본, 그것도 없으면 처음 시작 보드.
+        /// </summary>
+        private void OpenBoard(string villageId)
+        {
+            if (board.Model == null)
             {
-                board.VillageId = villageId;
-                board.Bind(Database, model);
-                return true;
+                var model = Save.RestoreBoard(Database);
+                if (model != null)
+                {
+                    board.VillageId = villageId;
+                    board.Bind(Database, model);
+                    return;
+                }
             }
             board.StartVillage(Database, villageId);
-            return true;
         }
 
         private bool IsCompletedVillage(string villageId) => Progress != null && Progress.IsCompleted(villageId);
 
         private void OnBoardModelBound(BoardModel previous, BoardModel model)
         {
-            if (model == null || IsCompletedVillage(board.VillageId))
+            if (model == null)
             {
                 Save.UnbindBoard();
                 Save.UnbindInventory();

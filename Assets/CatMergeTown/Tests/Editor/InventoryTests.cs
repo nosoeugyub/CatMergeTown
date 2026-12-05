@@ -344,7 +344,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, panel.Inventory.Count);
 
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             boardView.Bind(db, board);          // 첫 연결 (이전 모델 없음) → 유지
             Assert.AreEqual(1, panel.Inventory.Count);
             boardView.Bind(db, NewBoard());     // 다른 보드 = 마을 이동 → 비움

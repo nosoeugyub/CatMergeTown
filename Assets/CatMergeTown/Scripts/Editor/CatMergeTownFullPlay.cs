@@ -341,6 +341,9 @@ namespace CatMergeTown.Editor
             if (ctl.Gold.Amount < 90) { Log($"시험용 골드 {ctl.Gold.Amount} → 90"); ctl.Gold.Add(90 - ctl.Gold.Amount); }
             int had = ctl.Energy.Current;
             if (had > 0) ctl.Energy.TrySpend(had);
+            // 12-06: 밀 바구니가 쿨타임이면 (공구 상자는 아직 잠김) 쿨타임을 채우고 시험한다
+            if (!ctl.Board.Model.Pieces().Any(p => p.Value.IsGenerator && Gens.CanProduceIgnoringEnergy(p.Value.GenId)))
+                Gens.Svc.RefillNow("wheat_basket");
             var gen = ctl.Board.Model.Pieces().First(p => p.Value.IsGenerator && Gens.CanProduceIgnoringEnergy(p.Value.GenId)).Value;
             ctl.Board.TapPiece(gen);
             yield return Wait(0.6f);
@@ -495,6 +498,11 @@ namespace CatMergeTown.Editor
             yield return Pass();
             yield return Wait(0.8f);
             Snap("마을2_보드");
+            // 12-06: 보드는 게임 전체 1개 — 마을 1 보드가 그대로 이어지고, 사과 할멈 집을 고쳐 과일 바구니가 생겼다
+            var gens2 = Ctl.Board.Model.Pieces().Where(p => p.Value.IsGenerator).ToDictionary(p => p.Value.GenId, p => p.Key);
+            Check("TC-11", gens2.ContainsKey("wheat_basket") && gens2.ContainsKey("tool_box"), "마을 1 생산기가 그대로 있다 (보드 이어짐)");
+            Check("TC-11", gens2.TryGetValue("fruit_basket", out var fb) && fb == new Vector2Int(6, 2), "과일 바구니가 (6,2)에 생겼다");
+            Check("TC-11", !gens2.ContainsKey("yarn"), "실타래는 재봉소를 고치기 전엔 없다");
             Log("플레이 끝");
         }
 

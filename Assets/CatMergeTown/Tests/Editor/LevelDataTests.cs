@@ -30,7 +30,7 @@ namespace CatMergeTown.Tests
 
         private GameDatabase Load(string villages = null, string orders = null) =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villages ?? ReadTable("villages.csv"), orders ?? ReadTable("orders.csv"), ReadTable("augments.csv"));
+                villages ?? ReadTable("villages.csv"), orders ?? ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
 
         private static string ReplaceOnLine(string csv, int line, string oldText, string newText)
         {
@@ -98,12 +98,17 @@ namespace CatMergeTown.Tests
         public void Orders_ProductionsSum50_NoRestorePct()
         {
             var db = Load();
-            int[] expectedProductions = { 2, 4, 8, 8, 12, 16 }; // 플레이테스트 2026-12-01: 마지막 주문 크림빵→식빵·이불→쿠션
+            // 플레이테스트 2026-12-01: 마지막 주문 크림빵→식빵·이불→쿠션. 12-06: 마을 2 첫 주문 2개는 이어 온 보드의 밀·나무로.
+            var expected = new Dictionary<string, int[]>
+            {
+                { "V01", new[] { 2, 4, 8, 8, 12, 16 } },
+                { "V02", new[] { 4, 4, 8, 8, 12, 16 } },
+            };
             foreach (var v in Villages)
             {
                 var orders = db.GetOrders(v);
-                CollectionAssert.AreEqual(expectedProductions, orders.Select(o => GameDatabase.RequiredProductions(o)).ToArray(), $"{v} 주문별 생산 횟수");
-                Assert.AreEqual(50, db.GetVillageProductions(v), $"{v} 생산 횟수 합 (58 → 50)");
+                CollectionAssert.AreEqual(expected[v], orders.Select(o => GameDatabase.RequiredProductions(o)).ToArray(), $"{v} 주문별 생산 횟수");
+                Assert.AreEqual(expected[v].Sum(), db.GetVillageProductions(v), $"{v} 생산 횟수 합");
             }
             StringAssert.DoesNotContain("restore_pct", ReadTable("orders.csv"), "12-04: 복구율 없음");
         }
@@ -125,7 +130,7 @@ namespace CatMergeTown.Tests
                 {
                     "V02", new[]
                     {
-                        ("N05", "C:2x1"), ("N05", "C:3x1"), ("N06", "D:2x2;C:3x1"),
+                        ("N05", "A:3x1"), ("N05", "B:2x2"), ("N06", "D:2x2;C:3x1"),
                         ("N07", "C:4x1"), ("N06", "D:4x1;C:3x1"), ("N08", "D:4x1;C:4x1"),
                     }
                 },
@@ -180,18 +185,15 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("tool_box", homes.Get("V01", "carp").GenId, "공구 상자 = 마을 1 목공소");
             Assert.AreEqual("yarn", homes.Get("V02", "sew").GenId, "실타래 = 마을 2 재봉소");
             CollectionAssert.AreEqual(new[] { "tool_box" }, homes.AllHouseGenerators("V01"));
-            CollectionAssert.AreEqual(new[] { "yarn" }, homes.AllHouseGenerators("V02"));
+            CollectionAssert.AreEqual(new[] { "fruit_basket", "yarn" }, homes.AllHouseGenerators("V02"), "12-06: 과일 바구니 = 사과 할멈 집");
             Assert.IsNull(db.GetUnlockOrder("V01", "tool_box"), "주문으로 여는 생산기 없음");
             Assert.IsNull(db.GetUnlockOrder("V02", "yarn"));
 
-            // 시작 배치: 마을 1 = 밀 바구니 + 밀 2개, 마을 2 = 과일 바구니 (해금 생산기는 처음엔 없다)
-            var v1 = db.GetVillage("V01");
-            CollectionAssert.AreEqual(new[] { "wheat_basket" }, v1.BoardLayout.Select(p => p.GenId).ToArray());
-            Assert.AreEqual("A:1x2", string.Join(";", v1.StartItems.Select(s => s.ToString())));
-
-            var v2 = db.GetVillage("V02");
-            CollectionAssert.AreEqual(new[] { "fruit_basket" }, v2.BoardLayout.Select(p => p.GenId).ToArray());
-            Assert.IsEmpty(v2.StartItems);
+            // 12-06: 처음 시작 보드 1개 = 밀 바구니 + 밀 2개 (+ 잠긴 공구 상자). 마을 2는 보드를 이어 쓴다.
+            var start = db.StartBoard;
+            CollectionAssert.AreEqual(new[] { "wheat_basket" }, start.BoardLayout.Select(p => p.GenId).ToArray());
+            CollectionAssert.AreEqual(new[] { "tool_box" }, start.LockedGenLayout.Select(p => p.GenId).ToArray());
+            Assert.AreEqual("A:1x2", string.Join(";", start.StartItems.Select(s => s.ToString())));
         }
 
         // ───────── 증강 등장 기준 ─────────
@@ -357,9 +359,9 @@ namespace CatMergeTown.Tests
         [Test]
         public void Validator_UnlockGenAlreadyOnBoard_Reported()
         {
-            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "V01,\"wheat_basket@0,3\",", "V01,\"wheat_basket@0,3;tool_box\",");
-            var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,3,", "A:4x1,15,3,tool_box"); // 옛 방식 unlock_gen
-            var issues = DataValidator.Validate(Load(villages: villages, orders: orders));
+            // 12-06: 시작 보드(start_board.csv)에 이미 있는 생산기를 주문이 또 해금하면 오류
+            var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,3,", "A:4x1,15,3,wheat_basket"); // 옛 방식 unlock_gen
+            var issues = DataValidator.Validate(Load(orders: orders));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Line == 4 && i.Column == "unlock_gen"),
                 string.Join("\n", issues));
         }

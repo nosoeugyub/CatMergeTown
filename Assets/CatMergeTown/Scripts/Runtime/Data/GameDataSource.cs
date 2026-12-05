@@ -25,6 +25,9 @@ namespace CatMergeTown.Data
         [Tooltip("섬 홈 복구 과제 표 homes.csv (12-04: 비용·선행 과제·증강/해금 건물·주민·생산기). 비우면 주민·생산기 제한 없음")]
         public TextAsset homes;
 
+        [Tooltip("게임 처음 시작 보드 start_board.csv (12-06: 보드는 게임 전체 1개 — 생산기·시작 아이템·잠긴 칸)")]
+        public TextAsset startBoard;
+
         [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
         public string tableVersion = "1";
 

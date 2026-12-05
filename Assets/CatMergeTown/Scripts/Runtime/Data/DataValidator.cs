@@ -20,6 +20,7 @@ namespace CatMergeTown.Data
             ValidateItems(db, issues);
             ValidateGenerators(db, issues);
             ValidateVillages(db, issues);
+            ValidateStartBoard(db, issues);
             ValidateOrders(db, issues);
             ValidateAugments(db, issues);
             ValidateLevels(db, issues);
@@ -97,6 +98,23 @@ namespace CatMergeTown.Data
 
         // ───────── villages ─────────
 
+        /// <summary>처음 시작 보드 (12-06 start_board.csv).</summary>
+        private static void ValidateStartBoard(GameDatabase db, List<DataIssue> issues)
+        {
+            const string T = GameDatabase.StartBoardTable;
+            var b = db.StartBoard;
+            var size = db.BoardSize;
+            foreach (var (col, list) in new[] { ("board_layout", b.BoardLayout), ("locked_gen_layout", b.LockedGenLayout), ("gen_spots", b.GenSpots) })
+                foreach (var p in list)
+                {
+                    if (db.GetGenerator(p.GenId) == null)
+                        Err(issues, T, b.Line, col, $"없는 생산기 ID '{p.GenId}'");
+                    if (p.HasPosition && (p.X < 0 || p.Y < 0 || p.X >= size.x || p.Y >= size.y))
+                        Err(issues, T, b.Line, col, $"'{p.GenId}@{p.X},{p.Y}' 가 보드({size.x}×{size.y}) 밖이다");
+                }
+            CheckItemCounts(db, issues, T, b.Line, "start_items", b.StartItems);
+        }
+
         private static void ValidateVillages(GameDatabase db, List<DataIssue> issues)
         {
             const string T = GameDatabase.VillagesTable;
@@ -108,29 +126,12 @@ namespace CatMergeTown.Data
                     Err(issues, T, v.Line, "village_id", $"중복 ID '{v.VillageId}' ({first}행과 같음)");
                 else seen.Add(v.VillageId, v.Line);
 
-                var size = db.BoardSize;
-                foreach (var p in v.BoardLayout)
-                {
-                    if (db.GetGenerator(p.GenId) == null)
-                        Err(issues, T, v.Line, "board_layout", $"없는 생산기 ID '{p.GenId}'");
-                    if (p.HasPosition && (p.X < 0 || p.Y < 0 || p.X >= size.x || p.Y >= size.y))
-                        Err(issues, T, v.Line, "board_layout", $"'{p.GenId}@{p.X},{p.Y}' 가 보드({size.x}×{size.y}) 밖이다");
-                }
-
-                CheckItemCounts(db, issues, T, v.Line, "start_items", v.StartItems);
-
                 foreach (var th in v.AugmentThresholds)
                 {
                     if (th.Kind == AugmentTriggerKind.AfterOrder && db.GetOrder(v.VillageId, th.Value) == null)
                         Err(issues, T, v.Line, "augment_thresholds", $"없는 주문 번호 after_order:{th.Value}");
                     if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
                         Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
-                }
-
-                foreach (int no in v.PreviewOrders.Distinct())
-                {
-                    if (db.GetOrder(v.VillageId, no) == null)
-                        Err(issues, T, v.Line, "preview_orders", $"없는 주문 번호 {v.VillageId}-{no}");
                 }
             }
         }
@@ -311,16 +312,16 @@ namespace CatMergeTown.Data
                 }
 
                 // 생산기 해금
-                var startGens = new HashSet<string>(v.BoardLayout.Select(p => p.GenId), StringComparer.Ordinal);
+                var startGens = new HashSet<string>(db.StartBoard.StartGenerators, StringComparer.Ordinal);
                 var unlockedAt = new Dictionary<string, int>(StringComparer.Ordinal);
                 // 12-04: 집 건물을 고치면 생기는 생산기 (homes.csv gen_id). 그 체인 주문은 집을 고친 뒤에 열린다 (OrderProgress.Eligible).
                 // 섬 홈 표 없이 부분으로 불러온 DB(테스트)는 집 생산기를 알 수 없어 모든 생산기를 후보로 본다
-                var houseGens = new HashSet<string>(db.Homes != null ? db.Homes.AllHouseGenerators(v.VillageId) : db.Generators.Select(g => g.GenId).ToList(), StringComparer.Ordinal);
+                var houseGens = new HashSet<string>(db.Homes != null ? db.Homes.Rows.Where(r => !string.IsNullOrEmpty(r.GenId)).Select(r => r.GenId).ToList() : db.Generators.Select(g => g.GenId).ToList(), StringComparer.Ordinal);
                 foreach (var o in orders)
                 {
                     if (string.IsNullOrEmpty(o.UnlockGen)) continue;
                     if (startGens.Contains(o.UnlockGen))
-                        Err(issues, OT, o.Line, "unlock_gen", $"'{o.UnlockGen}' 는 이미 {v.VillageId} 시작 배치(board_layout)에 있다");
+                        Err(issues, OT, o.Line, "unlock_gen", $"'{o.UnlockGen}' 는 이미 시작 보드(start_board.csv board_layout)에 있다");
                     else if (unlockedAt.TryGetValue(o.UnlockGen, out int firstNo))
                         Err(issues, OT, o.Line, "unlock_gen", $"'{o.UnlockGen}' 는 이미 주문 {firstNo} 에서 해금된다");
                     else unlockedAt.Add(o.UnlockGen, o.OrderNo);

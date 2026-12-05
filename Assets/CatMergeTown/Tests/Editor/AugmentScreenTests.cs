@@ -33,7 +33,7 @@ namespace CatMergeTown.Tests
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(_config);
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             HomeProgress.BoardSource = null;
@@ -187,31 +187,8 @@ namespace CatMergeTown.Tests
 
         // ───────── 입장 미리보기 ─────────
 
-        [Test]
-        public void Village2Entry_PreviewShowsTwoGenerators_YarnLocked_Orders4And6()
-        {
-            var run = Start("V02");
-            Assert.IsTrue(run.View.CurrentRequest.IsEntry);
-            Assert.IsTrue(run.View.IsPreviewVisible, "입장 증강 화면 상단 미리보기");
+        // 12-06: 마을 2 입장 증강 미리보기 삭제 (입장 증강 없음 — 보드는 게임 전체 1개)
 
-            var p = run.View.Preview;
-            CollectionAssert.AreEqual(new[] { "fruit_basket", "yarn" }, p.Generators.Select(g => g.GenId).ToArray());
-            Assert.IsFalse(p.Generators[0].Locked);
-            Assert.IsTrue(p.Generators[1].Locked, "실타래 잠금");
-            Assert.AreEqual(0, p.Generators[1].UnlockOrderNo, "12-04: 주문이 아니라 섬 홈 재봉소가 연다");
-            Assert.AreEqual(2, run.View.PreviewGeneratorViews.Count);
-            Assert.AreEqual("과일 바구니", run.View.PreviewGeneratorViews[0].name.text);
-            Assert.AreEqual("실타래", run.View.PreviewGeneratorViews[1].name.text);
-            Assert.IsFalse(run.View.PreviewGeneratorViews[0].lockText.gameObject.activeSelf);
-            Assert.IsTrue(run.View.PreviewGeneratorViews[1].lockText.gameObject.activeSelf);
-            StringAssert.Contains("잠김", run.View.PreviewGeneratorViews[1].lockText.text);
-            StringAssert.Contains("섬 홈", run.View.PreviewGeneratorViews[1].lockText.text);
-
-            CollectionAssert.AreEqual(new[] { 4, 6 }, p.Orders.Select(o => o.OrderNo).ToArray());
-            Assert.AreEqual(2, run.View.PreviewOrderViews.Count);
-            StringAssert.Contains("주문 4", run.View.PreviewOrderViews[0].text);
-            StringAssert.Contains("주문 6", run.View.PreviewOrderViews[1].text);
-        }
 
         [Test]
         public void Village1FirstAugment_NoPreview()

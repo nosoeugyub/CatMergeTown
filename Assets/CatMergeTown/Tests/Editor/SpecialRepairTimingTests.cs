@@ -29,7 +29,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join(";", _db.LoadIssues));
             _homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
             CollectionAssert.IsEmpty(_homes.Issues, string.Join(";", _homes.Issues));

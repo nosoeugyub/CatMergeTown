@@ -51,7 +51,7 @@ namespace CatMergeTown.Tests
         private GameDatabase Load(string bubbles = null, string temps = null, string missions = null)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, missions ?? ReadTable(LevelExtras.MissionsTable),
                 bubbles ?? ReadTable(LevelExtras.BubblesTable), temps ?? ReadTable(LevelExtras.TempGeneratorsTable));
             CollectionAssert.IsEmpty(db.Extras.Issues, string.Join("\n", db.Extras.Issues));
@@ -71,7 +71,7 @@ namespace CatMergeTown.Tests
 
         private Run Start(GameDatabase db, string village = "V01", ILevelExtrasStateStore store = null, double roll = 0.99)
         {
-            var board = BoardSetup.CreateForVillage(db, village);
+            var board = BoardSetup.CreateStartBoard(db);
             board.MergeRules = new MergeRules(db);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             var gold = new GoldWallet();
@@ -334,8 +334,8 @@ namespace CatMergeTown.Tests
         public void NoExtrasTables_ServiceDoesNothing()
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
-            var board = BoardSetup.CreateForVillage(db, "V01");
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+            var board = BoardSetup.CreateStartBoard(db);
             board.MergeRules = new MergeRules(db);
             var x = new LevelExtrasService(db, "V01", board, null, new GoldWallet(), null, () => _now) { Random = new FixedRandom() };
             Assert.IsFalse(x.HasContent);

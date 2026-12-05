@@ -53,7 +53,7 @@ namespace CatMergeTown.Tests
         private GameDatabase Load(string augmentsCsv)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv);
+                ReadTable("villages.csv"), ReadTable("orders.csv"), augmentsCsv, ReadTable("start_board.csv"));
             db.Homes = HomeTable.FromCsv(db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
@@ -356,7 +356,7 @@ namespace CatMergeTown.Tests
 
         private GeneratorService NewGenerators(AugmentService aug, out BoardModel board, int seed)
         {
-            board = BoardSetup.CreateForVillage(_db, V01);
+            board = BoardSetup.CreateStartBoard(_db);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             energy.Grant(1000);
             return new GeneratorService(_db, board, energy, () => _now, V01, new MemoryGeneratorStateStore(), aug)
@@ -415,7 +415,7 @@ namespace CatMergeTown.Tests
 
         private Run StartRun(AugmentService aug, bool withGenerators = false)
         {
-            BoardModel board = withGenerators ? BoardSetup.CreateForVillage(_db, V01) : new BoardModel(_config.BoardSize);
+            BoardModel board = withGenerators ? BoardSetup.CreateStartBoard(_db) : new BoardModel(_config.BoardSize);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             energy.Grant(1000);
             var orders = new OrderService(_db, V01, board, energy, new GoldWallet())

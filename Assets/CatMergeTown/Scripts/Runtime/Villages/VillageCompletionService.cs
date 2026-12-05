@@ -110,10 +110,10 @@ namespace CatMergeTown.Villages
     }
 
     /// <summary>
-    /// 메커닉 M6 처리 순서 4 / 컨셉 §4 "마을 이동 시 초기화·유지":
-    /// 삭제 = 보드 내용물, 주문 진행, 생산기 상태, 마을 인벤토리 내용물, 증강, 남은 리롤.
-    /// 유지 = 에너지(상한 초과분 포함), 골드, 구매한 인벤토리 슬롯 수 — 여기서 건드리지 않는다.
-    /// 주문 진행은 아직 저장소가 없어 OrderService 인스턴스를 버리는 것으로 지운다 (호출하는 쪽이 참조를 버린다).
+    /// 메커닉 M6 처리 순서 4 — 마을을 떠날 때 지우는 것: 주문 진행, 미션 진행, 증강, 남은 리롤.
+    /// 12-06: 보드는 게임 전체 1개라 보드 내용물·잠긴 칸·생산기 상태·인벤토리 내용물은 지우지 않고 다음 마을로 이어진다.
+    /// 유지 = 에너지(상한 초과분 포함), 골드, 구매한 인벤토리 슬롯 수, 보드·생산기·인벤토리.
+    /// 주문 진행은 호출하는 쪽이 OrderStore 를 지우고 OrderService 참조를 버린다.
     /// </summary>
     public static class VillageDataCleaner
     {
@@ -121,28 +121,15 @@ namespace CatMergeTown.Villages
         {
             if (refs == null) return;
 
-            // 생산기: 보드 이벤트 구독을 먼저 풀어야 보드를 비울 때 상태가 다시 저장되지 않는다.
-            if (refs.Generators != null)
-            {
-                refs.Generators.Dispose();
-                refs.Generators.ClearSaved();
-            }
-            if (refs.GeneratorStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.GeneratorStore.Clear(refs.VillageId);
+            // 생산기: 상태는 지우지 않는다. 보드 이벤트 구독만 푼다 (다음 마을 연결 때 저장본에서 다시 만든다).
+            refs.Generators?.Dispose();
 
             // 증강·남은 리롤·대기 후보 (마을별 저장본 삭제).
             if (refs.Augments != null) refs.Augments.ClearSaved();
             if (refs.AugmentStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.AugmentStore.Clear(refs.VillageId);
 
-            // 미션 진행·소멸형 생산기 드롭 수 (12-03). 버블·소멸형 생산기 조각은 아래 보드 비우기로 지워진다.
+            // 미션 진행·소멸형 생산기 드롭 수 (12-03).
             if (refs.ExtrasStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.ExtrasStore.Clear(refs.VillageId);
-
-            // 보드 내용물 (생산기 포함 전부).
-            if (refs.Board != null)
-                foreach (var cell in refs.Board.Pieces().Select(p => p.Key).ToList())
-                    refs.Board.Remove(cell);
-
-            // 마을 인벤토리: 내용물만 삭제, 구매한 슬롯 수 유지 (M9).
-            refs.Inventory?.ClearForVillageChange();
         }
     }
 }

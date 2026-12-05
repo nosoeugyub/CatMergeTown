@@ -27,7 +27,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join(";", _db.LoadIssues));
         }
 
@@ -37,13 +37,13 @@ namespace CatMergeTown.Tests
             if (_config != null) Object.DestroyImmediate(_config);
         }
 
-        [TestCase("V01")]
-        [TestCase("V02")]
-        public void Village_StartsWithCornerLocks_7x7(string village)
+        [Test]
+        public void StartBoard_StartsWithCornerLocks_7x7()
         {
-            // 12-05 A안 구석 상자형 (머지 맨션 이벤트 보드 참고): 네 구석에 안개 칸, 구석 안쪽에 회색 아이템 칸
-            Assert.AreEqual(10, _db.GetVillage(village).LockedCells.Count);
-            var board = BoardSetup.CreateForVillage(_db, village);
+            // 12-05 A안 구석 상자형 (머지 맨션 이벤트 보드 참고): 네 구석에 안개 칸, 구석 안쪽에 회색 아이템 칸.
+            // 12-06: 보드는 게임 전체 1개 — 잠긴 칸은 처음 시작 보드(start_board.csv)에만 있다.
+            Assert.AreEqual(10, _db.StartBoard.LockedCells.Count);
+            var board = BoardSetup.CreateStartBoard(_db);
             Assert.AreEqual(7, board.Width);
             Assert.AreEqual(7, board.Height);
             Assert.AreEqual(14, board.LockedCount, "안개 10 + 회색 아이템 4");
@@ -71,7 +71,9 @@ namespace CatMergeTown.Tests
         public void MergeNextToLockedCell_UnlocksOnlyNeighbors()
         {
             var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };
-            BoardSetup.LockRows(board, 2);
+            for (int y = 5; y < 7; y++)
+                for (int x = 0; x < 7; x++)
+                    board.Lock(V(x, y));
             var opened = new System.Collections.Generic.List<Vector2Int>();
             board.CellUnlocked += opened.Add;
             board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(2, 4));
@@ -94,7 +96,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void UnlockedCells_SurviveSaveAndRestore()
         {
-            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var board = BoardSetup.CreateStartBoard(_db);
             Assert.IsTrue(board.Unlock(V(0, 6)));
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);
@@ -107,7 +109,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void OldSaveWithoutLocks_RestoresUnlocked()
         {
-            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var board = BoardSetup.CreateStartBoard(_db);
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);
             save.GetVillage("V01").hasLocks = false; // 12-04 이전 저장본
@@ -116,18 +118,18 @@ namespace CatMergeTown.Tests
 
         // ───────── 12-05 잠긴 칸 레벨디자인: 봉인 아이템 칸 + 안개 칸 ─────────
 
-        [TestCase("V01", "A")]
-        [TestCase("V02", "C")]
-        public void Village_HasSealedItemCells_InsideEachCorner(string village, string chain)
+        [Test]
+        public void StartBoard_HasSealedItemCells_InsideEachCorner()
         {
-            var board = BoardSetup.CreateForVillage(_db, village);
+            const string chain = "A";
+            var board = BoardSetup.CreateStartBoard(_db);
             var sealedCells = board.SealedCells().ToList();
             Assert.AreEqual(4, sealedCells.Count, "봉인 아이템 칸 4개 (구석마다 1개)");
             CollectionAssert.AreEquivalent(new[] { V(1, 1), V(5, 1), V(1, 5), V(5, 5) }, sealedCells.Select(kv => kv.Key), "구석 안쪽 칸");
             Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
             Assert.IsTrue(sealedCells.All(kv => dirs.Any(d => board.IsLocked(kv.Key + d) && !board.TryGetKey(kv.Key + d, out _))),
                 "회색 아이템 칸을 열면 붙어 있는 구석 안개 칸도 열린다");
-            Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "그 마을 체인 1~3단계");
+            Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "처음 체인(밀) 1~3단계");
             Assert.AreEqual(14, board.LockedCount, "나머지 10칸은 안개 칸");
         }
 
@@ -162,7 +164,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void SealedCells_SavedAndRestored()
         {
-            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var board = BoardSetup.CreateStartBoard(_db);
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);
             var restored = save.RestoreBoard(_db, "V01");
@@ -199,21 +201,15 @@ namespace CatMergeTown.Tests
             }
         }
 
-        [Test]
-        public void V02_HasJamSeal_ForOrder2()
-        {
-            var keys = _db.GetVillage("V02").LockKeys;
-            Assert.IsTrue(keys.Any(k => k.Item.Equals(new ItemRef("C", 3))), "주문 2(사과 잼) 재료를 낙엽 속에서 찾는다");
-        }
-
         // ───────── 12-05 생산기 배치 레벨디자인 ─────────
 
-        [TestCase("V01", "wheat_basket", 0, "tool_box", 6)]
-        [TestCase("V02", "fruit_basket", 6, "yarn", 0)]
-        public void Generators_OnSideEdges_MainSideSealsAreTier1(string village, string main, int mainX, string locked, int lockedX)
+        [Test]
+        public void Generators_OnSideEdges_MainSideSealsAreTier1()
         {
+            const string main = "wheat_basket", locked = "tool_box";
+            const int mainX = 0, lockedX = 6;
             // 12-05 A안: 생산기는 테두리 가운데 줄 (Gossip Harbor 참고), 잠긴 생산기는 맞은편. 마을마다 좌우를 바꾼다.
-            var board = BoardSetup.CreateForVillage(_db, village);
+            var board = BoardSetup.CreateStartBoard(_db);
             Assert.AreEqual(main, board.Get(V(mainX, 3))?.GenId, "주 생산기는 한쪽 테두리 가운데");
             Assert.AreEqual(locked, board.Get(V(lockedX, 3))?.GenId, "잠긴 생산기는 맞은편 테두리 가운데");
             int sealX = mainX == 0 ? 1 : 5;
@@ -227,9 +223,9 @@ namespace CatMergeTown.Tests
         [Test]
         public void LockedGenerator_RePlacedAtItsDesignedCell()
         {
-            var board = BoardSetup.CreateForVillage(_db, "V01");
+            var board = BoardSetup.CreateStartBoard(_db);
             Assert.IsTrue(board.Remove(V(6, 3)) != null);
-            Assert.IsTrue(BoardSetup.TryPlaceGenerator(board, "tool_box", out var cell, BoardSetup.LayoutCell(_db, "V01", "tool_box")));
+            Assert.IsTrue(BoardSetup.TryPlaceGenerator(board, "tool_box", out var cell, BoardSetup.LayoutCell(_db, "tool_box")));
             Assert.AreEqual(V(6, 3), cell);
         }
     }

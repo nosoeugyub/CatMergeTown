@@ -43,7 +43,7 @@ namespace CatMergeTown.Tests
             _cleanup.Add(_config);
             _cleanup.Add(_time);
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
             // 12-04: 섬 홈 과제 표 — 자동 플레이가 골드로 집·증강 건물·해금 건물을 고쳐 마을을 끝낸다
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
@@ -213,7 +213,7 @@ namespace CatMergeTown.Tests
         private OrderService Replay(string village, List<int> sequence, out List<int> remainingAtTrigger)
         {
             double now = 1_800_000_000d;
-            var board = BoardSetup.CreateForVillage(_db, village);
+            var board = BoardSetup.CreateStartBoard(_db);
             var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
             var augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
             var orders = new OrderService(_db, village, board, energy, new GoldWallet());
@@ -249,28 +249,8 @@ namespace CatMergeTown.Tests
 
         // ───────── 레벨 §6-3: 마을 2 입장 증강 미리보기 ─────────
 
-        [Test]
-        public void Level6_3_Village2EntryPreview_TwoGenerators_TwoRepresentativeOrders()
-        {
-            double now = 1_800_000_000d;
-            var board = BoardSetup.CreateForVillage(_db, "V02");
-            var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
-            var augments = new AugmentService(_db, "V02", new MemoryAugmentStateStore());
-            var orders = new OrderService(_db, "V02", board, energy, new GoldWallet());
-            var triggers = new AugmentTriggerService(_db, orders, augments);
-            AugmentRequest? opened = null;
-            triggers.RequestOpened += r => opened = r;
-            orders.StartVillage();
-            triggers.EnterVillage();
+        // 12-06: 마을 2 입장 증강 미리보기 삭제 (입장 증강 없음 — 보드는 게임 전체 1개)
 
-            Assert.IsTrue(opened.HasValue && opened.Value.IsEntry, "입장 직후 증강 화면");
-            var preview = AugmentScreenModel.BuildEntryPreview(_db, "V02", orders.Progress);
-            Assert.AreEqual(2, preview.Generators.Count, "생산기 2개 (과일 바구니, 실타래)");
-            CollectionAssert.AreEquivalent(new[] { "fruit_basket", "yarn" }, preview.Generators.Select(g => g.GenId));
-            Assert.IsTrue(preview.Generators.Single(g => g.GenId == "yarn").Locked, "실타래 🔒 재봉소를 고친 뒤 (12-04)");
-            CollectionAssert.AreEqual(new[] { 4, 6 }, preview.Orders.Select(o => o.OrderNo), "대표 주문 4·6");
-            triggers.Dispose();
-        }
 
         // ───────── 레벨 §6-4: 효율 증강 2개 → 생산 횟수 10% 이상 감소 (테스트 로그) ─────────
 
@@ -335,7 +315,7 @@ namespace CatMergeTown.Tests
             double now = 1_800_000_000d;
             for (int seed = 0; seed < 50; seed++)
             {
-                var board = BoardSetup.CreateForVillage(_db, village);
+                var board = BoardSetup.CreateStartBoard(_db);
                 var energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
                 var augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
                 var orders = new OrderService(_db, village, board, energy, new GoldWallet());

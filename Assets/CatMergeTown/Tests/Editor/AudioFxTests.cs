@@ -60,7 +60,7 @@ namespace CatMergeTown.Tests
             _cleanup.AddRange(new Object[] { _config, timeConfig, _fxConfig });
             GameTime.SetService(new GameTimeService(timeConfig, false, new FakeClock(), new MemoryTimeStateStore()));
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
@@ -122,7 +122,7 @@ namespace CatMergeTown.Tests
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             s.Board.gameObject.AddComponent<BoardGeneratorController>().Energy = energy;
             s.Board.VillageId = Village1;
-            s.Board.Bind(_db, BoardSetup.CreateForVillage(_db, Village1));
+            s.Board.Bind(_db, BoardSetup.CreateStartBoard(_db));
 
             s.Controller = root.gameObject.AddComponent<BoardScreenController>();
             s.Controller.Board = s.Board;

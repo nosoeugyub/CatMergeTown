@@ -38,7 +38,7 @@ namespace CatMergeTown.Tests
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(_config);
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
         }
 
         [TearDown]
@@ -70,7 +70,7 @@ namespace CatMergeTown.Tests
         {
             var run = new Run
             {
-                Board = BoardSetup.CreateForVillage(_db, village),
+                Board = BoardSetup.CreateStartBoard(_db),
                 Energy = energy ?? new EnergyService(_config, () => _now, new MemoryEnergyStateStore()),
                 Gold = gold ?? new GoldWallet(),
                 AugmentStore = new MemoryAugmentStateStore(),
@@ -205,13 +205,13 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 2·3: 삭제와 유지 ─────────
 
         [Test]
-        public void Cleanup_ClearsBoardGeneratorsInventoryAugmentsRerolls_KeepsSlotCount()
+        public void Cleanup_ClearsAugmentsRerolls_KeepsBoardGeneratorsInventory()
         {
             var run = Start("V01");
             var genStore = new MemoryGeneratorStateStore();
             var gens = new GeneratorService(_db, run.Board, run.Energy, () => _now, "V01", genStore);
             Assert.AreEqual(ProduceResult.Produced, gens.Tap(gens.GeneratorIds[0]));
-            Assert.IsTrue(genStore.TryLoad("V01", out var savedGens) && savedGens.Count > 0);
+            Assert.IsTrue(genStore.TryLoad(GeneratorService.StoreKey, out var savedGens) && savedGens.Count > 0);
 
             var inventory = new VillageInventory(_config, purchasedSlots: 2);
             Assert.AreEqual(InventoryAddResult.Added, inventory.TryAdd(BoardPiece.CreateItem(new ItemRef("A", 1))));
@@ -224,7 +224,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, savedAug.selectedIds.Count);
 
             DeliverAll(run.Orders, run.Board);
-            Assert.Greater(run.Board.Pieces().Count(), 0, "생산기·생산 아이템이 보드에 있다");
+            int pieces = run.Board.Pieces().Count();
+            Assert.Greater(pieces, 0, "생산기·생산 아이템이 보드에 있다");
             int energy = run.Energy.Current;
             int gold = run.Gold.Amount;
             Assert.Greater(energy, run.Energy.Max, "상한 초과 에너지");
@@ -238,17 +239,13 @@ namespace CatMergeTown.Tests
                 Augments = run.Augments,
             });
 
-            Assert.AreEqual(0, run.Board.Pieces().Count(), "보드 비움");
-            Assert.IsFalse(genStore.TryLoad("V01", out _), "생산기 상태 삭제");
-            Assert.AreEqual(0, inventory.Count, "마을 인벤토리 내용물 삭제");
+            // 12-06: 보드는 게임 전체 1개 — 보드·생산기·인벤토리는 다음 마을로 이어진다
+            Assert.AreEqual(pieces, run.Board.Pieces().Count(), "보드 유지");
+            Assert.IsTrue(genStore.TryLoad(GeneratorService.StoreKey, out _), "생산기 상태 유지");
+            Assert.AreEqual(1, inventory.Count, "인벤토리 내용물 유지");
             Assert.AreEqual(capacity, inventory.Capacity, "슬롯 수 유지");
             Assert.AreEqual(2, inventory.PurchasedSlots, "구매 슬롯 유지");
             Assert.IsFalse(run.AugmentStore.TryLoad("V01", out _), "증강·남은 리롤 삭제");
-
-            // 보드 변화·시간 경과 뒤에도 지운 생산기 상태가 다시 저장되지 않는다.
-            _now += 10_000;
-            run.Board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), Vector2Int.zero);
-            Assert.IsFalse(genStore.TryLoad("V01", out _));
 
             // 같은 마을 ID 로 새로 만들면 처음 상태 (증강 0개, 리롤 = reroll_per_village).
             var fresh = new AugmentService(_db, "V01", run.AugmentStore);
@@ -306,10 +303,11 @@ namespace CatMergeTown.Tests
             Assert.Greater(energyAfter, energy.Max);
             Assert.AreEqual(_db.GetOrders("V01").Sum(o => o.Gold) + 50, goldAfter);
 
+            int pieces = view.Model.Pieces().Count();
             Assert.IsTrue(controller.LeaveCompletedVillage());
             Assert.AreEqual("V01", left);
             Assert.IsFalse(controller.IsAwaitingLeave);
-            Assert.AreEqual(0, view.Model.Pieces().Count(), "보드 비움");
+            Assert.AreEqual(pieces, view.Model.Pieces().Count(), "12-06: 보드는 그대로 (다음 마을로 이어진다)");
             Assert.IsNull(controller.Orders, "주문 진행 삭제");
             Assert.IsNull(controller.Augments, "증강 서비스 해제");
             Assert.IsFalse(augStore.TryLoad("V01", out _), "증강·남은 리롤 삭제");
@@ -326,11 +324,14 @@ namespace CatMergeTown.Tests
             // 마을 1을 다시 시작하려 해도 주문·보상이 시작되지 않는다.
             view.StartVillage(_db, "V01");
             Assert.IsNull(controller.Orders, "완료한 마을은 시작되지 않는다");
-            Assert.AreEqual(0, view.Model.Pieces().Count());
+            Assert.AreEqual(pieces, view.Model.Pieces().Count());
             Assert.AreEqual(goldAfter, controller.Gold.Amount);
 
-            // 마을 2 입장: 에너지·골드는 그대로 이어진다.
+            // 마을 2 입장: 에너지·골드·보드는 그대로 이어진다.
+            var board1 = view.Model;
             view.StartVillage(_db, "V02");
+            Assert.AreSame(board1, view.Model, "12-06: 같은 보드");
+            Assert.AreEqual(pieces, view.Model.Pieces().Count());
             Assert.IsNotNull(controller.Orders);
             Assert.AreEqual("V02", controller.Orders.VillageId);
             Assert.AreEqual("V02", progress.CurrentVillageId);

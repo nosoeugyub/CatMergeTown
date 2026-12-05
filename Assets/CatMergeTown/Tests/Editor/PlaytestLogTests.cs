@@ -46,7 +46,7 @@ namespace CatMergeTown.Tests
                 .Replace("after_order:1;special:1;special:2", "after_order:1;after_order:3")
                 .Replace("entry;special:1;special:2", "entry;after_order:3");
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villages, ReadTable("orders.csv"), ReadTable("augments.csv"));
+                villages, ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
@@ -213,7 +213,7 @@ namespace CatMergeTown.Tests
         {
             var sim = new Sim { Db = _db, Village = village };
             if (store != null) sim.Store = store;
-            sim.Board = BoardSetup.CreateForVillage(_db, village);
+            sim.Board = BoardSetup.CreateStartBoard(_db);
             sim.Energy = new EnergyService(_config, () => sim.Now, new MemoryEnergyStateStore());
             sim.Augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
             sim.Board.MergeRules = new MergeRules(_db) { Modifiers = sim.Augments, Random = new SeededRandom(5) };
@@ -353,7 +353,7 @@ namespace CatMergeTown.Tests
             double now = 1_800_000_000d;
             generators.Energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
             view.VillageId = "V02";
-            view.Bind(_db, BoardSetup.CreateForVillage(_db, "V02"));
+            view.Bind(_db, BoardSetup.CreateStartBoard(_db));
 
             var log = new PlaytestLogger(new MemoryPlaytestLogStore(), () => now);
             var controller = root.AddComponent<BoardScreenController>();

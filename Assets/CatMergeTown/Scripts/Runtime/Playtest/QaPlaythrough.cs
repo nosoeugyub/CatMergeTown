@@ -179,6 +179,12 @@ namespace CatMergeTown.Playtest
         public PlaytestLogger Log { get; }
         public MemoryPlaytestLogStore LogStore { get; } = new MemoryPlaytestLogStore();
 
+        /// <summary>게임 전체 보드 1개 (12-06: 마을이 바뀌어도 이어진다). 첫 마을에 들어갈 때 처음 시작 보드로 만든다.</summary>
+        public BoardModel Board { get; private set; }
+
+        /// <summary>생산기 상태 (게임 전체 보드 것, 마을이 바뀌어도 이어진다).</summary>
+        public MemoryGeneratorStateStore GeneratorStore { get; } = new MemoryGeneratorStateStore();
+
         public QaPlaythrough(GameDatabase db, TimeScaleConfig timeConfig)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -269,11 +275,12 @@ namespace CatMergeTown.Playtest
                     ? p
                     : new List<string>();
 
-                _board = BoardSetup.CreateForVillage(_db, villageId);
+                if (owner.Board == null) owner.Board = BoardSetup.CreateStartBoard(_db);
+                _board = owner.Board;
                 _augments = new AugmentService(_db, villageId, new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,
-                    new MemoryGeneratorStateStore(), _augments)
+                    owner.GeneratorStore, _augments)
                 {
                     Random = new SeededRandom(settings.Seed * 31 + 2),
                 };
@@ -310,9 +317,9 @@ namespace CatMergeTown.Playtest
                 log.AttachRestore(_restore);
                 _result.Log = log.Current;
 
-                var village = _db.GetVillage(villageId);
-                if (village != null)
-                    _result.StartItemProductionEquivalent = village.StartItems.Sum(s => (1 << (s.Item.Tier - 1)) * s.Count);
+                // 12-06: 시작 아이템은 게임 처음(첫 마을)에만 놓인다
+                if (_db.Villages.Count > 0 && _db.Villages[0].VillageId == villageId)
+                    _result.StartItemProductionEquivalent = _db.StartBoard.StartItems.Sum(s => (1 << (s.Item.Tier - 1)) * s.Count);
             }
 
             public void Dispose()

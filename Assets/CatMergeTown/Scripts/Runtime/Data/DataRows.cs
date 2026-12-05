@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 
 namespace CatMergeTown.Data
@@ -162,39 +163,18 @@ namespace CatMergeTown.Data
         }
     }
 
+    /// <summary>
+    /// 마을 1개 (villages.csv). 12-06: 보드는 게임 전체에 1개라 마을마다 보드 배치·시작 아이템·잠긴 칸을 두지 않는다
+    /// (처음 시작 보드 = start_board.csv). 마을은 이름·보상·증강 기준·보드 칸 색·열림 효과(테마)만 정한다.
+    /// </summary>
     public sealed class VillageRow
     {
         public int Line;
         public string VillageId;
         public string Name;
-        public List<GeneratorPlacement> BoardLayout = new List<GeneratorPlacement>();
-
-        /// <summary>
-        /// 잠긴 생산기 자리 (12-05 생산기 배치 레벨디자인, villages.csv locked_gen_layout "gen_id@x,y;…").
-        /// 집 건물을 고쳐야 풀리는 생산기가 처음부터 이 칸에 잠긴 채 놓인다. board_layout(처음부터 풀린 생산기)과 따로 둔다.
-        /// </summary>
-        public List<GeneratorPlacement> LockedGenLayout = new List<GeneratorPlacement>();
-        public List<ItemCount> StartItems = new List<ItemCount>();
         public List<AugmentThreshold> AugmentThresholds = new List<AugmentThreshold>();
         public int StageGold;
         public int StageEnergy;
-
-        /// <summary>
-        /// 시작할 때 잠긴 보드 아래쪽 줄 수 (12-04 T-112, 열이 없으면 0). 잠긴 칸은 옆 칸에서 머지하면 열린다.
-        /// </summary>
-        public int LockedRows;
-
-        /// <summary>
-        /// 시작할 때 잠긴 안개 칸 좌표 (12-05 A안 구석 상자형, villages.csv locked_cells "x,y;x,y", y=0 맨 위).
-        /// 있으면 locked_rows 대신 이 칸들을 잠근다. 옆 칸에서 머지하면 열린다.
-        /// </summary>
-        public List<UnityEngine.Vector2Int> LockedCells = new List<UnityEngine.Vector2Int>();
-
-        /// <summary>
-        /// 봉인 아이템 칸 (12-05 잠긴 칸 레벨디자인, villages.csv lock_keys "x,y=체인:단계;…"). 같은 아이템을 머지해야 열린다.
-        /// 나머지 잠긴 칸은 안개 칸 (옆 칸에서 머지하면 열린다).
-        /// </summary>
-        public List<LockKey> LockKeys = new List<LockKey>();
 
         /// <summary>
         /// 보드 칸 2색 (12-05 레벨 시트, villages.csv cell_colors "#RRGGBB;#RRGGBB"). 비면 BoardView 기본 베이지.
@@ -206,12 +186,48 @@ namespace CatMergeTown.Data
 
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
+    }
+
+    /// <summary>
+    /// 게임 처음 시작 보드 (12-06 start_board.csv, 행 1개). 보드는 게임 전체에 1개이고 마을이 바뀌어도 이어진다.
+    /// 여기 적은 생산기·아이템·잠긴 칸은 맨 처음 한 번만 놓인다.
+    /// </summary>
+    public sealed class StartBoardRow
+    {
+        public int Line;
+
+        /// <summary>처음부터 풀린 생산기 자리 (board_layout "gen_id@x,y").</summary>
+        public List<GeneratorPlacement> BoardLayout = new List<GeneratorPlacement>();
 
         /// <summary>
-        /// 입장 증강 화면 미리보기의 대표 주문 번호 (컨셉 §2, 레벨 §2 "대표 주문 = 주문 4·6"). 표기 = "4;6".
-        /// 열이 없거나 비면 빈 목록 (미리보기에 대표 주문을 표시하지 않는다).
+        /// 처음부터 잠긴 채 놓이는 생산기 자리 (locked_gen_layout "gen_id@x,y"). 섬 홈 건물을 고치면 그 자리에서 풀린다.
         /// </summary>
-        public List<int> PreviewOrders = new List<int>();
+        public List<GeneratorPlacement> LockedGenLayout = new List<GeneratorPlacement>();
+
+        /// <summary>
+        /// 나중에 생기는 생산기 자리 (gen_spots "gen_id@x,y"). 처음엔 보드에 없고, 건물을 고치면 이 칸(차 있으면 가장 가까운 빈칸)에 놓인다.
+        /// </summary>
+        public List<GeneratorPlacement> GenSpots = new List<GeneratorPlacement>();
+
+        public List<ItemCount> StartItems = new List<ItemCount>();
+
+        /// <summary>시작할 때 잠긴 안개 칸 좌표 (locked_cells "x,y;x,y", y=0 맨 위). 옆 칸에서 머지하면 열린다.</summary>
+        public List<UnityEngine.Vector2Int> LockedCells = new List<UnityEngine.Vector2Int>();
+
+        /// <summary>봉인 아이템 칸 (lock_keys "x,y=체인:단계;…"). 같은 아이템을 머지해야 열린다.</summary>
+        public List<LockKey> LockKeys = new List<LockKey>();
+
+        /// <summary>정한 생산기 자리 (board_layout → locked_gen_layout → gen_spots 순서). 없으면 null.</summary>
+        public UnityEngine.Vector2Int? CellOf(string genId)
+        {
+            foreach (var list in new[] { BoardLayout, LockedGenLayout, GenSpots })
+                foreach (var p in list)
+                    if (p.GenId == genId && p.HasPosition) return new UnityEngine.Vector2Int(p.X, p.Y);
+            return null;
+        }
+
+        /// <summary>처음부터 풀린 생산기 ID.</summary>
+        public IEnumerable<string> StartGenerators => BoardLayout.Select(p => p.GenId);
     }
 
     public sealed class OrderRow

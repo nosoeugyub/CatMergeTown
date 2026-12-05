@@ -13,7 +13,7 @@ namespace CatMergeTown.Tests
     /// </summary>
     public class BoardTests
     {
-        private const string VillagesHeader = "village_id,board_layout,start_items,augment_thresholds,name,stage_gold,stage_energy\n";
+        private const string StartHeader = "board_layout,start_items\n";
 
         private GameConfig _config;
         private readonly List<Object> _cleanup = new List<Object>();
@@ -32,14 +32,14 @@ namespace CatMergeTown.Tests
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
 
-        private GameDatabase Load(string villages = null) =>
+        private GameDatabase Load(string startBoard = null) =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villages ?? ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), startBoard ?? ReadTable("start_board.csv"));
 
         private BoardModel StartVillage1(out List<DataIssue> issues)
         {
             issues = new List<DataIssue>();
-            var board = BoardSetup.CreateForVillage(Load(), "V01", issues);
+            var board = BoardSetup.CreateStartBoard(Load(), issues);
             Assert.IsNotNull(board);
             return board;
         }
@@ -89,10 +89,10 @@ namespace CatMergeTown.Tests
         [Test]
         public void ExplicitPosition_InBoardLayout_IsUsed()
         {
-            var db = Load(VillagesHeader + "V01,\"wheat_basket@0,6\",A:1x2,after_order:1;after_order:3,t,50,10\n");
+            var db = Load(StartHeader + "\"wheat_basket@0,6\",A:1x2\n");
             CollectionAssert.IsEmpty(db.LoadIssues);
             var issues = new List<DataIssue>();
-            var board = BoardSetup.CreateForVillage(db, "V01", issues);
+            var board = BoardSetup.CreateStartBoard(db, issues);
             CollectionAssert.IsEmpty(issues);
             Assert.AreEqual("wheat_basket", board.Get(V(0, 6))?.GenId);
             Assert.IsTrue(board.Get(V(0, 5))?.IsItem ?? false);
@@ -103,9 +103,9 @@ namespace CatMergeTown.Tests
         public void PositionOnOldBottomRow_IsOutsideTheNew7x7Board()
         {
             // 7×9 시절 맨 아래 줄(y=8)은 7×7 보드 밖이다 → 데이터 오류로 알린다.
-            var db = Load(VillagesHeader + "V01,\"wheat_basket@0,8\",,entry,t,50,10\n");
+            var db = Load(StartHeader + "\"wheat_basket@0,8\",\n");
             var issues = new List<DataIssue>();
-            BoardSetup.CreateForVillage(db, "V01", issues);
+            BoardSetup.CreateStartBoard(db, issues);
             Assert.AreEqual(1, issues.Count);
             StringAssert.Contains("밖", issues[0].Message);
         }
@@ -113,20 +113,25 @@ namespace CatMergeTown.Tests
         [Test]
         public void PositionOutsideBoard_IsReported()
         {
-            var db = Load(VillagesHeader + "V01,\"wheat_basket@7,0\",,entry,t,50,10\n");
+            var db = Load(StartHeader + "\"wheat_basket@7,0\",\n");
             var issues = new List<DataIssue>();
-            var board = BoardSetup.CreateForVillage(db, "V01", issues);
+            var board = BoardSetup.CreateStartBoard(db, issues);
             Assert.AreEqual(1, issues.Count);
             StringAssert.Contains("밖", issues[0].Message);
             Assert.AreEqual(49, board.EmptyCount);
         }
 
         [Test]
-        public void Village2_StartsWithFruitBasketOnly()
+        public void StartBoard_HasNoVillage2Generators()
         {
-            var board = BoardSetup.CreateForVillage(Load(), "V02", new List<DataIssue>());
-            var pieces = board.Pieces().Select(p => p.Value).ToList();
-            CollectionAssert.AreEquivalent(new[] { "fruit_basket", "yarn" }, pieces.Select(p => p.GenId), "12-05: 잠긴 실타래도 처음부터 자리에");
+            // 12-06: 보드는 게임 전체 1개. 마을 2 생산기(과일 바구니·실타래)는 마을 2 건물을 고쳐야 gen_spots 자리에 생긴다.
+            var db = Load();
+            var board = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
+            var gens = board.Pieces().Select(p => p.Value).Where(p => p.IsGenerator).Select(p => p.GenId).ToList();
+            CollectionAssert.DoesNotContain(gens, "fruit_basket");
+            CollectionAssert.DoesNotContain(gens, "yarn");
+            Assert.AreEqual(V(6, 2), db.StartBoard.CellOf("fruit_basket"));
+            Assert.AreEqual(V(0, 2), db.StartBoard.CellOf("yarn"));
         }
 
         [Test]
@@ -283,7 +288,7 @@ namespace CatMergeTown.Tests
         public void View_Builds49Cells_And3Pieces()
         {
             var db = Load();
-            var view = CreateView(BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>()), db);
+            var view = CreateView(BoardSetup.CreateStartBoard(db, new List<DataIssue>()), db);
             Assert.AreEqual(49, view.CellImages.Count);
             Assert.AreEqual(4, view.PieceViews.Count);
         }
@@ -292,7 +297,7 @@ namespace CatMergeTown.Tests
         public void View_DropOnCell_Moves_DropOutside_SnapsBack()
         {
             var db = Load();
-            var model = BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>());
+            var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
             var view = CreateView(model, db);
             var layout = view.Layout;
             var wheat = model.Get(V(0, 2));

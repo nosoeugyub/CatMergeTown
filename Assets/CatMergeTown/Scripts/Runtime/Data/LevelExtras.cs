@@ -210,7 +210,7 @@ namespace CatMergeTown.Data
         /// <summary>주문 afterOrder 까지 납품했을 때 이 체인을 만드는 생산기가 보드에 있는가.</summary>
         public static bool ChainProducibleAfter(GameDatabase db, VillageRow v, string chainId, int afterOrder)
         {
-            var gens = new HashSet<string>(v.BoardLayout.Select(p => p.GenId));
+            var gens = new HashSet<string>(db.StartBoard.StartGenerators);
             foreach (var o in db.GetOrders(v.VillageId))
                 if (o.OrderNo <= afterOrder && !string.IsNullOrEmpty(o.UnlockGen)) gens.Add(o.UnlockGen);
             // 12-04: 집 건물을 고치면 생기는 생산기 (homes.csv). 미션·드롭은 그 집을 고치기 전엔 진행할 수 없다.

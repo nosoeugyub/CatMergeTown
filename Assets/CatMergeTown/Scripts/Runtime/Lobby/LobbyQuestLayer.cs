@@ -417,8 +417,8 @@ namespace CatMergeTown.Lobby
         {
             if (_mergeIcon == null) return;
             var db = _lobby.Screen != null && _lobby.Screen.Board != null ? _lobby.Screen.Board.Database : null;
-            var village = db != null && !string.IsNullOrEmpty(vid) ? db.GetVillage(vid) : null;
-            string gen = village != null && village.BoardLayout.Count > 0 ? village.BoardLayout[0].GenId : null;
+            // 12-06: 보드는 게임 전체 1개 — 처음 생산기(밀 바구니) 그림
+            string gen = db != null && db.StartBoard.BoardLayout.Count > 0 ? db.StartBoard.BoardLayout[0].GenId : null;
             if (gen == MergeIconGenerator && _mergeIcon.sprite != null) return;
             MergeIconGenerator = gen;
             CmtImage.ApplyIcon(_mergeIcon, gen != null ? db.Icons?.GetGeneratorIcon(gen) : null, new Color(1f, 0.8f, 0.3f));

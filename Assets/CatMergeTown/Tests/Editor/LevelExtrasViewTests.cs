@@ -31,10 +31,10 @@ namespace CatMergeTown.Tests
             var config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(config);
             var db = GameDatabase.FromCsv(config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, ReadTable(LevelExtras.MissionsTable),
                 ReadTable(LevelExtras.BubblesTable), ReadTable(LevelExtras.TempGeneratorsTable));
-            var model = BoardSetup.CreateForVillage(db, "V01");
+            var model = BoardSetup.CreateStartBoard(db);
             model.MergeRules = new MergeRules(db);
 
             var canvasGo = new GameObject("TestCanvas", typeof(RectTransform), typeof(Canvas));

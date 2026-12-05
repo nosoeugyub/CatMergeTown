@@ -277,7 +277,7 @@ namespace CatMergeTown.Tests
             _cleanup.Add(config);
             string Table(string f) => File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", f));
             var db = GameDatabase.FromCsv(config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"), Table("orders.csv"),
-                Table("augments.csv"));
+                Table("augments.csv"), Table("start_board.csv"));
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
 
             var board = new BoardModel(config.BoardSize);

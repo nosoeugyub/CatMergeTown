@@ -18,11 +18,13 @@ namespace CatMergeTown.Data
         public const string VillagesTable = "villages.csv";
         public const string OrdersTable = "orders.csv";
         public const string AugmentsTable = "augments.csv";
+        public const string StartBoardTable = "start_board.csv";
 
         // 메커닉 §4 열 정의 (필수). 그 밖의 열(name, desc 등)은 있으면 읽는다.
         public static readonly string[] ItemColumns = { "chain_id", "tier", "name", "sprite" };
         public static readonly string[] GeneratorColumns = { "gen_id", "chain_id", "capacity", "cooldown_sec" };
-        public static readonly string[] VillageColumns = { "village_id", "board_layout", "start_items", "augment_thresholds" };
+        public static readonly string[] VillageColumns = { "village_id", "augment_thresholds" };
+        public static readonly string[] StartBoardColumns = { "board_layout", "start_items" };
         public static readonly string[] OrderColumns = { "village_id", "order_no", "npc_id", "req", "gold", "energy", "unlock_gen" };
         public static readonly string[] AugmentColumns = { "aug_id", "pool", "effect_type", "target", "value", "cap_group", "valid_orders" };
 
@@ -33,6 +35,9 @@ namespace CatMergeTown.Data
         public readonly List<VillageRow> Villages = new List<VillageRow>();
         public readonly List<OrderRow> Orders = new List<OrderRow>();
         public readonly List<AugmentRow> Augments = new List<AugmentRow>();
+
+        /// <summary>게임 처음 시작 보드 (12-06 start_board.csv). 표가 없으면 빈 보드.</summary>
+        public StartBoardRow StartBoard { get; private set; } = new StartBoardRow();
 
         public readonly List<DataIssue> LoadIssues = new List<DataIssue>();
 
@@ -69,7 +74,8 @@ namespace CatMergeTown.Data
                 source.generators != null ? source.generators.text : null,
                 source.villages != null ? source.villages.text : null,
                 source.orders != null ? source.orders.text : null,
-                source.augments != null ? source.augments.text : null);
+                source.augments != null ? source.augments.text : null,
+                source.startBoard != null ? source.startBoard.text : null);
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
             db.Icons = new IconService(db, source.icons);
@@ -89,7 +95,7 @@ namespace CatMergeTown.Data
         }
 
         public static GameDatabase FromCsv(GameConfig config, string itemsCsv, string generatorsCsv,
-            string villagesCsv, string ordersCsv, string augmentsCsv)
+            string villagesCsv, string ordersCsv, string augmentsCsv, string startBoardCsv = null)
         {
             var db = new GameDatabase(config);
             db.LoadItems(Open(db, ItemsTable, itemsCsv, ItemColumns));
@@ -97,6 +103,7 @@ namespace CatMergeTown.Data
             db.LoadVillages(Open(db, VillagesTable, villagesCsv, VillageColumns));
             db.LoadOrders(Open(db, OrdersTable, ordersCsv, OrderColumns));
             db.LoadAugments(Open(db, AugmentsTable, augmentsCsv, AugmentColumns));
+            if (startBoardCsv != null) db.LoadStartBoard(Open(db, StartBoardTable, startBoardCsv, StartBoardColumns));
             db.BuildLookups();
             return db;
         }
@@ -166,32 +173,7 @@ namespace CatMergeTown.Data
                     Name = r.Get("name"),
                     StageGold = ReadInt(t, r, "stage_gold", required: false),
                     StageEnergy = ReadInt(t, r, "stage_energy", required: false),
-                    LockedRows = ReadInt(t, r, "locked_rows", required: false),
                 };
-
-                foreach (var token in SplitList(r.Get("board_layout")))
-                {
-                    if (TryParsePlacement(token, out var p)) v.BoardLayout.Add(p);
-                    else AddFormatIssue(t, r, "board_layout", $"'{token}' 는 gen_id 또는 gen_id@x,y 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("locked_gen_layout")))
-                {
-                    if (TryParsePlacement(token, out var p) && p.HasPosition) v.LockedGenLayout.Add(p);
-                    else AddFormatIssue(t, r, "locked_gen_layout", $"'{token}' 는 gen_id@x,y 형식이 아니다");
-                }
-                v.StartItems = ReadItemCounts(t, r, "start_items");
-                foreach (var token in SplitList(r.Get("lock_keys")))
-                {
-                    if (LockKey.TryParse(token, out var k)) v.LockKeys.Add(k);
-                    else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("locked_cells")))
-                {
-                    var xy = token.Split(',');
-                    if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int lx) && int.TryParse(xy[1].Trim(), out int ly))
-                        v.LockedCells.Add(new Vector2Int(lx, ly));
-                    else AddFormatIssue(t, r, "locked_cells", $"'{token}' 는 x,y 형식이 아니다");
-                }
                 foreach (var token in SplitList(r.Get("cell_colors")))
                 {
                     if (ColorUtility.TryParseHtmlString(token, out _)) v.CellColors.Add(token);
@@ -207,16 +189,47 @@ namespace CatMergeTown.Data
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
-                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 entry / after_order:n / special:n 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("preview_orders")))
-                {
-                    if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int no))
-                        v.PreviewOrders.Add(no);
-                    else AddFormatIssue(t, r, "preview_orders", $"'{token}' 는 주문 번호가 아니다");
+                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 after_order:n / special:n 형식이 아니다");
                 }
                 Villages.Add(v);
             }
+        }
+
+        /// <summary>처음 시작 보드 (12-06). 첫 행만 쓴다.</summary>
+        private void LoadStartBoard(CsvTable t)
+        {
+            if (t == null || t.Rows.Count == 0) return;
+            var r = t.Rows[0];
+            var b = new StartBoardRow { Line = r.Line };
+            foreach (var token in SplitList(r.Get("board_layout")))
+            {
+                if (TryParsePlacement(token, out var p)) b.BoardLayout.Add(p);
+                else AddFormatIssue(t, r, "board_layout", $"'{token}' 는 gen_id 또는 gen_id@x,y 형식이 아니다");
+            }
+            foreach (var token in SplitList(r.Get("locked_gen_layout")))
+            {
+                if (TryParsePlacement(token, out var p) && p.HasPosition) b.LockedGenLayout.Add(p);
+                else AddFormatIssue(t, r, "locked_gen_layout", $"'{token}' 는 gen_id@x,y 형식이 아니다");
+            }
+            foreach (var token in SplitList(r.Get("gen_spots")))
+            {
+                if (TryParsePlacement(token, out var p) && p.HasPosition) b.GenSpots.Add(p);
+                else AddFormatIssue(t, r, "gen_spots", $"'{token}' 는 gen_id@x,y 형식이 아니다");
+            }
+            b.StartItems = ReadItemCounts(t, r, "start_items");
+            foreach (var token in SplitList(r.Get("lock_keys")))
+            {
+                if (LockKey.TryParse(token, out var k)) b.LockKeys.Add(k);
+                else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+            }
+            foreach (var token in SplitList(r.Get("locked_cells")))
+            {
+                var xy = token.Split(',');
+                if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int lx) && int.TryParse(xy[1].Trim(), out int ly))
+                    b.LockedCells.Add(new Vector2Int(lx, ly));
+                else AddFormatIssue(t, r, "locked_cells", $"'{token}' 는 x,y 형식이 아니다");
+            }
+            StartBoard = b;
         }
 
         private void LoadOrders(CsvTable t)

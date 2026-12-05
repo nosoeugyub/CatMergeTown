@@ -126,7 +126,7 @@ namespace CatMergeTown.Tests
         public void BoardView_UsesIconService_ForItemsAndGenerators()
         {
             var db = LoadProjectDatabase();
-            var model = BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>());
+            var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
             var go = new GameObject("IconBoardTest", typeof(RectTransform));
             _cleanup.Add(go);
             ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);

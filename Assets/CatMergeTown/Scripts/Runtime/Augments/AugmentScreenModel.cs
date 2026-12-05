@@ -142,11 +142,10 @@ namespace CatMergeTown.Augments
         public static bool IsGeneratorLocked(GameDatabase db, string villageId, string genId, OrderProgress progress)
         {
             if (db == null || string.IsNullOrEmpty(genId)) return false;
-            var village = db.GetVillage(villageId);
-            if (village != null && village.BoardLayout.Any(p => p.GenId == genId)) return false;
-            // 12-04: 섬 홈 집 건물 생산기 — 그 집을 고치기 전엔 잠김
-            var house = db.Homes != null ? db.Homes.GetVillage(villageId).FirstOrDefault(r => r.GenId == genId) : null;
-            if (house != null) return !HomeProgress.DoneForBoard(villageId).Contains(house.TaskId);
+            if (db.StartBoard.StartGenerators.Contains(genId)) return false;
+            // 12-04: 섬 홈 집 건물 생산기 — 그 집을 고치기 전엔 잠김 (12-06: 어느 마을 건물이든)
+            var house = db.Homes != null ? db.Homes.Rows.FirstOrDefault(r => r.GenId == genId) : null;
+            if (house != null) return !HomeProgress.DoneForBoard(house.VillageId).Contains(house.TaskId);
             var unlock = db.GetUnlockOrder(villageId, genId);
             if (unlock == null) return false;
             return progress == null || progress.GetStatus(unlock.OrderNo) != OrderStatus.Completed;
@@ -163,7 +162,7 @@ namespace CatMergeTown.Augments
 
             // 생산기: 시작 배치 → 주문 해금 순 (AugmentService.VillageGenerators 와 같은 순서)
             var genIds = new List<string>();
-            if (village != null) genIds.AddRange(village.BoardLayout.Select(p => p.GenId));
+            genIds.AddRange(db.StartBoard.StartGenerators);
             genIds.AddRange(db.GetOrders(villageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen));
             if (db.Homes != null) genIds.AddRange(db.Homes.AllHouseGenerators(villageId)); // 12-04 섬 홈 집 건물 생산기
             foreach (var id in genIds.Where(id => !string.IsNullOrEmpty(id)).Distinct())
@@ -172,7 +171,7 @@ namespace CatMergeTown.Augments
                 if (gen == null) continue;
                 bool locked = IsGeneratorLocked(db, villageId, id, progress);
                 var unlock = db.GetUnlockOrder(villageId, id);
-                int unlockNo = unlock != null && (village == null || village.BoardLayout.All(p => p.GenId != id)) ? unlock.OrderNo : 0;
+                int unlockNo = unlock != null && !db.StartBoard.StartGenerators.Contains(id) ? unlock.OrderNo : 0;
                 info.Generators.Add(new GeneratorPreviewInfo
                 {
                     GenId = id,
@@ -183,22 +182,7 @@ namespace CatMergeTown.Augments
                 });
             }
 
-            // 대표 주문 (preview_orders)
-            if (village != null)
-            {
-                foreach (int no in village.PreviewOrders.Distinct())
-                {
-                    var order = db.GetOrder(villageId, no);
-                    if (order == null) continue;
-                    info.Orders.Add(new OrderPreviewInfo
-                    {
-                        OrderNo = no,
-                        NpcId = order.NpcId,
-                        Req = new List<ItemCount>(order.Req),
-                        ReqText = FormatItems(db, order.Req),
-                    });
-                }
-            }
+            // 12-06: 대표 주문 미리보기(preview_orders) 삭제 — 주문은 마을마다 무작위로 바뀐다
             return info;
         }
 

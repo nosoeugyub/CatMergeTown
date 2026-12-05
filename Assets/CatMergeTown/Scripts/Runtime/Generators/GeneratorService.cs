@@ -107,7 +107,11 @@ namespace CatMergeTown.Generators
         private readonly List<string> _order = new List<string>(); // 저장 순서 고정용
         private bool _placing;
 
+        /// <summary>지금 들어가 있는 마을 (12-06: 생산기는 게임 전체 보드 것이라 마을과 상관없이 이어진다).</summary>
         public string VillageId { get; }
+
+        /// <summary>생산기 상태 저장 키 (12-06: 보드가 게임 전체 1개라 마을별로 나누지 않는다).</summary>
+        public const string StoreKey = "board";
 
         /// <summary>
         /// 증강 보정 (M7). null 이면 데이터 값 그대로.
@@ -166,17 +170,18 @@ namespace CatMergeTown.Generators
             VillageId = villageId;
 
             BuildInitialStates();
-            if (_store.TryLoad(villageId, out var saved)) ApplySaved(saved);
-            // 12-04: 이미 고친 집의 생산기 (로비에서 고친 뒤 앱을 다시 켰거나, 옛 저장본)
+            if (_store.TryLoad(StoreKey, out var saved)) ApplySaved(saved);
+            // 12-04: 이미 고친 집의 생산기 (로비에서 고친 뒤 앱을 다시 켰거나, 옛 저장본). 12-06: 모든 마을의 건물.
             if (_db.Homes != null)
-                foreach (var g in _db.Homes.HouseGenerators(villageId, HomeProgress.DoneForBoard(villageId)))
-                    if (_states.TryGetValue(g, out var hs) && !hs.unlocked)
-                    {
-                        hs.unlocked = true;
-                        hs.remaining = GetCapacity(g);
-                        hs.cooldownEndGameSeconds = 0d;
-                        _states[g] = hs;
-                    }
+                foreach (var vid in _db.Villages.Select(v => v.VillageId).Distinct())
+                    foreach (var g in _db.Homes.HouseGenerators(vid, HomeProgress.DoneForBoard(vid)))
+                        if (_states.TryGetValue(g, out var hs) && !hs.unlocked)
+                        {
+                            hs.unlocked = true;
+                            hs.remaining = GetCapacity(g);
+                            hs.cooldownEndGameSeconds = 0d;
+                            _states[g] = hs;
+                        }
             Persist();
 
             _board.Changed += OnBoardChanged;
@@ -399,23 +404,25 @@ namespace CatMergeTown.Generators
         }
 
         /// <summary>저장 상태를 지운다 (마을을 떠날 때 — M6 마을 데이터 삭제).</summary>
-        public void ClearSaved() => _store.Clear(VillageId);
+        public void ClearSaved() => _store.Clear(StoreKey);
 
         // ───────── 내부 ─────────
 
         private void BuildInitialStates()
         {
-            var village = _db.GetVillage(VillageId);
-            var unlockGens = new HashSet<string>(
-                _db.GetOrders(VillageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen),
-                StringComparer.Ordinal);
-
-            // 12-04: 섬 홈 집 건물을 고쳐야 생기는 생산기도 처음엔 잠겨 있다.
-            if (_db.Homes != null) unlockGens.UnionWith(_db.Homes.AllHouseGenerators(VillageId));
+            // 12-06: 보드는 게임 전체 1개. 처음부터 풀린 생산기(start_board board_layout) 말고는 전부 잠긴 채 시작한다
+            // — 잠긴 채 보드에 놓이는 생산기(locked_gen_layout), 모든 마을 섬 홈 건물 gen_id, 주문 unlock_gen.
+            var start = _db.StartBoard;
+            var locked = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var o in _db.Orders) if (!string.IsNullOrEmpty(o.UnlockGen)) locked.Add(o.UnlockGen);
+            foreach (var p in start.LockedGenLayout) locked.Add(p.GenId);
+            if (_db.Homes != null)
+                foreach (var r in _db.Homes.Rows) if (!string.IsNullOrEmpty(r.GenId)) locked.Add(r.GenId);
 
             var ids = new List<string>();
-            if (village != null) ids.AddRange(village.BoardLayout.Select(p => p.GenId));
-            ids.AddRange(unlockGens);
+            ids.AddRange(start.StartGenerators);
+            ids.AddRange(start.LockedGenLayout.Select(p => p.GenId));
+            ids.AddRange(locked);
 
             foreach (var id in ids)
             {
@@ -425,11 +432,15 @@ namespace CatMergeTown.Generators
                     genId = id,
                     remaining = GetCapacity(id),
                     cooldownEndGameSeconds = 0d,
-                    unlocked = !unlockGens.Contains(id),
+                    unlocked = !locked.Contains(id),
                 };
                 _order.Add(id);
             }
+            _shownLocked = new HashSet<string>(start.LockedGenLayout.Select(p => p.GenId), StringComparer.Ordinal);
         }
+
+        /// <summary>잠긴 채로도 보드에 놓는 생산기 (start_board locked_gen_layout). 나머지 잠긴 생산기는 풀릴 때 놓인다.</summary>
+        private HashSet<string> _shownLocked = new HashSet<string>(StringComparer.Ordinal);
 
         private void ApplySaved(List<GeneratorState> saved)
         {
@@ -487,7 +498,8 @@ namespace CatMergeTown.Generators
         }
 
         /// <summary>
-        /// 보드에 없는 생산기를 놓는다. 12-05: 잠긴 생산기도 처음부터 보드에 놓는다 (섬 홈에서 건물을 고치면 잠금이 풀린다).
+        /// 보드에 없는 생산기를 놓는다. 12-05: locked_gen_layout 잠긴 생산기는 처음부터 보드에 놓는다 (섬 홈에서 건물을 고치면 잠금이 풀린다).
+        /// 12-06: 그 밖의 잠긴 생산기(다음 마을 건물 생산기)는 풀린 뒤 gen_spots 자리(차 있으면 가장 가까운 빈칸)에 놓는다.
         /// </summary>
         private void PlaceUnlockedGenerators()
         {
@@ -497,8 +509,9 @@ namespace CatMergeTown.Generators
             {
                 foreach (var id in _order)
                 {
+                    if (!_states[id].unlocked && !_shownLocked.Contains(id)) continue; // 12-06: 다른 마을 생산기는 건물을 고쳐야 보드에 생긴다
                     if (FindGeneratorCell(id, out _)) continue;
-                    BoardSetup.TryPlaceGenerator(_board, id, out _, BoardSetup.LayoutCell(_db, VillageId, id));
+                    BoardSetup.TryPlaceGenerator(_board, id, out _, BoardSetup.LayoutCell(_db, id));
                 }
             }
             finally
@@ -511,7 +524,7 @@ namespace CatMergeTown.Generators
         {
             var list = new List<GeneratorState>(_order.Count);
             foreach (var id in _order) list.Add(_states[id]);
-            _store.Save(VillageId, list);
+            _store.Save(StoreKey, list);
         }
     }
 }

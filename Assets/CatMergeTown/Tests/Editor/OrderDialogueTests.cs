@@ -28,8 +28,8 @@ namespace CatMergeTown.Tests
             ("V01", 4, "톱니", "판자랑 반죽? 반죽은 새참이야, 헤헤.", "부서진 부두를 다시 이을 수 있어!"),
             ("V01", 5, "갈매 선장", "나무 상자에 식빵을 담아 다른 배에 나눠 주려 하네.", "항구가 다시 북적이는군."),
             ("V01", 6, "느림보 이장", "마을 회관에 의자 하나와… 갓 구운 식빵이 있으면 좋겠구먼.", "마을이 되살아났네. 이건 약속한 보수일세."),
-            ("V02", 1, "사과 할멈", "목이 말라. 사과 주스 한 잔만…", "아이고, 살 것 같다."),
-            ("V02", 2, "사과 할멈", "떨어진 사과로 잼이라도 만들어 두자꾸나.", "실타래 집 바늘이가 너를 찾더라."),
+            ("V02", 1, "사과 할멈", "바람에 과수원이 엉망이야. 기운 내게 빵 반죽 좀 나눠 주련?", "아이고, 살 것 같다. 사과 할멈 집부터 고쳐 주면 사과를 따 줄게."),
+            ("V02", 2, "사과 할멈", "쓰러진 사과 상자를 고칠 판자가 필요해.", "실타래 집 바늘이가 너를 찾더라."),
             ("V02", 3, "바늘", "천 조각이랑 잼이 필요해. 잼은 내 간식이야.", "찢어진 천막을 기울 수 있겠어!"),
             ("V02", 4, "쪽지", "사과 파이를 배달하면 다른 마을에 소식이 갈 거예요.", "편지랑 같이 보낼게요!"),
             ("V02", 5, "바늘", "쿠션이랑 잼, 다친 할머니께 드리려고.", "고마워, 모카."),
@@ -53,7 +53,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _game = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             _dialogue = DialogueDatabase.FromCsv(ReadTable("npcs.csv"), ReadTable("order_dialogues.csv"));
         }
 

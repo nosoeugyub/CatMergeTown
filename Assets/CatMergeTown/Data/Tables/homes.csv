@@ -9,7 +9,7 @@ V01,boat,돛단배,14,carp,,,,
 V01,moka,모카네,14,garden,,,,
 V01,pier,부두,14,boat,,,,
 V01,capt,선장집,35,pier;hall;moka,unlock,,,선장집 = 가장 비싼 건물 → 마을 2 해금
-V02,apple,사과 할멈 집,20,,,,,
+V02,apple,사과 할멈 집,20,,,,fruit_basket,사과 할멈 집 = 과일 바구니 (12-06: 마을 2 생산기는 마을 2 건물을 고쳐야 보드에 생긴다)
 V02,well,광장 우물,10,apple,,,,
 V02,cart,주스 수레,8,apple,,,,
 V02,sew,재봉소,25,cart,augment,N06,yarn,재봉소 = 증강 + 재봉사 N06 이사 + 실타래

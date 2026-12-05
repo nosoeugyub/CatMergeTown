@@ -42,7 +42,7 @@ namespace CatMergeTown.Tests
 
         private GameDatabase Load(string villages) =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villages, ReadTable("orders.csv"), ReadTable("augments.csv"));
+                villages, ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
 
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));

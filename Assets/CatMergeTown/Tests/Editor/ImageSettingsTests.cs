@@ -481,7 +481,7 @@ namespace CatMergeTown.Tests
         public void BoardPieces_ItemAndGeneratorIcons_ArePreserveAspect()
         {
             var db = LoadProjectDatabase();
-            var model = BoardSetup.CreateForVillage(db, "V01", new List<DataIssue>());
+            var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
             var go = NewUi("ImageBoardTest");
             ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
             var view = go.AddComponent<BoardView>();

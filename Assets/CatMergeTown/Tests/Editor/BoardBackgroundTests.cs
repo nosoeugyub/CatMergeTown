@@ -43,7 +43,7 @@ namespace CatMergeTown.Tests
 
         private GameDatabase LoadDb() =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
 
         private RectTransform NewUi(string name, Transform parent = null)
         {
@@ -254,7 +254,7 @@ namespace CatMergeTown.Tests
         public void SaveRestore_7x7_KeepsEveryCell()
         {
             var db = LoadDb();
-            var board = BoardSetup.CreateForVillage(db, "V01");
+            var board = BoardSetup.CreateStartBoard(db);
             board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 2)), new Vector2Int(6, 6));
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);

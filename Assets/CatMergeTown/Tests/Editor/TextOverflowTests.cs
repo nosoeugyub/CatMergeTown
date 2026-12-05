@@ -79,7 +79,7 @@ namespace CatMergeTown.Tests
         private static GameDatabase LoadDb(GameConfig config)
         {
             var db = GameDatabase.FromCsv(config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"), Table("orders.csv"),
-                Table("augments.csv"));
+                Table("augments.csv"), Table("start_board.csv"));
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }

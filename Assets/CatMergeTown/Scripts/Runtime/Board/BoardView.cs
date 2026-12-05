@@ -144,11 +144,26 @@ namespace CatMergeTown.Board
             StartVillage(db, villageId);
         }
 
-        /// <summary>마을 시작 배치로 보드를 새로 만든다.</summary>
+        /// <summary>
+        /// 마을에 들어간다 (12-06: 보드는 게임 전체 1개). 이미 보드가 있으면 그대로 이어 쓰고 마을만 바꾼다
+        /// (주문·증강 등 마을 화면은 ModelBound 로 다시 연결된다). 보드가 없으면 처음 시작 보드를 만든다.
+        /// </summary>
         public void StartVillage(GameDatabase db, string village)
         {
+            if (Model != null)
+            {
+                villageId = village;
+                Bind(db, Model);
+                return;
+            }
+            StartNewBoard(db, village);
+        }
+
+        /// <summary>처음 시작 보드(start_board.csv)로 보드를 새로 만든다 (새 게임).</summary>
+        public void StartNewBoard(GameDatabase db, string village)
+        {
             var issues = new List<DataIssue>();
-            var model = BoardSetup.CreateForVillage(db, village, issues);
+            var model = BoardSetup.CreateStartBoard(db, issues);
             foreach (var issue in issues) Debug.LogWarning(issue.ToString());
             villageId = village;
             Bind(db, model);

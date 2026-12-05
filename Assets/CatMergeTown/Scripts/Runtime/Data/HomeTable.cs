@@ -90,7 +90,7 @@ namespace CatMergeTown.Data
 
         /// <summary>생산기를 여는 건물 (없으면 null).</summary>
         public HomeTaskRow HouseOfGenerator(string villageId, string genId) =>
-            string.IsNullOrEmpty(genId) ? null : Rows.FirstOrDefault(r => r.VillageId == villageId && r.GenId == genId);
+            string.IsNullOrEmpty(genId) ? null : Rows.FirstOrDefault(r => r.VillageId == villageId && r.GenId == genId) ?? Rows.FirstOrDefault(r => r.GenId == genId); // 12-06: 다른 마을 건물 생산기
 
         /// <summary>잠긴 생산기를 눌렀을 때 안내 (12-05): "목공소를 복구하세요". 건물을 모르면 "섬 홈에서 건물을 복구하세요".</summary>
         public string LockedGeneratorMessage(string villageId, string genId)
@@ -150,8 +150,7 @@ namespace CatMergeTown.Data
                     foreach (var q in r.Requires)
                         if (!ids.Contains(q) || q == r.TaskId) Err(r.Line, "requires", $"없는 과제 '{q}'");
                     if (!string.IsNullOrEmpty(r.GenId) && db.GetGenerator(r.GenId) == null) Err(r.Line, "gen_id", $"없는 생산기 '{r.GenId}'");
-                    if (!string.IsNullOrEmpty(r.GenId) && !r.IsHouse) Err(r.Line, "gen_id", "생산기는 집 건물(resident 있음)에만 붙인다");
-                    if (r.IsHouse && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident))
+                                        if (r.IsHouse && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident))
                         Err(r.Line, "resident", $"{r.Resident} 주문이 orders.csv 에 없다");
                     if (r.IsHouse && r.Role == HomeTaskRole.Unlock)
                         Err(r.Line, "resident", "해금 건물을 고치면 마을이 끝나 주민 주문을 받을 수 없다");
@@ -261,8 +260,10 @@ namespace CatMergeTown.Data
             if (!db.Homes.IsResidentActive(villageId, order.NpcId, done)) return false;
             var houseLocked = new HashSet<string>(db.Homes.AllHouseGenerators(villageId));
             var gens = new HashSet<string>(db.Homes.HouseGenerators(villageId, done));
-            var village = db.GetVillage(villageId);
-            if (village != null) foreach (var p in village.BoardLayout) gens.Add(p.GenId);
+            gens.UnionWith(db.StartBoard.StartGenerators);
+            // 12-06: 보드는 게임 전체 1개 — 앞 마을에서 고친 건물 생산기도 쓴다
+            foreach (var vid in db.Homes.Rows.Select(r => r.VillageId).Distinct())
+                if (vid != villageId) gens.UnionWith(db.Homes.HouseGenerators(vid, DoneForBoard(vid)));
             foreach (var o in db.GetOrders(villageId))
                 if (!string.IsNullOrEmpty(o.UnlockGen) && !houseLocked.Contains(o.UnlockGen)) gens.Add(o.UnlockGen); // 주문 해금은 OrderProgress 가 따로 기다린다
             foreach (var req in order.Req)

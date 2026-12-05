@@ -81,7 +81,7 @@ namespace CatMergeTown.Tests
             _cleanup.Add(_source);
             GameTime.SetService(new GameTimeService(_timeConfig, false, new FakeClock(), new MemoryTimeStateStore()));
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
             _dir = Path.Combine(Path.GetTempPath(), "CatMergeTownSaveTests_" + Guid.NewGuid().ToString("N"));
         }
