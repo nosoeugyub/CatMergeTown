@@ -34,9 +34,37 @@ namespace CatMergeTown.Playtest
         HighestFirst,
     }
 
+    /// <summary>
+    /// 12-05 봇 실력 (balance-sim·game-balance-audit 의 "수준별 봇" 방식).
+    /// 초보: 주문을 아무거나 고르고 필요 없는 생산도 가끔 한다. 보통: 지금까지의 자동 플레이. 고수: 가장 빨리 끝나는 주문부터, 회색 아이템 칸도 연다.
+    /// </summary>
+    public enum QaSkill
+    {
+        Beginner,
+        Normal,
+        Expert,
+    }
+
     /// <summary>QA 자동 플레이 설정 1회분.</summary>
     public sealed class QaPlaySettings
     {
+        /// <summary>봇 실력. 기본 = 보통 (기존 자동 플레이와 같다).</summary>
+        public QaSkill Skill = QaSkill.Normal;
+
+        /// <summary>행동 1번(탭·머지·납품·수리)에 드는 게임 시간(초). 0 이면 시간이 흐르지 않는다 (기존 자동 플레이).</summary>
+        public double ActionGameSec;
+
+        /// <summary>초보가 필요 없는 생산을 할 확률 (빈칸이 넉넉할 때만).</summary>
+        public double WastedTapChance = 0.25;
+
+        /// <summary>실력별 기본 설정: 초보 4초·보통 2.5초·고수 1.5초에 한 번 행동한다.</summary>
+        public static QaPlaySettings ForSkill(QaSkill skill, int seed = 1) => new QaPlaySettings
+        {
+            Skill = skill,
+            Seed = seed,
+            ActionGameSec = skill == QaSkill.Beginner ? 4d : skill == QaSkill.Expert ? 1.5d : 2.5d,
+        };
+
         /// <summary>마을별 고를 증강 (화면 순서). 비었거나 없으면 증강 화면을 열지 않는다 (= 증강 없이 플레이).</summary>
         public Dictionary<string, List<string>> AugmentPicks = new Dictionary<string, List<string>>();
 
@@ -85,6 +113,18 @@ namespace CatMergeTown.Playtest
 
         /// <summary>자동 플레이가 센 생산기 탭 성공 횟수.</summary>
         public int SuccessfulTaps;
+
+        /// <summary>주문과 상관없는 생산 (초보 실수) 횟수 — SuccessfulTaps 에 포함.</summary>
+        public int WastedTaps;
+
+        /// <summary>같은 아이템을 머지해 연 회색 아이템 칸 수 (고수).</summary>
+        public int SealedOpened;
+
+        /// <summary>행동(탭·머지·납품·수리)에 쓴 게임 시간(초).</summary>
+        public double ActionGameSec;
+
+        /// <summary>마을 1개를 끝내는 데 든 게임 시간(초) = 행동 + 에너지 대기 + 쿨타임 대기.</summary>
+        public double TotalGameSec => ActionGameSec + EnergyWaitGameSec + CooldownWaitGameSec;
 
         /// <summary>에너지 0으로 기다린 게임 시간(초) — 시뮬레이션이 직접 잰 값.</summary>
         public double EnergyWaitGameSec;
@@ -217,6 +257,7 @@ namespace CatMergeTown.Playtest
             private readonly string _villageId;
             private readonly HashSet<string> _homeDone = new HashSet<string>();
             private readonly Func<string, int> _prevSpecialCounter;
+            private readonly Random _rng;
 
             public VillageRun(QaPlaythrough owner, string villageId, QaPlaySettings settings, QaVillageResult result)
             {
@@ -244,6 +285,7 @@ namespace CatMergeTown.Playtest
                 };
                 _restore = new RestoreService(_db, _orders) { StageRewardModifiers = _augments };
                 _villageId = villageId;
+                _rng = new Random(settings.Seed * 31 + 3);
                 // 12-04: 주민 주문은 집을 고친 뒤부터, 증강 건물 수리 수는 이 자동 플레이가 센다.
                 _orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(_db, _villageId, o, _homeDone);
                 _prevSpecialCounter = AugmentTriggerService.SpecialRepairCounter;
@@ -295,6 +337,7 @@ namespace CatMergeTown.Playtest
 
                 for (int step = 0; step < MaxSteps; step++)
                 {
+                    Act();
                     HandleAugments();
                     if (TryRepairHome())
                     {
@@ -317,6 +360,8 @@ namespace CatMergeTown.Playtest
                         }
                         continue;
                     }
+                    if (_settings.Skill == QaSkill.Expert && TryOpenSealed(focus)) continue;
+                    if (_settings.Skill == QaSkill.Beginner && TryWastedTap()) continue;
                     if (!StepToward(focus))
                     {
                         _result.FailReason = $"주문 {focus} 를 만들 행동이 없다 (보드 가득 등)";
@@ -426,6 +471,13 @@ namespace CatMergeTown.Playtest
             private int PickFocusOrder()
             {
                 var open = _orders.Progress.OpenOrderNos;
+                if (_settings.Skill == QaSkill.Beginner)
+                {
+                    var can = open.Where(CanMake).ToList();
+                    return can.Count == 0 ? 0 : can[_rng.Next(can.Count)];
+                }
+                if (_settings.Skill == QaSkill.Expert)
+                    return open.Where(CanMake).OrderBy(EstimatedTaps).ThenBy(n => n).FirstOrDefault();
                 IEnumerable<int> ordered = _settings.OrderPolicy == QaOrderPolicy.HighestFirst
                     ? open.OrderByDescending(n => n)
                     : open.OrderBy(n => n);
@@ -443,6 +495,60 @@ namespace CatMergeTown.Playtest
                     if (_orders.HasOnBoard(req)) continue;
                     if (FindGenerator(req.Item.ChainId) == null) return false;
                 }
+                return true;
+            }
+
+            // ───── 봇 실력 (12-05) ─────
+
+            /// <summary>행동 1번에 드는 시간만큼 시계를 움직인다 (그동안 에너지·쿨타임이 돈다).</summary>
+            private void Act()
+            {
+                double a = _settings.ActionGameSec;
+                if (a <= 0d) return;
+                _result.ActionGameSec += a;
+                _owner.WaitGameSeconds(a);
+            }
+
+            /// <summary>이 주문을 끝내려면 1단계 생산이 몇 번 더 필요한지 (보드에 있는 건 뺀다).</summary>
+            private int EstimatedTaps(int orderNo)
+            {
+                int taps = 0;
+                foreach (var req in _orders.GetRequirements(_orders.Progress.GetOrder(orderNo)))
+                    taps += Math.Max(0, req.Count - _orders.CountOnBoard(req.Item)) * (1 << Math.Max(0, req.Item.Tier - 1));
+                return taps;
+            }
+
+            /// <summary>고수: 주문에 안 쓰는 같은 아이템이 보드에 있으면 회색 아이템 칸에 머지해 연다.</summary>
+            private bool TryOpenSealed(int focus)
+            {
+                var demand = new Dictionary<ItemRef, int>();
+                foreach (int no in _orders.Progress.OpenOrderNos)
+                    foreach (var r in _orders.GetRequirements(_orders.Progress.GetOrder(no)))
+                        demand[r.Item] = (demand.TryGetValue(r.Item, out var n) ? n : 0) + r.Count;
+                foreach (var seal in _board.SealedCells().ToList())
+                {
+                    int need = demand.TryGetValue(seal.Value, out var d) ? d : 0;
+                    // 칸을 열면 한 단계 위 아이템이 생기니, 그 아이템이 주문에 쓰이면 하나 써도 된다.
+                    var up = new ItemRef(seal.Value.ChainId, seal.Value.Tier + 1);
+                    bool upUseful = demand.ContainsKey(up) && _orders.CountOnBoard(up) < demand[up];
+                    if (_orders.CountOnBoard(seal.Value) <= need && !(upUseful && _orders.CountOnBoard(seal.Value) > 0)) continue;
+                    var from = _board.Pieces().FirstOrDefault(p => p.Value.IsItem && !p.Value.IsBubble && p.Value.Item.Equals(seal.Value)).Key;
+                    if (_board.Drop(from, seal.Key) != BoardMoveResult.Merged) continue;
+                    _result.SealedOpened++;
+                    return true;
+                }
+                return false;
+            }
+
+            /// <summary>초보: 빈칸이 넉넉하면 가끔 주문과 상관없는 생산기를 누른다 (에너지 낭비·보드 어지럽힘).</summary>
+            private bool TryWastedTap()
+            {
+                if (_board.EmptyCount < 8 || _owner.Energy.Current <= 0 || _rng.NextDouble() >= _settings.WastedTapChance) return false;
+                var ready = _gen.GeneratorIds.Where(g => _gen.IsUnlocked(g) && _gen.GetCooldownRemainingSec(g) <= 0d).ToList();
+                if (ready.Count == 0) return false;
+                if (_gen.Tap(ready[_rng.Next(ready.Count)]) != ProduceResult.Produced) return false;
+                _result.SuccessfulTaps++;
+                _result.WastedTaps++;
                 return true;
             }
 

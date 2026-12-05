@@ -115,6 +115,49 @@ namespace CatMergeTown.Tests
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
         }
 
+        // ───────── 12-05 실력별 봇 (초보·보통·고수) — 결과표는 Logs/BalanceSim/skill_bots.md ─────────
+
+        [Test]
+        public void SkillBots_BeginnerNormalExpert_AllComplete_AndExpertIsFastest()
+        {
+            const int seeds = 5;
+            var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+            var total = new Dictionary<QaSkill, double>();
+            var taps = new Dictionary<QaSkill, double>();
+            var md = new System.Text.StringBuilder();
+            md.AppendLine("# 실력별 봇 시뮬레이션 (증강·광고 없음, 시드 " + seeds + "개 평균)");
+            md.AppendLine();
+            md.AppendLine("| 봇 | 마을 | 끝낸 시드 | 걸린 시간(분) | 행동 | 에너지 대기 | 쿨타임 대기 | 탭 | 낭비 탭 | 회색 칸 연 수 |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
+            foreach (var skill in skills)
+            {
+                var runs = Enumerable.Range(1, seeds)
+                    .Select(seed => new QaPlaythrough(_db, _time).PlayAllVillages(QaPlaySettings.ForSkill(skill, seed)))
+                    .ToList();
+                foreach (string vid in runs[0].Villages.Select(v => v.VillageId))
+                {
+                    var vs = runs.Select(r => r.Villages.First(v => v.VillageId == vid)).ToList();
+                    System.Func<System.Func<QaVillageResult, double>, double> avg = f => vs.Average(f);
+                    string line = $"| {names[skill]} | {vid} | {vs.Count(v => v.Completed)}/{seeds} | {avg(v => v.TotalGameSec) / 60d:0.0} | " +
+                                  $"{avg(v => v.ActionGameSec) / 60d:0.0}분 | {avg(v => v.EnergyWaitGameSec) / 60d:0.0}분 | {avg(v => v.CooldownWaitGameSec) / 60d:0.0}분 | " +
+                                  $"{avg(v => v.SuccessfulTaps):0} | {avg(v => v.WastedTaps):0} | {avg(v => v.SealedOpened):0.0} |";
+                    md.AppendLine(line);
+                    Report(line);
+                    foreach (var v in vs) Assert.IsTrue(v.Completed, $"{names[skill]} {vid} 막힘: {v.FailReason}");
+                }
+                total[skill] = runs.Average(r => r.Villages.Sum(v => v.TotalGameSec));
+                taps[skill] = runs.Average(r => r.Villages.Sum(v => v.SuccessfulTaps));
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "skill_bots.md"), md.ToString());
+
+            Assert.Greater(taps[QaSkill.Beginner], taps[QaSkill.Normal], "초보는 낭비 탭이 있어 탭이 더 많다");
+            Assert.LessOrEqual(taps[QaSkill.Expert], taps[QaSkill.Normal], "고수는 탭이 가장 적다");
+            Assert.Greater(total[QaSkill.Beginner], total[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
+        }
+
         // ───────── 레벨 §6-2 (12-03 갱신): 보드 주문만으로는 튜토리얼 후 증강 1회 — 나머지는 섬 홈 스페셜 수리 ─────────
 
         [Test]
