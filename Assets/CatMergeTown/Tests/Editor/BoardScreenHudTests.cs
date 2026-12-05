@@ -211,7 +211,7 @@ namespace CatMergeTown.Tests
             int capacity = gen.GetCapacity(WheatBasket);
             Assert.AreEqual($"{capacity}/{capacity}", badge.Label.text, "남은 생산량/최대 (12-05)");
             Assert.IsFalse(badge.Clock.gameObject.activeSelf);
-            Assert.AreEqual(1, overlay.Badges.Count, "아이템 조각에는 붙지 않는다");
+            Assert.AreEqual(_board.Pieces().Count(p => p.Value.IsGenerator), overlay.Badges.Count, "아이템 조각에는 붙지 않는다 (12-05: 잠긴 공구 상자도 생산기)");
 
             Assert.AreEqual(ProduceResult.Produced, gen.Tap(WheatBasket));
             overlay.Refresh();

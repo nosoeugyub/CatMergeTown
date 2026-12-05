@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CatMergeTown.Data;
 using UnityEngine;
 
@@ -72,10 +73,22 @@ namespace CatMergeTown.Board
         /// 좌표 없는 생산기 규칙(가운데 칸에서 가장 가까운 빈칸)으로 생산기 1개를 놓는다.
         /// 주문 완료로 해금된 생산기(M3)를 놓을 때도 쓴다. 빈칸이 없으면 false.
         /// </summary>
-        public static bool TryPlaceGenerator(BoardModel board, string genId, out Vector2Int cell)
+        public static bool TryPlaceGenerator(BoardModel board, string genId, out Vector2Int cell, Vector2Int? preferred = null)
         {
-            if (!board.TryFindNearestEmpty(CenterCell(board), out cell)) return false;
+            // 12-05 생산기 배치 레벨디자인: board_layout 에 정한 자리가 있으면 그 칸(차 있으면 가장 가까운 빈칸)
+            var origin = preferred.HasValue && board.InBounds(preferred.Value) ? preferred.Value : CenterCell(board);
+            if (!board.TryFindNearestEmpty(origin, out cell)) return false;
             return board.TryPlace(BoardPiece.CreateGenerator(genId), cell);
+        }
+
+        /// <summary>마을 board_layout 에 정한 생산기 자리 (없으면 null).</summary>
+        public static Vector2Int? LayoutCell(GameDatabase db, string villageId, string genId)
+        {
+            var village = db?.GetVillage(villageId);
+            if (village == null) return null;
+            foreach (var p in village.BoardLayout.Concat(village.LockedGenLayout))
+                if (p.GenId == genId && p.HasPosition) return new Vector2Int(p.X, p.Y);
+            return null;
         }
 
         private static void Fill(BoardModel board, GameDatabase db, VillageRow village, List<DataIssue> issues)
@@ -116,6 +129,18 @@ namespace CatMergeTown.Board
                     board.TryPlace(BoardPiece.CreateGenerator(p.GenId), cell);
                     if (!anchor.HasValue) anchor = cell;
                 }
+            }
+
+            // 12-05: 잠긴 생산기도 정한 자리에 처음부터 놓는다 (집 건물을 고치면 그 자리에서 풀린다)
+            foreach (var p in village.LockedGenLayout)
+            {
+                var cell = new Vector2Int(p.X, p.Y);
+                if (db.GetGenerator(p.GenId) == null) Report(issues, village.Line, "locked_gen_layout", $"생산기 '{p.GenId}' 가 generators.csv 에 없다");
+                else if (!board.IsEmpty(cell))
+                    Report(issues, village.Line, "locked_gen_layout", board.InBounds(cell)
+                        ? $"'{p.GenId}@{p.X},{p.Y}' 칸이 이미 차 있다"
+                        : $"'{p.GenId}@{p.X},{p.Y}' 는 보드({board.Width}×{board.Height}) 밖이다");
+                else board.TryPlace(BoardPiece.CreateGenerator(p.GenId), cell);
             }
 
             var origin = anchor ?? CenterCell(board);

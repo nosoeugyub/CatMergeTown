@@ -200,5 +200,27 @@ namespace CatMergeTown.Tests
             var keys = _db.GetVillage("V02").LockKeys;
             Assert.IsTrue(keys.Any(k => k.Y == 5 && k.Item.Equals(new ItemRef("C", 3))), "주문 2(사과 잼) 무렵 열 수 있게 잼 칸은 첫 잠긴 줄");
         }
+
+        // ───────── 12-05 생산기 배치 레벨디자인 ─────────
+
+        [TestCase("V01", "wheat_basket", 3, "tool_box", 6)]
+        [TestCase("V02", "fruit_basket", 3, "yarn", 0)]
+        public void Generators_SitOnStoreroomDoorRow_MainAboveSealedCell(string village, string main, int mainX, string locked, int lockedX)
+        {
+            var board = BoardSetup.CreateForVillage(_db, village);
+            int doorRow = board.Height - _db.GetVillage(village).LockedRows - 1; // 열린 칸의 맨 아래 줄 = 창고 문 앞
+            Assert.AreEqual(main, board.Get(V(mainX, doorRow))?.GenId, "주 생산기는 창고 문 앞 가운데");
+            Assert.AreEqual(locked, board.Get(V(lockedX, doorRow))?.GenId, "잠긴 생산기는 같은 줄 구석 (가운데 머지 공간을 막지 않게)");
+            Assert.IsTrue(board.TryGetKey(V(mainX, doorRow + 1), out _), "주 생산기 바로 아래가 회색 아이템 칸 → 처음 만든 아이템으로 바로 열 수 있다");
+        }
+
+        [Test]
+        public void LockedGenerator_RePlacedAtItsDesignedCell()
+        {
+            var board = BoardSetup.CreateForVillage(_db, "V01");
+            Assert.IsTrue(board.Remove(V(6, 4)) != null);
+            Assert.IsTrue(BoardSetup.TryPlaceGenerator(board, "tool_box", out var cell, BoardSetup.LayoutCell(_db, "V01", "tool_box")));
+            Assert.AreEqual(V(6, 4), cell);
+        }
     }
 }

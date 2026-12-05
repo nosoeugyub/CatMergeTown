@@ -498,7 +498,7 @@ namespace CatMergeTown.Generators
                 foreach (var id in _order)
                 {
                     if (FindGeneratorCell(id, out _)) continue;
-                    BoardSetup.TryPlaceGenerator(_board, id, out _);
+                    BoardSetup.TryPlaceGenerator(_board, id, out _, BoardSetup.LayoutCell(_db, VillageId, id));
                 }
             }
             finally

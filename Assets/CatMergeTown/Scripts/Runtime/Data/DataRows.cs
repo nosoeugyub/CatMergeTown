@@ -168,6 +168,12 @@ namespace CatMergeTown.Data
         public string VillageId;
         public string Name;
         public List<GeneratorPlacement> BoardLayout = new List<GeneratorPlacement>();
+
+        /// <summary>
+        /// 잠긴 생산기 자리 (12-05 생산기 배치 레벨디자인, villages.csv locked_gen_layout "gen_id@x,y;…").
+        /// 집 건물을 고쳐야 풀리는 생산기가 처음부터 이 칸에 잠긴 채 놓인다. board_layout(처음부터 풀린 생산기)과 따로 둔다.
+        /// </summary>
+        public List<GeneratorPlacement> LockedGenLayout = new List<GeneratorPlacement>();
         public List<ItemCount> StartItems = new List<ItemCount>();
         public List<AugmentThreshold> AugmentThresholds = new List<AugmentThreshold>();
         public int StageGold;
