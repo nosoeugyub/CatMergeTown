@@ -169,9 +169,10 @@ namespace CatMergeTown.Tests
         public void RemainingOrderNos_FromOrderProgress_ExcludesCompleted()
         {
             var progress = new OrderProgress(_config, "V01", _db.GetOrders("V01"));
-            progress.Restore(new[] { 1, 2, 3, 4 }, new[] { 5, 6 });
-            CollectionAssert.AreEqual(AllOrders, AugmentDraw.RemainingOrderNos(_db, "V01", progress), "12-04: 주문은 다시 열리므로 모든 주문이 남은 주문");
-            CollectionAssert.AreEqual(AllOrders, AugmentDraw.RemainingOrderNos(_db, "V01", null));
+            progress.Restore(new[] { 1, 2 }, new[] { 3, 4 });
+            var story = new[] { 1, 2, 3, 4 }; // 12-06: 이야기 주문 4개
+            CollectionAssert.AreEqual(story, AugmentDraw.RemainingOrderNos(_db, "V01", progress), "12-04: 주문은 다시 열리므로 모든 주문이 남은 주문");
+            CollectionAssert.AreEqual(story, AugmentDraw.RemainingOrderNos(_db, "V01", null));
         }
 
         // ───────── 완료 기준 4: 부족분은 대체 풀 ─────────

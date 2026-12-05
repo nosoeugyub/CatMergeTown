@@ -299,8 +299,9 @@ namespace CatMergeTown.Tests
             // 주문 4: 판자×2 (2×2=4회) vs 반죽×1 (4회) → 같으면 req 앞쪽 = 목재
             var r4 = aug.GetDeliverReturns(_db.GetOrder(V01, 4), _db.GetOrder(V01, 4).Req);
             CollectionAssert.AreEqual(new[] { new ItemCount(Twig, 1).ToString() }, r4.Select(r => r.ToString()));
-            // 주문 6: 의자(8회) vs 식빵(8회) → 같으면 req 앞쪽 = 목재 (플레이테스트 후 크림빵 → 식빵)
-            var r6 = aug.GetDeliverReturns(_db.GetOrder(V01, 6), _db.GetOrder(V01, 6).Req);
+            // 의자(8회) vs 식빵(8회) → 같으면 req 앞쪽 = 목재 (12-06: 옛 주문 6 은 랜덤 주문으로 바뀌어 직접 만든다)
+            var chairBread = new OrderRow { VillageId = V01, OrderNo = 6, Req = { new ItemCount(new ItemRef("B", 4), 1), new ItemCount(new ItemRef("A", 4), 1) } };
+            var r6 = aug.GetDeliverReturns(chairBread, chairBread.Req);
             CollectionAssert.AreEqual(new[] { new ItemCount(Twig, 1).ToString() }, r6.Select(r => r.ToString()));
         }
 

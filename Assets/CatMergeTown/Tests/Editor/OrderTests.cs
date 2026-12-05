@@ -193,21 +193,22 @@ namespace CatMergeTown.Tests
             var events = new List<OrderCompletedEvent>();
             _orders.OrderCompleted += events.Add;
 
-            for (int no = 1; no <= 6; no++) Deliver(no);
+            for (int no = 1; no <= 4; no++) Deliver(no);
 
-            Assert.AreEqual(6, events.Count);
+            Assert.AreEqual(4, events.Count);
             Assert.IsTrue(events.All(e => !e.HasUnlock), "12-04: 생산기는 주문이 아니라 섬 홈 집 건물이 준다 (unlock_gen 비움)");
             CollectionAssert.AreEqual(new[] { 2, 3 }, events[0].NewlyOpened.Select(o => o.OrderNo).ToArray());
-            Assert.AreEqual(115, _gold.Amount, "마을 1 주문 골드 합 115 (레벨 §2)");
-            Assert.IsNotEmpty(OpenNos, "6개를 다 끝내도 주문이 계속 나온다");
+            Assert.AreEqual(60, _gold.Amount, "마을 1 이야기 주문 골드 합 60 (12-06: 이야기 주문 4개)");
+            Assert.IsNotEmpty(OpenNos, "이야기 주문을 다 끝내도 주문이 계속 나온다");
         }
 
         [Test]
         public void Orders_RepeatAfterAllDelivered_StartingAfterLastDelivered()
         {
-            for (int no = 1; no <= 6; no++) Deliver(no);
+            // 랜덤 주문 주민 표가 없을 때(RandomOrders = null)의 예전 방식. 게임은 RandomOrderTests 참고.
+            for (int no = 1; no <= 4; no++) Deliver(no);
             Assert.IsTrue(_orders.Progress.AllCompleted);
-            // 새 주문이 없으면 마지막 납품 다음 번호부터 다시 연다: 5 뒤 → 1, 6 뒤 → 2
+            // 새 주문이 없으면 마지막 납품 다음 번호부터 다시 연다: 3 뒤 → 1, 4 뒤 → 2
             CollectionAssert.AreEqual(new[] { 1, 2 }, OpenNos);
             Deliver(1);
             Assert.AreEqual(2, OpenNos.Length, "다시 연 주문도 납품하면 다음 주문이 채운다");
@@ -225,8 +226,7 @@ namespace CatMergeTown.Tests
             p.Complete(2);
             p.Complete(3);
             CollectionAssert.DoesNotContain(p.OpenOrderNos, 4, "N03 주문 4 는 아직");
-            CollectionAssert.Contains(p.OpenOrderNos, 5, "건너뛰고 다음 주문");
-            p.Complete(5);
+            CollectionAssert.IsNotEmpty(p.OpenOrderNos, "건너뛰고 다른 주문으로 채운다");
             n03Here = true;
             Assert.GreaterOrEqual(p.Refill(), 0);
             p.Complete(p.OpenOrderNos[0]);

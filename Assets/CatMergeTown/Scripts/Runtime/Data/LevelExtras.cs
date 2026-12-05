@@ -219,13 +219,11 @@ namespace CatMergeTown.Data
             return db.Generators.Any(g => g.ChainId == chainId && gens.Contains(g.GenId));
         }
 
-        /// <summary>새로 등장할 수 있는 마지막 주문 번호 = 필수 주문 수 - N (N = minOrdersAfterLastAugment).</summary>
-        public static int LastAppearOrder(GameDatabase db, string villageId)
-        {
-            int n = db.GetOrders(villageId).Count;
-            int need = db.Config != null ? db.Config.minOrdersAfterLastAugment : 2;
-            return Math.Max(0, n - need);
-        }
+        /// <summary>
+        /// 새로 등장할 수 있는 마지막 주문 번호 = 이야기 주문 수 (12-06: 이야기 주문 뒤에도 랜덤 주문이 계속 나오므로
+        /// 마지막 이야기 주문 뒤에 열려도 쓸 곳이 있다. 그보다 뒤 번호는 랜덤 주문이라 기준으로 쓸 수 없다).
+        /// </summary>
+        public static int LastAppearOrder(GameDatabase db, string villageId) => db.GetOrders(villageId).Count;
 
         private bool CheckVillageAndTiming(GameDatabase db, string table, int line, string villageId, string col, int order, out VillageRow v)
         {
@@ -233,7 +231,7 @@ namespace CatMergeTown.Data
             if (v == null) { Err(table, line, "village_id", $"없는 마을 '{villageId}'"); return false; }
             int last = LastAppearOrder(db, villageId);
             if (order < 0 || order > last)
-                Err(table, line, col, $"{villageId} 주문 {order} 뒤는 늦다 (0~{last}: 필수 주문이 2개 이상 남아야 쓸모 있다)");
+                Err(table, line, col, $"{villageId} 주문 {order} 뒤는 없는 이야기 주문 (0~{last})");
             return true;
         }
 

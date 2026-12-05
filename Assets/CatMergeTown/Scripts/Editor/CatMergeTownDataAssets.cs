@@ -29,6 +29,8 @@ namespace CatMergeTown.Editor
         public const string TempGeneratorsPath = TablesFolder + "/temp_generators.csv";
         public const string HomesPath = TablesFolder + "/homes.csv";
         public const string StartBoardPath = TablesFolder + "/start_board.csv";
+        public const string NpcPoolPath = TablesFolder + "/npc_pool.csv";
+        public const string NpcLinesPath = TablesFolder + "/npc_lines.csv";
 
         /// <summary>아이템·생산기 아이콘 묶음 (T-045). 내용 = IconArtFolder 의 Sprite 전부.</summary>
         public const string IconCatalogPath = DataFolder + "/IconCatalog.asset";
@@ -98,6 +100,8 @@ namespace CatMergeTown.Editor
             dirty |= Link(ref source.tempGenerators, AssetDatabase.LoadAssetAtPath<TextAsset>(TempGeneratorsPath));
             dirty |= Link(ref source.homes, AssetDatabase.LoadAssetAtPath<TextAsset>(HomesPath));
             dirty |= Link(ref source.startBoard, AssetDatabase.LoadAssetAtPath<TextAsset>(StartBoardPath));
+            dirty |= Link(ref source.npcPool, AssetDatabase.LoadAssetAtPath<TextAsset>(NpcPoolPath));
+            dirty |= Link(ref source.npcLines, AssetDatabase.LoadAssetAtPath<TextAsset>(NpcLinesPath));
             dirty |= Link(ref source.icons, EnsureIconCatalog());
 
             if (dirty) EditorUtility.SetDirty(source);

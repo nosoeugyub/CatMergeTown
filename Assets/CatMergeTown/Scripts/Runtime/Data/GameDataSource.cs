@@ -28,6 +28,12 @@ namespace CatMergeTown.Data
         [Tooltip("게임 처음 시작 보드 start_board.csv (12-06: 보드는 게임 전체 1개 — 생산기·시작 아이템·잠긴 칸)")]
         public TextAsset startBoard;
 
+        [Tooltip("랜덤 주문 주민 풀 npc_pool.csv (12-06: 주민별 좋아하는 체인·손님으로 가는 마을). 비우면 랜덤 주문 없음")]
+        public TextAsset npcPool;
+
+        [Tooltip("랜덤 주문 대사 npc_lines.csv (12-06)")]
+        public TextAsset npcLines;
+
         [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
         public string tableVersion = "1";
 

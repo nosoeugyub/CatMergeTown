@@ -663,8 +663,25 @@ namespace CatMergeTown.Save
             }
         }
 
-        private sealed class OrderAdapter : IOrderProgressStore
+        private sealed class OrderAdapter : IOrderProgressStore, IRandomOrderStore
         {
+            public bool TryLoadRandom(string villageId, out RandomOrderSave save)
+            {
+                save = null;
+                var v = _s.GetVillage(villageId);
+                if (v == null || !v.hasOrders || v.randomOrders == null) return false;
+                save = JsonUtility.FromJson<RandomOrderSave>(JsonUtility.ToJson(v.randomOrders));
+                return true;
+            }
+
+            public void SaveRandom(string villageId, RandomOrderSave save)
+            {
+                if (string.IsNullOrEmpty(villageId)) return;
+                var v = _s.EnsureVillage(villageId);
+                v.randomOrders = JsonUtility.FromJson<RandomOrderSave>(JsonUtility.ToJson(save ?? new RandomOrderSave()));
+                _s.IsDirty = true;
+            }
+
             private readonly GameSaveService _s;
             public OrderAdapter(GameSaveService s) => _s = s;
 
@@ -696,6 +713,7 @@ namespace CatMergeTown.Save
                 v.hasOrders = false;
                 v.completedOrders = new List<int>();
                 v.openOrders = new List<int>();
+                v.randomOrders = new RandomOrderSave();
                 _s.IsDirty = true;
             }
         }

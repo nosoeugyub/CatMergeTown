@@ -429,6 +429,8 @@ namespace CatMergeTown.Editor
             var completeView = Find<VillageCompleteScreenView>();
             float end10 = Time.realtimeSinceStartup + 1500f;
             int repairs = 0;
+            bool randomShot = false;
+            int randomDelivered = 0;
             while (!completeView.IsShown && Time.realtimeSinceStartup < end10)
             {
                 var next = LobbyQuestLayer.OpenTasks(home1, HomeProgress.Done(vid), Lobby.Layout.maxQuestBubbles).OrderBy(t => t.cost).FirstOrDefault();
@@ -436,8 +438,25 @@ namespace CatMergeTown.Editor
                 while (ctl.Gold.Amount < next.cost && Time.realtimeSinceStartup < end10)
                 {
                     if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
+                    // TC-17 랜덤 주문 (12-06): 이야기 주문 4개 뒤 주민 랜덤 주문 + 대사 — 처음 나온 랜덤 주문 요청 대사를 찍는다
+                    for (int i = 0; !randomShot && i < 10 && ctl.Orders != null && ctl.Dialogue != null && ctl.Dialogue.IsShowing; i++)
+                    {
+                        var line = ctl.Dialogue.CurrentLine;
+                        if (line.Kind == DialogueLineKind.Request && ctl.Orders.Progress.RandomOpenOrders.Any(o => o.OrderNo == line.OrderNo))
+                        {
+                            randomShot = true;
+                            yield return DialogueShot("랜덤주문_대사");
+                            yield return Wait(0.5f);
+                            Snap("랜덤주문_보드");
+                            break;
+                        }
+                        ctl.Dialogue.Tap();
+                        yield return null;
+                        for (int k = 0; k < 30 && ctl.Dialogue.IsShowing && !ctl.Dialogue.IsLineComplete; k++) { ctl.Dialogue.Tap(); yield return null; }
+                    }
                     yield return Pass();
                     yield return BoardStep(false);
+                    if (ctl.Orders != null) randomDelivered = Math.Max(randomDelivered, ctl.Orders.Progress.RandomDelivered);
                 }
                 if (!Lobby.IsShown)
                 {
@@ -457,6 +476,7 @@ namespace CatMergeTown.Editor
                 for (int i = 0; i < 5 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.2f);
                 if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2_마을회관", false);
             }
+            Check("TC-17", randomDelivered > 0 && randomShot, $"이야기 주문 뒤 랜덤 주문 납품 {randomDelivered}번, 대사 캡처 {randomShot}");
             Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
             yield return Wait(1f);
             Snap("복구완료연출");

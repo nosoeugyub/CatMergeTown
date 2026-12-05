@@ -146,9 +146,9 @@ namespace CatMergeTown.Tests
             var o1 = _db.GetOrder("V02", 1);
             Assert.IsTrue(o1.Req.All(r => r.Item.ChainId == "A" || r.Item.ChainId == "B"));
             Assert.IsTrue(HomeProgress.IsOrderEligible(_db, "V02", o1, new HashSet<string>()));
-            var o4 = _db.GetOrder("V02", 4); // 우체부 사과 파이 (우체국을 고쳐야 오는 주민)
-            Assert.IsFalse(HomeProgress.IsOrderEligible(_db, "V02", o4, new HashSet<string> { "post" }), "사과 주문은 사과 할멈 집(과일 바구니)을 고친 뒤");
-            Assert.IsTrue(HomeProgress.IsOrderEligible(_db, "V02", o4, new HashSet<string> { "post", "apple" }));
+            var o4 = _db.GetOrder("V02", 4); // 촌장 잔치 (실 + 사과)
+            Assert.IsFalse(HomeProgress.IsOrderEligible(_db, "V02", o4, new HashSet<string> { "apple" }), "실 주문은 재봉소(실타래)를 고친 뒤");
+            Assert.IsTrue(HomeProgress.IsOrderEligible(_db, "V02", o4, new HashSet<string> { "apple", "sew" }));
         }
     }
 }

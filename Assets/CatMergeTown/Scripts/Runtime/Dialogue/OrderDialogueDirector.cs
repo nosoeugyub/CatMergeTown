@@ -117,6 +117,15 @@ namespace CatMergeTown.Dialogue
             line = default;
             if (order == null) return false;
             string village = !string.IsNullOrEmpty(order.VillageId) ? order.VillageId : villageId;
+            if (order.IsRandom)
+            {
+                // 12-06: 랜덤 주문은 만들 때 고른 주민 대사(npc_lines.csv)를 들고 있다
+                string randomText = kind == DialogueLineKind.Request ? order.RequestText : order.ThanksText;
+                if (string.IsNullOrEmpty(randomText) || string.IsNullOrEmpty(order.NpcId)) return false;
+                line = new DialogueLine(village, order.OrderNo, order.NpcId, _db.GetDisplayName(order.NpcId), randomText, kind,
+                    kind == DialogueLineKind.Request ? _requestExpression : _thanksExpression);
+                return true;
+            }
             var d = _db.GetDialogue(village, order.OrderNo);
             if (d == null) return false;
             string text = kind == DialogueLineKind.Request ? d.Request : d.Thanks;

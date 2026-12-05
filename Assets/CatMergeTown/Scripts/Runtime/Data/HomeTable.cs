@@ -150,8 +150,10 @@ namespace CatMergeTown.Data
                     foreach (var q in r.Requires)
                         if (!ids.Contains(q) || q == r.TaskId) Err(r.Line, "requires", $"없는 과제 '{q}'");
                     if (!string.IsNullOrEmpty(r.GenId) && db.GetGenerator(r.GenId) == null) Err(r.Line, "gen_id", $"없는 생산기 '{r.GenId}'");
-                                        if (r.IsHouse && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident))
-                        Err(r.Line, "resident", $"{r.Resident} 주문이 orders.csv 에 없다");
+                                        // 12-06: 랜덤 주문 주민 표를 같이 읽었을 때만 본다 (표 없이 읽는 테스트는 랜덤 주문 주민을 모른다)
+                    if (r.IsHouse && db.NpcOrders != null && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident)
+                        && !db.NpcOrders.InPool(r.VillageId, r.Resident))
+                        Err(r.Line, "resident", $"{r.Resident} 주문이 orders.csv·npc_pool.csv 에 없다");
                     if (r.IsHouse && r.Role == HomeTaskRole.Unlock)
                         Err(r.Line, "resident", "해금 건물을 고치면 마을이 끝나 주민 주문을 받을 수 없다");
                 }
@@ -258,17 +260,37 @@ namespace CatMergeTown.Data
         {
             if (db?.Homes == null || order == null || db.Homes.GetVillage(villageId).Count == 0) return true;
             if (!db.Homes.IsResidentActive(villageId, order.NpcId, done)) return false;
+            var gens = AvailableGenerators(db, villageId, done);
+            foreach (var req in order.Req)
+                if (!db.Generators.Any(g => g.ChainId == req.Item.ChainId && gens.Contains(g.GenId))) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// 지금 보드에서 쓸 수 있는 생산기: 시작 보드 + 이 마을에서 고친 집 + 앞 마을에서 고친 집 (12-06 보드 1개) + 주문 해금 생산기.
+        /// </summary>
+        public static HashSet<string> AvailableGenerators(GameDatabase db, string villageId, ICollection<string> done)
+        {
+            var gens = new HashSet<string>(db.StartBoard.StartGenerators);
+            if (db.Homes == null || db.Homes.GetVillage(villageId).Count == 0)
+            {
+                gens.UnionWith(db.Generators.Select(g => g.GenId));
+                return gens;
+            }
             var houseLocked = new HashSet<string>(db.Homes.AllHouseGenerators(villageId));
-            var gens = new HashSet<string>(db.Homes.HouseGenerators(villageId, done));
-            gens.UnionWith(db.StartBoard.StartGenerators);
-            // 12-06: 보드는 게임 전체 1개 — 앞 마을에서 고친 건물 생산기도 쓴다
+            gens.UnionWith(db.Homes.HouseGenerators(villageId, done));
             foreach (var vid in db.Homes.Rows.Select(r => r.VillageId).Distinct())
                 if (vid != villageId) gens.UnionWith(db.Homes.HouseGenerators(vid, DoneForBoard(vid)));
             foreach (var o in db.GetOrders(villageId))
                 if (!string.IsNullOrEmpty(o.UnlockGen) && !houseLocked.Contains(o.UnlockGen)) gens.Add(o.UnlockGen); // 주문 해금은 OrderProgress 가 따로 기다린다
-            foreach (var req in order.Req)
-                if (!db.Generators.Any(g => g.ChainId == req.Item.ChainId && gens.Contains(g.GenId))) return false;
-            return true;
+            return gens;
+        }
+
+        /// <summary>지금 만들 수 있는 체인 (AvailableGenerators 의 체인).</summary>
+        public static List<string> AvailableChains(GameDatabase db, string villageId, ICollection<string> done)
+        {
+            var gens = AvailableGenerators(db, villageId, done);
+            return db.Generators.Where(g => gens.Contains(g.GenId)).Select(g => g.ChainId).Distinct().ToList();
         }
 
         public static HashSet<string> Done(string villageId) =>
@@ -285,18 +307,6 @@ namespace CatMergeTown.Data
             if (!done.Add(taskId)) return false;
             Store.Save(villageId, done);
             return true;
-        }
-    }
-
-    /// <summary>한국어 조사 (받침 있으면 "을", 없으면 "를"). 한글이 아니면 "을(를)".</summary>
-    public static class KoreanJosa
-    {
-        public static string EulReul(string word)
-        {
-            if (string.IsNullOrEmpty(word)) return "를";
-            char c = word[word.Length - 1];
-            if (c < 0xAC00 || c > 0xD7A3) return "을(를)";
-            return (c - 0xAC00) % 28 == 0 ? "를" : "을";
         }
     }
 }

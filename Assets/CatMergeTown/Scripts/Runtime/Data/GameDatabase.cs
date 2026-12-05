@@ -50,6 +50,9 @@ namespace CatMergeTown.Data
         /// <summary>레벨 부가 테이블 (미션·버블·소멸형 생산기, 12-03). 데이터 소스에 없으면 null.</summary>
         public LevelExtras Extras { get; set; }
 
+        /// <summary>랜덤 주문 주민 풀·대사 (npc_pool.csv·npc_lines.csv, 12-06). 없으면 null = 납품한 이야기 주문을 다시 연다.</summary>
+        public NpcOrderTable NpcOrders { get; set; }
+
         /// <summary>섬 홈 복구 과제 표 (homes.csv, 12-04). 데이터 소스에 없으면 null (주민·생산기 제한 없음).</summary>
         public HomeTable Homes { get; set; }
 
@@ -79,6 +82,12 @@ namespace CatMergeTown.Data
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
             db.Icons = new IconService(db, source.icons);
+            // 12-06 4단계: 랜덤 주문 주민 풀 (집 주민 검증보다 먼저 — 풀에만 있는 주민도 집을 가질 수 있다)
+            if (source.npcPool != null)
+            {
+                db.NpcOrders = NpcOrderTable.FromCsv(db, source.npcPool.text, source.npcLines != null ? source.npcLines.text : null);
+                foreach (var issue in db.NpcOrders.Issues) Debug.LogWarning($"[CatMergeTown] 랜덤 주문 주민 표: {issue}");
+            }
             if (source.homes != null)
             {
                 db.Homes = HomeTable.FromCsv(db, source.homes.text);
@@ -185,6 +194,17 @@ namespace CatMergeTown.Data
                 {
                     if (fx == VillageRow.UnlockFxDust || fx == VillageRow.UnlockFxLeaves) v.UnlockFx = fx;
                     else AddFormatIssue(t, r, "unlock_fx", $"'{fx}' 는 dust 또는 leaves 가 아니다");
+                }
+                string tiers = r.Get("random_tiers")?.Trim();
+                if (!string.IsNullOrEmpty(tiers))
+                {
+                    var parts = tiers.Split('-');
+                    if (parts.Length == 2 && int.TryParse(parts[0], out int lo) && int.TryParse(parts[1], out int hi) && lo >= 1 && hi >= lo)
+                    {
+                        v.RandomTierMin = lo;
+                        v.RandomTierMax = hi;
+                    }
+                    else AddFormatIssue(t, r, "random_tiers", $"'{tiers}' 는 최소-최대 단계(예: 2-4) 형식이 아니다");
                 }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {

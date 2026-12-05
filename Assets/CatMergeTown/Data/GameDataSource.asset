@@ -23,5 +23,7 @@ MonoBehaviour:
   tempGenerators: {fileID: 4900000, guid: 35580ff1b12bd0044a8524b5b3245804, type: 3}
   homes: {fileID: 4900000, guid: a191e0732aff42d79382f37f99cab456, type: 3}
   startBoard: {fileID: 4900000, guid: 5b7e2c41d9a04f3e8c6a1f20b4d7e913, type: 3}
+  npcPool: {fileID: 4900000, guid: 3c9a1e5b7f2d4a6c8e0b1d3f5a7c9e21, type: 3}
+  npcLines: {fileID: 4900000, guid: 7e2b4d6f8a0c1e3b5d7f9a2c4e6b8d03, type: 3}
   tableVersion: 1
   icons: {fileID: 11400000, guid: 0f12b91fa8a857840add26666b28397b, type: 2}

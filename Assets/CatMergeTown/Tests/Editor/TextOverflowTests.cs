@@ -432,7 +432,7 @@ namespace CatMergeTown.Tests
         {
             var s = Stage(ratio);
             var dialogues = LoadDialogues();
-            Assert.AreEqual(12, dialogues.Dialogues.Count, "주문 대사 12줄 (콘텐츠 §6)");
+            Assert.AreEqual(8, dialogues.Dialogues.Count, "이야기 주문 대사 8줄 (12-06: 마을마다 4개)");
 
             var root = s.AddScreenRoot("Dialogue");
             var view = root.gameObject.AddComponent<NpcDialogueView>();
@@ -441,6 +441,14 @@ namespace CatMergeTown.Tests
             var problems = new List<string>();
             CheckSamples(FindText(root, "DialoguePanel/LineBox/LineArea/Line"),
                 dialogues.Dialogues.SelectMany(d => new[] { d.Request, d.Thanks }), "대사 줄", problems);
+            // 랜덤 주문 대사: 가장 긴 아이템 이름으로 채워도 들어가야 한다
+            var db = LoadDb(NewConfig());
+            var npcOrders = NpcOrderTable.FromCsv(db, Table("npc_pool.csv"), Table("npc_lines.csv"));
+            CollectionAssert.IsEmpty(npcOrders.Issues, string.Join("\n", npcOrders.Issues));
+            string longest = db.Items.Select(i => i.Name).OrderByDescending(n => n.Length).First();
+            CheckSamples(FindText(root, "DialoguePanel/LineBox/LineArea/Line"),
+                npcOrders.Lines.SelectMany(l => new[] { KoreanJosa.Fill(l.Request, longest), KoreanJosa.Fill(l.Thanks, longest) }),
+                "랜덤 주문 대사 줄", problems);
             CheckSamples(FindText(root, "DialoguePanel/LineBox/NamePlate/Name"), NpcNames(dialogues), "대사 이름표", problems);
             AssertNoProblems(ratio, "주민 대사", problems);
         }

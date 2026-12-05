@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CatMergeTown.Ads;
 using CatMergeTown.Augments;
 using CatMergeTown.Generators;
+using CatMergeTown.Orders;
 using CatMergeTown.Villages;
 
 namespace CatMergeTown.Save
@@ -110,6 +111,9 @@ namespace CatMergeTown.Save
         public bool hasOrders;
         public List<int> completedOrders = new List<int>();
         public List<int> openOrders = new List<int>();
+
+        /// <summary>12-06: 열린 랜덤 주문·다음 번호·마지막 주민·납품 수.</summary>
+        public RandomOrderSave randomOrders = new RandomOrderSave();
 
         /// <summary>옛 저장본의 복구율 (12-04 복구율 삭제 — 더 쓰지 않는다, 읽기 호환용).</summary>
         public int restorePct;

@@ -234,18 +234,17 @@ namespace CatMergeTown.Tests
         // ───────── gold_up ─────────
 
         [Test]
-        public void A8_Village1OrderGold_115ToAbout150()
+        public void A8_Village1StoryOrderGold_Plus30Pct()
         {
             var aug = NewAugments("V01");
             var orders = _db.GetOrders("V01");
-            Assert.AreEqual(115, orders.Sum(o => o.Gold));
+            Assert.AreEqual(60, orders.Sum(o => o.Gold), "12-06: 이야기 주문 4개 (나머지는 랜덤 주문)");
 
             aug.Select("A8");
             int total = orders.Sum(o => aug.ModifyOrderGold(o, o.Gold));
-            // 주문별 +30% 후 반올림(0.5 올림): 13 + 19.5→20 + 19.5→20 + 26 + 32.5→33 + 39 = 151
-            CollectionAssert.AreEqual(new[] { 13, 20, 20, 26, 33, 39 }, orders.Select(o => aug.ModifyOrderGold(o, o.Gold)).ToArray());
-            Assert.AreEqual(151, total);
-            Assert.That(total, Is.InRange(148, 152), "레벨 §3: 115 → 약 150");
+            // 주문별 +30% 후 반올림(0.5 올림): 13 + 19.5→20 + 19.5→20 + 26 = 79
+            CollectionAssert.AreEqual(new[] { 13, 20, 20, 26 }, orders.Select(o => aug.ModifyOrderGold(o, o.Gold)).ToArray());
+            Assert.AreEqual(79, total);
         }
 
         [Test]
@@ -283,7 +282,7 @@ namespace CatMergeTown.Tests
             var run = StartOrders("V02", aug);
             Assert.AreEqual(75, run.Restore.StageGold);
 
-            foreach (int no in Enumerable.Range(1, 6)) run.Deliver(no);
+            foreach (int no in _db.GetOrders("V02").Select(o => o.OrderNo)) run.Deliver(no);
             Assert.AreEqual(1, run.Completed.Count);
             Assert.AreEqual(75, run.Completed[0].StageGold);
             Assert.AreEqual(10, run.Completed[0].StageEnergy, "완료 에너지는 그대로");
@@ -387,7 +386,7 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(before, run.Energy.Current, $"{v}: 증강 선택만으로 에너지가 바뀌지 않는다");
 
                 // 아이템을 직접 놓아 납품하므로 생산 에너지 사용이 없다 → 늘어난 양 = orders.csv energy 뿐.
-                foreach (int no in Enumerable.Range(1, 6))
+                foreach (int no in _db.GetOrders(v).Select(o => o.OrderNo))
                 {
                     int energyBefore = run.Energy.Current;
                     int orderEnergy = _db.GetOrder(v, no).Energy;

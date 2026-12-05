@@ -378,7 +378,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
                 lines++;
             }
-            Assert.AreEqual(12, lines, "대사 데이터 12줄 (주문 12개)");
+            Assert.AreEqual(8, lines, "대사 데이터 8줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
         }
 
         [Test]
@@ -399,9 +399,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V02", campaign.Villages[0].NextVillageId, "로비 카메라 목표 = 마을 2 (LobbyTests 가 카메라 이동 3초를 확인)");
             // 마을 1 완료 대사가 마을 2를 예고하는지는 데이터로 기록만 남긴다 — 점검표 실패 항목 F-01.
             var dialogue = DialogueDatabase.FromCsv(ReadTable("npcs.csv"), ReadTable("order_dialogues.csv"));
-            var last = dialogue.GetDialogue("V01", 6);
+            int lastNo = _db.GetOrders("V01").Max(o => o.OrderNo);
+            var last = dialogue.GetDialogue("V01", lastNo);
             Assert.IsNotNull(last);
-            Report($"V01-6 감사 대사: \"{last.Thanks}\" (과수원 언급: {last.Thanks.Contains("과수원")})");
+            Report($"V01-{lastNo} 감사 대사: \"{last.Thanks}\" (과수원 언급: {last.Thanks.Contains("과수원")})");
         }
     }
 }

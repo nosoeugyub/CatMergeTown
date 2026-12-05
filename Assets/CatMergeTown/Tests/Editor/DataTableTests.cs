@@ -74,11 +74,11 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(SourceRowCount(ReadTable("orders.csv")), db.Orders.Count, "orders");
             Assert.AreEqual(SourceRowCount(ReadTable("augments.csv")), db.Augments.Count, "augments");
 
-            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 4×8, 생산기 4, 마을 2, 필수 주문 12, 증강 21
+            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 4×8, 생산기 4, 마을 2, 이야기 주문 8 (12-06: 마을당 4 + 랜덤 주문), 증강 21
             Assert.AreEqual(32, db.Items.Count);
             Assert.AreEqual(4, db.Generators.Count);
             Assert.AreEqual(2, db.Villages.Count);
-            Assert.AreEqual(12, db.Orders.Count);
+            Assert.AreEqual(8, db.Orders.Count);
             Assert.AreEqual(21, db.Augments.Count);
 
             var issues = DataValidator.Validate(db);
@@ -172,12 +172,12 @@ namespace CatMergeTown.Tests
         {
             string generators = ReadTable("generators.csv").TrimEnd() + "\ntool_box,B,10,180,공구 상자 2\n";
             string augments = ReadTable("augments.csv").TrimEnd() + "\nA1,V01,gold_up,*,10,gold_up,*,복제,복제\n";
-            string orders = ReadTable("orders.csv").TrimEnd() + "\nV02,6,N08,C:1x1,0,0,0,\n";
+            string orders = ReadTable("orders.csv").TrimEnd() + "\nV02,4,N08,C:1x1,0,0,0,\n";
 
             var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders, augments: augments));
             AssertIssue(issues, GameDatabase.GeneratorsTable, 6, "gen_id", "tool_box");
             AssertIssue(issues, GameDatabase.AugmentsTable, 23, "aug_id", "A1");
-            AssertIssue(issues, GameDatabase.OrdersTable, 14, "village_id,order_no", "V02-6");
+            AssertIssue(issues, GameDatabase.OrdersTable, 10, "village_id,order_no", "V02-4");
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
-            Assert.AreEqual(12, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
+            Assert.AreEqual(8, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
         }
 

@@ -42,6 +42,20 @@ namespace CatMergeTown.Data
         [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
         [Range(1, 3)] public int openOrdersMax = 3; // 12-05: 손님 최대 3명 (성엽님 요청)
 
+        [Header("랜덤 주문 (12-06 4단계: 이야기 주문 뒤 빈자리를 주민 풀로 채운다)")]
+        [Tooltip("랜덤 주문 골드 = 기본 + 단계 점수(단계×개수 합) × 이 값")]
+        [Min(0)] public int randomOrderGoldBase = 5;
+        [Min(0)] public int randomOrderGoldPerPoint = 3;
+
+        [Tooltip("랜덤 주문 에너지 보상 = 기본 + 단계 점수 / 3")]
+        [Min(0)] public int randomOrderEnergyBase = 1;
+
+        [Tooltip("앞 마을 주민이 손님으로 랜덤 주문을 낼 확률 %")]
+        [Range(0f, 100f)] public float randomOrderGuestPct = 25f;
+
+        [Tooltip("랜덤 주문 3번째부터 요구가 2줄(다른 체인)일 확률 %")]
+        [Range(0f, 100f)] public float randomOrderTwoLinePct = 35f;
+
         [Tooltip("마을 시작 시 열리는 필수 주문 수 (레벨 §2: 마을 1은 주문 1만 열리고 주문 2부터 동시 2개). open_orders_max 를 넘지 않는다")]
         [Range(1, 3)] public int openOrdersAtVillageStart = 1;
 

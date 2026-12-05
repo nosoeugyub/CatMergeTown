@@ -179,6 +179,10 @@ namespace CatMergeTown.Data
         /// <summary>잠긴 칸이 열릴 때 효과 (12-05, villages.csv unlock_fx: dust = 먼지, leaves = 낙엽). 비면 dust.</summary>
         public string UnlockFx = UnlockFxDust;
 
+        /// <summary>랜덤 주문 단계 범위 (12-06, villages.csv random_tiers "2-4"). 비면 2~4.</summary>
+        public int RandomTierMin = 2;
+        public int RandomTierMax = 4;
+
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
     }
@@ -237,6 +241,13 @@ namespace CatMergeTown.Data
 
         /// <summary>완료 시 해금되는 생산기 ID. 없으면 빈 문자열 (12-04 부터 생산기는 섬 홈 집 건물이 준다 = homes.csv gen_id).</summary>
         public string UnlockGen;
+
+        /// <summary>12-06: 이야기 주문(orders.csv)이 아니라 주민 풀(npc_pool.csv)로 만든 랜덤 주문. 납품하면 사라진다.</summary>
+        public bool IsRandom;
+
+        /// <summary>랜덤 주문의 요청·감사 대사 (조사까지 채운 것). 이야기 주문은 order_dialogues.csv 를 쓴다.</summary>
+        public string RequestText;
+        public string ThanksText;
     }
 
     public enum AugmentBranch

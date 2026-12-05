@@ -49,9 +49,9 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(32, db.Items.Count, "items");
             Assert.AreEqual(4, db.Generators.Count, "generators");
             Assert.AreEqual(2, db.Villages.Count, "villages");
-            Assert.AreEqual(12, db.Orders.Count, "orders");
+            Assert.AreEqual(8, db.Orders.Count, "orders");
             Assert.AreEqual(21, db.Augments.Count, "augments");
-            foreach (var v in Villages) Assert.AreEqual(6, db.GetOrders(v).Count, $"{v} 주문 수");
+            foreach (var v in Villages) Assert.AreEqual(4, db.GetOrders(v).Count, $"{v} 이야기 주문 수 (12-06: 나머지는 랜덤 주문)");
         }
 
         [Test]
@@ -101,8 +101,8 @@ namespace CatMergeTown.Tests
             // 플레이테스트 2026-12-01: 마지막 주문 크림빵→식빵·이불→쿠션. 12-06: 마을 2 첫 주문 2개는 이어 온 보드의 밀·나무로.
             var expected = new Dictionary<string, int[]>
             {
-                { "V01", new[] { 2, 4, 8, 8, 12, 16 } },
-                { "V02", new[] { 4, 4, 8, 8, 12, 16 } },
+                { "V01", new[] { 2, 4, 8, 8 } },
+                { "V02", new[] { 4, 4, 8, 16 } }, // 12-06: 이야기 주문 4개 (마을 2 마지막 = 촌장 잔치)
             };
             foreach (var v in Villages)
             {
@@ -123,7 +123,7 @@ namespace CatMergeTown.Tests
                     "V01", new[]
                     {
                         ("N01", "A:2x1"), ("N01", "A:3x1"), ("N02", "A:4x1"),
-                        ("N03", "B:2x2;A:3x1"), ("N02", "B:3x1;A:4x1"), ("N04", "B:4x1;A:4x1"),
+                        ("N03", "B:2x2;A:3x1"),
                     }
                 },
                 // N05 과수원 할머니, N06 재봉사, N07 우체부, N08 언덕 촌장
@@ -131,7 +131,7 @@ namespace CatMergeTown.Tests
                     "V02", new[]
                     {
                         ("N05", "A:3x1"), ("N05", "B:2x2"), ("N06", "D:2x2;C:3x1"),
-                        ("N07", "C:4x1"), ("N06", "D:4x1;C:3x1"), ("N08", "D:4x1;C:4x1"),
+                        ("N08", "D:4x1;C:4x1"),
                     }
                 },
             };
@@ -140,6 +140,7 @@ namespace CatMergeTown.Tests
             foreach (var kv in expected)
             {
                 var orders = db.GetOrders(kv.Key);
+                Assert.AreEqual(kv.Value.Length, orders.Count, kv.Key);
                 for (int i = 0; i < kv.Value.Length; i++)
                 {
                     Assert.AreEqual(i + 1, orders[i].OrderNo);
@@ -155,16 +156,15 @@ namespace CatMergeTown.Tests
         public void Rewards_OrderAndStageTotals()
         {
             var db = Load();
-            int[] expectedGold = { 10, 15, 15, 20, 25, 30 };
-            int[] expectedEnergy = { 2, 2, 3, 3, 4, 5 }; // 마지막 주문도 에너지 5 (플레이테스트)
+            // 12-06: 이야기 주문 4개. 그 뒤는 랜덤 주문 (골드·에너지는 GameConfig randomOrder* 공식)
+            var expectedGold = new Dictionary<string, int[]> { { "V01", new[] { 10, 15, 15, 20 } }, { "V02", new[] { 10, 15, 15, 30 } } };
+            var expectedEnergy = new Dictionary<string, int[]> { { "V01", new[] { 2, 2, 3, 3 } }, { "V02", new[] { 2, 2, 3, 5 } } };
 
             foreach (var v in Villages)
             {
                 var orders = db.GetOrders(v);
-                CollectionAssert.AreEqual(expectedGold, orders.Select(o => o.Gold).ToArray(), $"{v} 주문 골드");
-                CollectionAssert.AreEqual(expectedEnergy, orders.Select(o => o.Energy).ToArray(), $"{v} 주문 에너지");
-                Assert.AreEqual(115, orders.Sum(o => o.Gold), $"{v} 주문 골드 합");
-                Assert.AreEqual(19, orders.Sum(o => o.Energy), $"{v} 주문 에너지 합 (14 → 19)");
+                CollectionAssert.AreEqual(expectedGold[v], orders.Select(o => o.Gold).ToArray(), $"{v} 주문 골드");
+                CollectionAssert.AreEqual(expectedEnergy[v], orders.Select(o => o.Energy).ToArray(), $"{v} 주문 에너지");
 
                 var village = db.GetVillage(v);
                 Assert.AreEqual(50, village.StageGold, $"{v} 스테이지 골드");

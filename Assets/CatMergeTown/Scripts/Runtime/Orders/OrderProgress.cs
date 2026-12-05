@@ -31,7 +31,26 @@ namespace CatMergeTown.Orders
         private readonly List<OrderRow> _orders;
         private readonly HashSet<int> _done = new HashSet<int>();
         private readonly List<int> _open = new List<int>();
+        private readonly List<OrderRow> _random = new List<OrderRow>();
         private int _lastCompleted;
+
+        /// <summary>
+        /// 12-06 4단계: 있으면 이야기 주문을 다 열었거나 열 수 없을 때 빈자리를 랜덤 주문으로 채운다 (납품한 이야기 주문을 다시 열지 않는다).
+        /// 랜덤 주문을 만들 수 없으면(주민·체인 없음) 예전처럼 납품한 주문을 다시 연다.
+        /// </summary>
+        public RandomOrderMaker RandomOrders { get; set; }
+
+        /// <summary>다음 랜덤 주문 번호 (이야기 주문 마지막 번호 + 1 부터).</summary>
+        public int NextRandomNo { get; private set; }
+
+        /// <summary>이 마을에서 납품한 랜덤 주문 수.</summary>
+        public int RandomDelivered { get; private set; }
+
+        /// <summary>마지막으로 열린 주문의 주민 (같은 주민 연속 금지).</summary>
+        public string LastNpcId { get; private set; }
+
+        /// <summary>열려 있는 랜덤 주문.</summary>
+        public IReadOnlyList<OrderRow> RandomOpenOrders => _random;
 
         public string VillageId { get; }
 
@@ -80,7 +99,10 @@ namespace CatMergeTown.Orders
             VillageId = villageId;
             _orders = (orders ?? throw new ArgumentNullException(nameof(orders)))
                 .OrderBy(o => o.OrderNo).ToList();
+            NextRandomNo = FirstRandomNo;
         }
+
+        private int FirstRandomNo => _orders.Count > 0 ? _orders.Max(o => o.OrderNo) + 1 : 1;
 
         public int OpenOrdersMax => Math.Max(1, _config.openOrdersMax);
         public int OpenOrdersAtStart => Math.Max(1, Math.Min(_config.openOrdersAtVillageStart, OpenOrdersMax));
@@ -91,16 +113,19 @@ namespace CatMergeTown.Orders
             return _done.Contains(orderNo) ? OrderStatus.Completed : OrderStatus.Locked;
         }
 
-        public OrderRow GetOrder(int orderNo) => _orders.FirstOrDefault(o => o.OrderNo == orderNo);
+        public OrderRow GetOrder(int orderNo) =>
+            _orders.FirstOrDefault(o => o.OrderNo == orderNo) ?? _random.FirstOrDefault(o => o.OrderNo == orderNo);
 
-        /// <summary>열린 주문 (order_no 순).</summary>
-        public List<OrderRow> OpenOrders => _orders.Where(o => _open.Contains(o.OrderNo)).ToList();
+        private IEnumerable<OrderRow> AllRows => _orders.Concat(_random);
+
+        /// <summary>열린 주문 (order_no 순, 랜덤 주문 포함).</summary>
+        public List<OrderRow> OpenOrders => AllRows.Where(o => _open.Contains(o.OrderNo)).OrderBy(o => o.OrderNo).ToList();
 
         public int OpenCount => _open.Count;
 
         /// <summary>열린 주문 중 아직 한 번도 납품하지 않은 것을 먼저 (없으면 번호가 가장 작은 열린 주문). 자동 플레이·테스트용.</summary>
         public OrderRow PreferredOpenOrder =>
-            _orders.FirstOrDefault(o => _open.Contains(o.OrderNo) && !_done.Contains(o.OrderNo)) ?? OpenOrders.FirstOrDefault();
+            OpenOrders.FirstOrDefault(o => !_done.Contains(o.OrderNo)) ?? OpenOrders.FirstOrDefault();
 
         /// <summary>한 번 이상 납품한 주문 수 (다시 열린 주문도 센다).</summary>
         public int CompletedCount => _done.Count;
@@ -116,9 +141,41 @@ namespace CatMergeTown.Orders
         {
             _done.Clear();
             _open.Clear();
+            _random.Clear();
             _lastCompleted = 0;
             DeliveredCount = 0;
+            RandomDelivered = 0;
+            NextRandomNo = FirstRandomNo;
+            LastNpcId = null;
             OpenUpTo(OpenOrdersAtStart);
+        }
+
+        // ───────── 랜덤 주문 저장 (12-06) ─────────
+
+        /// <summary>저장용: 열린 랜덤 주문·다음 번호·마지막 주민·납품 수.</summary>
+        public RandomOrderSave ExportRandom()
+        {
+            var save = new RandomOrderSave { nextNo = NextRandomNo, lastNpc = LastNpcId ?? "", delivered = RandomDelivered };
+            foreach (var o in _random) save.open.Add(RandomOrderData.From(o));
+            return save;
+        }
+
+        /// <summary>저장된 랜덤 주문을 되살린다. <see cref="Restore"/> 보다 먼저 부른다 (열린 번호가 랜덤 주문을 가리킨다).</summary>
+        public void RestoreRandom(RandomOrderSave save)
+        {
+            _random.Clear();
+            NextRandomNo = FirstRandomNo;
+            RandomDelivered = 0;
+            LastNpcId = null;
+            if (save == null) return;
+            foreach (var d in save.open ?? new List<RandomOrderData>())
+            {
+                var o = d.ToRow(VillageId);
+                if (o != null && GetOrder(o.OrderNo) == null) _random.Add(o);
+            }
+            NextRandomNo = Math.Max(FirstRandomNo, Math.Max(save.nextNo, _random.Count > 0 ? _random.Max(o => o.OrderNo) + 1 : 0));
+            RandomDelivered = Math.Max(0, save.delivered);
+            LastNpcId = string.IsNullOrEmpty(save.lastNpc) ? null : save.lastNpc;
         }
 
         /// <summary>
@@ -136,15 +193,25 @@ namespace CatMergeTown.Orders
             if (open != null)
                 foreach (int no in open.Distinct().OrderBy(n => n))
                     if (GetOrder(no) != null && _open.Count < OpenOrdersMax) _open.Add(no);
-            DeliveredCount = _done.Count;
+            _random.RemoveAll(o => !_open.Contains(o.OrderNo)); // 열려 있지 않은 랜덤 주문은 버린다
+            DeliveredCount = _done.Count + RandomDelivered;
         }
 
         /// <summary>열린 주문을 완료로 바꾸고 빈자리를 다음 주문으로 채운다. 열려 있지 않으면 false.</summary>
         public bool Complete(int orderNo)
         {
             if (!_open.Remove(orderNo)) return false;
-            _done.Add(orderNo);
-            _lastCompleted = orderNo;
+            int r = _random.FindIndex(o => o.OrderNo == orderNo);
+            if (r >= 0)
+            {
+                _random.RemoveAt(r); // 랜덤 주문은 납품하면 사라진다
+                RandomDelivered++;
+            }
+            else
+            {
+                _done.Add(orderNo);
+                _lastCompleted = orderNo;
+            }
             DeliveredCount++;
             OpenUpTo(OpenOrdersMax);
             return true;
@@ -161,7 +228,7 @@ namespace CatMergeTown.Orders
         /// <summary>한 번 이상 납품한 주문 번호 (order_no 순).</summary>
         public List<int> CompletedOrderNos => _orders.Where(o => _done.Contains(o.OrderNo)).Select(o => o.OrderNo).ToList();
 
-        public List<int> OpenOrderNos => _orders.Where(o => _open.Contains(o.OrderNo)).Select(o => o.OrderNo).ToList();
+        public List<int> OpenOrderNos => OpenOrders.Select(o => o.OrderNo).ToList();
 
         private void OpenUpTo(int target)
         {
@@ -173,8 +240,23 @@ namespace CatMergeTown.Orders
                 if (_done.Contains(o.OrderNo) || _open.Contains(o.OrderNo) || !CanOpen(o)) continue;
                 Open(o);
             }
-            // 2) 더 열 새 주문이 없으면 납품했던 주문을 다시 연다 (마지막 납품 다음 번호부터 돌아가며)
+            // 2) 12-06: 랜덤 주문으로 채운다 (주민 풀·좋아하는 체인·연속 금지)
+            if (RandomOrders != null)
+            {
+                while (_open.Count < target)
+                {
+                    var busy = new HashSet<string>(OpenOrders.Select(o => o.NpcId));
+                    var made = RandomOrders.Make(NextRandomNo, RandomDelivered + _random.Count, LastNpcId, busy);
+                    if (made == null) break;
+                    NextRandomNo = made.OrderNo + 1;
+                    _random.Add(made);
+                    Open(made);
+                }
+            }
+            // 3) 랜덤 주문이 없을 때만: 납품했던 주문을 다시 연다 (마지막 납품 다음 번호부터 돌아가며).
+            //    랜덤 모드에서는 주민이 더 없으면 빈자리로 둔다 (같은 주민 주문이 둘 뜨지 않게).
             if (_open.Count >= target || _orders.Count == 0) return;
+            if (RandomOrders != null && _open.Count > 0) return;
             int start = _orders.FindIndex(o => o.OrderNo > _lastCompleted);
             if (start < 0) start = 0;
             for (int k = 0; k < _orders.Count && _open.Count < target; k++)
@@ -187,6 +269,7 @@ namespace CatMergeTown.Orders
         private void Open(OrderRow o)
         {
             _open.Add(o.OrderNo);
+            LastNpcId = o.NpcId;
             Opened?.Invoke(o);
         }
     }

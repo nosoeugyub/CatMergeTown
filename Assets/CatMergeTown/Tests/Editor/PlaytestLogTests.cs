@@ -125,8 +125,8 @@ namespace CatMergeTown.Tests
                     HandleAugments();
                     if (Orders.Progress.AllCompleted) return;
                     bool delivered = false;
-                    // 아직 납품 안 한 주문 먼저 (12-04: 주문은 다시 열린다)
-                    foreach (int no in Orders.Progress.OpenOrderNos.OrderBy(n => Orders.Progress.CompletedOrderNos.Contains(n)))
+                    // 아직 납품 안 한 주문만 (12-04: 주문은 다시 열린다 — 다시 열린 쉬운 주문이 만든 아이템을 가로채지 않게, 12-06)
+                    foreach (int no in Orders.Progress.OpenOrderNos.Where(n => !Orders.Progress.CompletedOrderNos.Contains(n)))
                     {
                         if (!Orders.CanDeliver(no)) continue;
                         Assert.AreEqual(DeliverResult.Delivered, Orders.TryDeliver(no));
@@ -141,7 +141,7 @@ namespace CatMergeTown.Tests
                     if (delivered) continue;
                     Assert.IsTrue(Step(), "할 수 있는 행동이 없다 (보드 상태 확인)");
                 }
-                Assert.Fail("마을을 끝내지 못했다");
+                Assert.Fail($"마을을 끝내지 못했다 (완료 {string.Join(",", Orders.Progress.CompletedOrderNos)} · 열림 {string.Join(",", Orders.Progress.OpenOrderNos)} · 선호 {Orders.Progress.PreferredOpenOrder?.OrderNo} · 보드 {string.Join(" ", Board.Pieces().Select(p => p.Value.IsItem ? p.Value.Item.ToString() : p.Value.GenId))})");
             }
 
             private Dictionary<ItemRef, int> Demand()
@@ -386,10 +386,12 @@ namespace CatMergeTown.Tests
         public void Village1_PlayToEnd_EnergyZeroAndCooldownWaitSeconds()
         {
             var sim = Start("V01");
+            // 12-06: 이야기 주문이 4개로 줄어 에너지를 다 쓰기 전에 끝날 수 있다 → 에너지를 조금만 남기고 시작해 대기를 만든다
+            Assert.IsTrue(sim.Energy.TrySpend(sim.Energy.Current - 3));
             sim.PlayToEnd();
             var run = sim.Log.Current;
 
-            Assert.Greater(sim.ExpectedEnergyZeroSec, 0d, "마을 1은 에너지 대기가 생긴다 (레벨 §3 약 48분)");
+            Assert.Greater(sim.ExpectedEnergyZeroSec, 0d, "에너지 대기가 생긴다");
             Assert.AreEqual(sim.ExpectedEnergyZeroSec, run.energyZeroSec, Tolerance, "에너지 0 지속 시간(초)");
             Assert.Greater(run.energyZeroCount, 0);
             Assert.IsFalse(run.IsEnergyZeroOpen, "완료 시 열린 구간을 닫는다");

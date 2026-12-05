@@ -104,6 +104,12 @@ namespace CatMergeTown.Dialogue
                 if (game.GetOrder(d.VillageId, d.OrderNo) == null)
                     list.Add(new DataIssue(IssueSeverity.Warning, DialoguesTable, d.Line, "order_no",
                         $"orders.csv 에 없는 주문의 대사다: {d.VillageId}-{d.OrderNo}"));
+            // 12-06: 랜덤 주문 주민도 이름이 있어야 한다
+            if (game.NpcOrders != null)
+                foreach (var p in game.NpcOrders.Pool)
+                    if (GetNpc(p.NpcId) == null)
+                        list.Add(new DataIssue(IssueSeverity.Error, NpcsTable, 0, "npc_id",
+                            $"npc_pool.csv 의 주민 {p.NpcId} 가 npcs.csv 에 없다"));
             return list;
         }
 

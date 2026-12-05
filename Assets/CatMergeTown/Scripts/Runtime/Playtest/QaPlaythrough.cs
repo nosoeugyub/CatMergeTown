@@ -295,6 +295,14 @@ namespace CatMergeTown.Playtest
                 _rng = new Random(settings.Seed * 31 + 3);
                 // 12-04: 주민 주문은 집을 고친 뒤부터, 증강 건물 수리 수는 이 자동 플레이가 센다.
                 _orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(_db, _villageId, o, _homeDone);
+                // 12-06 4단계: 게임과 같이 이야기 주문 뒤 빈자리는 주민 풀 랜덤 주문
+                if (_db.NpcOrders != null)
+                    _orders.Progress.RandomOrders = new RandomOrderMaker(_db, villageId)
+                    {
+                        Random = new SeededRandom(settings.Seed * 31 + 4),
+                        IsNpcHere = npc => _db.Homes == null || _db.Homes.IsResidentActive(_villageId, npc, _homeDone),
+                        AvailableChains = () => HomeProgress.AvailableChains(_db, _villageId, _homeDone),
+                    };
                 _prevSpecialCounter = AugmentTriggerService.SpecialRepairCounter;
                 AugmentTriggerService.SpecialRepairCounter = v => v == _villageId ? CountAugmentRepairs() : 0;
                 _triggers = new AugmentTriggerService(_db, _orders, _augments);

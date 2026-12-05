@@ -350,6 +350,14 @@ namespace CatMergeTown.Hud
             // 12-04 T-107: 주민 주문은 그 주민의 집을 섬 홈에서 고친 뒤부터 나온다 (집이 없는 주민은 처음부터).
             string homeVillage = board.VillageId;
             Orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(db, homeVillage, o, HomeProgress.DoneForBoard(homeVillage));
+            // 12-06 4단계: 이야기 주문 뒤 빈자리는 주민 풀 랜덤 주문 (주민별 좋아하는 체인·연속 금지·앞 마을 손님)
+            if (db.NpcOrders != null)
+                Orders.Progress.RandomOrders = new RandomOrderMaker(db, homeVillage)
+                {
+                    Random = randomSeed != 0 ? new SeededRandom(unchecked(randomSeed + 3)) : new SeededRandom(),
+                    IsNpcHere = npc => db.Homes == null || db.Homes.IsResidentActive(homeVillage, npc, HomeProgress.DoneForBoard(homeVillage)),
+                    AvailableChains = () => HomeProgress.AvailableChains(db, homeVillage, HomeProgress.DoneForBoard(homeVillage)),
+                };
             Orders.OrderCompleted += OnOrderCompleted;
             Completion.Attach(Restore); // 마지막 납품 → 스테이지 보상·완료 기록·다음 마을 해금 (M6 순서 1)
             Completion.Completed += OnCompletionRecorded;
@@ -359,6 +367,8 @@ namespace CatMergeTown.Hud
             // 저장된 주문 진행이 있으면 그대로 복원한다 (T-019). 빈자리는 지금 열 수 있는 주문으로 채운다 (12-04 주문 계속).
             if (OrderStore != null && OrderStore.TryLoad(board.VillageId, out var savedCompleted, out var savedOpen))
             {
+                if (OrderStore is IRandomOrderStore randomStore && randomStore.TryLoadRandom(board.VillageId, out var savedRandom))
+                    Orders.Progress.RestoreRandom(savedRandom);
                 Orders.Progress.Restore(savedCompleted, savedOpen);
                 Orders.Progress.Refill();
             }
@@ -498,6 +508,7 @@ namespace CatMergeTown.Hud
         {
             if (OrderStore == null || Orders == null) return;
             OrderStore.Save(Orders.VillageId, Orders.Progress.CompletedOrderNos, Orders.Progress.OpenOrderNos);
+            if (OrderStore is IRandomOrderStore randomStore) randomStore.SaveRandom(Orders.VillageId, Orders.Progress.ExportRandom());
         }
 
         private void OnOrderCompleted(OrderCompletedEvent e)

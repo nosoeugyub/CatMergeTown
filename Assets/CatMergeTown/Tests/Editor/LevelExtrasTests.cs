@@ -87,7 +87,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Validator_LateOrUnproducibleEntries_Reported()
         {
-            // V01 주문 5 뒤 미션 = 남은 필수 주문 1개 → 늦다. 마을 1 에는 실(D) 생산기가 없다 (실타래 = 마을 2 재봉소).
+            // V01 주문 5 뒤 미션 = 이야기 주문(4개)에 없는 번호 → 늦다 (12-06). 마을 1 에는 실(D) 생산기가 없다 (실타래 = 마을 2 재봉소).
             string missions = "village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name\n" +
                               "V01,1,1,make,D:2,1,0,1,x\nV01,2,5,produce,wheat_basket,3,0,1,y\n";
             string bubbles = "village_id,from_order,min_tier,chance_pct,life_sec,expire_gold\nV01,0,1,50,5,0\n";
