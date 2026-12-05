@@ -185,6 +185,12 @@ namespace CatMergeTown.Data
         public int LockedRows;
 
         /// <summary>
+        /// 시작할 때 잠긴 안개 칸 좌표 (12-05 A안 구석 상자형, villages.csv locked_cells "x,y;x,y", y=0 맨 위).
+        /// 있으면 locked_rows 대신 이 칸들을 잠근다. 옆 칸에서 머지하면 열린다.
+        /// </summary>
+        public List<UnityEngine.Vector2Int> LockedCells = new List<UnityEngine.Vector2Int>();
+
+        /// <summary>
         /// 봉인 아이템 칸 (12-05 잠긴 칸 레벨디자인, villages.csv lock_keys "x,y=체인:단계;…"). 같은 아이템을 머지해야 열린다.
         /// 나머지 잠긴 칸은 안개 칸 (옆 칸에서 머지하면 열린다).
         /// </summary>

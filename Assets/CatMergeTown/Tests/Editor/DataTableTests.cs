@@ -205,11 +205,12 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(new Vector2Int(7, 7), db.BoardSize, "기본값 7×7 (성엽님 결정 11-29)");
             Assert.AreEqual(49, db.Config.BoardCellCount);
 
-            _config.boardWidth = 6;
+            // 12-05 A안: 생산기가 양쪽 테두리(x=0, x=6)에 있으므로 폭은 7 그대로 두고 높이만 바꾼다
+            _config.boardWidth = 7;
             _config.boardHeight = 8;
 
-            Assert.AreEqual(new Vector2Int(6, 8), db.BoardSize);
-            Assert.AreEqual(48, db.Config.BoardCellCount);
+            Assert.AreEqual(new Vector2Int(7, 8), db.BoardSize);
+            Assert.AreEqual(56, db.Config.BoardCellCount);
             Assert.IsEmpty(DataValidator.Validate(db));
         }
 

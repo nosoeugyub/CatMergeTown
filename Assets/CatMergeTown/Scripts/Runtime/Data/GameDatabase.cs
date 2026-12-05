@@ -185,6 +185,13 @@ namespace CatMergeTown.Data
                     if (LockKey.TryParse(token, out var k)) v.LockKeys.Add(k);
                     else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("locked_cells")))
+                {
+                    var xy = token.Split(',');
+                    if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int lx) && int.TryParse(xy[1].Trim(), out int ly))
+                        v.LockedCells.Add(new Vector2Int(lx, ly));
+                    else AddFormatIssue(t, r, "locked_cells", $"'{token}' 는 x,y 형식이 아니다");
+                }
                 foreach (var token in SplitList(r.Get("cell_colors")))
                 {
                     if (ColorUtility.TryParseHtmlString(token, out _)) v.CellColors.Add(token);

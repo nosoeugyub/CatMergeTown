@@ -13,7 +13,8 @@ namespace CatMergeTown.Board
     /// 2. 좌표 없는 "gen_id" → 보드 가운데 칸 (Width/2, Height/2) 에서 가장 가까운 빈칸.
     /// 3. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
     ///    M3 "생산기 근처 가장 가까운 빈칸" 과 같은 규칙이다.
-    /// 4. locked_rows (12-04 T-112) → 생산기·아이템을 놓은 뒤 아래쪽 줄의 빈칸을 잠근다 (조각이 있는 칸은 열린 채 둔다).
+    /// 4. locked_cells (12-05 A안 구석 상자형) → 그 칸들을 안개 칸으로 잠근다.
+    ///    없으면 locked_rows (12-04 T-112) → 아래쪽 줄의 빈칸을 잠근다 (조각이 있는 칸은 열린 채 둔다).
     /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
     /// </summary>
     public static class BoardSetup
@@ -37,7 +38,8 @@ namespace CatMergeTown.Board
             }
 
             Fill(board, db, village, issues);
-            LockRows(board, village.LockedRows);
+            if (village.LockedCells.Count > 0) LockCells(board, village, issues);
+            else LockRows(board, village.LockedRows);
             SealKeys(board, db, village, issues);
             return board;
         }
@@ -50,6 +52,18 @@ namespace CatMergeTown.Board
             for (int y = board.Height - rows; y < board.Height; y++)
                 for (int x = 0; x < board.Width; x++)
                     if (board.Lock(new Vector2Int(x, y))) n++;
+            return n;
+        }
+
+        /// <summary>locked_cells 칸을 안개 칸으로 잠근다 (12-05). 조각이 있는 칸·보드 밖은 건너뛴다. 잠근 수.</summary>
+        public static int LockCells(BoardModel board, VillageRow village, List<DataIssue> issues = null)
+        {
+            int n = 0;
+            foreach (var cell in village.LockedCells)
+            {
+                if (board.Lock(cell)) n++;
+                else Report(issues, village.Line, "locked_cells", $"'{cell.x},{cell.y}' 칸을 잠글 수 없다 (보드 밖이거나 조각이 있거나 겹친다)");
+            }
             return n;
         }
 

@@ -357,7 +357,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Validator_UnlockGenAlreadyOnBoard_Reported()
         {
-            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "V01,\"wheat_basket@3,4\",", "V01,\"wheat_basket@3,4;tool_box\",");
+            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "V01,\"wheat_basket@0,3\",", "V01,\"wheat_basket@0,3;tool_box\",");
             var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,3,", "A:4x1,15,3,tool_box"); // 옛 방식 unlock_gen
             var issues = DataValidator.Validate(Load(villages: villages, orders: orders));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Line == 4 && i.Column == "unlock_gen"),

@@ -39,14 +39,16 @@ namespace CatMergeTown.Tests
 
         [TestCase("V01")]
         [TestCase("V02")]
-        public void Village_StartsWithBottomTwoRowsLocked_7x7(string village)
+        public void Village_StartsWithCornerLocks_7x7(string village)
         {
-            Assert.AreEqual(2, _db.GetVillage(village).LockedRows);
+            // 12-05 A안 구석 상자형 (머지 맨션 이벤트 보드 참고): 네 구석에 안개 칸, 구석 안쪽에 회색 아이템 칸
+            Assert.AreEqual(10, _db.GetVillage(village).LockedCells.Count);
             var board = BoardSetup.CreateForVillage(_db, village);
             Assert.AreEqual(7, board.Width);
             Assert.AreEqual(7, board.Height);
-            Assert.AreEqual(14, board.LockedCount, "아래 2줄");
-            Assert.IsTrue(board.LockedCells().All(c => c.y >= 5));
+            Assert.AreEqual(14, board.LockedCount, "안개 10 + 회색 아이템 4");
+            Assert.IsTrue(board.LockedCells().All(c => (c.x <= 1 || c.x >= 5) && (c.y <= 1 || c.y >= 5)), "네 구석에만");
+            Assert.IsFalse(Enumerable.Range(0, 7).Any(x => board.IsLocked(V(x, 3))) || Enumerable.Range(0, 7).Any(y => board.IsLocked(V(3, y))), "가운데 십자는 열려 있다");
             Assert.IsFalse(board.Pieces().Any(p => board.IsLocked(p.Key)), "생산기·시작 아이템은 열린 칸에");
             Assert.AreEqual(49 - 14 - board.Pieces().Count(), board.EmptyCount, "잠긴 칸은 빈칸으로 세지 않는다");
         }
@@ -93,13 +95,13 @@ namespace CatMergeTown.Tests
         public void UnlockedCells_SurviveSaveAndRestore()
         {
             var board = BoardSetup.CreateForVillage(_db, "V01");
-            Assert.IsTrue(board.Unlock(V(0, 5)));
+            Assert.IsTrue(board.Unlock(V(0, 6)));
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);
             var restored = save.RestoreBoard(_db, "V01");
             Assert.AreEqual(13, restored.LockedCount);
-            Assert.IsFalse(restored.IsLocked(V(0, 5)), "열린 칸 유지");
-            Assert.IsTrue(restored.IsLocked(V(1, 5)));
+            Assert.IsFalse(restored.IsLocked(V(0, 6)), "열린 칸 유지");
+            Assert.IsTrue(restored.IsLocked(V(1, 6)));
         }
 
         [Test]
@@ -116,14 +118,17 @@ namespace CatMergeTown.Tests
 
         [TestCase("V01", "A")]
         [TestCase("V02", "C")]
-        public void Village_HasSealedItemCells_InLockedRows(string village, string chain)
+        public void Village_HasSealedItemCells_InsideEachCorner(string village, string chain)
         {
             var board = BoardSetup.CreateForVillage(_db, village);
             var sealedCells = board.SealedCells().ToList();
-            Assert.AreEqual(5, sealedCells.Count, "봉인 아이템 칸 5개 (첫 줄 3 + 맨 아래 줄 2)");
-            Assert.IsTrue(sealedCells.All(kv => kv.Key.y >= 5 && board.IsLocked(kv.Key)), "잠긴 줄 안");
+            Assert.AreEqual(4, sealedCells.Count, "봉인 아이템 칸 4개 (구석마다 1개)");
+            CollectionAssert.AreEquivalent(new[] { V(1, 1), V(5, 1), V(1, 5), V(5, 5) }, sealedCells.Select(kv => kv.Key), "구석 안쪽 칸");
+            Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            Assert.IsTrue(sealedCells.All(kv => dirs.Any(d => board.IsLocked(kv.Key + d) && !board.TryGetKey(kv.Key + d, out _))),
+                "회색 아이템 칸을 열면 붙어 있는 구석 안개 칸도 열린다");
             Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "그 마을 체인 1~3단계");
-            Assert.AreEqual(14, board.LockedCount, "나머지 9칸은 안개 칸");
+            Assert.AreEqual(14, board.LockedCount, "나머지 10칸은 안개 칸");
         }
 
         [Test]
@@ -195,32 +200,37 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void V02_JamSealIsInFirstLockedRow_ForOrder2()
+        public void V02_HasJamSeal_ForOrder2()
         {
             var keys = _db.GetVillage("V02").LockKeys;
-            Assert.IsTrue(keys.Any(k => k.Y == 5 && k.Item.Equals(new ItemRef("C", 3))), "주문 2(사과 잼) 무렵 열 수 있게 잼 칸은 첫 잠긴 줄");
+            Assert.IsTrue(keys.Any(k => k.Item.Equals(new ItemRef("C", 3))), "주문 2(사과 잼) 재료를 낙엽 속에서 찾는다");
         }
 
         // ───────── 12-05 생산기 배치 레벨디자인 ─────────
 
-        [TestCase("V01", "wheat_basket", 3, "tool_box", 6)]
-        [TestCase("V02", "fruit_basket", 3, "yarn", 0)]
-        public void Generators_SitOnStoreroomDoorRow_MainAboveSealedCell(string village, string main, int mainX, string locked, int lockedX)
+        [TestCase("V01", "wheat_basket", 0, "tool_box", 6)]
+        [TestCase("V02", "fruit_basket", 6, "yarn", 0)]
+        public void Generators_OnSideEdges_MainSideSealsAreTier1(string village, string main, int mainX, string locked, int lockedX)
         {
+            // 12-05 A안: 생산기는 테두리 가운데 줄 (Gossip Harbor 참고), 잠긴 생산기는 맞은편. 마을마다 좌우를 바꾼다.
             var board = BoardSetup.CreateForVillage(_db, village);
-            int doorRow = board.Height - _db.GetVillage(village).LockedRows - 1; // 열린 칸의 맨 아래 줄 = 창고 문 앞
-            Assert.AreEqual(main, board.Get(V(mainX, doorRow))?.GenId, "주 생산기는 창고 문 앞 가운데");
-            Assert.AreEqual(locked, board.Get(V(lockedX, doorRow))?.GenId, "잠긴 생산기는 같은 줄 구석 (가운데 머지 공간을 막지 않게)");
-            Assert.IsTrue(board.TryGetKey(V(mainX, doorRow + 1), out _), "주 생산기 바로 아래가 회색 아이템 칸 → 처음 만든 아이템으로 바로 열 수 있다");
+            Assert.AreEqual(main, board.Get(V(mainX, 3))?.GenId, "주 생산기는 한쪽 테두리 가운데");
+            Assert.AreEqual(locked, board.Get(V(lockedX, 3))?.GenId, "잠긴 생산기는 맞은편 테두리 가운데");
+            int sealX = mainX == 0 ? 1 : 5;
+            foreach (int y in new[] { 1, 5 })
+            {
+                Assert.IsTrue(board.TryGetKey(V(sealX, y), out var key), $"주 생산기 쪽 회색 아이템 칸 ({sealX},{y})");
+                Assert.AreEqual(1, key.Tier, "주 생산기 쪽은 1단계 → 처음 만든 아이템으로 바로 열 수 있다");
+            }
         }
 
         [Test]
         public void LockedGenerator_RePlacedAtItsDesignedCell()
         {
             var board = BoardSetup.CreateForVillage(_db, "V01");
-            Assert.IsTrue(board.Remove(V(6, 4)) != null);
+            Assert.IsTrue(board.Remove(V(6, 3)) != null);
             Assert.IsTrue(BoardSetup.TryPlaceGenerator(board, "tool_box", out var cell, BoardSetup.LayoutCell(_db, "V01", "tool_box")));
-            Assert.AreEqual(V(6, 4), cell);
+            Assert.AreEqual(V(6, 3), cell);
         }
     }
 }
