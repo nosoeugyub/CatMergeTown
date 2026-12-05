@@ -49,7 +49,7 @@ namespace CatMergeTown.Tests
             _cleanup.Clear();
         }
 
-        private const string V01Now = "after_order:1;special:1;special:2";
+        private const string V01Now = "after_order:1;special:1";
         private const string V02Now = "entry;special:1;special:2";
 
         /// <summary>12-03 이전 데이터 (복구율 50% 증강) — 복구율 기준 엔진 테스트용.</summary>
@@ -169,20 +169,18 @@ namespace CatMergeTown.Tests
         [Test]
         public void Data_Thresholds_MatchLevelTable()
         {
+            // 12-06: 마을 1 = 튜토리얼(주문 1) + 증강 건물 1개, 마을 2 = 증강 건물 2개. 입장 증강 없음.
             var v1 = _db.GetVillage("V01").AugmentThresholds;
-            Assert.AreEqual(3, v1.Count);
+            Assert.AreEqual(2, v1.Count);
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1[0].Kind);
             Assert.AreEqual(1, v1[0].Value);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[1].Kind);
             Assert.AreEqual(1, v1[1].Value);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[2].Kind);
-            Assert.AreEqual(2, v1[2].Value);
 
             var v2 = _db.GetVillage("V02").AugmentThresholds;
-            Assert.AreEqual(3, v2.Count);
-            Assert.AreEqual(AugmentTriggerKind.Entry, v2[0].Kind);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[1].Kind);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[2].Kind);
+            Assert.AreEqual(2, v2.Count);
+            Assert.IsTrue(v2.All(t => t.Kind == AugmentTriggerKind.SpecialRepair));
+            Assert.IsFalse(AugmentThreshold.TryParse("entry", out _), "12-06: 입장 증강 삭제");
             Assert.IsFalse(AugmentThreshold.TryParse("50", out _), "복구율 기준(숫자)은 없다 (12-04 복구율 삭제)");
         }
 
@@ -213,28 +211,23 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 2: 마을 2 입장 직후 보드 조작 전 ─────────
 
         [Test]
-        public void Village2_EntryAugmentOpens_OnEnter_BeforeAnyBoardAction()
+        public void Village2_NoEntryAugment_OpensOnlyAfterAugmentBuilding()
         {
+            int specials = 0;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? specials : 0;
             var run = Start("V02", enter: false);
-            Assert.IsFalse(run.Triggers.HasPendingRequest);
             run.Triggers.EnterVillage();
+            CollectionAssert.IsEmpty(run.Opened, "12-06: 마을 2 입장 증강 없음");
 
-            Assert.AreEqual(1, run.Opened.Count, "입장 직후 증강 선택");
-            Assert.IsTrue(run.Opened[0].IsEntry);
-            Assert.AreEqual(1, run.Opened[0].Sequence);
-            Assert.AreEqual(0, run.Orders.Progress.CompletedCount, "아직 아무 조작도 하지 않았다");
-            Assert.IsTrue(run.Triggers.HasPendingRequest);
-
-            run.ChooseAllPending();
-            Assert.IsFalse(run.Triggers.HasPendingRequest);
-            Assert.AreEqual(1, run.Augments.SelectedIds.Count);
-
-            run.Triggers.EnterVillage(); // 다시 불러도 입장 증강은 1회
+            specials = 1; // 섬 홈에서 재봉소(증강 건물) 수리
+            run.Triggers.EnterVillage();
             Assert.AreEqual(1, run.Opened.Count);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, run.Opened[0].Threshold.Kind);
+            Assert.IsFalse(run.Opened[0].IsEntry);
         }
 
         [Test]
-        public void Village2_BoardScreen_BlocksBoardUntilEntryAugmentChosen()
+        public void Village2_BoardScreen_BlocksBoardUntilAugmentChosen()
         {
             var root = new GameObject("SafeAreaRoot", typeof(RectTransform));
             _cleanup.Add(root);
@@ -246,6 +239,7 @@ namespace CatMergeTown.Tests
             generators.Energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
             view.VillageId = "V02";
             view.Bind(_db, BoardSetup.CreateStartBoard(_db));
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0; // 12-06: 증강 건물 1개 수리 뒤 입장
 
             var controller = root.AddComponent<BoardScreenController>();
             controller.Board = view;
@@ -254,8 +248,8 @@ namespace CatMergeTown.Tests
             controller.AugmentSelectionRequested += requests.Add; // 선택 화면 역할
             controller.Connect();
 
-            Assert.AreEqual(1, requests.Count, "마을 연결(입장) 중에 입장 증강 요청");
-            Assert.IsTrue(requests[0].IsEntry);
+            Assert.AreEqual(1, requests.Count, "마을 연결(입장) 중에 증강 건물 증강 요청");
+            Assert.IsFalse(requests[0].IsEntry);
             Assert.IsTrue(controller.IsBoardBlockedByAugment, "선택 전에는 보드 조작을 막는다");
             var group = viewGo.GetComponent<CanvasGroup>();
             Assert.IsNotNull(group);
@@ -312,9 +306,12 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 5: 주문만으로는 마을당 1회 (나머지는 스페셜 수리) ─────────
 
         [TestCase("V01")]
+        [TestCase("V01")]
         [TestCase("V02")]
         public void EachVillage_OrdersAlone_GiveOnlyFirstSelection_InEveryCompletionOrder(string village)
         {
+            // 12-06: 주문으로는 마을 1 튜토리얼 증강 1회뿐. 나머지는 섬 홈 증강 건물.
+            int expected = village == "V01" ? 1 : 0;
             var orders = AllCompletionOrders(village);
             Assert.Greater(orders.Count, 1, "동시 주문 2개라 완료 순서가 여러 가지");
             foreach (var seq in orders)
@@ -327,10 +324,10 @@ namespace CatMergeTown.Tests
                     run.ChooseAllPending();
                 }
                 string path = string.Join(",", seq);
-                Assert.AreEqual(1, run.Opened.Count, $"{village} [{path}] 주문만으로는 첫 증강 1회 (나머지는 섬 홈 증강 건물)");
-                Assert.AreEqual(1, run.Augments.SelectedIds.Count, $"{village} [{path}]");
-                Assert.AreEqual(3, run.Triggers.TotalRequests, "첫 증강 1 + 스페셜 2");
-                Assert.AreEqual(1, run.Triggers.ResolvedCount);
+                Assert.AreEqual(expected, run.Opened.Count, $"{village} [{path}] 주문만으로 열리는 증강");
+                Assert.AreEqual(expected, run.Augments.SelectedIds.Count, $"{village} [{path}]");
+                Assert.AreEqual(_db.GetVillage(village).AugmentThresholds.Count, run.Triggers.TotalRequests);
+                Assert.AreEqual(expected, run.Triggers.ResolvedCount);
             }
         }
 
@@ -345,37 +342,70 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(AugmentThreshold.TryParse("special:x", out _));
         }
 
-        [TestCase("V01")]
-        [TestCase("V02")]
-        public void SpecialRepair_OpensAugment_OnNextEntry_OncePerSpecial(string village)
+        [Test]
+        public void SpecialRepair_V01_OpensAugment_OnNextEntry_Once()
         {
             int specials = 0;
-            AugmentTriggerService.SpecialRepairCounter = v => v == village ? specials : 0;
-            var run = Start(village);
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V01" ? specials : 0;
+            var run = Start("V01");
             run.Deliver(1);
             run.ChooseAllPending();
-            Assert.AreEqual(1, run.Opened.Count, "첫 증강만");
+            Assert.AreEqual(1, run.Opened.Count, "튜토리얼 증강만");
             run.Deliver(2);
             run.Triggers.EnterVillage();
-            Assert.AreEqual(1, run.Opened.Count, "스페셜을 안 고쳤으면 다시 들어가도 열리지 않는다");
+            Assert.AreEqual(1, run.Opened.Count, "증강 건물을 안 고쳤으면 다시 들어가도 열리지 않는다");
 
-            specials = 1; // 섬 홈에서 스페셜 1개 수리 → [머지] 로 보드 입장
+            specials = 1; // 섬 홈에서 마을 회관 수리 → [머지] 로 보드 입장
             run.Triggers.EnterVillage();
-            Assert.AreEqual(2, run.Opened.Count, "스페셜 수리 뒤 입장하면 증강 선택");
+            Assert.AreEqual(2, run.Opened.Count, "증강 건물 수리 뒤 입장하면 증강 선택");
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, run.Opened[1].Threshold.Kind);
-            Assert.AreEqual(1, run.Opened[1].Threshold.Value);
             run.ChooseAllPending();
             run.Triggers.EnterVillage();
-            Assert.AreEqual(2, run.Opened.Count, "같은 스페셜로 두 번 열리지 않는다");
+            Assert.AreEqual(2, run.Opened.Count, "같은 건물로 두 번 열리지 않는다");
+            Assert.AreEqual(2, run.Augments.SelectedIds.Count);
+        }
+
+        [Test]
+        public void SpecialRepair_ReturnToSameBoard_CatchUpOpensOnce()
+        {
+            // 12-06: 섬 홈 → [머지] 로 같은 마을에 돌아오면 보드를 다시 시작하지 않는다 → CatchUpSpecialRepairs 로 따라잡는다
+            int specials = 0;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V01" ? specials : 0;
+            var run = Start("V01");
+            run.Deliver(1);
+            run.ChooseAllPending();
+            Assert.IsFalse(run.Triggers.CatchUpSpecialRepairs(), "아직 안 고침");
+            specials = 1;
+            Assert.IsTrue(run.Triggers.CatchUpSpecialRepairs());
+            Assert.AreEqual(2, run.Opened.Count);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, run.Opened[1].Threshold.Kind);
+            Assert.IsFalse(run.Triggers.CatchUpSpecialRepairs(), "두 번 열리지 않는다");
+            Assert.AreEqual(2, run.Opened.Count);
+        }
+
+        [Test]
+        public void SpecialRepair_V02_TwoBuildings_OpenOnEntryAfterEach()
+        {
+            int specials = 0;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? specials : 0;
+            var run = Start("V02");
+            run.Deliver(1);
+            run.Triggers.EnterVillage();
+            CollectionAssert.IsEmpty(run.Opened, "주문으로는 열리지 않는다");
+
+            specials = 1;
+            run.Triggers.EnterVillage();
+            Assert.AreEqual(1, run.Opened.Count, "재봉소 수리 뒤");
+            run.ChooseAllPending();
 
             specials = 2;
-            run.Deliver(3);
-            Assert.AreEqual(2, run.Opened.Count, "주문 납품으로는 열리지 않는다 (보드 입장 때만)");
+            run.Deliver(2);
+            Assert.AreEqual(1, run.Opened.Count, "주문 납품으로는 열리지 않는다 (보드 입장 때만)");
             run.Triggers.EnterVillage();
-            Assert.AreEqual(3, run.Opened.Count, "두 번째 스페셜");
-            Assert.AreEqual(3, run.Opened[2].Sequence);
+            Assert.AreEqual(2, run.Opened.Count, "우체국 수리 뒤");
+            Assert.AreEqual(2, run.Opened[1].Sequence);
             run.ChooseAllPending();
-            Assert.AreEqual(3, run.Augments.SelectedIds.Count, "3택1 후보가 끝까지 있다");
+            Assert.AreEqual(2, run.Augments.SelectedIds.Count, "3택1 후보가 끝까지 있다");
         }
 
         [Test]
@@ -384,8 +414,8 @@ namespace CatMergeTown.Tests
             AugmentTriggerService.SpecialRepairCounter = v => 2;
             var run = Start("V02");
             Assert.AreEqual(1, run.Opened.Count, "한 번에 하나씩");
-            Assert.AreEqual(3, run.Triggers.PendingCount, "입장 + 스페셜 2 가 모두 큐에");
-            Assert.AreEqual(3, run.ChooseAllPending().Count);
+            Assert.AreEqual(2, run.Triggers.PendingCount, "증강 건물 2개가 모두 큐에");
+            Assert.AreEqual(2, run.ChooseAllPending().Count);
         }
 
         [Test]
@@ -430,6 +460,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Reroll_KeepsSameRequest()
         {
+            AugmentTriggerService.SpecialRepairCounter = v => 1;
             var run = Start("V02");
             run.Triggers.OpenCurrent(run.Random);
             Assert.IsTrue(run.Triggers.TryReroll(run.Random, out var rerolled));

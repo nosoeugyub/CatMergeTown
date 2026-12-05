@@ -164,7 +164,12 @@ namespace CatMergeTown.Save
         {
             if (!IsBooted || !Progress.CanEnter(villageId)) return false;
             // T-089 (로비 → 마을): 지금 열려 있는 마을이면 보드를 그대로 둔다 (로비만 닫으면 됨)
-            if (board.Model != null && board.VillageId == villageId) return true;
+            if (board.Model != null && board.VillageId == villageId)
+            {
+                // 12-06: 섬 홈에서 증강 건물을 고치고 돌아왔으면 그 증강 3택1 을 연다
+                if (screen != null && screen.AugmentTriggers != null) screen.AugmentTriggers.CatchUpSpecialRepairs();
+                return true;
+            }
             OpenBoard(villageId);
             return true;
         }

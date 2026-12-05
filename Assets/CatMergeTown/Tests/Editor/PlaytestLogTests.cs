@@ -43,8 +43,7 @@ namespace CatMergeTown.Tests
             // 로그 기록 확인용: 보드 안에서 증강 화면이 2번 열리도록 12-03 이전 기준(복구율 50%)을 쓴다.
             // (지금 규칙의 두 번째 증강은 섬 홈 스페셜 수리 뒤 보드 입장 때 열리며, 로그 형식은 같다.)
             string villages = ReadTable("villages.csv")
-                .Replace("after_order:1;special:1;special:2", "after_order:1;after_order:3")
-                .Replace("entry;special:1;special:2", "entry;after_order:3");
+                .Replace("V01,after_order:1;special:1,", "V01,after_order:1;after_order:3,");
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 villages, ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
@@ -327,15 +326,20 @@ namespace CatMergeTown.Tests
         [Test]
         public void ReopeningSameScreen_DoesNotDuplicate()
         {
-            var sim = Start("V02"); // 입장 증강
+            // 12-06: 입장 증강 삭제 → 증강 건물(재봉소) 수리 1번으로 연다
+            var prev = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0;
+            Sim sim;
+            try { sim = Start("V02"); }
+            finally { AugmentTriggerService.SpecialRepairCounter = prev; }
             var first = sim.Triggers.OpenCurrent(sim.AugRandom).Select(a => a.AugId).ToList();
             var again = sim.Triggers.OpenCurrent(sim.AugRandom).Select(a => a.AugId).ToList(); // 앱 재시작 복원
             CollectionAssert.AreEqual(first, again);
 
             var screens = sim.Log.Current.augmentScreens;
             Assert.AreEqual(1, screens.Count);
-            Assert.IsTrue(screens[0].isEntry);
-            Assert.AreEqual("entry", screens[0].trigger);
+            Assert.IsFalse(screens[0].isEntry);
+            Assert.AreEqual("special:1", screens[0].trigger);
             CollectionAssert.AreEqual(first, screens[0].candidateIds);
             Assert.IsFalse(screens[0].rerolled);
             Assert.IsEmpty(screens[0].selectedId, "아직 고르지 않음");
@@ -361,14 +365,17 @@ namespace CatMergeTown.Tests
             controller.AugmentStore = new MemoryAugmentStateStore();
             controller.PlaytestLog = log;
             controller.AugmentSelectionRequested += _ => { };
-            controller.Connect();
+            var prev = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0; // 12-06: 증강 건물 수리 뒤
+            try { controller.Connect(); }
+            finally { AugmentTriggerService.SpecialRepairCounter = prev; }
 
             Assert.IsNotNull(log.Current);
             Assert.AreEqual("V02", log.Current.villageId);
             var c = controller.AugmentTriggers.OpenCurrent(new SeededRandom(3)).Select(a => a.AugId).ToList();
             Assert.AreEqual(AugmentSelectResult.Selected, controller.AugmentTriggers.Choose(c[1]));
             var screen = log.Current.augmentScreens.Single();
-            Assert.IsTrue(screen.isEntry);
+            Assert.IsFalse(screen.isEntry);
             CollectionAssert.AreEqual(c, screen.candidateIds);
             Assert.AreEqual(c[1], screen.selectedId);
         }

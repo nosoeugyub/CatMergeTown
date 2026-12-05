@@ -173,7 +173,7 @@ namespace CatMergeTown.Tests
                 var fromOrders = r.AugmentTriggers.Where(a => !a.Trigger.StartsWith("special")).ToList();
                 Assert.AreEqual(1, fromOrders.Count, "주문만으로는 튜토리얼 후 1회 (나머지는 섬 홈 증강 건물)");
                 Assert.AreEqual("after_order:1", fromOrders[0].Trigger);
-                Assert.AreEqual(2, r.AugmentTriggers.Count(a => a.Trigger.StartsWith("special")), "증강 건물 2개 = 증강 2회");
+                Assert.AreEqual(1, r.AugmentTriggers.Count(a => a.Trigger.StartsWith("special")), "12-06: 마을 1 증강 건물 1개(마을 회관) = 증강 1회");
             }
             CollectionAssert.AreNotEqual(low.CompletionOrder, high.CompletionOrder, "주문 완료 순서 2가지");
         }
@@ -192,8 +192,8 @@ namespace CatMergeTown.Tests
             {
                 var state = Replay(village, seq, out var remainingAtTrigger);
                 Assert.IsTrue(state.Progress.AllCompleted);
-                // 12-03: 복구율 증강이 없어져 주문만으로는 첫 증강(튜토리얼/입장) 1회 — 나머지는 섬 홈 스페셜 수리
-                Assert.AreEqual(1, remainingAtTrigger.Count, $"{village} 순서 {string.Join("", seq)}: 주문만으로는 증강 1회");
+                // 12-06: 주문만으로는 마을 1 튜토리얼 증강 1회뿐 (입장 증강 삭제) — 나머지는 섬 홈 증강 건물
+                Assert.AreEqual(village == "V01" ? 1 : 0, remainingAtTrigger.Count, $"{village} 순서 {string.Join("", seq)}: 주문만으로 열리는 증강");
             }
         }
 
@@ -313,6 +313,10 @@ namespace CatMergeTown.Tests
         public void Level6_5_FirstAugmentCandidates_AreThreeDifferentBranches(string village)
         {
             double now = 1_800_000_000d;
+            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0; // 12-06: 마을 2 첫 증강 = 재봉소 수리 뒤
+            try
+            {
             for (int seed = 0; seed < 50; seed++)
             {
                 var board = BoardSetup.CreateStartBoard(_db);
@@ -336,6 +340,8 @@ namespace CatMergeTown.Tests
                     $"{village} 시드 {seed}: {string.Join(",", candidates.Select(c => c.AugId))}");
                 triggers.Dispose();
             }
+            }
+            finally { AugmentTriggerService.SpecialRepairCounter = prevCounter; }
         }
 
         // ───────── 12-04 T-105: 마을 완료 = 해금 건물, 주문은 계속 ─────────

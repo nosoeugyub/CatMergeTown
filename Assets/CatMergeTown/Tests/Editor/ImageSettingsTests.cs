@@ -527,7 +527,11 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(view, "프리팹의 AugmentSelectionView");
             view.Bind(db, orders, augments, triggers, new SeededRandom(7));
             triggers.RequestOpened += view.HandleRequest;
+            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
+            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = _ => 1;
             triggers.EnterVillage();
+            AugmentTriggerService.SpecialRepairCounter = prevCounter;
             Assert.IsTrue(view.IsOpen, "마을 2 입장 증강 화면");
 
             int cards = 0;

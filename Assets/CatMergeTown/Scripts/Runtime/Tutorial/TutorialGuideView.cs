@@ -192,7 +192,7 @@ namespace CatMergeTown.Tutorial
             Refresh();
         }
 
-        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내 + 리롤 설명) 또는 입장 증강 안내 1줄.</summary>
+        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내 + 리롤 설명) 또는 마을 첫 증강 안내 1줄.</summary>
         public string GuideFor(AugmentRequest request)
         {
             if (_flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId)
@@ -202,7 +202,8 @@ namespace CatMergeTown.Tutorial
                     : null;
                 return Script.FormatAugmentIntro(config != null ? config.rerollPerVillage : 1);
             }
-            return request.IsEntry ? Script.GetEntryHint(request.VillageId) : null;
+            // 12-06: 입장 증강 삭제 → 그 마을 첫 증강 화면에 안내 1줄 (장착 칸 설명)
+            return request.Sequence == 1 ? Script.GetEntryHint(request.VillageId) : null;
         }
 
         // ───────── 매 프레임 ─────────

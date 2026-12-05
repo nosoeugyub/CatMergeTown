@@ -1,3 +1,3 @@
 village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx
-V01,after_order:1;special:1;special:2,바닷가 빵집 마을,50,10,,dust
-V02,entry;special:1;special:2,과수원 언덕 마을,50,10,#E6EDCF;#D7E2BB,leaves
+V01,after_order:1;special:1,바닷가 빵집 마을,50,10,,dust
+V02,special:1;special:2,과수원 언덕 마을,50,10,#E6EDCF;#D7E2BB,leaves

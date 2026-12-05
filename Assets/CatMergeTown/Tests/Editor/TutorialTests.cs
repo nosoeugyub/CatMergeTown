@@ -233,7 +233,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Augment.IsOpen, "복구율 연출 뒤 첫 증강 화면");
             Assert.IsFalse(s.Guide.IsOverlayVisible, "증강 화면 위에는 보드 안내를 그리지 않는다");
             string guide = s.Augment.ShownGuide;
-            StringAssert.Contains("이번 마을에서만 쓰이는 능력이에요. 하나를 골라 보세요.", guide);
+            StringAssert.Contains("얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.", guide);
             var lines = guide.Split('\n');
             Assert.AreEqual(2, lines.Length, "안내 문구 + 리롤 설명 1줄");
             StringAssert.Contains("리롤", lines[1]);
@@ -474,14 +474,18 @@ namespace CatMergeTown.Tests
         // ───────── 마을 2 입장 안내 ─────────
 
         [Test]
-        public void Village2_EntryAugmentScreen_ShowsHintLine()
+        public void Village2_FirstAugmentScreen_ShowsHintLine()
         {
-            var s = NewScreen("V02", new MemoryTutorialProgressStore { Step = (int)TutorialStep.Done });
+            // 12-06: 입장 증강 삭제 → 재봉소(증강 건물) 수리로 열린 첫 증강 화면에 안내 1줄
+            var prev = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0;
+            Screen s;
+            try { s = NewScreen("V02", new MemoryTutorialProgressStore { Step = (int)TutorialStep.Done }); }
+            finally { AugmentTriggerService.SpecialRepairCounter = prev; }
             Assert.IsFalse(s.Flow.IsActive, "마을 2 는 튜토리얼 마을이 아니다");
-            Assert.IsTrue(s.Augment.IsOpen, "입장 증강 화면");
-            Assert.IsTrue(s.Augment.CurrentRequest.IsEntry);
-            Assert.IsTrue(s.Augment.IsPreviewVisible);
-            Assert.AreEqual("증강은 마을을 떠나면 사라져요. 이 마을의 생산기를 보고 골라 보세요.", s.Augment.ShownGuide);
+            Assert.IsTrue(s.Augment.IsOpen, "증강 건물 수리 뒤 증강 화면");
+            Assert.IsFalse(s.Augment.CurrentRequest.IsEntry);
+            Assert.AreEqual("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", s.Augment.ShownGuide);
             Assert.AreEqual(1, s.Augment.ShownGuide.Split('\n').Length, "1줄");
             Assert.IsFalse(s.Guide.IsOverlayVisible);
         }
@@ -490,11 +494,8 @@ namespace CatMergeTown.Tests
         public void Village2_SecondAugment_HasNoEntryHint()
         {
             var s = NewScreen("V02", new MemoryTutorialProgressStore { Step = (int)TutorialStep.Done });
-            Assert.AreEqual(AugmentSelectResult.Selected, s.Augment.ChooseCard(0));
-            s.Augment.Tick(10f);
-            Assert.IsFalse(s.Augment.IsOpen);
-            var req = new AugmentRequest("V02", 1, new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = 1 }, 2);
-            Assert.IsNull(s.Guide.GuideFor(req), "스페셜 수리 기준 증강에는 입장 안내가 없다");
+            var req = new AugmentRequest("V02", 1, new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = 2 }, 2);
+            Assert.IsNull(s.Guide.GuideFor(req), "두 번째 증강에는 안내가 없다");
         }
 
         // ───────── 저장 ─────────
@@ -525,8 +526,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, script.orderNo);
             Assert.AreEqual(WheatBasket, script.generatorId);
             Assert.AreEqual("밀가루를 만들어 주세요", script.orderIntroText);
-            Assert.AreEqual("이번 마을에서만 쓰이는 능력이에요. 하나를 골라 보세요.", script.augmentIntroText);
-            Assert.AreEqual("증강은 마을을 떠나면 사라져요. 이 마을의 생산기를 보고 골라 보세요.", script.GetEntryHint("V02"));
+            Assert.AreEqual("얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.", script.augmentIntroText);
+            Assert.AreEqual("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", script.GetEntryHint("V02"));
             Assert.IsNull(script.GetEntryHint("V01"));
             Assert.IsNotNull(_db.GetOrder("V01", script.orderNo), "튜토리얼 주문이 데이터에 있다");
             Assert.IsTrue(_db.Generators.Any(g => g.GenId == script.generatorId), "튜토리얼 생산기가 데이터에 있다");

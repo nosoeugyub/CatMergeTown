@@ -61,11 +61,18 @@ namespace CatMergeTown.Augments
         IGeneratorOutputModifiers, IMergeModifiers, IOrderRequirementModifiers, IDeliverReturnModifiers
     {
         public const string GlobalScopeKey = "*";
+
+        /// <summary>게임 전체 증강 보유·장착 저장 칸 키 (12-06: 증강은 영구 보유, 장착 칸에 낀 것만 효과).</summary>
+        public const string CollectionKey = "*collection";
+
+        /// <summary>장착 칸 기본 수 (GameConfig.augmentEquipSlots 가 없을 때).</summary>
+        public const int DefaultEquipSlots = 3;
         private const string MostUsedTarget = "most_used";
 
         private readonly GameDatabase _db;
         private readonly IAugmentStateStore _store;
         private readonly VillageAugmentState _state;
+        private readonly VillageAugmentState _collection;
         private readonly List<string> _villageGenerators;
         private readonly List<string> _villageChains;
 
@@ -114,18 +121,75 @@ namespace CatMergeTown.Augments
                     rerollsLeft = db.Config != null ? Math.Max(0, db.Config.rerollPerVillage) : 0,
                 };
             }
+
+            // 12-06: 보유·장착은 게임 전체 칸. 옛 저장본(마을 칸 selectedIds)은 보유로 옮긴다.
+            if (_store.TryLoad(CollectionKey, out var col) && col != null) _collection = col.Clone();
+            else _collection = new VillageAugmentState();
+            _collection.villageId = CollectionKey;
+            _collection.selectedIds = (_collection.selectedIds ?? new List<string>()).Where(id => id != null && _db.GetAugment(id) != null).Distinct().ToList();
+            _collection.equippedIds = (_collection.equippedIds ?? new List<string>()).Where(id => _collection.selectedIds.Contains(id)).Distinct().Take(EquipSlots).ToList();
+            foreach (var id in _state.selectedIds)
+                if (!_collection.selectedIds.Contains(id))
+                {
+                    _collection.selectedIds.Add(id);
+                    if (_collection.equippedIds.Count < EquipSlots) _collection.equippedIds.Add(id);
+                }
+            _state.selectedIds.Clear();
             Persist();
         }
 
         // ───────── 상태 ─────────
 
-        public IReadOnlyList<string> SelectedIds => _state.selectedIds;
+        /// <summary>가진 증강 전부 (12-06: 게임 전체·영구, 고른 순서). 같은 증강은 다시 나오지 않는다.</summary>
+        public IReadOnlyList<string> SelectedIds => _collection.selectedIds;
 
-        public List<AugmentRow> Selected => _state.selectedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+        /// <summary>가진 증강 (SelectedIds 의 행).</summary>
+        public List<AugmentRow> Selected => _collection.selectedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+
+        /// <summary>장착한 증강 ID (최대 EquipSlots 개). 효과는 장착한 것만 적용된다.</summary>
+        public IReadOnlyList<string> EquippedIds => _collection.equippedIds;
+
+        /// <summary>장착한 증강 (효과 합산에 쓴다).</summary>
+        public List<AugmentRow> Equipped => _collection.equippedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+
+        /// <summary>장착 칸 수 (GameConfig.augmentEquipSlots, 기본 3).</summary>
+        public int EquipSlots => _db.Config != null && _db.Config.augmentEquipSlots > 0 ? _db.Config.augmentEquipSlots : DefaultEquipSlots;
+
+        public bool IsEquipped(string augId) => augId != null && _collection.equippedIds.Contains(augId);
+
+        public bool HasFreeSlot => _collection.equippedIds.Count < EquipSlots;
+
+        /// <summary>
+        /// 가진 증강을 장착한다. 칸이 비었으면 그냥 끼고, 꽉 찼으면 replaceId(장착 중)를 빼고 그 자리에 낀다.
+        /// 없는·안 가진 증강, 이미 장착, 칸이 꽉 찼는데 뺄 증강이 장착 중이 아니면 false.
+        /// </summary>
+        public bool Equip(string augId, string replaceId = null)
+        {
+            if (augId == null || !_collection.selectedIds.Contains(augId) || IsEquipped(augId)) return false;
+            if (!HasFreeSlot)
+            {
+                int i = replaceId != null ? _collection.equippedIds.IndexOf(replaceId) : -1;
+                if (i < 0) return false;
+                _collection.equippedIds[i] = augId;
+            }
+            else _collection.equippedIds.Add(augId);
+            Persist();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>장착을 푼다 (가진 것은 그대로).</summary>
+        public bool Unequip(string augId)
+        {
+            if (!_collection.equippedIds.Remove(augId ?? "")) return false;
+            Persist();
+            Changed?.Invoke();
+            return true;
+        }
 
         public int RerollsLeft => _state.rerollsLeft;
 
-        public bool IsSelected(string augId) => augId != null && _state.selectedIds.Contains(augId);
+        public bool IsSelected(string augId) => augId != null && _collection.selectedIds.Contains(augId);
 
         /// <summary>이 마을에서 생산기별 상한을 셀 생산기 (시작 배치 + 주문 해금).</summary>
         public IReadOnlyList<string> VillageGenerators => _villageGenerators;
@@ -142,7 +206,8 @@ namespace CatMergeTown.Augments
                 return AugmentSelectResult.WrongPool;
             if (IsSelected(augId)) return AugmentSelectResult.AlreadySelected;
 
-            _state.selectedIds.Add(augId);
+            _collection.selectedIds.Add(augId);
+            if (HasFreeSlot) _collection.equippedIds.Add(augId); // 12-06: 칸이 비었으면 바로 장착, 꽉 찼으면 보관 (Equip 으로 교체)
             _state.pendingCandidateIds.Clear(); // 고르면 증강 화면이 닫힌다
             Persist();
             Changed?.Invoke();
@@ -312,7 +377,7 @@ namespace CatMergeTown.Augments
         public float GetRawSum(string effectType, string scopeKey)
         {
             float sum = 0f;
-            foreach (var a in Selected)
+            foreach (var a in Equipped)
             {
                 if (a.EffectType != effectType || a.Value <= 0f) continue;
                 if (TargetScopes(a).Contains(scopeKey)) sum += a.Value;
@@ -327,7 +392,7 @@ namespace CatMergeTown.Augments
         public float GetEffectiveSum(string effectType, string scopeKey)
         {
             float raw = GetRawSum(effectType, scopeKey);
-            foreach (var a in Selected)
+            foreach (var a in Equipped)
             {
                 if (a.EffectType != effectType || !TargetScopes(a).Contains(scopeKey)) continue;
                 if (TryGetCap(a, out float cap)) return Math.Min(raw, cap);
@@ -348,7 +413,7 @@ namespace CatMergeTown.Augments
             {
                 // 같은 cap_group 의 선택 합
                 float sum = 0f;
-                foreach (var a in Selected)
+                foreach (var a in Equipped)
                     if (a.CapGroup == aug.CapGroup && a.Value > 0f && TargetScopes(a).Contains(key)) sum += a.Value;
                 if (sum < cap) return false;
             }
@@ -419,7 +484,7 @@ namespace CatMergeTown.Augments
         {
             var result = new List<string>();
             string own = _db.GetGenerator(genId)?.ChainId;
-            foreach (var a in Selected)
+            foreach (var a in Equipped)
             {
                 if (a.EffectType != EffectTypes.ExtraRecipe || a.Value <= 0f) continue;
                 if (!TargetScopes(a).Contains(genId)) continue;
@@ -450,12 +515,11 @@ namespace CatMergeTown.Augments
         {
             if (order == null || baseCount <= 1) return baseCount;
             float off = 0f;
-            foreach (var a in Selected)
+            foreach (var a in Equipped)
             {
                 if (a.EffectType != EffectTypes.OrderDiscount || a.Value <= 0f) continue;
                 if (!ItemRef.TryParse(a.Target, out var target) || !target.Equals(item)) continue;
                 if (!a.AllOrdersValid && !a.ValidOrders.Contains(order.OrderNo)) continue;
-                if (!a.IsFallback && !string.Equals(a.Pool, order.VillageId, StringComparison.Ordinal)) continue;
                 off += a.Value;
             }
             int n = baseCount - (int)Math.Round(off, MidpointRounding.AwayFromZero);
@@ -472,7 +536,7 @@ namespace CatMergeTown.Augments
             if (delivered == null || delivered.Count == 0) return result;
             var chains = delivered.Select(d => d.Item.ChainId).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
 
-            foreach (var a in Selected)
+            foreach (var a in Equipped)
             {
                 if (a.EffectType != EffectTypes.ReturnOnDeliver || a.Value <= 0f) continue;
                 int count = (int)Math.Round(a.Value, MidpointRounding.AwayFromZero);
@@ -519,15 +583,14 @@ namespace CatMergeTown.Augments
 
         private static float Clamp(float v, float min, float max) => v < min ? min : (v > max ? max : v);
 
-        private static List<string> BuildVillageGenerators(GameDatabase db, string villageId)
-        {
-            var ids = new List<string>();
-            ids.AddRange(db.StartBoard.StartGenerators);
-            ids.AddRange(db.GetOrders(villageId).Where(o => !string.IsNullOrEmpty(o.UnlockGen)).Select(o => o.UnlockGen));
-            if (db.Homes != null) ids.AddRange(db.Homes.AllHouseGenerators(villageId)); // 12-04 섬 홈 집 건물 생산기
-            return ids.Where(id => !string.IsNullOrEmpty(id) && db.GetGenerator(id) != null).Distinct().ToList();
-        }
+        /// <summary>12-06: 보드는 게임 전체 1개 — "*" 증강은 모든 생산기에 적용된다.</summary>
+        private static List<string> BuildVillageGenerators(GameDatabase db, string villageId) =>
+            db.Generators.Select(g => g.GenId).Where(id => !string.IsNullOrEmpty(id)).Distinct().ToList();
 
-        private void Persist() => _store.Save(_state);
+        private void Persist()
+        {
+            _store.Save(_state);
+            if (_collection != null) _store.Save(_collection);
+        }
     }
 }

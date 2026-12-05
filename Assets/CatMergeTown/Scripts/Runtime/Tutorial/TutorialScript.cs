@@ -53,7 +53,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string restoreText = "골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.";
 
         [Tooltip("5단계: 첫 증강 화면 안내 (레벨 §5 문구)")]
-        [TextArea(1, 3)] public string augmentIntroText = "이번 마을에서만 쓰이는 능력이에요. 하나를 골라 보세요.";
+        [TextArea(1, 3)] public string augmentIntroText = "얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.";
 
         [Tooltip("5단계: 리롤 버튼 설명 1줄 — 임시 문구. {0} = 마을당 리롤 횟수 (GameConfig.rerollPerVillage)")]
         [TextArea(1, 2)] public string rerollHelpText = "리롤: 후보 카드를 모두 다시 뽑아요 (마을마다 {0}회).";
@@ -127,7 +127,7 @@ namespace CatMergeTown.Tutorial
 
         public static List<VillageHint> DefaultEntryHints() => new List<VillageHint>
         {
-            new VillageHint { villageId = "V02", text = "증강은 마을을 떠나면 사라져요. 이 마을의 생산기를 보고 골라 보세요." },
+            new VillageHint { villageId = "V02", text = "증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요." },
         };
 
         private void OnEnable()

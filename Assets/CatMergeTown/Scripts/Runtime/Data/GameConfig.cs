@@ -51,6 +51,9 @@ namespace CatMergeTown.Data
         [Tooltip("증강 후보 수 (M7: 후보 3장 중 1장, 컨셉 고정)")]
         [Min(1)] public int augmentCandidateCount = 3;
 
+        [Tooltip("증강 장착 칸 (12-06: 증강은 게임 전체에서 영구 보유, 장착한 것만 효과 — 후반 생산·머지 속도 인플레이션 방지)")]
+        [Range(1, 6)] public int augmentEquipSlots = 3;
+
         [Header("M7 증강 상한 (cap_group)")]
         [Tooltip("cap_extra_recipe — 생산기 1개당 보조 레시피 수")]
         [Range(1, 3)] public int capExtraRecipe = 2;
@@ -62,7 +65,7 @@ namespace CatMergeTown.Data
         [Range(10f, 50f)] public float capMergeLuckPct = 30f;
 
         [Tooltip("cap_cooldown_down — 쿨타임 감소 합(%), 생산기별")]
-        [Range(30f, 70f)] public float capCooldownDownPct = 50f;
+        [Range(20f, 70f)] public float capCooldownDownPct = 40f;
 
         [Tooltip("cap_capacity_up — 충전량 증가 합(회), 생산기별")]
         [Range(4, 20)] public int capCapacityUp = 10;

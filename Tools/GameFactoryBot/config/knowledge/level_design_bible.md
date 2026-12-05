@@ -61,6 +61,15 @@
 
 생산기를 치웠다가 다시 놓을 때도 이 자리(차 있으면 가장 가까운 빈칸)로 돌아온다.
 
+## 3-2. 증강 규칙 (12-06)
+
+- **영구 보유 + 장착 3칸**: 얻은 증강은 마을을 떠나도 계속 가진다. 효과는 장착한 3개만 (`GameConfig.augmentEquipSlots`). 칸이 차면 바꿀 증강을 고르거나 보관만 한다. 리롤은 마을마다 새로.
+- **체인 기준**: 증강은 주문 번호가 아니라 체인·생산기에 건다 (`augments.csv valid_orders = *`). 생산기가 필요한 증강은 `requires_gen` 에 적고, 그 생산기가 풀리기 전엔 후보에 "해금 후 적용"이 붙는다.
+- **언제 열리나** (`villages.csv augment_thresholds`): 입장 증강은 없다. 마을 1 = 튜토리얼(주문 1) + 증강 건물 1개, 마을 2 부터 = 증강 건물 2개(중반 1 + 후반 1).
+- **증강 건물** (`homes.csv role=augment`): 선행 과제가 더 많고 비용은 보통 건물의 1.5~2배. 고치고 [머지] 로 보드에 돌아오면 3택1.
+- **상한**: 쿨타임 감소 최대 40%. 증강이 줄이는 마을 시간은 최대 30% 를 넘지 않게 맞춘다 (실력별 봇으로 확인).
+- homes.csv 를 바꾸면 메뉴 `CatMergeTown/Data/Apply homes.csv to LobbyLayout` 로 섬 홈 에셋에도 넣는다 (테스트 `LobbyLayoutAsset_MatchesHomesCsv` 가 어긋남을 잡는다).
+
 ## 4. 난이도 목표 (실력별 봇, 증강·광고 없음)
 
 `AcceptancePlaythroughTests.SkillBots_*` 가 `Logs/BalanceSim/skill_bots.md` 로 결과표를 남긴다. 새 마을은 아래 범위 안에 들어와야 한다.

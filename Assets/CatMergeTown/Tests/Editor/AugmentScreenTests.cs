@@ -76,7 +76,11 @@ namespace CatMergeTown.Tests
             var view = go.AddComponent<AugmentSelectionView>();
             view.Bind(_db, orders, augments, triggers, new SeededRandom(seed));
             triggers.RequestOpened += view.HandleRequest;
+            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
+            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = v => village == "V02" ? 1 : 0;
             triggers.EnterVillage();
+            AugmentTriggerService.SpecialRepairCounter = prevCounter;
             return new Run { Village = village, Board = board, Orders = orders, Augments = augments, Triggers = triggers, View = view };
         }
 
@@ -209,12 +213,12 @@ namespace CatMergeTown.Tests
         {
             var run = Start("V01");
             Deliver(run, 1);
-            foreach (var id in new[] { "A2", "A4" })
+            foreach (var id in new[] { "A2", "A3", "A4", "A7" }) // 12-06: 판자·공구 상자 증강은 공구 상자가 있어야
             {
                 var card = AugmentScreenModel.BuildCard(_db, "V01", _db.GetAugment(id), run.Orders.Progress);
                 Assert.AreEqual("공구 상자 해금 후 적용", card.LockNote, id);
             }
-            foreach (var id in new[] { "A1", "A3", "A5", "A6", "A7", "A8" })
+            foreach (var id in new[] { "A1", "A5", "A6", "A8" })
                 Assert.IsFalse(AugmentScreenModel.BuildCard(_db, "V01", _db.GetAugment(id), run.Orders.Progress).HasLockNote, id);
 
             // 공구 상자 해금(섬 홈 목공소 수리, 12-04) 뒤에는 표시하지 않는다.
@@ -234,7 +238,7 @@ namespace CatMergeTown.Tests
                 {
                     var id = run.View.Cards[i].AugId;
                     var cv = run.View.CardViews[i];
-                    bool expect = id == "A2" || id == "A4";
+                    bool expect = id == "A2" || id == "A3" || id == "A4" || id == "A7";
                     Assert.AreEqual(expect, cv.LockNote.gameObject.activeSelf, $"seed {seed} {id}");
                     if (expect)
                     {

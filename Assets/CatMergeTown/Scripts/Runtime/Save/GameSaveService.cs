@@ -618,6 +618,12 @@ namespace CatMergeTown.Save
             public bool TryLoad(string villageId, out VillageAugmentState state)
             {
                 state = null;
+                if (villageId == AugmentService.CollectionKey)
+                {
+                    if (!_s.Data.hasAugmentCollection || _s.Data.augmentCollection == null) return false;
+                    state = _s.Data.augmentCollection.Clone();
+                    return true;
+                }
                 var v = _s.GetVillage(villageId);
                 if (v == null || !v.hasAugments) return false;
                 state = v.augments.Clone();
@@ -627,6 +633,13 @@ namespace CatMergeTown.Save
             public void Save(VillageAugmentState state)
             {
                 if (state == null || string.IsNullOrEmpty(state.villageId)) return;
+                if (state.villageId == AugmentService.CollectionKey)
+                {
+                    _s.Data.hasAugmentCollection = true;
+                    _s.Data.augmentCollection = state.Clone();
+                    _s.IsDirty = true;
+                    return;
+                }
                 var v = _s.EnsureVillage(state.villageId);
                 v.hasAugments = true;
                 v.augments = state.Clone();
@@ -635,6 +648,13 @@ namespace CatMergeTown.Save
 
             public void Clear(string villageId)
             {
+                if (villageId == AugmentService.CollectionKey)
+                {
+                    _s.Data.hasAugmentCollection = false;
+                    _s.Data.augmentCollection = new VillageAugmentState();
+                    _s.IsDirty = true;
+                    return;
+                }
                 var v = _s.GetVillage(villageId);
                 if (v == null) return;
                 v.hasAugments = false;

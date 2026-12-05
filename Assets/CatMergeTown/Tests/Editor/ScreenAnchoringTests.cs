@@ -295,7 +295,11 @@ namespace CatMergeTown.Tests
             var view = root.gameObject.AddComponent<AugmentSelectionView>();
             view.Bind(db, orders, augments, triggers, new SeededRandom(7));
             triggers.RequestOpened += view.HandleRequest;
+            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
+            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = _ => 1;
             triggers.EnterVillage();
+            AugmentTriggerService.SpecialRepairCounter = prevCounter;
             Assert.IsTrue(view.IsOpen, "입장 증강 화면이 열린다");
             return view;
         }
@@ -326,10 +330,10 @@ namespace CatMergeTown.Tests
             var s = Stage(ratio);
             var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
             var view = OpenEntryAugment(root, "V02");
-            Assert.IsTrue(view.IsPreviewVisible, "마을 2 입장 미리보기");
+            Assert.IsFalse(view.IsPreviewVisible, "12-06: 입장 미리보기 삭제");
             AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기)", guide: false);
 
-            view.SetGuide("증강은 마을을 떠나면 사라져요. 이 마을의 생산기를 보고 골라 보세요.");
+            view.SetGuide("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.");
             AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기 + 안내 문구)", guide: true);
         }
 

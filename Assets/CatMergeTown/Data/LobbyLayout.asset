@@ -470,7 +470,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: hall
       title: "\uB9C8\uC744 \uD68C\uAD00 \uACE0\uCE58\uAE30"
-      cost: 25
+      cost: 30
       npcId: N04
       story: "\uC5EC\uAE30\uC11C \uC628 \uB9C8\uC744\uC774 \uC794\uCE58\uB97C \uD588\uC9C0.
         \uB2E4\uC2DC \uBD88\uC744 \uCF1C\uACE0 \uC2F6\uAD6C\uBA3C."
@@ -480,7 +480,8 @@ MonoBehaviour:
       mapPosition: {x: 0.5016664, y: 0.20745407}
       special: 1
       requires:
-      - plaza
+      - garden
+      - carp
       unlockNext: 0
     - taskId: garden
       title: "\uAF43\uBC2D \uAC00\uAFB8\uAE30"
@@ -497,14 +498,14 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: carp
       title: "\uBAA9\uACF5\uC18C \uACE0\uCE58\uAE30"
-      cost: 25
+      cost: 16
       npcId: N03
       story: "\uB0A8\uC758 \uC9D1\uC740 \uB2E4 \uACE0\uCCD0 \uC92C\uB294\uB370, \uC815\uC791
         \uB0B4 \uC9D1\uC740 \uC190\uB3C4 \uBABB \uB314\uB124, \uD5E4\uD5E4."
       thanks: "\uD5E4\uD5E4, \uC774\uC81C \uBB50\uB4E0 \uB9CC\uB4E4\uC5B4 \uC904\uAC8C!"
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5953016, y: 0.20745407}
-      special: 1
+      special: 0
       requires:
       - crates
       unlockNext: 0
@@ -550,11 +551,12 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: capt
       title: "\uC120\uC7A5\uC9D1 \uACE0\uCE58\uAE30"
-      cost: 35
+      cost: 40
       npcId: N02
       story: "\uBA3C\uBC14\uB2E4\uC5D0\uC11C \uC774 \uCC3D\uBB38 \uBD88\uBE5B\uC744
         \uBCF4\uACE0 \uB3CC\uC544\uC654\uC5C8\uB124."
-      thanks: "\uBC30\uB97C \uB744\uC6B8 \uC218 \uC788\uACA0\uAD70! \uC5B8\uB355 \uB108\uBA38 \uACFC\uC218\uC6D0 \uB9C8\uC744\uB85C \uAC00 \uBCF4\uC138."
+      thanks: "\uBC30\uB97C \uB744\uC6B8 \uC218 \uC788\uACA0\uAD70! \uC5B8\uB355
+        \uB108\uBA38 \uACFC\uC218\uC6D0 \uB9C8\uC744\uB85C \uAC00 \uBCF4\uC138."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5897793, y: 0.17058596}
       special: 0
@@ -640,7 +642,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: post
       title: "\uC6B0\uCCB4\uAD6D \uACE0\uCE58\uAE30"
-      cost: 25
+      cost: 30
       npcId: N07
       story: "\uBABB \uBCF4\uB0B8 \uD3B8\uC9C0\uAC00 \uC800\uB807\uAC8C \uC313\uC600\uC5B4\uC694.
         \uAE30\uB2E4\uB9AC\uB294 \uBD84\uB4E4\uC774 \uC788\uC744 \uD150\uB370\u2026"
@@ -651,6 +653,7 @@ MonoBehaviour:
       special: 1
       requires:
       - tree
+      - scare
       unlockNext: 0
     - taskId: sew
       title: "\uC7AC\uBD09\uC18C \uACE0\uCE58\uAE30"
@@ -665,6 +668,7 @@ MonoBehaviour:
       special: 1
       requires:
       - cart
+      - well
       unlockNext: 0
     - taskId: scare
       title: "\uD5C8\uC218\uC544\uBE44 \uBC2D \uAC00\uAFB8\uAE30"
@@ -709,7 +713,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: chief
       title: "\uC5B8\uB355 \uCD0C\uC7A5 \uC9D1 \uACE0\uCE58\uAE30"
-      cost: 35
+      cost: 40
       npcId: N08
       story: "\uC9D1\uCC44\uB9CC \uD55C \uBC14\uC704\uAC00 \uB5A8\uC5B4\uC84C\uC9C0.
         \uB2E4\uB4E4 \uBA3C\uC800 \uACE0\uCE58\uB77C\uACE0 \uBBF8\uB904 \uB480\uB2E4\uB124."

@@ -322,14 +322,17 @@ namespace CatMergeTown.Augments
         private void OnControllerRequest(AugmentRequest request)
         {
             if (controller == null) return;
-            if (!ReferenceEquals(_triggers, controller.AugmentTriggers))
-            {
-                // 마을이 바뀌었다 → 새 마을 서비스로 다시 연결.
-                int seed = controller.RandomSeed;
-                Bind(controller.Board != null ? controller.Board.Database : null, controller.Orders, controller.Augments,
-                    controller.AugmentTriggers, seed != 0 ? new SeededRandom(unchecked(seed + 2)) : new SeededRandom());
-            }
+            RebindIfVillageChanged();
             HandleRequest(request);
+        }
+
+        /// <summary>마을이 바뀌었으면 새 마을 서비스로 다시 연결한다 (12-06: 장착 교체 화면도 지금 마을 서비스를 써야 한다).</summary>
+        private void RebindIfVillageChanged()
+        {
+            if (controller == null || ReferenceEquals(_triggers, controller.AugmentTriggers)) return;
+            int seed = controller.RandomSeed;
+            Bind(controller.Board != null ? controller.Board.Database : null, controller.Orders, controller.Augments,
+                controller.AugmentTriggers, seed != 0 ? new SeededRandom(unchecked(seed + 2)) : new SeededRandom());
         }
 
         /// <summary>마을 1개의 서비스를 연결한다. 열려 있던 화면은 닫는다 (요청을 열지는 않는다 — HandleRequest).</summary>
@@ -367,6 +370,7 @@ namespace CatMergeTown.Augments
                 return;
             }
             _request = request;
+            _swapId = null;
             BuildUi();
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
@@ -397,8 +401,64 @@ namespace CatMergeTown.Augments
         {
             if (_playing || index < 0 || index >= _cards.Count) return AugmentSelectResult.NoRequest;
             if (UiTween.Live && Time.unscaledTime - _openedAt < OpenGuardSec) return AugmentSelectResult.NoRequest;
+            if (IsSwapping) return SwapWith(index) ? AugmentSelectResult.Selected : AugmentSelectResult.NotCandidate;
             HighlightCard(index);
             return ChooseCard(index);
+        }
+
+        // ───────── 장착 칸 교체 (12-06: 증강은 영구 보유, 장착 3칸) ─────────
+
+        private string _swapId;
+
+        /// <summary>새 증강을 얻었는데 장착 칸이 꽉 차 "뺄 증강 고르기" 화면이 떠 있다. 카드 = 장착 중인 증강.</summary>
+        public bool IsSwapping => _swapId != null && IsOpen;
+
+        /// <summary>교체를 기다리는 새 증강 ID (없으면 null).</summary>
+        public string SwapAugId => _swapId;
+
+        public void ShowSwap(string newId)
+        {
+            RebindIfVillageChanged();
+            var row = _db?.GetAugment(newId);
+            _swapId = newId;
+            BuildUi();
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+            _fx.gameObject.SetActive(false);
+            _panel.gameObject.SetActive(true);
+            _title.text = "장착 칸이 가득 찼어요";
+            Preview = null;
+            FillPreview(null);
+            SetGuide($"'{(row != null ? row.Name : newId)}'와 바꿀 증강을 누르세요. 빼낸 증강도 계속 가지고 있어요.");
+            FillCards(_augments.Equipped);
+            _rerollLabel.text = "새 증강은 보관만 하기";
+            AdUi.SetEnabled(_reroll, true, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+            _openedAt = Time.unscaledTime;
+        }
+
+        /// <summary>장착 중인 index 번째 증강을 빼고 새 증강을 낀다.</summary>
+        public bool SwapWith(int index)
+        {
+            if (!IsSwapping || _augments == null || index < 0 || index >= _cards.Count) return false;
+            bool ok = _augments.Equip(_swapId, _cards[index].AugId);
+            FinishSwap();
+            return ok;
+        }
+
+        /// <summary>새 증강은 장착하지 않고 보관만 한다.</summary>
+        public void KeepInBag()
+        {
+            if (IsSwapping) FinishSwap();
+        }
+
+        private void FinishSwap()
+        {
+            string id = _swapId;
+            _swapId = null;
+            SetGuide(null);
+            Hide();
+            Closed?.Invoke(id);
+            if (_triggers != null && _triggers.TryGetCurrent(out var next)) Show(next);
         }
 
         /// <summary>고른 카드를 살짝 키워 보여 준다 (획득 연출 직전).</summary>
@@ -435,6 +495,7 @@ namespace CatMergeTown.Augments
         /// <summary>리롤 (남은 횟수가 있을 때만). 후보 3장을 다시 그린다.</summary>
         public bool Reroll()
         {
+            if (IsSwapping) { KeepInBag(); return true; } // 교체 화면에서는 [보관만 하기]
             if (_playing || _triggers == null || !IsOpen) return false;
             if (!_triggers.TryReroll(_random, out var candidates)) return false;
             FillCards(candidates);
@@ -503,8 +564,14 @@ namespace CatMergeTown.Augments
             if (_fxLeft > 0f) return;
 
             _playing = false;
-            Hide();
             string id = _acquiredId;
+            // 12-06: 장착 칸이 꽉 차 보관만 됐으면 뺄 증강을 고르게 한다
+            if (_augments != null && id != null && !_augments.IsEquipped(id) && _augments.EquippedIds.Count > 0)
+            {
+                ShowSwap(id);
+                return;
+            }
+            Hide();
             Closed?.Invoke(id);
             // 연출 중에 쌓인 다음 요청 (한 번에 여러 기준을 넘긴 경우)
             if (_triggers != null && _triggers.TryGetCurrent(out var next)) Show(next);

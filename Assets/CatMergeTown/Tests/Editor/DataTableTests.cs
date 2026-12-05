@@ -107,12 +107,12 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1.AugmentThresholds[0].Kind);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1.AugmentThresholds[1].Kind);
             Assert.AreEqual(1, v1.AugmentThresholds[1].Value);
-            Assert.AreEqual(AugmentTriggerKind.Entry, db.GetVillage("V02").AugmentThresholds[0].Kind);
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, db.GetVillage("V02").AugmentThresholds[0].Kind); // 12-06: 입장 증강 삭제
 
             var a1 = db.GetAugment("A1");
             Assert.AreEqual(25f, a1.Value);
             Assert.AreEqual(AugmentBranch.Efficiency, a1.Branch);
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6 }, a1.ValidOrders);
+            Assert.IsTrue(a1.AllOrdersValid, "12-06: 증강은 주문 번호가 아니라 체인 기준");
             Assert.AreEqual(AugmentBranch.Speed, db.GetAugment("A6").Branch);
             Assert.AreEqual(AugmentBranch.Profit, db.GetAugment("A8").Branch);
             Assert.IsTrue(db.GetAugment("A8").AllOrdersValid);
@@ -135,7 +135,7 @@ namespace CatMergeTown.Tests
 
             string augments = ReadTable("augments.csv");
             augments = ReplaceOnLine(augments, 2, "wheat_basket", "no_such_gen"); // A1 target → 없는 생산기
-            augments = ReplaceOnLine(augments, 4, ",4,", ",99,");                 // A3 valid_orders → 없는 주문
+            augments = ReplaceOnLine(augments, 4, ",*,", ",99,");                 // A3 valid_orders → 없는 주문
 
             var db = LoadTestSet(orders: orders, augments: augments);
             var issues = DataValidator.Validate(db);

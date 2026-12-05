@@ -220,8 +220,9 @@ namespace CatMergeTown.Tests
             var aug = NonProfitAugment();
             Assert.AreEqual(AugmentSelectResult.Selected, run.Augments.Select(aug.AugId));
             Assert.IsTrue(run.Augments.TryUseReroll());
-            Assert.IsTrue(run.AugmentStore.TryLoad("V01", out var savedAug));
-            Assert.AreEqual(1, savedAug.selectedIds.Count);
+            Assert.IsTrue(run.AugmentStore.TryLoad("V01", out _), "마을 기록 (리롤)");
+            Assert.IsTrue(run.AugmentStore.TryLoad(AugmentService.CollectionKey, out var owned));
+            Assert.AreEqual(1, owned.selectedIds.Count, "12-06: 얻은 증강은 전체 보관함에");
 
             DeliverAll(run.Orders, run.Board);
             int pieces = run.Board.Pieces().Count();
@@ -245,11 +246,12 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, inventory.Count, "인벤토리 내용물 유지");
             Assert.AreEqual(capacity, inventory.Capacity, "슬롯 수 유지");
             Assert.AreEqual(2, inventory.PurchasedSlots, "구매 슬롯 유지");
-            Assert.IsFalse(run.AugmentStore.TryLoad("V01", out _), "증강·남은 리롤 삭제");
+            Assert.IsFalse(run.AugmentStore.TryLoad("V01", out _), "마을별 기록(남은 리롤) 삭제");
 
-            // 같은 마을 ID 로 새로 만들면 처음 상태 (증강 0개, 리롤 = reroll_per_village).
+            // 12-06: 증강은 영구 보유 — 새로 만들어도 보유·장착은 남고 리롤만 처음 상태.
             var fresh = new AugmentService(_db, "V01", run.AugmentStore);
-            Assert.AreEqual(0, fresh.SelectedIds.Count);
+            CollectionAssert.AreEqual(new[] { aug.AugId }, fresh.SelectedIds.ToArray(), "보유 유지");
+            Assert.IsTrue(fresh.IsEquipped(aug.AugId), "장착 유지");
             Assert.AreEqual(_config.rerollPerVillage, fresh.RerollsLeft);
 
             Assert.AreEqual(energy, run.Energy.Current, "에너지 유지 (상한 초과분 포함)");
@@ -310,7 +312,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(pieces, view.Model.Pieces().Count(), "12-06: 보드는 그대로 (다음 마을로 이어진다)");
             Assert.IsNull(controller.Orders, "주문 진행 삭제");
             Assert.IsNull(controller.Augments, "증강 서비스 해제");
-            Assert.IsFalse(augStore.TryLoad("V01", out _), "증강·남은 리롤 삭제");
+            Assert.IsFalse(augStore.TryLoad("V01", out _), "마을별 기록(남은 리롤) 삭제");
+            Assert.IsTrue(augStore.TryLoad(AugmentService.CollectionKey, out _), "12-06: 보유 증강은 남는다");
             Assert.AreEqual(energyAfter, energy.Current, "에너지 유지 (상한 초과분 포함)");
             Assert.AreEqual(goldAfter, controller.Gold.Amount, "골드 유지");
 
@@ -337,7 +340,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V02", progress.CurrentVillageId);
             Assert.AreEqual(energyAfter, energy.Current);
             Assert.AreEqual(goldAfter, controller.Gold.Amount);
-            Assert.AreEqual(0, controller.Augments.SelectedIds.Count);
+            Assert.AreEqual(1, controller.Augments.SelectedIds.Count, "12-06: 마을 1에서 얻은 증강을 그대로 가지고 온다");
+            Assert.IsTrue(controller.Augments.IsEquipped(aug.AugId));
             Assert.AreEqual(_config.rerollPerVillage, controller.Augments.RerollsLeft);
         }
     }

@@ -307,7 +307,11 @@ namespace CatMergeTown.Tests
             var view = root.gameObject.AddComponent<AugmentSelectionView>();
             view.Bind(db, orders, augments, triggers, new SeededRandom(7));
             triggers.RequestOpened += view.HandleRequest;
+            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
+            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
+            AugmentTriggerService.SpecialRepairCounter = _ => 1;
             triggers.EnterVillage();
+            AugmentTriggerService.SpecialRepairCounter = prevCounter;
             Assert.IsTrue(view.IsOpen, "입장 증강 화면이 열린다");
             return view;
         }
@@ -322,7 +326,7 @@ namespace CatMergeTown.Tests
 
             var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
             var view = OpenEntryAugment(root, config, db, "V02");
-            Assert.IsTrue(view.IsPreviewVisible, "입장 미리보기 (카드가 가장 낮은 경우)");
+            // 12-06: 입장 미리보기 삭제 — 안내 문구를 켠 상태가 카드가 가장 작은 경우
             // 안내 문구까지 켜면 카드 칸이 가장 작아진다 (T-025 입장 안내·첫 증강 안내)
             var script = ShippedTutorialScript(_cleanup);
             var guides = new List<string> { script.GetEntryHint("V02"), script.FormatAugmentIntro(config.rerollPerVillage) };

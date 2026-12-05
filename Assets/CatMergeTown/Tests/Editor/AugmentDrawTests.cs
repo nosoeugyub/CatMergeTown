@@ -35,6 +35,26 @@ namespace CatMergeTown.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(_config);
 
+        /// <summary>
+        /// 주문 번호 제한(valid_orders) 규칙 시험용: 12-06 이전 데이터 값 (지금 augments.csv 는 모두 "*" — 체인 기준).
+        /// 규칙 자체는 남아 있어 새 마을 데이터에서 다시 쓸 수 있다.
+        /// </summary>
+        private static string OrderBoundAugments()
+        {
+            var old = new Dictionary<string, string>
+            {
+                { "A1", "1-6" }, { "A2", "4-6" }, { "A3", "4" }, { "A4", "4-6" }, { "A5", "1-6" }, { "A6", "1-6" }, { "A7", "4-6" }, { "A8", "*" },
+                { "B1", "1-6" }, { "B2", "3-6" }, { "B3", "3" }, { "B4", "1-6" }, { "B5", "3-6" }, { "B6", "3-6" }, { "B7", "1-6" }, { "B8", "6" },
+            };
+            var lines = ReadTable("augments.csv").Replace("\r\n", "\n").Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var cols = lines[i].Split(',');
+                if (cols.Length > 9 && old.TryGetValue(cols[0], out var v)) { cols[6] = v; cols[9] = ""; lines[i] = string.Join(",", cols); }
+            }
+            return string.Join("\n", lines);
+        }
+
         private GameDatabase Load(string augmentsCsv)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
@@ -113,6 +133,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Draw_VillageCandidate_OnlyWhenValidForRemainingOrders()
         {
+            _db = Load(OrderBoundAugments());
             var aug = NewAugments("V01");
             // 주문 1~4 완료 → 남은 5·6. A3 (valid 4) 는 나오면 안 된다.
             var seen = DrawMany(aug, new[] { 5, 6 });
@@ -133,6 +154,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void IsValidForRemainingOrders_Rules()
         {
+            _db = Load(OrderBoundAugments());
             var a3 = _db.GetAugment("A3"); // valid 4
             var a8 = _db.GetAugment("A8"); // valid *
             var f1 = _db.GetAugment("F1");
@@ -157,6 +179,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Draw_FillsShortageFromFallback()
         {
+            _db = Load(OrderBoundAugments());
             // 마을 2, 남은 주문 1·2: 유효한 마을 전용 = B1·B4·B7 (valid 1-6) 뿐.
             var aug = NewAugments("V02");
             DrawMany(aug, new[] { 1, 2 }, c =>
@@ -216,6 +239,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Draw_SameBranchAllowed_WhenPoolLacksBranches()
         {
+            _db = Load(OrderBoundAugments());
             // V01 남은 주문 1~3: 효율 A1·A5, 속도 A6, 수익 A8 → 그래도 서로 다름.
             // 속도 A6·수익 A8 을 고르면 마을 전용은 효율 A1·A5 뿐 → 효율 2장 + 대체 1장(효율 아닌 갈래).
             var aug = NewAugments("V01");
@@ -289,6 +313,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Reroll_PreviousCandidatesMayReappear()
         {
+            _db = Load(OrderBoundAugments());
             // 직전 후보도 다시 나올 수 있다 — 유효 후보가 정확히 3장이면 리롤 후에도 같은 3장.
             var aug = NewAugments("V02");
             var rnd = new SeededRandom(3);

@@ -260,7 +260,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void OrderDiscount_KeepsMinimumOne_AndOnlyValidOrders()
         {
-            string csv = ReadTable("augments.csv").Replace("A3,V01,order_discount,B:2,1,", "A3,V01,order_discount,B:2,5,");
+            string csv = ReadTable("augments.csv").Replace("A3,V01,order_discount,B:2,1,,*,", "A3,V01,order_discount,B:2,5,,4,"); // 12-06: 기본은 * — 주문 제한 동작은 직접 4로 걸어 확인
             _db = Load(csv);
             var aug = NewAugments("A3");
             var order4 = _db.GetOrder(V01, 4);

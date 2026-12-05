@@ -336,6 +336,18 @@ namespace CatMergeTown.Editor
 
         public static void ApplyHomeTable(LobbyLayout layout) => ApplyHomeTable(layout, LoadHomeTable());
 
+        /// <summary>homes.csv(비용·증강 건물·해금·선행)를 LobbyLayout.asset 에 다시 넣는다. 배치: -executeMethod CatMergeTown.Editor.CatMergeTownLobbySceneSetup.ApplyHomeTableToAsset</summary>
+        [MenuItem("CatMergeTown/Data/Apply homes.csv to LobbyLayout")]
+        public static void ApplyHomeTableToAsset()
+        {
+            var layout = AssetDatabase.LoadAssetAtPath<LobbyLayout>(LayoutPath);
+            if (layout == null) { Debug.LogError("[CMT] LobbyLayout 없음: " + LayoutPath); return; }
+            ApplyHomeTable(layout);
+            EditorUtility.SetDirty(layout);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[CMT] homes.csv → LobbyLayout.asset 적용");
+        }
+
         public static void ApplyHomeTable(LobbyLayout layout, HomeTable table)
         {
             if (layout?.homes == null || table == null) return;

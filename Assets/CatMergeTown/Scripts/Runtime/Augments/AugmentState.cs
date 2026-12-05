@@ -25,6 +25,12 @@ namespace CatMergeTown.Augments
         /// <summary>triggeredThresholds 중 앞에서부터 선택을 마친 요청 수. 나머지가 대기 중인 증강 선택 요청 큐다.</summary>
         public int resolvedRequests;
 
+        /// <summary>
+        /// 장착한 증강 (12-06, 게임 전체 보유 칸 = villageId AugmentService.CollectionKey 에서만 쓴다).
+        /// 보유 칸에서는 selectedIds = 가진 증강 전부(영구), equippedIds = 그중 장착한 것(최대 장착 칸 수).
+        /// </summary>
+        public List<string> equippedIds = new List<string>();
+
         public VillageAugmentState Clone() => new VillageAugmentState
         {
             villageId = villageId,
@@ -33,6 +39,7 @@ namespace CatMergeTown.Augments
             pendingCandidateIds = new List<string>(pendingCandidateIds ?? new List<string>()),
             triggeredThresholds = new List<int>(triggeredThresholds ?? new List<int>()),
             resolvedRequests = resolvedRequests,
+            equippedIds = new List<string>(equippedIds ?? new List<string>()),
         };
     }
 

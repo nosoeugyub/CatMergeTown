@@ -101,8 +101,38 @@ namespace CatMergeTown.Tests
 
             b.ClearSaved();
             var c = NewAugments("V01", store);
-            CollectionAssert.IsEmpty(c.SelectedIds);
-            Assert.AreEqual(1, c.RerollsLeft);
+            CollectionAssert.AreEqual(new[] { "A6", "A8" }, c.SelectedIds, "12-06: 증강은 영구 보유 (마을을 떠나도 남는다)");
+            Assert.AreEqual(1, c.RerollsLeft, "리롤은 마을마다 새로");
+            var d = NewAugments("V02", store);
+            CollectionAssert.AreEqual(new[] { "A6", "A8" }, d.EquippedIds, "다음 마을에서도 장착 그대로");
+        }
+
+        // ───────── 12-06 장착 칸 3개 ─────────
+
+        [Test]
+        public void Equip_ThreeSlots_FourthGoesToBag_OnlyEquippedApply()
+        {
+            var aug = NewAugments("V01");
+            aug.Select("A6");
+            aug.Select("A8");
+            aug.Select("A1");
+            Assert.AreEqual(3, aug.EquipSlots);
+            CollectionAssert.AreEqual(new[] { "A6", "A8", "A1" }, aug.EquippedIds, "칸이 비었으면 바로 장착");
+            Assert.AreEqual(AugmentSelectResult.Selected, aug.Select("F4"));
+            Assert.IsTrue(aug.IsSelected("F4"), "가진다");
+            Assert.IsFalse(aug.IsEquipped("F4"), "칸이 꽉 차 보관");
+            Assert.AreEqual(30f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "보관한 F4 는 효과 없음");
+
+            Assert.IsFalse(aug.Equip("F4"), "칸이 꽉 차면 뺄 증강을 정해야 한다");
+            Assert.IsTrue(aug.Equip("F4", "A8"));
+            CollectionAssert.AreEqual(new[] { "A6", "F4", "A1" }, aug.EquippedIds);
+            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "A6 30 + F4 15 = 45 → 상한 40");
+            Assert.AreEqual(0f, aug.GetGoldUpPct(), 1e-4f, "뺀 A8 은 효과 없음");
+            Assert.IsTrue(aug.IsSelected("A8"), "뺀 증강도 계속 가진다");
+
+            Assert.IsTrue(aug.Unequip("A1"));
+            Assert.IsTrue(aug.Equip("A8"));
+            Assert.AreEqual(30f, aug.GetGoldUpPct(), 1e-4f);
         }
 
         // ───────── cooldown_down ─────────
@@ -130,19 +160,19 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void A6PlusF4_WheatBasketCooldownDown45Pct()
+        public void A6PlusF4_WheatBasketCooldownDown45Pct_CappedAt40()
         {
             var aug = NewAugments("V01");
             aug.Select("A6");
             aug.Select("F4");
             Assert.AreEqual(45f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
-            Assert.AreEqual(45f, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
-            Assert.AreEqual(180d * 0.55d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9); // 99초
+            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06: 쿨타임 감소 상한 40%");
+            Assert.AreEqual(108d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
             Assert.AreEqual(15f, aug.GetCooldownDownPct(ToolBox), 1e-4f, "F4 는 모든 생산기");
         }
 
         [Test]
-        public void CooldownDown_OverCap_ClampedTo50Pct()
+        public void CooldownDown_OverCap_ClampedTo40Pct()
         {
             // 데이터 표에는 밀 바구니 합이 50% 를 넘는 조합이 없어서, 같은 cap_group 의 시험용 증강을 1줄 더한다.
             _db = Load(ReadTable("augments.csv").TrimEnd('\r', '\n') +
@@ -153,8 +183,8 @@ namespace CatMergeTown.Tests
             aug.Select("X1");
             Assert.AreEqual(75f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
             Assert.AreEqual(_config.capCooldownDownPct, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
-            Assert.AreEqual(50f, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
-            Assert.AreEqual(90d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
+            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06: 상한 50 → 40");
+            Assert.AreEqual(108d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
         }
 
         [Test]
@@ -298,7 +328,10 @@ namespace CatMergeTown.Tests
             // 공구 상자 15 + F4 15 = 30 → 모든 생산기 상한이 되는지는 F4 를 고른 뒤 확인
             Assert.IsTrue(aug2.HasEffect("F4"));
             aug2.Select("F4");
-            Assert.IsFalse(aug2.HasEffect("F4"));
+            // 12-06: "*" = 게임 전체 생산기 (과일 바구니·실타래 포함) → 그쪽은 아직 15 라 상한이 아니다
+            Assert.IsTrue(aug2.HasEffect("F4"));
+            _config.capCooldownDownPct = 15f;
+            Assert.IsFalse(aug2.HasEffect("F4"), "모든 생산기가 상한이면 효과 없음");
         }
 
         [Test]

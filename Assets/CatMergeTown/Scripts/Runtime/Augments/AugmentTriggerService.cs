@@ -145,6 +145,24 @@ namespace CatMergeTown.Augments
             RaiseCurrent();
         }
 
+        /// <summary>
+        /// 섬 홈에서 증강 건물을 고치고 같은 마을 보드로 돌아왔다 (보드는 다시 시작하지 않는다) →
+        /// special:n 기준만 따라잡아 새 요청이 생기면 연다. 새 요청이 생겼으면 true. (12-06)
+        /// </summary>
+        public bool CatchUpSpecialRepairs()
+        {
+            bool wasPending = HasPendingRequest;
+            bool added = false;
+            int specials = SpecialRepairsDone(VillageId);
+            for (int i = 0; i < _thresholds.Count; i++)
+            {
+                var th = _thresholds[i];
+                if (th.Kind == AugmentTriggerKind.SpecialRepair && specials >= th.Value && _augments.MarkThresholdTriggered(i)) added = true;
+            }
+            if (added && !wasPending) RaiseCurrent();
+            return added;
+        }
+
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             bool wasPending = HasPendingRequest;

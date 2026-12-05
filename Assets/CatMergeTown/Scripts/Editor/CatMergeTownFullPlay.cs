@@ -453,6 +453,9 @@ namespace CatMergeTown.Editor
                 Click(Lobby.MergeButton.gameObject);
                 yield return WaitUntil(() => !Lobby.IsShown, 3f);
                 yield return Wait(0.5f);
+                // 증강 건물(마을 회관)을 고치고 보드로 오면 3택1 (12-06)
+                for (int i = 0; i < 5 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.2f);
+                if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2_마을회관", false);
             }
             Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
             yield return Wait(1f);
@@ -493,8 +496,9 @@ namespace CatMergeTown.Editor
             Click(Lobby.MergeButton.gameObject);
             yield return WaitUntil(() => !Lobby.IsShown && Ctl.Board.VillageId == "V02", 5f);
             Require("TC-11", _ok, "[머지] → 마을 2 보드");
-            for (int i = 0; i < 20 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.3f);
-            if (Check("TC-11", Find<AugmentSelectionView>().IsOpen, "마을 2 입장 증강")) yield return Augment("마을2_입장증강", false);
+            for (int i = 0; i < 6 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.3f);
+            Check("TC-11", !Find<AugmentSelectionView>().IsOpen, "12-06: 마을 2 입장 증강 없음 (증강은 증강 건물을 고쳐야)");
+            Check("TC-11", Ctl.Augments != null && Ctl.Augments.SelectedIds.Count >= 2, $"마을 1에서 얻은 증강을 그대로 가지고 온다 (보유 {(Ctl.Augments != null ? Ctl.Augments.SelectedIds.Count : -1)}개)");
             yield return Pass();
             yield return Wait(0.8f);
             Snap("마을2_보드");
@@ -503,6 +507,30 @@ namespace CatMergeTown.Editor
             Check("TC-11", gens2.ContainsKey("wheat_basket") && gens2.ContainsKey("tool_box"), "마을 1 생산기가 그대로 있다 (보드 이어짐)");
             Check("TC-11", gens2.TryGetValue("fruit_basket", out var fb) && fb == new Vector2Int(6, 2), "과일 바구니가 (6,2)에 생겼다");
             Check("TC-11", !gens2.ContainsKey("yarn"), "실타래는 재봉소를 고치기 전엔 없다");
+            // TC-16 증강 장착 칸 3개 (12-06): 칸을 채운 뒤 새 증강을 얻으면 바꿀 증강을 고른다 — 캡처용으로 보유 증강을 직접 넣는다
+            var augs = Ctl.Augments;
+            var view = Find<AugmentSelectionView>();
+            foreach (var row in Ctl.Board.Database.GetVillageAugments("V02"))
+            {
+                if (augs.HasFreeSlot == false) break;
+                if (!augs.IsSelected(row.AugId)) augs.Select(row.AugId);
+            }
+            Check("TC-16", augs.EquippedIds.Count == augs.EquipSlots, $"장착 칸 {augs.EquippedIds.Count}/{augs.EquipSlots}");
+            var extra = Ctl.Board.Database.GetVillageAugments("V02").FirstOrDefault(r => !augs.IsSelected(r.AugId));
+            if (Check("TC-16", extra != null, "넷째 증강 후보"))
+            {
+                augs.Select(extra.AugId);
+                Check("TC-16", augs.IsSelected(extra.AugId) && !augs.IsEquipped(extra.AugId), "칸이 차 있으면 보관함으로 간다");
+                view.ShowSwap(extra.AugId);
+                yield return Wait(1f);
+                Check("TC-16", view.IsSwapping, "바꿀 증강 고르기 화면");
+                Snap("증강_장착교체");
+                string removed = augs.EquippedIds[0];
+                view.SwapWith(0);
+                yield return Wait(0.5f);
+                Check("TC-16", augs.IsEquipped(extra.AugId) && !augs.IsEquipped(removed) && augs.IsSelected(removed), "교체: 새 증강 장착, 뺀 증강은 보관");
+                Snap("증강_교체후_보드");
+            }
             Log("플레이 끝");
         }
 

@@ -203,43 +203,41 @@ namespace CatMergeTown.Tests
         {
             var db = Load();
 
-            // 12-03: 첫 증강(튜토리얼/입장) 1 + 스페셜 가구·특이 건물 수리마다 1 (마을당 스페셜 2)
+            // 12-06: 마을 1 = 튜토리얼(주문 1) + 증강 건물 1, 마을 2 = 증강 건물 2 (입장 증강 삭제)
             var v1 = db.GetVillage("V01").AugmentThresholds;
-            Assert.AreEqual(3, v1.Count, "첫 증강 1 + 스페셜 2");
+            Assert.AreEqual(2, v1.Count, "튜토리얼 1 + 증강 건물 1");
             Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1[0].Kind, "마을 1 = 튜토리얼(주문 1) 후");
             Assert.AreEqual(1, v1[0].Value);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[1].Kind);
             Assert.AreEqual(1, v1[1].Value);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1[2].Kind);
-            Assert.AreEqual(2, v1[2].Value);
 
             var v2 = db.GetVillage("V02").AugmentThresholds;
-            Assert.AreEqual(3, v2.Count, "첫 증강 1 + 스페셜 2");
-            Assert.AreEqual(AugmentTriggerKind.Entry, v2[0].Kind, "마을 2 = 입장 직후");
+            Assert.AreEqual(2, v2.Count, "증강 건물 2");
+            Assert.IsFalse(v2.Any(t => t.Kind == AugmentTriggerKind.Entry), "입장 증강 없음");
+            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[0].Kind);
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[1].Kind);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v2[2].Kind);
         }
 
         // ───────── 완료 기준 4: 증강 21행 ─────────
 
         private static readonly (string id, string pool, string effect, string target, float value, string valid)[] ExpectedAugments =
         {
-            ("A1", "V01", "bonus_output", "wheat_basket", 25, "1-6"),
-            ("A2", "V01", "extra_recipe", "tool_box>A", 1, "4-6"),
-            ("A3", "V01", "order_discount", "B:2", 1, "4"),
-            ("A4", "V01", "return_on_deliver", "B", 2, "4-6"),
-            ("A5", "V01", "merge_luck", "A", 10, "1-6"),
-            ("A6", "V01", "cooldown_down", "wheat_basket", 30, "1-6"),
-            ("A7", "V01", "capacity_up", "tool_box", 4, "4-6"),
+            ("A1", "V01", "bonus_output", "wheat_basket", 25, "*"),
+            ("A2", "V01", "extra_recipe", "tool_box>A", 1, "*"),
+            ("A3", "V01", "order_discount", "B:2", 1, "*"),
+            ("A4", "V01", "return_on_deliver", "B", 2, "*"),
+            ("A5", "V01", "merge_luck", "A", 10, "*"),
+            ("A6", "V01", "cooldown_down", "wheat_basket", 30, "*"),
+            ("A7", "V01", "capacity_up", "tool_box", 4, "*"),
             ("A8", "V01", "gold_up", "*", 30, "*"),
-            ("B1", "V02", "bonus_output", "fruit_basket", 25, "1-6"),
-            ("B2", "V02", "extra_recipe", "yarn>C", 1, "3-6"),
-            ("B3", "V02", "order_discount", "D:2", 1, "3"),
-            ("B4", "V02", "return_on_deliver", "C", 2, "1-6"),
-            ("B5", "V02", "merge_luck", "D", 10, "3-6"),
-            ("B6", "V02", "cooldown_down", "yarn", 30, "3-6"),
-            ("B7", "V02", "capacity_up", "fruit_basket", 4, "1-6"),
-            ("B8", "V02", "stage_gold_up", "*", 50, "6"),
+            ("B1", "V02", "bonus_output", "fruit_basket", 25, "*"),
+            ("B2", "V02", "extra_recipe", "yarn>C", 1, "*"),
+            ("B3", "V02", "order_discount", "D:2", 1, "*"),
+            ("B4", "V02", "return_on_deliver", "C", 2, "*"),
+            ("B5", "V02", "merge_luck", "D", 10, "*"),
+            ("B6", "V02", "cooldown_down", "yarn", 30, "*"),
+            ("B7", "V02", "capacity_up", "fruit_basket", 4, "*"),
+            ("B8", "V02", "stage_gold_up", "*", 50, "*"),
             ("F1", "fallback", "merge_luck", "*", 5, "*"),
             ("F2", "fallback", "bonus_output", "*", 10, "*"),
             ("F3", "fallback", "return_on_deliver", "most_used", 1, "*"),
@@ -327,7 +325,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(2, c.capExtraRecipe);
             Assert.AreEqual(50f, c.capBonusOutputPct);
             Assert.AreEqual(30f, c.capMergeLuckPct);
-            Assert.AreEqual(50f, c.capCooldownDownPct);
+            Assert.AreEqual(40f, c.capCooldownDownPct, "12-06: 쿨타임 감소 상한 40%");
+            Assert.AreEqual(3, c.augmentEquipSlots, "12-06: 증강 장착 칸 3");
             Assert.AreEqual(10, c.capCapacityUp);
             Assert.AreEqual(100f, c.capGoldUpPct);
             Assert.AreEqual(5, c.adDailyLimit);
@@ -338,9 +337,31 @@ namespace CatMergeTown.Tests
         // ───────── 레벨 규칙 검증 (잘못된 데이터를 잡는지) ─────────
 
         [Test]
+        public void LobbyLayoutAsset_MatchesHomesCsv()
+        {
+            // 12-06: 섬 홈 레이아웃 에셋에 예전 비용·증강 건물이 남아 있던 일 — homes.csv 를 바꾸면
+            // 메뉴 CatMergeTown/Data/Apply homes.csv to LobbyLayout 로 에셋에도 넣는다.
+            var layout = AssetDatabase.LoadAssetAtPath<CatMergeTown.Lobby.LobbyLayout>(CatMergeTownLobbySceneSetup.LayoutPath);
+            Assert.IsNotNull(layout);
+            var table = HomeTable.FromCsv(null, ReadTable("homes.csv"));
+            var problems = new List<string>();
+            foreach (var home in layout.homes)
+                foreach (var t in home.tasks)
+                {
+                    var row = table.Get(home.villageId, t.taskId);
+                    if (row == null) continue;
+                    if (t.cost != row.Cost) problems.Add($"{home.villageId}/{t.taskId} 비용 {t.cost} ≠ {row.Cost}");
+                    if (t.special != (row.Role == HomeTaskRole.Augment)) problems.Add($"{home.villageId}/{t.taskId} 증강 건물 {t.special}");
+                    if (t.unlockNext != (row.Role == HomeTaskRole.Unlock)) problems.Add($"{home.villageId}/{t.taskId} 해금 {t.unlockNext}");
+                    if (!t.requires.SequenceEqual(row.Requires)) problems.Add($"{home.villageId}/{t.taskId} 선행 {string.Join(";", t.requires)} ≠ {string.Join(";", row.Requires)}");
+                }
+            CollectionAssert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
+        [Test]
         public void HomeTable_UnlockNotMostExpensive_Reported()
         {
-            var csv = ReadTable("homes.csv").Replace("V01,capt,선장집,35,", "V01,capt,선장집,5,");
+            var csv = ReadTable("homes.csv").Replace("V01,capt,선장집,40,", "V01,capt,선장집,5,");
             var table = HomeTable.FromCsv(Load(), csv);
             Assert.IsTrue(table.Issues.Any(i => i.Message.Contains("V01")), "해금 건물은 가장 비싸야 한다");
         }
@@ -370,7 +391,7 @@ namespace CatMergeTown.Tests
         public void Validator_LastAugmentTooLate_Reported()
         {
             // (예전 복구율 규칙) 마을 1 두 번째 증강을 80% 로 두면 주문 6 완료와 동시에 넘어 남는 주문이 0개
-            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "after_order:1;special:1;special:2", "after_order:1;80");
+            var villages = ReplaceOnLine(ReadTable("villages.csv"), 2, "after_order:1;special:1", "after_order:1;80");
             var issues = DataValidator.Validate(Load(villages: villages));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.VillagesTable && i.Line == 2 && i.Column == "augment_thresholds"),
                 string.Join("\n", issues));

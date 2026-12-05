@@ -114,7 +114,7 @@ namespace CatMergeTown.Data
 
     public enum AugmentTriggerKind
     {
-        /// <summary>마을 입장 직후 (2번째 마을부터).</summary>
+        /// <summary>옛 "마을 입장 직후" 기준 (12-06 삭제 — villages.csv 에 쓸 수 없다. 옛 로그 호환용 값).</summary>
         Entry,
 
         /// <summary>특정 주문 완료 직후 (첫 마을 튜토리얼 후).</summary>
@@ -127,7 +127,7 @@ namespace CatMergeTown.Data
         SpecialRepair,
     }
 
-    /// <summary>증강 등장 기준 1개. 표기 = "entry" | "after_order:1" | "special:1".</summary>
+    /// <summary>증강 등장 기준 1개. 표기 = "after_order:1" | "special:1" (12-06: 입장 증강 "entry" 삭제).</summary>
     public struct AugmentThreshold
     {
         public AugmentTriggerKind Kind;
@@ -138,11 +138,6 @@ namespace CatMergeTown.Data
             value = default;
             if (string.IsNullOrWhiteSpace(text)) return false;
             text = text.Trim();
-            if (string.Equals(text, "entry", StringComparison.OrdinalIgnoreCase))
-            {
-                value = new AugmentThreshold { Kind = AugmentTriggerKind.Entry };
-                return true;
-            }
             const string after = "after_order:";
             if (text.StartsWith(after, StringComparison.OrdinalIgnoreCase))
             {
