@@ -185,6 +185,17 @@ namespace CatMergeTown.Data
         public List<LockKey> LockKeys = new List<LockKey>();
 
         /// <summary>
+        /// 보드 칸 2색 (12-05 레벨 시트, villages.csv cell_colors "#RRGGBB;#RRGGBB"). 비면 BoardView 기본 베이지.
+        /// </summary>
+        public List<string> CellColors = new List<string>();
+
+        /// <summary>잠긴 칸이 열릴 때 효과 (12-05, villages.csv unlock_fx: dust = 먼지, leaves = 낙엽). 비면 dust.</summary>
+        public string UnlockFx = UnlockFxDust;
+
+        public const string UnlockFxDust = "dust";
+        public const string UnlockFxLeaves = "leaves";
+
+        /// <summary>
         /// 입장 증강 화면 미리보기의 대표 주문 번호 (컨셉 §2, 레벨 §2 "대표 주문 = 주문 4·6"). 표기 = "4;6".
         /// 열이 없거나 비면 빈 목록 (미리보기에 대표 주문을 표시하지 않는다).
         /// </summary>

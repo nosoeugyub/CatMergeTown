@@ -176,5 +176,29 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("을", KoreanJosa.EulReul("광장 우물"), "받침 ㄹ → 을");
             Assert.AreEqual("를", KoreanJosa.EulReul("빵집 모카네"), "받침 없음 → 를");
         }
+
+        // ───────── 12-05 레벨 시트: 마을별 덮개·칸 색·열림 효과 ─────────
+
+        [TestCase("V01", "01", "dust", 0)]
+        [TestCase("V02", "02", "leaves", 2)]
+        public void Village_HasThemedCoversColorsAndUnlockFx(string village, string digits, string fx, int colors)
+        {
+            var row = _db.GetVillage(village);
+            Assert.AreEqual(fx, row.UnlockFx);
+            Assert.AreEqual(colors, row.CellColors.Count, "칸 2색 (비면 기본 베이지)");
+            foreach (bool sealedCell in new[] { true, false })
+            {
+                string key = BoardView.CoverKey(village, sealedCell);
+                Assert.AreEqual($"cover_board_village{digits}_{(sealedCell ? "seal" : "fog")}", key);
+                Assert.IsTrue(File.Exists(Path.Combine(Application.dataPath, "CatMergeTown", "Art", "Backgrounds", key + ".png")), key + " 그림");
+            }
+        }
+
+        [Test]
+        public void V02_JamSealIsInFirstLockedRow_ForOrder2()
+        {
+            var keys = _db.GetVillage("V02").LockKeys;
+            Assert.IsTrue(keys.Any(k => k.Y == 5 && k.Item.Equals(new ItemRef("C", 3))), "주문 2(사과 잼) 무렵 열 수 있게 잼 칸은 첫 잠긴 줄");
+        }
     }
 }

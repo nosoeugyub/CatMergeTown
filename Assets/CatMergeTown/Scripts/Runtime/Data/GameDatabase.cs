@@ -180,6 +180,18 @@ namespace CatMergeTown.Data
                     if (LockKey.TryParse(token, out var k)) v.LockKeys.Add(k);
                     else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("cell_colors")))
+                {
+                    if (ColorUtility.TryParseHtmlString(token, out _)) v.CellColors.Add(token);
+                    else AddFormatIssue(t, r, "cell_colors", $"'{token}' 는 #RRGGBB 색이 아니다");
+                }
+                if (v.CellColors.Count == 1) AddFormatIssue(t, r, "cell_colors", "칸 색은 2개 (#RRGGBB;#RRGGBB)");
+                string fx = r.Get("unlock_fx")?.Trim();
+                if (!string.IsNullOrEmpty(fx))
+                {
+                    if (fx == VillageRow.UnlockFxDust || fx == VillageRow.UnlockFxLeaves) v.UnlockFx = fx;
+                    else AddFormatIssue(t, r, "unlock_fx", $"'{fx}' 는 dust 또는 leaves 가 아니다");
+                }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);

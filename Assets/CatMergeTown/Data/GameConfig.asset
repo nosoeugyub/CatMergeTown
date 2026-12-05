@@ -15,7 +15,7 @@ MonoBehaviour:
   boardWidth: 7
   boardHeight: 7
   energyMax: 30
-  energyRegenSec: 120
+  energyRegenSec: 90
   energyStartFirst: 20
   genCapacity: 10
   genCooldownSec: 180

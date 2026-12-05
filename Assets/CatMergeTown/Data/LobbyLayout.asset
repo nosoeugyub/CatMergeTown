@@ -554,8 +554,7 @@ MonoBehaviour:
       npcId: N02
       story: "\uBA3C\uBC14\uB2E4\uC5D0\uC11C \uC774 \uCC3D\uBB38 \uBD88\uBE5B\uC744
         \uBCF4\uACE0 \uB3CC\uC544\uC654\uC5C8\uB124."
-      thanks: "\uC774 \uBD88\uBE5B\uC774\uBA74 \uC5B4\uB514\uC11C\uB4E0 \uB3CC\uC544\uC62C
-        \uC218 \uC788\uC9C0."
+      thanks: "\uBC30\uB97C \uB744\uC6B8 \uC218 \uC788\uACA0\uAD70! \uC5B8\uB355 \uB108\uBA38 \uACFC\uC218\uC6D0 \uB9C8\uC744\uB85C \uAC00 \uBCF4\uC138."
       scenePosition: {x: 0.5, y: 0.5}
       mapPosition: {x: 0.5897793, y: 0.17058596}
       special: 0

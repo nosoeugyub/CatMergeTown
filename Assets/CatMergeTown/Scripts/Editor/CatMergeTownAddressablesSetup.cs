@@ -78,6 +78,13 @@ namespace CatMergeTown.Editor
                 Group = m => GroupVillagePrefix + VillageId(m.Groups[1].Value),
                 Labels = m => new[] { "background", "board_bg", VillageId(m.Groups[1].Value) },
             },
+            // 마을별 잠긴 칸 덮개 (12-05): cover_board_village01_seal / _fog
+            new Rule
+            {
+                Folder = "Backgrounds", Pattern = new Regex("^cover_board_village(\\d+)_(seal|fog)$"),
+                Group = m => GroupVillagePrefix + VillageId(m.Groups[1].Value),
+                Labels = m => new[] { "background", "board_bg", VillageId(m.Groups[1].Value) },
+            },
             new Rule
             {
                 Folder = "Restore", Pattern = new Regex("^ch(\\d+)_"),

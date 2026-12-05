@@ -322,9 +322,9 @@ namespace CatMergeTown.Audio
         private void SetBoard(BoardView b)
         {
             if (ReferenceEquals(_board, b)) return;
-            if (_board != null) _board.Merged -= OnMerged;
+            if (_board != null) { _board.Merged -= OnMerged; _board.CellUnlocked -= OnCellUnlocked; }
             _board = b;
-            if (_board != null) _board.Merged += OnMerged;
+            if (_board != null) { _board.Merged += OnMerged; _board.CellUnlocked += OnCellUnlocked; }
         }
 
         private void SetGenerators(GeneratorService g)
@@ -361,6 +361,14 @@ namespace CatMergeTown.Audio
         {
             RequestSfx(SfxEvent.Merge);
             SpawnOnBoardCell(FxEvent.MergePop, e.Cell);
+        }
+
+        /// <summary>잠긴 칸이 열림 (12-05): 마을 테마에 맞는 효과 (빵집 = 먼지, 과수원 = 낙엽).</summary>
+        private void OnCellUnlocked(Vector2Int cell)
+        {
+            var row = _board != null && _board.Database != null ? _board.Database.GetVillage(_board.VillageId) : null;
+            bool leaves = row != null && row.UnlockFx == CatMergeTown.Data.VillageRow.UnlockFxLeaves;
+            SpawnOnBoardCell(leaves ? FxEvent.CellUnlockLeaves : FxEvent.CellUnlockDust, cell);
         }
 
         private void OnProduced(string genId, Vector2Int cell, ItemRef item)

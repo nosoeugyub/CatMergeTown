@@ -36,6 +36,36 @@ namespace CatMergeTown.Board
         /// <summary>봉인 아이템 칸의 회색 아이템 그림 오브젝트 이름 (12-05).</summary>
         public const string SealObjectName = "Seal";
 
+        /// <summary>
+        /// 마을별 잠긴 칸 덮개 그림 주소 (12-05 레벨 시트): Art/Backgrounds/cover_board_village01_seal·_fog.
+        /// 회색 아이템 칸 = seal (가운데가 비어 회색 아이템을 얹는다), 안개 칸 = fog. 그림이 없으면 단색 + "잠김".
+        /// </summary>
+        public static string CoverKey(string villageId, bool sealedCell)
+        {
+            string digits = villageId != null && villageId.Length > 1 && villageId[0] == 'V' ? villageId.Substring(1) : villageId;
+            return int.TryParse(digits, out int n) ? $"cover_board_village{n:00}_{(sealedCell ? "seal" : "fog")}" : null;
+        }
+
+        /// <summary>덮개 그림 찾기 (테스트가 바꿔 끼운다). 기본 = 미리 불러온 Addressables.</summary>
+        public System.Func<string, Sprite> CoverLookup = key => string.IsNullOrEmpty(key) ? null : CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(key);
+
+        /// <summary>잠긴 칸이 열렸다 (모델 CellUnlocked 를 그대로 알린다, 열림 효과용).</summary>
+        public event System.Action<Vector2Int> CellUnlocked;
+
+        private Sprite Cover(bool sealedCell) => CoverLookup?.Invoke(CoverKey(villageId, sealedCell));
+
+        /// <summary>이 마을의 바둑판 칸 색 (villages.csv cell_colors, 없으면 기본 베이지).</summary>
+        public Color CellColor(Vector2Int cell)
+        {
+            var row = Database?.GetVillage(villageId);
+            bool a = (cell.x + cell.y) % 2 == 0;
+            if (row != null && row.CellColors.Count >= 2 &&
+                ColorUtility.TryParseHtmlString(row.CellColors[a ? 0 : 1], out var c)) return c;
+            return a ? cellColorA : cellColorB;
+        }
+
+        private void OnModelCellUnlocked(Vector2Int cell) => CellUnlocked?.Invoke(cell);
+
         public Color LockedCellColor => lockedCellColor;
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
         [SerializeField] private Color itemColor = new Color(1f, 0.97f, 0.90f);
@@ -131,6 +161,7 @@ namespace CatMergeTown.Board
             {
                 Model.Changed -= Refresh;
                 Model.Merged -= OnModelMerged;
+                Model.CellUnlocked -= OnModelCellUnlocked;
             }
             var previous = Model;
             _boundOnce = false; // 새 보드: 첫 채우기는 물결 팝인
@@ -144,6 +175,7 @@ namespace CatMergeTown.Board
             {
                 Model.Changed += Refresh;
                 Model.Merged += OnModelMerged;
+                Model.CellUnlocked += OnModelCellUnlocked;
             }
             Refresh();
             ModelBound?.Invoke(previous, model);
@@ -164,6 +196,7 @@ namespace CatMergeTown.Board
             if (Model == null) return;
             Model.Changed -= Refresh;
             Model.Merged -= OnModelMerged;
+            Model.CellUnlocked -= OnModelCellUnlocked;
         }
 
         private void OnModelMerged(MergeEvent e)
@@ -281,7 +314,7 @@ namespace CatMergeTown.Board
                 var rt = go.GetComponent<RectTransform>();
                 rt.SetParent(_cellsRoot, false);
                 // 바둑판 칸: 의도적인 단색 (칸 그림 없음)
-                var img = CmtImage.CreateSolidImage(go, (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB);
+                var img = CmtImage.CreateSolidImage(go, CellColor(cell));
                 img.raycastTarget = false;
                 _cellImages.Add(img);
             }
@@ -299,7 +332,10 @@ namespace CatMergeTown.Board
                 if (img == null) continue;
                 bool locked = Model.IsLocked(cell);
                 bool sealedCell = Model.TryGetKey(cell, out var key);
-                img.color = locked ? (sealedCell ? sealedCellColor : lockedCellColor) : (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
+                // 12-05: 마을별 덮개 그림 (빵집 = 밀가루 포대·먼지 천, 과수원 = 낙엽·덩굴). 없으면 단색.
+                var cover = locked ? Cover(sealedCell) : null;
+                img.sprite = cover;
+                img.color = cover != null ? Color.white : locked ? (sealedCell ? sealedCellColor : lockedCellColor) : CellColor(cell);
                 // 12-05: 봉인 아이템 칸 = 회색 아이템 그림 (같은 아이템을 끌어다 머지하면 열린다)
                 var seal = img.transform.Find(SealObjectName);
                 if (sealedCell && seal == null)
@@ -317,7 +353,8 @@ namespace CatMergeTown.Board
                 else if (!sealedCell && seal != null) DestroySafe(seal.gameObject);
                 var mark = img.transform.Find("Lock");
                 if (sealedCell && mark != null) { DestroySafe(mark.gameObject); mark = null; }
-                if (locked && !sealedCell && mark == null)
+                if (mark != null && cover != null) { DestroySafe(mark.gameObject); mark = null; } // 덮개 그림이 있으면 글자 없이
+                if (locked && !sealedCell && cover == null && mark == null)
                 {
                     var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
                     rt.SetParent(img.transform, false);

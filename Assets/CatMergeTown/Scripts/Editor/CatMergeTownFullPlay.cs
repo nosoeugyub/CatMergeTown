@@ -384,6 +384,10 @@ namespace CatMergeTown.Editor
             string vid = Lobby.CurrentVillageId;
             var task = Lobby.Layout.GetHome(vid).tasks.First(t => t.taskId == "roof");
             int goldBefore = ctl.Gold.Amount;
+            // 쓴 골드만 센다 (연출 중 방울이 시간이 다 돼 사라지면 expire_gold 를 받는다 — 12-05)
+            int goldSpent = 0, goldLast = goldBefore;
+            System.Action<int> onGold = g => { if (g < goldLast) goldSpent += goldLast - g; goldLast = g; };
+            ctl.Gold.Changed += onGold;
             var bubble = ButtonNamed("Quest_roof");
             Check("TC-08", bubble != null && bubble.interactable, "빵집 과제 말풍선을 누를 수 있다");
             if (bubble != null) Click(bubble.gameObject);
@@ -403,7 +407,8 @@ namespace CatMergeTown.Editor
             Check("TC-08", _ok, "복구 연출이 끝난다");
             yield return Wait(0.3f); // 버튼 색이 돌아오는 시간
             Check("TC-08", Lobby.MergeButton.interactable, "연출 뒤 [머지] 가 다시 눌린다");
-            Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && ctl.Gold.Amount == goldBefore - task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (비용 {task.cost})");
+            ctl.Gold.Changed -= onGold;
+            Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && goldSpent == task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (쓴 골드 {goldSpent}, 비용 {task.cost})");
             Check("TC-08", ButtonNamed("Quest_roof") == null, "복구한 말풍선이 사라진다");
             Snap("섬홈_지붕복구");
             Lobby.PanBy(new Vector2(-500f, -300f));

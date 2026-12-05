@@ -315,7 +315,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(7, c.boardWidth);
             Assert.AreEqual(7, c.boardHeight, "보드 기본 7×7 (성엽님 결정 11-29)");
             Assert.AreEqual(30, c.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30");
-            Assert.AreEqual(120, c.energyRegenSec);
+            Assert.AreEqual(90, c.energyRegenSec, "12-05 실력별 봇: 초보 에너지 대기 10분 이하 → 2분 → 1분 30초");
             Assert.AreEqual(20, c.energyStartFirst);
             Assert.AreEqual(10, c.genCapacity);
             Assert.AreEqual(180, c.genCooldownSec);

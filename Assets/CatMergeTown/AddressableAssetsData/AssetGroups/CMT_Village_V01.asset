@@ -73,6 +73,22 @@ MonoBehaviour:
     - restore
     - V01
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f7e0c723311bc224b8227a7b1d03ed70
+    m_Address: cover_board_village01_fog
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - board_bg
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 715d10f20098e434cb8d6d395af0bfda
+    m_Address: cover_board_village01_seal
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - board_bg
+    - V01
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
   m_SchemaSet:

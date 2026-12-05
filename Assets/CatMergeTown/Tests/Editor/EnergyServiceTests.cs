@@ -63,7 +63,7 @@ namespace CatMergeTown.Tests
             var asset = AssetDatabase.LoadAssetAtPath<GameConfig>(CatMergeTownDataAssets.GameConfigPath);
             Assert.IsNotNull(asset);
             Assert.AreEqual(30, asset.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30");
-            Assert.AreEqual(120, asset.energyRegenSec);
+            Assert.AreEqual(90, asset.energyRegenSec, "12-05 실력별 봇: 초보 에너지 대기 10분 이하 → 2분 → 1분 30초");
             Assert.AreEqual(20, asset.energyStartFirst);
         }
 
