@@ -23,7 +23,8 @@ for _k, _v in {"mud": (0.58, 0.42, 0.27), "mud_dk": (0.46, 0.33, 0.21), "boulder
 OBJECTS = ["apple", "sew", "post", "chief", "barn", "well", "cart", "scare", "tree", "rock"]
 HOUSE_OF = {"apple": 0, "sew": 1, "post": 2, "chief": 3}          # 집 번호 = island_iso 마을 2 집 순서
 RESIDENT_OF = {"N05": 0, "N06": 1, "N07": 2, "N08": 3}
-SPOT = {"cart": (-2.5, 0.2), "scare": (-2.2, -6.4), "tree": (7.3, -5.6), "rock": (3.9, 2.9)}  # 광장 중심에서 (평면)
+SPREAD = 1.25  # 12-05 T-106: 복구 건물·과제 자리를 광장에서 이만큼 벌린다 (너무 모여 있다는 피드백)
+SPOT = {k: (x * SPREAD, y * SPREAD) for k, (x, y) in {"cart": (-2.5, 0.2), "scare": (-2.2, -6.4), "tree": (7.3, -5.6), "rock": (3.9, 2.9)}.items()}  # 광장 중심에서 (평면)
 QUEST_Z = {"apple": 3.0, "sew": 3.0, "post": 2.7, "chief": 3.2, "barn": 3.2, "well": 1.9, "cart": 1.5, "scare": 1.5, "tree": 2.6, "rock": 1.4}
 
 

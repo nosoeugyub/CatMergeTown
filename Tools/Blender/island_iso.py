@@ -933,6 +933,8 @@ def build_world():
         if vid == "V02":  # 복구 집은 문이 화면 앞(-y)을 본다 (village02_iso 의 폐허·새 집이 그 방향으로 만들어져 있다)
             shift = ((-0.5, 0.5), (0.9, 0.0), (-0.1, -1.0), (0.9, -0.5))  # 앞집이 뒷집·광장을 가리지 않게 벌린다
             v.houses = [(a + dx, b + dy, 1.32, 0.0, roof) for (a, b, _, _, roof), (dx, dy) in zip(v.houses, shift)]
+            sp = v2.SPREAD  # 12-05 T-106: 광장에서 바깥으로 더 벌린다
+            v.houses = [(v.c[0] + (a - v.c[0]) * sp, v.c[1] + (b - v.c[1]) * sp, s_, r_, roof) for a, b, s_, r_, roof in v.houses]
             for a, b, size, _, _ in v.houses:
                 occupy(a, b, size * 1.2)
                 occupy(a, b - 2.4, 1.5)
@@ -1278,7 +1280,7 @@ def main():
         v01_pts.append(vi.WV(sx, sy, 0))
     v01_cam, v01_res, v01_uv, v01_w = crop_camera(map_cam, v01_pts, "V01Cam")
     v02 = VILLAGES["V02"]
-    v02_pts = [P2V(v02.c[0] + math.cos(t) * 9.5, v02.c[1] + math.sin(t) * 9.5, z) for t in [math.tau * i / 16 for i in range(16)] for z in (0.0, 4.0)]
+    v02_pts = [P2V(v02.c[0] + math.cos(t) * 9.5 * v2.SPREAD, v02.c[1] + math.sin(t) * 9.5 * v2.SPREAD, z) for t in [math.tau * i / 16 for i in range(16)] for z in (0.0, 4.0)]
     v02_cam, v02_res, v02_uv, v02_w = crop_camera(map_cam, v02_pts, "V02Cam", res_long=2048)
 
     if MODE == "preview":
