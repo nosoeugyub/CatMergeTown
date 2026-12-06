@@ -139,6 +139,7 @@ namespace CatMergeTown.Dialogue
 
         private void OnOrderOpened(OrderRow order)
         {
+            if (!ShowRequestAfterDeliver && _orders != null && !_orders.IsStarting) return;
             if (!TryMakeRequest(_orders?.VillageId, order, out var line)) return;
             _queue.Add(line);
             QueueChanged?.Invoke();
@@ -146,6 +147,12 @@ namespace CatMergeTown.Dialogue
 
         /// <summary>12-06: 납품(머지 주문 완료) 때 감사 대사는 띄우지 않는다 (성엽님 요청). 다시 쓰려면 이 값을 켠다.</summary>
         public bool ShowThanksOnDeliver { get; set; }
+
+        /// <summary>
+        /// 12-06: 마을 시작 때 첫 주문 말고는 요청 대사를 띄우지 않는다 (성엽님 요청: 납품 뒤 다음 주문·랜덤 주문 대사 삭제).
+        /// 켜면 예전처럼 새로 열리는 주문마다 요청 대사.
+        /// </summary>
+        public bool ShowRequestAfterDeliver { get; set; }
 
         private void OnOrderCompleted(OrderCompletedEvent e)
         {

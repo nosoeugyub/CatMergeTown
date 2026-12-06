@@ -445,7 +445,7 @@ namespace CatMergeTown.Editor
                 while (ctl.Gold.Amount < next.cost && Time.realtimeSinceStartup < end10)
                 {
                     if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
-                    // TC-17 랜덤 주문 (12-06): 이야기 주문 4개 뒤 주민 랜덤 주문 + 대사 — 처음 나온 랜덤 주문 요청 대사를 찍는다
+                    // TC-17 랜덤 주문 (12-06): 이야기 주문 4개 뒤 주민 랜덤 주문. 납품 뒤 주문 대사는 없어야 한다 (대사가 나오면 찍어 둔다)
                     for (int i = 0; !randomShot && i < 10 && ctl.Orders != null && ctl.Dialogue != null && ctl.Dialogue.IsShowing; i++)
                     {
                         var line = ctl.Dialogue.CurrentLine;
@@ -483,7 +483,7 @@ namespace CatMergeTown.Editor
                 for (int i = 0; i < 5 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.2f);
                 if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2_마을회관", false);
             }
-            Check("TC-17", randomDelivered > 0 && randomShot, $"이야기 주문 뒤 랜덤 주문 납품 {randomDelivered}번, 대사 캡처 {randomShot}");
+            Check("TC-17", randomDelivered > 0 && !randomShot, $"이야기 주문 뒤 랜덤 주문 납품 {randomDelivered}번, 납품 뒤 주문 대사 없음 {!randomShot} (12-06)");
             Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
             yield return Wait(1f);
             Snap("복구완료연출");

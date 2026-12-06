@@ -312,6 +312,7 @@ namespace CatMergeTown.Tests
         public void NpcDialogue_HidesGuide_AndPausesRestoreFx()
         {
             var s = NewScreen("V01", withDialogue: true);
+            s.Dialogue.Director.ShowRequestAfterDeliver = true; // 대사가 안내를 멈추는지 확인용 (게임은 납품 뒤 대사 꺼짐, 12-06)
             Assert.IsTrue(s.Dialogue.IsShowing, "주문 1 요청 대사");
             s.Guide.Tick(0f);
             Assert.IsFalse(s.Guide.IsOverlayVisible, "대사가 끝난 뒤 안내");
@@ -325,7 +326,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(ProduceResult.Produced, s.Generators.Tap(WheatBasket));
             MergeTwoWheat(s);
             Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));
-            Assert.IsTrue(s.Dialogue.IsShowing, "다음 주문 요청 대사 (12-06 감사 대사 없음)");
+            Assert.IsTrue(s.Dialogue.IsShowing, "다음 주문 요청 대사 (이 테스트에서만 켬)");
             s.Guide.Tick(60f);
             Assert.AreEqual(TutorialStep.RestoreFx, s.Step, "대사 중에는 복구율 안내가 넘어가지 않는다");
             Assert.AreEqual(DialogueTapResult.None, s.Guide.Tap(), "대사 중에는 안내 터치를 받지 않는다");

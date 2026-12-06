@@ -115,7 +115,7 @@ namespace CatMergeTown.Tests
         public void EveryOrder_ShowsRequestOnOpen_AndThanksOnDeliver(string villageId)
         {
             var (orders, board) = NewOrders(villageId);
-            var director = new OrderDialogueDirector(_dialogue) { ShowThanksOnDeliver = true }; // 감사 대사를 켰을 때의 순서
+            var director = new OrderDialogueDirector(_dialogue) { ShowThanksOnDeliver = true, ShowRequestAfterDeliver = true }; // 감사·다음 요청 대사를 켰을 때의 순서
             director.Bind(orders);
             orders.StartVillage();
 

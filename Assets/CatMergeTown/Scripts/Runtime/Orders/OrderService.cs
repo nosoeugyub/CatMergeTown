@@ -155,7 +155,15 @@ namespace CatMergeTown.Orders
         public List<OrderRow> OpenOrders => Progress.OpenOrders;
 
         /// <summary>마을 시작: 시작 주문을 연다 (마을 1 = 주문 1).</summary>
-        public void StartVillage() => Progress.StartVillage();
+        public void StartVillage()
+        {
+            IsStarting = true;
+            try { Progress.StartVillage(); }
+            finally { IsStarting = false; }
+        }
+
+        /// <summary>마을 시작 처리 중이다 (이 동안 OrderOpened = 마을 첫 주문).</summary>
+        public bool IsStarting { get; private set; }
 
         /// <summary>보드 위 아이템 수 (생산기 제외).</summary>
         public int CountOnBoard(ItemRef item) =>
@@ -177,6 +185,9 @@ namespace CatMergeTown.Orders
         /// 같은 아이템이 여러 개면 위 줄 → 왼쪽 칸 순서로 지운다.
         /// </summary>
         public DeliverResult TryDeliver(int orderNo) => TryDeliver(orderNo, out _);
+
+        /// <summary>납품 처리 중이다 (이 동안 OrderOpened = 납품으로 새로 열린 주문).</summary>
+        public bool IsDelivering { get; private set; }
 
         public DeliverResult TryDeliver(int orderNo, out OrderCompletedEvent completed)
         {
@@ -208,7 +219,9 @@ namespace CatMergeTown.Orders
             var newly = new List<OrderRow>();
             Action<OrderRow> collect = o => newly.Add(o);
             Progress.Opened += collect;
-            Progress.Complete(orderNo);
+            IsDelivering = true;
+            try { Progress.Complete(orderNo); }
+            finally { IsDelivering = false; }
             Progress.Opened -= collect;
 
             completed = new OrderCompletedEvent(VillageId, order, gold, Math.Max(0, order.Energy),

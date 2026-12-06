@@ -99,6 +99,7 @@ namespace CatMergeTown.Tests
             var view = NewView();
             var (orders, board) = NewOrders("V01");
             view.Bind(orders);
+            view.Director.ShowRequestAfterDeliver = true; // 여러 줄 넘기기 확인용 (게임은 납품 뒤 대사 꺼짐, 12-06)
             orders.StartVillage();
             Put(board, new ItemRef("A", 2));
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1)); // 다음 요청 대사가 대기열에 쌓인다 (12-06 감사 대사 없음)
@@ -120,6 +121,7 @@ namespace CatMergeTown.Tests
             var view = NewView();
             var (orders, board) = NewOrders("V01");
             view.Bind(orders);
+            view.Director.ShowRequestAfterDeliver = true; // 여러 줄 넘기기 확인용 (게임은 납품 뒤 대사 꺼짐, 12-06)
             orders.StartVillage();
             Put(board, new ItemRef("A", 2));
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1));
