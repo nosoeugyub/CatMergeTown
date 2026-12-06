@@ -24,7 +24,8 @@ REFS = ["N05_사과할멈_기본.png", "N01_보리_기본.png"]  # 화풍 참고
 STYLE = (
     "Full-body standing character for a cozy mobile merge game, same art style as the reference images: "
     "cute anthropomorphic animal, about 3 heads tall, warm crayon outlines, soft colored-pencil shading, "
-    "muted pastel palette, a thin cream paper-cut border around the silhouette, transparent background, "
+    "muted pastel palette, a thin cream paper-cut border around the silhouette, "
+    "background is one perfectly flat solid pure green color (#00FF00) with nothing else, "
     "character centered, facing 3/4 front, whole body visible with feet, no text, no frame, no ground shadow."
 )
 
@@ -41,7 +42,8 @@ NPCS = [
 
 SMILE = (
     "Same character as the reference image, identical design, outfit, colors, pose and paper border. "
-    "Only change the expression to a big happy smile with closed curved happy eyes and rosy cheeks."
+    "Only change the expression to a big happy smile with closed curved happy eyes and rosy cheeks. "
+    "Background is one perfectly flat solid pure green color (#00FF00)."
 )
 
 
@@ -53,12 +55,28 @@ def plan():
     return jobs
 
 
+def remove_green(im):
+    """초록 배경(#00FF00 근처)을 투명으로. 모델이 투명 배경을 지원하지 않아 크로마키로 뺀다."""
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if g > 140 and g > r * 1.6 and g > b * 1.6:
+                px[x, y] = (0, 0, 0, 0)
+            elif g > r + 20 and g > b + 20:  # 가장자리 초록 번짐 줄이기
+                px[x, y] = (r, (r + b) // 2, b, a)
+    bbox = im.getbbox()
+    return im.crop(bbox) if bbox else im
+
+
 def to_png512(b64: str) -> bytes:
     from PIL import Image
-    im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGBA")
-    im.thumbnail((512, 512), Image.LANCZOS)
+    im = remove_green(Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGBA"))
+    # 기존 주민과 같은 자리: 높이 454px (위 33 ~ 아래 487), 가운데
+    im.thumbnail((440, 454), Image.LANCZOS)
     canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-    canvas.paste(im, ((512 - im.width) // 2, (512 - im.height) // 2), im)
+    canvas.paste(im, ((512 - im.width) // 2, 487 - im.height), im)
     out = io.BytesIO()
     canvas.save(out, "PNG")
     return out.getvalue()
@@ -92,10 +110,14 @@ def main(argv):
             refs = [open(base, "rb")]
             prompt = SMILE
         try:
-            r = client.images.edit(model=MODEL, image=refs, prompt=prompt, size="1024x1024", background="transparent")
+            r = client.images.edit(model=MODEL, image=refs, prompt=prompt, size="1024x1024")
         finally:
             for f in refs:
                 f.close()
+        raw_dir = os.path.join(ROOT, "Logs", "ArtGen")
+        os.makedirs(raw_dir, exist_ok=True)
+        with open(os.path.join(raw_dir, f"{nid}_{expr}_raw.png"), "wb") as f:
+            f.write(base64.b64decode(r.data[0].b64_json))  # 원본 보관 (다시 돈 쓰지 않게)
         with open(path, "wb") as f:
             f.write(to_png512(r.data[0].b64_json))
         print(f"  저장 {os.path.relpath(path, ROOT)}")
