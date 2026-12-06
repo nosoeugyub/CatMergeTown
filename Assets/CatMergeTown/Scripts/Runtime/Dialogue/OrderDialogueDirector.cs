@@ -144,8 +144,12 @@ namespace CatMergeTown.Dialogue
             QueueChanged?.Invoke();
         }
 
+        /// <summary>12-06: 납품(머지 주문 완료) 때 감사 대사는 띄우지 않는다 (성엽님 요청). 다시 쓰려면 이 값을 켠다.</summary>
+        public bool ShowThanksOnDeliver { get; set; }
+
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
+            if (!ShowThanksOnDeliver) return;
             if (!TryMakeThanks(e.VillageId, e.Order, out var line)) return;
             // 이번 납품으로 열린 주문의 요청 대사보다 앞에 둔다.
             int insertAt = _queue.Count;

@@ -46,6 +46,8 @@ namespace CatMergeTown.Lobby
         private Image _blockerImage;
         private Button _blocker;
         private TMP_Text _speaker, _text, _advanceMark;
+        private RectTransform _portraitClip;
+        private Image _portrait;
         private Canvas _raisedCanvas;
         private GraphicRaycaster _raisedRaycaster;
 
@@ -108,6 +110,23 @@ namespace CatMergeTown.Lobby
         /// </summary>
         public System.Func<bool> CoverHold { get; set; }
 
+        /// <summary>
+        /// 12-06: 대사 상자 위 말하는 캐릭터 반신 그림(나비·모카). 이름(displayName)으로 찾는다.
+        /// 정하지 않으면 Init 이 씬의 인트로 대본(OpeningScript.characters)에서 가져온다.
+        /// </summary>
+        public CatMergeTown.Opening.CharacterSpriteSet Characters { get; set; }
+
+        /// <summary>지금 대사 상자 위에 보이는 캐릭터 그림 (없으면 null).</summary>
+        public Sprite ShownPortrait => IsOverlayVisible && _portraitClip != null && _portraitClip.gameObject.activeSelf ? _portrait.sprite : null;
+
+        private Sprite PortraitOf(string speaker)
+        {
+            if (Characters == null || Characters.characters == null || string.IsNullOrEmpty(speaker)) return null;
+            foreach (var c in Characters.characters)
+                if (c != null && c.displayName == speaker) return c.normal;
+            return null;
+        }
+
         /// <summary>인트로가 아직 화면을 덮고 있다 (대사 출력·터치 대기).</summary>
         public bool IsCovered => CoverHold != null && CoverHold();
 
@@ -130,6 +149,11 @@ namespace CatMergeTown.Lobby
             {
                 var opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
                 if (opening != null) CoverHold = () => opening != null && opening.IsPlaying;
+            }
+            if (Characters == null && Application.isPlaying)
+            {
+                var opening = FindObjectOfType<CatMergeTown.Opening.OpeningView>(true);
+                if (opening != null && opening.Script != null) Characters = opening.Script.characters;
             }
             if (_lobby.IsShown) OnShown();
         }
@@ -297,6 +321,9 @@ namespace CatMergeTown.Lobby
             _text.maxVisibleCharacters = _typer.MaxVisibleCharacters;
             _speaker.text = line != null ? line.speaker : "";
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
+            var face = merge ? null : PortraitOf(_speaker.text);
+            if (face != null) CmtImage.ApplyIcon(_portrait, face);
+            _portraitClip.gameObject.SetActive(face != null);
             _blockerImage.color = merge ? MergeDim : DialogueDim;
             bool mark = !merge && _typer.IsComplete;
             _advanceMark.gameObject.SetActive(mark);
@@ -428,6 +455,15 @@ namespace CatMergeTown.Lobby
                 arrow.outlineColor = new Color(0f, 0f, 0f, 0.6f);
                 arrow.outlineWidth = 0.2f;
             }
+
+            // 말하는 캐릭터 반신 (12-06, 주민 대사 창과 같은 반신 규칙): 상자 위 끝이 허리, 상자 뒤에 그린다
+            _portraitClip = HalfBodyPortrait.AddClip(AdUi.Rect("Portrait", _root, new Vector2(0.74f, 0.22f), new Vector2(0.74f, 0.22f)));
+            HalfBodyPortrait.PlaceClipAt(_portraitClip, new Vector2(0.74f, 0.22f));
+            var body = AdUi.Rect("Body", _portraitClip, Vector2.zero, Vector2.zero);
+            HalfBodyPortrait.PlaceInClip(body);
+            _portrait = CmtImage.CreateIconImage(body); // Simple + Preserve Aspect
+            _portrait.raycastTarget = false;
+            _portraitClip.gameObject.SetActive(false);
 
             // 대사 상자 (마을 1 튜토리얼 안내 상자와 같은 모양)
             _box = AdUi.Rect("Box", _root, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.22f));

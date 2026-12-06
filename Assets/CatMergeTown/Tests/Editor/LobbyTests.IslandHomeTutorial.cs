@@ -89,6 +89,42 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void IslandTutorial_Dialogue_ShowsSpeakerPortrait()
+        {
+            // 12-06: 대사 상자만 나오던 것 → 말하는 캐릭터(나비·모카) 반신 그림도 함께
+            var s = Launch(new MemorySaveStorage());
+            var rig = OpenIslandHomeWithTutorial(s, AddGuide(s));
+            var view = rig.View;
+            var script = view.Script;
+            var tex = new Texture2D(4, 4);
+            var navi = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            var moka = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            var set = ScriptableObject.CreateInstance<CatMergeTown.Opening.CharacterSpriteSet>();
+            set.characters.Add(new CatMergeTown.Opening.CharacterSpriteSet.Entry { characterId = "N09", displayName = "나비", normal = navi });
+            set.characters.Add(new CatMergeTown.Opening.CharacterSpriteSet.Entry { characterId = "PC01", displayName = "모카", normal = moka });
+            try
+            {
+                view.Characters = set;
+                view.Refresh();
+                Assert.AreEqual("나비", view.ShownSpeaker);
+                Assert.AreSame(navi, view.ShownPortrait, "첫 줄 = 나비 그림");
+
+                int guard = 0;
+                while (view.ShownSpeaker == "나비" && view.Step == IslandHomeStep.Dialogue && guard++ < 10) view.Tap();
+                Assert.AreEqual("모카", view.ShownSpeaker);
+                Assert.AreSame(moka, view.ShownPortrait, "둘째 줄 = 모카 그림");
+
+                TapThroughDialogue(view);
+                Assert.IsNull(view.ShownPortrait, "[머지] 안내 때는 그림 없음");
+            }
+            finally
+            {
+                Object.DestroyImmediate(set);
+                Object.DestroyImmediate(tex);
+            }
+        }
+
+        [Test]
         public void IslandTutorial_GuideStep_BlocksEverythingButMerge()
         {
             var s = Launch(new MemorySaveStorage());

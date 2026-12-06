@@ -325,7 +325,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(ProduceResult.Produced, s.Generators.Tap(WheatBasket));
             MergeTwoWheat(s);
             Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));
-            Assert.IsTrue(s.Dialogue.IsShowing, "감사 대사");
+            Assert.IsTrue(s.Dialogue.IsShowing, "다음 주문 요청 대사 (12-06 감사 대사 없음)");
             s.Guide.Tick(60f);
             Assert.AreEqual(TutorialStep.RestoreFx, s.Step, "대사 중에는 복구율 안내가 넘어가지 않는다");
             Assert.AreEqual(DialogueTapResult.None, s.Guide.Tap(), "대사 중에는 안내 터치를 받지 않는다");
@@ -417,7 +417,7 @@ namespace CatMergeTown.Tests
             TapGuideToNextStep(s);
             Assert.AreEqual(TutorialStep.TapGenerator, s.Step);
 
-            // 납품 → 감사 대사 + 다음 주문 요청 대사. 모두 터치로 넘기면 복구율 안내 → 터치 → 첫 증강
+            // 납품 → 다음 주문 요청 대사 (12-06 감사 대사 없음). 모두 터치로 넘기면 복구율 안내 → 터치 → 첫 증강
             Assert.AreEqual(ProduceResult.Produced, s.Generators.Tap(WheatBasket));
             MergeTwoWheat(s);
             Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));

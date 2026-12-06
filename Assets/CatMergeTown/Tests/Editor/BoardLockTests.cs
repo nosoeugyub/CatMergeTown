@@ -162,6 +162,21 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void StartBoard_OpeningAllFourSealedCells_UnlocksEveryCornerCell()
+        {
+            // 12-06: 맨 모서리 칸(0,0 등)은 봉인 칸의 대각선 → 봉인 칸을 열 때 대각선까지 열어야 모서리 묶음이 다 풀린다
+            var board = BoardSetup.CreateStartBoard(_db);
+            board.MergeRules = new MergeRules(_db);
+            foreach (var kv in board.SealedCells().ToList())
+            {
+                var empty = Enumerable.Range(0, 49).Select(i => V(i % 7, i / 7)).First(c => board.IsEmpty(c));
+                Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(kv.Value), empty));
+                Assert.AreEqual(BoardMoveResult.Merged, board.Drop(empty, kv.Key), $"{kv.Key} 봉인 칸 열기");
+            }
+            Assert.AreEqual(0, board.LockedCount, "봉인 칸 4개를 열면 모서리 칸까지 전부 열린다");
+        }
+
+        [Test]
         public void SealedCells_SavedAndRestored()
         {
             var board = BoardSetup.CreateStartBoard(_db);

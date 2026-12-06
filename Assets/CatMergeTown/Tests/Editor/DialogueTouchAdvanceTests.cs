@@ -101,7 +101,7 @@ namespace CatMergeTown.Tests
             view.Bind(orders);
             orders.StartVillage();
             Put(board, new ItemRef("A", 2));
-            Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1)); // 감사 + 다음 요청 대사가 대기열에 쌓인다
+            Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1)); // 다음 요청 대사가 대기열에 쌓인다 (12-06 감사 대사 없음)
             Assert.IsTrue(view.Director.HasPending);
 
             var first = view.CurrentLine;
@@ -137,11 +137,11 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(first.Text.Length, view.VisibleChars);
             Assert.IsTrue(view.IsAdvanceMarkVisible);
 
-            // 한 번 더 → 다음 줄 (주문 1 감사), 새 줄은 다시 한 글자씩
+            // 한 번 더 → 다음 줄 (새로 열린 주문 요청, 12-06 감사 대사 없음), 새 줄은 다시 한 글자씩
             Assert.AreEqual(DialogueTapResult.Advance, view.Tap());
             Assert.IsTrue(view.IsShowing);
-            Assert.AreEqual(DialogueLineKind.Thanks, view.CurrentLine.Kind);
-            Assert.AreEqual(1, view.CurrentLine.OrderNo);
+            Assert.AreEqual(DialogueLineKind.Request, view.CurrentLine.Kind);
+            Assert.AreNotEqual(1, view.CurrentLine.OrderNo);
             Assert.IsTrue(view.IsTyping);
             Assert.AreEqual(0, view.VisibleChars);
             Assert.IsFalse(view.IsAdvanceMarkVisible);

@@ -115,7 +115,7 @@ namespace CatMergeTown.Tests
         public void EveryOrder_ShowsRequestOnOpen_AndThanksOnDeliver(string villageId)
         {
             var (orders, board) = NewOrders(villageId);
-            var director = new OrderDialogueDirector(_dialogue);
+            var director = new OrderDialogueDirector(_dialogue) { ShowThanksOnDeliver = true }; // 감사 대사를 켰을 때의 순서
             director.Bind(orders);
             orders.StartVillage();
 
@@ -229,10 +229,9 @@ namespace CatMergeTown.Tests
 
             Put(board, new ItemRef("A", 2), 1);
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(1));
-            view.Next(); // 주문 1 요청 닫기 → 주문 1 감사
-            Assert.AreEqual(Spec[0].thanks, view.ShownText);
-            view.Next(); // → 새로 열린 주문 요청
+            view.Next(); // 주문 1 요청 닫기 → 감사 대사 없이 (12-06) 새로 열린 주문 요청
             Assert.AreEqual(DialogueLineKind.Request, view.CurrentLine.Kind);
+            Assert.AreNotEqual(Spec[0].thanks, view.ShownText);
             while (view.IsShowing) view.Next();
             Assert.IsFalse(view.IsShowing);
         }

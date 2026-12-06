@@ -219,6 +219,13 @@ namespace CatMergeTown.Board
 
         private static readonly Vector2Int[] Neighbors = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
+        /// <summary>봉인 칸이 열릴 때는 대각선까지 연다 (12-06: 모서리 칸 묶음이 한 번에 풀리게 — 맨 모서리 칸은 봉인 칸의 대각선).</summary>
+        private static readonly Vector2Int[] Neighbors8 =
+        {
+            Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right,
+            new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1),
+        };
+
         /// <summary>칸의 조각을 빼낸다 (없으면 null).</summary>
         public BoardPiece Remove(Vector2Int cell)
         {
@@ -265,10 +272,10 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>머지한 칸 옆의 안개 칸을 연다 (봉인 아이템 칸은 같은 아이템 머지로만 열린다).</summary>
-        private List<Vector2Int> OpenFogAround(Vector2Int at)
+        private List<Vector2Int> OpenFogAround(Vector2Int at, bool diagonal = false)
         {
             var opened = new List<Vector2Int>();
-            foreach (var d in Neighbors)
+            foreach (var d in diagonal ? Neighbors8 : Neighbors)
             {
                 var n = at + d;
                 if (!IsLocked(n) || _keys.ContainsKey(Index(n))) continue;
@@ -292,7 +299,7 @@ namespace CatMergeTown.Board
             _locked[ti] = false;
             _keys.Remove(ti);
             _cells[ti] = result;
-            var opened = OpenFogAround(to);
+            var opened = OpenFogAround(to, diagonal: true);
             Merged?.Invoke(new MergeEvent(from, to, piece, sealedPiece, result));
             CellUnlocked?.Invoke(to);
             foreach (var n in opened) CellUnlocked?.Invoke(n);

@@ -287,6 +287,12 @@ namespace CatMergeTown.Editor
             PhoneScreen();
             yield return Wait(5f);
             Snap("인트로");
+            // 12-06: 인트로 캐릭터(모카·보리) 등장 컷
+            yield return Wait(5f);
+            Snap("인트로_모카");
+            Check("TC-01", Find<OpeningView>().CurrentPortrait != null || !Find<OpeningView>().IsPlaying || Find<OpeningView>().Player.CurrentLine == null, "인트로 컷 3 캐릭터");
+            yield return Wait(5.5f);
+            Snap("인트로_보리");
             Find<OpeningView>().Skip();
             yield return WaitUntil(() => Lobby.IsShown && !Find<OpeningView>().IsPlaying, 5f);
             Require("TC-01", _ok, "SKIP → 섬 홈");
@@ -296,6 +302,7 @@ namespace CatMergeTown.Editor
             yield return WaitUntil(() => isl.IsOverlayVisible && !isl.IsCovered && isl.IsTextComplete, 15f);
             Require("TC-02", _ok, "섬 홈 대사가 나온다");
             Snap("섬홈_대사");
+            Check("TC-02", isl.ShownPortrait != null, $"섬 홈 대사에 말하는 캐릭터 그림 ({isl.ShownSpeaker})");
             for (int i = 0; i < 12 && isl.Step == IslandHomeStep.Dialogue; i++) { isl.Tap(); yield return Wait(0.15f); }
             Require("TC-02", isl.Step == IslandHomeStep.PressMerge, "대사 뒤 [머지] 안내");
             yield return Wait(1.5f);
