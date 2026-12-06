@@ -121,38 +121,38 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentSelectResult.Selected, aug.Select("F4"));
             Assert.IsTrue(aug.IsSelected("F4"), "가진다");
             Assert.IsFalse(aug.IsEquipped("F4"), "칸이 꽉 차 보관");
-            Assert.AreEqual(30f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "보관한 F4 는 효과 없음");
+            Assert.AreEqual(20f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "보관한 F4 는 효과 없음");
 
             Assert.IsFalse(aug.Equip("F4"), "칸이 꽉 차면 뺄 증강을 정해야 한다");
             Assert.IsTrue(aug.Equip("F4", "A8"));
             CollectionAssert.AreEqual(new[] { "A6", "F4", "A1" }, aug.EquippedIds);
-            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "A6 30 + F4 15 = 45 → 상한 40");
+            Assert.AreEqual(30f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "A6 20 + F4 10 = 30");
             Assert.AreEqual(0f, aug.GetGoldUpPct(), 1e-4f, "뺀 A8 은 효과 없음");
             Assert.IsTrue(aug.IsSelected("A8"), "뺀 증강도 계속 가진다");
 
             Assert.IsTrue(aug.Unequip("A1"));
             Assert.IsTrue(aug.Equip("A8"));
-            Assert.AreEqual(30f, aug.GetGoldUpPct(), 1e-4f);
+            Assert.AreEqual(15f, aug.GetGoldUpPct(), 1e-4f);
         }
 
         // ───────── cooldown_down ─────────
 
         [Test]
-        public void A6_WheatBasketCooldown_180To126()
+        public void A6_WheatBasketCooldown_150To120()
         {
             var aug = NewAugments("V01");
             var gen = NewGenerators("V01", aug, out _);
-            Assert.AreEqual(180d, gen.GetCooldownSec(WheatBasket), 1e-9);
+            Assert.AreEqual(150d, gen.GetCooldownSec(WheatBasket), 1e-9, "12-06 5단계: 쿨타임 180 → 150초");
 
             aug.Select("A6");
-            Assert.AreEqual(30f, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
-            Assert.AreEqual(126d, gen.GetCooldownSec(WheatBasket), 1e-9);
-            Assert.AreEqual(180d, gen.GetCooldownSec(ToolBox), 1e-9, "A6 은 밀 바구니만");
+            Assert.AreEqual(20f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06 5단계: 30 → 20%");
+            Assert.AreEqual(120d, gen.GetCooldownSec(WheatBasket), 1e-9);
+            Assert.AreEqual(150d, gen.GetCooldownSec(ToolBox), 1e-9, "A6 은 밀 바구니만");
 
-            // 실제로 생산량을 다 쓰면 126초 쿨타임에 들어간다.
+            // 실제로 생산량을 다 쓰면 120초 쿨타임에 들어간다.
             DrainToCooldown(gen, WheatBasket);
-            Assert.AreEqual(126d, gen.GetCooldownRemainingSec(WheatBasket), 1e-6);
-            _now += 125.9;
+            Assert.AreEqual(120d, gen.GetCooldownRemainingSec(WheatBasket), 1e-6);
+            _now += 119.9;
             Assert.IsTrue(gen.IsCoolingDown(WheatBasket));
             _now += 0.2;
             Assert.IsFalse(gen.IsCoolingDown(WheatBasket));
@@ -160,15 +160,15 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void A6PlusF4_WheatBasketCooldownDown45Pct_CappedAt40()
+        public void A6PlusF4_WheatBasketCooldownDown30Pct_UnderCap40()
         {
             var aug = NewAugments("V01");
             aug.Select("A6");
             aug.Select("F4");
-            Assert.AreEqual(45f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
-            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06: 쿨타임 감소 상한 40%");
-            Assert.AreEqual(108d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
-            Assert.AreEqual(15f, aug.GetCooldownDownPct(ToolBox), 1e-4f, "F4 는 모든 생산기");
+            Assert.AreEqual(30f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
+            Assert.AreEqual(30f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06: 쿨타임 감소 상한 40% 아래");
+            Assert.AreEqual(105d, aug.ModifyCooldownSec(WheatBasket, 150d), 1e-9);
+            Assert.AreEqual(10f, aug.GetCooldownDownPct(ToolBox), 1e-4f, "F4 는 모든 생산기");
         }
 
         [Test]
@@ -181,60 +181,60 @@ namespace CatMergeTown.Tests
             aug.Select("A6");
             aug.Select("F4");
             aug.Select("X1");
-            Assert.AreEqual(75f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
+            Assert.AreEqual(60f, aug.GetRawSum(EffectTypes.CooldownDown, WheatBasket), 1e-4f);
             Assert.AreEqual(_config.capCooldownDownPct, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
             Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f, "12-06: 상한 50 → 40");
-            Assert.AreEqual(108d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
+            Assert.AreEqual(90d, aug.ModifyCooldownSec(WheatBasket, 150d), 1e-9);
         }
 
         [Test]
         public void CooldownCap_ReadFromConfig()
         {
-            _config.capCooldownDownPct = 40f; // A6 + F4 = 45 → 40
+            _config.capCooldownDownPct = 25f; // A6 + F4 = 30 → 25
             var aug = NewAugments("V01");
             aug.Select("A6");
             aug.Select("F4");
-            Assert.AreEqual(40f, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
-            Assert.AreEqual(108d, aug.ModifyCooldownSec(WheatBasket, 180d), 1e-9);
+            Assert.AreEqual(25f, aug.GetCooldownDownPct(WheatBasket), 1e-4f);
+            Assert.AreEqual(112.5d, aug.ModifyCooldownSec(WheatBasket, 150d), 1e-9);
         }
 
         // ───────── capacity_up ─────────
 
         [Test]
-        public void A7_ToolBoxCapacity_14()
+        public void A7_ToolBoxCapacity_12()
         {
             var aug = NewAugments("V01");
             var gen = NewGenerators("V01", aug, out _);
             Assert.AreEqual(10, gen.GetCapacity(ToolBox));
 
             aug.Select("A7");
-            Assert.AreEqual(14, gen.GetCapacity(ToolBox));
+            Assert.AreEqual(12, gen.GetCapacity(ToolBox), "12-06 5단계: +4 → +2");
             Assert.AreEqual(10, gen.GetCapacity(WheatBasket), "A7 은 공구 상자만");
 
-            // 주문 3 완료로 해금되면 14회로 시작한다.
+            // 해금되면 12회로 시작한다.
             Assert.IsTrue(gen.Unlock(ToolBox), "섬 홈 목공소 수리");
-            Assert.AreEqual(14, gen.GetRemaining(ToolBox));
+            Assert.AreEqual(12, gen.GetRemaining(ToolBox));
             gen.Dispose();
         }
 
         [Test]
         public void CapacityUp_ClampedToCap()
         {
-            _config.capCapacityUp = 6;
+            _config.capCapacityUp = 5;
             _db = Load(ReadTable("augments.csv").TrimEnd('\r', '\n') +
                        "\nX2,V01,capacity_up,tool_box,4,capacity_up,4-6,시험용,공구 상자 충전량 +4\n");
             var aug = NewAugments("V01");
             aug.Select("A7");
             aug.Select("X2");
-            Assert.AreEqual(8f, aug.GetRawSum(EffectTypes.CapacityUp, ToolBox), 1e-4f);
-            Assert.AreEqual(6, aug.GetCapacityUp(ToolBox));
-            Assert.AreEqual(16, aug.ModifyCapacity(ToolBox, 10));
+            Assert.AreEqual(6f, aug.GetRawSum(EffectTypes.CapacityUp, ToolBox), 1e-4f);
+            Assert.AreEqual(5, aug.GetCapacityUp(ToolBox));
+            Assert.AreEqual(15, aug.ModifyCapacity(ToolBox, 10));
         }
 
         // ───────── gold_up ─────────
 
         [Test]
-        public void A8_Village1StoryOrderGold_Plus30Pct()
+        public void A8_Village1StoryOrderGold_Plus15Pct()
         {
             var aug = NewAugments("V01");
             var orders = _db.GetOrders("V01");
@@ -242,9 +242,9 @@ namespace CatMergeTown.Tests
 
             aug.Select("A8");
             int total = orders.Sum(o => aug.ModifyOrderGold(o, o.Gold));
-            // 주문별 +30% 후 반올림(0.5 올림): 13 + 19.5→20 + 19.5→20 + 26 = 79
-            CollectionAssert.AreEqual(new[] { 13, 20, 20, 26 }, orders.Select(o => aug.ModifyOrderGold(o, o.Gold)).ToArray());
-            Assert.AreEqual(79, total);
+            // 12-06 5단계: 주문별 +15% 후 반올림(0.5 올림): 11.5→12 + 17.25→17 + 17.25→17 + 23 = 69
+            CollectionAssert.AreEqual(new[] { 12, 17, 17, 23 }, orders.Select(o => aug.ModifyOrderGold(o, o.Gold)).ToArray());
+            Assert.AreEqual(69, total);
         }
 
         [Test]
@@ -254,8 +254,8 @@ namespace CatMergeTown.Tests
             aug.Select("A8");
             var run = StartOrders("V01", aug);
             run.Deliver(1);
-            Assert.AreEqual(13, run.Gold.Amount, "주문 1 골드 10 +30%");
-            Assert.AreEqual(13, run.LastCompleted.GoldGranted);
+            Assert.AreEqual(12, run.Gold.Amount, "주문 1 골드 10 +15% = 11.5 → 12");
+            Assert.AreEqual(12, run.LastCompleted.GoldGranted);
         }
 
         [Test]
@@ -267,7 +267,7 @@ namespace CatMergeTown.Tests
             aug.Select("A8");
             aug.Select("F5");
             aug.Select("X3");
-            Assert.AreEqual(125f, aug.GetRawSum(EffectTypes.GoldUp, AugmentService.GlobalScopeKey), 1e-4f);
+            Assert.AreEqual(105f, aug.GetRawSum(EffectTypes.GoldUp, AugmentService.GlobalScopeKey), 1e-4f);
             Assert.AreEqual(100f, aug.GetGoldUpPct(), 1e-4f);
             Assert.AreEqual(20, aug.ModifyOrderGold(_db.GetOrder("V01", 1), 10));
         }
@@ -300,7 +300,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void HasEffect_FalseWhenCapReached()
         {
-            _config.capCooldownDownPct = 30f; // A6 하나로 밀 바구니 상한
+            _config.capCooldownDownPct = 20f; // A6 하나로 밀 바구니 상한
             var aug = NewAugments("V01");
             Assert.IsTrue(aug.HasEffect("A6"));
             aug.Select("A6");
@@ -315,21 +315,21 @@ namespace CatMergeTown.Tests
         {
             _config.capCooldownDownPct = 30f;
             var aug = NewAugments("V01");
-            aug.Select("F4"); // 15 (밀 바구니·공구 상자)
-            aug.Select("A6"); // 밀 바구니 45 ≥ 30
-            Assert.IsTrue(aug.HasEffect("F4"), "공구 상자 15 < 30");
+            aug.Select("F4"); // 10 (밀 바구니·공구 상자)
+            aug.Select("A6"); // 밀 바구니 30 ≥ 30
+            Assert.IsTrue(aug.HasEffect("F4"), "공구 상자 10 < 30");
 
             _db = Load(ReadTable("augments.csv").TrimEnd('\r', '\n') +
-                       "\nX4,V01,cooldown_down,tool_box,15,cooldown_down,4-6,시험용,공구 상자 쿨타임 -15%\n");
+                       "\nX4,V01,cooldown_down,tool_box,20,cooldown_down,4-6,시험용,공구 상자 쿨타임 -20%\n");
             var aug2 = NewAugments("V01");
             aug2.Select("A6");
             aug2.Select("X4");
-            // 공구 상자 15 + F4 15 = 30 → 모든 생산기 상한이 되는지는 F4 를 고른 뒤 확인
+            // 공구 상자 20 + F4 10 = 30 → 모든 생산기 상한이 되는지는 F4 를 고른 뒤 확인
             Assert.IsTrue(aug2.HasEffect("F4"));
             aug2.Select("F4");
-            // 12-06: "*" = 게임 전체 생산기 (과일 바구니·실타래 포함) → 그쪽은 아직 15 라 상한이 아니다
+            // 12-06: "*" = 게임 전체 생산기 (과일 바구니·실타래 포함) → 그쪽은 아직 10 이라 상한이 아니다
             Assert.IsTrue(aug2.HasEffect("F4"));
-            _config.capCooldownDownPct = 15f;
+            _config.capCooldownDownPct = 10f;
             Assert.IsFalse(aug2.HasEffect("F4"), "모든 생산기가 상한이면 효과 없음");
         }
 
@@ -338,9 +338,9 @@ namespace CatMergeTown.Tests
         {
             _config.capGoldUpPct = 50f;
             _db = Load(ReadTable("augments.csv").TrimEnd('\r', '\n') +
-                       "\nX5,V01,gold_up,*,20,gold_up,*,시험용,주문 골드 +20%\n");
+                       "\nX5,V01,gold_up,*,35,gold_up,*,시험용,주문 골드 +35%\n");
             var aug = NewAugments("V01");
-            aug.Select("A8"); // 30
+            aug.Select("A8"); // 15
             Assert.IsTrue(aug.HasEffect("F5"));
             aug.Select("X5"); // 50
             Assert.IsFalse(aug.HasEffect("F5"), "gold_up 합이 상한 50% 에 닿음");

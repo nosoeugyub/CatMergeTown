@@ -57,16 +57,23 @@ namespace CatMergeTown.Playtest
         /// <summary>초보가 필요 없는 생산을 할 확률 (빈칸이 넉넉할 때만).</summary>
         public double WastedTapChance = 0.25;
 
-        /// <summary>실력별 기본 설정: 초보 4초·보통 2.5초·고수 1.5초에 한 번 행동한다.</summary>
+        /// <summary>실력별 기본 설정: 초보 6초·보통 2.5초·고수 1.5초에 한 번 행동한다 (12-06: 초보는 화면을 읽고 머지 짝을 찾는 시간이 길다, 낭비 탭 35%).</summary>
         public static QaPlaySettings ForSkill(QaSkill skill, int seed = 1) => new QaPlaySettings
         {
             Skill = skill,
             Seed = seed,
-            ActionGameSec = skill == QaSkill.Beginner ? 4d : skill == QaSkill.Expert ? 1.5d : 2.5d,
+            ActionGameSec = skill == QaSkill.Beginner ? 6d : skill == QaSkill.Expert ? 1.5d : 2.5d,
+            WastedTapChance = skill == QaSkill.Beginner ? 0.35 : 0.25,
         };
 
         /// <summary>마을별 고를 증강 (화면 순서). 비었거나 없으면 증강 화면을 열지 않는다 (= 증강 없이 플레이).</summary>
         public Dictionary<string, List<string>> AugmentPicks = new Dictionary<string, List<string>>();
+
+        /// <summary>
+        /// 12-06 5단계: 증강 화면마다 후보 중 가장 좋아 보이는 증강을 고른다 (<see cref="QaGreedyAugments.Score"/>).
+        /// 얻은 증강은 다음 마을로 이어지고, 장착 칸이 차면 가장 약한 장착 증강과 바꾼다. AugmentPicks 보다 먼저.
+        /// </summary>
+        public bool GreedyAugments;
 
         public QaOrderPolicy OrderPolicy = QaOrderPolicy.LowestFirst;
 
@@ -185,6 +192,9 @@ namespace CatMergeTown.Playtest
         /// <summary>생산기 상태 (게임 전체 보드 것, 마을이 바뀌어도 이어진다).</summary>
         public MemoryGeneratorStateStore GeneratorStore { get; } = new MemoryGeneratorStateStore();
 
+        /// <summary>증강 보유·장착 (GreedyAugments 일 때 마을끼리 이어진다 — 게임과 같이 영구 보유).</summary>
+        public MemoryAugmentStateStore AugmentStore { get; } = new MemoryAugmentStateStore();
+
         public QaPlaythrough(GameDatabase db, TimeScaleConfig timeConfig)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -277,7 +287,7 @@ namespace CatMergeTown.Playtest
 
                 if (owner.Board == null) owner.Board = BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
-                _augments = new AugmentService(_db, villageId, new MemoryAugmentStateStore());
+                _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,
                     owner.GeneratorStore, _augments)
@@ -429,6 +439,11 @@ namespace CatMergeTown.Playtest
                 while (_triggers.HasPendingRequest && guard++ < 10)
                 {
                     if (!_triggers.TryGetCurrent(out var request)) return;
+                    if (_settings.GreedyAugments)
+                    {
+                        PickGreedy(request.Sequence);
+                        continue;
+                    }
                     int index = request.Sequence - 1;
                     if (index >= _picks.Count || string.IsNullOrEmpty(_picks[index])) return;
                     string pick = _picks[index];
@@ -448,6 +463,22 @@ namespace CatMergeTown.Playtest
                     var r = _triggers.Choose(pick);
                     if (r != AugmentSelectResult.Selected)
                         throw new InvalidOperationException($"{pick} 선택 실패: {r}");
+                }
+            }
+
+            private void PickGreedy(int sequence)
+            {
+                var shown = _triggers.OpenCurrent(new SeededRandom(_settings.Seed * 101 + sequence * 7 + _db.Villages.TakeWhile(v => v.VillageId != _villageId).Count() * 13));
+                if (shown.Count == 0) throw new InvalidOperationException($"{_villageId} 증강 화면 #{sequence}: 후보가 없다");
+                var best = shown.OrderByDescending(a => QaGreedyAugments.Score(_db, a, _gen)).First();
+                var r = _triggers.Choose(best.AugId);
+                if (r != AugmentSelectResult.Selected) throw new InvalidOperationException($"{best.AugId} 선택 실패: {r}");
+                if (!_augments.IsEquipped(best.AugId))
+                {
+                    // 칸이 찼다 → 지금 가장 약한 장착 증강보다 좋으면 바꾼다 (게임의 "바꿀 증강 고르기")
+                    var weakest = _augments.Equipped.OrderBy(a => QaGreedyAugments.Score(_db, a, _gen)).FirstOrDefault();
+                    if (weakest != null && QaGreedyAugments.Score(_db, best, _gen) > QaGreedyAugments.Score(_db, weakest, _gen))
+                        _augments.Equip(best.AugId, weakest.AugId);
                 }
             }
 
@@ -629,6 +660,35 @@ namespace CatMergeTown.Playtest
                         return false;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// 욕심쟁이 증강 점수 (12-06 5단계). 마을 시간을 얼마나 줄일지 대충 매긴 값 — 큰 것을 고른다.
+    /// 생산기가 아직 없으면(해금 후 적용) 절반만 친다.
+    /// </summary>
+    public static class QaGreedyAugments
+    {
+        public static float Score(GameDatabase db, AugmentRow a, GeneratorService gen)
+        {
+            if (a == null) return 0f;
+            float w;
+            switch (a.EffectType)
+            {
+                case EffectTypes.CooldownDown: w = 1.2f * a.Value; break;      // 쿨타임 대기가 가장 길다
+                case EffectTypes.CapacityUp: w = 6f * a.Value; break;
+                case EffectTypes.BonusOutput: w = 1.0f * a.Value; break;
+                case EffectTypes.GoldUp: w = 1.0f * a.Value; break;
+                case EffectTypes.MergeLuck: w = 1.5f * a.Value; break;
+                case EffectTypes.OrderDiscount: w = 20f * a.Value; break;
+                case EffectTypes.ReturnOnDeliver: w = 7f * a.Value; break;
+                case EffectTypes.ExtraRecipe: w = 15f * a.Value; break;
+                case EffectTypes.StageGoldUp: w = 0.3f * a.Value; break;
+                default: w = a.Value; break;
+            }
+            if (a.Target == AugmentRow.Wildcard) w *= 1.3f; // 모든 생산기·체인
+            if (!string.IsNullOrEmpty(a.RequiresGen) && gen != null && !gen.IsUnlocked(a.RequiresGen)) w *= 0.5f;
+            return w;
         }
     }
 }

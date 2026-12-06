@@ -43,12 +43,13 @@ namespace CatMergeTown.Data
         [Range(1, 3)] public int openOrdersMax = 3; // 12-05: 손님 최대 3명 (성엽님 요청)
 
         [Header("랜덤 주문 (12-06 4단계: 이야기 주문 뒤 빈자리를 주민 풀로 채운다)")]
-        [Tooltip("랜덤 주문 골드 = 기본 + 단계 점수(단계×개수 합) × 이 값")]
-        [Min(0)] public int randomOrderGoldBase = 5;
-        [Min(0)] public int randomOrderGoldPerPoint = 3;
+        [Tooltip("랜덤 주문 골드 = 기본 + 필요한 탭 수(개수 × 2^(단계-1) 합) × 이 값 (12-06 5단계: 단계가 오르면 드는 에너지만큼 골드도 오른다)")]
+        [Min(0)] public int randomOrderGoldBase = 6;
+        [Min(0)] public float randomOrderGoldPerTap = 3f;
 
-        [Tooltip("랜덤 주문 에너지 보상 = 기본 + 단계 점수 / 3")]
+        [Tooltip("랜덤 주문 에너지 보상 = 기본 + 필요한 탭 수 × 이 % (반올림)")]
         [Min(0)] public int randomOrderEnergyBase = 1;
+        [Range(0f, 100f)] public float randomOrderEnergyPerTapPct = 50f;
 
         [Tooltip("앞 마을 주민이 손님으로 랜덤 주문을 낼 확률 %")]
         [Range(0f, 100f)] public float randomOrderGuestPct = 25f;

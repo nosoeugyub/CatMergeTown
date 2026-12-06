@@ -117,9 +117,87 @@ namespace CatMergeTown.Tests
 
         // ───────── 12-05 실력별 봇 (초보·보통·고수) — 결과표는 Logs/BalanceSim/skill_bots.md ─────────
 
+        /// <summary>
+        /// 실력별 봇 시간 재기용: 게임에 실린 GameConfig.asset 값(에너지 최대·회복 등)과
+        /// 12-06 4단계 주민 랜덤 주문을 쓴다 (기본 GameConfig 는 코드 기본값이라 게임과 다르다).
+        /// </summary>
+        private void UseNpcOrders()
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/CatMergeTown/Data/GameConfig.asset");
+            Assert.IsNotNull(shipped, "GameConfig.asset");
+            _config = Object.Instantiate(shipped);
+            _cleanup.Add(_config);
+            _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
+            _db.NpcOrders = NpcOrderTable.FromCsv(_db, ReadTable("npc_pool.csv"), ReadTable("npc_lines.csv"));
+            CollectionAssert.IsEmpty(_db.NpcOrders.Issues, string.Join("\n", _db.NpcOrders.Issues));
+        }
+
+        private const int BalanceSeeds = 5;
+
+        /// <summary>실력·증강 여부별 마을마다 걸린 시간(게임 분) 평균. 모두 끝내야 한다.</summary>
+        private Dictionary<string, double> AverageVillageMinutes(QaSkill skill, bool greedy, List<QaVillageResult> all = null)
+        {
+            var sum = new Dictionary<string, double>();
+            for (int seed = 1; seed <= BalanceSeeds; seed++)
+            {
+                var s = QaPlaySettings.ForSkill(skill, seed);
+                s.GreedyAugments = greedy;
+                var run = new QaPlaythrough(_db, _time).PlayAllVillages(s);
+                foreach (var v in run.Villages)
+                {
+                    Assert.IsTrue(v.Completed, $"{skill} 증강{(greedy ? "O" : "X")} 시드 {seed} {v.VillageId} 막힘: {v.FailReason}");
+                    sum[v.VillageId] = (sum.TryGetValue(v.VillageId, out var t) ? t : 0d) + v.TotalGameSec / 60d / BalanceSeeds;
+                    all?.Add(v);
+                }
+            }
+            return sum;
+        }
+
+        // ───────── 12-06 5단계: 욕심쟁이 증강 봇 — 증강이 줄이는 시간 ≤ 30%, 마을 시간 목표 ─────────
+
+        [Test]
+        public void SkillBots_GreedyAugments_SaveAtMost30Pct_AndHitTimeTargets()
+        {
+            UseNpcOrders();
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+            var md = new System.Text.StringBuilder();
+            md.AppendLine("# 증강 효과 시뮬레이션 (욕심쟁이 증강 봇, 광고 없음, 시드 " + BalanceSeeds + "개 평균)");
+            md.AppendLine();
+            md.AppendLine("목표: 초보 20~30분 · 보통 10~15분 (마을 1개, 증강 없이) · 증강은 마을 시간을 최대 30% 줄인다.");
+            md.AppendLine();
+            md.AppendLine("| 봇 | 마을 | 증강 없이(분) | 증강 있게(분) | 줄어든 % | 고른 증강 |");
+            md.AppendLine("|---|---|---|---|---|---|");
+            var problems = new List<string>();
+            foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert })
+            {
+                var plain = AverageVillageMinutes(skill, false);
+                var greedyRuns = new List<QaVillageResult>();
+                var aug = AverageVillageMinutes(skill, true, greedyRuns);
+                foreach (var vid in plain.Keys)
+                {
+                    double cut = plain[vid] > 0 ? (plain[vid] - aug[vid]) / plain[vid] * 100d : 0d;
+                    var picks = greedyRuns.Where(v => v.VillageId == vid).SelectMany(v => v.SelectedAugments).GroupBy(a => a)
+                        .OrderByDescending(g => g.Count()).Select(g => $"{g.Key}×{g.Count()}");
+                    string line = $"| {names[skill]} | {vid} | {plain[vid]:0.0} | {aug[vid]:0.0} | {cut:0} | {string.Join(" ", picks)} |";
+                    md.AppendLine(line);
+                    Report(line);
+                    if (cut > 30d) problems.Add($"{names[skill]} {vid}: 증강이 {cut:0}% 줄였다 (최대 30%)");
+                    if (skill == QaSkill.Beginner && (plain[vid] < (vid == "V01" ? 15d : 20d) || plain[vid] > 30d)) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (목표 20~30)");
+                    if (skill == QaSkill.Normal && (plain[vid] < 10d || plain[vid] > 15d)) problems.Add($"보통 {vid} {plain[vid]:0.0}분 (목표 10~15)");
+                }
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "greedy_augments.md"), md.ToString());
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
         [Test]
         public void SkillBots_BeginnerNormalExpert_AllComplete_AndExpertIsFastest()
         {
+            UseNpcOrders();
             const int seeds = 5;
             var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
             var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };

@@ -115,7 +115,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Draw_ExcludesCapped()
         {
-            _config.capCooldownDownPct = 30f; // A6(30) 하나로 밀 바구니 상한
+            _config.capCooldownDownPct = 20f; // A6(20) 하나로 밀 바구니 상한
             _db = Load(ReadTable("augments.csv").TrimEnd('\r', '\n') +
                        "\nX6,V01,cooldown_down,wheat_basket,10,cooldown_down,1-6,시험용,밀 바구니 쿨타임 -10%\n");
             var aug = NewAugments("V01");

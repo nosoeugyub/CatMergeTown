@@ -110,7 +110,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentTriggerKind.SpecialRepair, db.GetVillage("V02").AugmentThresholds[0].Kind); // 12-06: 입장 증강 삭제
 
             var a1 = db.GetAugment("A1");
-            Assert.AreEqual(25f, a1.Value);
+            Assert.AreEqual(20f, a1.Value, "12-06 5단계: 25 → 20");
             Assert.AreEqual(AugmentBranch.Efficiency, a1.Branch);
             Assert.IsTrue(a1.AllOrdersValid, "12-06: 증강은 주문 번호가 아니라 체인 기준");
             Assert.AreEqual(AugmentBranch.Speed, db.GetAugment("A6").Branch);

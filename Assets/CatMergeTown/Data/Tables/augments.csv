@@ -1,22 +1,22 @@
 aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
-A1,V01,bonus_output,wheat_basket,25,bonus_output,*,갓 구운 밀,밀 바구니 25% 확률로 밀가루,
+A1,V01,bonus_output,wheat_basket,20,bonus_output,*,갓 구운 밀,밀 바구니 20% 확률로 밀가루,
 A2,V01,extra_recipe,tool_box>A,1,extra_recipe,*,목수 친구,공구 상자가 밀도 낸다 (보조 레시피),tool_box
 A3,V01,order_discount,B:2,1,,*,넉넉한 목재,모든 주문의 판자 요구 -1 (최소 1),tool_box
 A4,V01,return_on_deliver,B,2,,*,재활용 나무,목재가 들어간 주문 납품 시 나뭇가지 2개,tool_box
 A5,V01,merge_luck,A,10,merge_luck,*,빵집 비법,빵 체인 머지 10% 확률 +1단계,
-A6,V01,cooldown_down,wheat_basket,30,cooldown_down,*,부지런한 밀밭,밀 바구니 쿨타임 -30%,
-A7,V01,capacity_up,tool_box,4,capacity_up,*,큰 공구 상자,공구 상자 충전량 +4,tool_box
-A8,V01,gold_up,*,30,gold_up,*,단골 손님,주문 골드 +30%,
-B1,V02,bonus_output,fruit_basket,25,bonus_output,*,잘 익은 사과,과일 바구니 25% 확률로 사과 주스,fruit_basket
+A6,V01,cooldown_down,wheat_basket,20,cooldown_down,*,부지런한 밀밭,밀 바구니 쿨타임 -20%,
+A7,V01,capacity_up,tool_box,2,capacity_up,*,큰 공구 상자,공구 상자 충전량 +2,tool_box
+A8,V01,gold_up,*,15,gold_up,*,단골 손님,주문 골드 +15%,
+B1,V02,bonus_output,fruit_basket,20,bonus_output,*,잘 익은 사과,과일 바구니 20% 확률로 사과 주스,fruit_basket
 B2,V02,extra_recipe,yarn>C,1,extra_recipe,*,과수원 실,실타래가 사과도 낸다,yarn
 B3,V02,order_discount,D:2,1,,*,자투리 천,모든 주문의 천 조각 요구 -1 (최소 1),yarn
 B4,V02,return_on_deliver,C,2,,*,과일 나눔,과일이 들어간 주문 납품 시 사과 2개,fruit_basket
 B5,V02,merge_luck,D,10,merge_luck,*,바느질 솜씨,천 체인 머지 10% 확률 +1단계,yarn
-B6,V02,cooldown_down,yarn,30,cooldown_down,*,튼튼한 실패,실타래 쿨타임 -30%,yarn
-B7,V02,capacity_up,fruit_basket,4,capacity_up,*,넉넉한 바구니,과일 바구니 충전량 +4,fruit_basket
+B6,V02,cooldown_down,yarn,20,cooldown_down,*,튼튼한 실패,실타래 쿨타임 -20%,yarn
+B7,V02,capacity_up,fruit_basket,2,capacity_up,*,넉넉한 바구니,과일 바구니 충전량 +2,fruit_basket
 B8,V02,stage_gold_up,*,50,,*,잔치 준비,마을 완료 골드 +50%,
 F1,fallback,merge_luck,*,5,merge_luck,*,행운의 손,모든 체인 머지 5% 확률 +1단계,
 F2,fallback,bonus_output,*,10,bonus_output,*,행운의 바구니,모든 생산기 10% 확률로 2단계,
 F3,fallback,return_on_deliver,most_used,1,,*,덤 주는 주민,납품마다 가장 많이 쓴 체인의 1단계 1개,
-F4,fallback,cooldown_down,*,15,cooldown_down,*,근면한 하루,모든 생산기 쿨타임 -15%,
-F5,fallback,gold_up,*,15,gold_up,*,상인의 감,주문 골드 +15%,
+F4,fallback,cooldown_down,*,10,cooldown_down,*,근면한 하루,모든 생산기 쿨타임 -10%,
+F5,fallback,gold_up,*,10,gold_up,*,상인의 감,주문 골드 +10%,

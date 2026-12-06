@@ -12,7 +12,7 @@ namespace CatMergeTown.Orders
     /// - 같은 주민이 연달아 주문하지 않고, 이미 주문이 열려 있는 주민은 되도록 빼고 고른다.
     /// - 체인: 주민이 좋아하는 체인 중 지금 만들 수 있는 것 (없으면 만들 수 있는 아무 체인).
     /// - 단계: villages.csv random_tiers 범위. 랜덤 주문을 많이 할수록 높은 단계가 섞인다.
-    /// - 보상: GameConfig randomOrderGold* · randomOrderEnergyBase.
+    /// - 보상: 필요한 탭 수 기준 (GameConfig randomOrderGold* · randomOrderEnergy*).
     /// </summary>
     public sealed class RandomOrderMaker
     {
@@ -76,9 +76,7 @@ namespace CatMergeTown.Orders
                 req.Add(new ItemCount(new ItemRef(chain2, ClampTier(chain2, min + Random.Next(2))), 1));
             }
 
-            int points = req.Sum(r => r.Item.Tier * r.Count);
-            int gold = (cfg != null ? cfg.randomOrderGoldBase : 5) + (cfg != null ? cfg.randomOrderGoldPerPoint : 3) * points;
-            int energy = (cfg != null ? cfg.randomOrderEnergyBase : 1) + points / 3;
+            Reward(cfg, req, out int gold, out int energy);
 
             var order = new OrderRow
             {
@@ -93,6 +91,17 @@ namespace CatMergeTown.Orders
             };
             FillLines(table, order);
             return order;
+        }
+
+        /// <summary>필요한 탭 수 = 1단계로 환산한 개수 (개수 × 2^(단계-1) 합).</summary>
+        public static int TapsFor(IEnumerable<ItemCount> req) => req.Sum(r => r.Count * (1 << Math.Max(0, r.Item.Tier - 1)));
+
+        /// <summary>보상: 골드 = 기본 + 탭 수 × randomOrderGoldPerTap, 에너지 = 기본 + 탭 수 × randomOrderEnergyPerTapPct %.</summary>
+        public static void Reward(GameConfig cfg, IEnumerable<ItemCount> req, out int gold, out int energy)
+        {
+            int taps = TapsFor(req);
+            gold = (cfg != null ? cfg.randomOrderGoldBase : 4) + (int)Math.Round(taps * (cfg != null ? cfg.randomOrderGoldPerTap : 2f));
+            energy = (cfg != null ? cfg.randomOrderEnergyBase : 1) + (int)Math.Round(taps * (cfg != null ? cfg.randomOrderEnergyPerTapPct : 40f) / 100f);
         }
 
         private NpcPoolRow PickNpc(NpcOrderTable table, string lastNpc, ICollection<string> busyNpcs)

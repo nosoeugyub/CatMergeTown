@@ -1,5 +1,5 @@
 gen_id,chain_id,capacity,cooldown_sec,name,sprite
-wheat_basket,A,10,180,밀 바구니,gen_A_밀바구니
-tool_box,B,10,180,공구 상자,gen_B_공구상자
-fruit_basket,C,10,180,과일 바구니,gen_C_과일바구니
-yarn,D,10,180,실타래,gen_D_실타래
+wheat_basket,A,10,150,밀 바구니,gen_A_밀바구니
+tool_box,B,10,150,공구 상자,gen_B_공구상자
+fruit_basket,C,10,150,과일 바구니,gen_C_과일바구니
+yarn,D,10,150,실타래,gen_D_실타래

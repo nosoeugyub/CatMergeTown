@@ -90,10 +90,10 @@ namespace CatMergeTown.Tests
         // ───────── A1 bonus_output ─────────
 
         [Test]
-        public void A1_WheatBasket_FlourRatio_25Percent()
+        public void A1_WheatBasket_FlourRatio_20Percent()
         {
             var gen = NewGenerators(NewAugments("A1"), out _, Seed);
-            Assert.AreEqual(25f, ((IGeneratorOutputModifiers)gen.OutputModifiers).GetBonusOutputPct(WheatBasket));
+            Assert.AreEqual(20f, ((IGeneratorOutputModifiers)gen.OutputModifiers).GetBonusOutputPct(WheatBasket));
 
             int flour = 0;
             for (int i = 0; i < Runs; i++)
@@ -103,7 +103,7 @@ namespace CatMergeTown.Tests
                 else Assert.AreEqual(Wheat, item);
             }
             double ratio = (double)flour / Runs;
-            Assert.That(ratio, Is.InRange(0.24, 0.26), $"밀가루 비율 {ratio:P2}");
+            Assert.That(ratio, Is.InRange(0.19, 0.21), $"밀가루 비율 {ratio:P2}");
         }
 
         [Test]
@@ -127,9 +127,9 @@ namespace CatMergeTown.Tests
         [Test]
         public void BonusOutput_CappedAt50PercentPerGenerator()
         {
-            // A1 25 + F2 10 = 35 (상한 미만)
+            // A1 20 + F2 10 = 30 (상한 미만)
             var aug = NewAugments("A1", "F2");
-            Assert.AreEqual(35f, aug.GetBonusOutputPct(WheatBasket), 1e-4f);
+            Assert.AreEqual(30f, aug.GetBonusOutputPct(WheatBasket), 1e-4f);
             Assert.AreEqual(10f, aug.GetBonusOutputPct(ToolBox), 1e-4f);
 
             // 상한 확인: 40% 증강 두 개 → 50

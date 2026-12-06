@@ -86,12 +86,12 @@ namespace CatMergeTown.Tests
         // ───────── 데이터 ─────────
 
         [Test]
-        public void Data_Generators_Capacity10_Cooldown180()
+        public void Data_Generators_Capacity10_Cooldown150()
         {
             foreach (var g in _db.Generators)
             {
                 Assert.AreEqual(10, _db.GetCapacity(g), g.GenId);
-                Assert.AreEqual(180, _db.GetCooldownSec(g), g.GenId);
+                Assert.AreEqual(150, _db.GetCooldownSec(g), g.GenId, "12-06 5단계: 180 → 150초");
             }
             Assert.AreEqual(ToolBox, _db.Homes.Get(Village1, "carp").GenId, "12-04: 공구 상자는 섬 홈 목공소를 고치면 생긴다");
             Assert.IsTrue(_db.GetOrders(Village1).All(o => string.IsNullOrEmpty(o.UnlockGen)), "주문으로 여는 생산기 없음");
@@ -195,20 +195,20 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(shortage);
         }
 
-        // ───────── 완료 기준 4: 10회 → 쿨타임, 180초(배율 1) 뒤 10 ─────────
+        // ───────── 완료 기준 4: 10회 → 쿨타임, 150초(배율 1) 뒤 10 (12-06 5단계: 180 → 150) ─────────
 
         [Test]
-        public void TenProductions_EnterCooldown_RefillAfter180Sec()
+        public void TenProductions_EnterCooldown_RefillAfter150Sec()
         {
             for (int i = 0; i < 10; i++)
                 Assert.AreEqual(ProduceResult.Produced, _gen.Tap(WheatBasket), $"{i + 1}회");
 
             Assert.AreEqual(0, _gen.GetRemaining(WheatBasket));
             Assert.IsTrue(_gen.IsCoolingDown(WheatBasket));
-            Assert.AreEqual(180d, _gen.GetCooldownRemainingSec(WheatBasket), 1e-6);
-            Assert.AreEqual(10, _energy.Current); // 20 - 10 (180초 이전엔 회복 반영 전 확인)
+            Assert.AreEqual(150d, _gen.GetCooldownRemainingSec(WheatBasket), 1e-6);
+            Assert.AreEqual(10, _energy.Current); // 20 - 10 (150초 이전엔 회복 반영 전 확인)
 
-            _clock.Advance(179);
+            _clock.Advance(149);
             Assert.IsTrue(_gen.IsCoolingDown(WheatBasket));
             Assert.AreEqual(0, _gen.GetRemaining(WheatBasket));
             Assert.AreEqual(1d, _gen.GetCooldownRemainingSec(WheatBasket), 1e-6);
@@ -221,7 +221,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Cooldown_ScaledTime_10x_FinishesIn18RealSeconds()
+        public void Cooldown_ScaledTime_10x_FinishesIn15RealSeconds()
         {
             var timeStore = new MemoryTimeStateStore();
             var devTime = new GameTimeService(_timeConfig, true, _clock, timeStore);
@@ -231,9 +231,9 @@ namespace CatMergeTown.Tests
 
             for (int i = 0; i < 10; i++) _gen.Tap(WheatBasket);
             Assert.IsTrue(_gen.IsCoolingDown(WheatBasket));
-            _clock.Advance(17.9);
+            _clock.Advance(14.9);
             Assert.IsTrue(_gen.IsCoolingDown(WheatBasket));
-            _clock.Advance(0.5); // 18.4초 × 10 = 184 게임 초 (부동소수 경계를 피한다)
+            _clock.Advance(0.5); // 15.4초 × 10 = 154 게임 초 (부동소수 경계를 피한다)
             Assert.AreEqual(10, _gen.GetRemaining(WheatBasket));
         }
 
@@ -253,7 +253,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(ProduceResult.Cooldown, _gen.Tap(WheatBasket));
             Assert.IsTrue(info.HasValue);
             Assert.AreEqual(WheatBasket, info.Value.GenId);
-            Assert.AreEqual(120d, info.Value.RemainingSec, 1e-6);
+            Assert.AreEqual(90d, info.Value.RemainingSec, 1e-6);
             Assert.IsTrue(info.Value.ShowAdButton);
             Assert.AreEqual(energy, _energy.Current);
             Assert.AreEqual(pieces, _board.Pieces().Count());

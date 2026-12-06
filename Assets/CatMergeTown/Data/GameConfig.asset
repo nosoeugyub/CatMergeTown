@@ -18,7 +18,7 @@ MonoBehaviour:
   energyRegenSec: 90
   energyStartFirst: 20
   genCapacity: 10
-  genCooldownSec: 180
+  genCooldownSec: 150
   villageInventoryBase: 4
   openOrdersMax: 3
   rerollPerVillage: 1

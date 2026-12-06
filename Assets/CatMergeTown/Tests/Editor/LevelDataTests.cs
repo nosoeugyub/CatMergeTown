@@ -86,9 +86,9 @@ namespace CatMergeTown.Tests
                 Assert.IsNotNull(gen, gens[kv.Key].id);
                 Assert.AreEqual(kv.Key, gen.ChainId);
                 Assert.AreEqual(gens[kv.Key].name, gen.Name);
-                // M3 / §3: 생산량 10, 쿨타임 180초
+                // M3 / §3: 생산량 10, 쿨타임 150초 (12-06 5단계: 180 → 150)
                 Assert.AreEqual(10, db.GetCapacity(gen));
-                Assert.AreEqual(180, db.GetCooldownSec(gen));
+                Assert.AreEqual(150, db.GetCooldownSec(gen));
             }
         }
 
@@ -222,27 +222,27 @@ namespace CatMergeTown.Tests
 
         private static readonly (string id, string pool, string effect, string target, float value, string valid)[] ExpectedAugments =
         {
-            ("A1", "V01", "bonus_output", "wheat_basket", 25, "*"),
+            ("A1", "V01", "bonus_output", "wheat_basket", 20, "*"), // 12-06 5단계: 증강이 마을 시간을 30% 넘게 줄이지 않게 낮춤
             ("A2", "V01", "extra_recipe", "tool_box>A", 1, "*"),
             ("A3", "V01", "order_discount", "B:2", 1, "*"),
             ("A4", "V01", "return_on_deliver", "B", 2, "*"),
             ("A5", "V01", "merge_luck", "A", 10, "*"),
-            ("A6", "V01", "cooldown_down", "wheat_basket", 30, "*"),
-            ("A7", "V01", "capacity_up", "tool_box", 4, "*"),
-            ("A8", "V01", "gold_up", "*", 30, "*"),
-            ("B1", "V02", "bonus_output", "fruit_basket", 25, "*"),
+            ("A6", "V01", "cooldown_down", "wheat_basket", 20, "*"),
+            ("A7", "V01", "capacity_up", "tool_box", 2, "*"),
+            ("A8", "V01", "gold_up", "*", 15, "*"),
+            ("B1", "V02", "bonus_output", "fruit_basket", 20, "*"),
             ("B2", "V02", "extra_recipe", "yarn>C", 1, "*"),
             ("B3", "V02", "order_discount", "D:2", 1, "*"),
             ("B4", "V02", "return_on_deliver", "C", 2, "*"),
             ("B5", "V02", "merge_luck", "D", 10, "*"),
-            ("B6", "V02", "cooldown_down", "yarn", 30, "*"),
-            ("B7", "V02", "capacity_up", "fruit_basket", 4, "*"),
+            ("B6", "V02", "cooldown_down", "yarn", 20, "*"),
+            ("B7", "V02", "capacity_up", "fruit_basket", 2, "*"),
             ("B8", "V02", "stage_gold_up", "*", 50, "*"),
             ("F1", "fallback", "merge_luck", "*", 5, "*"),
             ("F2", "fallback", "bonus_output", "*", 10, "*"),
             ("F3", "fallback", "return_on_deliver", "most_used", 1, "*"),
-            ("F4", "fallback", "cooldown_down", "*", 15, "*"),
-            ("F5", "fallback", "gold_up", "*", 15, "*"),
+            ("F4", "fallback", "cooldown_down", "*", 10, "*"),
+            ("F5", "fallback", "gold_up", "*", 10, "*"),
         };
 
         private static List<int> ExpandOrders(string valid)
@@ -318,7 +318,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(90, c.energyRegenSec, "12-05 실력별 봇: 초보 에너지 대기 10분 이하 → 2분 → 1분 30초");
             Assert.AreEqual(20, c.energyStartFirst);
             Assert.AreEqual(10, c.genCapacity);
-            Assert.AreEqual(180, c.genCooldownSec);
+            Assert.AreEqual(150, c.genCooldownSec, "12-06 5단계 실력별 봇");
             Assert.AreEqual(4, c.villageInventoryBase);
             Assert.AreEqual(3, c.openOrdersMax); // 12-05: 손님 최대 3명
             Assert.AreEqual(1, c.rerollPerVillage);
