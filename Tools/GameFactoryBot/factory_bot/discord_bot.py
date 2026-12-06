@@ -24,7 +24,7 @@ from . import usage
 from .pipeline import (
     build_baseline_report, build_review_report, format_task, run_edit, run_review, run_task_planning, unified_diff,
 )
-from . import art, art_feedback, build, devpipe, gitcare, schedule
+from . import art, art_feedback, build, devpipe, gitcare, qa, schedule
 from .settings import BOT_ROOT, CONFIG_DIR, DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
 from .store import TASK_STATUSES, Store, now_iso
 from .usage import set_job
@@ -369,6 +369,15 @@ class FactoryBot(discord.Client):
                 raise BusyError("이미 빌드가 진행 중입니다.", "끝나면 다시 요청하세요 (Jenkins 는 한 번에 하나씩 빌드).")
             await interaction.response.send_message(f"🏗️ AOS 빌드를 Jenkins 에 요청합니다 → 진행 상황은 빌드 채널(`#빌드`, 없으면 `#개발-작업`)에서")
             self._spawn(self._build_job(브랜치 or "", 종류 or "dev", 형식 or "apk", interaction.user.mention), "build")
+
+        @tree.command(name="점검", description="🔍 자동 점검: 테스트 전체 + 전체 플레이(TC 항목·캡처)를 돌려 결과를 올립니다 (AI 사용 없음, 비용 0)")
+        @app_commands.describe(브랜치="점검할 브랜치 (비우면 main)")
+        async def qa_cmd(interaction: discord.Interaction, 브랜치: str | None = None) -> None:
+            self._guard(interaction, needs_permission=True)
+            if any(j.get_name() == "qa" for j in self._bg):
+                raise BusyError("이미 자동 점검이 진행 중입니다.", "끝나면 결과가 올라옵니다.")
+            await interaction.response.send_message("🔍 자동 점검을 시작합니다 → 결과는 `#qa` 채널(없으면 `#빌드`)에 올라옵니다 (20~40분).")
+            self._spawn(self._qa_job(브랜치 or "main", interaction.user.mention), "qa")
 
         @tree.command(name="빌드설정", description="🏗️ 빌드에 쓸 깃 저장소·브랜치·Jenkins 자격 증명 ID·복사 폴더 (비우면 현재 설정 보기)")
         @app_commands.describe(깃주소="깃 저장소 주소 (예: https://github.com/계정/저장소.git)", 브랜치="기본 브랜치",
@@ -1027,6 +1036,10 @@ class FactoryBot(discord.Client):
                     if req.get("cmd") == "build_report":
                         self._spawn(self._build_report_job(int(req["number"])), "build-report")
                         continue
+                    if req.get("cmd") == "qa":
+                        if not any(j.get_name() == "qa" for j in self._bg):
+                            self._spawn(self._qa_job(req.get("branch") or "main", req.get("by", "콘솔")), "qa")
+                        continue
                     if req.get("cmd") == "build":
                         self._spawn(self._build_job(req.get("branch", ""), req.get("flavor", "dev"), req.get("format", "apk"),
                                                     req.get("by", "콘솔")), "build")
@@ -1552,11 +1565,52 @@ class FactoryBot(discord.Client):
 
             r = await build.run_build(cfg, branch=br, flavor=flavor, fmt=fmt, by=who, on_started=started)
             await self._build_publish(ch, cfg, r)
+            # 빌드 성공 → 같은 브랜치 자동 점검 (AI 없음). config/ai.yaml qa.after_build 로 끈다.
+            try:
+                if r.ok and qa.load_config(self.settings.ai, BOT_ROOT).after_build and not any(j.get_name() == "qa" for j in self._bg):
+                    self._spawn(self._qa_job(br, f"빌드 #{r.number} 뒤 자동"), "qa")
+            except NotConfiguredError:
+                pass
         except FactoryError as e:
             await ch.send(f"❌ **빌드 요청 실패** ({who})\n{e.to_discord()}")
         except Exception as e:  # noqa: BLE001
             log.exception("빌드 오류")
             await ch.send(f"❌ **빌드 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
+
+    # ───────────── 🔍 자동 점검 (AI 없음) ─────────────
+    async def _qa_channel(self, name: str) -> discord.abc.Messageable:
+        for g in self.guilds:
+            ch = discord.utils.get(g.text_channels, name=name)
+            if ch:
+                return ch
+        return await self._build_channel()
+
+    async def _qa_job(self, branch: str, who: str) -> None:
+        try:
+            cfg = qa.load_config(self.settings.ai, BOT_ROOT)
+        except NotConfiguredError as e:
+            ch = await self._build_channel()
+            await ch.send(f"❌ **자동 점검 설정 오류**" + chr(10) + e.to_discord())
+            return
+        ch = await self._qa_channel(cfg.channel_name)
+        await ch.send(f"🔍 **자동 점검 시작** ({who}) — `{branch}` 최신 커밋: 테스트 전체 → 전체 플레이 (처음 한 번은 Unity 가 에셋을 가져오느라 오래 걸림)")
+
+        async def progress(msg: str) -> None:
+            await ch.send(msg)
+
+        try:
+            r = await qa.run_all(cfg, branch, progress)
+            await send_long(ch, qa.report(r))
+            files = []
+            if r.result_md and r.result_md.exists():
+                files.append(discord.File(str(r.result_md), filename="fullplay_result.md"))
+            sheets = await asyncio.to_thread(qa.contact_sheets, r.captures, cfg.logs_dir)
+            files += [discord.File(str(p), filename=p.name) for p in sheets[:9]]
+            if files:
+                await ch.send(files=files)
+        except Exception as e:  # noqa: BLE001
+            log.exception("자동 점검 오류")
+            await ch.send(f"❌ **자동 점검 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── 🎨 아트 피드백 정리 (OpenAI) ─────────────
     async def _art_feedback_job(self, user: discord.abc.User, recent: int | None, n_images: int | None) -> None:

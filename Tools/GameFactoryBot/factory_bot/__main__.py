@@ -255,6 +255,17 @@ def main(argv: list[str]) -> int:
             (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
             print("빌드 요청을 넣었습니다:", req)
             return 0
+        if cmd == "qa":
+            # python -m factory_bot qa [브랜치]  — 실행 중인 봇에게 자동 점검 요청 (AI 없음)
+            import json
+            import uuid
+
+            req = {"cmd": "qa", "branch": argv[1] if len(argv) > 1 else "main", "by": "콘솔"}
+            inbox = settings.data_dir / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            print("자동 점검 요청을 넣었습니다:", req)
+            return 0
         if cmd in ("restart", "schedule", "art", "gitcare"):
             # python -m factory_bot restart | schedule | art <세트이름>
             import json

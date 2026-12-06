@@ -111,6 +111,14 @@ dev:
   run_tests: true            # EditMode 테스트 실행
   check_criteria: true       # 컨펌 후 완료 기준 점검 (Claude Code, 요금제 사용)
 
+# ── 🔍 자동 점검 (AI 없음, 비용 0) — Discord /점검, 빌드 성공 뒤 자동 ──
+qa:
+  after_build: true          # /빌드 성공하면 같은 브랜치를 자동 점검
+  run_tests: true            # EditMode 테스트 전체
+  tests_timeout_sec: 3600
+  fullplay_timeout_sec: 3600
+  channel_name: qa           # 결과 올릴 채널 (없으면 #빌드)
+
 # ── 🏗️ 빌드 (Jenkins) — Discord /빌드, /빌드설정 ──
 # 깃 주소·브랜치·자격 증명 ID·복사 폴더는 Discord `/빌드설정` 으로 바꾸면 data/build.json 에 저장되어 여기보다 우선한다.
 build:
