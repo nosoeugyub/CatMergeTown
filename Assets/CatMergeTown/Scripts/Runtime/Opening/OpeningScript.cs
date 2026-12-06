@@ -142,8 +142,8 @@ namespace CatMergeTown.Opening
         [Serializable]
         public sealed class Playback
         {
-            [Tooltip("화면 탭으로 다음 줄·컷으로 넘길지. 끄면 컷 길이대로 자동 재생만 한다 (결정 전 기본: 끔)")]
-            public bool tapAdvances;
+            [Tooltip("화면 탭으로 다음 줄·컷으로 넘길지. 끄면 컷 길이대로 자동 재생만 한다 (12-06 성엽님: 터치로 넘김 = 기본 켬)")]
+            public bool tapAdvances = true;
 
             [Tooltip("Fade·Dissolve 전환 길이(초). 컷 길이보다 길면 컷 길이로 줄인다")]
             [Min(0f)] public float transitionSec = 1f;

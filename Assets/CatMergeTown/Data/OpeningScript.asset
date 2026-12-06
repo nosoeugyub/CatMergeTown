@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scriptVersion: 6
   playback:
-    tapAdvances: 0
+    tapAdvances: 1
     transitionSec: 1
     shakeFrequency: 18
     rainDropCount: 70

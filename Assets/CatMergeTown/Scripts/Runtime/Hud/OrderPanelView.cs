@@ -98,6 +98,9 @@ namespace CatMergeTown.Hud
         /// <summary>마지막으로 그린 내용.</summary>
         public List<OrderCardView> Shown { get; private set; } = new List<OrderCardView>();
 
+        /// <summary>카드 자리별 주문 번호 (0 = 빈자리). 납품한 자리에 새 주문이 들어가 다른 카드가 움직이지 않게 (12-06).</summary>
+        private int[] _slots;
+
         public void SetArt(Sprite card, Sprite slot, Sprite deliver, Sprite disabled)
         {
             cardSprite = card;
@@ -109,6 +112,7 @@ namespace CatMergeTown.Hud
         /// <summary>주문·보드에 연결한다. npcName 은 npc_id → 표시 이름 (없으면 npc_id 그대로).</summary>
         public void Bind(OrderService orders, BoardModel board, GameDatabase db, Func<string, string> npcName = null)
         {
+            if (_orders != orders) _slots = null; // 다른 마을 주문 → 자리 새로
             Unbind();
             _orders = orders;
             _board = board;
@@ -174,7 +178,8 @@ namespace CatMergeTown.Hud
         {
             int max = _orders != null ? _orders.Progress.OpenOrdersMax : 0;
             EnsureCards(max);
-            Shown = OrderPanelModel.Build(_orders);
+            if (_slots == null || _slots.Length != max) _slots = new int[max];
+            Shown = OrderPanelModel.KeepSlots(OrderPanelModel.Build(_orders), _slots); // 12-06: 카드 자리 고정
 
             for (int i = 0; i < _cards.Count; i++)
             {

@@ -211,6 +211,32 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(ctrl.CooldownAdAvailable());
         }
 
+        [Test]
+        public void CooldownToast_ClosesWhenAnotherPieceSelected_OrDragStarts()
+        {
+            // 12-06: "충전 중" 안내가 떠 있을 때 다른 조각을 누르거나, 그 생산기(아무 조각)를 끌기 시작하면 닫힌다
+            var go = new GameObject("Board", typeof(RectTransform));
+            _cleanup.Add(go);
+            var view = go.AddComponent<BoardView>();
+            var ctrl = go.AddComponent<BoardGeneratorController>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(BoardGeneratorController).GetMethod("Awake", flags).Invoke(ctrl, null); // EditMode: 직접 부른다
+            typeof(BoardGeneratorController).GetMethod("OnEnable", flags).Invoke(ctrl, null);
+            void ShowCooldown() => typeof(BoardGeneratorController).GetMethod("OnCooldownTapped", flags)
+                .Invoke(ctrl, new object[] { new GeneratorCooldownInfo(WheatBasket, 90, true) });
+            void Raise(string evt) => ((System.MulticastDelegate)typeof(BoardView).GetField(evt, flags).GetValue(view))
+                ?.DynamicInvoke(BoardPiece.CreateItem(new ItemRef("A", 1)));
+
+            ShowCooldown();
+            Assert.IsTrue(ctrl.IsToastVisible, "충전 중 안내");
+            Raise("PieceClicked");
+            Assert.IsFalse(ctrl.IsToastVisible, "다른 조각 선택 → 닫힘");
+
+            ShowCooldown();
+            Raise("PieceDragStarted");
+            Assert.IsFalse(ctrl.IsToastVisible, "끌기 시작 → 닫힘");
+        }
+
         // ───────── 완료 기준 2: 에너지 광고 +5, 상한 5 를 넘어도 유지 ─────────
 
         [Test]

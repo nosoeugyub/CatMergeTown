@@ -334,7 +334,9 @@ namespace CatMergeTown.Editor
 
             var hint = Lobby.GetComponent<HomeRestoreHint>();
             for (int i = 0; i < 30 && !hint.IsBubbleShown; i++) { yield return Pass(); yield return Wait(0.3f); }
-            if (Check("TC-15", hint.IsBubbleShown || ctl.Gold.Amount < 20, $"고칠 골드({ctl.Gold.Amount})가 모이면 [홈] 안내 말풍선 (지붕 20)")) { yield return Wait(0.5f); Snap("보드_홈안내말풍선"); }
+            var frg = Lobby.GetComponent<FirstRepairGuide>();
+            for (int i = 0; i < 10 && !hint.IsBubbleShown && !frg.IsVisible && ctl.Gold.Amount >= 20; i++) { yield return Pass(); yield return Wait(0.3f); }
+            if (Check("TC-15", hint.IsBubbleShown || frg.IsVisible || ctl.Gold.Amount < 20, $"고칠 골드({ctl.Gold.Amount})가 모이면 [홈] 안내 말풍선 (지붕 20)")) { yield return Wait(0.5f); Snap("보드_홈안내말풍선"); }
 
             // TC-05 주문 진행 (주문 3개까지)
             yield return PlayOrders(3, 400f);
@@ -381,6 +383,9 @@ namespace CatMergeTown.Editor
             yield return Wait(0.5f);
             Check("TC-15", hint.IsBadgeShown, "[홈] 버튼에 ! 표시");
             Snap("보드_홈안내표시");
+            // TC-18 (12-06) 튜토리얼 연장: 첫 건물 복구까지 손가락 안내
+            Check("TC-18", frg.Phase == FirstRepairPhase.PressHome, $"골드가 모이면 [홈] 을 가리킨다 ({frg.Phase})");
+            Snap("첫복구_홈");
 
             // TC-08 [홈] → 복구 과제 → TC-09 [머지]
             var home = ButtonNamed("HomeButton");
@@ -389,8 +394,11 @@ namespace CatMergeTown.Editor
             yield return WaitUntil(() => Lobby.IsShown, 3f);
             Require("TC-08", _ok, "[홈] → 섬 홈");
             yield return Wait(0.8f);
-            Snap("섬홈_과제");
             var quest = Lobby.GetComponent<LobbyQuestLayer>();
+            frg.Refresh();
+            yield return Wait(0.3f);
+            Snap("섬홈_과제");
+            Check("TC-18", frg.Phase == FirstRepairPhase.PressBubble && quest.IsRedDotShown("roof"), $"섬 홈: 빵집 말풍선을 가리키고 빨간 점 ({frg.Phase})");
             string vid = Lobby.CurrentVillageId;
             var task = Lobby.Layout.GetHome(vid).tasks.First(t => t.taskId == "roof");
             int goldBefore = ctl.Gold.Amount;
@@ -404,6 +412,8 @@ namespace CatMergeTown.Editor
             yield return Wait(0.4f);
             Check("TC-08", quest.Story.IsOpen && quest.Story.StoryText.Length > 5, "사연 창이 뜬다");
             Snap("사연창");
+            frg.Refresh();
+            Check("TC-18", frg.Phase == FirstRepairPhase.PressFix, $"사연 창: [고쳐 주기] 를 가리킨다 ({frg.Phase})");
             Click(quest.Story.FixButton.gameObject);
             yield return Wait(1.2f);
             Check("TC-08", quest.Story.IsPlaying && Lobby.IsInputLocked && Lobby.IsMergeLocked, "복구 연출 중에는 다른 입력이 막힌다");
@@ -421,6 +431,8 @@ namespace CatMergeTown.Editor
             Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && goldSpent == task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (쓴 골드 {goldSpent}, 비용 {task.cost})");
             Check("TC-08", ButtonNamed("Quest_roof") == null, "복구한 말풍선이 사라진다");
             Snap("섬홈_지붕복구");
+            frg.Refresh();
+            Check("TC-18", frg.Phase == FirstRepairPhase.None && !frg.IsVisible, "첫 복구 뒤 안내 끝");
             Lobby.PanBy(new Vector2(-500f, -300f));
             yield return Wait(0.2f);
             Snap("섬홈_끌기");

@@ -83,9 +83,11 @@ namespace CatMergeTown.EditorTools
             try
             {
                 Directory.CreateDirectory(dir);
+                // 12-06: 시작 보드(start_board.csv)를 빠뜨리면 보드가 비어 첫 주문부터 막혔다 (A1+A4 시드 1 "생산기 잠김" 오류의 원인)
                 var db = GameDatabase.FromCsv(config, Read("items.csv"), Read("generators.csv"), Read("villages.csv"),
-                    Read("orders.csv"), Read("augments.csv"));
+                    Read("orders.csv"), Read("augments.csv"), Read("start_board.csv"));
                 db.Homes = HomeTable.FromCsv(db, Read("homes.csv")); // 12-04: 섬 홈 집 생산기·주민
+                db.NpcOrders = NpcOrderTable.FromCsv(db, Read("npc_pool.csv"), Read("npc_lines.csv")); // 12-06 랜덤 주문 (게임과 같게)
                 if (db.LoadIssues.Count > 0)
                     Debug.LogWarning("[CatMergeTown] 데이터 문제:\n" + string.Join("\n", db.LoadIssues));
 

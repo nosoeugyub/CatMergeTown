@@ -101,6 +101,20 @@ namespace CatMergeTown.Tests
         // ───────── 상단 HUD ─────────
 
         [Test]
+        public void OrderCards_KeepTheirSlot_NewOrderTakesDeliveredSlot()
+        {
+            // 12-06: 납품한 카드 자리에 새 주문이 들어가고 나머지 카드는 움직이지 않는다
+            List<OrderCardView> Cards(params int[] nos) => nos.Select(n => new OrderCardView { OrderNo = n }).ToList();
+            var slots = new int[3];
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, OrderPanelModel.KeepSlots(Cards(1, 2, 3), slots).Select(c => c.OrderNo));
+            // 가운데(2) 납품 → 4 열림 (번호 순이면 1,3,4 로 밀리지만 자리 고정이면 1,4,3)
+            CollectionAssert.AreEqual(new[] { 1, 4, 3 }, OrderPanelModel.KeepSlots(Cards(1, 3, 4), slots).Select(c => c.OrderNo));
+            // 첫 칸(1) 납품 → 다시 열린 이야기 주문 2 (번호가 더 작아도 빈자리로)
+            CollectionAssert.AreEqual(new[] { 2, 4, 3 }, OrderPanelModel.KeepSlots(Cards(2, 3, 4), slots).Select(c => c.OrderNo));
+            CollectionAssert.AreEqual(new[] { 2, 4, 3 }, slots);
+        }
+
+        [Test]
         public void EnergyTimer_HiddenAtOrAboveMax_ShownBelowMax()
         {
             Assert.GreaterOrEqual(_energy.Current, _energy.Max, "첫 마을 시작 에너지는 상한 이상");

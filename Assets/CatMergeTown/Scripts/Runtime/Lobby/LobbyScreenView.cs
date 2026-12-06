@@ -213,6 +213,7 @@ namespace CatMergeTown.Lobby
                 {
                     gameObject.AddComponent<LobbyQuestLayer>().Init(this);
                     gameObject.AddComponent<HomeRestoreHint>().Init(this, _homeSource); // 골드가 모이면 보드 [홈] 에 알림
+                    gameObject.AddComponent<FirstRepairGuide>().Init(this, _homeSource); // 12-06 튜토리얼 연장: 첫 건물 복구까지 손가락 안내
                 }
                 // T-097 섬 홈 튜토리얼: 첫 마을 집터 → 대사 → [머지] 안내 (퀘스트 층 뒤에 붙여 그 위에 그린다)
                 if (layout != null && !layout.pinsEnterVillage && GetComponent<IslandHomeTutorialView>() == null)

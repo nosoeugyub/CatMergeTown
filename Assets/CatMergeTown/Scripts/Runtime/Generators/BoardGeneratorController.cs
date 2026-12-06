@@ -84,6 +84,8 @@ namespace CatMergeTown.Generators
         {
             _view.ModelBound += OnModelBound;
             _view.PieceTapped += OnPieceTapped;
+            _view.PieceClicked += OnPieceSelected;
+            _view.PieceDragStarted += OnPieceSelected;
             if (_view.Model != null && Service == null) OnModelBound(null, _view.Model);
         }
 
@@ -91,6 +93,22 @@ namespace CatMergeTown.Generators
         {
             _view.ModelBound -= OnModelBound;
             _view.PieceTapped -= OnPieceTapped;
+            _view.PieceClicked -= OnPieceSelected;
+            _view.PieceDragStarted -= OnPieceSelected;
+        }
+
+        /// <summary>
+        /// 12-06: 다른 조각을 누르거나(선택) 아무 조각이나 끌기 시작하면 떠 있던 안내(충전 중 등)를 닫는다.
+        /// 같은 생산기를 다시 누르면 뒤이은 탭 처리가 새 안내를 띄운다.
+        /// </summary>
+        private void OnPieceSelected(BoardPiece piece) => HideToast();
+
+        /// <summary>안내 말풍선(충전 중·보드 꽉 참·잠김)이 보이는 중이다.</summary>
+        public bool IsToastVisible => _toast != null && _toast.gameObject.activeSelf;
+
+        public void HideToast()
+        {
+            if (_toast != null) _toast.gameObject.SetActive(false);
         }
 
         private void OnDestroy()

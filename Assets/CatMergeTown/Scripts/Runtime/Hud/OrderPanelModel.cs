@@ -65,5 +65,33 @@ namespace CatMergeTown.Hud
             }
             return cards;
         }
+
+        /// <summary>
+        /// 12-06: 카드 자리 고정. 앞 화면에서 자리(slots[i] = 주문 번호, 0 = 빈자리)에 있던 주문은 그 자리에 그대로 두고,
+        /// 새로 열린 주문은 빈자리(납품해서 비운 자리)에 왼쪽부터 넣는다. 결과는 자리 순서 (빈자리는 건너뜀).
+        /// </summary>
+        public static List<OrderCardView> KeepSlots(List<OrderCardView> cards, int[] slots)
+        {
+            if (cards == null || slots == null) return cards;
+            var byNo = new Dictionary<int, OrderCardView>();
+            foreach (var c in cards) byNo[c.OrderNo] = c;
+            var placed = new HashSet<int>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] != 0 && byNo.ContainsKey(slots[i]) && placed.Add(slots[i])) continue;
+                slots[i] = 0;
+            }
+            foreach (var c in cards)
+            {
+                if (placed.Contains(c.OrderNo)) continue;
+                int free = System.Array.IndexOf(slots, 0);
+                if (free < 0) break;
+                slots[free] = c.OrderNo;
+                placed.Add(c.OrderNo);
+            }
+            var result = new List<OrderCardView>();
+            foreach (int no in slots) if (no != 0) result.Add(byNo[no]);
+            return result;
+        }
     }
 }

@@ -34,6 +34,46 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void QuestBubble_RedDot_WhenEnoughGoldToRepair()
+        {
+            // 12-06: "복구하기" 가 된 말풍선 오른쪽 위에 빨간 점
+            var s = Launch(new MemorySaveStorage());
+            if (_layout.GetHome(Village1) == null)
+            {
+                var home = new LobbyLayout.VillageHome { villageId = Village1 };
+                home.tasks.Add(new LobbyLayout.HomeTask { taskId = TestTaskId, title = "집터", cost = 5, mapPosition = Pin1 });
+                _layout.homes.Add(home);
+            }
+            var quest = OpenIslandHome(s, NotchSafeArea);
+            var gold = s.Boot.Screen.Gold;
+            string id = _layout.GetHome(Village1).tasks[0].taskId;
+            int cost = _layout.GetHome(Village1).tasks[0].cost;
+            if (gold.Amount >= cost) gold.TrySpend(gold.Amount);
+            Assert.IsNotNull(quest.BubbleOf(id), "말풍선");
+            Assert.IsFalse(quest.IsRedDotShown(id), "골드가 모자라면 빨간 점 없음");
+            gold.Add(cost);
+            Assert.IsTrue(quest.IsRedDotShown(id), "고칠 수 있으면 빨간 점");
+            var dot = quest.BubbleOf(id).Find(LobbyQuestLayer.RedDotName);
+            Assert.AreEqual(new Vector2(1f, 1f), ((RectTransform)dot).anchorMin, "오른쪽 위");
+        }
+
+        [Test]
+        public void FirstRepairGuide_Phases()
+        {
+            // (보드 튜토리얼 끝, 이미 고침, 첫 마을, 골드, 비용, 섬 홈, 섬 튜토리얼 중, 사연 창, 연출 중, 바쁨)
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(false, false, true, 99, 20, false, false, false, false, false), "보드 튜토리얼 중");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, false, true, 10, 20, false, false, false, false, false), "골드 모자람");
+            Assert.AreEqual(FirstRepairPhase.PressHome, FirstRepairGuide.Decide(true, false, true, 20, 20, false, false, false, false, false), "보드: [홈]");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, false, true, 20, 20, false, false, false, false, true), "다른 안내·대사 중");
+            Assert.AreEqual(FirstRepairPhase.PressBubble, FirstRepairGuide.Decide(true, false, true, 20, 20, true, false, false, false, false), "섬 홈: 말풍선");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, false, true, 20, 20, true, true, false, false, false), "섬 홈 튜토리얼 중");
+            Assert.AreEqual(FirstRepairPhase.PressFix, FirstRepairGuide.Decide(true, false, true, 20, 20, true, false, true, false, false), "사연 창: [고쳐 주기]");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, false, true, 20, 20, true, false, true, true, false), "복구 연출 중");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, true, true, 99, 20, false, false, false, false, false), "첫 복구 뒤 끝");
+            Assert.AreEqual(FirstRepairPhase.None, FirstRepairGuide.Decide(true, false, false, 99, 20, false, false, false, false, false), "다른 마을");
+        }
+
+        [Test]
         public void QuestTitle_StaysOnScreen_NearEdges()
         {
             Assert.AreEqual(0f, LobbyQuestLayer.TitleShift(0f, 140f, 540f), "가운데는 그대로");

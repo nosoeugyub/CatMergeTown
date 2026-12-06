@@ -296,6 +296,12 @@ namespace CatMergeTown.Lobby
                 title.fontStyle = FontStyles.Bold;
                 CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
                 _titles.Add((title.rectTransform, Mathf.Min(title.preferredWidth, 308f) * 0.5f));
+                // 12-06: 고칠 수 있으면(복구하기) 오른쪽 위 빨간 점
+                var dot = AdUi.Rect(RedDotName, rt, new Vector2(1f, 1f), new Vector2(1f, 1f));
+                dot.sizeDelta = new Vector2(38f, 38f);
+                dot.anchoredPosition = new Vector2(-6f, -6f);
+                CmtImage.CreateIconImage(dot, HomeRestoreHint.BadgeCircle(), Color.clear).raycastTarget = false;
+                dot.gameObject.SetActive(false);
                 _bubbles.Add((rt, bg, label, t));
             }
         }
@@ -315,9 +321,29 @@ namespace CatMergeTown.Lobby
                 bool can = have >= b.task.cost;
                 b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
                 b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
+                var dot = b.rt.Find(RedDotName);
+                if (dot != null) dot.gameObject.SetActive(can);
             }
             ApplyInputLock();
         }
+
+        /// <summary>그 과제의 복구 말풍선 (없거나 완료 표시면 null). 12-06 첫 복구 안내가 가리킨다.</summary>
+        public RectTransform BubbleOf(string taskId)
+        {
+            foreach (var b in _bubbles)
+                if (b.label != null && b.task != null && b.task.taskId == taskId) return b.rt;
+            return null;
+        }
+
+        /// <summary>그 과제 말풍선 오른쪽 위 빨간 점이 보인다 (골드가 모여 고칠 수 있을 때, 12-06).</summary>
+        public bool IsRedDotShown(string taskId)
+        {
+            var rt = BubbleOf(taskId);
+            var dot = rt != null ? rt.Find(RedDotName) : null;
+            return dot != null && dot.gameObject.activeSelf;
+        }
+
+        public const string RedDotName = "RedDot";
 
         /// <summary>복구 퀘스트 말풍선이 지금 눌리는가 (테스트·튜토리얼 확인용).</summary>
         public bool AnyQuestInteractable

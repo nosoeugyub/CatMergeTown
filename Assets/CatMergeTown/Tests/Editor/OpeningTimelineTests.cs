@@ -307,13 +307,15 @@ namespace CatMergeTown.Tests
         // ───────── 자동 재생 기본 ─────────
 
         [Test]
-        public void TapToAdvance_IsOffByDefault_AutoPlayOnly()
+        public void TapToAdvance_IsOnByDefault()
         {
-            Assert.IsFalse(new OpeningScript.Playback().tapAdvances, "결정 전 기본: 자동 재생");
+            Assert.IsTrue(new OpeningScript.Playback().tapAdvances, "12-06: 터치하면 다음 줄·컷 (자동 재생도 그대로)");
             var script = ScriptableObject.CreateInstance<OpeningScript>();
             _cleanup.Add(script);
-            Assert.IsFalse(script.playback.tapAdvances);
-            Assert.IsFalse(NewView(null).TapAdvances, "대본 없을 때도 자동 재생");
+            Assert.IsTrue(script.playback.tapAdvances);
+            Assert.IsTrue(NewView(null).TapAdvances, "대본 없을 때도 터치로 넘김");
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<OpeningScript>("Assets/CatMergeTown/Data/OpeningScript.asset");
+            Assert.IsTrue(asset != null && asset.playback.tapAdvances, "게임 대본 에셋도 터치로 넘김");
         }
 
         private OpeningView NewView(OpeningScript script)

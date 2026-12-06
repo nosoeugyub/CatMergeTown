@@ -373,7 +373,7 @@ namespace CatMergeTown.Playtest
                     int focus = PickFocusOrder();
                     if (focus <= 0)
                     {
-                        _result.FailReason = "만들 수 있는 열린 주문이 없다 (생산기 잠김)";
+                        _result.FailReason = "만들 수 있는 열린 주문이 없다 (생산기 잠김): " + StuckDetail();
                         break;
                     }
                     if (_orders.CanDeliver(focus))
@@ -533,6 +533,18 @@ namespace CatMergeTown.Playtest
             }
 
             /// <summary>요구 아이템이 이미 보드에 있거나, 그 체인을 내는 생산기가 해금돼 있다.</summary>
+            /// <summary>막혔을 때 원인 확인용: 열린 주문·요구 아이템, 골드, 고친 곳 (12-06).</summary>
+            private string StuckDetail()
+            {
+                var orders = string.Join(" / ", _orders.Progress.OpenOrderNos.Select(no =>
+                {
+                    var o = _orders.Progress.GetOrder(no);
+                    return $"{no}:" + string.Join("+", _orders.GetRequirements(o).Select(r =>
+                        $"{r.Item.ChainId}{r.Item.Tier}x{r.Count}{(FindGenerator(r.Item.ChainId) == null && !_orders.HasOnBoard(r) ? "(생산기 없음)" : "")}"));
+                }));
+                return $"열린 주문 [{orders}], 골드 {_owner.Gold.Amount}, 고친 곳 [{string.Join(",", _homeDone)}]";
+            }
+
             private bool CanMake(int orderNo)
             {
                 var order = _orders.Progress.GetOrder(orderNo);

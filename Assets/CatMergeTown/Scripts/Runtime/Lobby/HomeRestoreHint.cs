@@ -21,6 +21,7 @@ namespace CatMergeTown.Lobby
         private LobbyScreenView _lobby;
         private VillageInventoryPanel _panel;
         private TutorialGuideView _guide;
+        private FirstRepairGuide _firstRepair;
         private RectTransform _badge, _bubble;
         private float _next, _hideAt;
         private bool _ready, _pending;
@@ -57,7 +58,9 @@ namespace CatMergeTown.Lobby
             _badge.gameObject.SetActive(_ready);
 
             if (_guide == null) _guide = FindObjectOfType<TutorialGuideView>(true);
-            bool busy = !onBoard || (_guide != null && _guide.IsOverlayVisible) || (screen.Dialogue != null && screen.Dialogue.IsShowing);
+            if (_firstRepair == null) _firstRepair = GetComponent<FirstRepairGuide>();
+            bool busy = !onBoard || (_guide != null && _guide.IsOverlayVisible) || (screen.Dialogue != null && screen.Dialogue.IsShowing)
+                        || (_firstRepair != null && _firstRepair.IsVisible); // 12-06 첫 복구 안내가 같은 말을 한다
             if (_pending && !busy)
             {
                 _pending = false;
@@ -72,6 +75,9 @@ namespace CatMergeTown.Lobby
         private static Sprite _circle;
 
         /// <summary>흰 테두리 빨간 동그라미 (알림 배지).</summary>
+        /// <summary>빨간 알림 점 그림 (섬 홈 복구 말풍선 빨간 점도 같이 쓴다).</summary>
+        public static Sprite BadgeCircle() => Circle();
+
         private static Sprite Circle()
         {
             if (_circle != null) return _circle;
