@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+D1,V04,bonus_output,tea_tin,20,bonus_output,*,햇찻잎,찻잎 통 20% 확률로 녹차,tea_tin
+D2,V04,extra_recipe,fruit_basket>F,1,extra_recipe,*,과일차,과일 바구니가 찻잎도 낸다,fruit_basket
+D3,V04,order_discount,F:2,1,,*,덤 한 잔,모든 주문의 녹차 요구 -1 (최소 1),tea_tin
+D4,V04,return_on_deliver,F,2,,*,차 나눔,차가 들어간 주문 납품 시 찻잎 2개,tea_tin
+D5,V04,merge_luck,F,10,merge_luck,*,우려내기 명인,차 체인 머지 10% 확률 +1단계,tea_tin
+D6,V04,cooldown_down,tea_tin,20,cooldown_down,*,큰 찻잎 통,찻잎 통 쿨타임 -20%,tea_tin
+D7,V04,capacity_up,tea_tin,2,capacity_up,*,넉넉한 찻잎 통,찻잎 통 충전량 +2,tea_tin
+D8,V04,gold_up,*,20,gold_up,*,다과회 손님,주문 골드 +20%,
