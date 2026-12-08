@@ -44,6 +44,20 @@ namespace CatMergeTown.Hud
 
         public TMP_Text GoldText => _goldText;
 
+        // ───────── 다이아 칸 (12-08: 복구율 바 자리를 다이아 + 상점 입구로) ─────────
+        private TMP_Text _diamondText;
+        private Button _diamondButton;
+        public TMP_Text DiamondText => _diamondText;
+        public Button DiamondButton => _diamondButton;
+
+        /// <summary>다이아 칸을 눌렀다 → 상점 열기 (GameSaveBootstrap 이 상점 팝업에 연결한다).</summary>
+        public event System.Action ShopRequested;
+
+        private void OnDiamondsChanged(int amount)
+        {
+            if (_diamondText != null) _diamondText.text = $"다이아 {amount}";
+        }
+
         public void SetRoots(RectTransform gold, RectTransform restore)
         {
             goldRoot = gold;
@@ -83,7 +97,11 @@ namespace CatMergeTown.Hud
             _gold = null;
         }
 
-        private void OnDestroy() => Unbind();
+        private void OnDestroy()
+        {
+            Diamonds.Changed -= OnDiamondsChanged;
+            Unbind();
+        }
 
         // 비행이 끝났는데 코인이 도착하지 못했어도(사라짐) 최종 값으로 맞춘다.
         private void Update()
@@ -271,7 +289,23 @@ namespace CatMergeTown.Hud
             SliceFitHeight.Attach(goldImg); // 왼쪽 아이콘이 홀쭉해지지 않게
             _goldText = AdUi.Text(AdUi.Rect("Value", gold, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "-", 44, Color.black);
             _goldText.fontStyle = FontStyles.Bold;
-            if (restoreRoot != null) restoreRoot.gameObject.SetActive(false); // 복구율 바 삭제 (12-04 T-105)
+            // 복구율 바 삭제 (12-04 T-105) → 12-08: 그 자리를 다이아 칸(누르면 상점)으로 쓴다
+            if (restoreRoot != null)
+            {
+                restoreRoot.gameObject.SetActive(true);
+                var bg = AdUi.Stretch("DiamondBackground", restoreRoot);
+                var bgImg = AdUi.Image(bg, restoreSprite, itemColor); // 다이아 칸 아트가 없으면 단색 (ImageSettingsTests 예외)
+                _diamondButton = restoreRoot.gameObject.GetComponent<Button>();
+                if (_diamondButton == null) _diamondButton = restoreRoot.gameObject.AddComponent<Button>();
+                _diamondButton.targetGraphic = bgImg;
+                _diamondButton.onClick.AddListener(() => ShopRequested?.Invoke());
+                _diamondText = AdUi.Text(AdUi.Rect("DiamondValue", restoreRoot, new Vector2(0.05f, 0f), new Vector2(0.95f, 1f)), "", 38, new Color(0.15f, 0.3f, 0.7f));
+                _diamondText.fontStyle = FontStyles.Bold;
+                _diamondText.raycastTarget = false;
+                OnDiamondsChanged(Diamonds.Amount);
+                Diamonds.Changed -= OnDiamondsChanged;
+                Diamonds.Changed += OnDiamondsChanged;
+            }
         }
 
         private RectTransform Child(string name)

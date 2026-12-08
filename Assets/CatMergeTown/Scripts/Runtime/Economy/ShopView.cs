@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using CatMergeTown.Ads;
+using CatMergeTown.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Economy
+{
+    /// <summary>
+    /// 상점 팝업 (12-08 로드맵 3차). 상단 HUD 다이아 칸을 누르면 열린다.
+    /// 위: 보유 다이아. 가운데: 상품 줄(이름 · 가격 버튼). 아래: [닫기]. 결제는 가짜 (누르면 바로 지급, "테스트 결제" 표시).
+    /// 그림이 정해지기 전이라 단색 상자로 그린다 (뒤는 딤드).
+    /// </summary>
+    public class ShopView : MonoBehaviour
+    {
+        public const string RootName = "ShopPopup";
+
+        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color PanelColor = new Color(1f, 0.97f, 0.9f);
+        private static readonly Color RowColor = new Color(0.95f, 0.91f, 0.82f);
+        private static readonly Color BuyColor = new Color(0.45f, 0.78f, 0.4f);
+        private static readonly Color CloseColor = new Color(0.85f, 0.85f, 0.85f);
+
+        public ShopService Service { get; set; }
+
+        private RectTransform _root;
+        private TMP_Text _balance;
+        private TMP_Text _notice;
+        private readonly List<Button> _buyButtons = new List<Button>();
+
+        public bool IsOpen => _root != null && _root.gameObject.activeSelf;
+        public IReadOnlyList<Button> BuyButtons => _buyButtons;
+        public string Notice => _notice != null ? _notice.text : null;
+
+        public void Open()
+        {
+            if (Service == null) return;
+            Build();
+            _notice.text = Service.FakePayments ? "테스트 결제: 실제로 돈이 나가지 않아요" : "";
+            Refresh();
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+            if (_root.parent == transform) transform.SetAsLastSibling();
+        }
+
+        public void Close()
+        {
+            if (_root != null) _root.gameObject.SetActive(false);
+        }
+
+        /// <summary>i 번째 상품을 산다 (버튼과 같은 동작).</summary>
+        public bool Buy(int index)
+        {
+            if (Service == null || index < 0 || index >= Service.Products.Count) return false;
+            var p = Service.Products[index];
+            bool ok = Service.TryBuy(p);
+            if (_notice != null)
+                _notice.text = ok ? $"{p.Name} 받았어요" : p.PriceType == ShopPrice.Diamonds ? "다이아가 모자라요" : "지금은 살 수 없어요";
+            Refresh();
+            return ok;
+        }
+
+        private void Refresh()
+        {
+            if (_root == null || Service == null) return;
+            _balance.text = $"보유 다이아 {Diamonds.Amount}";
+            for (int i = 0; i < _buyButtons.Count && i < Service.Products.Count; i++)
+                _buyButtons[i].interactable = Service.CanBuy(Service.Products[i]);
+        }
+
+        private void Build()
+        {
+            if (_root != null) return;
+            _root = AdUi.Stretch(RootName, transform);
+            FullBleedRect.Attach(_root);
+            CmtImage.CreateSolidImage(_root, DimColor);
+
+            var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            panel.sizeDelta = new Vector2(900f, 1300f);
+            CmtImage.CreateSolidImage(panel, PanelColor);
+            var title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.92f), new Vector2(0.95f, 0.99f)), "상점", 56, Color.black);
+            title.fontStyle = FontStyles.Bold;
+            _balance = AdUi.Text(AdUi.Rect("Balance", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.92f)), "", 36, new Color(0.2f, 0.35f, 0.7f));
+
+            int n = Service.Products.Count;
+            float top = 0.84f, bottom = 0.2f, h = (top - bottom) / Mathf.Max(1, n);
+            for (int i = 0; i < n; i++)
+            {
+                var p = Service.Products[i];
+                float y1 = top - i * h, y0 = y1 - h + 0.01f;
+                var row = AdUi.Rect($"Row_{p.Id}", panel, new Vector2(0.05f, y0), new Vector2(0.95f, y1));
+                CmtImage.CreateSolidImage(row, RowColor);
+                AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
+                int index = i;
+                _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), null, BuyColor,
+                    p.PriceLabel, 34, () => Buy(index), out _));
+            }
+
+            _notice = AdUi.Text(AdUi.Rect("Notice", panel, new Vector2(0.05f, 0.13f), new Vector2(0.95f, 0.19f)), "", 28, new Color(0.35f, 0.35f, 0.35f));
+            AdUi.Button("CloseButton", panel, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.11f), null, CloseColor, "닫기", 38, Close, out _);
+            _root.gameObject.SetActive(false);
+        }
+    }
+}

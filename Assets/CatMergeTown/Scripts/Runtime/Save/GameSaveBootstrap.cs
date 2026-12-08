@@ -147,6 +147,7 @@ namespace CatMergeTown.Save
 
             board.ModelBound += OnBoardModelBound;
             SetupDailyReward();
+            SetupShop();
 
             Plan = SaveStartup.Prepare(save, Progress);
             Open(Plan);
@@ -169,6 +170,29 @@ namespace CatMergeTown.Save
             }
             _dailyLobby = FindObjectOfType<CatMergeTown.Lobby.LobbyScreenView>();
             if (_dailyLobby != null) _dailyLobby.Shown += OnLobbyShownForDailyReward;
+        }
+
+        // ───────── 상점 (12-08, 3차: 테스트 결제) ─────────
+        public CatMergeTown.Economy.ShopService Shop { get; private set; }
+        public CatMergeTown.Economy.ShopView ShopView { get; private set; }
+        private CatMergeTown.Hud.TopHudView _shopHud;
+
+        private void SetupShop()
+        {
+            Shop = new CatMergeTown.Economy.ShopService(Energy);
+            if (adPopups != null)
+            {
+                ShopView = adPopups.GetComponent<CatMergeTown.Economy.ShopView>();
+                if (ShopView == null) ShopView = adPopups.gameObject.AddComponent<CatMergeTown.Economy.ShopView>();
+                ShopView.Service = Shop;
+            }
+            _shopHud = FindObjectOfType<CatMergeTown.Hud.TopHudView>();
+            if (_shopHud != null) _shopHud.ShopRequested += OpenShop;
+        }
+
+        public void OpenShop()
+        {
+            if (ShopView != null) ShopView.Open();
         }
 
         /// <summary>마을 1을 끝낸 뒤(튜토리얼과 겹치지 않게) 로비가 열리면 오늘 출석 보상을 띄운다.</summary>
@@ -276,6 +300,7 @@ namespace CatMergeTown.Save
             if (board != null) board.ModelBound -= OnBoardModelBound;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;
             if (_dailyLobby != null) _dailyLobby.Shown -= OnLobbyShownForDailyReward;
+            if (_shopHud != null) _shopHud.ShopRequested -= OpenShop;
             Save?.UnbindBoard();
             Save?.UnbindInventory();
         }
