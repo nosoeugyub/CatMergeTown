@@ -1,0 +1,9 @@
+chain_id,tier,name,sprite
+H,1,돌멩이,item_H1_돌멩이
+H,2,원석,item_H2_원석
+H,3,수정,item_H3_수정
+H,4,다듬은 보석,item_H4_다듬은보석
+H,5,보석 반지,item_H5_보석반지
+H,6,보석 왕관,item_H6_보석왕관
+H,7,보석함,item_H7_보석함
+H,8,수정 궁전,item_H8_수정궁전

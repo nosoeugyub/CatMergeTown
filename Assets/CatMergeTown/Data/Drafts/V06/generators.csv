@@ -1,0 +1,2 @@
+gen_id,chain_id,capacity,cooldown_sec,name,sprite
+mine_cart,H,10,150,광차,gen_H_광차

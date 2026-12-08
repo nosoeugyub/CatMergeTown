@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+F1,V06,bonus_output,mine_cart,20,bonus_output,*,풍부한 광맥,광차 20% 확률로 원석,mine_cart
+F2,V06,extra_recipe,sand_sieve>H,1,extra_recipe,*,모래 속 원석,모래 체가 돌멩이도 낸다,sand_sieve
+F3,V06,order_discount,H:2,1,,*,덤 원석,모든 주문의 원석 요구 -1 (최소 1),mine_cart
+F4,V06,return_on_deliver,H,2,,*,광산 나눔,보석이 들어간 주문 납품 시 돌멩이 2개,mine_cart
+F5,V06,merge_luck,H,10,merge_luck,*,세공 명인,보석 체인 머지 10% 확률 +1단계,mine_cart
+F6,V06,cooldown_down,mine_cart,20,cooldown_down,*,빠른 광차,광차 쿨타임 -20%,mine_cart
+F7,V06,capacity_up,mine_cart,2,capacity_up,*,큰 광차,광차 충전량 +2,mine_cart
+F8,V06,gold_up,*,20,gold_up,*,보석 손님,주문 골드 +20%,

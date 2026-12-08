@@ -1,0 +1,4 @@
+village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
+V06,1,0,produce,mine_cart,6,0,3,돌멩이 캐기
+V06,2,2,make,G:3,2,5,2,유리병 만들기
+V06,3,4,make,H:5,1,5,3,보석 반지 도전
