@@ -48,6 +48,19 @@ namespace CatMergeTown.Save
         /// <summary>로비에서 시작해야 한다 (인자 = 다음 마을 ID, 모두 완료했으면 빈 문자열). 로비 화면 작업이 구독한다.</summary>
         public event Action<string> LobbyRequested;
 
+        /// <summary>7일 출석 (12-08). Boot 에서 만든다. 마을 1을 끝낸 뒤부터 로비가 열릴 때 오늘 보상 팝업을 띄운다.</summary>
+        public CatMergeTown.Economy.DailyRewardService DailyReward { get; private set; }
+
+        public CatMergeTown.Economy.DailyRewardView DailyRewardView { get; private set; }
+
+        /// <summary>출석 저장소 (비우면 플레이 중엔 기기 저장, 에디터·테스트에선 메모리).</summary>
+        public CatMergeTown.Economy.IDailyRewardStore DailyRewardStore { get; set; }
+
+        /// <summary>출석 날짜 (비우면 기기 현지 시각).</summary>
+        public Func<DateTime> DailyRewardClock { get; set; }
+
+        private CatMergeTown.Lobby.LobbyScreenView _dailyLobby;
+
         public BoardView Board
         {
             get => board;
@@ -133,11 +146,39 @@ namespace CatMergeTown.Save
             if (adPopups != null && screen != null) adPopups.Gold = screen.Gold; // 에너지 0 팝업의 [골드로 충전]
 
             board.ModelBound += OnBoardModelBound;
+            SetupDailyReward();
 
             Plan = SaveStartup.Prepare(save, Progress);
             Open(Plan);
             save.Flush();
         }
+
+        private void SetupDailyReward()
+        {
+            var store = DailyRewardStore ?? (Application.isPlaying
+                ? new CatMergeTown.Economy.PlayerPrefsDailyRewardStore()
+                : (CatMergeTown.Economy.IDailyRewardStore)new CatMergeTown.Economy.MemoryDailyRewardStore());
+            DailyReward = new CatMergeTown.Economy.DailyRewardService(DailyRewardClock ?? (() => DateTime.Now), store);
+            if (adPopups != null)
+            {
+                DailyRewardView = adPopups.GetComponent<CatMergeTown.Economy.DailyRewardView>();
+                if (DailyRewardView == null) DailyRewardView = adPopups.gameObject.AddComponent<CatMergeTown.Economy.DailyRewardView>();
+                DailyRewardView.Service = DailyReward;
+                DailyRewardView.Energy = Energy;
+                DailyRewardView.Gold = screen != null ? screen.Gold : null;
+            }
+            _dailyLobby = FindObjectOfType<CatMergeTown.Lobby.LobbyScreenView>();
+            if (_dailyLobby != null) _dailyLobby.Shown += OnLobbyShownForDailyReward;
+        }
+
+        /// <summary>마을 1을 끝낸 뒤(튜토리얼과 겹치지 않게) 로비가 열리면 오늘 출석 보상을 띄운다.</summary>
+        public bool TryShowDailyReward()
+        {
+            if (DailyRewardView == null || Progress == null || Progress.CompletedVillageIds.Count == 0) return false;
+            return DailyRewardView.OpenIfClaimable();
+        }
+
+        private void OnLobbyShownForDailyReward() => TryShowDailyReward();
 
         private void Open(StartPlan plan)
         {
@@ -234,6 +275,7 @@ namespace CatMergeTown.Save
             FlushNow();
             if (board != null) board.ModelBound -= OnBoardModelBound;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;
+            if (_dailyLobby != null) _dailyLobby.Shown -= OnLobbyShownForDailyReward;
             Save?.UnbindBoard();
             Save?.UnbindInventory();
         }
