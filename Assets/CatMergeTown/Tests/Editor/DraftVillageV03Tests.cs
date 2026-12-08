@@ -115,5 +115,39 @@ namespace CatMergeTown.Tests
             Assert.That(minutes[QaSkill.Normal], Is.InRange(10d, 20d), "곡선 표: 보통 봇 15분 (±5분)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
+
+        /// <summary>
+        /// 4차: 보물상자 조각으로 생산기를 올리는 봇 vs 올리지 않는 봇 (보통, 시드 5개 평균).
+        /// 업그레이드는 마을을 느리게 만들면 안 되고, 마을 2~3 에서는 실제로 레벨이 올라 있어야 한다. 마을별 시간은 로그로 남긴다.
+        /// </summary>
+        [Test]
+        public void Draft_GeneratorUpgrades_SpeedUpLaterVillages()
+        {
+            var avg = new Dictionary<(bool, string), double>();
+            int upgrades = 0;
+            foreach (bool up in new[] { false, true })
+            {
+                for (int seed = 1; seed <= Seeds; seed++)
+                {
+                    var settings = QaPlaySettings.ForSkill(QaSkill.Normal, seed);
+                    settings.UpgradeGenerators = up;
+                    var run = new QaPlaythrough(_db, _time).PlayAllVillages(settings);
+                    Assert.IsTrue(run.AllCompleted, $"업그레이드 {up} 시드 {seed}: " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
+                    foreach (var v in run.Villages)
+                    {
+                        avg.TryGetValue((up, v.VillageId), out double m);
+                        avg[(up, v.VillageId)] = m + v.TotalGameSec / 60d / Seeds;
+                        if (up) upgrades += v.Upgrades.Count;
+                        if (up && seed == 1)
+                            TestContext.WriteLine($"[업그레이드] {v.VillageId}: 조각 +{v.ChestPieces}, 올림 {string.Join(" ", v.Upgrades)}");
+                    }
+                }
+            }
+            foreach (var vid in avg.Keys.Select(k => k.Item2).Distinct())
+                TestContext.WriteLine($"[업그레이드] {vid}: 없음 {avg[(false, vid)]:0.0}분 → 있음 {avg[(true, vid)]:0.0}분");
+            Assert.Greater(upgrades, 0, "상자 조각으로 생산기를 한 번 이상 올린다");
+            foreach (var vid in avg.Keys.Select(k => k.Item2).Distinct())
+                Assert.LessOrEqual(avg[(true, vid)], avg[(false, vid)] * 1.05d + 0.2d, $"{vid}: 업그레이드가 마을을 느리게 만들면 안 된다");
+        }
     }
 }

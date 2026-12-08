@@ -85,10 +85,13 @@ namespace CatMergeTown.Economy
         /// <summary>재료 수가 바뀌었다 (재료 ID, 새 개수).</summary>
         public static event Action<string, int> Changed;
 
-        public static int Count(string id)
+        public static int Count(string id) => Count(Store, id);
+
+        /// <summary>지정한 저장소의 개수 (자동 플레이 봇은 게임 저장과 따로 센다).</summary>
+        public static int Count(IMaterialStore store, string id)
         {
-            if (string.IsNullOrEmpty(id)) return 0;
-            return Store.Load().TryGetValue(id, out int n) ? Math.Max(0, n) : 0;
+            if (store == null || string.IsNullOrEmpty(id)) return 0;
+            return store.Load().TryGetValue(id, out int n) ? Math.Max(0, n) : 0;
         }
 
         /// <summary>종류별 개수 사본.</summary>
@@ -96,25 +99,40 @@ namespace CatMergeTown.Economy
 
         public static void Add(string id, int amount)
         {
-            if (string.IsNullOrEmpty(id) || amount <= 0) return;
-            var all = Store.Load();
+            int next = Add(Store, id, amount);
+            if (next >= 0) Changed?.Invoke(id, next);
+        }
+
+        /// <summary>지정한 저장소에 더한다. 새 개수, 더하지 않았으면 -1 (Changed 는 보내지 않는다).</summary>
+        public static int Add(IMaterialStore store, string id, int amount)
+        {
+            if (store == null || string.IsNullOrEmpty(id) || amount <= 0) return -1;
+            var all = store.Load();
             all.TryGetValue(id, out int n);
             all[id] = n + amount;
-            Store.Save(all);
-            Changed?.Invoke(id, n + amount);
+            store.Save(all);
+            return n + amount;
         }
 
         /// <summary>정확히 amount 만큼 쓴다. 모자라면 아무것도 하지 않고 false.</summary>
         public static bool TrySpend(string id, int amount)
         {
             if (amount <= 0) return true;
-            if (string.IsNullOrEmpty(id)) return false;
-            var all = Store.Load();
+            if (!TrySpend(Store, id, amount)) return false;
+            Changed?.Invoke(id, Count(id));
+            return true;
+        }
+
+        /// <summary>지정한 저장소에서 쓴다 (Changed 는 보내지 않는다).</summary>
+        public static bool TrySpend(IMaterialStore store, string id, int amount)
+        {
+            if (amount <= 0) return true;
+            if (store == null || string.IsNullOrEmpty(id)) return false;
+            var all = store.Load();
             if (!all.TryGetValue(id, out int n) || n < amount) return false;
             if (n == amount) all.Remove(id);
             else all[id] = n - amount;
-            Store.Save(all);
-            Changed?.Invoke(id, n - amount);
+            store.Save(all);
             return true;
         }
 

@@ -587,7 +587,7 @@ MonoBehaviour:
     tasks:
     - taskId: apple
       title: "\uC0AC\uACFC \uD560\uBA48 \uC9D1 \uACE0\uCE58\uAE30"
-      cost: 20
+      cost: 25
       npcId: N05
       story: "\uC0B0\uC774 \uBB34\uB108\uC9C0\uB358 \uBC24, \uC0AC\uACFC \uD55C \uC54C
         \uC950\uACE0 \uB6F0\uCCD0\uB098\uC654\uB2E8\uB2E4. \uC7BC \uC1A5\uC740 \uC544\uC9C1
@@ -601,7 +601,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: well
       title: "\uAD11\uC7A5 \uC6B0\uBB3C \uACE0\uCE58\uAE30"
-      cost: 10
+      cost: 13
       npcId: N08
       story: "\uC774 \uC6B0\uBB3C\uBB3C\uB85C \uC628 \uB9C8\uC744\uC774 \uC0AC\uACFC\uB97C
         \uC53B\uC5C8\uC9C0. \uC9C0\uAE08\uC740 \uD759\uD0D5\uBB3C\uBFD0\uC774\uC57C."
@@ -615,7 +615,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: cart
       title: "\uC8FC\uC2A4 \uC218\uB808 \uC138\uC6B0\uAE30"
-      cost: 8
+      cost: 10
       npcId: N05
       story: "\uC7A5\uB0A0\uB9C8\uB2E4 \uB04C\uACE0 \uB098\uAC00\uB358 \uC8FC\uC2A4
         \uC218\uB808\uB780\uB2E4. \uBC14\uD034\uAC00 \uB2E4 \uBE60\uC84C\uC9C0 \uBB50\uB2C8."
@@ -628,7 +628,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: tree
       title: "\uADF8\uB124 \uB098\uBB34 \uC0B4\uB9AC\uAE30"
-      cost: 14
+      cost: 18
       npcId: GUIDE
       story: "\uB2E4\uB4E4 \uC774 \uB098\uBB34 \uADF8\uB124\uB97C \uD0C0\uACE0 \uC790\uB790\uB300.
         \uBFCC\uB9AC\uB294 \uC544\uC9C1 \uC0B4\uC544 \uC788\uC5B4!"
@@ -642,7 +642,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: post
       title: "\uC6B0\uCCB4\uAD6D \uACE0\uCE58\uAE30"
-      cost: 30
+      cost: 37
       npcId: N07
       story: "\uBABB \uBCF4\uB0B8 \uD3B8\uC9C0\uAC00 \uC800\uB807\uAC8C \uC313\uC600\uC5B4\uC694.
         \uAE30\uB2E4\uB9AC\uB294 \uBD84\uB4E4\uC774 \uC788\uC744 \uD150\uB370\u2026"
@@ -657,7 +657,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: sew
       title: "\uC7AC\uBD09\uC18C \uACE0\uCE58\uAE30"
-      cost: 25
+      cost: 31
       npcId: N06
       story: "\uBCBD\uC774 \uB72F\uACA8\uC11C \uCC9C\uC774 \uB2E4 \uC816\uC5C8\uC5B4.
         \uD560\uBA38\uB2C8\uAC00 \uC8FC\uC2E0 \uBCA0\uD2C0\uB9CC\uC740 \uC9C0\uCF30\uB294\uB370."
@@ -672,7 +672,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: scare
       title: "\uD5C8\uC218\uC544\uBE44 \uBC2D \uAC00\uAFB8\uAE30"
-      cost: 12
+      cost: 15
       npcId: N06
       story: "\uC800 \uD5C8\uC218\uC544\uBE44 \uC637, \uB0B4\uAC00 \uCC98\uC74C\uC73C\uB85C
         \uC9C0\uC740 \uC637\uC774\uC57C. \uC6C3\uC9C0 \uB9C8."
@@ -686,7 +686,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: rock
       title: "\uB9C9\uD78C \uAE38 \uC5F4\uAE30"
-      cost: 10
+      cost: 13
       npcId: N07
       story: "\uBC14\uC704\uAC00 \uAE38\uC744 \uB9C9\uC544\uC11C \uBE75\uC9D1 \uB9C8\uC744\uC5D0
         \uC18C\uC2DD\uB3C4 \uBABB \uC804\uD588\uC5B4\uC694."
@@ -700,7 +700,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: barn
       title: "\uD5DB\uAC04 \uB2E4\uC2DC \uC9D3\uAE30"
-      cost: 16
+      cost: 20
       npcId: N08
       story: "\uAC00\uC744 \uC0AC\uACFC\uB97C \uB458 \uACF3\uC774 \uC5C6\uC73C\uB2C8,
         \uAC70\uB46C\uB3C4 \uAC71\uC815\uC774\uB77C\uB124."

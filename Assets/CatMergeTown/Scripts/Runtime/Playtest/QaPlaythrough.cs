@@ -77,6 +77,9 @@ namespace CatMergeTown.Playtest
 
         public QaOrderPolicy OrderPolicy = QaOrderPolicy.LowestFirst;
 
+        /// <summary>4차: 보물상자 조각을 받아 생산기를 올린다 (게임과 같다). 끄면 업그레이드 이전 균형을 잰다.</summary>
+        public bool UpgradeGenerators = true;
+
         /// <summary>확률 효과(bonus_output·merge_luck) 시드.</summary>
         public int Seed = 1;
 
@@ -152,6 +155,12 @@ namespace CatMergeTown.Playtest
 
         /// <summary>시작 배치 아이템을 1단계 생산 횟수로 바꾼 값 (예: 마을 1 밀 2개 = 2회).</summary>
         public int StartItemProductionEquivalent;
+
+        /// <summary>4차: 이 마을에서 보물상자로 받은 생산기 조각 수.</summary>
+        public int ChestPieces;
+
+        /// <summary>4차: 이 마을에서 올린 생산기 업그레이드 (예: "wheat_basket→2").</summary>
+        public readonly List<string> Upgrades = new List<string>();
     }
 
     /// <summary>두 마을 연속 플레이 결과.</summary>
@@ -197,6 +206,12 @@ namespace CatMergeTown.Playtest
 
         /// <summary>증강 보유·장착 (GreedyAugments 일 때 마을끼리 이어진다 — 게임과 같이 영구 보유).</summary>
         public MemoryAugmentStateStore AugmentStore { get; } = new MemoryAugmentStateStore();
+
+        /// <summary>4차: 봇의 재료 보관함 (게임 저장과 따로, 마을끼리 이어진다).</summary>
+        public MemoryMaterialStore Pieces { get; } = new MemoryMaterialStore();
+
+        /// <summary>4차: 다음 나무 상자까지 센 랜덤 주문 수.</summary>
+        public int RandomOrdersSinceChest;
 
         public QaPlaythrough(GameDatabase db, TimeScaleConfig timeConfig)
         {
@@ -277,6 +292,7 @@ namespace CatMergeTown.Playtest
             private readonly HashSet<string> _homeDone = new HashSet<string>();
             private readonly Func<string, int> _prevSpecialCounter;
             private readonly Random _rng;
+            private readonly SeededRandom _chestRng;
 
             public VillageRun(QaPlaythrough owner, string villageId, QaPlaySettings settings, QaVillageResult result)
             {
@@ -297,7 +313,9 @@ namespace CatMergeTown.Playtest
                     owner.GeneratorStore, _augments)
                 {
                     Random = new SeededRandom(settings.Seed * 31 + 2),
+                    PieceStore = owner.Pieces,
                 };
+                _chestRng = new SeededRandom(settings.Seed * 31 + 5);
                 _orders = new OrderService(_db, villageId, _board, owner.Energy, owner.Gold)
                 {
                     RewardModifiers = _augments,
@@ -412,6 +430,17 @@ namespace CatMergeTown.Playtest
             {
                 _result.CompletionOrder.Add(e.OrderNo);
                 if (e.HasUnlock) _gen.OnOrderCompleted(e.OrderNo);
+                // 4차 보물상자 (BoardScreenController.GrantOrderChest 와 같은 규칙)
+                if (e.Order != null && e.Order.IsRandom)
+                {
+                    if (++_owner.RandomOrdersSinceChest >= TreasureChests.RandomOrdersPerChest)
+                    {
+                        _owner.RandomOrdersSinceChest = 0;
+                        GrantChest(ChestGrade.Wood);
+                    }
+                }
+                else if (e.Order != null && e.OrderNo == _db.GetOrders(_villageId).Where(o => !o.IsRandom).Select(o => o.OrderNo).DefaultIfEmpty(0).Max())
+                    GrantChest(ChestGrade.Wood);
                 RecordNewTriggers();
             }
 
@@ -486,6 +515,40 @@ namespace CatMergeTown.Playtest
                 }
             }
 
+            // ───── 보물상자·생산기 업그레이드 (4차) ─────
+
+            private void GrantChest(ChestGrade grade)
+            {
+                int pieces = TreasureChests.Roll(grade, "qa", _chestRng).Pieces;
+                Materials.Add(_owner.Pieces, GeneratorLevels.PieceMaterialId, pieces);
+                _result.ChestPieces += pieces;
+                UpgradeGenerators();
+            }
+
+            /// <summary>
+            /// 조각이 되는 대로 올린다 (빨간 점을 보고 누르는 플레이어). 열린 주문에 많이 쓰이는 체인의 생산기부터, 같으면 낮은 레벨부터.
+            /// </summary>
+            private void UpgradeGenerators()
+            {
+                if (!_settings.UpgradeGenerators) return;
+                var need = new Dictionary<string, int>();
+                foreach (var o in _orders.Progress.OpenOrders)
+                    foreach (var r in o.Req)
+                    {
+                        need.TryGetValue(r.Item.ChainId, out int c);
+                        need[r.Item.ChainId] = c + r.Count;
+                    }
+                for (int guard = 0; guard < 20; guard++)
+                {
+                    var pick = _gen.GeneratorIds.Where(_gen.CanUpgrade)
+                        .OrderByDescending(g => need.TryGetValue(_db.GetGenerator(g)?.ChainId ?? "", out int c) ? c : 0)
+                        .ThenBy(_gen.GetLevel)
+                        .FirstOrDefault();
+                    if (pick == null || !_gen.TryUpgrade(pick)) return;
+                    _result.Upgrades.Add($"{pick}→{_gen.GetLevel(pick)}");
+                }
+            }
+
             // ───── 섬 홈 (12-04) ─────
 
             private int CountAugmentRepairs() =>
@@ -511,8 +574,13 @@ namespace CatMergeTown.Playtest
                 {
                     _triggers.EnterVillage(); // 보드 입장 때처럼 special:n 을 따라잡는다
                     RecordNewTriggers();
+                    GrantChest(ChestGrade.Wood); // 4차: 증강 건물 = 나무 상자
                 }
-                if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage()) _result.Completed = true;
+                if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage())
+                {
+                    _result.Completed = true;
+                    GrantChest(ChestGrade.Silver); // 4차: 마을 완료 = 은 상자
+                }
                 return true;
             }
 

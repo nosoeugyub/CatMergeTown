@@ -38,7 +38,9 @@ namespace CatMergeTown.Economy
     /// <summary>
     /// 보물상자 (4차, 12-08 확정 기획). 받으면 바로 열리고 보드에 놓지 않는다. 생산기 조각은 재료 보관함(Materials)에 쌓인다.
     /// 등급: 나무(조각 1) · 은(조각 2~3, 다이아 1) · 금(조각 4~6, 다이아 2).
-    /// 받는 곳: 이야기 주문 마지막(은), 증강 건물 수리(나무), 마을 완료(금), 랜덤 주문 5번마다(나무). 일일 보상·광고는 다음 단계.
+    /// 받는 곳: 이야기 주문 마지막(나무), 증강 건물 수리(나무), 마을 완료(은), 랜덤 주문 5번마다(나무) — 마을당 조각 5~6개.
+    /// 12-08 봇 측정: 마지막 주문 은·마을 완료 금이면 마을당 조각 10개라 마을 1에서 Lv4 가 되고 마을 3 이 15.3 → 11.5분으로 빨라져 한 단계씩 낮췄다.
+    /// 금 상자는 출석 7일째·이벤트용으로 아낀다. 일일 보상·광고 상자는 다음 단계.
     /// </summary>
     public static class TreasureChests
     {
@@ -61,12 +63,16 @@ namespace CatMergeTown.Economy
         private static int? _memoryRandomCount;
 
         /// <summary>등급별 내용물을 정한다 (지급하지 않는다).</summary>
-        public static ChestReward Roll(ChestGrade grade, string source)
+        public static ChestReward Roll(ChestGrade grade, string source) => Roll(grade, source, Random);
+
+        /// <summary>난수를 지정해 내용물을 정한다 (자동 플레이 봇용).</summary>
+        public static ChestReward Roll(ChestGrade grade, string source, IRandomSource rng)
         {
+            rng = rng ?? Random;
             switch (grade)
             {
-                case ChestGrade.Gold: return new ChestReward(grade, source, 4 + Random.Next(3), 2);
-                case ChestGrade.Silver: return new ChestReward(grade, source, 2 + Random.Next(2), 1);
+                case ChestGrade.Gold: return new ChestReward(grade, source, 4 + rng.Next(3), 2);
+                case ChestGrade.Silver: return new ChestReward(grade, source, 2 + rng.Next(2), 1);
                 default: return new ChestReward(grade, source, 1, 0);
             }
         }

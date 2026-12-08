@@ -247,6 +247,11 @@ namespace CatMergeTown.Generators
 
         // ───────── 머지 업그레이드 (4차) ─────────
 
+        /// <summary>생산기 조각을 꺼낼 재료 보관함. null 이면 게임 재료 보관함(Materials.Store). 자동 플레이 봇은 따로 넣는다.</summary>
+        public IMaterialStore PieceStore { get; set; }
+
+        private IMaterialStore Pieces => PieceStore ?? Materials.Store;
+
         /// <summary>업그레이드 레벨 (1~5). 모르는 생산기면 1.</summary>
         public int GetLevel(string genId) =>
             genId != null && _states.TryGetValue(genId, out var s) ? s.Level : GeneratorLevels.MinLevel;
@@ -258,7 +263,7 @@ namespace CatMergeTown.Generators
         public bool CanUpgrade(string genId)
         {
             int need = GetPiecesToNext(genId);
-            return need > 0 && IsUnlocked(genId) && Materials.Count(GeneratorLevels.PieceMaterialId) >= need;
+            return need > 0 && IsUnlocked(genId) && Materials.Count(Pieces, GeneratorLevels.PieceMaterialId) >= need;
         }
 
         /// <summary>
@@ -269,7 +274,9 @@ namespace CatMergeTown.Generators
         {
             if (!CanUpgrade(genId) || !TryRefresh(genId, out var s)) return false;
             int before = GetCapacity(genId);
-            if (!Materials.TrySpend(GeneratorLevels.PieceMaterialId, GetPiecesToNext(genId))) return false;
+            int cost = GetPiecesToNext(genId);
+            if (PieceStore != null ? !Materials.TrySpend(PieceStore, GeneratorLevels.PieceMaterialId, cost)
+                                   : !Materials.TrySpend(GeneratorLevels.PieceMaterialId, cost)) return false;
             s.level = s.Level + 1;
             _states[genId] = s;
             if (!s.IsCoolingDown)

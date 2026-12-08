@@ -69,7 +69,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void SilverChest_IsEnoughForFirstTwoUpgrades()
         {
-            // 은 상자(조각 2~3) 1개 = Lv1→2(1개) + 일부. 마을 1 끝(은+금)이면 Lv3 까지 오른다.
+            // 은 상자 + 금 상자면 생산기 하나를 Lv3 까지 올릴 조각(3개)이 넘는다.
             TreasureChests.Grant(ChestGrade.Silver, TreasureChests.SourceStoryEnd);
             TreasureChests.Grant(ChestGrade.Gold, TreasureChests.SourceVillageComplete);
             Assert.GreaterOrEqual(Materials.Count(Piece), GeneratorLevels.TotalPiecesTo(3));
