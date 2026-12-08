@@ -1,0 +1,2 @@
+gen_id,chain_id,capacity,cooldown_sec,name,sprite
+milk_can,I,10,150,우유통,gen_I_우유통

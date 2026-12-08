@@ -1,0 +1,9 @@
+chain_id,tier,name,sprite
+I,1,우유 방울,item_I1_우유방울
+I,2,우유병,item_I2_우유병
+I,3,치즈 조각,item_I3_치즈조각
+I,4,버터,item_I4_버터
+I,5,아이스크림,item_I5_아이스크림
+I,6,우유 케이크,item_I6_우유케이크
+I,7,우유 수레,item_I7_우유수레
+I,8,눈송이 목장 창고,item_I8_목장창고
