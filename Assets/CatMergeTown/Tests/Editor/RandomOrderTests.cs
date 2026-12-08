@@ -206,6 +206,20 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void Make_GuestsOnlyWhenTheirChainIsOnBoard()
+        {
+            // 12-08: 마을 1 손님(빵·목재)은 보드에 밀 바구니·공구 상자가 없으면(하우징으로 이사) 오지 않는다
+            RepairAll("V01");
+            RepairAll("V02");
+            var maker = Maker("V02", 11);
+            maker.AvailableChains = () => new[] { "C", "D" };
+            var guestIds = new HashSet<string>(_db.NpcOrders.Guests("V02").Select(p => p.NpcId));
+            Assert.IsTrue(_db.NpcOrders.Guests("V02").All(p => !p.Likes.Contains("C") && !p.Likes.Contains("D")), "전제: 마을 1 손님은 A·B 만 좋아한다");
+            for (int i = 0; i < 200; i++)
+                Assert.IsFalse(guestIds.Contains(maker.Make(100 + i, i, null, null).NpcId), "체인이 없는 손님이 왔다");
+        }
+
+        [Test]
         public void Make_TiersRiseWithRandomCount()
         {
             RepairAll("V01");

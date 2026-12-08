@@ -9,6 +9,7 @@ namespace CatMergeTown.Orders
     /// <summary>
     /// 랜덤 주문 만들기 (12-06 4단계). 이야기 주문(orders.csv)을 다 열었거나 지금 열 수 없을 때 빈자리를 채운다.
     /// - 주민: 이 마을 주민 중 지금 마을에 있는 사람(집을 고쳤거나 집이 없음). 가끔(randomOrderGuestPct) 앞 마을 주민이 손님으로 온다.
+    ///   손님은 좋아하는 체인 중 하나라도 보드에 생산기가 있어야 온다 (12-08).
     /// - 같은 주민이 연달아 주문하지 않고, 이미 주문이 열려 있는 주민은 되도록 빼고 고른다.
     /// - 체인: 주민이 좋아하는 체인 중 지금 만들 수 있는 것 (없으면 만들 수 있는 아무 체인).
     /// - 단계: villages.csv random_tiers 범위. 랜덤 주문을 많이 할수록 높은 단계가 섞인다.
@@ -50,7 +51,7 @@ namespace CatMergeTown.Orders
                 .Where(c => _db.Items.Any(i => i.ChainId == c)).Distinct().ToList();
             if (chains.Count == 0) return null;
 
-            var npc = PickNpc(table, lastNpc, busyNpcs);
+            var npc = PickNpc(table, chains, lastNpc, busyNpcs);
             if (npc == null) return null;
 
             var village = _db.GetVillage(VillageId);
@@ -104,10 +105,11 @@ namespace CatMergeTown.Orders
             energy = (cfg != null ? cfg.randomOrderEnergyBase : 1) + (int)Math.Round(taps * (cfg != null ? cfg.randomOrderEnergyPerTapPct : 40f) / 100f);
         }
 
-        private NpcPoolRow PickNpc(NpcOrderTable table, string lastNpc, ICollection<string> busyNpcs)
+        private NpcPoolRow PickNpc(NpcOrderTable table, List<string> chains, string lastNpc, ICollection<string> busyNpcs)
         {
             var residents = table.Residents(VillageId).Where(p => IsNpcHere == null || IsNpcHere(p.NpcId)).ToList();
-            var guests = table.Guests(VillageId);
+            // 12-08: 손님은 좋아하는 체인의 생산기가 보드에 있을 때만 온다 (A안으로 앞 마을 생산기는 하우징에 있다)
+            var guests = table.Guests(VillageId).Where(p => p.Likes.Any(chains.Contains)).ToList();
             float guestPct = _db.Config != null ? _db.Config.randomOrderGuestPct : 25f;
             var group = guests.Count > 0 && (residents.Count == 0 || Random.RollPercent(guestPct)) ? guests : residents;
 

@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+C1,V03,bonus_output,seed_pouch,20,bonus_output,*,싹 트는 씨앗,씨앗 주머니 20% 확률로 새싹,seed_pouch
+C2,V03,extra_recipe,yarn>E,1,extra_recipe,*,꽃실,실타래가 씨앗도 낸다,yarn
+C3,V03,order_discount,E:2,1,,*,덤 새싹,모든 주문의 새싹 요구 -1 (최소 1),seed_pouch
+C4,V03,return_on_deliver,E,2,,*,꽃 나눔,꽃이 들어간 주문 납품 시 씨앗 2개,seed_pouch
+C5,V03,merge_luck,E,10,merge_luck,*,초록 손,꽃 체인 머지 10% 확률 +1단계,seed_pouch
+C6,V03,cooldown_down,seed_pouch,20,cooldown_down,*,큰 씨앗 주머니,씨앗 주머니 쿨타임 -20%,seed_pouch
+C7,V03,capacity_up,seed_pouch,2,capacity_up,*,넉넉한 주머니,씨앗 주머니 충전량 +2,seed_pouch
+C8,V03,gold_up,*,20,gold_up,*,축제 손님,주문 골드 +20%,

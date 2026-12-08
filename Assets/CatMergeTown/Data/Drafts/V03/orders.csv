@@ -1,0 +1,5 @@
+village_id,order_no,npc_id,req,gold,energy,unlock_gen
+V03,1,N18,D:3x1,10,2,
+V03,2,N18,E:2x2,15,2,
+V03,3,N19,E:3x1;D:3x1,15,3,
+V03,4,N21,E:5x1;D:4x1,35,5,

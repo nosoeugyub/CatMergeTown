@@ -1,0 +1,9 @@
+chain_id,tier,name,sprite
+E,1,씨앗,item_E1_씨앗
+E,2,새싹,item_E2_새싹
+E,3,들꽃,item_E3_들꽃
+E,4,꽃다발,item_E4_꽃다발
+E,5,꽃바구니,item_E5_꽃바구니
+E,6,화분 정원,item_E6_화분정원
+E,7,꽃 아치,item_E7_꽃아치
+E,8,온실,item_E8_온실
