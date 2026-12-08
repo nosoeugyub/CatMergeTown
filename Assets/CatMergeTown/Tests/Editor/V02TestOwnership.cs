@@ -115,6 +115,7 @@ namespace CatMergeTown.Tests
             ["OpeningCharacterAnimationTests"] = new Owner(V02Area.게임시스템, "T-062"),
             ["HalfBodyPortraitTests"] = new Owner(V02Area.게임시스템, "T-093"),
             ["V02IntegrationCheckTests"] = new Owner(V02Area.게임시스템, "T-077"),
+            ["GeneratorHousingTests"] = new Owner(V02Area.게임시스템, "T-018"),
         };
 
         /// <summary>표에 없는 클래스면 원인 "미지정".</summary>

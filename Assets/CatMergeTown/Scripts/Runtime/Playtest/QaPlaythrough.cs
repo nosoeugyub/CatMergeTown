@@ -192,6 +192,9 @@ namespace CatMergeTown.Playtest
         /// <summary>생산기 상태 (게임 전체 보드 것, 마을이 바뀌어도 이어진다).</summary>
         public MemoryGeneratorStateStore GeneratorStore { get; } = new MemoryGeneratorStateStore();
 
+        /// <summary>하우징으로 이사한 생산기 (12-08 A안, 게임과 같이 마을에 들어갈 때 정리).</summary>
+        public GeneratorHousingState Housing { get; } = new GeneratorHousingState();
+
         /// <summary>증강 보유·장착 (GreedyAugments 일 때 마을끼리 이어진다 — 게임과 같이 영구 보유).</summary>
         public MemoryAugmentStateStore AugmentStore { get; } = new MemoryAugmentStateStore();
 
@@ -287,6 +290,7 @@ namespace CatMergeTown.Playtest
 
                 if (owner.Board == null) owner.Board = BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
+                GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
                 _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,

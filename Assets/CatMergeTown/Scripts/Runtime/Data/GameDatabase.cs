@@ -206,6 +206,8 @@ namespace CatMergeTown.Data
                     }
                     else AddFormatIssue(t, r, "random_tiers", $"'{tiers}' 는 최소-최대 단계(예: 2-4) 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("board_gens")))
+                    if (!v.BoardGens.Contains(token)) v.BoardGens.Add(token); // 생산기 존재 확인은 BuildLookups
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
@@ -312,6 +314,14 @@ namespace CatMergeTown.Data
                 if (!string.IsNullOrEmpty(g.GenId) && !_generators.ContainsKey(g.GenId)) _generators.Add(g.GenId, g);
             foreach (var v in Villages)
                 if (!string.IsNullOrEmpty(v.VillageId) && !_villages.ContainsKey(v.VillageId)) _villages.Add(v.VillageId, v);
+            // 12-08 A안: board_gens 에 없는 생산기를 적으면 오류로 알리고 목록에서 뺀다
+            foreach (var v in Villages)
+                for (int k = v.BoardGens.Count - 1; k >= 0; k--)
+                {
+                    if (_generators.ContainsKey(v.BoardGens[k])) continue;
+                    LoadIssues.Add(new DataIssue(IssueSeverity.Error, VillagesTable, v.Line, "board_gens", $"생산기 '{v.BoardGens[k]}' 가 generators.csv 에 없다"));
+                    v.BoardGens.RemoveAt(k);
+                }
             foreach (var a in Augments)
                 if (!string.IsNullOrEmpty(a.AugId) && !_augments.ContainsKey(a.AugId)) _augments.Add(a.AugId, a);
         }

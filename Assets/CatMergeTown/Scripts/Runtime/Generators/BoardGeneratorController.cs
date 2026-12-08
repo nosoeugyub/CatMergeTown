@@ -196,6 +196,12 @@ namespace CatMergeTown.Generators
 
         // ───────── 임시 토스트 ─────────
 
+        /// <summary>안내 문구만 잠깐 띄운다 (12-08 A안: 생산기 하우징 이사 안내).</summary>
+        public void ShowNotice(string message)
+        {
+            if (!string.IsNullOrEmpty(message)) ShowToast(message, null);
+        }
+
         private void ShowToast(string message, string adGenId)
         {
             EnsureToast();

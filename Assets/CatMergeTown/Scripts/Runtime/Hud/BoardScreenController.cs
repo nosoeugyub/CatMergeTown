@@ -60,6 +60,12 @@ namespace CatMergeTown.Hud
         /// <summary>생산기 상태 저장소 (T-019). 앱 재시작 후 삭제 대기 마을 정리에 쓴다. null 이면 플레이 중 PlayerPrefs.</summary>
         public IGeneratorStateStore GeneratorStore { get; set; }
 
+        /// <summary>하우징으로 이사한 생산기 저장소 (12-08 A안). 비우면 플레이 중엔 기기 저장, 에디터·테스트에선 메모리.</summary>
+        public IGeneratorHousingStore HousingStore { get; set; }
+
+        /// <summary>마지막으로 마을에 들어갈 때 생산기를 정리한 결과 (테스트·QA 확인용).</summary>
+        public GeneratorHousingResult LastHousingResult { get; private set; }
+
         /// <summary>미션 진행·소멸형 생산기 드롭 수 저장소 (12-03). null 이면 플레이 중 PlayerPrefs, 편집 모드는 메모리.</summary>
         public ILevelExtrasStateStore ExtrasStore { get; set; }
 
@@ -325,6 +331,7 @@ namespace CatMergeTown.Hud
             }
             if (!_villageProgress.TryEnter(board.VillageId))
                 Debug.LogWarning($"[CatMergeTown] 해금되지 않은 마을 {board.VillageId} 을 직접 시작했다 (디버그·테스트용)");
+            ApplyGeneratorHousing(db, model);
             Completion = new VillageCompletionService(_villageProgress, Gold, energy);
 
             // 증강(M7): 마을마다 새로 만든다. 선택 화면(AugmentSelectionView, T-016)은 AugmentSelectionRequested 로 연결된다.
@@ -565,6 +572,24 @@ namespace CatMergeTown.Hud
             _villageProgress?.MarkCleanupDone(villageId);
             VillageLeft?.Invoke(villageId);
             return true;
+        }
+
+        /// <summary>
+        /// A안 (12-08): 이 마을 board_gens 에 없는 생산기는 하우징으로 보내고, 하우징에 있던 이 마을 생산기는 보드로 돌려놓는다.
+        /// 하우징 화면이 오기 전까지는 안내 토스트만 띄운다.
+        /// </summary>
+        private void ApplyGeneratorHousing(GameDatabase db, BoardModel model)
+        {
+            if (HousingStore == null)
+                HousingStore = Application.isPlaying ? new PlayerPrefsGeneratorHousingStore() : (IGeneratorHousingStore)new MemoryGeneratorHousingStore();
+            if (!HousingStore.TryLoad(out var state) || state == null) state = new GeneratorHousingState();
+            var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
+            LastHousingResult = result;
+            if (!result.Changed) return;
+            HousingStore.Save(state);
+            string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);
+            if (message != null && _generators != null) _generators.ShowNotice(message);
+            Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 생산기 정리: 하우징으로 [{string.Join(",", result.MovedToHousing)}], 보드로 [{string.Join(",", result.ReturnedToBoard)}]");
         }
 
         /// <summary>지난 실행에서 완료 기록 후 데이터 삭제 전에 꺼진 마을의 저장본을 지운다 (M6 "다시 켰을 때 로비로, 보상은 다시 주지 않는다").</summary>

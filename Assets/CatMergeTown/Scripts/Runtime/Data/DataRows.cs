@@ -183,6 +183,12 @@ namespace CatMergeTown.Data
         public int RandomTierMin = 2;
         public int RandomTierMax = 4;
 
+        /// <summary>
+        /// 이 마을 보드에 두는 생산기 (12-08 A안, villages.csv board_gens "gen_id;gen_id"). 여기 없는 생산기는
+        /// 마을에 들어갈 때 하우징으로 이사하고, 하우징에 있던 생산기가 여기 있으면 보드로 돌아온다. 비면 보드 그대로.
+        /// </summary>
+        public List<string> BoardGens = new List<string>();
+
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
     }
