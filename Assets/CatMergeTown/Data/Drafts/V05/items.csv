@@ -1,0 +1,9 @@
+chain_id,tier,name,sprite
+G,1,모래,item_G1_모래
+G,2,유리 구슬,item_G2_유리구슬
+G,3,유리병,item_G3_유리병
+G,4,등잔,item_G4_등잔
+G,5,유리 등불,item_G5_유리등불
+G,6,샹들리에,item_G6_샹들리에
+G,7,유리 온실,item_G7_유리온실
+G,8,등대 렌즈,item_G8_등대렌즈

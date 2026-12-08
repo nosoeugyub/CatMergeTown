@@ -138,6 +138,10 @@ namespace CatMergeTown.Data
 
         // ───────── orders ─────────
 
+        /// <summary>마을의 마지막 이야기 주문 (구간 결말 주문은 요구 3종까지 된다).</summary>
+        private static bool IsLastStoryOrder(GameDatabase db, OrderRow o) =>
+            !o.IsRandom && o.OrderNo == db.Orders.Where(x => x.VillageId == o.VillageId && !x.IsRandom).Max(x => x.OrderNo);
+
         private static void ValidateOrders(GameDatabase db, List<DataIssue> issues)
         {
             const string T = GameDatabase.OrdersTable;
@@ -152,9 +156,12 @@ namespace CatMergeTown.Data
                     Err(issues, T, o.Line, "village_id,order_no", $"중복 주문 {o.VillageId}-{o.OrderNo} ({first}행과 같음)");
                 else seen.Add(key, o.Line);
 
-                // M5: 요구 아이템 1~2종
-                if (o.Req.Count < 1 || o.Req.Count > 2)
-                    Err(issues, T, o.Line, "req", $"요구 아이템은 1~2종이어야 한다 ({o.Req.Count}종)");
+                // M5: 요구 아이템 1~2종. 12-08 곡선 표 V05 "구간 결말 주문": 마을의 마지막 이야기 주문만 3종까지.
+                int maxReq = IsLastStoryOrder(db, o) ? 3 : 2;
+                if (o.Req.Count < 1 || o.Req.Count > maxReq)
+                    Err(issues, T, o.Line, "req", maxReq == 3
+                        ? $"요구 아이템은 1~3종이어야 한다 (마을 마지막 이야기 주문, {o.Req.Count}종)"
+                        : $"요구 아이템은 1~2종이어야 한다 ({o.Req.Count}종, 3종은 마을 마지막 이야기 주문만)");
                 CheckItemCounts(db, issues, T, o.Line, "req", o.Req);
 
                 if (!string.IsNullOrEmpty(o.UnlockGen) && db.GetGenerator(o.UnlockGen) == null)

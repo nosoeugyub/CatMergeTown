@@ -1,0 +1,4 @@
+village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
+V05,1,0,produce,sand_sieve,6,0,3,모래 거르기
+V05,2,2,make,F:3,2,5,2,홍차 우리기
+V05,3,4,make,G:5,1,5,3,유리 등불 도전

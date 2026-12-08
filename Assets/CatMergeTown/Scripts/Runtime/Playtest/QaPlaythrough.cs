@@ -156,6 +156,10 @@ namespace CatMergeTown.Playtest
         /// <summary>시작 배치 아이템을 1단계 생산 횟수로 바꾼 값 (예: 마을 1 밀 2개 = 2회).</summary>
         public int StartItemProductionEquivalent;
 
+        /// <summary>보드가 가득 차서 안 쓰는 아이템끼리 머지한 횟수 / 버린 아이템 수.</summary>
+        public int FreedByMerge;
+        public int Discarded;
+
         /// <summary>4차: 이 마을에서 보물상자로 받은 생산기 조각 수.</summary>
         public int ChestPieces;
 
@@ -540,7 +544,7 @@ namespace CatMergeTown.Playtest
                     }
                 for (int guard = 0; guard < 20; guard++)
                 {
-                    var pick = _gen.GeneratorIds.Where(_gen.CanUpgrade)
+                    var pick = _gen.GeneratorIds.Where(g => _gen.CanUpgrade(g) && _board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == g)) // 하우징에 있는 생산기는 올리지 않는다
                         .OrderByDescending(g => need.TryGetValue(_db.GetGenerator(g)?.ChainId ?? "", out int c) ? c : 0)
                         .ThenBy(_gen.GetLevel)
                         .FirstOrDefault();
@@ -740,9 +744,45 @@ namespace CatMergeTown.Playtest
                         _owner.WaitGameSeconds(dt);
                         return true;
                     }
+                    case ProduceResult.BoardFull:
+                        return FreeCell();
                     default:
                         return false;
                 }
+            }
+
+            /// <summary>
+            /// 보드가 가득 찼을 때 플레이어처럼 칸을 비운다 (12-08 마을 5 초안: 마을을 여러 개 거치면 앞 마을 아이템이 쌓인다).
+            /// 1) 열린 주문에 안 쓰는 같은 아이템 2개를 머지 (칸 1개가 빈다) 2) 그래도 없으면 안 쓰는 아이템을 버린다
+            /// — 보드에 생산기가 없는 체인부터, 낮은 단계부터. 비웠으면 true.
+            /// </summary>
+            private bool FreeCell()
+            {
+                var needed = new HashSet<ItemRef>();
+                foreach (var o in _orders.Progress.OpenOrders)
+                    foreach (var r in _orders.GetRequirements(o))
+                        for (int t = 1; t <= r.Item.Tier; t++) needed.Add(new ItemRef(r.Item.ChainId, t));
+                var spare = _board.Pieces().Where(p => p.Value.IsItem && !needed.Contains(p.Value.Item)).ToList();
+                var pair = spare.GroupBy(p => p.Value.Item)
+                    .Where(g => g.Count() >= 2 && g.Key.Tier < _db.GetMaxTier(g.Key.ChainId))
+                    .OrderBy(g => g.Key.Tier)
+                    .FirstOrDefault();
+                if (pair != null)
+                {
+                    var cells = pair.Take(2).Select(p => p.Key).ToList();
+                    if (_board.Drop(cells[0], cells[1]) == BoardMoveResult.Merged)
+                    {
+                        _result.FreedByMerge++;
+                        return true;
+                    }
+                }
+                var onBoard = new HashSet<string>(_gen.GeneratorIds.Where(g => _board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == g))
+                    .Select(g => _db.GetGenerator(g)?.ChainId));
+                var victim = spare.OrderBy(p => onBoard.Contains(p.Value.Item.ChainId) ? 1 : 0).ThenBy(p => p.Value.Item.Tier).FirstOrDefault();
+                if (victim.Value == null) return false;
+                _board.Remove(victim.Key);
+                _result.Discarded++;
+                return true;
             }
         }
     }

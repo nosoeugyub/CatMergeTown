@@ -122,6 +122,7 @@ namespace CatMergeTown.Tests
             ["GeneratorUpgradeTests"] = new Owner(V02Area.게임시스템, "T-125"),
             ["TreasureChestTests"] = new Owner(V02Area.게임시스템, "T-126"),
             ["DraftVillageV04Tests"] = new Owner(V02Area.게임시스템, "T-127"),
+            ["DraftVillageV05Tests"] = new Owner(V02Area.게임시스템, "T-128"),
         };
 
         /// <summary>표에 없는 클래스면 원인 "미지정".</summary>
