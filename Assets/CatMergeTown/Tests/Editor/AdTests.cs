@@ -175,10 +175,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(_gen.GetCapacity(WheatBasket), _gen.GetRemaining(WheatBasket), "생산량은 그대로");
 
             var buttons = popups.EnergyShortagePopup.GetComponentsInChildren<Button>(true);
-            CollectionAssert.AreEquivalent(new[] { "WaitButton", "AdButton", "GoldButton" }, buttons.Select(b => b.name).ToArray(),
-                "선택지는 기다리기·광고·골드로 충전 (플레이테스트 후 골드 사용처 추가)");
+            CollectionAssert.AreEquivalent(new[] { "WaitButton", "AdButton", "GoldButton", "DiamondButton" }, buttons.Select(b => b.name).ToArray(),
+                "선택지는 기다리기·광고·골드로 충전·다이아로 충전 (12-08 다이아 소모처)");
             var texts = popups.EnergyShortagePopup.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text).ToList();
-            Assert.IsFalse(texts.Any(t => t.Contains("상점") || t.Contains("구매") || t.Contains("다이아")), "상점 버튼 없음");
+            Assert.IsFalse(texts.Any(t => t.Contains("상점") || t.Contains("구매")), "상점 버튼 없음 (12-08: 다이아 충전 버튼은 있다)");
             Assert.IsTrue(popups.ShortageAdButton.interactable);
 
             popups.ShortageWaitButton.onClick.Invoke();
@@ -295,6 +295,63 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(0, popups.Gold.Amount, "가격만큼 차감");
             Assert.AreEqual(popups.GoldRefillEnergy, _energy.Current);
             Assert.IsFalse(popups.IsEnergyShortageOpen, "충전하면 팝업이 닫힌다");
+        }
+
+        [Test]
+        public void ShortagePopup_DiamondButton_SpendsDiamondsForEnergy()
+        {
+            var store = new CatMergeTown.Economy.MemoryDiamondStore();
+            CatMergeTown.Economy.Diamonds.Store = store;
+            try
+            {
+                var popups = NewPopups();
+                DrainEnergy();
+                store.Save(popups.DiamondEnergyCost - 1);
+                popups.OpenEnergyShortage();
+                Assert.IsFalse(popups.ShortageDiamondButton.interactable, "다이아가 모자라면 꺼짐");
+                Assert.IsFalse(popups.BuyEnergyWithDiamonds());
+                Assert.AreEqual(0, _energy.Current);
+
+                store.Save(popups.DiamondEnergyCost);
+                popups.RefreshUi();
+                Assert.IsTrue(popups.ShortageDiamondButton.interactable);
+                popups.ShortageDiamondButton.onClick.Invoke();
+                Assert.AreEqual(0, CatMergeTown.Economy.Diamonds.Amount, "가격만큼 차감");
+                Assert.AreEqual(popups.DiamondEnergyAmount, _energy.Current);
+                Assert.IsFalse(popups.IsEnergyShortageOpen, "충전하면 팝업이 닫힌다");
+            }
+            finally { CatMergeTown.Economy.Diamonds.Store = null; }
+        }
+
+        [Test]
+        public void CooldownConfirm_DiamondButton_RefillsNow_OnlyForCooldown()
+        {
+            var store = new CatMergeTown.Economy.MemoryDiamondStore();
+            CatMergeTown.Economy.Diamonds.Store = store;
+            try
+            {
+                var popups = NewPopups();
+                popups.OpenAdConfirm(AdType.EnergyRefill);
+                Assert.IsFalse(popups.ConfirmDiamondButton.gameObject.activeSelf, "에너지 광고 팝업에는 다이아 버튼 없음");
+
+                ExhaustWheatBasket();
+                store.Save(popups.DiamondCooldownSkipCost - 1);
+                popups.OpenAdConfirm(AdType.CooldownReset, WheatBasket);
+                Assert.IsTrue(popups.ConfirmDiamondButton.gameObject.activeSelf);
+                Assert.IsFalse(popups.ConfirmDiamondButton.interactable, "다이아가 모자라면 꺼짐");
+                Assert.IsFalse(popups.SkipCooldownWithDiamonds());
+                Assert.IsTrue(_gen.IsCoolingDown(WheatBasket));
+
+                store.Save(popups.DiamondCooldownSkipCost + 1);
+                popups.RefreshUi();
+                popups.ConfirmDiamondButton.onClick.Invoke();
+                Assert.IsFalse(_gen.IsCoolingDown(WheatBasket), "바로 가득 참");
+                Assert.Greater(_gen.GetRemaining(WheatBasket), 0);
+                Assert.AreEqual(1, CatMergeTown.Economy.Diamonds.Amount);
+                Assert.AreEqual(5, _limits.GetRemaining(AdType.CooldownReset), "광고 횟수는 그대로");
+                Assert.IsFalse(popups.IsConfirmOpen);
+            }
+            finally { CatMergeTown.Economy.Diamonds.Store = null; }
         }
 
         [Test]

@@ -62,6 +62,15 @@ namespace CatMergeTown.Ads
         public int GoldRefillEnergy => goldRefillEnergy;
         private Button _shortageGold;
         public Button ShortageGoldButton => _shortageGold;
+
+        // ───────── 다이아 소모처 (12-08 로드맵 3차) ─────────
+        private Button _shortageDiamond;
+        private Button _confirmDiamond;
+        public Button ShortageDiamondButton => _shortageDiamond;
+        public Button ConfirmDiamondButton => _confirmDiamond;
+        public int DiamondEnergyCost => Config != null ? Config.diamondEnergyCost : 5;
+        public int DiamondEnergyAmount => Config != null ? Config.diamondEnergyAmount : 15;
+        public int DiamondCooldownSkipCost => Config != null ? Config.diamondCooldownSkip : 3;
         private GeneratorService _generators;
         private bool _connected;
 
@@ -247,6 +256,28 @@ namespace CatMergeTown.Ads
 
         private void OnShortageGold() => BuyEnergyWithGold();
 
+        /// <summary>[다이아로 충전]: 다이아 diamondEnergyCost 로 에너지 diamondEnergyAmount. 다이아가 모자라면 아무 일도 없다.</summary>
+        public bool BuyEnergyWithDiamonds()
+        {
+            var energy = Energy;
+            if (energy == null || !CatMergeTown.Economy.Diamonds.TrySpend(DiamondEnergyCost)) return false;
+            energy.Grant(DiamondEnergyAmount);
+            CloseAll();
+            return true;
+        }
+
+        /// <summary>쿨타임 생산기를 다이아 diamondCooldownSkip 으로 바로 가득 채운다 (광고 확인 팝업의 다이아 버튼).</summary>
+        public bool SkipCooldownWithDiamonds()
+        {
+            var gen = Generators;
+            if (_confirmType != AdType.CooldownReset || gen == null || !gen.IsCoolingDown(_confirmGenId)) return false;
+            if (!CatMergeTown.Economy.Diamonds.CanAfford(DiamondCooldownSkipCost)) return false;
+            if (!gen.RefillNow(_confirmGenId)) return false;
+            CatMergeTown.Economy.Diamonds.TrySpend(DiamondCooldownSkipCost);
+            CloseAll();
+            return true;
+        }
+
         private void OnShortageAd()
         {
             if (!CanWatch(AdType.EnergyRefill)) return;
@@ -322,7 +353,10 @@ namespace CatMergeTown.Ads
                 SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
                 bool canBuy = Gold != null && energy != null && Gold.Amount >= goldRefillPrice;
                 AdUi.SetEnabled(_shortageGold, canBuy, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                SetLabel(_shortageGold, $"골드 {goldRefillPrice} → 에너지 +{goldRefillEnergy}");
+                SetLabel(_shortageGold, $"골드 {goldRefillPrice} → +{goldRefillEnergy}");
+                AdUi.SetEnabled(_shortageDiamond, energy != null && CatMergeTown.Economy.Diamonds.CanAfford(DiamondEnergyCost),
+                    primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+                SetLabel(_shortageDiamond, $"다이아 {DiamondEnergyCost} → +{DiamondEnergyAmount}");
             }
 
             if (_confirm.activeSelf)
@@ -334,6 +368,14 @@ namespace CatMergeTown.Ads
                                 (Generators != null && Generators.IsCoolingDown(_confirmGenId));
                 AdUi.SetEnabled(_confirmWatch, hasRewards && Rewards.CanWatch(_confirmType) && targetOk,
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+                bool cooldown = _confirmType == AdType.CooldownReset;
+                _confirmDiamond.gameObject.SetActive(cooldown);
+                if (cooldown)
+                {
+                    AdUi.SetEnabled(_confirmDiamond, targetOk && CatMergeTown.Economy.Diamonds.CanAfford(DiamondCooldownSkipCost),
+                        primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+                    SetLabel(_confirmDiamond, $"다이아 {DiamondCooldownSkipCost}로 바로 채우기");
+                }
             }
 
             if (_fakeAd.activeSelf && FakeAds != null)
@@ -402,8 +444,11 @@ namespace CatMergeTown.Ads
             _shortageAd = AdUi.Button("AdButton", _shortage.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
                 primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnShortageAd, out _);
             // [골드로 충전]: 남은 광고 줄 자리에 가로로 (광고를 다 써도 골드로 이어 간다)
-            _shortageGold = AdUi.Button("GoldButton", _shortage.transform, new Vector2(0.18f, 0.32f), new Vector2(0.82f, 0.48f),
-                primaryButtonSprite, PrimaryFallback, "골드로 충전", 32, OnShortageGold, out _);
+            _shortageGold = AdUi.Button("GoldButton", _shortage.transform, new Vector2(0.06f, 0.32f), new Vector2(0.49f, 0.48f),
+                primaryButtonSprite, PrimaryFallback, "골드로 충전", 30, OnShortageGold, out _);
+            // 12-08: [다이아로 충전] 을 골드 버튼 옆에
+            _shortageDiamond = AdUi.Button("DiamondButton", _shortage.transform, new Vector2(0.51f, 0.32f), new Vector2(0.94f, 0.48f),
+                primaryButtonSprite, PrimaryFallback, "다이아로 충전", 30, () => BuyEnergyWithDiamonds(), out _);
             _shortageRemaining.rectTransform.anchorMin = new Vector2(0.05f, 0.49f);
             _shortageRemaining.rectTransform.anchorMax = new Vector2(0.95f, 0.58f);
             _shortageTimer.rectTransform.anchorMin = new Vector2(0.05f, 0.58f);
@@ -418,6 +463,12 @@ namespace CatMergeTown.Ads
                 secondaryButtonSprite, SecondaryFallback, "닫기", 36, OnConfirmClose, out _);
             _confirmWatch = AdUi.Button("WatchButton", _confirm.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
                 primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnConfirmWatch, out _);
+            // 12-08: 쿨타임 생산기는 다이아로도 바로 채운다 (남은 횟수 줄 자리, 쿨타임일 때만 보인다)
+            _confirmDiamond = AdUi.Button("DiamondButton", _confirm.transform, new Vector2(0.12f, 0.32f), new Vector2(0.88f, 0.46f),
+                primaryButtonSprite, PrimaryFallback, "다이아로 바로 채우기", 30, () => SkipCooldownWithDiamonds(), out _);
+            _confirmRemaining.rectTransform.anchorMin = new Vector2(0.05f, 0.46f);
+            _confirmRemaining.rectTransform.anchorMax = new Vector2(0.95f, 0.54f);
+            _confirmBody.rectTransform.anchorMin = new Vector2(0.05f, 0.54f);
 
             // 가짜 광고 화면 (전체 화면)
             var ad = AdUi.Stretch(FakeAdObjectName, root);

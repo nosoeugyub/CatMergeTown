@@ -197,11 +197,11 @@ namespace CatMergeTown.Augments
         }
 
         /// <summary>맨 앞 요청의 후보를 리롤한다 (마을당 rerollPerVillage 회).</summary>
-        public bool TryReroll(IRandomSource random, out List<AugmentRow> candidates)
+        public bool TryReroll(IRandomSource random, out List<AugmentRow> candidates, bool paid = false)
         {
             candidates = new List<AugmentRow>();
             if (!TryGetCurrent(out var request)) return false;
-            if (!_augments.TryReroll(RemainingOrderNos(), random, out candidates)) return false;
+            if (!_augments.TryReroll(RemainingOrderNos(), random, out candidates, paid)) return false;
             CandidatesPresented?.Invoke(request, candidates.Select(a => a.AugId).ToList(), true);
             return true;
         }

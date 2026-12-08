@@ -155,6 +155,19 @@ namespace CatMergeTown.Data
         [Tooltip("방울을 바로 꺼내는 다이아 — 5단계 이상")]
         [Min(1)] public int bubbleDiamondTier5 = 8;
 
+        [Header("다이아 소모처 (12-08 로드맵 3차: 에너지 충전·쿨타임 스킵·증강 리롤)")]
+        [Tooltip("무료 리롤을 다 쓴 뒤 증강 리롤 1번 다이아")]
+        [Min(1)] public int diamondRerollCost = 2;
+
+        [Tooltip("쿨타임 중인 생산기를 바로 가득 채우는 다이아")]
+        [Min(1)] public int diamondCooldownSkip = 3;
+
+        [Tooltip("에너지 0 팝업 [다이아로 충전] 가격")]
+        [Min(1)] public int diamondEnergyCost = 5;
+
+        [Tooltip("[다이아로 충전] 으로 받는 에너지")]
+        [Min(1)] public int diamondEnergyAmount = 15;
+
         [Header("개발·QA 빌드")]
         [Tooltip("time_scale — 에너지 회복·쿨타임 시간 배율. 개발·QA(Debug) 빌드에서만 적용, 출시 빌드는 1 고정")]
         [Range(1f, 60f)] public float devTimeScale = 10f;

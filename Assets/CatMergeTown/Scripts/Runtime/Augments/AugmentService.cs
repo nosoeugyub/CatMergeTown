@@ -251,11 +251,12 @@ namespace CatMergeTown.Augments
         /// 리롤: 남은 리롤을 1 줄이고 후보 전체를 새로 뽑는다 (직전 후보도 다시 나올 수 있다).
         /// 남은 리롤이 없거나 대기 중 후보가 없으면 false 이고 아무것도 바꾸지 않는다.
         /// </summary>
-        public bool TryReroll(IEnumerable<int> remainingOrderNos, IRandomSource random, out List<AugmentRow> candidates)
+        public bool TryReroll(IEnumerable<int> remainingOrderNos, IRandomSource random, out List<AugmentRow> candidates, bool paid = false)
         {
+            // paid = 무료 리롤을 다 쓴 뒤 다이아로 하는 리롤 (12-08). 남은 횟수를 줄이지 않는다 (다이아는 부르는 쪽이 쓴다).
             candidates = PendingCandidates;
-            if (_state.rerollsLeft <= 0 || !HasPendingCandidates) return false;
-            _state.rerollsLeft--;
+            if (!HasPendingCandidates || (!paid && _state.rerollsLeft <= 0)) return false;
+            if (!paid) _state.rerollsLeft--;
             candidates = Redraw(remainingOrderNos, random);
             return true;
         }

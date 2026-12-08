@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CatMergeTown.Ads;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
+using CatMergeTown.Economy;
 using CatMergeTown.Hud;
 using CatMergeTown.Orders;
 using CatMergeTown.UI;
@@ -492,22 +493,33 @@ namespace CatMergeTown.Augments
             return result;
         }
 
-        /// <summary>리롤 (남은 횟수가 있을 때만). 후보 3장을 다시 그린다.</summary>
+        /// <summary>
+        /// 리롤. 무료 횟수가 남았으면 그것을 쓰고, 다 썼으면 다이아(GameConfig.diamondRerollCost)로 한다 (12-08 다이아 소모처).
+        /// 후보 3장을 다시 그린다.
+        /// </summary>
         public bool Reroll()
         {
             if (IsSwapping) { KeepInBag(); return true; } // 교체 화면에서는 [보관만 하기]
             if (_playing || _triggers == null || !IsOpen) return false;
-            if (!_triggers.TryReroll(_random, out var candidates)) return false;
+            bool paid = _augments != null && _augments.RerollsLeft <= 0;
+            int cost = RerollDiamondCost;
+            if (paid && !Diamonds.CanAfford(cost)) return false;
+            if (!_triggers.TryReroll(_random, out var candidates, paid)) return false;
+            if (paid) Diamonds.TrySpend(cost);
             FillCards(candidates);
             RefreshReroll();
             return true;
         }
 
+        /// <summary>무료 리롤을 다 쓴 뒤 리롤 1번 다이아.</summary>
+        public int RerollDiamondCost => _db != null && _db.Config != null ? _db.Config.diamondRerollCost : 2;
+
         private void RefreshReroll()
         {
             int left = _augments != null ? _augments.RerollsLeft : 0;
-            _rerollLabel.text = $"리롤 (남은 {left}회)";
-            AdUi.SetEnabled(_reroll, left > 0 && !_playing, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+            bool can = left > 0 || Diamonds.CanAfford(RerollDiamondCost);
+            _rerollLabel.text = left > 0 ? $"리롤 (남은 {left}회)" : $"리롤 (다이아 {RerollDiamondCost})";
+            AdUi.SetEnabled(_reroll, can && !_playing, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
         }
 
         // ───────── 획득 연출 ─────────

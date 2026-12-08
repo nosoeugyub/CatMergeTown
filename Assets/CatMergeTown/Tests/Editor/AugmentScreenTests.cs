@@ -171,22 +171,38 @@ namespace CatMergeTown.Tests
         // ───────── 리롤 ─────────
 
         [Test]
-        public void Reroll_ShowsLeftCount_DisabledAtZero()
+        public void Reroll_ShowsLeftCount_ThenDiamondCost_DisabledWithoutDiamonds()
         {
-            var run = Start("V02");
-            int left = run.Augments.RerollsLeft;
-            Assert.AreEqual(_config.rerollPerVillage, left);
-            Assert.Greater(left, 0);
-            StringAssert.Contains(left.ToString(), run.View.RerollLabel.text);
-            Assert.IsTrue(run.View.RerollButton.interactable);
+            var store = new CatMergeTown.Economy.MemoryDiamondStore();
+            CatMergeTown.Economy.Diamonds.Store = store;
+            try
+            {
+                store.Save(0);
+                var run = Start("V02");
+                int left = run.Augments.RerollsLeft;
+                Assert.AreEqual(_config.rerollPerVillage, left);
+                Assert.Greater(left, 0);
+                StringAssert.Contains(left.ToString(), run.View.RerollLabel.text);
+                Assert.IsTrue(run.View.RerollButton.interactable);
 
-            while (run.Augments.RerollsLeft > 0) Assert.IsTrue(run.View.Reroll());
+                while (run.Augments.RerollsLeft > 0) Assert.IsTrue(run.View.Reroll());
 
-            Assert.AreEqual(0, run.Augments.RerollsLeft);
-            StringAssert.Contains("0", run.View.RerollLabel.text);
-            Assert.IsFalse(run.View.RerollButton.interactable, "0 이면 비활성");
-            Assert.IsFalse(run.View.Reroll());
-            Assert.AreEqual(3, run.View.Cards.Count, "리롤 뒤에도 카드 3장");
+                // 12-08: 무료 리롤을 다 쓰면 다이아 리롤. 다이아가 없으면 비활성.
+                Assert.AreEqual(0, run.Augments.RerollsLeft);
+                int cost = run.View.RerollDiamondCost;
+                StringAssert.Contains($"다이아 {cost}", run.View.RerollLabel.text);
+                Assert.IsFalse(run.View.RerollButton.interactable, "다이아가 없으면 비활성");
+                Assert.IsFalse(run.View.Reroll());
+                Assert.AreEqual(3, run.View.Cards.Count, "리롤 뒤에도 카드 3장");
+
+                store.Save(cost + 1);
+                Assert.IsTrue(run.View.Reroll(), "다이아가 있으면 리롤");
+                Assert.AreEqual(1, CatMergeTown.Economy.Diamonds.Amount, "리롤 1번 = 다이아 cost");
+                Assert.AreEqual(0, run.Augments.RerollsLeft, "무료 횟수는 그대로 0");
+                Assert.IsFalse(run.View.RerollButton.interactable, "남은 다이아 1 < cost");
+                Assert.AreEqual(3, run.View.Cards.Count);
+            }
+            finally { CatMergeTown.Economy.Diamonds.Store = null; }
         }
 
         // ───────── 입장 미리보기 ─────────
