@@ -42,6 +42,15 @@ namespace CatMergeTown.Lobby
 
         // ───────── 사연 창 ─────────
 
+        private Image _costIcon;
+        private TMP_Text _costText;
+
+        /// <summary>수리 버튼의 비용 글자 (코인 그림 옆): "×20".</summary>
+        public static string CostLabel(int cost) => "×" + cost;
+
+        /// <summary>수리 버튼 비용 글자 (테스트용).</summary>
+        public string CostText => _costText != null ? _costText.text : "";
+
         public void Open(LobbyLayout.HomeTask task, int gold, Sprite panel, Sprite button, Sprite portrait, string npcName, Action onFix)
         {
             Build(panel, button);
@@ -49,8 +58,10 @@ namespace CatMergeTown.Lobby
             _onFix = onFix;
             _title.text = task.DisplayTitle;
             _story.text = string.IsNullOrEmpty(task.story) ? "이곳을 고쳐 볼까?" : (string.IsNullOrEmpty(npcName) ? task.story : npcName + "\n" + task.story);
-            _buttonText.text = can ? $"고쳐 주기  (골드 {task.cost})" : $"골드가 모자라요  ({gold}/{task.cost})";
-            if (task.special && can) _buttonText.text += "  + 증강";
+            // 12-08 피드백: "(코인20)" 글자 대신 코인 그림 + ×20
+            _buttonText.text = can ? (task.special ? "고쳐 주기 + 행운 카드" : "고쳐 주기") : "코인이 모자라요";
+            _costText.text = can ? CostLabel(task.cost) : $"{gold}/{task.cost}";
+            CmtImage.ApplyIcon(_costIcon, CatMergeTown.Hud.TopHudView.CoinSprite());
             _fix.interactable = can;
             _fix.targetGraphic.color = can ? Color.white : new Color(0.75f, 0.75f, 0.75f);
             CmtImage.ApplyIcon(_portraitImage, portrait, Color.clear);
@@ -97,6 +108,17 @@ namespace CatMergeTown.Lobby
             _story.fontSizeMax = StoryFontSize;
             _fix = AdUi.Button("FixButton", frame, new Vector2(0.3f, 0.07f), new Vector2(0.94f, 0.32f), buttonSprite, new Color(1f, 0.8f, 0.3f), "", 32, OnFix, out _buttonText);
             _buttonText.fontStyle = FontStyles.Bold;
+            // 버튼 안: [글자 | 코인 그림 ×비용]
+            var btnRt = (RectTransform)_fix.transform;
+            var labelRt = _buttonText.rectTransform;
+            labelRt.anchorMin = new Vector2(0.04f, 0f);
+            labelRt.anchorMax = new Vector2(0.64f, 1f);
+            labelRt.offsetMin = labelRt.offsetMax = Vector2.zero;
+            _costIcon = CmtImage.CreateIconImage(AdUi.Rect("CostIcon", btnRt, new Vector2(0.64f, 0.2f), new Vector2(0.76f, 0.8f)));
+            _costIcon.raycastTarget = false;
+            _costText = AdUi.Text(AdUi.Rect("Cost", btnRt, new Vector2(0.76f, 0f), new Vector2(0.97f, 1f)), "", 32, new Color(0.3f, 0.17f, 0.08f), TextAnchor.MiddleLeft);
+            _costText.fontStyle = FontStyles.Bold;
+            _costText.raycastTarget = false;
             var second = Fx != null && Fx.secondaryButtonSprite != null ? Fx.secondaryButtonSprite : buttonSprite;
             _close = AdUi.Button("CloseButton", frame, new Vector2(0.06f, 0.07f), new Vector2(0.28f, 0.32f), second, new Color(0.6f, 0.88f, 0.78f), "다음에", 28, Close, out _);
             _root.gameObject.SetActive(false);

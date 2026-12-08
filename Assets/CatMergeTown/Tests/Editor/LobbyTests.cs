@@ -174,23 +174,23 @@ namespace CatMergeTown.Tests
         // ───────── 카메라 이동 (순수 로직) ─────────
 
         [Test]
-        public void CameraMove_DefaultConfig_Is3SecondsAndSkippable()
+        public void CameraMove_DefaultConfig_IsOneSecondEaseOut()
         {
-            Assert.AreEqual(3f, _config.lobbyCameraSec, "콘텐츠 §2-5 로비 카메라 이동 3초");
+            Assert.AreEqual(1f, _config.lobbyCameraSec, "12-08 피드백: 로비 카메라 이동 1초 (빠르게 출발, 천천히 도착)");
             Assert.IsTrue(_config.lobbyCameraSkippable, "콘텐츠 §2-5 스킵 가능");
 
             var move = new LobbyCameraMove(Pin1, Pin2, _config.lobbyCameraSec, _config.lobbyCameraSkippable);
             int finished = 0;
             move.Finished += () => finished++;
             AssertNear(Pin1, move.Position, "시작 = 출발 핀");
-            move.Tick(1.5f);
+            move.Tick(0.5f);
             Assert.IsTrue(move.IsPlaying);
-            AssertNear(Vector2.Lerp(Pin1, Pin2, 0.5f), move.Position, "1.5초 = 가운데");
-            move.Tick(1.49f);
-            Assert.IsTrue(move.IsPlaying, "3초 전에는 끝나지 않는다");
+            AssertNear(Vector2.Lerp(Pin1, Pin2, 0.875f), move.Position, "절반 시간에 거리 87.5% (감속 곡선)");
+            move.Tick(0.49f);
+            Assert.IsTrue(move.IsPlaying, "1초 전에는 끝나지 않는다");
             move.Tick(0.02f);
             Assert.IsTrue(move.IsFinished);
-            AssertNear(Pin2, move.Position, "3초 = 도착 핀");
+            AssertNear(Pin2, move.Position, "1초 = 도착 핀");
             Assert.AreEqual(1, finished);
             Assert.IsFalse(move.Skip(), "끝난 뒤 스킵 없음");
         }
@@ -218,14 +218,14 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(Village2, s.Lobby.TargetVillageId);
             Assert.AreEqual("과수원 언덕 마을", _db.GetVillage(s.Lobby.TargetVillageId).Name);
             Assert.IsTrue(s.Lobby.IsCameraMoving);
-            Assert.AreEqual(3f, s.Lobby.CameraMove.Duration, 0.0001f);
+            Assert.AreEqual(1f, s.Lobby.CameraMove.Duration, 0.0001f);
             AssertNear(Pin1, s.Lobby.CameraPosition, "완료한 마을 1 핀에서 출발");
 
-            s.Lobby.Tick(2.9f);
-            Assert.IsTrue(s.Lobby.IsCameraMoving, "2.9초: 아직 이동 중");
+            s.Lobby.Tick(0.9f);
+            Assert.IsTrue(s.Lobby.IsCameraMoving, "0.9초: 아직 이동 중");
             Assert.IsFalse(s.Lobby.IsPinInteractable(Village2), "이동 중에는 핀을 누를 수 없다");
             s.Lobby.Tick(0.11f);
-            Assert.IsFalse(s.Lobby.IsCameraMoving, "3초: 도착");
+            Assert.IsFalse(s.Lobby.IsCameraMoving, "1초: 도착");
             AssertNear(Pin2, s.Lobby.CameraPosition, "과수원 언덕 마을(V02) 핀");
             Assert.IsFalse(s.Lobby.IsComingSoonShown);
         }
@@ -237,7 +237,7 @@ namespace CatMergeTown.Tests
         {
             var s = Launch(new MemorySaveStorage());
             CompleteVillage(s, Village1);
-            s.Lobby.Tick(0.5f);
+            s.Lobby.Tick(0.3f);
             Assert.IsTrue(s.Lobby.IsCameraMoving);
 
             Assert.IsTrue(s.Lobby.TapSkip(), "탭 스킵");

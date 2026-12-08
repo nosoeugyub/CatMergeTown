@@ -141,6 +141,7 @@ namespace CatMergeTown.Villages
             _villageName.text = VillageName(result.VillageId);
             _root.gameObject.SetActive(true);
             RefreshUi();
+            PlayCelebrate();
             return true;
         }
 
@@ -184,9 +185,46 @@ namespace CatMergeTown.Villages
 
         private void OnDoubleFinished(AdWatchOutcome outcome) => RefreshUi();
 
+        private RectTransform _rays, _panel;
+        private float _celebrateT = -1f;
+        private int _burstsDone;
+
+        /// <summary>축하 연출 시작: 패널이 튀어 들어오고, 제목·보상 줄이 차례로 톡톡, 빛줄기가 돌고, 반짝이가 세 번 터진다.</summary>
+        public void PlayCelebrate()
+        {
+            _celebrateT = 0f;
+            _burstsDone = 0;
+            if (!UiTween.Live || _panel == null) return;
+            UiTween.ScaleFromTo(_panel, 0.55f, 1f, 0.45f, UiTween.OutBack);
+            UiTween.ScaleFromTo(_title.transform, 0.3f, 1f, 0.4f, UiTween.OutBack, 0.2f);
+            UiTween.ScaleFromTo(_goldText.transform.parent, 0.2f, 1f, 0.35f, UiTween.OutBack, 0.45f);
+            UiTween.ScaleFromTo(_energyText.transform.parent, 0.2f, 1f, 0.35f, UiTween.OutBack, 0.6f);
+            if (_rays != null) UiTween.ScaleFromTo(_rays, 0.2f, 1f, 0.6f, UiTween.OutCubic);
+            Haptics.Heavy();
+        }
+
+        /// <summary>빛줄기가 도는 빠르기 (도/초).</summary>
+        public const float RaysSpin = 14f;
+
         private void Update()
         {
-            if (IsShown) RefreshUi(); // 남은 횟수·버튼 활성 (광고 재생 중 등)
+            if (!IsShown) return;
+            RefreshUi(); // 남은 횟수·버튼 활성 (광고 재생 중 등)
+            if (_rays != null) _rays.localEulerAngles = new Vector3(0f, 0f, -RaysSpin * Time.unscaledTime);
+            if (_celebrateT < 0f || !UiTween.Live) return;
+            _celebrateT += Time.unscaledDeltaTime;
+            // 0.3초 · 0.7초 · 1.1초에 제목 둘레에서 반짝이
+            while (_burstsDone < 3 && _celebrateT >= 0.3f + 0.4f * _burstsDone)
+            {
+                var c = new Vector3[4];
+                _title.rectTransform.GetWorldCorners(c);
+                var center = (c[0] + c[2]) * 0.5f;
+                float w = c[2].x - c[0].x;
+                var at = center + new Vector3((_burstsDone - 1) * w * 0.35f, 0f, 0f);
+                UiFx.SparkleBurst(_root, at, 160f, _burstsDone == 1 ? Color.white : UiFx.SparkleGold, 22);
+                _burstsDone++;
+            }
+            if (_burstsDone >= 3) _celebrateT = -1f;
         }
 
         /// <summary>보상·남은 횟수·버튼 상태를 다시 그린다.</summary>
@@ -239,12 +277,28 @@ namespace CatMergeTown.Villages
             FullBleedRect.Attach(dim);
             CmtImage.CreateSolidImage(dim, new Color(0f, 0f, 0f, 0.6f));
 
+            // 12-08 피드백 "완료 팝업을 더 예쁘게, 달성한 느낌" → 뒤에서 도는 빛줄기 + 금색 리본 제목 + 튀어 들어오는 연출 + 반짝이
+            _rays = AdUi.Rect("Rays", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _rays.sizeDelta = new Vector2(1500f, 1500f);
+            _rays.anchoredPosition = new Vector2(0f, 420f);
+            var raysImg = CmtImage.CreateIconImage(_rays, UiFx.RaysSprite(), Color.clear);
+            raysImg.color = new Color(1f, 0.9f, 0.55f, 0.55f);
+            raysImg.raycastTarget = false;
+
             var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(860f, 1100f);
             AdUi.Image(panel, panelSprite, PanelFallback);
+            _panel = panel;
 
-            _title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.96f)), "마을 복구 완료!", 60, Color.black);
+            if (primaryButtonSprite != null)
+            {
+                var ribbon = AdUi.Rect("TitleRibbon", panel, new Vector2(-0.04f, 0.855f), new Vector2(1.04f, 0.975f));
+                CmtImage.CreateSlicedImage(ribbon, primaryButtonSprite, new Color(1f, 0.82f, 0.35f)).raycastTarget = false; // 금색 리본
+            }
+            _title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.97f)), "마을 복구 완료!", 64, Color.white);
             _title.fontStyle = FontStyles.Bold;
+            _title.outlineWidth = 0.22f;
+            _title.outlineColor = new Color32(150, 80, 20, 255);
             _villageName = AdUi.Text(AdUi.Rect("VillageName", panel, new Vector2(0.05f, 0.79f), new Vector2(0.95f, 0.86f)), "", 40,
                 new Color(0.35f, 0.25f, 0.2f));
             AdUi.Text(AdUi.Rect("RewardHeader", panel, new Vector2(0.05f, 0.71f), new Vector2(0.95f, 0.78f)), "스테이지 보상", 40,

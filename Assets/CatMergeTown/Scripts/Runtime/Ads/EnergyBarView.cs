@@ -74,6 +74,7 @@ namespace CatMergeTown.Ads
         public void BuildUi()
         {
             if (_value != null) return;
+            CatMergeTown.Hud.TopHudView.RegisterHudArt(null, backgroundSprite); // 12-08: 게임 전체 에너지 아이콘 = 이 바의 번개
             var root = (RectTransform)transform;
             var bg = AdUi.Stretch("Background", root);
             SliceFitHeight.Attach(AdUi.Image(bg, backgroundSprite, new Color(1f, 1f, 1f, 0.85f))); // 왼쪽 번개가 홀쭉해지지 않게

@@ -149,6 +149,11 @@ namespace CatMergeTown.Hud
             {
                 if (card.Root == null || !card.Root.activeSelf || card.OrderNo != e.Order.OrderNo) continue;
                 RewardFlyRequested?.Invoke(card.DeliverButton.transform.position, e.GoldGranted, e.EnergyGranted);
+                // 12-08 피드백: 손님 머리 위에서 "코인 +n / 에너지 +n" 이 떠올라 흐려진다
+                var from = RewardFloatOrigin(card);
+                int line = 0;
+                if (FloatingReward.Spawn(card.Root.transform, from, CatMergeTown.Hud.TopHudView.CoinSprite(), e.GoldGranted, line) != null) line++;
+                FloatingReward.Spawn(card.Root.transform, from, CatMergeTown.Hud.TopHudView.EnergySprite(), e.EnergyGranted, line);
                 break;
             }
             Refresh();
@@ -156,6 +161,17 @@ namespace CatMergeTown.Hud
             foreach (var card in _cards)
                 if (card.Root != null && card.Root.activeSelf && e.NewlyOpened != null && IsNewlyOpened(e, card.OrderNo))
                     UiTween.ScaleFromTo(card.Root.transform, 0.4f, 1f, 0.3f, UiTween.OutBack);
+        }
+
+        /// <summary>보상이 떠오르는 자리: 손님 반신이 보이면 그 머리 근처(보이는 칸 위쪽 가운데), 없으면 카드 위쪽 가운데.</summary>
+        private static Vector3 RewardFloatOrigin(Card card)
+        {
+            RectTransform rt = card.Portrait != null && card.Portrait.gameObject.activeInHierarchy && card.Portrait.transform.parent is RectTransform clip
+                ? clip
+                : card.Root.transform as RectTransform;
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            return Vector3.Lerp(c[1], c[2], 0.5f) + (c[0] - c[1]) * 0.15f;
         }
 
         private static bool IsNewlyOpened(OrderCompletedEvent e, int orderNo)

@@ -233,11 +233,10 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Augment.IsOpen, "복구율 연출 뒤 첫 증강 화면");
             Assert.IsFalse(s.Guide.IsOverlayVisible, "증강 화면 위에는 보드 안내를 그리지 않는다");
             string guide = s.Augment.ShownGuide;
-            StringAssert.Contains("얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.", guide);
-            var lines = guide.Split('\n');
-            Assert.AreEqual(2, lines.Length, "안내 문구 + 리롤 설명 1줄");
-            StringAssert.Contains("리롤", lines[1]);
-            StringAssert.Contains(_config.rerollPerVillage.ToString(), lines[1]);
+            StringAssert.Contains("행운 카드 하나를 골라 보세요! 고른 카드는 계속 가지고 다녀요.", guide);
+            // 12-08 피드백: 리롤 설명은 뺐고, 첫 카드만 고르게 유도한다 (리롤 버튼 숨김)
+            Assert.AreEqual(0, s.Augment.ForcedPick, "첫 카드를 고르게 유도");
+            Assert.IsFalse(s.Augment.RerollButton.gameObject.activeSelf, "튜토리얼 첫 카드 화면엔 리롤 버튼 없음");
             Assert.IsTrue(s.Augment.GuideText.gameObject.activeSelf);
 
             Assert.AreEqual(AugmentSelectResult.Selected, s.Augment.ChooseCard(0));
@@ -486,7 +485,7 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(s.Flow.IsActive, "마을 2 는 튜토리얼 마을이 아니다");
             Assert.IsTrue(s.Augment.IsOpen, "증강 건물 수리 뒤 증강 화면");
             Assert.IsFalse(s.Augment.CurrentRequest.IsEntry);
-            Assert.AreEqual("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", s.Augment.ShownGuide);
+            Assert.AreEqual("행운 카드는 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", s.Augment.ShownGuide);
             Assert.AreEqual(1, s.Augment.ShownGuide.Split('\n').Length, "1줄");
             Assert.IsFalse(s.Guide.IsOverlayVisible);
         }
@@ -527,8 +526,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(1, script.orderNo);
             Assert.AreEqual(WheatBasket, script.generatorId);
             Assert.AreEqual("밀가루를 만들어 주세요", script.orderIntroText);
-            Assert.AreEqual("얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.", script.augmentIntroText);
-            Assert.AreEqual("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", script.GetEntryHint("V02"));
+            Assert.AreEqual("행운 카드 하나를 골라 보세요! 고른 카드는 계속 가지고 다녀요.", script.augmentIntroText);
+            Assert.AreEqual("행운 카드는 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.", script.GetEntryHint("V02"));
             Assert.IsNull(script.GetEntryHint("V01"));
             Assert.IsNotNull(_db.GetOrder("V01", script.orderNo), "튜토리얼 주문이 데이터에 있다");
             Assert.IsTrue(_db.Generators.Any(g => g.GenId == script.generatorId), "튜토리얼 생산기가 데이터에 있다");

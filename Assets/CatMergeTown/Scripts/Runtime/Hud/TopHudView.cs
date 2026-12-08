@@ -195,6 +195,13 @@ namespace CatMergeTown.Hud
         /// </summary>
         public static Sprite EnergySprite()
         {
+            if (_hudEnergyIcon == null && _hudEnergyBar != null) _hudEnergyIcon = LeftIconOf(_hudEnergyBar);
+            return _hudEnergyIcon != null ? _hudEnergyIcon : CodeEnergySprite();
+        }
+
+        /// <summary>코드로 그린 에너지 아이콘 (하늘색 원 + 노란 번개).</summary>
+        public static Sprite CodeEnergySprite()
+        {
             if (_energySprite != null) return _energySprite;
             const int n = 256; // 64 는 큰 화면에서 계단이 보였다 (밉맵으로 작게 그려도 매끈하게)
             var tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
@@ -243,8 +250,42 @@ namespace CatMergeTown.Hud
             return rt;
         }
 
-        /// <summary>코인 그림 (리소스 없이 코드로 그린 금화: 테두리 + 안쪽 원 + 하이라이트).</summary>
+        // ───────── 아이콘 하나로 (12-08 피드백 "완료 팝업의 에너지 그림이 다르다") ─────────
+        // 상단 바 그림(ui_hud_gold / ui_hud_energy)의 왼쪽 원 아이콘을 잘라 게임 전체의 코인·에너지 아이콘으로 쓴다.
+        // 바 그림이 아직 없으면(테스트·조립 전) 코드로 그린 그림.
+
+        private static Sprite _hudGoldBar, _hudEnergyBar, _hudCoinIcon, _hudEnergyIcon;
+
+        /// <summary>상단 바 그림을 알려 준다 (TopHudView·EnergyBarView 가 화면을 만들 때).</summary>
+        public static void RegisterHudArt(Sprite goldBar, Sprite energyBar)
+        {
+            if (goldBar != null && goldBar != _hudGoldBar) { _hudGoldBar = goldBar; _hudCoinIcon = null; }
+            if (energyBar != null && energyBar != _hudEnergyBar) { _hudEnergyBar = energyBar; _hudEnergyIcon = null; }
+        }
+
+        /// <summary>바 그림의 왼쪽 정사각(원 아이콘)만 잘라 낸 그림. 자를 수 없으면 null.</summary>
+        public static Sprite LeftIconOf(Sprite bar)
+        {
+            if (bar == null || bar.texture == null) return null;
+            Rect r;
+            try { r = bar.textureRect; }
+            catch (System.Exception) { return null; } // 아틀라스에 빽빽하게 묶인 그림
+            float s = Mathf.Min(r.height, r.width);
+            if (s < 8f) return null;
+            var icon = Sprite.Create(bar.texture, new Rect(r.x, r.y, s, s), new Vector2(0.5f, 0.5f), bar.pixelsPerUnit);
+            icon.name = bar.name + "_icon";
+            return icon;
+        }
+
+        /// <summary>코인 아이콘: 상단 골드 바의 동전 그림 (없으면 코드로 그린 금화).</summary>
         public static Sprite CoinSprite()
+        {
+            if (_hudCoinIcon == null && _hudGoldBar != null) _hudCoinIcon = LeftIconOf(_hudGoldBar);
+            return _hudCoinIcon != null ? _hudCoinIcon : CodeCoinSprite();
+        }
+
+        /// <summary>코드로 그린 금화 (테두리 + 안쪽 원 + 하이라이트).</summary>
+        public static Sprite CodeCoinSprite()
         {
             if (_coinSprite != null) return _coinSprite;
             const int n = 256; // 64 는 큰 화면에서 계단이 보였다 (밉맵으로 작게 그려도 매끈하게)
@@ -281,6 +322,7 @@ namespace CatMergeTown.Hud
         public void BuildUi()
         {
             if (_goldText != null) return;
+            RegisterHudArt(goldSprite, null);
             var gold = goldRoot != null ? goldRoot : Child("Gold");
 
             var goldBg = AdUi.Stretch("Background", gold);

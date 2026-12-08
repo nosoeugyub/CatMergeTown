@@ -25,6 +25,11 @@ namespace CatMergeTown.Hud
         [SerializeField] private RectTransform hudGold;
         [SerializeField] private RectTransform hudRestore;
 
+        /// <summary>상단 HUD 칸 (에너지·골드·다이아). 섬 지도에서도 같은 바를 보여 줄 때 쓴다 (12-08).</summary>
+        public RectTransform HudEnergy => hudEnergy;
+        public RectTransform HudGold => hudGold;
+        public RectTransform HudDiamond => hudRestore;
+
         public BoardScreenLayoutConfig Config
         {
             get => config;

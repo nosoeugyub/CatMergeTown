@@ -100,7 +100,10 @@ namespace CatMergeTown.Lobby
             var bgRt = AdUi.Stretch(BackgroundName, _root);
             FullBleedRect.Attach(bgRt);
             var bg = CmtImage.CreateSolidImage(bgRt, bgColor);
-            if (bgSprite != null) CmtImage.CreateCoverImage(bgRt, bgSprite).raycastTarget = false;
+            Image art = null;
+            if (bgSprite != null) { art = CmtImage.CreateCoverImage(bgRt, bgSprite); art.raycastTarget = false; }
+            // 12-08: 굳어 있지 않게 — 그림 숨쉬기·구름·햇살·빛 알갱이
+            bgRt.gameObject.AddComponent<TitleAmbience>().Build(bgRt, art != null ? art.rectTransform : null);
             // 화면 아무 곳이나 눌러 시작 (T-066: [시작] 버튼 없음, Button 컴포넌트도 쓰지 않는다). 터치 영역 = 화면 전체 배경.
             bg.raycastTarget = true;
             _tapArea = bgRt.gameObject.AddComponent<TapAnywhere>();

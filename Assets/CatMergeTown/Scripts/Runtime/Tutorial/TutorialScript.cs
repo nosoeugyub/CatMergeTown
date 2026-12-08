@@ -53,7 +53,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string restoreText = "골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.";
 
         [Tooltip("5단계: 첫 증강 화면 안내 (레벨 §5 문구)")]
-        [TextArea(1, 3)] public string augmentIntroText = "얻은 증강은 계속 가지고 다녀요. 하나를 골라 보세요.";
+        [TextArea(1, 3)] public string augmentIntroText = "행운 카드 하나를 골라 보세요! 고른 카드는 계속 가지고 다녀요.";
 
         [Tooltip("5단계: 리롤 버튼 설명 1줄 — 임시 문구. {0} = 마을당 리롤 횟수 (GameConfig.rerollPerVillage)")]
         [TextArea(1, 2)] public string rerollHelpText = "리롤: 후보 카드를 모두 다시 뽑아요 (마을마다 {0}회).";
@@ -127,7 +127,7 @@ namespace CatMergeTown.Tutorial
 
         public static List<VillageHint> DefaultEntryHints() => new List<VillageHint>
         {
-            new VillageHint { villageId = "V02", text = "증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요." },
+            new VillageHint { villageId = "V02", text = "행운 카드는 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요." },
         };
 
         private void OnEnable()
@@ -152,9 +152,8 @@ namespace CatMergeTown.Tutorial
             return null;
         }
 
-        /// <summary>첫 증강 화면 안내 (안내 문구 + 리롤 설명 1줄).</summary>
-        public string FormatAugmentIntro(int rerollPerVillage) =>
-            augmentIntroText + "\n" + SafeFormat(rerollHelpText, rerollPerVillage);
+        /// <summary>첫 증강 화면 안내 (12-08 피드백: 리롤 설명은 뺐다 — 첫 화면에서는 리롤 버튼도 숨긴다).</summary>
+        public string FormatAugmentIntro(int rerollPerVillage) => augmentIntroText;
 
         public string FormatTapGenerator(int energyPerTap) => SafeFormat(tapGeneratorText, energyPerTap);
 

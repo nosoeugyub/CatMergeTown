@@ -178,8 +178,12 @@ namespace CatMergeTown.Lobby
                 if (_lobby.Screen != null) _lobby.Screen.CompleteVillageFromHome(vid);
                 return;
             }
-            // 스페셜을 고치면 바로 보드로 → 입장 때 special:n 기준을 따라잡아 증강 3택1 이 열린다 (12-03)
-            if (openMerge && task.special) _lobby.OpenMerge();
+            if (!openMerge || !task.special) return;
+            // 12-08 피드백: 지도를 보고 있었으면 지도 위에서 증강 3택1 을 연다 (예전: 머지 보드로 끌려갔다).
+            // 이 마을 보드가 이미 열려 있으면(보드는 게임 전체 1개) 그 자리에서 special:n 기준을 따라잡는다.
+            var triggers = _lobby.Screen != null ? _lobby.Screen.AugmentTriggers : null;
+            if (triggers != null && triggers.VillageId == vid) triggers.CatchUpSpecialRepairs();
+            else _lobby.OpenMerge(); // 보드가 없으면 예전처럼 입장하며 따라잡는다
         }
 
         /// <summary>말풍선을 눌렀다 → 사연 창. [고쳐 주기] 를 누르면 골드를 쓰고 복구 연출을 재생한다.</summary>
@@ -369,7 +373,36 @@ namespace CatMergeTown.Lobby
                 if (btn != null) btn.interactable = !locked;
             }
             if (MergeButton != null) MergeButton.interactable = _lobby == null || !_lobby.IsMergeLocked;
+            if (GoalButton != null) GoalButton.interactable = !locked;
+            // 12-08 피드백: 버튼 틀만 흐려지고 밀 바구니 그림은 그대로였다 → 그림도 같이 흐리게
+            if (_mergeIcon != null && _mergeIcon.sprite != null) _mergeIcon.color = MergeButton == null || MergeButton.interactable ? Color.white : DimmedIconColor;
         }
+
+        public const string GoalButtonName = "GoalButton";
+        public const float GoalButtonSize = 150f;
+
+        /// <summary>섬 홈 [목표로] 버튼 (왼쪽 아래).</summary>
+        public Button GoalButton { get; private set; }
+
+        /// <summary>
+        /// 지금 목표 위치 (지도 정규화 좌표): 고칠 수 있게 열린 과제 말풍선 중 첫 번째(데이터 순서), 없으면 지금 마을 핀.
+        /// </summary>
+        public Vector2 GoalPosition()
+        {
+            foreach (var b in _bubbles)
+                if (b.label != null && b.task != null && b.task.mapPosition.x >= 0f) return b.task.mapPosition;
+            string vid = _lobby != null ? _lobby.CurrentVillageId : null;
+            return _lobby != null ? _lobby.GetPinPosition(vid) : new Vector2(0.5f, 0.5f);
+        }
+
+        /// <summary>[목표로]: 목표 위치로 지도를 쭉 끌어 옮긴다.</summary>
+        public bool GoToGoal() => _lobby != null && _lobby.GlideCamera(GoalPosition());
+
+        /// <summary>[머지] 버튼이 눌리지 않을 때 그림 색 (버튼 틀의 기본 비활성 색과 비슷하게).</summary>
+        public static readonly Color DimmedIconColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
+
+        /// <summary>[머지] 버튼 생산기 그림 (테스트용).</summary>
+        public Image MergeIcon => _mergeIcon;
 
         /// <summary>코인이 통통 튀는 주기(초)와 높이(캔버스 단위).</summary>
         public const float CoinHopPeriod = 2.4f, CoinHopHeight = 10f;
@@ -386,8 +419,48 @@ namespace CatMergeTown.Lobby
             return Mathf.Round(Mathf.Sin(local / hop * Mathf.PI) * CoinHopHeight);
         }
 
+        // ───────── 지도에서도 보드와 같은 상단 바 (12-08 피드백) ─────────
+
+        private RectTransform _goldBg;
+        private CatMergeTown.Hud.BoardScreenLayoutApplier _hudSource;
+        private bool _hudOnMap;
+
+        /// <summary>섬 지도 위로 올린 보드 상단 HUD 의 캔버스 순서: 지도(50) 위, 증강(60)·팝업(70) 아래.</summary>
+        public const int HudOnMapSortingOrder = 55;
+
+        /// <summary>지금 보드 상단 HUD(에너지·골드·다이아)를 지도 위에 보여 주고 있다.</summary>
+        public bool IsBoardHudOnMap => _hudOnMap;
+
+        /// <summary>
+        /// 12-08 피드백 "지도와 게임의 상단 바가 다르고 지도엔 에너지가 없다" → 지도가 열려 있는 동안 보드의 상단 HUD 를
+        /// 자체 캔버스로 지도 위에 올려 같은 바를 쓴다. 지도 전용 골드 칸은 숨긴다. (보드 HUD 가 없으면 예전 골드 칸 그대로)
+        /// </summary>
+        public void SyncBoardHud(bool lobbyShown)
+        {
+            if (_hudSource == null) _hudSource = FindObjectOfType<CatMergeTown.Hud.BoardScreenLayoutApplier>(true);
+            if (_hudSource == null || _hudSource.HudGold == null) return;
+            if (_goldBg != null && _goldBg.gameObject.activeSelf) _goldBg.gameObject.SetActive(false);
+            if (lobbyShown == _hudOnMap) return;
+            _hudOnMap = lobbyShown;
+            foreach (var rt in new[] { _hudSource.HudEnergy, _hudSource.HudGold, _hudSource.HudDiamond })
+            {
+                if (rt == null) continue;
+                var c = rt.GetComponent<Canvas>();
+                if (c == null)
+                {
+                    c = rt.gameObject.AddComponent<Canvas>();
+                    var parentCanvas = rt.parent != null ? rt.parent.GetComponentInParent<Canvas>() : null;
+                    if (parentCanvas != null) c.additionalShaderChannels = parentCanvas.rootCanvas.additionalShaderChannels;
+                    rt.gameObject.AddComponent<GraphicRaycaster>();
+                }
+                c.overrideSorting = lobbyShown;
+                c.sortingOrder = lobbyShown ? HudOnMapSortingOrder : 0;
+            }
+        }
+
         private void Update()
         {
+            if (_lobby != null) SyncBoardHud(_lobby.IsShown);
             if (_lobby == null || !_lobby.IsShown) return;
             float t = Time.unscaledTime;
             for (int i = 0; i < _coins.Count; i++)
@@ -397,7 +470,43 @@ namespace CatMergeTown.Lobby
                 var p = new Vector2(0f, CoinHopOffset(t, i));
                 if (c.anchoredPosition != p) c.anchoredPosition = p; // 바뀔 때만 (멈춰 있는 동안은 다시 그리지 않음)
             }
+            ApplyCameraHide(_lobby.IsCameraMoving && !_lobby.IsGlidingByUser);
         }
+
+        private CanvasGroup _layerGroup;
+        private bool _uiHidden;
+
+        /// <summary>카메라 이동 중이라 골드·[머지] 같은 고정 UI를 숨겼다 (12-08 피드백).</summary>
+        public bool IsUiHiddenForCamera => _uiHidden;
+
+        /// <summary>
+        /// 12-08 피드백: 다음 마을로 카메라가 가는 동안 고정 UI(골드·[머지])를 위아래로 잠깐 치우고 누를 수 없게 한다.
+        /// 도착하면 되돌린다. 위쪽 UI는 위로, 아래쪽 UI는 아래로 빠지며 흐려진다.
+        /// </summary>
+        public void ApplyCameraHide(bool hide)
+        {
+            if (_layer == null || hide == _uiHidden) return;
+            _uiHidden = hide;
+            if (_layerGroup == null) _layerGroup = _layer.GetComponent<CanvasGroup>();
+            if (_layerGroup == null) _layerGroup = _layer.gameObject.AddComponent<CanvasGroup>();
+            _layerGroup.blocksRaycasts = !hide;
+            CatMergeTown.UI.UiTween.Fade(_layerGroup, hide ? 0f : 1f, 0.2f);
+            foreach (Transform child in _layer)
+            {
+                var rt = child as RectTransform;
+                if (rt == null) continue;
+                if (!_hideBase.TryGetValue(rt, out var basePos)) _hideBase[rt] = basePos = rt.anchoredPosition;
+                bool top = rt.anchorMin.y >= 0.5f;
+                var to = hide ? basePos + new Vector2(0f, (top ? 1f : -1f) * CameraHideSlide) : basePos;
+                if (CatMergeTown.UI.UiTween.Live) CatMergeTown.UI.UiTween.MoveAnchored(rt, to, 0.2f, CatMergeTown.UI.UiTween.OutCubic);
+                else rt.anchoredPosition = to;
+            }
+        }
+
+        private readonly Dictionary<RectTransform, Vector2> _hideBase = new Dictionary<RectTransform, Vector2>();
+
+        /// <summary>카메라 이동 중 고정 UI가 위아래로 빠지는 거리 (캔버스 단위).</summary>
+        public const float CameraHideSlide = 160f;
 
         private void LateUpdate()
         {
@@ -448,6 +557,7 @@ namespace CatMergeTown.Lobby
             if (gen == MergeIconGenerator && _mergeIcon.sprite != null) return;
             MergeIconGenerator = gen;
             CmtImage.ApplyIcon(_mergeIcon, gen != null ? db.Icons?.GetGeneratorIcon(gen) : null, new Color(1f, 0.8f, 0.3f));
+            if (MergeButton != null && !MergeButton.interactable && _mergeIcon.sprite != null) _mergeIcon.color = DimmedIconColor;
         }
 
         private void BuildFixedUi(RectTransform root)
@@ -455,6 +565,7 @@ namespace CatMergeTown.Lobby
             _layer = AdUi.Stretch("QuestUi", root);
             var goldBg = CmtImage.CreateSlicedImage(AdUi.Rect("Gold", _layer, new Vector2(0.03f, 0.93f), new Vector2(0.36f, 0.985f)),
                 Ui("ui_panel"), new Color(1f, 0.97f, 0.88f, 0.95f));
+            _goldBg = goldBg.rectTransform;
             goldBg.raycastTarget = false;
             CmtImage.CreateIconImage(AdUi.Rect("Coin", goldBg.rectTransform, new Vector2(0.04f, 0.1f), new Vector2(0.34f, 0.9f)),
                 CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
@@ -477,6 +588,21 @@ namespace CatMergeTown.Lobby
             // 12-05: "머지" 글자 없이 생산기 그림만 (성엽님 폴리싱 요청)
             _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f)));
             _mergeIcon.raycastTarget = false;
+
+            // 12-08 피드백: [목표로] = 왼쪽 아래. 누르면 다음에 고칠 건물(없으면 지금 마을)로 지도가 쭉 끌려간다.
+            var grt = AdUi.Rect(GoalButtonName, _layer, new Vector2(1f - aMax.x, aMin.y), new Vector2(1f - aMax.x, aMin.y));
+            grt.pivot = new Vector2(0f, 0f);
+            grt.sizeDelta = new Vector2(GoalButtonSize, GoalButtonSize);
+            var gframe = CmtImage.CreateSlicedImage(grt, bar != null && bar.SlotSprite != null ? bar.SlotSprite : Ui("ui_btn_primary"), new Color(1f, 0.95f, 0.82f));
+            GoalButton = grt.gameObject.AddComponent<Button>();
+            GoalButton.targetGraphic = gframe;
+            GoalButton.onClick.AddListener(() => GoToGoal());
+            var gicon = CmtImage.CreateIconImage(AdUi.Rect("Icon", grt, new Vector2(0.2f, 0.32f), new Vector2(0.8f, 0.92f)),
+                l != null ? l.pinOpen : null, new Color(1f, 0.8f, 0.3f));
+            gicon.raycastTarget = false;
+            var glabel = AdUi.Text(AdUi.Rect("Label", grt, new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.34f)), "목표로", 26, new Color(0.3f, 0.17f, 0.08f));
+            glabel.fontStyle = FontStyles.Bold;
+            glabel.raycastTarget = false;
             _layer.SetAsLastSibling();
             OnGold(0);
             ApplyInputLock();

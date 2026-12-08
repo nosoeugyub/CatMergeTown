@@ -166,6 +166,22 @@ namespace CatMergeTown.UI
     /// 12-05 대화창 폴리싱: 보드 주민 대사·섬 홈 안내·튜토리얼·사연 창·인트로가 같은 글자 모양을 쓴다.
     /// 글꼴은 그대로(Noto Sans CJK = 한·일·중·영 글로벌), 본문을 굵게·진한 갈색·줄 간격 넉넉히, 이름표는 같은 주황 띠.
     /// </summary>
+    /// <summary>
+    /// 대사 상자 규격 하나 (12-08 피드백 "대사 창 일관화"): 인트로·섬 홈 튜토리얼·보드 튜토리얼·주문 대사가 같이 쓴다.
+    /// - 상자는 화면 가로 4% 안쪽, 안전 영역 아래에서 BottomMargin 만큼 띄운다 (맨 밑에 붙지 않는다).
+    /// - 이름표는 상자 왼쪽 위 모서리에 걸친 탭 (상자 높이 기준 NamePlateMin~Max).
+    /// - 글자는 상자 전체 폭(왼쪽 정렬), ▼ 는 상자 오른쪽 아래.
+    /// </summary>
+    public static class DialogueBoxSpec
+    {
+        public const float SideMargin = 0.04f;
+        public const float BottomMargin = 36f;
+        public static readonly Vector2 NamePlateMin = new Vector2(0.03f, 0.9f);
+        public static readonly Vector2 NamePlateMax = new Vector2(0.3f, 1.2f);
+        public const float TextLeft = 0.05f, TextRight = 0.95f, TextBottom = 0.12f, TextTop = 0.84f;
+        public static readonly Vector2 MarkOffset = new Vector2(-22f, 16f);
+    }
+
     public static class DialogueStyle
     {
         public static readonly Color BodyColor = new Color(0.29f, 0.18f, 0.11f, 1f);

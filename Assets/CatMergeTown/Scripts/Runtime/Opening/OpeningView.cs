@@ -48,6 +48,9 @@ namespace CatMergeTown.Opening
 
         /// <summary>대사 상자 위 끝 (화면 비율). 캐릭터 반신 잘림선(CharacterMotionSettings.areaMin.y)과 같아야 한다.</summary>
         public const float BoxTop = 0.17f;
+
+        /// <summary>인트로 대사 상자의 이름표 탭 (12-08).</summary>
+        public const string SpeakerPlateName = "NamePlate";
         public const string BackdropName = "Backdrop";
 
         [SerializeField] private GameSaveBootstrap boot;
@@ -639,7 +642,7 @@ namespace CatMergeTown.Opening
             string speaker = line != null ? line.speaker ?? "" : "";
             string text = line != null ? line.text ?? "" : "";
             _speaker.text = speaker;
-            _speaker.gameObject.SetActive(!string.IsNullOrEmpty(speaker));
+            _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(speaker)); // 이름표 탭째 (해설 줄은 이름표 없음)
             _body.text = text;
             // 문구가 없는 컷(⑤ 보드 배경)은 대사 상자를 숨긴다.
             _textBox.gameObject.SetActive(!string.IsNullOrEmpty(text) || !string.IsNullOrEmpty(speaker));
@@ -699,13 +702,16 @@ namespace CatMergeTown.Opening
             var box = _textBox = AdUi.Rect("TextBox", _root, new Vector2(0.04f, 0.04f), new Vector2(0.96f, BoxTop));
             var boxImg = AdUi.Image(box, script != null ? script.textBoxSprite : null, new Color(1f, 0.97f, 0.90f, 0.95f));
             boxImg.raycastTarget = false;
-            _speaker = AdUi.Text(AdUi.Rect("Speaker", box, new Vector2(0.05f, 0.66f), new Vector2(0.95f, 0.94f)),
-                "", 38, new Color(0.55f, 0.35f, 0.2f), TextAnchor.MiddleLeft);
-            _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(0.05f, 0.1f), new Vector2(0.95f, 0.66f)),
+            // 12-08 피드백 "대사 창 일관화": 이름은 상자 안이 아니라 왼쪽 위 탭 (주문 대사·튜토리얼과 같은 DialogueBoxSpec)
+            var plate = AdUi.Rect(SpeakerPlateName, box, DialogueBoxSpec.NamePlateMin, DialogueBoxSpec.NamePlateMax);
+            CmtImage.CreateSolidImage(plate, DialogueStyle.NamePlateColor).raycastTarget = false; // 이름표 띠 (단색)
+            _speaker = AdUi.Text(AdUi.Stretch("Speaker", plate), "", 34, Color.white);
+            DialogueStyle.Name(_speaker);
+            _speaker.raycastTarget = false;
+            _body = AdUi.Text(AdUi.Rect("Body", box, new Vector2(DialogueBoxSpec.TextLeft, DialogueBoxSpec.TextBottom), new Vector2(DialogueBoxSpec.TextRight, DialogueBoxSpec.TextTop)),
                 "", 54, new Color(0.25f, 0.2f, 0.18f), TextAnchor.MiddleLeft);
             CmtText.Fit(_body, TextSlots.OpeningBody);
             DialogueStyle.Body(_body); // 12-05 대화창 폴리싱 (인트로도 같은 글자 모양)
-            _speaker.fontStyle = FontStyles.Bold;
 
             // 스킵 버튼 (T-085): 맨 위 층의 세이프에어리어(SafeAreaFitter) 안 오른쪽 위 (1,1) 앵커 → 노치에 가리지 않는다.
             // 틀은 ui_btn_secondary (9-slice Border → Sliced, CmtImage.ApplySliced). 크기·여백은 대본 에셋 값.

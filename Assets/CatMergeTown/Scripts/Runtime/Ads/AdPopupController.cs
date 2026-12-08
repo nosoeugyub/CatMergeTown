@@ -424,10 +424,23 @@ namespace CatMergeTown.Ads
         // ───────── UI 만들기 ─────────
 
         /// <summary>팝업·가짜 광고 화면을 만든다 (한 번만).</summary>
+        /// <summary>팝업(에너지·광고·상점·출석) 캔버스 순서: 섬 지도(50)·지도 위 HUD(55)·증강(60)·완료 화면(60) 위, 설정(80) 아래 (12-08).</summary>
+        public const int PopupSortingOrder = 70;
+
         public void BuildUi()
         {
             if (_dim != null) return;
             var root = transform;
+            // 12-08: 지도에서 상단 바의 [+]·다이아를 눌러도 팝업이 지도 뒤에 숨지 않도록 자체 캔버스로 위에 그린다
+            if (GetComponent<Canvas>() == null && transform.parent != null)
+            {
+                var cv = gameObject.AddComponent<Canvas>();
+                cv.overrideSorting = true;
+                cv.sortingOrder = PopupSortingOrder;
+                var parentCanvas = transform.parent.GetComponentInParent<Canvas>();
+                if (parentCanvas != null) cv.additionalShaderChannels = parentCanvas.rootCanvas.additionalShaderChannels;
+                if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
+            }
 
             _dim = AdUi.Stretch(DimObjectName, root);
             FullBleedRect.Attach(_dim); // 노치·홈 바 아래까지 덮는다 (T-049). 팝업은 가운데 고정 크기라 안전 영역 안에 남는다.

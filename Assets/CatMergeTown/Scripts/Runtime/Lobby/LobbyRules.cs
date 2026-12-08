@@ -69,8 +69,16 @@ namespace CatMergeTown.Lobby
         /// <summary>0~1 진행도.</summary>
         public float Progress => Duration <= 0f || IsFinished ? 1f : Mathf.Clamp01(Elapsed / Duration);
 
-        /// <summary>지금 카메라가 비추는 지도 위치 (부드럽게 출발·도착).</summary>
-        public Vector2 Position => Vector2.Lerp(From, To, Mathf.SmoothStep(0f, 1f, Progress));
+        /// <summary>지금 카메라가 비추는 지도 위치 (12-08: 빠르게 출발해 도착 지점에서 천천히 멈춘다).</summary>
+        public Vector2 Position => Vector2.Lerp(From, To, EaseOut(Progress));
+
+        /// <summary>감속 곡선 (세제곱 ease-out): 처음에 빠르고 끝에서 느리다. 0→0, 1→1.</summary>
+        public static float EaseOut(float t)
+        {
+            t = Mathf.Clamp01(t);
+            float u = 1f - t;
+            return 1f - u * u * u;
+        }
 
         public void Tick(float deltaTime)
         {

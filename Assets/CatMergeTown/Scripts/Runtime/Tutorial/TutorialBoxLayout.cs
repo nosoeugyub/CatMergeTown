@@ -1,3 +1,4 @@
+using CatMergeTown.UI;
 using UnityEngine;
 
 namespace CatMergeTown.Tutorial
@@ -24,8 +25,8 @@ namespace CatMergeTown.Tutorial
         public static readonly Vector2 HighlightPadding = new Vector2(16f, 16f);
 
         /// <summary>이름표 앵커 (안내 상자 기준, 위로 튀어나온다).</summary>
-        public static readonly Vector2 NamePlateMin = new Vector2(0.03f, 0.9f);
-        public static readonly Vector2 NamePlateMax = new Vector2(0.4f, 1.3f);
+        public static readonly Vector2 NamePlateMin = DialogueBoxSpec.NamePlateMin; // 12-08: 모든 대사 상자 같은 규격
+        public static readonly Vector2 NamePlateMax = DialogueBoxSpec.NamePlateMax;
 
         /// <summary>
         /// 안내 상자 아래쪽 위치 (안전 영역 높이 비율). highlightBottom01 = 강조 테두리 아래쪽(안전 영역 높이 비율), 없으면 null.

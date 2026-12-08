@@ -69,6 +69,9 @@ namespace CatMergeTown.Lobby
         [Tooltip("섬 위 캐릭터(나비·주민) 키 = 지도 너비 × 이 값")]
         [Range(0.01f, 0.2f)] public float standeeHeight = 0.05f;
 
+        [Tooltip("12-08 피드백 '지도 주민이 너무 작아 움직이는 게 안 보인다' → 게임적 허용으로 집 크기만큼 키운다 (standeeHeight 에 곱함, 지도 배율 계산에는 쓰지 않음)")]
+        [Range(1f, 5f)] public float residentDisplayScale = 3f;
+
         [Tooltip("섬 위 나비 동작 프레임 (Art/Characters/Anim/N09). 비어 있으면 guideSprite 한 장")]
         public List<Sprite> guideFrames = new List<Sprite>();
         [Tooltip("동작 프레임 재생 속도 (초당 장 수). 12장 = 1.2초 한 바퀴")]

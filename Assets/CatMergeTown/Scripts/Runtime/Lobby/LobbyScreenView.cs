@@ -16,7 +16,7 @@ namespace CatMergeTown.Lobby
     /// <summary>
     /// 로비 지도 화면 (T-021, 컨셉 §4 마을 완료 루프·콘텐츠 §2-3 로비·§2-5 로비 카메라 이동).
     /// - 마을 완료 → 마을 데이터 삭제(BoardScreenController.VillageLeft) → 곧바로 로비를 열고,
-    ///   카메라가 완료한 마을 핀에서 다음에 해금된 마을 핀으로 GameConfig.lobbyCameraSec(3초) 동안 이동한다. 탭하면 즉시 끝.
+    ///   카메라가 완료한 마을 핀에서 다음에 해금된 마을 핀으로 GameConfig.lobbyCameraSec(1초) 동안 빠르게 출발해 천천히 멈춘다. 이동 중 탭은 막는다.
     /// - 앱을 로비 상태로 켰을 때(GameSaveBootstrap.LobbyRequested) 는 카메라 이동 없이 다음 마을을 비춘다.
     /// - 핀: 해금·미완료 = 누르면 입장(GameSaveBootstrap.EnterVillage), 완료·미해금 = 누를 수 없다.
     /// - 들어갈 마을이 없으면(마을 2 완료) "다음 마을 준비 중" 문구 (볼륨 §3).
@@ -298,6 +298,7 @@ namespace CatMergeTown.Lobby
                 var cfg = ActiveConfig;
                 float sec = cfg != null ? cfg.lobbyCameraSec : 0f;
                 bool skippable = cfg == null || cfg.lobbyCameraSkippable;
+                IsGlidingByUser = false;
                 CameraMove = new LobbyCameraMove(from, PinPosition(TargetVillageId), sec, skippable);
                 CameraMove.Finished += OnCameraFinished;
                 CameraPosition = CameraMove.Position;
@@ -491,8 +492,32 @@ namespace CatMergeTown.Lobby
             ApplyCamera();
         }
 
+        // ───────── [목표로] 부드럽게 끌어서 이동 (12-08 피드백) ─────────
+
+        /// <summary>[목표로] 이동 시간 (초). 빠르게 출발해 천천히 멈춘다.</summary>
+        public const float GlideSec = 0.6f;
+
+        /// <summary>지금 카메라 이동이 [목표로] 버튼으로 시작한 것이다 (마을 완료 연출이 아니다 → 고정 UI 는 숨기지 않는다).</summary>
+        public bool IsGlidingByUser { get; private set; }
+
+        /// <summary>카메라를 지도 위치로 쭉 끌어 옮긴다 (뚝 옮기지 않는다). 연출·입력 잠금 중이면 false.</summary>
+        public bool GlideCamera(Vector2 mapPosition, float sec = GlideSec)
+        {
+            if (!IsShown || IsCameraMoving || IsInputLocked) return false;
+            StopInertia();
+            var size = _mapContent != null ? _mapContent.sizeDelta : Vector2.zero;
+            var to = size.x > 0f && size.y > 0f ? ClampCamera(mapPosition, size) : mapPosition;
+            CameraMove = new LobbyCameraMove(CameraPosition, to, sec, true);
+            CameraMove.Finished += OnCameraFinished;
+            IsGlidingByUser = true;
+            if (CameraMove.Duration <= 0f) CameraMove.Tick(0f);
+            RefreshUi();
+            return true;
+        }
+
         private void OnCameraFinished()
         {
+            IsGlidingByUser = false;
             CameraPosition = CameraMove != null ? CameraMove.Position : CameraPosition;
             RefreshUi();
         }
@@ -500,6 +525,7 @@ namespace CatMergeTown.Lobby
         private void Update()
         {
             Tick(Time.unscaledDeltaTime);
+            TickInertia(Time.unscaledDeltaTime);
             if (_pendingSprites.Count > 0) ResolvePendingSprites();
             AnimateStandees(Time.unscaledTime);
         }
@@ -693,7 +719,7 @@ namespace CatMergeTown.Lobby
             if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
             var size = MapSizeFor(vp, zoom, aspect);
             _mapContent.sizeDelta = size;
-            float standH = size.x * (layout != null ? layout.standeeHeight : 0.05f);
+            float standH = size.x * (layout != null ? layout.standeeHeight * layout.residentDisplayScale : 0.05f);
             foreach (var st in _standees) st.Rt.sizeDelta = new Vector2(standH * 0.85f, standH) * st.HeightScale;
 
             var offset = new Vector2(-(CameraPosition.x - 0.5f) * size.x, -(CameraPosition.y - 0.5f) * size.y);
@@ -718,6 +744,41 @@ namespace CatMergeTown.Lobby
             var cam = CameraPosition - new Vector2(d.x / size.x, d.y / size.y);
             CameraPosition = ClampCamera(cam, size);
             ApplyCamera();
+        }
+
+        // ───────── 끌기 관성 (12-08 피드백 "지도 끌 때 뚝뚝 끊긴다") ─────────
+
+        /// <summary>손을 뗀 뒤 지도가 미끄러지는 속도 (화면 픽셀/초).</summary>
+        public Vector2 InertiaVelocity { get; private set; }
+
+        /// <summary>관성이 줄어드는 빠르기 (1초에 e^-x 배). 클수록 빨리 멈춘다.</summary>
+        public const float InertiaDecay = 5f;
+
+        /// <summary>이 속도(픽셀/초)보다 느리면 멈춘다.</summary>
+        public const float InertiaStopSpeed = 30f;
+
+        /// <summary>한 번에 넘겨받는 최대 속도 (튀는 터치 값을 막는다).</summary>
+        public const float InertiaMaxSpeed = 6000f;
+
+        /// <summary>손을 떼는 순간의 속도로 지도를 계속 미끄러뜨린다 (다른 게임 지도처럼 서서히 멈춤).</summary>
+        public void StartInertia(Vector2 screenVelocity)
+        {
+            InertiaVelocity = Vector2.ClampMagnitude(screenVelocity, InertiaMaxSpeed);
+            if (InertiaVelocity.magnitude < InertiaStopSpeed) InertiaVelocity = Vector2.zero;
+        }
+
+        public void StopInertia() => InertiaVelocity = Vector2.zero;
+
+        /// <summary>관성 진행 (플레이 중 Update 가 부른다. 테스트는 직접 부른다).</summary>
+        public void TickInertia(float deltaTime)
+        {
+            if (InertiaVelocity == Vector2.zero || deltaTime <= 0f) return;
+            if (!IsShown || IsCameraMoving || IsInputLocked) { InertiaVelocity = Vector2.zero; return; }
+            var before = CameraPosition;
+            PanBy(InertiaVelocity * deltaTime);
+            InertiaVelocity *= Mathf.Exp(-InertiaDecay * deltaTime);
+            // 가장자리에 닿아 더 못 가면 멈춘다
+            if (InertiaVelocity.magnitude < InertiaStopSpeed || (CameraPosition - before).sqrMagnitude < 1e-12f) InertiaVelocity = Vector2.zero;
         }
 
         /// <summary>지도 가장자리 밖으로 끌려 가지 않게 카메라 범위를 제한한다 (밖으로 쌓이면 되돌릴 때 한참 끌어야 한다).</summary>
@@ -793,22 +854,45 @@ namespace CatMergeTown.Lobby
         /// 지도 끌기 입력 (지도 그림이 받은 드래그를 로비에 넘긴다).
         /// 두 손가락이면 끌기 대신 확대·축소 (12-03), 에디터는 마우스 휠로 확대·축소.
         /// </summary>
-        private sealed class MapDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
+        private sealed class MapDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerDownHandler
         {
             public LobbyScreenView Owner;
             private Vector2 _last;
             private bool _pinching;
             private Vector2 _pa, _pb;
+            private Vector2 _velocity;
+            private float _lastTime;
 
-            public void OnBeginDrag(PointerEventData e) => _last = e.position;
+            // 손가락을 대면 미끄러지던 지도가 바로 멈춘다
+            public void OnPointerDown(PointerEventData e) => Owner?.StopInertia();
+
+            public void OnBeginDrag(PointerEventData e)
+            {
+                // 12-08: 끌기 시작 판정 거리(몇 픽셀)만큼 움직인 것도 반영한다 (시작할 때 지도가 손가락보다 늦게 따라와 끊겨 보였다)
+                _last = e.pressPosition;
+                _velocity = Vector2.zero;
+                _lastTime = Time.unscaledTime;
+                Owner?.StopInertia();
+            }
 
             public void OnDrag(PointerEventData e)
             {
                 // 이동량은 위치 차이로 계산한다 (입력 모듈마다 delta 를 채우는 방식이 달라도 같게 움직이도록)
                 var d = e.position - _last;
                 _last = e.position;
-                if (_pinching || Input.touchCount > 1) return; // 두 손가락 = 확대·축소 (끌기 아님)
+                if (_pinching || Input.touchCount > 1) { _velocity = Vector2.zero; return; } // 두 손가락 = 확대·축소 (끌기 아님)
                 Owner?.PanBy(d);
+                float now = Time.unscaledTime, dt = now - _lastTime;
+                _lastTime = now;
+                if (dt > 1e-4f) _velocity = Vector2.Lerp(_velocity, d / dt, 0.6f); // 최근 움직임 위주 속도
+            }
+
+            public void OnEndDrag(PointerEventData e)
+            {
+                // 손을 떼기 직전에 멈춰 있었으면(0.1초 넘게 움직임 없음) 미끄러지지 않는다
+                if (_pinching || Time.unscaledTime - _lastTime > 0.1f) { _velocity = Vector2.zero; return; }
+                Owner?.StartInertia(_velocity);
+                _velocity = Vector2.zero;
             }
 
             private void Update()
@@ -931,13 +1015,13 @@ namespace CatMergeTown.Lobby
             _comingSoonText = AdUi.Text(AdUi.Stretch("Text", _comingSoon), "", 64, Color.white);
             _comingSoon.gameObject.SetActive(false);
 
-            // 카메라 이동 중에만 켜지는 전체 화면 탭 영역 (스킵)
+            // 카메라 이동 중에만 켜지는 전체 화면 입력 막기.
+            // 12-08 피드백: 잘못 누르면 이동이 뚝 끊기고 화면이 튀었다 → 이동은 1초로 짧게 하고, 그동안 탭은 받기만 하고 무시한다.
             var skip = AdUi.Stretch("LobbySkipOverlay", _root);
             FullBleedRect.Attach(skip);
-            CmtImage.CreateSolidImage(skip, new Color(0f, 0f, 0f, 0f)); // 투명 탭 영역
+            CmtImage.CreateSolidImage(skip, new Color(0f, 0f, 0f, 0f)); // 투명 입력 막이
             _skipOverlay = skip.gameObject.AddComponent<Button>();
             _skipOverlay.transition = Selectable.Transition.None;
-            _skipOverlay.onClick.AddListener(() => TapSkip());
             skip.gameObject.SetActive(false);
 
             _root.gameObject.SetActive(false);

@@ -406,6 +406,37 @@ namespace CatMergeTown.UI
             return _dot;
         }
 
+        private static Sprite _raysSprite;
+
+        /// <summary>
+        /// 축하 빛줄기 (가운데에서 사방으로 뻗는 12줄, 바깥으로 갈수록 흐려짐). 완료 팝업 뒤에서 천천히 돈다 (12-08).
+        /// </summary>
+        public static Sprite RaysSprite()
+        {
+            if (_raysSprite != null) return _raysSprite;
+            const int n = 256;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, name = "UiFx_Rays" };
+            var px = new Color32[n * n];
+            float c = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x - c) / c, dy = (y - c) / c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float ang = Mathf.Atan2(dy, dx);
+                float ray = Mathf.Clamp01((Mathf.Cos(ang * 12f) - 0.35f) / 0.65f); // 12줄
+                float fade = Mathf.Clamp01(1f - d);
+                float core = Mathf.Clamp01(1f - d * 2.2f);
+                float a = Mathf.Clamp01(ray * fade * fade * 0.9f + core * core * 0.8f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            _raysSprite = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            _raysSprite.name = "UiFx_Rays";
+            return _raysSprite;
+        }
+
         private static Sprite _dotSprite;
 
         /// <summary>반짝이 점 스프라이트 (UIParticle 스프라이트 시트용).</summary>

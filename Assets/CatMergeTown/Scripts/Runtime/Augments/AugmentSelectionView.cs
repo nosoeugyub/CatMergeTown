@@ -19,7 +19,7 @@ namespace CatMergeTown.Augments
     ///   requires_gen 생산기가 아직 잠겼으면 "{생산기} 해금 후 적용" (마을 1 첫 증강의 A2·A4).
     /// - 리롤 버튼: 남은 횟수 표시, 0 이면 비활성 (AugmentService.RerollsLeft).
     /// - 입장 증강(entry)일 때 상단에 이 마을의 생산기(잠김 표시)와 대표 주문(villages.csv preview_orders) 미리보기.
-    /// - 카드를 고르면 효과를 바로 적용(AugmentTriggerService.Choose)하고 획득 연출(GameConfig.augmentAcquireSec = 1초) 뒤 화면을 닫는다.
+    /// - 카드를 고르면 효과를 바로 적용(AugmentTriggerService.Choose)하고 획득 연출(GameConfig.augmentAcquireSec = 2.5초, 0.6초 뒤 탭하면 바로) 뒤 화면을 닫는다.
     ///   연이은 요청(복구율 기준 여러 개)은 연출이 끝난 뒤 다음 화면으로 연다.
     /// 캔버스 바로 아래(전체 화면)에 둔다. UI 는 처음 열 때 코드로 만든다 (프리팹에는 컴포넌트·아트 참조만 저장).
     /// BoardScreenController 를 연결하면 그 마을의 증강 요청을 받는다. 테스트는 Bind + HandleRequest 를 직접 부른다.
@@ -30,6 +30,9 @@ namespace CatMergeTown.Augments
         public const string ScreenObjectName = "AugmentScreen";
         public const string PreviewObjectName = "EntryPreview";
         public const string AcquireFxObjectName = "AcquireFx";
+
+        /// <summary>증강 화면 캔버스 순서: 섬 지도(LobbyScreenView 50)보다 위, 첫 복구 안내(85)보다 아래.</summary>
+        public const int SortingOrder = 60;
         public const string DimObjectName = "Dim";
 
         /// <summary>카드 테두리(Outline) 두께 — 카드가 화면 가로 안에 들어가는지 볼 때 함께 센다.</summary>
@@ -125,7 +128,7 @@ namespace CatMergeTown.Augments
         private RectTransform _fxCard;
         private Image _fxFrame;
         private Image _fxIcon;
-        private TMP_Text _fxName;
+        private TMP_Text _fxName, _fxDesc;
         private AudioSource _audio;
 
         /// <summary>카드 1장의 UI 참조 (테스트에서 읽는다).</summary>
@@ -377,7 +380,8 @@ namespace CatMergeTown.Augments
             _root.SetAsLastSibling();
             _fx.gameObject.SetActive(false);
             _panel.gameObject.SetActive(true);
-            _title.text = "증강 선택";
+            _title.text = TitleText;
+            SetForcedPick(-1);
 
             Preview = request.IsEntry ? AugmentScreenModel.BuildEntryPreview(_db, request.VillageId, _orders?.Progress) : null;
             FillPreview(Preview);
@@ -403,6 +407,7 @@ namespace CatMergeTown.Augments
             if (_playing || index < 0 || index >= _cards.Count) return AugmentSelectResult.NoRequest;
             if (UiTween.Live && Time.unscaledTime - _openedAt < OpenGuardSec) return AugmentSelectResult.NoRequest;
             if (IsSwapping) return SwapWith(index) ? AugmentSelectResult.Selected : AugmentSelectResult.NotCandidate;
+            if (_forcedPick >= 0 && index != _forcedPick) return AugmentSelectResult.NoRequest; // 튜토리얼: 반짝이는 카드만
             HighlightCard(index);
             return ChooseCard(index);
         }
@@ -430,9 +435,9 @@ namespace CatMergeTown.Augments
             _title.text = "장착 칸이 가득 찼어요";
             Preview = null;
             FillPreview(null);
-            SetGuide($"'{(row != null ? row.Name : newId)}'와 바꿀 증강을 누르세요. 빼낸 증강도 계속 가지고 있어요.");
+            SetGuide($"'{(row != null ? row.Name : newId)}'와 바꿀 카드를 누르세요. 빼낸 카드도 계속 가지고 있어요.");
             FillCards(_augments.Equipped);
-            _rerollLabel.text = "새 증강은 보관만 하기";
+            _rerollLabel.text = "새 카드는 보관만 하기";
             AdUi.SetEnabled(_reroll, true, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
             _openedAt = Time.unscaledTime;
         }
@@ -516,10 +521,62 @@ namespace CatMergeTown.Augments
 
         private void RefreshReroll()
         {
+            if (_reroll != null) _reroll.gameObject.SetActive(_forcedPick < 0 || IsSwapping); // 튜토리얼 첫 화면엔 리롤 없음
             int left = _augments != null ? _augments.RerollsLeft : 0;
             bool can = left > 0 || Diamonds.CanAfford(RerollDiamondCost);
             _rerollLabel.text = left > 0 ? $"리롤 (남은 {left}회)" : $"리롤 (다이아 {RerollDiamondCost})";
             AdUi.SetEnabled(_reroll, can && !_playing, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
+        }
+
+        // ───────── 튜토리얼 첫 카드: 하나를 고르게 유도 (12-08 피드백) ─────────
+
+        /// <summary>화면 제목 (12-08: "증강" 이 게임 분위기와 안 맞아 "행운 카드" 로).</summary>
+        public const string TitleText = "행운 카드 고르기";
+
+        private int _forcedPick = -1;
+        private RectTransform _forceFinger;
+
+        /// <summary>튜토리얼로 고르게 유도하는 카드 (없으면 -1).</summary>
+        public int ForcedPick => _forcedPick;
+
+        /// <summary>
+        /// 첫 튜토리얼 카드 화면: index 카드만 반짝이며 손가락이 가리키고, 다른 카드는 흐리게 막는다. 리롤 버튼도 숨긴다.
+        /// -1 이면 원래대로. 새 요청으로 화면이 열릴 때마다 풀린다.
+        /// </summary>
+        public void SetForcedPick(int index)
+        {
+            BuildUi();
+            _forcedPick = index >= 0 && index < _cards.Count ? index : -1;
+            for (int i = 0; i < _cardViews.Count; i++)
+            {
+                var cv = _cardViews[i];
+                bool forced = _forcedPick >= 0;
+                bool on = !forced || i == _forcedPick;
+                var g = cv.Root.GetComponent<CanvasGroup>();
+                if (g == null) g = cv.Root.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = on ? 1f : 0.4f;
+                cv.Button.interactable = on && !_playing;
+                if (forced && i == _forcedPick) UiTween.PulseLoop(cv.Root, 0.06f, 0.8f);
+                else if (UiTween.IsLooping(cv.Root)) UiTween.StopLoop(cv.Root);
+            }
+            if (_forceFinger == null)
+            {
+                _forceFinger = AdUi.Rect("ForceFinger", _panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+                _forceFinger.sizeDelta = new Vector2(90f, 90f);
+                var arrow = AdUi.Text(_forceFinger, "▼", 80, new Color(1f, 0.55f, 0.2f));
+                arrow.raycastTarget = false;
+            }
+            _forceFinger.gameObject.SetActive(_forcedPick >= 0);
+            if (_forcedPick >= 0)
+            {
+                var card = _cardViews[_forcedPick].Root;
+                _forceFinger.SetParent(card, false);
+                _forceFinger.anchorMin = _forceFinger.anchorMax = new Vector2(0.5f, 1f);
+                _forceFinger.pivot = new Vector2(0.5f, 0f);
+                _forceFinger.anchoredPosition = new Vector2(0f, 6f);
+                if (UiTween.Live) UiTween.PulseLoop(_forceFinger, 0.15f, 0.6f);
+            }
+            RefreshReroll();
         }
 
         // ───────── 획득 연출 ─────────
@@ -539,6 +596,7 @@ namespace CatMergeTown.Augments
             SetFrame(_fxFrame, card.Branch);
             CmtImage.ApplyIcon(_fxIcon, GetEffectIcon(card.EffectType));
             _fxName.text = $"{card.Name}\n획득!";
+            if (_fxDesc != null) _fxDesc.text = card.Desc;
             ApplyFxAnimation(0f);
 
             // 증강 선택 효과음 (T-026): 씬에 GameAudioDirector 가 있으면 그쪽에서 1회 낸다 (버튼음과 겹치지 않게).
@@ -565,6 +623,17 @@ namespace CatMergeTown.Augments
                 c.a = 1f - 0.5f * t;
                 _fxGlow.color = c;
             }
+        }
+
+        /// <summary>획득 연출이 시작되고 이 시간(초)이 지나야 탭으로 닫힌다 (고르던 손가락에 바로 닫히지 않게).</summary>
+        public const float AcquireTapGuardSec = 0.6f;
+
+        /// <summary>획득 연출 중 탭: AcquireTapGuardSec 이 지났으면 바로 닫는다. 닫았으면 true.</summary>
+        public bool TapAcquire()
+        {
+            if (!_playing || _fxTotal - _fxLeft < AcquireTapGuardSec) return false;
+            Tick(_fxLeft);
+            return true;
         }
 
         /// <summary>연출 시간을 흘린다 (Update 에서 unscaled 시간, 테스트에서는 직접).</summary>
@@ -618,7 +687,7 @@ namespace CatMergeTown.Augments
                 // 12-06: 증강은 체인 기준(모든 주문) — 모두 같은 "모든 주문" 이라 안 보인다. 주문 제한이 있는 증강만 보인다.
                 cv.Orders.gameObject.SetActive(!c.AllOrders);
                 cv.LockNote.text = c.LockNote;
-                cv.LockNote.gameObject.SetActive(c.HasLockNote);
+                cv.LockNote.gameObject.SetActive(false); // 12-08 피드백: "공구 상자 해금 후 적용" 은 헷갈려서 화면에서 뺀다 (모델에는 남김)
                 cv.Root.localScale = Vector3.one;
             }
             LayoutCards();
@@ -700,6 +769,13 @@ namespace CatMergeTown.Augments
         {
             if (_root != null) return;
             _root = AdUi.Stretch(ScreenObjectName, transform);
+            // 12-08 피드백: 섬 지도(로비 캔버스 50) 위에서도 증강 3택1 이 보이도록 자체 캔버스로 그 위에 그린다
+            var cv = _root.gameObject.AddComponent<Canvas>();
+            cv.overrideSorting = true;
+            cv.sortingOrder = SortingOrder;
+            var parentCanvas = transform.GetComponentInParent<Canvas>();
+            if (parentCanvas != null) cv.additionalShaderChannels = parentCanvas.rootCanvas.additionalShaderChannels; // 글자 외곽선 채널
+            _root.gameObject.AddComponent<GraphicRaycaster>();
             // 뒤쪽(보드) 탭을 막는 덮개 — 노치·홈 바 아래까지 화면 전체 (T-049). 패널·카드는 안전 영역 안(_root 기준).
             var dim = AdUi.Stretch(DimObjectName, _root);
             FullBleedRect.Attach(dim);
@@ -707,7 +783,7 @@ namespace CatMergeTown.Augments
 
             _panel = AdUi.Rect("Panel", _root, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.95f));
             AdUi.Image(_panel, panelSprite, PanelFallback);
-            _title = AdUi.Text(AdUi.Rect("Title", _panel, new Vector2(0.05f, 0.93f), new Vector2(0.95f, 0.99f)), "증강 선택", 56, Color.black);
+            _title = AdUi.Text(AdUi.Rect("Title", _panel, new Vector2(0.05f, 0.915f), new Vector2(0.95f, 0.995f)), TitleText, 72, new Color(0.45f, 0.22f, 0.08f)); // 12-08: 제목 크게
             _title.fontStyle = FontStyles.Bold;
 
             // 입장 미리보기 (상단)
@@ -746,6 +822,13 @@ namespace CatMergeTown.Augments
             _fxIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", _fxCard, new Vector2(0.3f, 0.4f), new Vector2(0.7f, 0.72f)));
             _fxName = AdUi.Text(AdUi.Rect("Name", _fx, new Vector2(0.05f, 0.2f), new Vector2(0.95f, 0.32f)), "", 60, Color.white);
             _fxName.fontStyle = FontStyles.Bold;
+            // 12-08: 무엇을 얻었는지 읽을 수 있게 효과 설명 한 줄 + 탭하면 닫기
+            _fxDesc = AdUi.Text(AdUi.Rect("Desc", _fx, new Vector2(0.08f, 0.13f), new Vector2(0.92f, 0.2f)), "", 40, new Color(1f, 0.95f, 0.8f));
+            _fxDesc.raycastTarget = false;
+            var fxTap = _fx.gameObject.AddComponent<Button>();
+            fxTap.transition = Selectable.Transition.None;
+            fxTap.targetGraphic = CmtImage.CreateSolidImage(_fx, new Color(0f, 0f, 0f, 0.55f)); // 뒤를 어둡게 + 탭 받기
+            fxTap.onClick.AddListener(() => TapAcquire());
             _fx.gameObject.SetActive(false);
 
             _root.gameObject.SetActive(false);
@@ -784,6 +867,7 @@ namespace CatMergeTown.Augments
 
             cv.Desc = AdUi.Text(AdUi.Rect("Desc", cv.Root, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.49f)), "", 28, Color.black);
             CmtText.Fit(cv.Desc, TextSlots.AugmentCardDesc);
+            cv.Desc.color = new Color(0.25f, 0.16f, 0.1f);
             cv.Orders = AdUi.Text(AdUi.Rect("Orders", cv.Root, new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.24f)), "", 26, SubTextColor);
             cv.LockNote = AdUi.Text(AdUi.Rect("LockNote", cv.Root, new Vector2(0.03f, 0.02f), new Vector2(0.97f, 0.13f)), "", 24, LockNoteColor);
             cv.LockNote.fontStyle = FontStyles.Bold;

@@ -513,7 +513,7 @@ namespace CatMergeTown.Tests
             var problems = new List<string>();
             CheckSamples(FindText(view.TextBoxRect, "Body"), lines.Select(l => l.text), "오프닝 대사", problems);
             var speakers = lines.Select(l => l.speaker).Where(x => !string.IsNullOrEmpty(x)).ToList();
-            if (speakers.Count > 0) CheckSamples(FindText(view.TextBoxRect, "Speaker"), speakers, "오프닝 말하는 사람", problems);
+            if (speakers.Count > 0) CheckSamples(FindText(view.TextBoxRect, OpeningView.SpeakerPlateName + "/Speaker"), speakers, "오프닝 말하는 사람", problems);
             AssertNoProblems(ratio, "오프닝", problems);
         }
 

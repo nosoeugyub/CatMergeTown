@@ -244,7 +244,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Village1FirstAugment_A2OrA4Card_ShowsLockNoteOnScreen()
+        public void Village1FirstAugment_A2OrA4Card_LockNoteHiddenOnScreen()
         {
             for (int seed = 1; seed <= 300; seed++)
             {
@@ -255,7 +255,8 @@ namespace CatMergeTown.Tests
                     var id = run.View.Cards[i].AugId;
                     var cv = run.View.CardViews[i];
                     bool expect = id == "A2" || id == "A3" || id == "A4" || id == "A7";
-                    Assert.AreEqual(expect, cv.LockNote.gameObject.activeSelf, $"seed {seed} {id}");
+                    // 12-08 피드백: "공구 상자 해금 후 적용" 문구는 헷갈려서 화면에서 뺐다 (글자는 모델에 남아 있다)
+                    Assert.IsFalse(cv.LockNote.gameObject.activeSelf, $"seed {seed} {id}");
                     if (expect)
                     {
                         Assert.AreEqual("공구 상자 해금 후 적용", cv.LockNote.text);
@@ -269,9 +270,9 @@ namespace CatMergeTown.Tests
         // ───────── 선택·획득 연출 ─────────
 
         [Test]
-        public void ChooseCard_PlaysOneSecondAcquire_ThenClosesAndApplies()
+        public void ChooseCard_PlaysAcquire_ThenClosesAndApplies()
         {
-            Assert.AreEqual(1f, _config.augmentAcquireSec, "콘텐츠 §2-5 = 1초");
+            Assert.AreEqual(2.5f, _config.augmentAcquireSec, "12-08 피드백: 획득 팝업 2.5초");
             var run = Start("V02");
             string id = run.View.Cards[0].AugId;
             string closed = null;
@@ -286,15 +287,31 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(AugmentSelectResult.NoRequest, run.View.ChooseCard(1));
 
             run.View.Tick(0.5f);
+            Assert.IsFalse(run.View.TapAcquire(), "0.6초 전 탭은 무시 (고르던 손가락에 바로 닫히지 않게)");
             Assert.IsTrue(run.View.IsOpen, "0.5초에는 아직 열려 있다");
             Assert.IsNull(closed);
 
+            run.View.Tick(1.5f);
+            Assert.IsTrue(run.View.IsOpen, "2초에도 아직 열려 있다 (읽을 시간)");
             run.View.Tick(0.5f);
-            Assert.IsFalse(run.View.IsOpen, "1초 뒤 닫힌다");
+            Assert.IsFalse(run.View.IsOpen, "2.5초 뒤 닫힌다");
             Assert.IsFalse(run.View.IsPlayingAcquire);
             Assert.AreEqual(id, closed);
             Assert.AreEqual(1, run.Augments.SelectedIds.Count);
             Assert.IsFalse(run.Triggers.HasPendingRequest);
+        }
+
+        [Test]
+        public void AcquirePopup_TapAfterGuard_ClosesEarly()
+        {
+            var run = Start("V02");
+            string closed = null;
+            run.View.Closed += a => closed = a;
+            run.View.ChooseCard(0);
+            run.View.Tick(0.7f);
+            Assert.IsTrue(run.View.TapAcquire(), "0.6초 뒤 탭 → 바로 닫기");
+            Assert.IsFalse(run.View.IsOpen);
+            Assert.IsNotNull(closed);
         }
     }
 }

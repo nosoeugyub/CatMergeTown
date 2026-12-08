@@ -52,6 +52,7 @@ namespace CatMergeTown.Tests
             (P(AdPopupController.FakeAdObjectName + "/" + AdPopupController.BackdropObjectName), "가짜 광고 화면 바탕 (화면 전체, T-049)"),
             (P("SettingsPanel"), "설정 화면 뒤 어둡게 깔기"),
             (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.DimObjectName), "증강 화면 뒤 어둡게 깔기 (화면 전체, T-049)"),
+            (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.AcquireFxObjectName), "증강 획득 연출 뒤 어둡게 + 탭하면 닫기 (12-08)"),
             (P(AugmentSelectionView.PreviewObjectName), "입장 미리보기 구역 옅은 바탕"),
             (new Regex(@"(^|/)Cell_\d+_\d+$"), "보드 바둑판 칸 (칸 그림 없음)"),
             (P("DialoguePanel"), "대사 넘기기 탭 영역 (거의 투명)"),

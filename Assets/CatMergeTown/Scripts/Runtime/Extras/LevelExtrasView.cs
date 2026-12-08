@@ -254,21 +254,35 @@ namespace CatMergeTown.Extras
         private void EnsureChip()
         {
             if (_chip != null) { _chip.gameObject.SetActive(true); return; }
-            var parent = _board.BoardRect;
+            // 12-08 피드백 "미션이 화면 하단에 박혀 있어 눈에 안 들어온다" → 위쪽 장면 띠(HUD 바로 아래) 왼쪽 위에 작은 카드로.
+            // 장면 띠를 못 찾으면(테스트 등) 예전처럼 격자 아래.
+            var applier = FindObjectOfType<CatMergeTown.Hud.BoardScreenLayoutApplier>(true);
+            _scene = applier != null ? applier.Get(CatMergeTown.Hud.BoardScreenRegion.Restore) : null;
+            var parent = _scene != null ? _scene : _board.BoardRect;
             _chip = AdUi.Rect(MissionChipName, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _chip.pivot = new Vector2(0.5f, 1f);
             var bar = FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
-            CmtImage.CreateSlicedImage(_chip, bar != null ? bar.SlotSprite : null, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
+            CmtImage.CreateSlicedImage(_chip, bar != null ? bar.SlotSprite : null, new Color(1f, 0.97f, 0.88f, 0.95f)).raycastTarget = false;
             LayoutChip();
-            _chipText = AdUi.Text(AdUi.Stretch("Text", _chip), "", 28, new Color(0.3f, 0.17f, 0.08f));
+            _chipText = AdUi.Text(AdUi.Rect("Text", _chip, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f)), "", 28, new Color(0.3f, 0.17f, 0.08f));
             _chipText.fontStyle = FontStyles.Bold;
+            _chipText.alignment = _scene != null ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             CmtText.SetTruncate(_chipText);
             _chipText.raycastTarget = false;
         }
 
+        private RectTransform _scene;
+
+        /// <summary>미션 칩이 위쪽 장면 띠에 있다 (12-08). false 면 격자 아래 (예전 자리).</summary>
+        public bool ChipInScene => _scene != null && _chip != null && _chip.parent == _scene;
+
         public const float ChipGap = 8f;
         public const float ChipHeight = 64f;
-        /// <summary>칩 너비 = 격자 너비의 비율. 하단 바 양 끝 [인벤토리]·[홈] 버튼 사이에 들어간다.</summary>
+        /// <summary>장면 띠 안 미션 카드 크기 (캔버스 단위, 두 줄).</summary>
+        public static readonly Vector2 SceneChipSize = new Vector2(420f, 112f);
+        /// <summary>장면 띠 왼쪽 위에서 떨어진 거리.</summary>
+        public static readonly Vector2 SceneChipMargin = new Vector2(20f, 16f);
+        /// <summary>칩 너비 = 격자 너비의 비율 (격자 아래 자리일 때).</summary>
         public const float ChipWidthFrac = 0.7f;
 
         /// <summary>
@@ -280,6 +294,14 @@ namespace CatMergeTown.Extras
         private void LayoutChip()
         {
             if (_chip == null || _board == null) return;
+            if (_scene != null)
+            {
+                _chip.anchorMin = _chip.anchorMax = new Vector2(0f, 1f);
+                _chip.pivot = new Vector2(0f, 1f);
+                _chip.anchoredPosition = new Vector2(SceneChipMargin.x, -SceneChipMargin.y);
+                _chip.sizeDelta = SceneChipSize;
+                return;
+            }
             var layout = _board.Layout;
             float w = layout.GridSize.x > 0f ? layout.GridSize.x * ChipWidthFrac : _board.BoardRect.rect.width * ChipWidthFrac;
             _chip.anchoredPosition = ChipPosition(layout);
@@ -296,12 +318,22 @@ namespace CatMergeTown.Extras
             return $"미션  {m.Name}  {progress}/{m.Count}  ·  {string.Join(" ", reward)}";
         }
 
+        /// <summary>장면 띠 미션 카드 글자 (두 줄): "미션 · 이름 진행/목표" / "보상 …".</summary>
+        public static string MissionCardLabel(MissionRow m, int progress)
+        {
+            if (m == null) return "";
+            var reward = new List<string>();
+            if (m.RewardGold > 0) reward.Add($"골드 {m.RewardGold}");
+            if (m.RewardEnergy > 0) reward.Add($"에너지 {m.RewardEnergy}");
+            return $"<color=#B5651D>미션</color>  {m.Name}  {progress}/{m.Count}\n<size=80%>보상  {string.Join(" · ", reward)}</size>";
+        }
+
         private void RefreshChip()
         {
             if (_chip == null || Service == null) return;
             var m = Service.CurrentMission;
             _chip.gameObject.SetActive(m != null);
-            if (m != null) _chipText.text = MissionLabel(m, Service.MissionProgress);
+            if (m != null) _chipText.text = _scene != null ? MissionCardLabel(m, Service.MissionProgress) : MissionLabel(m, Service.MissionProgress);
             LayoutChip();
         }
 

@@ -335,15 +335,15 @@ namespace CatMergeTown.Dialogue
         }
 
         [Header("T-094 대사 상자 배치 (캔버스 단위)")]
-        [Tooltip("안전 영역 아래 끝부터 상자 위쪽까지 높이. 상자는 그 아래 화면 끝(제스처 바)까지 늘어난다")]
-        [SerializeField] private float boxHeight = 300f; // 12-05: 아래 빈 곳이 커 보여 330 → 300
+        [Tooltip("대사 상자 높이 (캔버스 단위)")]
+        [SerializeField] private float boxHeight = 280f;
         [SerializeField] private Vector2 namePlateSize = new Vector2(240f, 76f);
         [SerializeField] private float namePlateLeft = 24f;
         [Tooltip("주민 초상 크기(정사각)와 상자 위로 보이는 높이 (나머지는 상자 뒤로 가려진다)")]
         [SerializeField] private float portraitSize = HalfBodyPortrait.Size; // 반신 규칙 하나 (T-093): 주문 카드 손님·인트로와 같은 크기
         [SerializeField] private float portraitVisible = HalfBodyPortrait.Visible;
         [Tooltip("글자 영역 가로 끝 (상자 너비 비율, 오른쪽은 초상 자리)")]
-        [Range(0.4f, 0.95f)] [SerializeField] private float lineAreaRight = 0.64f;
+        [Range(0.4f, 0.97f)] [SerializeField] private float lineAreaRight = DialogueBoxSpec.TextRight;
         [Tooltip("다음 줄 표시(▼) 크기")]
         [SerializeField] private float advanceMarkSize = 40f;
 
@@ -357,7 +357,11 @@ namespace CatMergeTown.Dialogue
             return Mathf.Max(0f, SafeAreaMath.RectIn(panelRt, top).yMin);
         }
 
-        /// <summary>상자를 화면 맨 아래까지, 이름표·글자·초상을 상자 기준으로 맞춘다 (안전 영역이 바뀌면 다시).</summary>
+        /// <summary>
+        /// 12-08 피드백 "대사 창이 상황마다 다르다(맨 밑에 붙음, 글자는 절반 폭, ▼ 위치)" → 인트로·튜토리얼과 같은 규격(DialogueBoxSpec):
+        /// 안전 영역 아래에서 띄운 상자, 이름표는 상자 왼쪽 위 탭, 글자는 상자 전체 폭, ▼ 는 상자 오른쪽 아래.
+        /// 주민 반신은 상자 오른쪽 뒤에 서고 아랫몸은 상자에 가려진다.
+        /// </summary>
         private void LayoutBottom()
         {
             if (panel == null) return;
@@ -365,33 +369,33 @@ namespace CatMergeTown.Dialogue
             var box = panelRt.Find(LineBoxName) as RectTransform;
             if (box == null) return;
             float inset = BottomInset(panelRt);
-            box.anchorMin = new Vector2(0f, 0f);
-            box.anchorMax = new Vector2(1f, 0f);
+            float bottom = inset + DialogueBoxSpec.BottomMargin;
+            box.anchorMin = new Vector2(DialogueBoxSpec.SideMargin, 0f);
+            box.anchorMax = new Vector2(1f - DialogueBoxSpec.SideMargin, 0f);
             box.pivot = new Vector2(0.5f, 0f);
-            box.offsetMin = new Vector2(0f, -inset);
-            box.offsetMax = new Vector2(0f, boxHeight);
+            box.offsetMin = new Vector2(0f, bottom);
+            box.offsetMax = new Vector2(0f, bottom + boxHeight);
 
             if (nameText != null && nameText.transform.parent is RectTransform plate && plate != box)
             {
-                plate.anchorMin = plate.anchorMax = new Vector2(0f, 1f);
-                plate.pivot = new Vector2(0f, 0.5f);
-                plate.sizeDelta = namePlateSize;
-                plate.anchoredPosition = new Vector2(namePlateLeft, 0f);
+                plate.anchorMin = DialogueBoxSpec.NamePlateMin;
+                plate.anchorMax = DialogueBoxSpec.NamePlateMax;
+                plate.pivot = new Vector2(0f, 0f);
+                plate.offsetMin = plate.offsetMax = Vector2.zero;
             }
             if (lineText != null && lineText.transform.parent is RectTransform area && area != box)
             {
-                area.anchorMin = new Vector2(0.04f, 0f);
-                area.anchorMax = new Vector2(lineAreaRight, 1f);
-                area.offsetMin = new Vector2(0f, inset + 28f);
-                area.offsetMax = new Vector2(0f, -namePlateSize.y * 0.5f - 18f);
+                area.anchorMin = new Vector2(DialogueBoxSpec.TextLeft, DialogueBoxSpec.TextBottom);
+                area.anchorMax = new Vector2(lineAreaRight, DialogueBoxSpec.TextTop);
+                area.offsetMin = area.offsetMax = Vector2.zero;
             }
             if (advanceMark != null && advanceMark.transform.parent == box)
             {
                 var mrt = advanceMark.rectTransform;
-                mrt.anchorMin = mrt.anchorMax = new Vector2(lineAreaRight, 0f);
+                mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 0f);
                 mrt.pivot = new Vector2(1f, 0f);
                 mrt.sizeDelta = new Vector2(advanceMarkSize, advanceMarkSize);
-                _markBase = new Vector2(0f, inset + 24f);
+                _markBase = DialogueBoxSpec.MarkOffset;
                 mrt.anchoredPosition = _markBase;
             }
             if (portrait != null)
@@ -400,7 +404,7 @@ namespace CatMergeTown.Dialogue
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0f);
                 prt.pivot = new Vector2(1f, 0f);
                 prt.sizeDelta = new Vector2(portraitSize, portraitSize);
-                prt.anchoredPosition = new Vector2(-8f, boxHeight + portraitVisible - portraitSize);
+                prt.anchoredPosition = new Vector2(-8f, bottom + boxHeight + portraitVisible - portraitSize);
             }
         }
 

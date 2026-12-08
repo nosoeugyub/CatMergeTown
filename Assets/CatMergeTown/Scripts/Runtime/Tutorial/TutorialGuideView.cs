@@ -189,10 +189,16 @@ namespace CatMergeTown.Tutorial
             if (augmentView == null) return;
             string guide = GuideFor(request);
             if (!string.IsNullOrEmpty(guide)) augmentView.SetGuide(guide);
+            // 12-08 피드백: 첫 튜토리얼 카드 화면은 하나를 고르게 유도 (첫 카드만 반짝 + 손가락, 리롤 숨김)
+            if (IsTutorialAugment(request)) augmentView.SetForcedPick(0);
             Refresh();
         }
 
-        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내 + 리롤 설명) 또는 마을 첫 증강 안내 1줄.</summary>
+        /// <summary>튜토리얼 첫 증강 화면이다.</summary>
+        public bool IsTutorialAugment(AugmentRequest request) =>
+            _flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId;
+
+        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내) 또는 마을 첫 증강 안내 1줄.</summary>
         public string GuideFor(AugmentRequest request)
         {
             if (_flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId)
@@ -520,10 +526,11 @@ namespace CatMergeTown.Tutorial
             _box = AdUi.Rect("Box", _root, boxMin, boxMax);
             var bg = CmtImage.CreateSlicedImage(_box, s.boxSprite, new Color(1f, 0.97f, 0.9f, 0.96f)); // ui_panel: Sliced
             bg.raycastTarget = false;
-            _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f)), "", 36,
+            _text = AdUi.Text(AdUi.Rect("Text", _box, new Vector2(DialogueBoxSpec.TextLeft, DialogueBoxSpec.TextBottom), new Vector2(DialogueBoxSpec.TextRight, DialogueBoxSpec.TextTop)), "", 36,
                 new Color(0.25f, 0.18f, 0.14f, 1f));
             CmtText.Fit(_text, TextSlots.TutorialText);
             DialogueStyle.Body(_text); // 12-05 대화창 폴리싱
+            _text.alignment = TextAlignmentOptions.MidlineLeft; // 12-08: 모든 대사 상자 왼쪽 정렬 (주문 대사·인트로와 같게)
             _text.raycastTarget = false;
 
             var plate = AdUi.Rect("NamePlate", _box, TutorialBoxLayout.NamePlateMin, TutorialBoxLayout.NamePlateMax);

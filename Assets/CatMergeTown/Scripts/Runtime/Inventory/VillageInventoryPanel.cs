@@ -118,6 +118,27 @@ namespace CatMergeTown.Inventory
 
         public void Open() { IsOpen = true; RefreshUi(); }
 
+        /// <summary>하단 바 [인벤토리]: 닫혀 있으면 열고, 열려 있으면 닫는다 (12-08).</summary>
+        public void Toggle()
+        {
+            if (IsOpen) Close();
+            else Open();
+        }
+
+        private RectTransform _inventoryButton;
+
+        /// <summary>하단 바 [인벤토리] 버튼 (보드 조각을 여기에 놓으면 보관, 12-08).</summary>
+        public RectTransform InventoryButtonRect => _inventoryButton;
+
+        /// <summary>
+        /// 12-08 피드백: 패널이 화면 맨 아래(폰 내비게이션 바 제스처 자리)에 있어 칸에서 아이템을 꺼내려 끌면 폰 하단 버튼이 같이 올라왔다.
+        /// 열리면 패널을 하단 바 바로 위로 띄운다 (패널 높이 + 이 간격).
+        /// </summary>
+        public const float OpenLiftGap = 20f;
+
+        /// <summary>열린 패널이 하단 바 위로 떠 있는 높이 (캔버스 단위). 닫혀 있으면 0.</summary>
+        public float CurrentLift { get; private set; }
+
         public void Close()
         {
             IsOpen = false;
@@ -134,7 +155,7 @@ namespace CatMergeTown.Inventory
             _bottomBar.SetSiblingIndex(transform.GetSiblingIndex()); // 패널 바로 뒤 (패널이 열리면 덮는다)
             _barGroup = _bottomBar.gameObject.AddComponent<CanvasGroup>();
             // 정사각 아이콘 버튼 2개를 양 끝에 (배경 띠 없이). 아이콘은 같은 화풍의 아이템 그림을 임시로 쓴다.
-            NewIconButton(_bottomBar, "InventoryButton", inventoryLabel, icons.GetItemIcon(inventoryIcon), true, Open);
+            _inventoryButton = NewIconButton(_bottomBar, "InventoryButton", inventoryLabel, icons.GetItemIcon(inventoryIcon), true, Toggle);
             NewIconButton(_bottomBar, "HomeButton", homeLabel, icons.GetItemIcon(homeIcon), false, OnHomeClicked);
             SyncBottomBarRect();
         }
@@ -142,7 +163,7 @@ namespace CatMergeTown.Inventory
         /// <summary>
         /// 하단 바 아이콘 버튼 규격: 바 높이의 84% 정사각, 바깥 여백 24, 칸 틀(ui_slot) 위에 아이콘(위 75%) + 이름(아래, 외곽선).
         /// </summary>
-        private void NewIconButton(Transform parent, string name, string label, Sprite icon, bool left, UnityEngine.Events.UnityAction onClick)
+        private RectTransform NewIconButton(Transform parent, string name, string label, Sprite icon, bool left, UnityEngine.Events.UnityAction onClick)
         {
             var rt = NewRect(name, parent, new Vector2(left ? 0f : 1f, 0.08f), new Vector2(left ? 0f : 1f, 0.92f));
             rt.pivot = new Vector2(left ? 0f : 1f, 0.5f);
@@ -160,6 +181,7 @@ namespace CatMergeTown.Inventory
             CmtText.Fit(text, TextSlots.InventoryBarLabel);
             text.fontStyle = FontStyles.Bold;
             text.color = new Color(0.3f, 0.17f, 0.08f); // 크림색 칸 위라 흰 글씨는 안 읽힌다 → 진한 갈색, 외곽선 없음
+            return rt;
         }
 
         private void OnHomeClicked()
@@ -169,30 +191,58 @@ namespace CatMergeTown.Inventory
             else Debug.Log("[CatMergeTown] 홈 버튼: 아직 기능 없음 (VillageInventoryPanel.HomeClicked 에 연결)");
         }
 
-        /// <summary>바를 패널과 같은 자리에 둔다 (패널 자리는 BoardScreenLayoutApplier 가 정한다).</summary>
+        /// <summary>
+        /// 바를 패널 자리(BoardScreenLayoutApplier 가 정한 앵커)에 두고, 열린 패널은 그 위로 띄운다 (12-08).
+        /// 배치기는 앵커만 정하고 여백(offset)은 0 으로 두므로, 패널 여백 = 띄운 높이로 쓴다.
+        /// </summary>
         private void SyncBottomBarRect()
         {
-            if (_bottomBar == null) return;
             var rt = (RectTransform)transform;
+            float lift = IsOpen || (Actions != null && Actions.IsConfirmingDiscard) ? rt.rect.height + OpenLiftGap : 0f;
+            var off = new Vector2(0f, lift);
+            if (rt.offsetMin != off || rt.offsetMax != off)
+            {
+                rt.offsetMin = off;
+                rt.offsetMax = off;
+            }
+            CurrentLift = lift;
+            if (_bottomBar == null) return;
             _bottomBar.anchorMin = rt.anchorMin;
             _bottomBar.anchorMax = rt.anchorMax;
-            _bottomBar.offsetMin = rt.offsetMin;
-            _bottomBar.offsetMax = rt.offsetMax;
+            _bottomBar.offsetMin = Vector2.zero;
+            _bottomBar.offsetMax = Vector2.zero;
             _bottomBar.pivot = rt.pivot;
         }
 
-        /// <summary>지금 패널이 보여야 하나: [인벤토리] 로 열었거나, 버리기 확인 중이거나, 보드 조각을 끌고 있을 때 (놓아서 보관).</summary>
-        public bool ShouldShow
+        /// <summary>
+        /// 지금 패널이 보여야 하나: [인벤토리] 로 열었거나, 버리기 확인 중일 때.
+        /// 12-08 피드백: 예전엔 보드 조각을 집을 때마다 패널이 열렸다 닫혀 버그처럼 보였다 → 끌 때는 [인벤토리] 버튼만 반짝이고, 버튼에 놓으면 보관한다.
+        /// </summary>
+        public bool ShouldShow => IsOpen || (Actions != null && Actions.IsConfirmingDiscard);
+
+        /// <summary>보드 조각을 끌고 있다.</summary>
+        public bool IsBoardPieceDragging
         {
             get
             {
-                if (IsOpen) return true;
-                if (Actions != null && Actions.IsConfirmingDiscard) return true;
-                if (board != null)
-                    foreach (var v in board.PieceViews.Values)
-                        if (v != null && v.IsDragging) return true; // 끌고 있으면 여기에 놓아 보관할 수 있게 보여 준다
+                if (board == null) return false;
+                foreach (var v in board.PieceViews.Values)
+                    if (v != null && v.IsDragging) return true;
                 return false;
             }
+        }
+
+        private bool _buttonPulsing;
+
+        /// <summary>끄는 동안 [인벤토리] 버튼이 "여기에 놓을 수 있어요" 하고 반짝인다.</summary>
+        private void UpdateDropHint()
+        {
+            if (_inventoryButton == null) return;
+            bool on = !_shown && IsBoardPieceDragging;
+            if (on == _buttonPulsing) return;
+            _buttonPulsing = on;
+            if (on) UiTween.PulseLoop(_inventoryButton, 0.1f, 0.6f);
+            else UiTween.StopLoop(_inventoryButton);
         }
 
         private void Update()
@@ -200,6 +250,7 @@ namespace CatMergeTown.Inventory
             if (_slotsRoot == null) return;
             if (Application.isPlaying) BuildBottomBar();
             SyncBottomBarRect();
+            UpdateDropHint();
             bool show = ShouldShow;
             if (show == _shown) return;
             _shown = show;
@@ -207,11 +258,7 @@ namespace CatMergeTown.Inventory
             if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
             _group.blocksRaycasts = show; // 숨김 중에도 드래그 놓기 판정(화면 좌표)은 그대로 동작
             UiTween.Fade(_group, show ? 1f : 0f, 0.15f);
-            if (_barGroup != null)
-            {
-                _barGroup.blocksRaycasts = !show;
-                UiTween.Fade(_barGroup, show ? 0f : 1f, 0.15f);
-            }
+            // 12-08: 패널이 바 위로 뜨므로 바([인벤토리]·[홈])는 계속 보인다 ([인벤토리] 를 다시 누르면 닫힌다)
         }
 
         private void OnEnable() => ConnectToBoard();
@@ -332,14 +379,22 @@ namespace CatMergeTown.Inventory
             RefreshUi();
         }
 
-        /// <summary>보드 조각을 놓을 때 인벤토리 칸 줄 위면 보관을 시도한다. 칸 줄 위였으면 true (보드 판정 건너뜀).</summary>
+        /// <summary>보드 조각을 놓을 때 인벤토리 칸 줄(열려 있을 때) 또는 하단 [인벤토리] 버튼 위면 보관을 시도한다. 그 위였으면 true (보드 판정 건너뜀).</summary>
         private bool HandleBoardDrop(BoardPiece piece, Vector2 screen, Camera cam)
         {
             if (Actions == null || _slotsRoot == null || !isActiveAndEnabled) return false;
-            if (!RectTransformUtility.RectangleContainsScreenPoint(_slotsRoot, screen, cam)) return false;
+            bool overSlots = _shown && RectTransformUtility.RectangleContainsScreenPoint(_slotsRoot, screen, cam);
+            bool overButton = _inventoryButton != null && _inventoryButton.gameObject.activeInHierarchy &&
+                              RectTransformUtility.RectangleContainsScreenPoint(_inventoryButton, screen, cam);
+            if (!overSlots && !overButton) return false;
             var result = InventoryTransfer.BoardToInventory(Actions.Board, piece, Inventory);
             ShowResult(result);
-            if (result == TransferResult.Moved) Actions.ClearSelection();
+            if (result == TransferResult.Moved)
+            {
+                Actions.ClearSelection();
+                if (overButton && _inventoryButton != null) UiTween.Punch(_inventoryButton, 0.2f, 0.25f); // 쏙 들어갔다
+            }
+            else if (overButton && !_shown) Open(); // 가득 참·생산기 안내는 패널 안에 나오므로 열어서 보여 준다
             return true;
         }
 
