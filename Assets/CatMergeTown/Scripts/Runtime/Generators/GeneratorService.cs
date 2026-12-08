@@ -4,6 +4,7 @@ using System.Linq;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
+using CatMergeTown.Economy;
 using CatMergeTown.Energy;
 using UnityEngine;
 
@@ -155,6 +156,9 @@ namespace CatMergeTown.Generators
         /// <summary>잠긴 생산기를 눌렀다 (12-05: "목공소를 복구하세요" 안내).</summary>
         public event Action<string> LockedTapped;
 
+        /// <summary>머지 업그레이드로 레벨이 올랐다 (gen_id, 새 레벨).</summary>
+        public event Action<string, int> Upgraded;
+
         /// <summary>상태(남은 생산량·쿨타임·해금)가 바뀌었다.</summary>
         public event Action<string> StateChanged;
 
@@ -215,22 +219,68 @@ namespace CatMergeTown.Generators
             return Math.Max(0d, s.cooldownEndGameSeconds - _now());
         }
 
-        /// <summary>충전량 (증강 capacity_up 반영). 모르는 생산기면 0.</summary>
+        /// <summary>충전량 (증강 capacity_up + 업그레이드 레벨 반영). 모르는 생산기면 0.</summary>
         public int GetCapacity(string genId)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0;
-            int baseCapacity = _db.GetCapacity(row);
+            int baseCapacity = _db.GetCapacity(row) + GeneratorLevels.CapacityBonus(GetLevel(genId));
             return Modifiers != null ? Math.Max(0, Modifiers.ModifyCapacity(genId, baseCapacity)) : baseCapacity;
         }
 
-        /// <summary>쿨타임 길이(게임 초, 증강 cooldown_down 반영). 모르는 생산기면 0.</summary>
+        /// <summary>
+        /// 쿨타임 길이(게임 초, 증강 cooldown_down + 업그레이드 레벨 반영). 모르는 생산기면 0.
+        /// 증강과 레벨을 합친 감소는 cap_cooldown_down(GameConfig, 기본 40%)을 넘지 않는다.
+        /// </summary>
         public double GetCooldownSec(string genId)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0d;
             double baseSec = Math.Max(0, _db.GetCooldownSec(row));
-            return Modifiers != null ? Math.Max(0d, Modifiers.ModifyCooldownSec(genId, baseSec)) : baseSec;
+            double sec = Modifiers != null ? Math.Max(0d, Modifiers.ModifyCooldownSec(genId, baseSec)) : baseSec;
+            float levelPct = GeneratorLevels.CooldownDownPct(GetLevel(genId));
+            if (levelPct <= 0f) return sec;
+            sec *= (100d - levelPct) / 100d;
+            double floor = _db.Config != null ? baseSec * (100d - _db.Config.capCooldownDownPct) / 100d : 0d;
+            return Math.Max(Math.Min(floor, baseSec), sec);
+        }
+
+        // ───────── 머지 업그레이드 (4차) ─────────
+
+        /// <summary>업그레이드 레벨 (1~5). 모르는 생산기면 1.</summary>
+        public int GetLevel(string genId) =>
+            genId != null && _states.TryGetValue(genId, out var s) ? s.Level : GeneratorLevels.MinLevel;
+
+        /// <summary>다음 레벨에 필요한 생산기 조각 수. 최고 레벨이거나 모르는 생산기면 0.</summary>
+        public int GetPiecesToNext(string genId) => Has(genId) ? GeneratorLevels.PiecesToNext(GetLevel(genId)) : 0;
+
+        /// <summary>지금 조각으로 레벨을 올릴 수 있는가 (해금됐고, 최고 레벨이 아니고, 조각이 충분).</summary>
+        public bool CanUpgrade(string genId)
+        {
+            int need = GetPiecesToNext(genId);
+            return need > 0 && IsUnlocked(genId) && Materials.Count(GeneratorLevels.PieceMaterialId) >= need;
+        }
+
+        /// <summary>
+        /// 재료 보관함의 생산기 조각을 써서 레벨을 1 올린다 (같은 레벨 사본과 머지한 것으로 친다).
+        /// 늘어난 충전량은 쿨타임이 아니면 바로 남은 생산량에 더한다. 못 올리면 false (조각을 쓰지 않는다).
+        /// </summary>
+        public bool TryUpgrade(string genId)
+        {
+            if (!CanUpgrade(genId) || !TryRefresh(genId, out var s)) return false;
+            int before = GetCapacity(genId);
+            if (!Materials.TrySpend(GeneratorLevels.PieceMaterialId, GetPiecesToNext(genId))) return false;
+            s.level = s.Level + 1;
+            _states[genId] = s;
+            if (!s.IsCoolingDown)
+            {
+                s.remaining += Math.Max(0, GetCapacity(genId) - before);
+                _states[genId] = s;
+            }
+            Persist();
+            Upgraded?.Invoke(genId, s.Level);
+            StateChanged?.Invoke(genId);
+            return true;
         }
 
         /// <summary>상태 사본 (저장·표시용, 쿨타임 종료 반영 후).</summary>
@@ -350,13 +400,23 @@ namespace CatMergeTown.Generators
             string chain = chains.Count > 1 ? chains[Random.Next(chains.Count)] : chains[0];
             var item = new ItemRef(chain, OutputTier);
 
-            float bonus = OutputModifiers?.GetBonusOutputPct(genId) ?? 0f;
+            float bonus = GetBonusOutputPct(genId);
             if (bonus > 0f)
             {
                 var upper = new ItemRef(chain, OutputTier + 1);
                 if (_db.HasItem(upper) && Random.RollPercent(bonus)) item = upper;
             }
             return item;
+        }
+
+        /// <summary>2단계가 나올 확률(%) = 증강 bonus_output + 업그레이드 레벨, cap_bonus_output(기본 50%)에서 자름.</summary>
+        public float GetBonusOutputPct(string genId)
+        {
+            float aug = OutputModifiers?.GetBonusOutputPct(genId) ?? 0f;
+            float level = GeneratorLevels.BonusOutputPct(GetLevel(genId));
+            if (level <= 0f) return aug;
+            float total = aug + level;
+            return _db.Config != null ? Math.Min(total, Math.Max(aug, _db.Config.capBonusOutputPct)) : total;
         }
 
         // ───────── 광고 (M8 쿨타임 초기화) ─────────

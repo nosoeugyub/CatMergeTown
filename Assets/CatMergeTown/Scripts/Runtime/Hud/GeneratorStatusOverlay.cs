@@ -20,6 +20,14 @@ namespace CatMergeTown.Hud
     {
         public const string BadgeObjectName = "GeneratorStatus";
         public const string LockDimObjectName = "GeneratorLockDim";
+        public const string LevelChipObjectName = "GeneratorLevelChip";
+
+        /// <summary>4차: 생산기 오른쪽 위 레벨 칩을 눌렀다 (gen_id) → 업그레이드 팝업.</summary>
+        public event System.Action<string> LevelChipClicked;
+
+        private static readonly Color LevelChipColor = new Color(0.98f, 0.93f, 0.75f, 0.95f);
+        private static readonly Color MaxLevelChipColor = new Color(1f, 0.8f, 0.25f, 0.95f);
+        private static readonly Color DotColor = new Color(0.9f, 0.2f, 0.2f);
 
         [SerializeField] private BoardScreenLayoutConfig layout;
 
@@ -41,6 +49,10 @@ namespace CatMergeTown.Hud
             public Image Clock;
             public TMP_Text Label;
             public Image LockDim;
+            public Button LevelChip;
+            public TMP_Text LevelLabel;
+            public Image UpgradeDot;
+            public string GenId;
         }
 
         private BoardView _view;
@@ -97,7 +109,9 @@ namespace CatMergeTown.Hud
                     badge = CreateBadge((RectTransform)pieceView.transform);
                     _badges[kv.Key] = badge;
                 }
+                badge.GenId = pieceView.Piece.GenId;
                 Apply(badge, GeneratorStatus.From(service, pieceView.Piece.GenId), service != null);
+                ApplyLevel(badge, service);
             }
 
             if (alive.Count == _badges.Count) return;
@@ -121,6 +135,22 @@ namespace CatMergeTown.Hud
             badge.Label.text = status.Label;
         }
 
+        /// <summary>4차: 레벨 칩 "Lv2" (최고 레벨은 금색), 조각으로 올릴 수 있으면 빨간 점. 잠긴 생산기는 숨긴다.</summary>
+        private static void ApplyLevel(Badge badge, GeneratorService service)
+        {
+            if (badge.LevelChip == null) return;
+            bool show = service != null && service.Has(badge.GenId) && service.IsUnlocked(badge.GenId);
+            badge.LevelChip.gameObject.SetActive(show);
+            if (!show) return;
+            int level = service.GetLevel(badge.GenId);
+            badge.LevelLabel.text = $"Lv{level}";
+            ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor : LevelChipColor;
+            badge.UpgradeDot.gameObject.SetActive(service.CanUpgrade(badge.GenId));
+        }
+
+        /// <summary>레벨 칩 누름 (버튼과 같은 동작, 테스트용 공개).</summary>
+        public void ClickLevelChip(string genId) => LevelChipClicked?.Invoke(genId);
+
         private Badge CreateBadge(RectTransform piece)
         {
             float h = layout != null ? layout.generatorBadgeHeight : 0.34f;
@@ -143,6 +173,22 @@ namespace CatMergeTown.Hud
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);
             badge.Label.fontStyle = FontStyles.Bold;
             CmtText.Fit(badge.Label, TextSlots.GeneratorBadge);
+
+            // 4차: 레벨 칩 (오른쪽 위). 칩만 눌림을 받고 나머지 생산기 칸은 그대로 탭·드래그된다
+            var chip = AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.56f, 0.74f), new Vector2(1f, 1f));
+            chip.SetAsLastSibling();
+            var chipBg = CmtImage.CreateSolidImage(chip, LevelChipColor); // 레벨 칩 바탕 (임시 단색)
+            badge.LevelChip = chip.gameObject.AddComponent<Button>();
+            badge.LevelChip.targetGraphic = chipBg;
+            badge.LevelChip.onClick.AddListener(() => ClickLevelChip(badge.GenId));
+            badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), "Lv1", 24, new Color(0.3f, 0.17f, 0.08f));
+            badge.LevelLabel.fontStyle = FontStyles.Bold;
+            badge.LevelLabel.raycastTarget = false;
+            var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(0.82f, 0.62f), new Vector2(1.05f, 1.08f));
+            badge.UpgradeDot = CmtImage.CreateSolidImage(dot, DotColor); // 올릴 수 있음 빨간 점 (임시 단색)
+            badge.UpgradeDot.raycastTarget = false;
+            dot.gameObject.SetActive(false);
+            chip.gameObject.SetActive(false);
             return badge;
         }
     }

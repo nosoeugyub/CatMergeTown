@@ -436,6 +436,8 @@ namespace CatMergeTown.Hud
             if (db?.Homes == null || Orders == null || villageId != Orders.VillageId) return;
             var row = db.Homes.Get(villageId, taskId);
             if (row == null) return;
+            if (row.Role == HomeTaskRole.Augment) // 4차: 증강 건물 수리 → 나무 상자
+                CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceAugmentHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
             if (Orders.Progress.Refill() > 0) SaveOrders();
@@ -451,6 +453,7 @@ namespace CatMergeTown.Hud
             if (!Restore.CompleteVillage()) return false;
             var cfg = board != null && board.Database != null ? board.Database.Config : null;
             CatMergeTown.Economy.Diamonds.Add(cfg != null ? cfg.diamondPerVillage : 10); // 12-04 T-109: 마을 해금 다이아
+            CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Gold, CatMergeTown.Economy.TreasureChests.SourceVillageComplete); // 4차
             if (autoLeaveAfterCompletion && IsAwaitingLeave) _leaveNextFrame = true;
             return true;
         }
@@ -521,9 +524,28 @@ namespace CatMergeTown.Hud
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             SaveOrders();
+            GrantOrderChest(e);
             if (!e.HasUnlock) return;
             var service = _generators != null ? _generators.Service : null;
             if (service != null) service.OnOrderCompleted(e.OrderNo);
+        }
+
+        /// <summary>4차 보물상자: 랜덤 주문 5번마다 나무 상자, 마을의 마지막 이야기 주문이면 은 상자.</summary>
+        private void GrantOrderChest(OrderCompletedEvent e)
+        {
+            if (e.Order == null) return;
+            if (e.Order.IsRandom)
+            {
+                CatMergeTown.Economy.TreasureChests.OnRandomOrderCompleted();
+                return;
+            }
+            var db = board != null ? board.Database : null;
+            if (db == null) return;
+            int last = 0;
+            foreach (var o in db.GetOrders(e.VillageId))
+                if (!o.IsRandom && o.OrderNo > last) last = o.OrderNo;
+            if (e.OrderNo == last)
+                CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Silver, CatMergeTown.Economy.TreasureChests.SourceStoryEnd);
         }
 
         // M6 순서 1 이 끝남 → 2 복구 완료 연출 (RestoreSceneView 가 StageChanged 로 이미 재생) → 3 로비 → 4 데이터 삭제.

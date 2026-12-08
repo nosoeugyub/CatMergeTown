@@ -18,7 +18,12 @@ namespace CatMergeTown.Generators
         public double cooldownEndGameSeconds;
         public bool unlocked;
 
+        /// <summary>머지 업그레이드 레벨 (4차). 레벨이 없던 옛 저장본은 0 → 1 로 본다.</summary>
+        public int level;
+
         public bool IsCoolingDown => cooldownEndGameSeconds > 0d;
+
+        public int Level => GeneratorLevels.Clamp(level);
     }
 
     /// <summary>마을별 생산기 상태 저장소 (마을 데이터 — 마을을 떠나면 Clear).</summary>

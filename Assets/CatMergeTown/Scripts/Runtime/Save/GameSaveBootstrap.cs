@@ -148,6 +148,7 @@ namespace CatMergeTown.Save
             board.ModelBound += OnBoardModelBound;
             SetupDailyReward();
             SetupShop();
+            SetupGeneratorUpgrade(generators);
 
             Plan = SaveStartup.Prepare(save, Progress);
             Open(Plan);
@@ -193,6 +194,37 @@ namespace CatMergeTown.Save
         public void OpenShop()
         {
             if (ShopView != null) ShopView.Open();
+        }
+
+        // ───────── 생산기 업그레이드 (12-08, 4차) ─────────
+        public CatMergeTown.Hud.GeneratorUpgradePopup UpgradePopup { get; private set; }
+        private CatMergeTown.Hud.GeneratorStatusOverlay _upgradeOverlay;
+        private BoardGeneratorController _upgradeGenerators;
+
+        private void SetupGeneratorUpgrade(BoardGeneratorController generators)
+        {
+            _upgradeGenerators = generators;
+            if (adPopups != null)
+            {
+                UpgradePopup = adPopups.GetComponent<CatMergeTown.Hud.GeneratorUpgradePopup>();
+                if (UpgradePopup == null) UpgradePopup = adPopups.gameObject.AddComponent<CatMergeTown.Hud.GeneratorUpgradePopup>();
+                UpgradePopup.NameOf = id => board != null && board.Database != null ? board.Database.GetGenerator(id)?.Name : null;
+            }
+            _upgradeOverlay = board != null ? board.GetComponent<CatMergeTown.Hud.GeneratorStatusOverlay>() : null;
+            if (_upgradeOverlay != null) _upgradeOverlay.LevelChipClicked += OpenGeneratorUpgrade;
+            CatMergeTown.Economy.TreasureChests.Opened += OnChestOpened;
+        }
+
+        /// <summary>보물상자가 열리면 보드 안내 문구로 내용물을 보여 준다 (연출은 그림이 생기면).</summary>
+        private void OnChestOpened(CatMergeTown.Economy.ChestReward r)
+        {
+            if (_upgradeGenerators != null) _upgradeGenerators.ShowNotice(r.Message);
+        }
+
+        public void OpenGeneratorUpgrade(string genId)
+        {
+            var service = _upgradeGenerators != null ? _upgradeGenerators.Service : null;
+            if (UpgradePopup != null && service != null) UpgradePopup.Open(service, genId);
         }
 
         /// <summary>마을 1을 끝낸 뒤(튜토리얼과 겹치지 않게) 로비가 열리면 오늘 출석 보상을 띄운다.</summary>
@@ -301,6 +333,8 @@ namespace CatMergeTown.Save
             if (screen != null) screen.VillageLeft -= OnVillageLeft;
             if (_dailyLobby != null) _dailyLobby.Shown -= OnLobbyShownForDailyReward;
             if (_shopHud != null) _shopHud.ShopRequested -= OpenShop;
+            if (_upgradeOverlay != null) _upgradeOverlay.LevelChipClicked -= OpenGeneratorUpgrade;
+            CatMergeTown.Economy.TreasureChests.Opened -= OnChestOpened;
             Save?.UnbindBoard();
             Save?.UnbindInventory();
         }
