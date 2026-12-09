@@ -24,6 +24,7 @@ namespace CatMergeTown.Data
             ValidateOrders(db, issues);
             ValidateAugments(db, issues);
             ValidateLevels(db, issues);
+            if (db.Recipes != null) issues.AddRange(db.Recipes.Issues); // 이종머지 레시피 (12-09)
             ValidateConfig(db.Config, issues);
             return issues;
         }
@@ -336,7 +337,21 @@ namespace CatMergeTown.Data
 
                 foreach (var o in orders)
                 {
-                    foreach (string chain in o.Req.Select(r => r.Item.ChainId).Distinct())
+                    // 12-09 이종머지: 특제품(체인 R)은 레시피 두 재료의 체인 생산기가 있어야 만든다
+                    var chains = new List<string>();
+                    foreach (var r in o.Req)
+                    {
+                        if (!RecipeTable.IsSpecial(r.Item)) { chains.Add(r.Item.ChainId); continue; }
+                        var recipe = db.Recipes?.FindByOutput(r.Item);
+                        if (recipe == null)
+                        {
+                            Err(issues, OT, o.Line, "req", $"특제품 {r.Item} 을 만드는 레시피가 recipes.csv 에 없다");
+                            continue;
+                        }
+                        chains.Add(recipe.InA.ChainId);
+                        chains.Add(recipe.InB.ChainId);
+                    }
+                    foreach (string chain in chains.Distinct())
                     {
                         bool producible = db.Generators.Any(g => g.ChainId == chain && g.GenId != null &&
                             (startGens.Contains(g.GenId) || houseGens.Contains(g.GenId) || (unlockedAt.TryGetValue(g.GenId, out int no) && no < o.OrderNo)));

@@ -58,6 +58,12 @@ namespace CatMergeTown.Hud
             public Image Icon;
             public TMP_Text NameText;
             public TMP_Text CountText;
+
+            /// <summary>특제품 칸을 누르면 재료 힌트 (12-09 이종머지).</summary>
+            public Image HitArea;
+            public RectTransform Hint;
+            public TMP_Text HintText;
+            public ItemRef Item;
         }
 
         /// <summary>
@@ -244,6 +250,47 @@ namespace CatMergeTown.Hud
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required); // 12-05: 재료 그림 위 초록 체크는 뺐다 (개수 글자로 충분)
+            slot.Item = req.Item;
+            slot.HitArea.raycastTarget = RecipeHintFor(req.Item) != null;
+        }
+
+        // ───────── 특제품 재료 힌트 (12-09 이종머지) ─────────
+
+        public const float RecipeHintSec = 2.5f;
+
+        /// <summary>특제품이면 "재료 + 재료" 힌트 글. 아니면 null.</summary>
+        public string RecipeHintFor(ItemRef item)
+        {
+            if (!RecipeTable.IsSpecial(item)) return null;
+            var r = _db?.Recipes?.FindByOutput(item);
+            if (r == null) return null;
+            return $"{RecipeDiscoveryPopup.ItemName(_db, r.InA)} + {RecipeDiscoveryPopup.ItemName(_db, r.InB)}";
+        }
+
+        /// <summary>특제품 칸을 누르면 칸 위 말풍선에 재료 2개를 잠깐 보여 준다.</summary>
+        public void ShowRecipeHint(ReqSlot slot)
+        {
+            string text = slot != null ? RecipeHintFor(slot.Item) : null;
+            if (text == null) return;
+            if (slot.Hint == null)
+            {
+                var parent = (RectTransform)slot.Root.transform;
+                slot.Hint = AdUi.Rect("RecipeHint", parent, new Vector2(-0.6f, 1.02f), new Vector2(1.6f, 1.55f));
+                CmtImage.CreateSolidImage(slot.Hint, new Color(1f, 1f, 0.94f, 0.97f)).raycastTarget = false;
+                slot.HintText = AdUi.Text(AdUi.Rect("Text", slot.Hint, new Vector2(0.04f, 0.05f), new Vector2(0.96f, 0.95f)), "", 26,
+                    new Color(0.25f, 0.4f, 0.2f));
+                slot.HintText.fontStyle = FontStyles.Bold;
+            }
+            slot.HintText.text = text;
+            slot.Hint.gameObject.SetActive(true);
+            if (UiTween.Live) UiTween.ScaleFromTo(slot.Hint, 0.6f, 1f, 0.2f, UiTween.OutBack);
+            if (isActiveAndEnabled && Application.isPlaying) StartCoroutine(HideHintLater(slot));
+        }
+
+        private System.Collections.IEnumerator HideHintLater(ReqSlot slot)
+        {
+            yield return new WaitForSecondsRealtime(RecipeHintSec);
+            if (slot.Hint != null) slot.Hint.gameObject.SetActive(false);
         }
 
         private static void ApplyPortrait(Card card, Sprite sprite)
@@ -369,7 +416,12 @@ namespace CatMergeTown.Hud
                 var slot = new ReqSlot();
                 var rt = AdUi.Rect($"Req_{card.Slots.Count}", card.ReqRow, Vector2.zero, Vector2.one);
                 slot.Root = rt.gameObject;
-                AdUi.Image(rt, null, Color.clear).raycastTarget = false; // 판 안에 칸 테두리를 또 두지 않는다 (심플)
+                slot.HitArea = AdUi.Image(rt, null, Color.clear); // 판 안에 칸 테두리를 또 두지 않는다 (심플)
+                slot.HitArea.raycastTarget = false; // 특제품 칸만 눌린다 (재료 힌트)
+                var hitButton = rt.gameObject.AddComponent<Button>();
+                hitButton.transition = Selectable.Transition.None;
+                var capturedSlot = slot;
+                hitButton.onClick.AddListener(() => ShowRecipeHint(capturedSlot));
                 var iconRt = AdUi.Rect("Icon", rt, new Vector2(0.02f, 0.27f), new Vector2(0.98f, 1f));
                 slot.Icon = CmtImage.CreateIconImage(iconRt);
                 slot.Icon.raycastTarget = false;

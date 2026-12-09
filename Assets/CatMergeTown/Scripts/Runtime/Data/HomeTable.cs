@@ -262,7 +262,12 @@ namespace CatMergeTown.Data
             if (!db.Homes.IsResidentActive(villageId, order.NpcId, done)) return false;
             var gens = AvailableGenerators(db, villageId, done);
             foreach (var req in order.Req)
-                if (!db.Generators.Any(g => g.ChainId == req.Item.ChainId && gens.Contains(g.GenId))) return false;
+            {
+                var chains = db.ProducerChains(req.Item); // 12-09: 특제품은 레시피 두 재료의 생산기가 다 있어야 한다
+                if (chains.Count == 0) return false;
+                foreach (var chain in chains)
+                    if (!db.Generators.Any(g => g.ChainId == chain && gens.Contains(g.GenId))) return false;
+            }
             return true;
         }
 
@@ -283,6 +288,10 @@ namespace CatMergeTown.Data
                 if (vid != villageId) gens.UnionWith(db.Homes.HouseGenerators(vid, DoneForBoard(vid)));
             foreach (var o in db.GetOrders(villageId))
                 if (!string.IsNullOrEmpty(o.UnlockGen) && !houseLocked.Contains(o.UnlockGen)) gens.Add(o.UnlockGen); // 주문 해금은 OrderProgress 가 따로 기다린다
+            // 12-09 A안: board_gens 가 있는 마을은 그 생산기만 보드에 있다 (나머지는 하우징으로 이사).
+            // 하우징에 있는 생산기 체인으로 주문(이야기·손님)을 내면 만들 방법이 없다.
+            var village = db.GetVillage(villageId);
+            if (village != null && village.BoardGens.Count > 0) gens.IntersectWith(village.BoardGens);
             return gens;
         }
 

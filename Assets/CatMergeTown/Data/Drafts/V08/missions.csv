@@ -1,0 +1,4 @@
+village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
+V08,1,0,produce,cacao_basket,6,0,3,카카오 따기
+V08,2,2,make,R:1,1,5,3,첫 조합 만들기
+V08,3,4,make,J:5,1,5,3,초콜릿 바 도전

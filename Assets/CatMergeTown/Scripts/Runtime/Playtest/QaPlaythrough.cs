@@ -165,6 +165,9 @@ namespace CatMergeTown.Playtest
 
         /// <summary>4차: 이 마을에서 올린 생산기 업그레이드 (예: "wheat_basket→2").</summary>
         public readonly List<string> Upgrades = new List<string>();
+
+        /// <summary>이종머지로 특제품을 만든 횟수 (12-09).</summary>
+        public int CrossMerges;
     }
 
     /// <summary>두 마을 연속 플레이 결과.</summary>
@@ -627,7 +630,8 @@ namespace CatMergeTown.Playtest
                 foreach (var req in _orders.GetRequirements(order))
                 {
                     if (_orders.HasOnBoard(req)) continue;
-                    if (FindGenerator(req.Item.ChainId) == null) return false;
+                    var chains = _db.ProducerChains(req.Item); // 12-09: 특제품은 레시피 두 재료의 생산기
+                    if (chains.Count == 0 || chains.Any(c => FindGenerator(c) == null)) return false;
                 }
                 return true;
             }
@@ -648,8 +652,16 @@ namespace CatMergeTown.Playtest
             {
                 int taps = 0;
                 foreach (var req in _orders.GetRequirements(_orders.Progress.GetOrder(orderNo)))
-                    taps += Math.Max(0, req.Count - _orders.CountOnBoard(req.Item)) * (1 << Math.Max(0, req.Item.Tier - 1));
+                    taps += Math.Max(0, req.Count - _orders.CountOnBoard(req.Item)) * TapsFor(req.Item);
                 return taps;
+            }
+
+            /// <summary>1단계부터 만드는 데 드는 생산 횟수. 특제품은 두 재료의 합 (12-09).</summary>
+            private int TapsFor(ItemRef item)
+            {
+                var recipe = RecipeTable.IsSpecial(item) ? _db.Recipes?.FindByOutput(item) : null;
+                if (recipe != null) return TapsFor(recipe.InA) + TapsFor(recipe.InB);
+                return 1 << Math.Max(0, item.Tier - 1);
             }
 
             /// <summary>고수: 주문에 안 쓰는 같은 아이템이 보드에 있으면 회색 아이템 칸에 머지해 연다.</summary>
@@ -705,6 +717,7 @@ namespace CatMergeTown.Playtest
 
             private bool Make(ItemRef item, Dictionary<ItemRef, int> demand)
             {
+                if (RecipeTable.IsSpecial(item)) return MakeSpecial(item, demand);
                 if (item.Tier <= GeneratorService.OutputTier) return TapFor(item.ChainId);
                 var lower = new ItemRef(item.ChainId, item.Tier - 1);
                 int free = _orders.CountOnBoard(lower) - (demand.TryGetValue(lower, out var n) ? n : 0);
@@ -719,6 +732,39 @@ namespace CatMergeTown.Playtest
                     return moved == BoardMoveResult.Merged;
                 }
                 return Make(lower, demand);
+            }
+
+            /// <summary>
+            /// 특제품 (12-09 이종머지): 레시피 두 재료가 주문에 안 쓰이는 몫으로 보드에 있으면 겹친다.
+            /// 없으면 모자란 재료부터 만든다. 재료가 주문에도 쓰이면 그 몫은 남긴다.
+            /// </summary>
+            private bool MakeSpecial(ItemRef item, Dictionary<ItemRef, int> demand)
+            {
+                var recipe = _db.Recipes?.FindByOutput(item);
+                if (recipe == null) return false;
+                var a = FreeCellOf(recipe.InA, demand);
+                if (a == null) return Make(recipe.InA, WithDemand(demand, recipe.InA));
+                var b = FreeCellOf(recipe.InB, demand);
+                if (b == null) return Make(recipe.InB, WithDemand(demand, recipe.InB));
+                if (_board.Drop(a.Value, b.Value) != BoardMoveResult.Merged) return false;
+                _result.CrossMerges++;
+                return true;
+            }
+
+            /// <summary>주문 몫을 빼고도 남는 item 한 칸 (없으면 null).</summary>
+            private UnityEngine.Vector2Int? FreeCellOf(ItemRef item, Dictionary<ItemRef, int> demand)
+            {
+                int reserved = demand.TryGetValue(item, out var n) ? n : 0;
+                var cells = _board.Pieces().Where(p => p.Value.IsItem && !p.Value.IsBubble && p.Value.Item.Equals(item)).Select(p => p.Key).ToList();
+                return cells.Count > reserved ? cells[reserved] : (UnityEngine.Vector2Int?)null;
+            }
+
+            /// <summary>재료를 만들 때는 그 재료 몫 1개를 더 잡아 둔다 (아래 단계 머지가 재료를 먹지 않게).</summary>
+            private static Dictionary<ItemRef, int> WithDemand(Dictionary<ItemRef, int> demand, ItemRef item)
+            {
+                var d = new Dictionary<ItemRef, int>(demand);
+                d[item] = (d.TryGetValue(item, out var n) ? n : 0) + 1;
+                return d;
             }
 
             private bool TapFor(string chain)
@@ -761,10 +807,14 @@ namespace CatMergeTown.Playtest
                 var needed = new HashSet<ItemRef>();
                 foreach (var o in _orders.Progress.OpenOrders)
                     foreach (var r in _orders.GetRequirements(o))
-                        for (int t = 1; t <= r.Item.Tier; t++) needed.Add(new ItemRef(r.Item.ChainId, t));
+                    {
+                        var recipe = RecipeTable.IsSpecial(r.Item) ? _db.Recipes?.FindByOutput(r.Item) : null;
+                        foreach (var item in recipe != null ? new[] { r.Item, recipe.InA, recipe.InB } : new[] { r.Item })
+                            for (int t = 1; t <= item.Tier; t++) needed.Add(new ItemRef(item.ChainId, t));
+                    }
                 var spare = _board.Pieces().Where(p => p.Value.IsItem && !needed.Contains(p.Value.Item)).ToList();
                 var pair = spare.GroupBy(p => p.Value.Item)
-                    .Where(g => g.Count() >= 2 && g.Key.Tier < _db.GetMaxTier(g.Key.ChainId))
+                    .Where(g => g.Count() >= 2 && !RecipeTable.IsSpecial(g.Key) && g.Key.Tier < _db.GetMaxTier(g.Key.ChainId))
                     .OrderBy(g => g.Key.Tier)
                     .FirstOrDefault();
                 if (pair != null)

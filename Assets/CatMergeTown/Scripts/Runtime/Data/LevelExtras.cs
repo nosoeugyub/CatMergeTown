@@ -273,6 +273,14 @@ namespace CatMergeTown.Data
                         break;
                     case MissionGoal.Make:
                         if (!ItemRef.TryParse(m.Target, out var item) || !db.HasItem(item)) Err(MissionsTable, m.Line, "target", $"없는 아이템 '{m.Target}'");
+                        else if (RecipeTable.IsSpecial(item)) // 12-09 특제품: 레시피 두 재료 체인이 다 있어야 한다
+                        {
+                            var chains = db.ProducerChains(item);
+                            if (chains.Count == 0) Err(MissionsTable, m.Line, "target", $"특제품 '{m.Target}' 레시피가 없다");
+                            foreach (var c in chains)
+                                if (!ChainProducibleAfter(db, v, c, m.AfterOrder))
+                                    Err(MissionsTable, m.Line, "target", $"{m.VillageId} 주문 {m.AfterOrder} 뒤에 체인 {c} 생산기가 아직 없다");
+                        }
                         else chain = item.ChainId;
                         break;
                     case MissionGoal.Merge:

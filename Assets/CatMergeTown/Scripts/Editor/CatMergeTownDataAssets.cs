@@ -28,6 +28,7 @@ namespace CatMergeTown.Editor
         public const string BubblesPath = TablesFolder + "/bubbles.csv";
         public const string TempGeneratorsPath = TablesFolder + "/temp_generators.csv";
         public const string HomesPath = TablesFolder + "/homes.csv";
+        public const string RecipesPath = TablesFolder + "/recipes.csv";
         public const string StartBoardPath = TablesFolder + "/start_board.csv";
         public const string NpcPoolPath = TablesFolder + "/npc_pool.csv";
         public const string NpcLinesPath = TablesFolder + "/npc_lines.csv";
@@ -99,6 +100,7 @@ namespace CatMergeTown.Editor
             dirty |= Link(ref source.bubbles, AssetDatabase.LoadAssetAtPath<TextAsset>(BubblesPath));
             dirty |= Link(ref source.tempGenerators, AssetDatabase.LoadAssetAtPath<TextAsset>(TempGeneratorsPath));
             dirty |= Link(ref source.homes, AssetDatabase.LoadAssetAtPath<TextAsset>(HomesPath));
+            dirty |= Link(ref source.recipes, AssetDatabase.LoadAssetAtPath<TextAsset>(RecipesPath));
             dirty |= Link(ref source.startBoard, AssetDatabase.LoadAssetAtPath<TextAsset>(StartBoardPath));
             dirty |= Link(ref source.npcPool, AssetDatabase.LoadAssetAtPath<TextAsset>(NpcPoolPath));
             dirty |= Link(ref source.npcLines, AssetDatabase.LoadAssetAtPath<TextAsset>(NpcLinesPath));

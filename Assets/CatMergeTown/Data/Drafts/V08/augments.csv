@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+H1,V08,bonus_output,cacao_basket,20,bonus_output,*,풍성한 카카오,카카오 바구니 20% 확률로 카카오 콩,cacao_basket
+H2,V08,extra_recipe,milk_can>J,1,extra_recipe,*,우유통 속 카카오,우유통이 카카오 열매도 낸다,milk_can
+H3,V08,order_discount,J:2,1,,*,덤 카카오,모든 주문의 카카오 콩 요구 -1 (최소 1),cacao_basket
+H4,V08,return_on_deliver,J,2,,*,숲 나눔,카카오가 들어간 주문 납품 시 카카오 열매 2개,cacao_basket
+H5,V08,merge_luck,J,10,merge_luck,*,쇼콜라 명인,카카오 체인 머지 10% 확률 +1단계,cacao_basket
+H6,V08,cooldown_down,cacao_basket,20,cooldown_down,*,빠른 수확,카카오 바구니 쿨타임 -20%,cacao_basket
+H7,V08,capacity_up,cacao_basket,2,capacity_up,*,큰 바구니,카카오 바구니 충전량 +2,cacao_basket
+H8,V08,gold_up,*,20,gold_up,*,축제 손님,주문 골드 +20%,

@@ -213,6 +213,20 @@ namespace CatMergeTown.Save
             _upgradeOverlay = board != null ? board.GetComponent<CatMergeTown.Hud.GeneratorStatusOverlay>() : null;
             if (_upgradeOverlay != null) _upgradeOverlay.LevelChipClicked += OpenGeneratorUpgrade;
             CatMergeTown.Economy.TreasureChests.Opened += OnChestOpened;
+            if (adPopups != null)
+            {
+                RecipePopup = adPopups.GetComponent<CatMergeTown.Hud.RecipeDiscoveryPopup>();
+                if (RecipePopup == null) RecipePopup = adPopups.gameObject.AddComponent<CatMergeTown.Hud.RecipeDiscoveryPopup>();
+            }
+            CatMergeTown.Board.RecipeDiscovery.Discovered += OnRecipeDiscovered;
+        }
+
+        /// <summary>"새 레시피 발견!" 팝업 (12-09 이종머지).</summary>
+        public CatMergeTown.Hud.RecipeDiscoveryPopup RecipePopup { get; private set; }
+
+        private void OnRecipeDiscovered(CatMergeTown.Data.RecipeRow r)
+        {
+            if (RecipePopup != null) RecipePopup.Open(board != null ? board.Database : null, r);
         }
 
         /// <summary>보물상자가 열리면 보드 안내 문구로 내용물을 보여 준다 (연출은 그림이 생기면).</summary>
@@ -335,6 +349,7 @@ namespace CatMergeTown.Save
             if (_shopHud != null) _shopHud.ShopRequested -= OpenShop;
             if (_upgradeOverlay != null) _upgradeOverlay.LevelChipClicked -= OpenGeneratorUpgrade;
             CatMergeTown.Economy.TreasureChests.Opened -= OnChestOpened;
+            CatMergeTown.Board.RecipeDiscovery.Discovered -= OnRecipeDiscovered;
             Save?.UnbindBoard();
             Save?.UnbindInventory();
         }

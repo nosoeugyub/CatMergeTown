@@ -56,6 +56,20 @@ namespace CatMergeTown.Data
         /// <summary>섬 홈 복구 과제 표 (homes.csv, 12-04). 데이터 소스에 없으면 null (주민·생산기 제한 없음).</summary>
         public HomeTable Homes { get; set; }
 
+        /// <summary>이종머지 레시피 (recipes.csv, 12-09 마을 8부터). 없으면 null = 이종머지 없음.</summary>
+        public RecipeTable Recipes { get; set; }
+
+        /// <summary>
+        /// 이 아이템을 만들려면 돌려야 하는 생산기 체인 (12-09). 보통은 아이템 체인 하나,
+        /// 특제품(체인 R)은 레시피 두 재료의 체인. 레시피가 없는 특제품은 빈 목록.
+        /// </summary>
+        public List<string> ProducerChains(ItemRef item)
+        {
+            if (!RecipeTable.IsSpecial(item)) return new List<string> { item.ChainId };
+            var r = Recipes?.FindByOutput(item);
+            return r == null ? new List<string>() : new List<string> { r.InA.ChainId, r.InB.ChainId };
+        }
+
         // 중복 ID 는 첫 행을 쓴다 (중복 자체는 DataValidator 가 보고).
         private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
         private readonly Dictionary<string, GeneratorRow> _generators = new Dictionary<string, GeneratorRow>(StringComparer.Ordinal);
@@ -87,6 +101,11 @@ namespace CatMergeTown.Data
             {
                 db.NpcOrders = NpcOrderTable.FromCsv(db, source.npcPool.text, source.npcLines != null ? source.npcLines.text : null);
                 foreach (var issue in db.NpcOrders.Issues) Debug.LogWarning($"[CatMergeTown] 랜덤 주문 주민 표: {issue}");
+            }
+            if (source.recipes != null)
+            {
+                db.Recipes = RecipeTable.FromCsv(db, source.recipes.text);
+                foreach (var issue in db.Recipes.Issues) Debug.LogWarning($"[CatMergeTown] 이종머지 레시피 표: {issue}");
             }
             if (source.homes != null)
             {

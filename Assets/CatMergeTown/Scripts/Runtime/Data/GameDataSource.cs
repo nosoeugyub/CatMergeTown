@@ -34,6 +34,9 @@ namespace CatMergeTown.Data
         [Tooltip("랜덤 주문 대사 npc_lines.csv (12-06)")]
         public TextAsset npcLines;
 
+        [Tooltip("이종머지 레시피 recipes.csv (12-09: 마을 8부터 — 서로 다른 체인 2개 → 특제품). 비우면 이종머지 없음")]
+        public TextAsset recipes;
+
         [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
         public string tableVersion = "1";
 

@@ -219,6 +219,7 @@ namespace CatMergeTown.Extras
             var result = e.Result.Item;
             AddMissionProgress(MissionGoal.Merge, m => m.Target == e.Source.ChainId);
             CountMade(result);
+            if (e.IsCross) return; // 이종머지 특제품은 버블·소멸형 생산기를 부르지 않는다 (12-09)
             TrySpawnBubble(e.Cell, result);
             TryDropTempGenerator(e.Cell, result);
         }

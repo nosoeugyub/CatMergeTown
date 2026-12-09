@@ -219,6 +219,7 @@ namespace CatMergeTown.Board
             if (logMerges) Debug.Log($"[CatMergeTown] {e}");
             _pendingMergeCell = e.Cell; // 다음 Refresh 에서 결과 조각을 튕겨 보인다 (T-087)
             Haptics.Medium();
+            if (e.IsCross) RecipeDiscovery.OnCrossMerge(Model?.MergeRules?.Recipes?.Find(e.Source, e.Target.Item)); // 처음이면 "새 레시피 발견!"
             Merged?.Invoke(e);
         }
 
@@ -250,6 +251,7 @@ namespace CatMergeTown.Board
         /// <summary>드래그 놓기 (화면 좌표). 먼저 ExternalDropHandler 에 묻고, 처리되지 않았으면 보드 판정을 한다.</summary>
         internal void DropPieceAtScreen(BoardPiece piece, Vector2 screen, Camera cam)
         {
+            _recipePartners.Clear(); // 놓으면 이종머지 짝 표시를 끈다
             if (ExternalDropHandler != null && ExternalDropHandler(piece, screen, cam))
             {
                 Refresh();
@@ -261,7 +263,47 @@ namespace CatMergeTown.Board
 
         internal void NotifyClicked(BoardPiece piece) => PieceClicked?.Invoke(piece);
 
-        internal void NotifyDragStarted(BoardPiece piece) => PieceDragStarted?.Invoke(piece);
+        internal void NotifyDragStarted(BoardPiece piece)
+        {
+            MarkRecipePartners(piece);
+            PieceDragStarted?.Invoke(piece);
+        }
+
+        // ───────── 이종머지 짝 표시 (12-09) ─────────
+
+        [SerializeField] private Color recipePartnerColor = new Color(0.25f, 0.85f, 0.3f);
+        private readonly HashSet<int> _recipePartners = new HashSet<int>();
+
+        /// <summary>지금 끄는 조각과 이종머지 레시피 짝인 보드 조각 id (끄는 동안만).</summary>
+        public IReadOnlyCollection<int> RecipePartnerIds => _recipePartners;
+
+        /// <summary>끄는 조각의 레시피 짝에 초록 테두리를 켠다 (레시피를 외우지 않아도 되게, 이종머지 기획 초안).</summary>
+        public void MarkRecipePartners(BoardPiece dragged)
+        {
+            _recipePartners.Clear();
+            var rules = Model?.MergeRules;
+            if (rules?.Recipes != null && dragged != null && dragged.IsItem && !dragged.IsBubble)
+                foreach (var pair in Model.Pieces())
+                {
+                    var p = pair.Value;
+                    if (p != dragged && p.IsItem && !p.IsBubble && rules.IsRecipePair(dragged.Item, p.Item)) _recipePartners.Add(p.Id);
+                }
+            if (_recipePartners.Count > 0) Refresh();
+        }
+
+        private void Update()
+        {
+            if (_recipePartners.Count == 0) return;
+            if (BoardPieceView.ActiveDrag == null) { _recipePartners.Clear(); Refresh(); return; } // 끌기가 다른 길로 끝났다
+            float a = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)); // 깜빡임
+            foreach (var id in _recipePartners)
+                if (_pieceViews.TryGetValue(id, out var v) && v != null && v.GetComponent<Outline>() is Outline o && o.enabled)
+                {
+                    var c = recipePartnerColor;
+                    c.a = a;
+                    o.effectColor = c;
+                }
+        }
 
         /// <summary>화면 좌표가 가리키는 보드 칸 (보드 밖이면 null).</summary>
         public Vector2Int? CellAtScreen(Vector2 screen, Camera cam) =>
@@ -504,7 +546,7 @@ namespace CatMergeTown.Board
                     _pieceViews[piece.Id] = view;
                     isNew = true;
                 }
-                ApplyHighlight(view, piece == Highlighted);
+                ApplyHighlight(view, piece == Highlighted, _recipePartners.Contains(piece.Id));
                 if (view.IsDragging) continue;
                 var rt = (RectTransform)view.transform;
                 rt.sizeDelta = Vector2.one * (layout.CellSize * pieceScale);
@@ -550,10 +592,10 @@ namespace CatMergeTown.Board
             }
         }
 
-        private void ApplyHighlight(BoardPieceView view, bool on)
+        private void ApplyHighlight(BoardPieceView view, bool on, bool recipePartner = false)
         {
             var outline = view.GetComponent<Outline>();
-            if (!on)
+            if (!on && !recipePartner)
             {
                 if (outline != null) outline.enabled = false;
                 return;
@@ -563,7 +605,7 @@ namespace CatMergeTown.Board
                 outline = view.gameObject.AddComponent<Outline>();
                 outline.effectDistance = new Vector2(6f, -6f);
             }
-            outline.effectColor = highlightColor;
+            outline.effectColor = recipePartner ? recipePartnerColor : highlightColor;
             outline.enabled = true;
         }
 

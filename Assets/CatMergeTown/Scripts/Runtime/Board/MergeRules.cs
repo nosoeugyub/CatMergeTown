@@ -27,6 +27,9 @@ namespace CatMergeTown.Board
 
         /// <summary>버블에 담긴 아이템 — 터뜨려야 쓸 수 있다 (12-03).</summary>
         Bubble,
+
+        /// <summary>특제품(이종머지 결과물, 체인 R)은 다시 머지하지 않는다 (12-09).</summary>
+        Special,
     }
 
     /// <summary>머지 결과 보정 (M7 효율 증강 merge_luck). 증강 서비스가 구현한다.</summary>
@@ -54,7 +57,20 @@ namespace CatMergeTown.Board
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
             _maxTier = db.GetMaxTier;
+            _recipes = () => db.Recipes;
         }
+
+        private Func<RecipeTable> _recipes = () => null;
+
+        /// <summary>이종머지 레시피 (12-09). null 이면 이종머지 없음. db 생성자는 db.Recipes 를 따라간다.</summary>
+        public RecipeTable Recipes
+        {
+            get => _recipes();
+            set => _recipes = () => value;
+        }
+
+        /// <summary>두 아이템이 이종머지 레시피 짝이다 (끄는 중 짝 표시용).</summary>
+        public bool IsRecipePair(ItemRef a, ItemRef b) => Recipes?.Find(a, b) != null;
 
         public int MaxTier(string chainId) => _maxTier(chainId);
 
@@ -71,6 +87,7 @@ namespace CatMergeTown.Board
         /// </summary>
         public ItemRef RollResult(ItemRef next)
         {
+            if (RecipeTable.IsSpecial(next)) return next; // 이종머지 결과물에는 머지 행운을 쓰지 않는다 (기획 초안)
             if (Modifiers == null || next.Tier >= _maxTier(next.ChainId)) return next;
             float pct = Modifiers.GetMergeLuckPct(next.ChainId);
             return Random.RollPercent(pct) ? new ItemRef(next.ChainId, next.Tier + 1) : next;
@@ -89,7 +106,15 @@ namespace CatMergeTown.Board
 
             var a = dragged.Item;
             var b = target.Item;
-            if (!string.Equals(a.ChainId, b.ChainId, StringComparison.Ordinal)) return MergeBlockReason.DifferentChain;
+            if (RecipeTable.IsSpecial(a) || RecipeTable.IsSpecial(b)) return MergeBlockReason.Special;
+            if (!string.Equals(a.ChainId, b.ChainId, StringComparison.Ordinal))
+            {
+                // 이종머지 (12-09): 레시피 표에 있는 조합이면 특제품 1개
+                var recipe = Recipes?.Find(a, b);
+                if (recipe == null) return MergeBlockReason.DifferentChain;
+                result = recipe.Out;
+                return MergeBlockReason.None;
+            }
             if (a.Tier != b.Tier) return MergeBlockReason.DifferentTier;
             if (a.Tier >= _maxTier(a.ChainId)) return MergeBlockReason.MaxTier;
 
@@ -130,9 +155,14 @@ namespace CatMergeTown.Board
         /// <summary>머지 재료 아이템 (체인:단계).</summary>
         public ItemRef Source => Dragged.Item;
 
-        /// <summary>머지 행운(M7 merge_luck)으로 한 단계 더 올라갔다.</summary>
-        public bool Lucky => Result.Item.Tier > Source.Tier + 1;
+        /// <summary>이종머지 (서로 다른 체인 2개 → 특제품, 12-09).</summary>
+        public bool IsCross => Target != null && Target.IsItem && !string.Equals(Dragged.Item.ChainId, Target.Item.ChainId, StringComparison.Ordinal);
 
-        public override string ToString() => $"merge {Source}×2 @({Cell.x},{Cell.y}) → {Result.Item}";
+        /// <summary>머지 행운(M7 merge_luck)으로 한 단계 더 올라갔다.</summary>
+        public bool Lucky => !IsCross && Result.Item.Tier > Source.Tier + 1;
+
+        public override string ToString() => IsCross
+            ? $"cross {Source}+{Target.Item} @({Cell.x},{Cell.y}) → {Result.Item}"
+            : $"merge {Source}×2 @({Cell.x},{Cell.y}) → {Result.Item}";
     }
 }

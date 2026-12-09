@@ -17,7 +17,8 @@ namespace CatMergeTown.Board
         /// <summary>보드 밖·같은 칸·빈 칸에서 시작 등으로 아무것도 바뀌지 않았다 (원래 칸으로 돌아간다).</summary>
         Returned,
 
-        /// <summary>같은 체인·단계 아이템 위에 놓아 두 조각이 사라지고 놓은 칸에 다음 단계 1개가 생겼다 (M2).</summary>
+        /// <summary>같은 체인·단계 아이템 위에 놓아 두 조각이 사라지고 놓은 칸에 다음 단계 1개가 생겼다 (M2).
+        /// 이종머지 레시피 짝이면 특제품 1개 (12-09, MergeEvent.IsCross).</summary>
         Merged,
     }
 
@@ -289,6 +290,7 @@ namespace CatMergeTown.Board
         private BoardMoveResult DropOnSealed(Vector2Int from, Vector2Int to, BoardPiece piece)
         {
             if (MergeRules == null || !TryGetKey(to, out var key)) return BoardMoveResult.Returned;
+            if (!piece.IsItem || !piece.Item.Equals(key)) return BoardMoveResult.Returned; // 같은 아이템만 연다 (이종머지 짝으로는 안 열림)
             var sealedPiece = BoardPiece.CreateItem(key);
             if (!MergeRules.CanMerge(piece, sealedPiece, out var next)) return BoardMoveResult.Returned;
             var result = BoardPiece.CreateItem(MergeRules.RollResult(next));
