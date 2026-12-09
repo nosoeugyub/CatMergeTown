@@ -1,0 +1,4 @@
+village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
+V09,1,0,produce,beehive,6,0,3,꿀 모으기
+V09,2,2,make,R:3,1,5,3,꿀 초코볼 만들기
+V09,3,4,make,K:5,1,5,3,꿀단지 도전

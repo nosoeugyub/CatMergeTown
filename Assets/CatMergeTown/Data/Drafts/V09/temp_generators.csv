@@ -1,0 +1,3 @@
+temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
+honey_comb,V09,K,5,1,K:3,12,1,2,작은 벌집
+cocoa_sack,V09,J,5,1,J:3,10,1,1,작은 카카오 자루

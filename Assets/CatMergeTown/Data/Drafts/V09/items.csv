@@ -1,0 +1,11 @@
+chain_id,tier,name,sprite
+K,1,꿀 한 방울,item_K1_꿀한방울
+K,2,꿀 숟가락,item_K2_꿀숟가락
+K,3,꿀병,item_K3_꿀병
+K,4,벌집 조각,item_K4_벌집조각
+K,5,꿀단지,item_K5_꿀단지
+K,6,꿀 케이크,item_K6_꿀케이크
+K,7,꿀 분수,item_K7_꿀분수
+K,8,황금 벌집,item_K8_황금벌집
+R,3,꿀 초코볼,item_R3_꿀초코볼
+R,4,허니 브라우니,item_R4_허니브라우니

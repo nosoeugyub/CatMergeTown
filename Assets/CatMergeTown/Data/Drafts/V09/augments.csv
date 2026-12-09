@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+I1,V09,bonus_output,beehive,20,bonus_output,*,넘치는 꿀,벌통 20% 확률로 꿀 숟가락,beehive
+I2,V09,extra_recipe,cacao_basket>K,1,extra_recipe,*,카카오 꽃꿀,카카오 바구니가 꿀 한 방울도 낸다,cacao_basket
+I3,V09,order_discount,K:2,1,,*,덤 꿀,모든 주문의 꿀 숟가락 요구 -1 (최소 1),beehive
+I4,V09,return_on_deliver,K,2,,*,꿀 나눔,꿀이 들어간 주문 납품 시 꿀 한 방울 2개,beehive
+I5,V09,merge_luck,K,10,merge_luck,*,양봉 명인,꿀 체인 머지 10% 확률 +1단계,beehive
+I6,V09,cooldown_down,beehive,20,cooldown_down,*,부지런한 벌,벌통 쿨타임 -20%,beehive
+I7,V09,capacity_up,beehive,2,capacity_up,*,큰 벌통,벌통 충전량 +2,beehive
+I8,V09,gold_up,*,20,gold_up,*,꽃 축제 손님,주문 골드 +20%,
