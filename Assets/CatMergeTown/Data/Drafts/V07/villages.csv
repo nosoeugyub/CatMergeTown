@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens
+village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog
 V07,special:1;special:2,눈송이 목장 마을,70,10,#EEF1F4;#DDE3EA,dust,2-5,mine_cart;milk_can

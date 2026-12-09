@@ -128,6 +128,8 @@ namespace CatMergeTown.Tests
             ["CrossMergeTests"] = new Owner(V02Area.게임시스템, "T-131"),
             ["DraftVillageV08Tests"] = new Owner(V02Area.게임시스템, "T-132"),
             ["DraftVillageV09Tests"] = new Owner(V02Area.게임시스템, "T-133"),
+            ["ThickFogTests"] = new Owner(V02Area.게임시스템, "T-134"),
+            ["DraftVillageV10Tests"] = new Owner(V02Area.게임시스템, "T-135"),
         };
 
         /// <summary>표에 없는 클래스면 원인 "미지정".</summary>

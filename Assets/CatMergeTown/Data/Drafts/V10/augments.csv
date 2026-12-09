@@ -1,0 +1,9 @@
+aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
+J1,V10,bonus_output,snow_box,20,bonus_output,*,함박눈,눈꽃 상자 20% 확률로 눈뭉치,snow_box
+J2,V10,extra_recipe,beehive>L,1,extra_recipe,*,눈 덮인 벌통,벌통이 눈송이도 낸다,beehive
+J3,V10,order_discount,L:2,1,,*,덤 눈뭉치,모든 주문의 눈뭉치 요구 -1 (최소 1),snow_box
+J4,V10,return_on_deliver,L,2,,*,눈 나눔,눈이 들어간 주문 납품 시 눈송이 2개,snow_box
+J5,V10,merge_luck,L,10,merge_luck,*,눈사람 명인,눈 체인 머지 10% 확률 +1단계,snow_box
+J6,V10,cooldown_down,snow_box,20,cooldown_down,*,눈보라,눈꽃 상자 쿨타임 -20%,snow_box
+J7,V10,capacity_up,snow_box,2,capacity_up,*,큰 눈꽃 상자,눈꽃 상자 충전량 +2,snow_box
+J8,V10,gold_up,*,20,gold_up,*,눈꽃 축제 손님,주문 골드 +20%,

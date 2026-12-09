@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens
+village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog
 V05,special:1;special:2,등대 언덕 마을,60,10,#E4ECF3;#CFDDE8,leaves,2-4,tea_tin;sand_sieve

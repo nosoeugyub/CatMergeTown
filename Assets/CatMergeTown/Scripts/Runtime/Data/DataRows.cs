@@ -189,6 +189,12 @@ namespace CatMergeTown.Data
         /// </summary>
         public List<string> BoardGens = new List<string>();
 
+        /// <summary>
+        /// 마을에 처음 들어갈 때 까는 짙은 안개 칸 (12-09 마을 10 기믹, villages.csv thick_fog "x,y;x,y", y=0 맨 위).
+        /// 옆 칸 머지 두 번에 열린다. 칸이 차 있으면 가장 가까운 빈칸에 깐다 (VillageFog).
+        /// </summary>
+        public List<UnityEngine.Vector2Int> ThickFog = new List<UnityEngine.Vector2Int>();
+
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
     }

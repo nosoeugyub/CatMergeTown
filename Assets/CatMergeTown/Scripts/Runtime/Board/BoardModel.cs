@@ -38,6 +38,9 @@ namespace CatMergeTown.Board
 
         /// <summary>12-05 잠긴 칸 레벨디자인: 봉인 아이템 칸 (index → 열쇠 아이템). 없으면 안개 칸.</summary>
         private readonly Dictionary<int, ItemRef> _keys = new Dictionary<int, ItemRef>();
+
+        /// <summary>12-09 마을 10 짙은 안개 칸 (index). 옆 머지 1번 → 옅은 안개(보통 안개 칸), 2번 → 열림.</summary>
+        private readonly HashSet<int> _thick = new HashSet<int>();
         private int _nextId = 1;
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
@@ -48,6 +51,9 @@ namespace CatMergeTown.Board
 
         /// <summary>잠긴 칸이 열렸다 (머지 옆 칸). Changed 보다 먼저 호출된다.</summary>
         public event Action<Vector2Int> CellUnlocked;
+
+        /// <summary>짙은 안개 칸이 옆 머지로 옅어졌다 (아직 잠김, 한 번 더 머지하면 열린다). Changed 보다 먼저 호출된다.</summary>
+        public event Action<Vector2Int> FogThinned;
 
         /// <summary>머지 판정. null 이면 머지하지 않고 M1 이동·자리 바꾸기만 한다.</summary>
         public MergeRules MergeRules { get; set; }
@@ -75,6 +81,16 @@ namespace CatMergeTown.Board
         public bool IsEmpty(Vector2Int cell) => InBounds(cell) && !_locked[Index(cell)] && _cells[Index(cell)] == null;
 
         public bool IsLocked(Vector2Int cell) => InBounds(cell) && _locked[Index(cell)];
+
+        /// <summary>짙은 안개 칸 (12-09): 옆 칸 머지 두 번에 열린다.</summary>
+        public bool IsThickFog(Vector2Int cell) => InBounds(cell) && _locked[Index(cell)] && _thick.Contains(Index(cell));
+
+        /// <summary>짙은 안개 칸 (저장용).</summary>
+        public IEnumerable<Vector2Int> ThickFogCells()
+        {
+            foreach (var c in AllCells())
+                if (IsThickFog(c)) yield return c;
+        }
 
         public int LockedCount
         {
@@ -181,6 +197,21 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>
+        /// 빈칸을 짙은 안개 칸으로 잠근다 (12-09 마을 10 기믹). 이미 보통 안개 칸이면 짙게 만든다 (저장 복원).
+        /// 보드 밖·조각이 있는 칸·봉인 아이템 칸·이미 짙은 칸이면 false.
+        /// </summary>
+        public bool LockThick(Vector2Int cell)
+        {
+            if (!InBounds(cell) || _cells[Index(cell)] != null || _keys.ContainsKey(Index(cell))) return false;
+            int i = Index(cell);
+            if (_locked[i] && _thick.Contains(i)) return false;
+            _locked[i] = true;
+            _thick.Add(i);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
         /// 봉인 아이템 칸으로 잠근다 (12-05): 칸 안에 회색 아이템이 보이고, 같은 아이템을 끌어다 놓아 머지하면 열린다
         /// (Travel Town·Merge Mansion 방식). 옆 칸 머지로는 열리지 않는다.
         /// </summary>
@@ -213,6 +244,7 @@ namespace CatMergeTown.Board
             if (!IsLocked(cell)) return false;
             _locked[Index(cell)] = false;
             _keys.Remove(Index(cell));
+            _thick.Remove(Index(cell));
             CellUnlocked?.Invoke(cell);
             Changed?.Invoke();
             return true;
@@ -259,9 +291,10 @@ namespace CatMergeTown.Board
                 result.Id = _nextId++;
                 _cells[fi] = null;
                 _cells[ti] = result;
-                var opened = OpenFogAround(to);
+                var opened = OpenFogAround(to, out var thinned);
                 Merged?.Invoke(new MergeEvent(from, to, piece, target, result));
                 foreach (var n in opened) CellUnlocked?.Invoke(n);
+                foreach (var n in thinned) FogThinned?.Invoke(n);
                 Changed?.Invoke();
                 return BoardMoveResult.Merged;
             }
@@ -272,14 +305,19 @@ namespace CatMergeTown.Board
             return target == null ? BoardMoveResult.Moved : BoardMoveResult.Swapped;
         }
 
-        /// <summary>머지한 칸 옆의 안개 칸을 연다 (봉인 아이템 칸은 같은 아이템 머지로만 열린다).</summary>
-        private List<Vector2Int> OpenFogAround(Vector2Int at, bool diagonal = false)
+        /// <summary>
+        /// 머지한 칸 옆의 안개 칸을 연다 (봉인 아이템 칸은 같은 아이템 머지로만 열린다).
+        /// 짙은 안개 칸(12-09)은 이번에는 열지 않고 옅게만 만든다 (thinned).
+        /// </summary>
+        private List<Vector2Int> OpenFogAround(Vector2Int at, out List<Vector2Int> thinned, bool diagonal = false)
         {
             var opened = new List<Vector2Int>();
+            thinned = new List<Vector2Int>();
             foreach (var d in diagonal ? Neighbors8 : Neighbors)
             {
                 var n = at + d;
                 if (!IsLocked(n) || _keys.ContainsKey(Index(n))) continue;
+                if (_thick.Remove(Index(n))) { thinned.Add(n); continue; }
                 _locked[Index(n)] = false;
                 opened.Add(n);
             }
@@ -301,10 +339,11 @@ namespace CatMergeTown.Board
             _locked[ti] = false;
             _keys.Remove(ti);
             _cells[ti] = result;
-            var opened = OpenFogAround(to, diagonal: true);
+            var opened = OpenFogAround(to, out var thinned, diagonal: true);
             Merged?.Invoke(new MergeEvent(from, to, piece, sealedPiece, result));
             CellUnlocked?.Invoke(to);
             foreach (var n in opened) CellUnlocked?.Invoke(n);
+            foreach (var n in thinned) FogThinned?.Invoke(n);
             Changed?.Invoke();
             return BoardMoveResult.Merged;
         }

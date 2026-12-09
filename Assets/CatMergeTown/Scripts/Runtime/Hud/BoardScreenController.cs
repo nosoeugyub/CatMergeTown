@@ -607,8 +607,12 @@ namespace CatMergeTown.Hud
             if (!HousingStore.TryLoad(out var state) || state == null) state = new GeneratorHousingState();
             var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
             LastHousingResult = result;
-            if (!result.Changed) return;
+            bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
+            int fog = VillageFog.Apply(model, db, board.VillageId, state); // 12-09 마을 10 짙은 안개 (처음 들어갈 때 한 번)
+            if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸");
+            if (!result.Changed && !fogNew) return;
             HousingStore.Save(state);
+            if (!result.Changed) return;
             string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);
             if (message != null && _generators != null) _generators.ShowNotice(message);
             Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 생산기 정리: 하우징으로 [{string.Join(",", result.MovedToHousing)}], 보드로 [{string.Join(",", result.ReturnedToBoard)}]");

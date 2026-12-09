@@ -12,9 +12,13 @@ namespace CatMergeTown.Generators
     {
         public List<string> genIds = new List<string>();
 
+        /// <summary>짙은 안개(12-09)를 이미 깐 마을. 다시 켜서 같은 마을에 들어와도 또 깔지 않는다.</summary>
+        public List<string> thickFogVillages = new List<string>();
+
         public GeneratorHousingState Clone() => new GeneratorHousingState
         {
             genIds = new List<string>(genIds ?? new List<string>()),
+            thickFogVillages = new List<string>(thickFogVillages ?? new List<string>()),
         };
     }
 

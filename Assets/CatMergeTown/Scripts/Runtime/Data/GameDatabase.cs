@@ -227,6 +227,13 @@ namespace CatMergeTown.Data
                 }
                 foreach (var token in SplitList(r.Get("board_gens")))
                     if (!v.BoardGens.Contains(token)) v.BoardGens.Add(token); // 생산기 존재 확인은 BuildLookups
+                foreach (var token in SplitList(r.Get("thick_fog")))
+                {
+                    var xy = token.Split(',');
+                    if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int fogX) && int.TryParse(xy[1].Trim(), out int fogY))
+                        v.ThickFog.Add(new Vector2Int(fogX, fogY));
+                    else AddFormatIssue(t, r, "thick_fog", $"'{token}' 는 x,y 형식이 아니다");
+                }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);

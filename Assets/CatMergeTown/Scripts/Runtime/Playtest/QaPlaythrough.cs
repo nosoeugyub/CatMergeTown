@@ -168,6 +168,10 @@ namespace CatMergeTown.Playtest
 
         /// <summary>이종머지로 특제품을 만든 횟수 (12-09).</summary>
         public int CrossMerges;
+
+        /// <summary>마을에 들어갈 때 깐 짙은 안개 칸 수와, 마을을 끝낼 때까지 그중 열린 칸 수 (12-09 마을 10 기믹).</summary>
+        public int ThickFogPlaced;
+        public int ThickFogOpened;
     }
 
     /// <summary>두 마을 연속 플레이 결과.</summary>
@@ -304,6 +308,7 @@ namespace CatMergeTown.Playtest
             private readonly Func<string, HashSet<string>> _prevBoardSource;
             private readonly Random _rng;
             private readonly SeededRandom _chestRng;
+            private readonly List<UnityEngine.Vector2Int> _fogCells;
 
             public VillageRun(QaPlaythrough owner, string villageId, QaPlaySettings settings, QaVillageResult result)
             {
@@ -318,6 +323,9 @@ namespace CatMergeTown.Playtest
                 if (owner.Board == null) owner.Board = BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
                 GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
+                var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
+                _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing);
+                _fogCells = _board.ThickFogCells().Where(c => !fogBefore.Contains(c)).ToList();
                 _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,
@@ -597,6 +605,7 @@ namespace CatMergeTown.Playtest
                 if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage())
                 {
                     _result.Completed = true;
+                    _result.ThickFogOpened = _fogCells.Count(c => !_board.IsLocked(c));
                     GrantChest(ChestGrade.Silver); // 4차: 마을 완료 = 은 상자
                 }
                 return true;

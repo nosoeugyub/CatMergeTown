@@ -268,6 +268,8 @@ namespace CatMergeTown.Save
             foreach (var c in board.LockedCells()) v.lockedCells.Add(c.y * board.Width + c.x);
             v.lockKeys = new List<string>();
             foreach (var kv in board.SealedCells()) v.lockKeys.Add($"{kv.Key.y * board.Width + kv.Key.x}={kv.Value.ChainId}:{kv.Value.Tier}");
+            v.thickFogCells = new List<int>();
+            foreach (var c in board.ThickFogCells()) v.thickFogCells.Add(c.y * board.Width + c.x);
             IsDirty = true;
         }
 
@@ -326,6 +328,12 @@ namespace CatMergeTown.Save
                         if (eq <= 0 || !int.TryParse(s.Substring(0, eq), out int i) || !ItemRef.TryParse(s.Substring(eq + 1), out var key)) continue;
                         var cell = new Vector2Int(i % size.x, i / size.x);
                         if (board.IsLocked(cell) && db.HasItem(key)) board.Seal(cell, key);
+                    }
+                if (v.thickFogCells != null)
+                    foreach (int i in v.thickFogCells)
+                    {
+                        var cell = new Vector2Int(i % size.x, i / size.x);
+                        if (board.IsLocked(cell)) board.LockThick(cell);
                     }
             }
             return board;

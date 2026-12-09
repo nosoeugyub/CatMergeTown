@@ -1,0 +1,11 @@
+chain_id,tier,name,sprite
+L,1,눈송이,item_L1_눈송이
+L,2,눈뭉치,item_L2_눈뭉치
+L,3,털장갑,item_L3_털장갑
+L,4,꼬마 눈사람,item_L4_꼬마눈사람
+L,5,눈사람,item_L5_눈사람
+L,6,눈썰매,item_L6_눈썰매
+L,7,얼음 등불,item_L7_얼음등불
+L,8,오로라 궁전,item_L8_오로라궁전
+R,5,꿀 빙수,item_R5_꿀빙수
+R,6,눈꽃 꿀 케이크,item_R6_눈꽃꿀케이크

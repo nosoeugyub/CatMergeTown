@@ -31,6 +31,9 @@ namespace CatMergeTown.Board
         /// <summary>잠긴 칸 색 (12-04 T-112). 옆 칸에서 머지하면 열린다.</summary>
         [SerializeField] private Color lockedCellColor = new Color(0.45f, 0.36f, 0.27f);
         [SerializeField] private Color sealedCellColor = new Color(0.58f, 0.5f, 0.42f);
+        /// <summary>12-09 짙은 안개 칸 (마을 10): 덮개 그림·잠긴 칸 색을 이만큼 더 어둡게 (옆 머지 한 번이면 보통 잠긴 칸 색으로 돌아온다).</summary>
+        [SerializeField] private Color thickFogTint = new Color(0.62f, 0.6f, 0.66f);
+        public const string ThickObjectName = "Thick";
         [SerializeField] private Color sealedIconTint = new Color(0.62f, 0.6f, 0.58f, 0.7f);
 
         /// <summary>봉인 아이템 칸의 회색 아이템 그림 오브젝트 이름 (12-05).</summary>
@@ -393,6 +396,26 @@ namespace CatMergeTown.Board
                 var cover = locked ? Cover(sealedCell) : null;
                 img.sprite = cover;
                 img.color = cover != null ? Color.white : locked ? (sealedCell ? sealedCellColor : lockedCellColor) : CellColor(cell);
+                bool thick = Model.IsThickFog(cell);
+                if (thick) img.color *= thickFogTint;
+                // 12-09 짙은 안개 표시: 오른쪽 아래 "×2" (머지 두 번에 열린다)
+                var thickMark = img.transform.Find(ThickObjectName);
+                if (thick && thickMark == null)
+                {
+                    var trt = new GameObject(ThickObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+                    trt.SetParent(img.transform, false);
+                    trt.anchorMin = new Vector2(0.5f, 0.02f);
+                    trt.anchorMax = new Vector2(0.98f, 0.42f);
+                    trt.offsetMin = trt.offsetMax = Vector2.zero;
+                    var tt = trt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+                    tt.text = "×2";
+                    tt.fontSize = Mathf.Round(18f * CmtText.Scale());
+                    tt.alignment = TMPro.TextAlignmentOptions.BottomRight;
+                    tt.color = new Color(1f, 0.95f, 0.85f, 0.95f);
+                    tt.raycastTarget = false;
+                    CmtText.Apply(tt);
+                }
+                else if (!thick && thickMark != null) DestroySafe(thickMark.gameObject);
                 // 12-05: 봉인 아이템 칸 = 회색 아이템 그림 (같은 아이템을 끌어다 머지하면 열린다)
                 var seal = img.transform.Find(SealObjectName);
                 if (sealedCell && seal == null)

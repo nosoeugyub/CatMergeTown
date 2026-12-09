@@ -103,6 +103,9 @@ namespace CatMergeTown.Save
         /// <summary>봉인 아이템 칸 (12-05, "y*폭+x=체인:단계"). 잠긴 칸 중 여기 없는 칸은 안개 칸.</summary>
         public List<string> lockKeys = new List<string>();
 
+        /// <summary>짙은 안개 칸 (12-09, y*폭+x). lockedCells 안에 있는 칸만 쓴다.</summary>
+        public List<int> thickFogCells = new List<int>();
+
         // 생산기 (M3)
         public bool hasGenerators;
         public List<GeneratorState> generators = new List<GeneratorState>();
