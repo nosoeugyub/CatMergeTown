@@ -217,6 +217,9 @@ namespace CatMergeTown.Playtest
         /// <summary>4차: 봇의 재료 보관함 (게임 저장과 따로, 마을끼리 이어진다).</summary>
         public MemoryMaterialStore Pieces { get; } = new MemoryMaterialStore();
 
+        /// <summary>마을별로 이 자동 플레이가 고친 집 (12-09: 앞 마을 집 생산기를 다음 마을 보드에서도 쓴다).</summary>
+        public Dictionary<string, HashSet<string>> HomeDoneByVillage { get; } = new Dictionary<string, HashSet<string>>();
+
         /// <summary>4차: 다음 나무 상자까지 센 랜덤 주문 수.</summary>
         public int RandomOrdersSinceChest;
 
@@ -296,8 +299,9 @@ namespace CatMergeTown.Playtest
 
             private int _triggeredSeen;
             private readonly string _villageId;
-            private readonly HashSet<string> _homeDone = new HashSet<string>();
+            private readonly HashSet<string> _homeDone;
             private readonly Func<string, int> _prevSpecialCounter;
+            private readonly Func<string, HashSet<string>> _prevBoardSource;
             private readonly Random _rng;
             private readonly SeededRandom _chestRng;
 
@@ -332,6 +336,12 @@ namespace CatMergeTown.Playtest
                 _restore = new RestoreService(_db, _orders) { StageRewardModifiers = _augments };
                 _villageId = villageId;
                 _rng = new Random(settings.Seed * 31 + 3);
+                // 12-09: 앞 마을에서 고친 집(그 집 생산기)은 보드에 남는다 — 게임은 저장된 로비 기록을 읽지만
+                // 에디터 테스트에서는 빈 기록이라, 앞 마을 체인 이야기 주문이 열리지 않고 랜덤 주문으로만 채워졌다.
+                if (!owner.HomeDoneByVillage.TryGetValue(villageId, out _homeDone))
+                    owner.HomeDoneByVillage[villageId] = _homeDone = new HashSet<string>();
+                _prevBoardSource = HomeProgress.BoardSource;
+                HomeProgress.BoardSource = v => owner.HomeDoneByVillage.TryGetValue(v, out var d) ? d : new HashSet<string>();
                 // 12-04: 주민 주문은 집을 고친 뒤부터, 증강 건물 수리 수는 이 자동 플레이가 센다.
                 _orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(_db, _villageId, o, _homeDone);
                 // 12-06 4단계: 게임과 같이 이야기 주문 뒤 빈자리는 주민 풀 랜덤 주문
@@ -373,6 +383,7 @@ namespace CatMergeTown.Playtest
             {
                 _orders.OrderCompleted -= OnOrderCompleted;
                 AugmentTriggerService.SpecialRepairCounter = _prevSpecialCounter;
+                HomeProgress.BoardSource = _prevBoardSource;
                 _owner.Log.DetachAll();
                 _completion.Dispose();
                 _triggers.Dispose();

@@ -102,7 +102,7 @@ namespace CatMergeTown.Tests
             var expected = new Dictionary<string, int[]>
             {
                 { "V01", new[] { 2, 4, 8, 8 } },
-                { "V02", new[] { 4, 4, 8, 16 } }, // 12-06: 이야기 주문 4개 (마을 2 마지막 = 촌장 잔치)
+                { "V02", new[] { 4, 4, 8, 12 } }, // 12-06: 이야기 주문 4개 (마을 2 마지막 = 촌장 잔치). 12-09: 마지막 주문 천 4→3단계 (이야기 주문 가볍게)
             };
             foreach (var v in Villages)
             {
@@ -131,7 +131,7 @@ namespace CatMergeTown.Tests
                     "V02", new[]
                     {
                         ("N05", "A:3x1"), ("N05", "B:2x2"), ("N06", "D:2x2;C:3x1"),
-                        ("N08", "D:4x1;C:4x1"),
+                        ("N08", "D:3x1;C:4x1"), // 12-09 이야기 주문 가볍게
                     }
                 },
             };

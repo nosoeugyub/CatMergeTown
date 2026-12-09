@@ -82,7 +82,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEquivalent(new[] { "sand_sieve", "mine_cart" }, village.BoardGens, "새 체인 H + 앞 체인 G 재사용");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "곡선 표: 요구 최고 단계 6");
+            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 6");
             Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "H"), "새 체인 H 주문");
             Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "H" || r.Item.ChainId == "G"),
                 "보드에 있는 체인(G·H)만 요구한다");
@@ -99,7 +99,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(orders.Count, dialogues.Count, "이야기 주문마다 대사");
         }
 
-        [Ignore("12-09 봇 버그 수정(앞 마을 체인 이야기 주문이 안 열리던 것) 뒤 보통 봇 41~75분 — 경제 재조정 대기. 잴 때는 이 Ignore 를 잠시 뺀다")]
 
         [Test]
         public void Draft_NormalBot_FinishesVillage6_NearTarget()

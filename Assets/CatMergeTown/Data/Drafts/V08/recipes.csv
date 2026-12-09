@@ -1,3 +1,3 @@
 recipe_id,village_id,in_a,in_b,out,name
-R01,V08,I:2,J:3,R:1,핫초코
-R02,V08,I:4,J:4,R:2,초코 버터 쿠키
+R01,V08,I:2,J:2,R:1,핫초코
+R02,V08,I:3,J:3,R:2,코코아 치즈 타르트

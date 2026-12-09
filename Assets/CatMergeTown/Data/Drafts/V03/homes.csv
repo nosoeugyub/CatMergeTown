@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,note
-V03,seed,씨앗 가게,30,,,,seed_pouch,씨앗 가게 = 씨앗 주머니 (마을 3 생산기는 마을 3 건물을 고쳐야 보드에 생긴다)
-V03,path,들꽃 길,24,seed,,N22,,
-V03,bench,꽃 벤치,19,seed,,N23,,
-V03,press,꽃잎 공방,42,bench;path,augment,N19,,꽃잎 공방 = 증강 건물 (중반·선행 2개) + 공방장 N19 이사
-V03,bee,벌통,30,path,,N24,,
-V03,fair,축제 무대,44,bee;field,augment,N20,,축제 무대 = 증강 건물 (후반·선행 2개) + 축제 단장 N20 이사
-V03,field,꽃밭 언덕,27,press,,N25,,
-V03,bridge,무너진 다리,22,bee,,,,
-V03,mill,풍차,34,field,,,,
+V03,seed,씨앗 가게,20,,,,seed_pouch,씨앗 가게 = 씨앗 주머니 (마을 3 생산기는 마을 3 건물을 고쳐야 보드에 생긴다)
+V03,path,들꽃 길,16,seed,,N22,,
+V03,bench,꽃 벤치,12,seed,,N23,,
+V03,press,꽃잎 공방,27,bench;path,augment,N19,,꽃잎 공방 = 증강 건물 (중반·선행 2개) + 공방장 N19 이사
+V03,bee,벌통,20,path,,N24,,
+V03,fair,축제 무대,29,bee;field,augment,N20,,축제 무대 = 증강 건물 (후반·선행 2개) + 축제 단장 N20 이사
+V03,field,꽃밭 언덕,18,press,,N25,,
+V03,bridge,무너진 다리,14,bee,,,,
+V03,mill,풍차,22,field,,,,
 V03,mayor,골짜기 시장 집,45,fair;mill;bridge,unlock,,,시장 집 = 가장 비싼 건물 (곡선 표 V03 해금 45) → 다음 마을 해금
