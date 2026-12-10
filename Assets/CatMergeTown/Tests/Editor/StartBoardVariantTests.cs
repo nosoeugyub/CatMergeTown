@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
+using CatMergeTown.Generators;
 using CatMergeTown.Playtest;
 using CatMergeTown.Timing;
 using NUnit.Framework;
@@ -166,6 +167,70 @@ namespace CatMergeTown.Tests
             string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "gossip_harbor_opening.md"), md.ToString());
+        }
+
+        /// <summary>
+        /// 12-11 남은 작업 4-2 (결정 D2 실험): 생산기 기본 충전량 10 / 16 / 20, 업그레이드를 충전량형(지금)·확률형으로 바꿔
+        /// 실력별 10마을 시간·쿨타임 대기·에너지 대기를 비교한다. 결과 Logs/BalanceSim/d2_capacity_upgrade.md.
+        /// </summary>
+        [Test, Explicit("측정용 (12-11 4-2 충전량·업그레이드 실험)")]
+        public void Measure_D2_CapacityAndUpgradeKind()
+        {
+            var variants = new (string name, int cap, bool prob)[]
+            {
+                ("지금 (충전 10, 업그레이드 충전+2)", 10, false),
+                ("충전 16", 16, false),
+                ("충전 20", 20, false),
+                ("충전 16 + 확률형 업그레이드", 16, true),
+                ("충전 20 + 확률형 업그레이드", 20, true),
+            };
+            var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+            var original = _db.Generators.ToDictionary(g => g, g => g.Capacity);
+            var md = new System.Text.StringBuilder();
+            md.AppendLine($"# D2 실험: 생산기 충전량 · 업그레이드 방식 (12-11, 시드 {Seeds}개 평균, 분)");
+            md.AppendLine();
+            md.AppendLine("확률형 = 레벨이 충전량을 늘리지 않고 2단계 확률만 Lv2 10% · Lv3 20% · Lv4 30% · Lv5 40% (쿨타임 -10%는 그대로).");
+            md.AppendLine();
+            md.AppendLine("| 판 | 봇 | 끝냄 | V01 | V02 | V03 | V04 | V05 | V06 | V07 | V08 | V09 | V10 | 합 | 쿨타임 대기 합 | 에너지 대기 합 | 탭 합 |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+            try
+            {
+                foreach (var v in variants)
+                {
+                    foreach (var g in _db.Generators) g.Capacity = v.cap;
+                    GeneratorLevels.ProbabilityUpgradeForMeasure = v.prob;
+                    foreach (var skill in skills)
+                    {
+                        var runs = Enumerable.Range(1, Seeds).Select(seed => new QaPlaythrough(_db, _time).PlayAllVillages(QaPlaySettings.ForSkill(skill, seed))).ToList();
+                        int full = runs.Count(r => r.AllCompleted && r.Villages.Last().VillageId == "V10");
+                        var cols = Enumerable.Range(1, 10).Select(i =>
+                        {
+                            string id = $"V{i:00}";
+                            var xs = runs.Select(r => r.Villages.FirstOrDefault(x => x.VillageId == id)).Where(x => x != null && x.Completed).ToList();
+                            return xs.Count == 0 ? "-" : (xs.Average(x => x.TotalGameSec) / 60d).ToString("0.0");
+                        });
+                        string line = $"| {v.name} | {names[skill]} | {full}/{Seeds} | {string.Join(" | ", cols)} | " +
+                                      $"{runs.Average(r => r.Villages.Sum(x => x.TotalGameSec)) / 60d:0} | " +
+                                      $"{runs.Average(r => r.Villages.Sum(x => x.CooldownWaitGameSec)) / 60d:0} | " +
+                                      $"{runs.Average(r => r.Villages.Sum(x => x.EnergyWaitGameSec)) / 60d:0} | " +
+                                      $"{runs.Average(r => r.Villages.Sum(x => (double)x.SuccessfulTaps)):0} |";
+                        md.AppendLine(line);
+                        TestContext.WriteLine(line);
+                        foreach (var r in runs)
+                            foreach (var x in r.Villages.Where(x => !x.Completed))
+                                md.AppendLine($"  - ⚠ {v.name} {names[skill]} {x.VillageId} 막힘: {x.FailReason}");
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var kv in original) kv.Key.Capacity = kv.Value;
+                GeneratorLevels.ProbabilityUpgradeForMeasure = false;
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "d2_capacity_upgrade.md"), md.ToString());
         }
 
         private sealed class Variant

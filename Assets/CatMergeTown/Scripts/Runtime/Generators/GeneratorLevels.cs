@@ -29,11 +29,17 @@ namespace CatMergeTown.Generators
         /// <summary>레벨 1 → level 까지 쓴 조각 합 (1·3·7·15).</summary>
         public static int TotalPiecesTo(int level) => (1 << (Clamp(level) - 1)) - 1;
 
-        public static int CapacityBonus(int level) => CapacityPerLevel * (Clamp(level) - 1);
+        /// <summary>
+        /// 12-11 남은 작업 4-2 측정용 (D2 "업그레이드 확률형"): 켜면 레벨이 충전량을 늘리지 않고 2단계 확률만 올린다
+        /// (Lv2 10% · Lv3 20% · Lv4 30% · Lv5 40%, 쿨타임 감소는 그대로). 게임은 늘 꺼져 있다 — 측정 테스트만 켠다.
+        /// </summary>
+        public static bool ProbabilityUpgradeForMeasure { get; set; }
+
+        public static int CapacityBonus(int level) => ProbabilityUpgradeForMeasure ? 0 : CapacityPerLevel * (Clamp(level) - 1);
 
         public static float CooldownDownPct(int level) => Clamp(level) >= 4 ? 10f : 0f;
 
-        public static float BonusOutputPct(int level) => Clamp(level) >= 5 ? 20f : Clamp(level) >= 3 ? 10f : 0f;
+        public static float BonusOutputPct(int level) => ProbabilityUpgradeForMeasure ? 10f * (Clamp(level) - 1) : Clamp(level) >= 5 ? 20f : Clamp(level) >= 3 ? 10f : 0f;
 
         /// <summary>팝업 한 줄 설명 (예: "충전 14 · 2단계 10%").</summary>
         public static string Describe(int level, int baseCapacity)
