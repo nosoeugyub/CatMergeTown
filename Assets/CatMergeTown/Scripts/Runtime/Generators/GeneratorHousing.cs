@@ -126,6 +126,7 @@ namespace CatMergeTown.Generators
             {
                 var p = pair.Value;
                 if (p == null || !p.IsGenerator || p.IsTempGenerator) continue;
+                if (p.IsFragment) { onBoard.Add(p.GenId); continue; } // 12-10 조각은 보드에 둔다 (조립하면 생산기)
                 if (allowed.Contains(p.GenId)) onBoard.Add(p.GenId);
                 else leaving.Add(pair);
             }

@@ -500,7 +500,7 @@ namespace CatMergeTown.Opening
             foreach (var kv in board.PieceViews)
             {
                 var v = kv.Value;
-                if (v == null || v.Piece == null || !v.Piece.IsGenerator) continue;
+                if (v == null || v.Piece == null || !v.Piece.IsGenerator || v.Piece.IsFragment) continue;
                 if (kv.Key < bestId)
                 {
                     bestId = kv.Key;

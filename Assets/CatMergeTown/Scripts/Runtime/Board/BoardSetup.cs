@@ -12,7 +12,8 @@ namespace CatMergeTown.Board
     /// 1. board_layout 의 "gen_id@x,y" → 그 칸 (좌표는 BoardModel 기준, y=0 이 맨 위 줄).
     /// 2. 좌표 없는 "gen_id" → 보드 가운데 칸 (Width/2, Height/2) 에서 가장 가까운 빈칸.
     /// 3. locked_gen_layout → 잠긴 생산기를 그 칸에 놓는다 (섬 홈 건물을 고치면 풀린다).
-    /// 4. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
+    /// 3-1. gen_pieces → 12-10 가십하버식: board_layout 생산기 대신 조각 2개를 놓는다 (둘을 머지하면 생산기).
+    /// 4. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준). 잠긴 칸(안개·봉인·구역)을 다 정한 뒤 놓는다.
     /// 5. locked_cells → 안개 칸, fog_items → 안개 칸 속 아이템 (12-10), lock_keys → 봉인 아이템 칸 (12-05 A안 구석 상자형).
     /// 6. zone_cells → 구역 잠금 (12-10, 섬 홈 건물을 고치면 구역째 열림).
     /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
@@ -31,11 +32,12 @@ namespace CatMergeTown.Board
 
             var start = db.StartBoard;
             var board = new BoardModel(size) { MergeRules = new MergeRules(db) };
-            Fill(board, db, start, issues);
+            var anchor = Fill(board, db, start, issues);
             LockCells(board, start, issues);
             HideFogItems(board, db, start, issues);
             SealKeys(board, db, start, issues);
             LockZones(board, start, issues);
+            PlaceStartItems(board, db, start, anchor, issues); // 12-10: 모든 잠금 뒤 (남은 빈칸에만)
             return board;
         }
 
@@ -92,6 +94,28 @@ namespace CatMergeTown.Board
             return n;
         }
 
+        /// <summary>보드의 생산기 조각을 모두 짝지어 조립한다 (12-10, 디버그·테스트용). 조립한 생산기 수.</summary>
+        public static int AssembleAllPieces(BoardModel board)
+        {
+            int n = 0;
+            bool again = true;
+            while (again)
+            {
+                again = false;
+                var pieces = new List<KeyValuePair<Vector2Int, BoardPiece>>();
+                foreach (var p in board.Pieces()) if (p.Value.IsFragment) pieces.Add(p);
+                for (int i = 0; i < pieces.Count && !again; i++)
+                    for (int j = i + 1; j < pieces.Count && !again; j++)
+                        if (BoardPiece.AreMatchingFragments(pieces[i].Value, pieces[j].Value)
+                            && board.Drop(pieces[j].Key, pieces[i].Key) == BoardMoveResult.Merged)
+                        {
+                            n++;
+                            again = true;
+                        }
+            }
+            return n;
+        }
+
         public static Vector2Int CenterCell(BoardModel board) => new Vector2Int(board.Width / 2, board.Height / 2);
 
         /// <summary>
@@ -109,7 +133,7 @@ namespace CatMergeTown.Board
         /// <summary>start_board.csv 에 정한 생산기 자리 (board_layout·locked_gen_layout·gen_spots, 없으면 null).</summary>
         public static Vector2Int? LayoutCell(GameDatabase db, string genId) => db?.StartBoard?.CellOf(genId);
 
-        private static void Fill(BoardModel board, GameDatabase db, StartBoardRow start, List<DataIssue> issues)
+        private static Vector2Int Fill(BoardModel board, GameDatabase db, StartBoardRow start, List<DataIssue> issues)
         {
             Vector2Int? anchor = null;
 
@@ -144,6 +168,19 @@ namespace CatMergeTown.Board
                         continue;
                     }
 
+                    if (start.StartsAsPieces(p.GenId))
+                    {
+                        // 12-10: 생산기 대신 조각 2개 (gen_pieces 자리)
+                        foreach (var gp in start.GenPieces)
+                        {
+                            if (gp.GenId != p.GenId) continue;
+                            var pc = new Vector2Int(gp.X, gp.Y);
+                            if (!board.IsEmpty(pc)) { Report(issues, start.Line, "gen_pieces", $"'{gp.GenId}@{gp.X},{gp.Y}' 칸이 보드 밖이거나 차 있다"); continue; }
+                            board.TryPlace(BoardPiece.CreateGeneratorFragment(gp.GenId), pc);
+                            if (!anchor.HasValue) anchor = pc;
+                        }
+                        continue;
+                    }
                     board.TryPlace(BoardPiece.CreateGenerator(p.GenId), cell);
                     if (!anchor.HasValue) anchor = cell;
                 }
@@ -161,7 +198,12 @@ namespace CatMergeTown.Board
                 else board.TryPlace(BoardPiece.CreateGenerator(p.GenId), cell);
             }
 
-            var origin = anchor ?? CenterCell(board);
+            return anchor ?? CenterCell(board);
+        }
+
+        /// <summary>start_items 를 기준 칸에서 가장 가까운 빈칸부터 놓는다 (12-10: 안개 칸을 잠근 뒤 — 잠긴 칸에는 놓지 않는다).</summary>
+        private static void PlaceStartItems(BoardModel board, GameDatabase db, StartBoardRow start, Vector2Int origin, List<DataIssue> issues)
+        {
             foreach (var ic in start.StartItems)
             {
                 if (!db.HasItem(ic.Item))

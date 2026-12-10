@@ -44,16 +44,16 @@ namespace CatMergeTown.Tests
             // 12-06: 보드는 게임 전체 1개 — 잠긴 칸은 처음 시작 보드(start_board.csv)에만 있다.
             // 12-10: 위쪽 구석 6칸은 구역 잠금(Z1·Z2), 안개 칸은 아래 구석 4칸
             // 12-10 테두리 잔해 링 (가십하버 보드 참고): 위·아래 가운데 잔해 6 + 좌우 아래 2 + 회색 칸 2 추가 → 빈칸 31 → 21
-            Assert.AreEqual(12, _db.StartBoard.LockedCells.Count);
+            // 12-10 가십하버식 초반: 가운데 십자(x=3 또는 y=3) 밖 빈칸도 안개 칸으로 → 안개 28
+            Assert.AreEqual(28, _db.StartBoard.LockedCells.Count);
             Assert.AreEqual(6, _db.StartBoard.Zones.Sum(z => z.Cells.Count));
             var board = BoardSetup.CreateStartBoard(_db);
             Assert.AreEqual(7, board.Width);
             Assert.AreEqual(7, board.Height);
-            Assert.AreEqual(24, board.LockedCount, "구역 6 + 안개 12 + 회색 아이템 6");
-            Assert.IsTrue(board.LockedCells().All(c => c.x == 0 || c.x == 6 || c.y <= 1 || c.y >= 5), "테두리와 위·아래 둘째 줄에만");
-            Assert.IsFalse(Enumerable.Range(0, 7).Any(x => Enumerable.Range(2, 3).Any(y => board.IsLocked(V(x, y)))), "가운데 세 줄(y=2~4)은 열려 있다");
+            Assert.AreEqual(40, board.LockedCount, "구역 6 + 안개 28 + 회색 아이템 6");
+            Assert.IsTrue(board.AllCells().Where(c => !board.IsLocked(c)).All(c => c.x == 3 || c.y == 3), "열린 칸은 가운데 십자에만");
             Assert.IsFalse(board.Pieces().Any(p => board.IsLocked(p.Key)), "생산기·시작 아이템은 열린 칸에");
-            Assert.AreEqual(49 - 24 - board.Pieces().Count(), board.EmptyCount, "잠긴 칸은 빈칸으로 세지 않는다");
+            Assert.AreEqual(49 - 40 - board.Pieces().Count(), board.EmptyCount, "잠긴 칸은 빈칸으로 세지 않는다");
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace CatMergeTown.Tests
             var save = new GameSaveService(new MemorySaveStorage());
             save.SaveBoard("V01", board);
             var restored = save.RestoreBoard(_db, "V01");
-            Assert.AreEqual(23, restored.LockedCount);
+            Assert.AreEqual(39, restored.LockedCount); // 40 - 연 칸 1 (12-10 가십하버식 초반)
             Assert.IsFalse(restored.IsLocked(V(0, 6)), "열린 칸 유지");
             Assert.IsTrue(restored.IsLocked(V(1, 6)));
         }
@@ -133,7 +133,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(sealedCells.All(kv => dirs.Any(d => board.IsLocked(kv.Key + d) && !board.TryGetKey(kv.Key + d, out _))),
                 "회색 아이템 칸을 열면 붙어 있는 구석 안개 칸도 열린다");
             Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "처음 체인(밀) 1~3단계");
-            Assert.AreEqual(24, board.LockedCount, "나머지 18칸은 안개 칸 12 + 구역 칸 6 (12-10)");
+            Assert.AreEqual(40, board.LockedCount, "나머지 34칸은 안개 칸 28 + 구역 칸 6 (12-10)");
         }
 
         [Test]
@@ -176,12 +176,15 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(kv.Value), empty));
                 Assert.AreEqual(BoardMoveResult.Merged, board.Drop(empty, kv.Key), $"{kv.Key} 봉인 칸 열기");
             }
-            // 12-10: 위쪽 구석은 구역 잠금이라 봉인 칸을 열어도 남는다 (섬 홈 건물을 고쳐야 열림)
-            Assert.AreEqual(6, board.LockedCount, "아래 구석 안개 칸은 다 열리고 구역 칸 6개만 남는다");
-            Assert.IsTrue(board.LockedCells().All(c => board.ZoneOf(c) != null));
+            // 12-10: 위쪽 구석은 구역 잠금이라 봉인 칸을 열어도 남는다 (섬 홈 건물을 고쳐야 열림).
+            // 12-10 가십하버식 초반: 봉인 칸에서 먼 안개 칸(가운데 줄)은 옆 머지로 따로 연다.
+            var seals = new[] { V(1, 1), V(5, 1), V(1, 5), V(5, 5), V(3, 1), V(3, 5) };
+            Assert.IsTrue(board.LockedCells().All(c => board.ZoneOf(c) != null || !seals.Any(s => Mathf.Abs(s.x - c.x) <= 1 && Mathf.Abs(s.y - c.y) <= 1)),
+                "봉인 칸 둘레 안개 칸은 다 열린다");
+            Assert.AreEqual(6, board.LockedCells().Count(c => board.ZoneOf(c) != null), "구역 칸 6개는 남는다");
             board.UnlockZone("Z1");
             board.UnlockZone("Z2");
-            Assert.AreEqual(0, board.LockedCount);
+            Assert.IsTrue(board.LockedCells().All(c => board.ZoneOf(c) == null));
         }
 
         [Test]

@@ -265,6 +265,11 @@ namespace CatMergeTown.Data
                 else AddFormatIssue(t, r, "gen_spots", $"'{token}' 는 gen_id@x,y 형식이 아니다");
             }
             b.StartItems = ReadItemCounts(t, r, "start_items");
+            foreach (var token in SplitList(r.Get("gen_pieces")))
+            {
+                if (TryParsePlacement(token, out var p) && p.HasPosition) b.GenPieces.Add(p);
+                else AddFormatIssue(t, r, "gen_pieces", $"'{token}' 는 gen_id@x,y 형식이 아니다");
+            }
             foreach (var token in SplitList(r.Get("lock_keys")))
             {
                 if (LockKey.TryParse(token, out var k)) b.LockKeys.Add(k);

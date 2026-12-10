@@ -155,13 +155,16 @@ namespace CatMergeTown.Board
         /// <summary>머지 재료 아이템 (체인:단계).</summary>
         public ItemRef Source => Dragged.Item;
 
+        /// <summary>생산기 조각 2개 → 생산기 (12-10 가십하버식 조립). Result 는 생산기.</summary>
+        public bool IsAssembly => Result != null && Result.IsGenerator;
+
         /// <summary>이종머지 (서로 다른 체인 2개 → 특제품, 12-09).</summary>
         public bool IsCross => Target != null && Target.IsItem && !string.Equals(Dragged.Item.ChainId, Target.Item.ChainId, StringComparison.Ordinal);
 
         /// <summary>머지 행운(M7 merge_luck)으로 한 단계 더 올라갔다.</summary>
-        public bool Lucky => !IsCross && Result.Item.Tier > Source.Tier + 1;
+        public bool Lucky => !IsCross && !IsAssembly && Result.Item.Tier > Source.Tier + 1;
 
-        public override string ToString() => IsCross
+        public override string ToString() => IsAssembly ? $"assemble {Result.GenId} @({Cell.x},{Cell.y})" : IsCross
             ? $"cross {Source}+{Target.Item} @({Cell.x},{Cell.y}) → {Result.Item}"
             : $"merge {Source}×2 @({Cell.x},{Cell.y}) → {Result.Item}";
     }

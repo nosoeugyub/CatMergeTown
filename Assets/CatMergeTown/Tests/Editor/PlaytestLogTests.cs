@@ -212,7 +212,7 @@ namespace CatMergeTown.Tests
         {
             var sim = new Sim { Db = _db, Village = village };
             if (store != null) sim.Store = store;
-            sim.Board = BoardSetup.CreateStartBoard(_db);
+            sim.Board = TestBoards.Ready(_db);
             sim.Energy = new EnergyService(_config, () => sim.Now, new MemoryEnergyStateStore());
             sim.Augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
             sim.Board.MergeRules = new MergeRules(_db) { Modifiers = sim.Augments, Random = new SeededRandom(5) };
@@ -357,7 +357,7 @@ namespace CatMergeTown.Tests
             double now = 1_800_000_000d;
             generators.Energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
             view.VillageId = "V02";
-            view.Bind(_db, BoardSetup.CreateStartBoard(_db));
+            view.Bind(_db, TestBoards.Ready(_db));
 
             var log = new PlaytestLogger(new MemoryPlaytestLogStore(), () => now);
             var controller = root.AddComponent<BoardScreenController>();

@@ -43,6 +43,9 @@ namespace CatMergeTown.Tutorial
         [Tooltip("2단계: 밀 바구니 탭 (에너지 1 사용 안내) — 임시 문구. {0} = 탭 1번에 쓰는 에너지")]
         [TextArea(1, 3)] public string tapGeneratorText = "밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.";
 
+        [Tooltip("2단계 앞 (12-10 가십하버식): 밀 바구니 조각 2개를 겹쳐 조립 — 임시 문구")]
+        [TextArea(1, 3)] public string assembleText = "조각 2개를 겹쳐서 밀 바구니를 만들어요.";
+
         [Tooltip("3단계: 밀 2개를 겹친다 — 임시 문구")]
         [TextArea(1, 3)] public string mergeText = "밀 2개를 겹쳐서 밀가루를 만들어요.";
 

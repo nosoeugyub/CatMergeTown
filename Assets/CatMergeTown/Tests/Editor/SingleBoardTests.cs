@@ -62,9 +62,10 @@ namespace CatMergeTown.Tests
         public void Save_SwitchingVillage_KeepsBoardGeneratorsInventory_ResetsOrders()
         {
             var save = new GameSaveService(new MemorySaveStorage());
-            var board = BoardSetup.CreateStartBoard(_db);
-            Assert.IsTrue(board.Unlock(V(0, 6)));
-            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 3)), V(3, 3));
+            var board = TestBoards.Ready(_db);
+            Assert.IsFalse(board.IsLocked(V(0, 6)), "테스트 보드는 안개를 열어 둔다");
+            board.Remove(V(3, 3)); // 12-10: 시작 밀 자리
+            Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 3)), V(3, 3)));
             save.SaveBoard("V01", board);
             save.GeneratorStore.Save("V01", new List<GeneratorState> { new GeneratorState { genId = "wheat_basket", remaining = 3, unlocked = true } });
             save.OrderStore.Save("V01", new List<int> { 1, 2, 3, 4, 5, 6 }, new List<int>());
@@ -93,7 +94,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Village2Generators_AppearOnlyAfterVillage2Building_AtTheirSpot()
         {
-            var board = BoardSetup.CreateStartBoard(_db);
+            var board = TestBoards.Ready(_db);
             var store = new MemoryGeneratorStateStore();
             var gs = new GeneratorService(_db, board, NewEnergy(), () => 0d, "V02", store);
             var gens = board.Pieces().Where(p => p.Value.IsGenerator).Select(p => p.Value.GenId).ToList();
@@ -115,7 +116,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Village2Generator_UnlockedFromHomeRecord_OnNextConnect()
         {
-            var board = BoardSetup.CreateStartBoard(_db);
+            var board = TestBoards.Ready(_db);
             _done["V02"] = new HashSet<string> { "apple" };
             var gs = new GeneratorService(_db, board, NewEnergy(), () => 0d, "V02");
             Assert.IsTrue(gs.IsUnlocked("fruit_basket"));
@@ -126,7 +127,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void LeavingVillage_KeepsBoardAndInventory()
         {
-            var board = BoardSetup.CreateStartBoard(_db);
+            var board = TestBoards.Ready(_db);
             board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 2)), V(3, 3));
             int pieces = board.Pieces().Count();
             var inv = new VillageInventory(_config);

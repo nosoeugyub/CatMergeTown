@@ -455,6 +455,7 @@ namespace CatMergeTown.Playtest
                 {
                     Act();
                     HandleAugments();
+                    if (TryAssemble()) continue; // 12-10 가십하버식: 생산기 조각부터 조립
                     if (TryRepairHome())
                     {
                         if (_result.Completed) break;
@@ -697,6 +698,17 @@ namespace CatMergeTown.Playtest
                         $"{r.Item.ChainId}{r.Item.Tier}x{r.Count}{(FindGenerator(r.Item.ChainId) == null && !_orders.HasOnBoard(r) ? "(생산기 없음)" : "")}"));
                 }));
                 return $"열린 주문 [{orders}], 골드 {_owner.Gold.Amount}, 고친 곳 [{string.Join(",", _homeDone)}]";
+            }
+
+            /// <summary>12-10: 같은 생산기 조각 2개가 있으면 겹쳐 생산기로 만든다 (튜토리얼 첫 행동).</summary>
+            private bool TryAssemble()
+            {
+                var pieces = _board.Pieces().Where(p => p.Value.IsFragment).ToList();
+                foreach (var a in pieces)
+                    foreach (var b in pieces)
+                        if (!a.Key.Equals(b.Key) && BoardPiece.AreMatchingFragments(a.Value, b.Value))
+                            return _board.Drop(a.Key, b.Key) == BoardMoveResult.Merged;
+                return false;
             }
 
             private bool CanMake(int orderNo)

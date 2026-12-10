@@ -41,16 +41,19 @@ namespace CatMergeTown.Tests
         [Test]
         public void StartBoard_AllFogCellsHideNonV01OrderItems()
         {
+            // 12-10 가십하버식 초반: 안개 28칸 중 테두리 12칸은 V02 사과·실 예고, 밀 바구니 옆 4칸은 V01 밀·밀가루·나뭇가지,
+            // 나머지 12칸은 비어 있다 (열면 빈칸 = 공간이 보상). 봇 실측: 16칸 모두 아이템이면 V02·V05·V09 가 너무 짧아진다.
             var fog = _db.StartBoard.FogItems;
-            Assert.AreEqual(12, fog.Count, "안개 12칸 모두");
-            CollectionAssert.AreEquivalent(_db.StartBoard.LockedCells, fog.Select(f => V(f.X, f.Y)), "안개 칸에만, 칸마다 1개");
-            Assert.IsTrue(fog.All(f => f.Item.ChainId == "C" || f.Item.ChainId == "D"), "V01 주문(밀·나무) 재료가 아닌 사과·실 — V01 을 짧게 만들지 않는다");
+            Assert.AreEqual(16, fog.Count);
+            CollectionAssert.IsSubsetOf(fog.Select(f => V(f.X, f.Y)), _db.StartBoard.LockedCells, "안개 칸에만");
+            Assert.AreEqual(fog.Count, fog.Select(f => V(f.X, f.Y)).Distinct().Count(), "칸마다 1개");
+            Assert.AreEqual(12, fog.Count(f => f.Item.ChainId == "C" || f.Item.ChainId == "D"), "V02 예고는 테두리 12칸");
+            Assert.IsTrue(fog.Where(f => f.Item.ChainId != "C" && f.Item.ChainId != "D").All(f => f.Item.Tier <= 2), "나머지는 V01 낮은 단계");
 
             var issues = new List<DataIssue>();
             var board = BoardSetup.CreateStartBoard(_db, issues);
             CollectionAssert.IsEmpty(issues, string.Join(";", issues));
-            Assert.AreEqual(12, board.HiddenCount);
-            Assert.AreEqual(24, board.LockedCount, "잠긴 칸 수는 그대로");
+            Assert.AreEqual(fog.Count, board.HiddenCount);
         }
 
         [Test]

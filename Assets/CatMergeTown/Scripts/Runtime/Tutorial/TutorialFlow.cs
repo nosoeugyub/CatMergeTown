@@ -243,6 +243,21 @@ namespace CatMergeTown.Tutorial
         // ───────── 안내 문구 ─────────
 
         /// <summary>지금 단계의 안내 문구 (보드 위 안내 상자). 증강 단계·끝은 빈 문자열.</summary>
+        /// <summary>
+        /// 12-10 가십하버식: 튜토리얼 생산기가 아직 조각이다 → 2단계에서 먼저 조각 2개를 겹치게 안내한다
+        /// (단계 값은 그대로 TapGenerator — 저장 파일 단계 번호를 바꾸지 않는다).
+        /// </summary>
+        public bool NeedsAssembly
+        {
+            get
+            {
+                if (_board == null) return false;
+                foreach (var pair in _board.Pieces())
+                    if (pair.Value.IsFragment && pair.Value.GenId == _script.generatorId) return true;
+                return false;
+            }
+        }
+
         public string CurrentText
         {
             get
@@ -251,7 +266,8 @@ namespace CatMergeTown.Tutorial
                 switch (Step)
                 {
                     case TutorialStep.OrderIntro: return _script.orderIntroText;
-                    case TutorialStep.TapGenerator: return _script.FormatTapGenerator(GeneratorService.EnergyPerProduction);
+                    case TutorialStep.TapGenerator:
+                        return NeedsAssembly ? _script.assembleText : _script.FormatTapGenerator(GeneratorService.EnergyPerProduction);
                     case TutorialStep.Merge: return _script.mergeText;
                     case TutorialStep.Deliver: return _script.deliverText;
                     case TutorialStep.RestoreFx: return _script.FormatRestore(LastOrderGold);

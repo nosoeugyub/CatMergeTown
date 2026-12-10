@@ -702,7 +702,7 @@ namespace CatMergeTown.Board
             int bestDist = int.MaxValue;
             foreach (var pair in Model.Pieces())
             {
-                if (!pair.Value.IsGenerator || pair.Value.GenId != genId) continue;
+                if (!pair.Value.IsGenerator || pair.Value.IsFragment || pair.Value.GenId != genId) continue;
                 int d = Mathf.Abs(pair.Key.x - cell.x) + Mathf.Abs(pair.Key.y - cell.y);
                 if (d < bestDist) { bestDist = d; best = pair.Key; }
             }
@@ -824,6 +824,7 @@ namespace CatMergeTown.Board
             CmtImage.CreateIconImage(go, sprite, piece.IsGenerator ? generatorColor : itemColor);
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
+            else if (piece.IsFragment) AddLabel(rt, FragmentLabel); // 12-10 조각 표시 (조각 그림이 생기기 전)
 
             view.Init(this, piece);
             return view;
@@ -856,6 +857,9 @@ namespace CatMergeTown.Board
             _piecePool.Add(new PooledPiece { View = view, Frame = Time.frameCount });
         }
 
+        /// <summary>생산기 조각 표시 글자 (12-10).</summary>
+        public const string FragmentLabel = "조각";
+
         /// <summary>조각 이름 (아트 연결 전 글자 표시·인벤토리 칸·확인 팝업에 쓴다).</summary>
         public string DisplayName(BoardPiece piece)
         {
@@ -864,7 +868,8 @@ namespace CatMergeTown.Board
                 var g = Database?.GetGenerator(piece.GenId);
                 if (g == null && Database?.Extras?.GetTempGenerator(piece.GenId) is TempGeneratorRow temp)
                     return string.IsNullOrEmpty(temp.Name) ? piece.GenId : temp.Name;
-                return g != null && !string.IsNullOrEmpty(g.Name) ? g.Name : piece.GenId;
+                string name = g != null && !string.IsNullOrEmpty(g.Name) ? g.Name : piece.GenId;
+                return piece.IsFragment ? $"{name}\n{FragmentLabel}" : name;
             }
             if (Database != null && Database.TryGetItem(piece.Item, out var row) && !string.IsNullOrEmpty(row.Name))
                 return $"{row.Name}\n{piece.Item.Tier}";

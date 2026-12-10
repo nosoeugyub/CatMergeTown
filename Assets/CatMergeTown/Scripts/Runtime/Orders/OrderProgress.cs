@@ -104,7 +104,21 @@ namespace CatMergeTown.Orders
 
         private int FirstRandomNo => _orders.Count > 0 ? _orders.Max(o => o.OrderNo) + 1 : 1;
 
-        public int OpenOrdersMax => Math.Max(1, _config.openOrdersMax);
+        public int OpenOrdersMax => Math.Max(1, Math.Min(_config.openOrdersMax, SlotRampCap));
+
+        /// <summary>
+        /// 12-10 가십하버식 주문 칸 1→2→3: 첫 마을(orderSlotRampVillage)에서는 납품 수에 따라 손님 칸이 늘어난다.
+        /// 다른 마을은 제한 없음.
+        /// </summary>
+        private int SlotRampCap
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_config.orderSlotRampVillage) || VillageId != _config.orderSlotRampVillage) return int.MaxValue;
+                if (DeliveredCount >= _config.orderSlot3AfterDeliveries) return 3;
+                return DeliveredCount >= _config.orderSlot2AfterDeliveries ? 2 : 1;
+            }
+        }
         public int OpenOrdersAtStart => Math.Max(1, Math.Min(_config.openOrdersAtVillageStart, OpenOrdersMax));
 
         public OrderStatus GetStatus(int orderNo)
@@ -190,6 +204,7 @@ namespace CatMergeTown.Orders
             if (completed != null)
                 foreach (int no in completed)
                     if (GetOrder(no) != null) _done.Add(no);
+            DeliveredCount = _done.Count + RandomDelivered; // 12-10: 손님 칸 단계(SlotRampCap)가 납품 수를 본다 → 열린 주문보다 먼저
             if (open != null)
                 foreach (int no in open.Distinct().OrderBy(n => n))
                     if (GetOrder(no) != null && _open.Count < OpenOrdersMax) _open.Add(no);

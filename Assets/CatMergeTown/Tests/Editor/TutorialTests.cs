@@ -82,7 +82,7 @@ namespace CatMergeTown.Tests
 
         /// <summary>메인 씬의 보드 화면 + 증강 화면 + 튜토리얼 안내를 흉내 낸다.</summary>
         private Screen NewScreen(string village, MemoryTutorialProgressStore store = null, IOrderProgressStore orderStore = null,
-            bool withDialogue = false)
+            bool withDialogue = false, bool assembled = true)
         {
             var s = new Screen { Store = store ?? new MemoryTutorialProgressStore() };
             var canvas = NewUi<RectTransform>("Canvas");
@@ -92,7 +92,9 @@ namespace CatMergeTown.Tests
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             gens.Energy = energy;
             s.Board.VillageId = village;
-            s.Board.Bind(_db, BoardSetup.CreateStartBoard(_db));
+            var startBoard = BoardSetup.CreateStartBoard(_db);
+            if (assembled) BoardSetup.AssembleAllPieces(startBoard); // 12-10 밀 바구니 조각 조립은 Village1_FullSequence 에서만 따로 본다
+            s.Board.Bind(_db, startBoard);
 
             s.Hud = NewUi<TopHudView>("TopHud", root);
             s.Panel = NewUi<OrderPanelView>("OrderPanel", root);
@@ -168,7 +170,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Village1_FullSequence_OrderTapMergeDeliverRestoreAugment()
         {
-            var s = NewScreen("V01");
+            var s = NewScreen("V01", assembled: false);
             var store = s.Store;
 
             // 1. 주문 1 → "밀가루를 만들어 주세요" (빵집 주인), 주문 카드 강조, 화면 탭으로 넘김
@@ -181,6 +183,17 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Guide.IsOrderPanelBlocked, "납품 단계 전에는 주문 패널을 막는다");
             Assert.AreEqual((int)TutorialStep.OrderIntro, store.Step, "진행 단계 기록");
             Assert.IsTrue(s.Guide.TapIntro());
+            s.Guide.Tick(0f);
+
+            // 2-0. 12-10 가십하버식: 밀 바구니 조각 2개를 겹친다 — 조각 강조, 탭해도 생산 안 됨
+            Assert.AreEqual(TutorialStep.TapGenerator, s.Step);
+            StringAssert.Contains("조각", s.Guide.ShownText);
+            var pieceTarget = s.Guide.HighlightTarget?.GetComponent<BoardPieceView>();
+            Assert.IsNotNull(pieceTarget, "조각 강조");
+            Assert.IsTrue(pieceTarget.Piece.IsFragment);
+            Assert.AreNotEqual(ProduceResult.Produced, s.Generators.Tap(WheatBasket), "조각은 생산하지 않는다");
+            Assert.AreEqual(1, BoardSetup.AssembleAllPieces(s.Board.Model));
+            s.Board.Refresh();
             s.Guide.Tick(0f);
 
             // 2. 밀 바구니 탭 — 손가락, 에너지 1 사용 안내

@@ -216,6 +216,7 @@ namespace CatMergeTown.Extras
 
         private void OnMerged(MergeEvent e)
         {
+            if (e.IsAssembly) return; // 12-10 생산기 조각 조립은 아이템 머지가 아니다
             var result = e.Result.Item;
             AddMissionProgress(MissionGoal.Merge, m => m.Target == e.Source.ChainId);
             CountMade(result);

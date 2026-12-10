@@ -100,6 +100,74 @@ namespace CatMergeTown.Tests
             return board;
         }
 
+        /// <summary>12-10 가십하버식 초반에서 새로 안개로 덮은 16칸 (예전 링 판에서는 빈칸).</summary>
+        private static readonly Vector2Int[] NewFog =
+        {
+            new Vector2Int(2, 1), new Vector2Int(4, 1), new Vector2Int(0, 2), new Vector2Int(1, 2), new Vector2Int(2, 2), new Vector2Int(4, 2),
+            new Vector2Int(5, 2), new Vector2Int(6, 2), new Vector2Int(0, 4), new Vector2Int(1, 4), new Vector2Int(2, 4), new Vector2Int(4, 4),
+            new Vector2Int(5, 4), new Vector2Int(6, 4), new Vector2Int(2, 5), new Vector2Int(4, 5),
+        };
+
+        private static BoardModel WithNewFog(GameDatabase db, bool keepFog, bool keepItems, bool assemble)
+        {
+            var board = BoardSetup.CreateStartBoard(db);
+            if (assemble) BoardSetup.AssembleAllPieces(board);
+            foreach (var c in NewFog)
+            {
+                if (!keepItems) board.Unhide(c);
+                if (!keepFog && board.IsLocked(c)) board.Unlock(c);
+            }
+            return board;
+        }
+
+        [Test, Explicit("측정용 (12-10 가십하버식 초반 1~3단계, 마을별 시간)")]
+        public void Measure_GossipHarborOpening_PerVillage()
+        {
+            var variants = new (string name, Func<GameDatabase, BoardModel> factory, bool ramp)[]
+            {
+                ("지금 (꽉 찬 판·조각·칸 1→2→3)", null, true),
+                ("새 안개 16칸 속 비움", d => WithNewFog(d, true, false, false), true),
+                ("예전에 가까운 판 (새 안개 없음·조립됨·칸 단계 없음)", d => WithNewFog(d, false, false, true), false),
+            };
+            var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+            var md = new System.Text.StringBuilder();
+            md.AppendLine($"# 가십하버식 초반 마을별 시간 (12-10, 시드 {Seeds}개 평균, 분)");
+            md.AppendLine();
+            md.AppendLine("| 판 | 봇 | 끝냄 | V01 | V02 | V03 | V04 | V05 | V06 | V07 | V08 | V09 | V10 | 합 | V01 끝 빈칸 |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+            string rampVillage = _config.orderSlotRampVillage;
+            foreach (var v in variants)
+            foreach (var skill in skills)
+            {
+                _config.orderSlotRampVillage = v.ramp ? rampVillage : "";
+                var runs = Enumerable.Range(1, Seeds).Select(seed =>
+                {
+                    var st = QaPlaySettings.ForSkill(skill, seed);
+                    st.StartBoardFactory = v.factory;
+                    return new QaPlaythrough(_db, _time).PlayAllVillages(st);
+                }).ToList();
+                int full = runs.Count(r => r.AllCompleted && r.Villages.Last().VillageId == "V10");
+                var cols = Enumerable.Range(1, 10).Select(i =>
+                {
+                    string id = $"V{i:00}";
+                    var xs = runs.Select(r => r.Villages.FirstOrDefault(x => x.VillageId == id)).Where(x => x != null && x.Completed).ToList();
+                    return xs.Count == 0 ? "-" : (xs.Average(x => x.TotalGameSec) / 60d).ToString("0.0");
+                });
+                double endEmpty = runs.Select(r => r.Villages.First(x => x.VillageId == "V01")).Average(x => (double)x.EndEmptyCells);
+                string line = $"| {v.name} | {names[skill]} | {full}/{Seeds} | {string.Join(" | ", cols)} | {runs.Average(r => r.Villages.Sum(x => x.TotalGameSec)) / 60d:0} | {endEmpty:0.0} |";
+                md.AppendLine(line);
+                TestContext.WriteLine(line);
+                foreach (var r in runs)
+                    foreach (var x in r.Villages.Where(x => !x.Completed))
+                        md.AppendLine($"  - ⚠ {v.name} {names[skill]} {x.VillageId} 막힘: {x.FailReason}");
+            }
+            _config.orderSlotRampVillage = rampVillage;
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "gossip_harbor_opening.md"), md.ToString());
+        }
+
         private sealed class Variant
         {
             public string Name;

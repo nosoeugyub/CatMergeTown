@@ -309,7 +309,7 @@ namespace CatMergeTown.Generators
         /// <summary>보드 조각 탭. 생산기가 아니면 Invalid.</summary>
         public ProduceResult Tap(BoardPiece piece)
         {
-            if (piece == null || !piece.IsGenerator) return ProduceResult.Invalid;
+            if (piece == null || !piece.IsGenerator || piece.IsFragment) return ProduceResult.Invalid; // 12-10 조각은 생산하지 않는다
             if (!_board.TryFind(piece, out var cell)) return ProduceResult.Invalid;
             return TapAt(piece.GenId, cell);
         }
@@ -548,13 +548,21 @@ namespace CatMergeTown.Generators
         {
             foreach (var pair in _board.Pieces())
             {
-                if (pair.Value.IsGenerator && pair.Value.GenId == genId)
+                if (pair.Value.IsGenerator && !pair.Value.IsFragment && pair.Value.GenId == genId)
                 {
                     cell = pair.Key;
                     return true;
                 }
             }
             cell = default;
+            return false;
+        }
+
+        /// <summary>보드에 이 생산기의 조각이 있다 (12-10, 아직 조립 전).</summary>
+        public bool HasFragment(string genId)
+        {
+            foreach (var pair in _board.Pieces())
+                if (pair.Value.IsFragment && pair.Value.GenId == genId) return true;
             return false;
         }
 
@@ -577,7 +585,7 @@ namespace CatMergeTown.Generators
                 foreach (var id in _order)
                 {
                     if (!_states[id].unlocked && !_shownLocked.Contains(id)) continue; // 12-06: 다른 마을 생산기는 건물을 고쳐야 보드에 생긴다
-                    if (FindGeneratorCell(id, out _)) continue;
+                    if (FindGeneratorCell(id, out _) || HasFragment(id)) continue; // 12-10: 조각이 있으면 조립을 기다린다
                     BoardSetup.TryPlaceGenerator(_board, id, out _, BoardSetup.LayoutCell(_db, id));
                 }
             }

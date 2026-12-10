@@ -43,7 +43,7 @@ namespace CatMergeTown.Tests
             _cleanup.Add(_config);
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
-            _board = BoardSetup.CreateStartBoard(_db);
+            _board = TestBoards.Ready(_db);
             _energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore()); // 첫 마을 20
         }
 
@@ -149,7 +149,7 @@ namespace CatMergeTown.Tests
         public void OrderPanel_ShowsOpenOrders_AtMostMax_WithOnBoardCheck()
         {
             var controller = NewScreen(out _, out _, out var panel);
-            Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count, "카드 수 = open_orders_max");
+            Assert.AreEqual(1, panel.Cards.Count, "12-10 가십하버식: 마을 1 시작은 손님 칸 1개 (납품하면 2·3개로)");
             Assert.AreEqual(1, panel.Cards.Count(c => c.Root.activeSelf), "마을 1 시작은 주문 1만");
 
             var card = panel.Cards[0];
@@ -162,7 +162,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, panel.Deliver(0));
             var shown = panel.Shown.Select(c => c.OrderNo).ToArray();
             CollectionAssert.AreEqual(controller.Orders.OpenOrders.Select(o => o.OrderNo).ToArray(), shown);
-            Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 최대 (12-05: 3명)");
+            Assert.AreEqual(controller.Orders.Progress.OpenOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 최대 (12-10 가십하버식: 첫 납품 뒤 2명, 더 내면 3명)");
 
             // 모든 경로에서 최대 2개를 넘지 않는다
             for (int n = 0; n < 12; n++) // 주문은 계속 나온다 (12-04) → 두 바퀴

@@ -42,6 +42,15 @@ namespace CatMergeTown.Data
         [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
         [Range(1, 3)] public int openOrdersMax = 3; // 12-05: 손님 최대 3명 (성엽님 요청)
 
+        [Tooltip("12-10 가십하버식 주문 칸 1→2→3: 이 마을에서만 납품 수에 따라 손님 칸이 늘어난다 (비우면 처음부터 open_orders_max)")]
+        public string orderSlotRampVillage = "V01";
+
+        [Tooltip("12-10: 손님 칸 2개가 되는 납품 수 (orderSlotRampVillage 안)")]
+        [Min(0)] public int orderSlot2AfterDeliveries = 1;
+
+        [Tooltip("12-10: 손님 칸 3개가 되는 납품 수 (orderSlotRampVillage 안)")]
+        [Min(0)] public int orderSlot3AfterDeliveries = 4;
+
         [Header("랜덤 주문 (12-06 4단계: 이야기 주문 뒤 빈자리를 주민 풀로 채운다)")]
         [Tooltip("랜덤 주문 골드 = 기본 + 필요한 탭 수(개수 × 2^(단계-1) 합) × 이 값 (12-06 5단계: 단계가 오르면 드는 에너지만큼 골드도 오른다)")]
         [Min(0)] public int randomOrderGoldBase = 6;

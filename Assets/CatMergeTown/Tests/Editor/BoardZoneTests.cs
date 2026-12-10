@@ -96,7 +96,7 @@ namespace CatMergeTown.Tests
             foreach (var c in Z1) Assert.AreEqual("Z1", board.ZoneOf(c), $"{c}");
             foreach (var c in Z2) Assert.AreEqual("Z2", board.ZoneOf(c), $"{c}");
             Assert.IsNull(board.ZoneOf(V(0, 6)), "아래 구석은 아직 안개 칸 (마을 4·6 구역 후보)");
-            Assert.AreEqual(24, board.LockedCount, "구역 6 + 안개 12 + 회색 아이템 6 (12-10 테두리 잔해 링) → 열린 칸 25");
+            Assert.AreEqual(40, board.LockedCount, "구역 6 + 안개 28 + 회색 아이템 6 (12-10 가십하버식 초반) → 열린 칸 9");
         }
 
         // ───────── 모델 ─────────
@@ -107,13 +107,15 @@ namespace CatMergeTown.Tests
             var board = BoardSetup.CreateStartBoard(_db);
             board.MergeRules = new MergeRules(_db);
             // (1,1) 봉인 칸(밀 1단계)을 열면 대각선까지 안개를 여는데, 구역 칸 (0,0)(1,0)(0,1) 은 그대로
-            Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(2, 1)));
-            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(2, 1), V(1, 1)));
+            Assert.IsTrue(board.TryFindNearestEmpty(V(1, 1), out var free)); // 12-10: 시작 보드가 거의 꽉 차 빈칸을 찾아 쓴다
+            Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), free));
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(free, V(1, 1)));
             foreach (var c in Z1) Assert.IsTrue(board.IsLocked(c), $"{c} 구역 칸은 봉인 칸을 열어도 그대로");
 
             // 구역 칸 바로 옆 (1,1) 에서 머지해도 안 열린다
-            Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 2)), V(2, 1)));
-            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(2, 1), V(1, 1)));
+            Assert.IsTrue(board.TryFindNearestEmpty(V(1, 1), out var free2));
+            Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 2)), free2));
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(free2, V(1, 1)));
             foreach (var c in Z1) Assert.IsTrue(board.IsLocked(c), $"{c} 구역 칸은 옆 머지로 안 열림");
 
             Assert.IsFalse(board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(0, 0)), "놓을 수 없다");
@@ -136,7 +138,7 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(board.IsZoneLocked("Z1"));
             Assert.IsTrue(board.IsZoneLocked("Z2"));
             foreach (var c in Z1) Assert.IsTrue(board.IsEmpty(c));
-            Assert.AreEqual(21, board.LockedCount);
+            Assert.AreEqual(37, board.LockedCount);
             CollectionAssert.IsEmpty(board.UnlockZone("Z1"), "두 번째는 아무것도 안 함");
         }
 
@@ -153,7 +155,7 @@ namespace CatMergeTown.Tests
 
             done["V02"] = Set("barn");
             CollectionAssert.AreEqual(new[] { "Z2" }, BoardZones.SyncWithHomes(_db, board, v => done.TryGetValue(v, out var d) ? d : null));
-            Assert.AreEqual(18, board.LockedCount, "안개 12 + 회색 아이템 6");
+            Assert.AreEqual(34, board.LockedCount, "안개 28 + 회색 아이템 6");
         }
 
         // ───────── 저장 ─────────
@@ -177,7 +179,7 @@ namespace CatMergeTown.Tests
         {
             // 구역이 생기기 전 저장본: 위쪽 구석이 안개 칸이었고, (6,0) 은 플레이어가 이미 열었다
             var legacyCsv = ReadTable("start_board.csv")
-                .Replace("\"0,6;1,6;5,6;6,6;2,0;3,0;4,0;2,6;3,6;4,6;0,5;6,5\"", "\"0,0;1,0;0,1;5,0;6,0;6,1;0,6;1,6;5,6;6,6;2,0;3,0;4,0;2,6;3,6;4,6;0,5;6,5\"")
+                .Replace("\"0,6;1,6;", "\"0,0;1,0;0,1;5,0;6,0;6,1;0,6;1,6;")
                 .Replace("\"Z1=0,0;1,0;0,1|Z2=5,0;6,0;6,1\"", "\"\"");
             var legacyBoard = BoardSetup.CreateStartBoard(LoadDb(legacyCsv));
             Assert.IsTrue(legacyBoard.Unlock(V(6, 0)));

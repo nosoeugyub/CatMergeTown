@@ -357,7 +357,7 @@ namespace CatMergeTown.Tests
 
         private GeneratorService NewGenerators(AugmentService aug, out BoardModel board, int seed)
         {
-            board = BoardSetup.CreateStartBoard(_db);
+            board = TestBoards.Ready(_db);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             energy.Grant(1000);
             return new GeneratorService(_db, board, energy, () => _now, V01, new MemoryGeneratorStateStore(), aug)
@@ -416,7 +416,7 @@ namespace CatMergeTown.Tests
 
         private Run StartRun(AugmentService aug, bool withGenerators = false)
         {
-            BoardModel board = withGenerators ? BoardSetup.CreateStartBoard(_db) : new BoardModel(_config.BoardSize);
+            BoardModel board = withGenerators ? TestBoards.Ready(_db) : new BoardModel(_config.BoardSize);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             energy.Grant(1000);
             var orders = new OrderService(_db, V01, board, energy, new GoldWallet())

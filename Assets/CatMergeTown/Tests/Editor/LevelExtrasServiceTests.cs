@@ -71,7 +71,7 @@ namespace CatMergeTown.Tests
 
         private Run Start(GameDatabase db, string village = "V01", ILevelExtrasStateStore store = null, double roll = 0.99)
         {
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             board.MergeRules = new MergeRules(db);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             var gold = new GoldWallet();
@@ -335,7 +335,7 @@ namespace CatMergeTown.Tests
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             board.MergeRules = new MergeRules(db);
             var x = new LevelExtrasService(db, "V01", board, null, new GoldWallet(), null, () => _now) { Random = new FixedRandom() };
             Assert.IsFalse(x.HasContent);

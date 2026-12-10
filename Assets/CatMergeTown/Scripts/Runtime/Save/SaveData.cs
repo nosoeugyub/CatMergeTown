@@ -151,6 +151,9 @@ namespace CatMergeTown.Save
         public string chainId;
         public int tier;
 
+        /// <summary>생산기 조각 (12-10, 같은 조각 2개를 머지하면 생산기).</summary>
+        public bool isFragment;
+
         /// <summary>소멸형 생산기 남은 생산 횟수 (12-03, 일반 생산기·아이템 0).</summary>
         public int usesLeft;
 

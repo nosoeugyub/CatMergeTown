@@ -52,7 +52,7 @@ namespace CatMergeTown.Tests
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자 = 목공소(carp) 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
 
-            _board = BoardSetup.CreateStartBoard(_db);
+            _board = TestBoards.Ready(_db);
             _energy = new EnergyService(_config, () => _time.Now, new MemoryEnergyStateStore()); // 첫 마을 20
             _store = new MemoryGeneratorStateStore();
             _gen = NewService();

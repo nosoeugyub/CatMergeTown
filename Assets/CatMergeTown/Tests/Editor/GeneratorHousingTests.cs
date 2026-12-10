@@ -59,7 +59,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEqual(new[] { "wheat_basket", "tool_box" }, db.GetVillage("V01").BoardGens);
             CollectionAssert.AreEqual(new[] { "wheat_basket", "tool_box", "fruit_basket", "yarn" }, db.GetVillage("V02").BoardGens);
 
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             var state = new GeneratorHousingState();
             Assert.IsFalse(GeneratorHousing.Apply(board, db, "V01", state).Changed);
 
@@ -76,7 +76,7 @@ namespace CatMergeTown.Tests
         {
             var db = Load(TestVillages());
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             PlaceAtLayout(db, board, "fruit_basket");
             PlaceAtLayout(db, board, "yarn");
             int itemsBefore = board.Pieces().Count(p => p.Value.IsItem);
@@ -99,7 +99,7 @@ namespace CatMergeTown.Tests
         public void 앞_체인을_다시_쓰는_마을에서는_하우징의_생산기가_정한_자리로_돌아온다()
         {
             var db = Load(TestVillages());
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             PlaceAtLayout(db, board, "fruit_basket");
             PlaceAtLayout(db, board, "yarn");
             var state = new GeneratorHousingState();
@@ -119,7 +119,7 @@ namespace CatMergeTown.Tests
         public void 아직_얻지_못한_생산기는_새로_놓지_않는다()
         {
             var db = Load(TestVillages());
-            var board = BoardSetup.CreateStartBoard(db); // 과일 바구니·실타래는 아직 없음
+            var board = TestBoards.Ready(db); // 과일 바구니·실타래는 아직 없음
             var state = new GeneratorHousingState();
 
             var result = GeneratorHousing.Apply(board, db, "V03", state);
@@ -132,7 +132,7 @@ namespace CatMergeTown.Tests
         public void board_gens_가_빈_마을은_아무것도_하지_않는다()
         {
             var db = Load(TestVillages());
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             var before = GensOnBoard(board);
             var state = new GeneratorHousingState { genIds = new List<string> { "yarn" } };
 
@@ -145,7 +145,7 @@ namespace CatMergeTown.Tests
         public void 소멸형_생산기는_건드리지_않는다()
         {
             var db = Load(TestVillages());
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             Assert.IsTrue(board.TryFindNearestEmpty(BoardSetup.CenterCell(board), out var cell));
             Assert.IsTrue(board.TryPlace(BoardPiece.CreateTempGenerator("temp_test", 3), cell));
 
@@ -159,7 +159,7 @@ namespace CatMergeTown.Tests
         public void 빈칸이_없으면_하우징에_남긴다()
         {
             var db = Load(TestVillages());
-            var board = BoardSetup.CreateStartBoard(db);
+            var board = TestBoards.Ready(db);
             var state = new GeneratorHousingState { genIds = new List<string> { "tool_box" } };
             // 보드에서 빠질 생산기가 없게(빈칸이 생기지 않게) 공구 상자·밀 바구니를 미리 빼 둔다
             foreach (var pair in board.Pieces().Where(p => p.Value.IsGenerator).ToList()) board.Remove(pair.Key);

@@ -122,7 +122,7 @@ namespace CatMergeTown.Tests
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             s.Board.gameObject.AddComponent<BoardGeneratorController>().Energy = energy;
             s.Board.VillageId = Village1;
-            s.Board.Bind(_db, BoardSetup.CreateStartBoard(_db));
+            s.Board.Bind(_db, TestBoards.Ready(_db));
 
             s.Controller = root.gameObject.AddComponent<BoardScreenController>();
             s.Controller.Board = s.Board;

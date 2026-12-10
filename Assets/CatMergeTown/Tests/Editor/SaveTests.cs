@@ -237,6 +237,7 @@ namespace CatMergeTown.Tests
 
             // 생산: 충전량을 다 써서 쿨타임에 들어간다
             // (capacity_up 증강은 다음 충전부터 적용되므로 지금 남은 생산량만큼 누른다)
+            TestBoards.MakeRoom(s.Board); // 12-10 밀 바구니는 조각 2개, 보드는 거의 꽉 찬 채로 시작
             int capacity = s.Gens.Service.GetRemaining(WheatBasket);
             Assert.Greater(capacity, 0);
             for (int i = 0; i < capacity; i++)

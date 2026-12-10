@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Orders;
+using CatMergeTown.Save;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CatMergeTown.Tests
+{
+    /// <summary>
+    /// 12-10 가십하버식 초반 (1~3단계): 꽉 찬 시작 보드, 밀 바구니 조각 2개 조립, 첫 마을 손님 칸 1→2→3.
+    /// </summary>
+    public class GossipHarborOpeningTests
+    {
+        private GameConfig _config;
+        private GameDatabase _db;
+
+        private static string ReadTable(string file) =>
+            File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
+
+        private static Vector2Int V(int x, int y) => new Vector2Int(x, y);
+
+        [SetUp]
+        public void SetUp()
+        {
+            _config = ScriptableObject.CreateInstance<GameConfig>();
+            _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+            CollectionAssert.IsEmpty(_db.LoadIssues, string.Join(";", _db.LoadIssues));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_config != null) Object.DestroyImmediate(_config);
+        }
+
+        // ───── 1단계: 꽉 찬 시작 보드 ─────
+
+        [Test]
+        public void StartBoard_IsAlmostFull_LikeGossipHarbor()
+        {
+            var issues = new List<DataIssue>();
+            var board = BoardSetup.CreateStartBoard(_db, issues);
+            CollectionAssert.IsEmpty(issues, string.Join(";", issues));
+            Assert.LessOrEqual(board.EmptyCount, 4, "빈칸은 가운데 몇 칸만");
+            Assert.Greater(board.EmptyCount, 0, "생산기 첫 탭이 들어갈 자리는 있다");
+            int fog = board.LockedCount - _db.StartBoard.LockKeys.Count - _db.StartBoard.Zones.Sum(z => z.Cells.Count);
+            Assert.GreaterOrEqual(fog, 20, "가십하버처럼 대부분 덮여 있다");
+            Assert.AreEqual(16, board.HiddenCount, "안개 칸 일부에는 아이템, 나머지는 열면 빈칸");
+        }
+
+        // ───── 2단계: 생산기 조각 조립 ─────
+
+        [Test]
+        public void StartBoard_HasWheatBasketPieces_NotTheGenerator()
+        {
+            var board = BoardSetup.CreateStartBoard(_db);
+            var gens = board.Pieces().Where(p => p.Value.IsGenerator && p.Value.GenId == "wheat_basket").ToList();
+            Assert.AreEqual(2, gens.Count);
+            Assert.IsTrue(gens.All(p => p.Value.IsFragment), "밀 바구니는 조각 2개로 시작");
+            Assert.AreEqual(2, board.Pieces().Count(p => p.Value.IsItem && p.Value.Item.Equals(new ItemRef("A", 1))), "시작 밀 2개");
+        }
+
+        [Test]
+        public void MergingTwoPieces_MakesGenerator_AndOpensFog()
+        {
+            var board = BoardSetup.CreateStartBoard(_db);
+            var cells = board.Pieces().Where(p => p.Value.IsFragment).Select(p => p.Key).ToList();
+            MergeEvent? seen = null;
+            board.Merged += e => seen = e;
+            int lockedBefore = board.LockedCount;
+
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(cells[1], cells[0]));
+
+            var gen = board.Get(cells[0]);
+            Assert.IsTrue(gen.IsGenerator && !gen.IsFragment && gen.GenId == "wheat_basket");
+            Assert.IsNull(board.Get(cells[1]), "끌어 온 조각 자리는 빈다");
+            Assert.IsTrue(seen.HasValue && seen.Value.IsAssembly);
+            Assert.Less(board.LockedCount, lockedBefore, "조립도 머지처럼 옆 안개 칸을 연다");
+        }
+
+        [Test]
+        public void Piece_DoesNotMergeWithItem_OrDifferentGenerator()
+        {
+            var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };
+            board.TryPlace(BoardPiece.CreateGeneratorFragment("wheat_basket"), V(0, 0));
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(1, 0));
+            board.TryPlace(BoardPiece.CreateGeneratorFragment("tool_box"), V(2, 0));
+            Assert.AreNotEqual(BoardMoveResult.Merged, board.Drop(V(0, 0), V(1, 0)));
+            Assert.AreNotEqual(BoardMoveResult.Merged, board.Drop(V(1, 0), V(2, 0)));
+            Assert.AreEqual(2, board.Pieces().Count(p => p.Value.IsFragment));
+        }
+
+        [Test]
+        public void Pieces_SurviveSaveAndRestore()
+        {
+            var board = BoardSetup.CreateStartBoard(_db);
+            var save = new GameSaveService(new MemorySaveStorage());
+            save.SaveBoard("V01", board);
+            var restored = save.RestoreBoard(_db, "V01");
+            Assert.AreEqual(2, restored.Pieces().Count(p => p.Value.IsFragment && p.Value.GenId == "wheat_basket"));
+        }
+
+        // ───── 3단계: 손님 칸 1→2→3 ─────
+
+        [Test]
+        public void FirstVillage_OrderSlotsGrow_OneTwoThree()
+        {
+            var p = new OrderProgress(_config, "V01", _db.GetOrders("V01"));
+            p.StartVillage();
+            Assert.AreEqual(1, p.OpenOrdersMax, "튜토리얼 동안 손님 1명");
+            Assert.AreEqual(1, p.OpenOrderNos.Count);
+
+            p.Complete(p.OpenOrderNos[0]);
+            Assert.AreEqual(2, p.OpenOrdersMax, "첫 납품 뒤 2명");
+            Assert.LessOrEqual(p.OpenOrderNos.Count, 2);
+
+            while (p.DeliveredCount < _config.orderSlot3AfterDeliveries && p.OpenOrderNos.Count > 0) p.Complete(p.OpenOrderNos[0]);
+            Assert.AreEqual(3, p.OpenOrdersMax, "몇 번 납품하면 3명");
+        }
+
+        [Test]
+        public void OtherVillages_StartWithAllSlots()
+        {
+            var p = new OrderProgress(_config, "V02", _db.GetOrders("V02"));
+            Assert.AreEqual(_config.openOrdersMax, p.OpenOrdersMax);
+        }
+    }
+}

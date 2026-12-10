@@ -70,7 +70,7 @@ namespace CatMergeTown.Tests
         {
             var run = new Run
             {
-                Board = BoardSetup.CreateStartBoard(_db),
+                Board = TestBoards.Ready(_db),
                 Energy = energy ?? new EnergyService(_config, () => _now, new MemoryEnergyStateStore()),
                 Gold = gold ?? new GoldWallet(),
                 AugmentStore = new MemoryAugmentStateStore(),

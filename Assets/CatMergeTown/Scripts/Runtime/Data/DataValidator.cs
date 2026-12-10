@@ -117,6 +117,11 @@ namespace CatMergeTown.Data
 
             // 12-10 안개 칸 속 아이템: 있는 아이템, locked_cells 칸에만, 같은 칸 두 번 금지
             var fogSeen = new HashSet<Vector2Int>();
+            foreach (var g in b.GenPieces.Select(p => p.GenId).Distinct())
+            {
+                if (b.GenPieces.Count(p => p.GenId == g) != 2) Err(issues, T, b.Line, "gen_pieces", $"'{g}' 조각은 2개여야 한다");
+                if (!b.StartGenerators.Contains(g)) Err(issues, T, b.Line, "gen_pieces", $"'{g}' 는 board_layout 생산기가 아니다");
+            }
             foreach (var f in b.FogItems)
             {
                 var c = new Vector2Int(f.X, f.Y);

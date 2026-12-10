@@ -409,7 +409,7 @@ namespace CatMergeTown.Tests
 
         private GeneratorService NewGenerators(string village, AugmentService aug, out BoardModel board)
         {
-            board = BoardSetup.CreateStartBoard(_db);
+            board = TestBoards.Ready(_db);
             var energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
             energy.Grant(100);
             return new GeneratorService(_db, board, energy, () => _now, village, new MemoryGeneratorStateStore(), aug);

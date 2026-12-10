@@ -222,6 +222,15 @@ namespace CatMergeTown.Data
 
         public List<ItemCount> StartItems = new List<ItemCount>();
 
+        /// <summary>
+        /// 생산기 조각 자리 (12-10 가십하버식 첫 생산기 조립, gen_pieces "gen_id@x,y;gen_id@x,y"). board_layout 생산기 대신
+        /// 조각 2개가 놓이고, 둘을 머지하면 그 생산기가 된다.
+        /// </summary>
+        public List<GeneratorPlacement> GenPieces = new List<GeneratorPlacement>();
+
+        /// <summary>조각으로 시작하는 생산기인가.</summary>
+        public bool StartsAsPieces(string genId) => GenPieces.Any(p => p.GenId == genId);
+
         /// <summary>시작할 때 잠긴 안개 칸 좌표 (locked_cells "x,y;x,y", y=0 맨 위). 옆 칸에서 머지하면 열린다.</summary>
         public List<UnityEngine.Vector2Int> LockedCells = new List<UnityEngine.Vector2Int>();
 

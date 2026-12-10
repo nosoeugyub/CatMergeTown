@@ -43,12 +43,26 @@ namespace CatMergeTown.Board
         public static BoardPiece CreateTempGenerator(string tempGenId, int uses) =>
             new BoardPiece(BoardPieceKind.Generator, tempGenId, default) { UsesLeft = uses };
 
+        /// <summary>
+        /// 생산기 조각 (12-10 가십하버식 첫 생산기 조립, start_board.csv gen_pieces). 같은 생산기 조각 2개를 머지하면 그 생산기가 된다.
+        /// 조각은 생산하지 않는다.
+        /// </summary>
+        public static BoardPiece CreateGeneratorFragment(string genId) =>
+            new BoardPiece(BoardPieceKind.Generator, genId, default) { IsFragment = true };
+
         /// <summary>버블에 담긴 아이템 (12-03) — expireAt(게임 시각)까지 터뜨리면 일반 아이템, 아니면 골드로 바뀐다.</summary>
         public static BoardPiece CreateBubble(ItemRef item, double expireAt) =>
             new BoardPiece(BoardPieceKind.Item, null, item) { BubbleExpireAt = expireAt };
 
         public bool IsGenerator => Kind == BoardPieceKind.Generator;
         public bool IsItem => Kind == BoardPieceKind.Item;
+
+        /// <summary>생산기 조각인가 (12-10). 조각끼리 머지하면 생산기가 된다.</summary>
+        public bool IsFragment { get; private set; }
+
+        /// <summary>같은 생산기의 조각 2개인가 (머지하면 생산기).</summary>
+        public static bool AreMatchingFragments(BoardPiece a, BoardPiece b) =>
+            a != null && b != null && !ReferenceEquals(a, b) && a.IsFragment && b.IsFragment && a.GenId == b.GenId;
 
         /// <summary>소멸형 생산기의 남은 생산 횟수 (일반 생산기·아이템은 0).</summary>
         public int UsesLeft { get; set; }
@@ -64,6 +78,6 @@ namespace CatMergeTown.Board
         /// <summary>버블을 터뜨려 일반 아이템으로 만든다.</summary>
         public void PopBubble() => BubbleExpireAt = 0d;
 
-        public override string ToString() => IsGenerator ? $"gen:{GenId}" : IsBubble ? $"bubble:{Item}" : $"item:{Item}";
+        public override string ToString() => IsFragment ? $"fragment:{GenId}" : IsGenerator ? $"gen:{GenId}" : IsBubble ? $"bubble:{Item}" : $"item:{Item}";
     }
 }

@@ -266,6 +266,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void OpenCounts_ReadFromConfig()
         {
+            _config.orderSlotRampVillage = ""; // 12-10 손님 칸 단계는 GossipHarborOpeningTests 에서 본다
             _config.openOrdersAtVillageStart = 2;
             _orders.StartVillage();
             CollectionAssert.AreEqual(new[] { 1, 2 }, OpenNos);

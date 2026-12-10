@@ -247,6 +247,7 @@ namespace CatMergeTown.Save
                     x = pair.Key.x,
                     y = pair.Key.y,
                     isGenerator = p.IsGenerator,
+                    isFragment = p.IsFragment,
                     genId = p.IsGenerator ? p.GenId : "",
                     chainId = p.IsItem ? p.Item.ChainId : "",
                     tier = p.IsItem ? p.Item.Tier : 0,
@@ -300,7 +301,8 @@ namespace CatMergeTown.Save
                 BoardPiece piece = null;
                 if (c.isGenerator)
                 {
-                    if (db.GetGenerator(c.genId) != null) piece = BoardPiece.CreateGenerator(c.genId);
+                    if (db.GetGenerator(c.genId) != null)
+                        piece = c.isFragment ? BoardPiece.CreateGeneratorFragment(c.genId) : BoardPiece.CreateGenerator(c.genId);
                     else if (c.usesLeft > 0 && db.Extras?.GetTempGenerator(c.genId) != null)
                         piece = BoardPiece.CreateTempGenerator(c.genId, c.usesLeft); // 12-03 소멸형 생산기
                 }

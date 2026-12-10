@@ -64,26 +64,28 @@ namespace CatMergeTown.Tests
         {
             var board = StartVillage1(out _);
             var pieces = board.Pieces().Select(p => p.Value).ToList();
-            Assert.AreEqual(4, pieces.Count);
+            Assert.AreEqual(5, pieces.Count);
 
             var gens = pieces.Where(p => p.IsGenerator).ToList();
-            CollectionAssert.AreEquivalent(new[] { "wheat_basket", "tool_box" }, gens.Select(g => g.GenId), "12-05: 잠긴 공구 상자도 처음부터 자리에");
+            CollectionAssert.AreEquivalent(new[] { "wheat_basket", "wheat_basket", "tool_box" }, gens.Select(g => g.GenId),
+                "12-05: 잠긴 공구 상자도 처음부터 자리에. 12-10: 밀 바구니는 조각 2개");
 
             var items = pieces.Where(p => p.IsItem).ToList();
             Assert.AreEqual(2, items.Count);
             Assert.IsTrue(items.All(i => i.Item.Equals(new ItemRef("A", 1))), "시작 아이템은 밀(A:1) 2개");
-            Assert.AreEqual(21, board.EmptyCount); // 49 - 조각 4 - 잠긴 칸 24 (12-10 테두리 잔해 링)
+            Assert.AreEqual(4, board.EmptyCount); // 49 - 조각 5 - 잠긴 칸 40 (12-10 가십하버식 초반)
         }
 
         [Test]
         public void Village1_StartPositions_FollowDataPlacementRule()
         {
-            // villages.csv V01 (12-05 A안): wheat_basket@0,3 (왼쪽 테두리 가운데), tool_box@6,3 (잠김).
-            // start_items = A:1x2 → 첫 생산기에서 가장 가까운 빈칸 (거리 1, 위 줄→왼쪽 순) = (0,2), (1,3).
+            // 12-10 가십하버식 초반: 밀 바구니 조각 (0,3)·(1,3), tool_box@6,3 (잠김).
+            // start_items = A:1x2 → 잠긴 칸을 다 정한 뒤 첫 조각에서 가장 가까운 빈칸 = (2,3), (3,3).
             var board = StartVillage1(out _);
-            Assert.AreEqual("wheat_basket", board.Get(V(0, 3))?.GenId);
-            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(0, 2))?.Item);
-            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(1, 3))?.Item);
+            Assert.IsTrue(board.Get(V(0, 3))?.IsFragment ?? false);
+            Assert.IsTrue(board.Get(V(1, 3))?.IsFragment ?? false);
+            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(2, 3))?.Item);
+            Assert.AreEqual(new ItemRef("A", 1), board.Get(V(3, 3))?.Item);
         }
 
         [Test]
@@ -150,18 +152,18 @@ namespace CatMergeTown.Tests
         public void Drop_OnEmptyCell_Moves()
         {
             var board = StartVillage1(out _);
-            var wheat = board.Get(V(0, 2));
-            Assert.AreEqual(BoardMoveResult.Moved, board.Drop(V(0, 2), V(3, 2)));
+            var wheat = board.Get(V(2, 3));
+            Assert.AreEqual(BoardMoveResult.Moved, board.Drop(V(2, 3), V(3, 2)));
             Assert.AreSame(wheat, board.Get(V(3, 2)));
-            Assert.IsTrue(board.IsEmpty(V(0, 2)));
-            Assert.AreEqual(21, board.EmptyCount); // 49 - 조각 4 - 잠긴 칸 24 (12-10 테두리 잔해 링)
+            Assert.IsTrue(board.IsEmpty(V(2, 3)));
+            Assert.AreEqual(4, board.EmptyCount); // 49 - 조각 5 - 잠긴 칸 40 (12-10 가십하버식 초반)
         }
 
         [Test]
         public void Drop_OnOtherPiece_Swaps()
         {
             var board = StartVillage1(out _);
-            board.Drop(V(0, 2), V(3, 2));
+            board.Drop(V(2, 3), V(3, 2));
             var a = board.Get(V(3, 2));
             var basket = board.Get(V(0, 3));
             Assert.AreEqual(BoardMoveResult.Swapped, board.Drop(V(3, 2), V(0, 3)));
@@ -188,7 +190,7 @@ namespace CatMergeTown.Tests
             var board = StartVillage1(out _);
             int n = 0;
             board.Changed += () => n++;
-            board.Drop(V(0, 2), V(6, 2)); // (6,1) 은 잠긴 칸, (6,3) 은 공구 상자 (12-05 A안)
+            board.Drop(V(2, 3), V(4, 3)); // 12-10: 가운데 줄 빈칸
             Assert.AreEqual(1, n);
         }
 
@@ -198,17 +200,17 @@ namespace CatMergeTown.Tests
         public void Drop_OutsideBoard_Returns()
         {
             var board = StartVillage1(out _);
-            var wheat = board.Get(V(0, 2));
+            var wheat = board.Get(V(2, 3));
             int changed = 0;
             board.Changed += () => changed++;
 
-            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 2), (Vector2Int?)null));
-            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 2), V(-1, 0)));
-            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 2), V(7, 0)));
-            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 2), V(0, 7)));
-            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(0, 2), V(0, 2)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(2, 3), (Vector2Int?)null));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(2, 3), V(-1, 0)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(2, 3), V(7, 0)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(2, 3), V(0, 7)));
+            Assert.AreEqual(BoardMoveResult.Returned, board.Drop(V(2, 3), V(2, 3)));
 
-            Assert.AreSame(wheat, board.Get(V(0, 2)));
+            Assert.AreSame(wheat, board.Get(V(2, 3)));
             Assert.AreEqual(0, changed);
         }
 
@@ -225,7 +227,7 @@ namespace CatMergeTown.Tests
         public void NoLockedCells_EveryEmptyCellAcceptsAPiece()
         {
             var board = StartVillage1(out _);
-            var start = V(0, 2);
+            var start = V(2, 3);
             var piece = board.Get(start);
             int visited = 0;
             foreach (var cell in board.AllCells().Where(board.IsEmpty).ToList())
@@ -234,8 +236,8 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(BoardMoveResult.Moved, board.Drop(from, cell), $"{cell} 에 놓을 수 없다");
                 visited++;
             }
-            Assert.AreEqual(21, visited, "열린 빈칸 21개 모두 사용 가능해야 한다 (테두리 잔해 링·구역·회색 칸 24칸은 잠김)");
-            Assert.AreEqual(21, board.EmptyCount); // 49 - 조각 4 - 잠긴 칸 24 (12-10 테두리 잔해 링)
+            Assert.AreEqual(4, visited, "열린 빈칸 4개 모두 사용 가능해야 한다 (안개·구역·회색 칸 40칸은 잠김)");
+            Assert.AreEqual(4, board.EmptyCount); // 49 - 조각 5 - 잠긴 칸 40 (12-10 가십하버식 초반)
         }
 
         // ───────── 보조: 가장 가까운 빈칸, 화면 좌표 변환 ─────────
@@ -290,7 +292,7 @@ namespace CatMergeTown.Tests
             var db = Load();
             var view = CreateView(BoardSetup.CreateStartBoard(db, new List<DataIssue>()), db);
             Assert.AreEqual(49, view.CellImages.Count);
-            Assert.AreEqual(4, view.PieceViews.Count);
+            Assert.AreEqual(5, view.PieceViews.Count);
         }
 
         [Test]
@@ -300,13 +302,13 @@ namespace CatMergeTown.Tests
             var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
             var view = CreateView(model, db);
             var layout = view.Layout;
-            var wheat = model.Get(V(0, 2));
+            var wheat = model.Get(V(2, 3));
             var wheatRt = (RectTransform)view.PieceViews[wheat.Id].transform;
 
             // 보드 밖 → 원래 칸 위치로
             wheatRt.anchoredPosition = new Vector2(5000f, 5000f);
             Assert.AreEqual(BoardMoveResult.Returned, view.DropPiece(wheat, new Vector2(5000f, 5000f)));
-            Assert.AreEqual(layout.CellCenter(V(0, 2)), wheatRt.anchoredPosition);
+            Assert.AreEqual(layout.CellCenter(V(2, 3)), wheatRt.anchoredPosition);
             Assert.AreEqual(BoardMoveResult.Returned, view.DropPiece(wheat, null));
 
             // 빈칸 (0,0) → 이동, 표시도 그 칸으로
@@ -327,14 +329,14 @@ namespace CatMergeTown.Tests
             var db = Load();
             var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
             var view = CreateView(model, db);
-            var wheat = model.Get(V(0, 2));
+            var wheat = model.Get(V(2, 3));
             var oldView = view.PieceViews[wheat.Id];
             new GameObject("Badge", typeof(RectTransform)).transform.SetParent(oldView.transform, false); // 다른 화면이 붙인 표시
             oldView.transform.localScale = Vector3.one * 1.4f;
 
             // 지우면 뷰는 꺼져서 풀로 (붙어 있던 표시는 지워짐)
-            model.Remove(V(0, 2));
-            Assert.AreEqual(3, view.PieceViews.Count);
+            model.Remove(V(2, 3));
+            Assert.AreEqual(4, view.PieceViews.Count);
             Assert.AreEqual(1, view.PooledPieceCount);
             Assert.IsFalse(oldView.gameObject.activeSelf);
             Assert.IsNull(oldView.Piece);
@@ -356,11 +358,11 @@ namespace CatMergeTown.Tests
         {
             var db = Load();
             var view = CreateView(BoardSetup.CreateStartBoard(db, new List<DataIssue>()), db);
-            Assert.AreEqual(4, view.PieceViews.Count);
+            Assert.AreEqual(5, view.PieceViews.Count);
 
             view.Bind(db, BoardSetup.CreateStartBoard(db, new List<DataIssue>()));
-            Assert.AreEqual(4, view.PieceViews.Count);
-            Assert.AreEqual(0, view.PooledPieceCount, "새 보드 조각 4개가 풀의 뷰 4개를 그대로 다시 쓴다");
+            Assert.AreEqual(5, view.PieceViews.Count);
+            Assert.AreEqual(0, view.PooledPieceCount, "새 보드 조각 5개가 풀의 뷰 5개를 그대로 다시 쓴다");
             foreach (var pv in view.PieceViews.Values) Assert.IsTrue(pv.gameObject.activeSelf);
         }
     }

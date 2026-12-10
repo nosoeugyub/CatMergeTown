@@ -102,7 +102,7 @@ namespace CatMergeTown.Hud
             {
                 var pieceView = kv.Value;
                 if (pieceView == null || pieceView.Piece == null || !pieceView.Piece.IsGenerator) continue;
-                if (pieceView.Piece.IsTempGenerator) continue; // 소멸형 생산기는 LevelExtrasView 가 남은 횟수를 그린다
+                if (pieceView.Piece.IsTempGenerator || pieceView.Piece.IsFragment) continue; // 12-10 조각은 상태 띠 없음 // 소멸형 생산기는 LevelExtrasView 가 남은 횟수를 그린다
                 alive.Add(kv.Key);
                 if (!_badges.TryGetValue(kv.Key, out var badge) || badge.Root == null)
                 {

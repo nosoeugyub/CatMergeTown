@@ -253,6 +253,9 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>12-10: 아직 열리지 않은 숨긴 아이템 수.</summary>
+        /// <summary>안개 칸 속 아이템을 없앤다 (12-10, 디버그·테스트용). 없었으면 false.</summary>
+        public bool Unhide(Vector2Int cell) => InBounds(cell) && _hidden.Remove(Index(cell));
+
         public int HiddenCount => _hidden.Count;
 
         /// <summary>안개 칸 속 아이템이면 그 아이템.</summary>
@@ -417,6 +420,21 @@ namespace CatMergeTown.Board
 
             int fi = Index(from), ti = Index(to);
             var target = _cells[ti];
+
+            // 12-10 생산기 조각 2개 → 생산기 (가십하버식 첫 생산기 조립). 옆 안개 칸도 머지처럼 열린다.
+            if (BoardPiece.AreMatchingFragments(piece, target))
+            {
+                var gen = BoardPiece.CreateGenerator(piece.GenId);
+                gen.Id = _nextId++;
+                _cells[fi] = null;
+                _cells[ti] = gen;
+                var openedByAssembly = OpenFogAround(to, out var thinnedByAssembly);
+                Merged?.Invoke(new MergeEvent(from, to, piece, target, gen));
+                foreach (var n in openedByAssembly) CellUnlocked?.Invoke(n);
+                foreach (var n in thinnedByAssembly) FogThinned?.Invoke(n);
+                Changed?.Invoke();
+                return BoardMoveResult.Merged;
+            }
 
             if (target != null && MergeRules != null && MergeRules.CanMerge(piece, target, out var next))
             {

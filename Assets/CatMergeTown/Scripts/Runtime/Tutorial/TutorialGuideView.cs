@@ -356,7 +356,10 @@ namespace CatMergeTown.Tutorial
             {
                 case TutorialStep.OrderIntro: return OrderCard(false);
                 case TutorialStep.Deliver: return OrderCard(true);
-                case TutorialStep.TapGenerator: return PieceView(p => p.IsGenerator && p.GenId == Script.generatorId);
+                case TutorialStep.TapGenerator:
+                    return _flow != null && _flow.NeedsAssembly
+                        ? PieceView(p => p.IsFragment && p.GenId == Script.generatorId) // 12-10 조각 조립 안내
+                        : PieceView(p => p.IsGenerator && !p.IsFragment && p.GenId == Script.generatorId);
                 case TutorialStep.Merge: return PieceView(p => p.IsItem && p.Item.Tier == 1);
                 case TutorialStep.RestoreFx:
                     return controller.Hud != null && controller.Hud.GoldText != null
