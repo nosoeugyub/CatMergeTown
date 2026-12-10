@@ -183,6 +183,19 @@ namespace CatMergeTown.Editor
 
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
 
+            // 12-10: 환경 변수 CMT_CAPTURE_INVENTORY=1 이면 선반형 인벤토리를 열고 아이템 몇 개를 넣은 채 찍는다 (모양 확인용)
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_INVENTORY") == "1")
+            {
+                var panel = UnityEngine.Object.FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
+                if (panel != null && panel.Inventory != null)
+                {
+                    panel.BuildUi();
+                    foreach (var item in new[] { "A:1", "A:2", "B:3" })
+                        if (ItemRef.TryParse(item, out var r)) panel.Inventory.TryAdd(BoardPiece.CreateItem(r));
+                    panel.Open();
+                }
+            }
+
             var src = Camera.main;
             var go = new GameObject("T048_CaptureCamera");
             _cam = go.AddComponent<Camera>();

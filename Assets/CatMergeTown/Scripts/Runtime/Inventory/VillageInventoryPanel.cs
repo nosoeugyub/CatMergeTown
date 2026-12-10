@@ -12,8 +12,11 @@ namespace CatMergeTown.Inventory
     /// 마을 인벤토리 화면 (M9). 이 RectTransform 안에 칸 줄 + 동작 버튼 줄을 런타임에 만들고,
     /// 버리기 확인 팝업은 최상위 Canvas 아래에 만든다.
     ///
-    /// 조작
-    /// - 보드 조각을 인벤토리 칸 줄 위로 드래그 → 보관 (생산기·가득 참이면 원래 칸으로 돌아가고 안내)
+    /// 12-10 테스트 피드백: 인벤토리를 선반형 팝업으로 바꿨다 (화면 가운데, 뒤 딤드, 선반마다 4칸).
+    /// - 보드 조각을 하단 [인벤토리] 아이콘에 끌어 놓으면 보관 (생산기·가득 참이면 원래 칸으로 돌아가고 토스트)
+    /// - 팝업에서 아이템을 누르면 보드 가운데에서 가장 가까운 빈칸으로 꺼낸다. 보드가 꽉 차면 토스트 "보드가 꽉 찼어요"
+    ///
+    /// 예전 조작 (코드는 남아 있다)
     /// - 인벤토리 칸을 보드 빈칸으로 드래그 → 그 칸으로 꺼내기
     /// - 조각/칸을 탭 → 선택. 선택에 따라 [보관] [꺼내기] [버리기] 버튼이 나타난다.
     ///   [버리기] 는 생산기가 아닌 아이템에만 나타나고, 확인 팝업에서 [버리기] 를 눌러야 사라진다.
@@ -63,6 +66,31 @@ namespace CatMergeTown.Inventory
 
         private RectTransform _slotsRoot;
         private Button _closeButton;
+
+        // 12-10 선반형 팝업
+        public const string ShelfPopupName = "InventoryShelfPopup";
+        public const string ShelfBackName = "ShelfBack";
+        public const string ShelfBoardName = "ShelfBoard";
+        public const int ShelfColumns = 4;
+        public const int MinShelfRows = 4;
+        public const int ShelfSortingOrder = 70;
+        /// <summary>팝업에서 아이템을 눌렀는데 보드가 꽉 찼을 때 토스트 (12-10, 사용자 문구).</summary>
+        public const string BoardFullToast = "보드가 꽉 찼어요";
+        public const string ShelfHint = "아이템을 누르면 보드로 꺼내요";
+        private GameObject _shelfPopup;
+        private RectTransform _shelfBox;
+        private readonly List<GameObject> _shelfBoards = new List<GameObject>();
+        [SerializeField] private Color shelfBackColor = new Color(0.93f, 0.84f, 0.68f);
+        [SerializeField] private Color shelfBoardColor = new Color(0.66f, 0.45f, 0.27f);
+
+        /// <summary>선반형 인벤토리 팝업 (열려 있을 때만 켜진다).</summary>
+        public GameObject ShelfPopup => _shelfPopup;
+
+        /// <summary>마지막으로 띄운 토스트 문구 (테스트용).</summary>
+        public string LastToast { get; private set; }
+
+        /// <summary>토스트를 띄우는 곳 (보드 화면이 연결한다). 없으면 BoardGeneratorController 토스트, 그것도 없으면 패널 문구.</summary>
+        public System.Action<string> ToastHandler;
         private readonly List<Image> _slotImages = new List<Image>();
         private readonly List<RectTransform> _slotContents = new List<RectTransform>();
         private Button _storeButton, _takeOutButton, _discardButton;
@@ -116,7 +144,13 @@ namespace CatMergeTown.Inventory
         /// <summary>하단 바 버튼 틀 그림 (그 사이 미션 칩도 같은 틀을 쓴다).</summary>
         public Sprite SlotSprite => slotSprite;
 
-        public void Open() { IsOpen = true; RefreshUi(); }
+        public void Open()
+        {
+            IsOpen = true;
+            Actions?.ClearSelection();
+            if (_shelfPopup != null) _shelfPopup.transform.SetAsLastSibling();
+            RefreshUi();
+        }
 
         /// <summary>하단 바 [인벤토리]: 닫혀 있으면 열고, 열려 있으면 닫는다 (12-08).</summary>
         public void Toggle()
@@ -198,7 +232,7 @@ namespace CatMergeTown.Inventory
         private void SyncBottomBarRect()
         {
             var rt = (RectTransform)transform;
-            float lift = IsOpen || (Actions != null && Actions.IsConfirmingDiscard) ? rt.rect.height + OpenLiftGap : 0f;
+            float lift = 0f; // 12-10: 인벤토리는 화면 가운데 팝업 → 하단 바를 띄우지 않는다
             var off = new Vector2(0f, lift);
             if (rt.offsetMin != off || rt.offsetMax != off)
             {
@@ -360,12 +394,32 @@ namespace CatMergeTown.Inventory
 
         internal bool HasItemAt(int index) => Inventory != null && Inventory.Get(index) != null;
 
-        internal void OnSlotClicked(int index)
+        /// <summary>12-10: 선반의 아이템을 누르면 보드 가운데에서 가장 가까운 빈칸으로 꺼낸다. 보드가 꽉 차면 토스트.</summary>
+        public void OnSlotClicked(int index)
         {
-            if (Actions == null) return;
+            if (Actions == null || Inventory == null || Inventory.Get(index) == null) return;
             HideMessage();
-            var piece = Inventory.Get(index);
-            Actions.Select(piece == null || Actions.Selected == piece ? null : piece);
+            var result = InventoryTransfer.InventoryToNearestEmpty(Inventory, index, Actions.Board, BoardSetup.CenterCell(Actions.Board));
+            if (result == TransferResult.BoardFull) Toast(BoardFullToast);
+            else ShowResult(result);
+            Actions.ClearSelection();
+            RefreshUi();
+        }
+
+        /// <summary>토스트 (보드 화면 토스트가 있으면 그쪽, 없으면 패널 문구).</summary>
+        public void Toast(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            LastToast = message;
+            if (ToastHandler != null) { ToastHandler(message); return; }
+            var gens = Application.isPlaying ? FindObjectOfType<CatMergeTown.Generators.BoardGeneratorController>() : null;
+            if (gens != null) { gens.ShowNotice(message); return; }
+            if (_messageText != null)
+            {
+                _messageText.text = message;
+                _messageText.gameObject.SetActive(true);
+                _messageText.transform.parent.gameObject.SetActive(true);
+            }
         }
 
         internal void OnSlotDropped(int index, Vector2 screen, Camera cam)
@@ -394,8 +448,7 @@ namespace CatMergeTown.Inventory
                 Actions.ClearSelection();
                 if (overButton && _inventoryButton != null) UiTween.Punch(_inventoryButton, 0.2f, 0.25f); // 쏙 들어갔다
             }
-            else if (overButton && !_shown) Open(); // 가득 참·생산기 안내는 패널 안에 나오므로 열어서 보여 준다
-            return true;
+            return true; // 12-10: 가득 참·생산기 안내는 토스트로 (ShowResult)
         }
 
         private void OnStoreClicked()
@@ -434,12 +487,7 @@ namespace CatMergeTown.Inventory
                 case TransferResult.CellNotEmpty: msg = cellNotEmptyMessage; break;
             }
             if (msg == null) HideMessage();
-            else if (_messageText != null)
-            {
-                _messageText.text = msg;
-                _messageText.gameObject.SetActive(true);
-                _messageText.transform.parent.gameObject.SetActive(true);
-            }
+            else Toast(msg);
         }
 
         private void HideMessage()
@@ -454,14 +502,8 @@ namespace CatMergeTown.Inventory
         {
             if (_slotsRoot != null) return;
 
-            var bg = CmtImage.CreateSlicedImage(gameObject, panelSprite, panelColor);
-            bg.raycastTarget = false;
-
-            // 패널이 화면 맨 아래 낮은 띠(높이 약 9%)라서 버튼 줄을 안에 두면 잘린다 (플레이테스트).
-            // 슬롯은 패널 높이를 다 쓰고, 꺼내기·버리기 줄은 패널 바로 위에 떠 있는 띠로 둔다.
-            _slotsRoot = NewRect("Slots", transform, new Vector2(0.02f, 0.06f), new Vector2(0.84f, 0.94f));
-            _closeButton = NewButton(transform, "CloseButton", closeLabel, buttonSprite, buttonColor,
-                new Vector2(0.86f, 0.12f), new Vector2(0.98f, 0.88f), Close);
+            // 12-10: 패널(하단 띠)은 바탕 없이 두고, 칸은 화면 가운데 선반형 팝업 안에 만든다.
+            BuildShelfPopup();
 
             var actions = NewRect("Actions", transform, new Vector2(0.02f, 1.04f), new Vector2(0.98f, 1.9f));
             CmtImage.CreateSlicedImage(actions.gameObject, panelSprite, panelColor).raycastTarget = false; // 떠 있는 버튼 줄 바탕
@@ -474,6 +516,44 @@ namespace CatMergeTown.Inventory
 
             BuildPopup();
             RefreshUi();
+        }
+
+        /// <summary>
+        /// 12-10 선반형 인벤토리 팝업: 뒤 딤드(누르면 닫힘) + 가운데 상자(제목·닫기) + 선반 바탕 + 선반 판자마다 4칸.
+        /// 선반 그림이 나오기 전까지는 단색 바탕·판자로 그린다.
+        /// </summary>
+        private void BuildShelfPopup()
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            Transform parent = canvas != null ? canvas.rootCanvas.transform : transform;
+            var dim = NewRect(ShelfPopupName, parent, Vector2.zero, Vector2.one);
+            var dimImg = CmtImage.CreateSolidImage(dim, dimColor);
+            var dimButton = dim.gameObject.AddComponent<Button>();
+            dimButton.targetGraphic = dimImg;
+            dimButton.transition = Selectable.Transition.None;
+            dimButton.onClick.AddListener(Close);
+            _shelfPopup = dim.gameObject;
+            // 튜토리얼 안내·생산기 토스트 위에 뜨도록 자기 캔버스 순서를 둔다 (증강 60 · 팝업 70 과 같은 층)
+            var popupCanvas = dim.gameObject.AddComponent<Canvas>();
+            popupCanvas.overrideSorting = true;
+            popupCanvas.sortingOrder = ShelfSortingOrder;
+            dim.gameObject.AddComponent<GraphicRaycaster>();
+
+            _shelfBox = NewRect("Box", dim, new Vector2(0.05f, 0.17f), new Vector2(0.95f, 0.83f));
+            CmtImage.CreateSlicedImage(_shelfBox, popupSprite != null ? popupSprite : panelSprite, panelColor); // 상자가 딤드 탭을 막는다
+            var title = NewText(_shelfBox, "Title", inventoryLabel, new Vector2(0.2f, 0.9f), new Vector2(0.8f, 0.98f));
+            title.fontStyle = FontStyles.Bold;
+            title.alignment = TextAlignmentOptions.Center;
+            _closeButton = NewButton(_shelfBox, "CloseButton", "X", buttonSprite, buttonColor,
+                new Vector2(0.86f, 0.9f), new Vector2(0.97f, 0.98f), Close);
+
+            var back = NewRect(ShelfBackName, _shelfBox, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.88f));
+            CmtImage.CreateSolidImage(back, shelfBackColor).raycastTarget = false;
+            _slotsRoot = NewRect("Slots", back, Vector2.zero, Vector2.one);
+
+            var hint = NewText(_shelfBox, "Hint", ShelfHint, new Vector2(0.06f, 0.02f), new Vector2(0.94f, 0.09f));
+            hint.alignment = TextAlignmentOptions.Center;
+            _shelfPopup.SetActive(false);
         }
 
         private void BuildPopup()
@@ -497,16 +577,32 @@ namespace CatMergeTown.Inventory
             int capacity = Inventory != null ? Inventory.Capacity : 0;
             if (_slotImages.Count == capacity) return;
             foreach (var img in _slotImages) if (img != null) DestroySafe(img.gameObject);
+            foreach (var b in _shelfBoards) if (b != null) DestroySafe(b);
             _slotImages.Clear();
             _slotContents.Clear();
+            _shelfBoards.Clear();
 
+            // 12-10 선반: 줄마다 판자 1개 + 칸 4개 (칸이 적어도 선반은 4줄 — 빈 선반이 "더 넣을 수 있다"를 보여 준다)
+            int rows = Mathf.Max(MinShelfRows, Mathf.CeilToInt(capacity / (float)ShelfColumns));
+            float rowH = 1f / rows;
+            for (int r = 0; r < rows; r++)
+            {
+                float top = 1f - r * rowH;
+                var plank = NewRect(ShelfBoardName, _slotsRoot, new Vector2(0f, top - rowH), new Vector2(1f, top - rowH * 0.86f));
+                CmtImage.CreateSolidImage(plank, shelfBoardColor).raycastTarget = false;
+                var edge = NewRect(ShelfBoardName, plank, new Vector2(0f, 0.7f), Vector2.one); // 판자 윗면 (밝게)
+                CmtImage.CreateSolidImage(edge, Color.Lerp(shelfBoardColor, Color.white, 0.35f)).raycastTarget = false;
+                _shelfBoards.Add(plank.gameObject);
+            }
             for (int i = 0; i < capacity; i++)
             {
-                float w = 1f / capacity;
-                var slot = NewRect($"Slot_{i}", _slotsRoot, new Vector2(i * w, 0f), new Vector2((i + 1) * w, 1f));
-                slot.offsetMin = new Vector2(6f, 0f);
-                slot.offsetMax = new Vector2(-6f, 0f);
-                var img = CmtImage.CreateSlicedImage(slot, slotSprite, slotColor); // 칸 배경 = 입력 받는 곳
+                int r = i / ShelfColumns, c = i % ShelfColumns;
+                float top = 1f - r * rowH;
+                float w = 1f / ShelfColumns;
+                var slot = NewRect($"Slot_{i}", _slotsRoot, new Vector2(c * w, top - rowH * 0.86f), new Vector2((c + 1) * w, top - rowH * 0.08f));
+                slot.offsetMin = new Vector2(10f, 0f);
+                slot.offsetMax = new Vector2(-10f, 0f);
+                var img = CmtImage.CreateSolidImage(slot, Color.clear); // 12-10: 칸 틀 없이 선반 위에 놓인 모양 (투명 = 입력 받는 곳)
                 var content = NewRect("Content", slot, Vector2.zero, Vector2.one);
                 CmtImage.CreateIconImage(content).raycastTarget = false; // 아이콘: RefreshUi 에서 채운다
                 var label = NewText(content, "Label", "", Vector2.zero, Vector2.one);
@@ -522,6 +618,7 @@ namespace CatMergeTown.Inventory
         {
             if (_slotsRoot == null) return;
             RebuildSlotsIfNeeded();
+            if (_shelfPopup != null && _shelfPopup.activeSelf != IsOpen) _shelfPopup.SetActive(IsOpen);
 
             var selected = Actions?.Selected;
             for (int i = 0; i < _slotImages.Count; i++)
@@ -529,7 +626,7 @@ namespace CatMergeTown.Inventory
                 var piece = Inventory.Get(i);
                 bool isSelected = piece != null && piece == selected;
                 // 칸 그림이 있으면 흰색(원본), 선택하면 선택 색을 곱한다. 그림이 없으면 색 칸.
-                _slotImages[i].color = isSelected ? selectedSlotColor : slotSprite != null ? Color.white : slotColor;
+                _slotImages[i].color = isSelected ? new Color(1f, 0.8f, 0.45f, 0.45f) : Color.clear; // 12-10 선반: 칸 틀 없음
                 var content = _slotContents[i];
                 var icon = content.GetComponent<Image>();
                 var label = content.GetComponentInChildren<TMP_Text>(true);

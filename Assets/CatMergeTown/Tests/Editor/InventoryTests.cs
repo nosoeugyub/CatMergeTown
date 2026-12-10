@@ -352,6 +352,44 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(4, panel.Inventory.Capacity);
         }
 
+        // ───────── 12-10 선반형 팝업: 누르면 보드로, 보드가 꽉 차면 토스트 ─────────
+
+        [Test]
+        public void ShelfPopup_OpensAndCloses_FourPerShelf()
+        {
+            var board = NewBoard();
+            var panel = NewPanel(board, out _);
+            Assert.IsFalse(panel.ShelfPopup.activeSelf, "처음엔 닫혀 있다");
+            panel.Open();
+            Assert.IsTrue(panel.ShelfPopup.activeSelf, "[인벤토리] → 선반 팝업");
+            Assert.GreaterOrEqual(panel.ShelfPopup.GetComponentsInChildren<RectTransform>(true).Count(r => r.name == VillageInventoryPanel.ShelfBoardName),
+                VillageInventoryPanel.MinShelfRows, "선반 4줄 이상");
+            Assert.AreEqual(0f, panel.CurrentLift, "하단 바는 띄우지 않는다");
+            panel.Close();
+            Assert.IsFalse(panel.ShelfPopup.activeSelf);
+        }
+
+        [Test]
+        public void ShelfPopup_TapItem_GoesToBoard_BoardFullShowsToast()
+        {
+            var board = NewBoard();
+            var panel = NewPanel(board, out _);
+            var stored = BoardPiece.CreateItem(Flour);
+            panel.Inventory.TryAdd(stored);
+            panel.Open();
+
+            panel.OnSlotClicked(0);
+            Assert.AreEqual(0, panel.Inventory.Count, "누르면 인벤토리에서 빠진다");
+            Assert.IsTrue(board.TryFind(stored, out _), "보드로 간다");
+
+            foreach (var c in board.AllCells()) if (board.IsEmpty(c)) PlaceItem(board, c, Wheat);
+            var kept = BoardPiece.CreateItem(Flour);
+            panel.Inventory.TryAdd(kept);
+            panel.OnSlotClicked(0);
+            Assert.AreSame(kept, panel.Inventory.Get(0), "보드가 꽉 차면 인벤토리에 남는다");
+            Assert.AreEqual("보드가 꽉 찼어요", panel.LastToast);
+        }
+
         private static void ClickPopup(VillageInventoryPanel panel, string buttonName)
         {
             var button = panel.ConfirmPopup.GetComponentsInChildren<Button>(true).First(b => b.name == buttonName);
