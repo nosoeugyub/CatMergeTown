@@ -173,6 +173,15 @@ namespace CatMergeTown.Data
                     if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
                         Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
                 }
+
+                // 12-10 4-8 다음 마을 체인 예고: 체인이 불러와져 있으면 그 단계가 있어야 한다 (다음 마을 표가 아직 없으면 넘어감)
+                var previewSeen = new HashSet<Vector2Int>();
+                foreach (var p in v.PreviewFog)
+                {
+                    if (db.HasChain(p.Item.ChainId) && !db.HasItem(p.Item))
+                        Err(issues, T, v.Line, "preview_fog", $"아이템 '{p.Item.ChainId}:{p.Item.Tier}' 가 items.csv 에 없다");
+                    if (!previewSeen.Add(new Vector2Int(p.X, p.Y))) Err(issues, T, v.Line, "preview_fog", $"({p.X},{p.Y}) 이 두 번 나온다");
+                }
             }
         }
 

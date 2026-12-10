@@ -22,13 +22,21 @@ namespace CatMergeTown.Board
         public static bool NeedsApply(GameDatabase db, string villageId, GeneratorHousingState state)
         {
             var village = db?.GetVillage(villageId);
-            if (village == null || village.ThickFog.Count == 0 || state == null) return false;
+            if (village == null || (village.ThickFog.Count == 0 && village.PreviewFog.Count == 0) || state == null) return false;
             return state.thickFogVillages == null || !state.thickFogVillages.Contains(villageId);
         }
 
-        /// <summary>깐 칸 수. 깔 것이 없거나 이미 깐 마을이면 0.</summary>
-        public static int Apply(BoardModel board, GameDatabase db, string villageId, GeneratorHousingState state)
+        /// <summary>깐 짙은 안개 칸 수. 깔 것이 없거나 이미 깐 마을이면 0.</summary>
+        public static int Apply(BoardModel board, GameDatabase db, string villageId, GeneratorHousingState state) =>
+            Apply(board, db, villageId, state, out _);
+
+        /// <summary>
+        /// 짙은 안개를 깔고(돌려주는 값), 다음 마을 체인 예고 아이템을 안개 칸 속에 숨긴다 (previewPlaced, 12-10 4-8).
+        /// 둘 다 빈칸이 MinFreeCells 개 아래로 줄어들면 멈춘다.
+        /// </summary>
+        public static int Apply(BoardModel board, GameDatabase db, string villageId, GeneratorHousingState state, out int previewPlaced)
         {
+            previewPlaced = 0;
             if (board == null || !NeedsApply(db, villageId, state)) return 0;
             if (state.thickFogVillages == null) state.thickFogVillages = new List<string>();
             state.thickFogVillages.Add(villageId);
@@ -41,6 +49,15 @@ namespace CatMergeTown.Board
                 Vector2Int cell = origin;
                 if (!board.IsEmpty(cell) && !board.TryFindNearestEmpty(origin, out cell)) break;
                 if (board.LockThick(cell)) n++;
+            }
+            foreach (var p in db.GetVillage(villageId).PreviewFog)
+            {
+                if (!db.HasItem(p.Item)) continue; // 다음 마을 표가 아직 없음
+                if (board.EmptyCount <= MinFreeCells) break;
+                var origin = new Vector2Int(Mathf.Clamp(p.X, 0, board.Width - 1), Mathf.Clamp(p.Y, 0, board.Height - 1));
+                Vector2Int cell = origin;
+                if (!board.IsEmpty(cell) && !board.TryFindNearestEmpty(origin, out cell)) break;
+                if (board.Hide(cell, p.Item)) previewPlaced++;
             }
             return n;
         }

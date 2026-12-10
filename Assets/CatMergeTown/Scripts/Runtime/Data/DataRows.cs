@@ -195,6 +195,13 @@ namespace CatMergeTown.Data
         /// </summary>
         public List<UnityEngine.Vector2Int> ThickFog = new List<UnityEngine.Vector2Int>();
 
+        /// <summary>
+        /// 12-10 남은작업 4-8: 마을에 처음 들어갈 때 안개 칸 속에 숨겨 두는 다음 마을 체인 예고 (villages.csv preview_fog "x,y=체인:단계;…").
+        /// 가십하버 시작 보드 끝 행처럼 "다음에 뭐가 나올지" 미리 보여 준다. 칸이 차 있으면 가장 가까운 빈칸 (VillageFog).
+        /// 아직 불러오지 않은 체인(다음 마을 표가 없음)이면 건너뛴다.
+        /// </summary>
+        public List<LockKey> PreviewFog = new List<LockKey>();
+
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
     }

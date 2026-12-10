@@ -234,6 +234,11 @@ namespace CatMergeTown.Data
                         v.ThickFog.Add(new Vector2Int(fogX, fogY));
                     else AddFormatIssue(t, r, "thick_fog", $"'{token}' 는 x,y 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("preview_fog")))
+                {
+                    if (LockKey.TryParse(token, out var pk)) v.PreviewFog.Add(pk);
+                    else AddFormatIssue(t, r, "preview_fog", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+                }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);

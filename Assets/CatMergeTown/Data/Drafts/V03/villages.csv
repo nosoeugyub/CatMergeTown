@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog
-V03,special:1;special:2,들꽃 골짜기 마을,50,10,#F3E6EE;#E6D3E0,leaves,2-4,yarn;seed_pouch
+village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog,preview_fog
+V03,special:1;special:2,들꽃 골짜기 마을,50,10,#F3E6EE;#E6D3E0,leaves,2-4,yarn;seed_pouch,,"0,0=F:1;6,6=F:1"

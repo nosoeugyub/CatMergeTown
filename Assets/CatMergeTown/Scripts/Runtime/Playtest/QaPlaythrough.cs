@@ -185,6 +185,9 @@ namespace CatMergeTown.Playtest
         public int ThickFogPlaced;
         public int ThickFogOpened;
 
+        /// <summary>12-10 4-8: 마을에 들어갈 때 안개 칸 속에 숨긴 다음 마을 체인 예고 수.</summary>
+        public int PreviewFogPlaced;
+
         /// <summary>12-10 접속 세션: 이 마을을 하는 동안 나갔다 들어온 횟수, 마을을 끝낸 때의 누적 접속 번호(1부터).</summary>
         public int SessionBreaks;
         public int SessionAtEnd;
@@ -367,7 +370,7 @@ namespace CatMergeTown.Playtest
                 _board = owner.Board;
                 GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
                 var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
-                _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing);
+                _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing, out _result.PreviewFogPlaced);
                 _fogCells = _board.ThickFogCells().Where(c => !fogBefore.Contains(c)).ToList();
                 _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };

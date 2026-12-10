@@ -610,8 +610,8 @@ namespace CatMergeTown.Hud
             var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
             LastHousingResult = result;
             bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
-            int fog = VillageFog.Apply(model, db, board.VillageId, state); // 12-09 마을 10 짙은 안개 (처음 들어갈 때 한 번)
-            if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸");
+            int fog = VillageFog.Apply(model, db, board.VillageId, state, out int preview); // 12-09 마을 10 짙은 안개 + 12-10 다음 마을 예고 (처음 들어갈 때 한 번)
+            if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸, 다음 마을 예고 {preview}칸");
             if (!result.Changed && !fogNew) return;
             HousingStore.Save(state);
             if (!result.Changed) return;
