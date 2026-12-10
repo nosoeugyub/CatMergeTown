@@ -42,6 +42,9 @@ namespace CatMergeTown.Data
         /// <summary>집을 고치면 보드에 생기는 생산기 (generators.csv gen_id). 비면 없음.</summary>
         public string GenId;
 
+        /// <summary>고치면 열리는 보드 구역 (start_board.csv zone_cells 의 구역 ID, 12-10). 비면 없음.</summary>
+        public string Zone;
+
         public bool IsHouse => !string.IsNullOrEmpty(Resident);
     }
 
@@ -118,6 +121,7 @@ namespace CatMergeTown.Data
                     Name = r.Get("name").Trim(),
                     Resident = r.Get("resident").Trim(),
                     GenId = r.Get("gen_id").Trim(),
+                    Zone = (r.Get("zone") ?? "").Trim(),
                 };
                 string cost = r.Get("cost").Trim();
                 if (!int.TryParse(cost, NumberStyles.Integer, CultureInfo.InvariantCulture, out row.Cost))
@@ -150,6 +154,8 @@ namespace CatMergeTown.Data
                     foreach (var q in r.Requires)
                         if (!ids.Contains(q) || q == r.TaskId) Err(r.Line, "requires", $"없는 과제 '{q}'");
                     if (!string.IsNullOrEmpty(r.GenId) && db.GetGenerator(r.GenId) == null) Err(r.Line, "gen_id", $"없는 생산기 '{r.GenId}'");
+                    if (!string.IsNullOrEmpty(r.Zone) && db.StartBoard.GetZone(r.Zone) == null) Err(r.Line, "zone", $"start_board.csv zone_cells 에 없는 구역 '{r.Zone}'");
+                    if (!string.IsNullOrEmpty(r.Zone) && r.Role == HomeTaskRole.Unlock) Err(r.Line, "zone", "해금 건물을 고치면 마을이 끝나 열린 구역을 이 마을에서 쓸 수 없다 (앞 건물에 둔다)");
                                         // 12-06: 랜덤 주문 주민 표를 같이 읽었을 때만 본다 (표 없이 읽는 테스트는 랜덤 주문 주민을 모른다)
                     if (r.IsHouse && db.NpcOrders != null && db.GetOrders(r.VillageId).All(o => o.NpcId != r.Resident)
                         && !db.NpcOrders.InPool(r.VillageId, r.Resident))

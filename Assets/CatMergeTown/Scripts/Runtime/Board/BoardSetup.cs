@@ -14,6 +14,7 @@ namespace CatMergeTown.Board
     /// 3. locked_gen_layout → 잠긴 생산기를 그 칸에 놓는다 (섬 홈 건물을 고치면 풀린다).
     /// 4. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
     /// 5. locked_cells → 안개 칸, lock_keys → 봉인 아이템 칸 (12-05 A안 구석 상자형).
+    /// 6. zone_cells → 구역 잠금 (12-10, 섬 홈 건물을 고치면 구역째 열림).
     /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
     /// </summary>
     public static class BoardSetup
@@ -33,7 +34,21 @@ namespace CatMergeTown.Board
             Fill(board, db, start, issues);
             LockCells(board, start, issues);
             SealKeys(board, db, start, issues);
+            LockZones(board, start, issues);
             return board;
+        }
+
+        /// <summary>zone_cells 칸을 구역 잠금으로 (12-10). 조각이 있는 칸·보드 밖은 건너뛴다. 잠근 칸 수.</summary>
+        public static int LockZones(BoardModel board, StartBoardRow start, List<DataIssue> issues = null)
+        {
+            int n = 0;
+            foreach (var z in start.Zones)
+                foreach (var cell in z.Cells)
+                {
+                    if (board.LockZone(cell, z.Id)) n++;
+                    else Report(issues, start.Line, "zone_cells", $"구역 {z.Id} 칸 '{cell.x},{cell.y}' 을 잠글 수 없다 (보드 밖이거나 조각이 있거나 봉인 칸)");
+                }
+            return n;
         }
 
         /// <summary>locked_cells 칸을 안개 칸으로 잠근다 (12-05). 조각이 있는 칸·보드 밖은 건너뛴다. 잠근 수.</summary>

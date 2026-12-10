@@ -114,6 +114,30 @@ namespace CatMergeTown.Data
                         Err(issues, T, b.Line, col, $"'{p.GenId}@{p.X},{p.Y}' 가 보드({size.x}×{size.y}) 밖이다");
                 }
             CheckItemCounts(db, issues, T, b.Line, "start_items", b.StartItems);
+
+            // 12-10 구역 잠금: 보드 안, 다른 잠금·생산기 자리와 겹치지 않음, 여는 건물이 정확히 1개
+            var taken = new Dictionary<Vector2Int, string>();
+            foreach (var c in b.LockedCells) taken[c] = "locked_cells";
+            foreach (var k in b.LockKeys) taken[new Vector2Int(k.X, k.Y)] = "lock_keys";
+            foreach (var list in new[] { b.BoardLayout, b.LockedGenLayout, b.GenSpots })
+                foreach (var p in list)
+                    if (p.HasPosition) taken[new Vector2Int(p.X, p.Y)] = $"생산기 {p.GenId}";
+            foreach (var z in b.Zones)
+            {
+                foreach (var c in z.Cells)
+                {
+                    if (c.x < 0 || c.y < 0 || c.x >= size.x || c.y >= size.y)
+                        Err(issues, T, b.Line, "zone_cells", $"구역 {z.Id} 칸 ({c.x},{c.y}) 이 보드({size.x}×{size.y}) 밖이다");
+                    else if (taken.TryGetValue(c, out var what))
+                        Err(issues, T, b.Line, "zone_cells", $"구역 {z.Id} 칸 ({c.x},{c.y}) 이 {what} 와 겹친다");
+                    else taken[c] = $"구역 {z.Id}";
+                }
+                if (db.Homes != null)
+                {
+                    int openers = db.Homes.Rows.Count(r => r.Zone == z.Id);
+                    if (openers != 1) Err(issues, T, b.Line, "zone_cells", $"구역 {z.Id} 를 여는 건물(homes.csv zone)이 정확히 1개여야 한다 ({openers}개)");
+                }
+            }
         }
 
         private static void ValidateVillages(GameDatabase db, List<DataIssue> issues)

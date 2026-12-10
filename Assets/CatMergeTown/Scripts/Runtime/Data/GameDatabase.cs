@@ -277,6 +277,26 @@ namespace CatMergeTown.Data
                     b.LockedCells.Add(new Vector2Int(lx, ly));
                 else AddFormatIssue(t, r, "locked_cells", $"'{token}' 는 x,y 형식이 아니다");
             }
+            // 12-10 구역 잠금: "Z1=0,0;1,0;0,1|Z2=5,0;6,0;6,1"
+            foreach (var part in (r.Get("zone_cells") ?? "").Split('|'))
+            {
+                if (string.IsNullOrWhiteSpace(part)) continue;
+                int eq = part.IndexOf('=');
+                string id = eq > 0 ? part.Substring(0, eq).Trim() : "";
+                if (id.Length == 0) { AddFormatIssue(t, r, "zone_cells", $"'{part}' 는 구역ID=x,y;x,y 형식이 아니다"); continue; }
+                var zone = new BoardZone { Id = id };
+                foreach (var token in part.Substring(eq + 1).Split(';'))
+                {
+                    if (string.IsNullOrWhiteSpace(token)) continue;
+                    var xy = token.Split(',');
+                    if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int zx) && int.TryParse(xy[1].Trim(), out int zy))
+                        zone.Cells.Add(new Vector2Int(zx, zy));
+                    else AddFormatIssue(t, r, "zone_cells", $"구역 {id} 의 '{token}' 는 x,y 형식이 아니다");
+                }
+                if (b.GetZone(id) != null) AddFormatIssue(t, r, "zone_cells", $"구역 ID '{id}' 가 두 번 나온다");
+                else if (zone.Cells.Count == 0) AddFormatIssue(t, r, "zone_cells", $"구역 {id} 에 칸이 없다");
+                else b.Zones.Add(zone);
+            }
             StartBoard = b;
         }
 

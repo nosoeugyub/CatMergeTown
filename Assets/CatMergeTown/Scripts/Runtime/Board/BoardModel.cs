@@ -41,6 +41,9 @@ namespace CatMergeTown.Board
 
         /// <summary>12-09 마을 10 짙은 안개 칸 (index). 옆 머지 1번 → 옅은 안개(보통 안개 칸), 2번 → 열림.</summary>
         private readonly HashSet<int> _thick = new HashSet<int>();
+
+        /// <summary>12-10 구역 잠금 칸 (index → 구역 ID). 옆 머지로는 안 열리고 UnlockZone 으로만 구역째 열린다.</summary>
+        private readonly Dictionary<int, string> _zones = new Dictionary<int, string>();
         private int _nextId = 1;
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
@@ -54,6 +57,9 @@ namespace CatMergeTown.Board
 
         /// <summary>짙은 안개 칸이 옆 머지로 옅어졌다 (아직 잠김, 한 번 더 머지하면 열린다). Changed 보다 먼저 호출된다.</summary>
         public event Action<Vector2Int> FogThinned;
+
+        /// <summary>구역 잠금이 구역째 열렸다 (구역 ID, 열린 칸). 칸마다 CellUnlocked 가 먼저 불리고, Changed 보다 먼저 호출된다.</summary>
+        public event Action<string, IReadOnlyList<Vector2Int>> ZoneUnlocked;
 
         /// <summary>머지 판정. null 이면 머지하지 않고 M1 이동·자리 바꾸기만 한다.</summary>
         public MergeRules MergeRules { get; set; }
@@ -202,7 +208,7 @@ namespace CatMergeTown.Board
         /// </summary>
         public bool LockThick(Vector2Int cell)
         {
-            if (!InBounds(cell) || _cells[Index(cell)] != null || _keys.ContainsKey(Index(cell))) return false;
+            if (!InBounds(cell) || _cells[Index(cell)] != null || _keys.ContainsKey(Index(cell)) || _zones.ContainsKey(Index(cell))) return false;
             int i = Index(cell);
             if (_locked[i] && _thick.Contains(i)) return false;
             _locked[i] = true;
@@ -219,6 +225,7 @@ namespace CatMergeTown.Board
         {
             if (!InBounds(cell) || _cells[Index(cell)] != null) return false;
             _locked[Index(cell)] = true;
+            _zones.Remove(Index(cell));
             _keys[Index(cell)] = key;
             Changed?.Invoke();
             return true;
@@ -245,9 +252,70 @@ namespace CatMergeTown.Board
             _locked[Index(cell)] = false;
             _keys.Remove(Index(cell));
             _thick.Remove(Index(cell));
+            _zones.Remove(Index(cell));
             CellUnlocked?.Invoke(cell);
             Changed?.Invoke();
             return true;
+        }
+
+        // ───────── 구역 잠금 (12-10 보드 공간 성장) ─────────
+
+        /// <summary>
+        /// 칸을 구역 잠금으로 만든다. 빈칸이면 잠그고, 이미 안개 칸이면 구역 칸으로 바꾼다 (옛 저장 이전).
+        /// 보드 밖·조각이 있는 칸·봉인 아이템 칸이면 false.
+        /// </summary>
+        public bool LockZone(Vector2Int cell, string zoneId)
+        {
+            if (string.IsNullOrEmpty(zoneId) || !InBounds(cell)) return false;
+            int i = Index(cell);
+            if (_cells[i] != null || _keys.ContainsKey(i)) return false;
+            _locked[i] = true;
+            _thick.Remove(i);
+            _zones[i] = zoneId;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>구역 잠금 칸이면 그 구역 ID, 아니면 null.</summary>
+        public string ZoneOf(Vector2Int cell) =>
+            InBounds(cell) && _locked[Index(cell)] && _zones.TryGetValue(Index(cell), out var id) ? id : null;
+
+        /// <summary>아직 잠긴 칸이 남은 구역인가.</summary>
+        public bool IsZoneLocked(string zoneId)
+        {
+            foreach (var kv in _zones)
+                if (kv.Value == zoneId && _locked[kv.Key]) return true;
+            return false;
+        }
+
+        /// <summary>구역 잠금 칸 (저장용).</summary>
+        public IEnumerable<KeyValuePair<Vector2Int, string>> ZoneCells()
+        {
+            foreach (var kv in _zones)
+                if (_locked[kv.Key]) yield return new KeyValuePair<Vector2Int, string>(new Vector2Int(kv.Key % Width, kv.Key / Width), kv.Value);
+        }
+
+        /// <summary>구역을 통째로 연다 (섬 홈 건물을 고쳤을 때). 연 칸 목록 (이미 열렸거나 없는 구역이면 빈 목록).</summary>
+        public List<Vector2Int> UnlockZone(string zoneId)
+        {
+            var opened = new List<Vector2Int>();
+            if (string.IsNullOrEmpty(zoneId)) return opened;
+            var indices = new List<int>();
+            foreach (var kv in _zones)
+                if (kv.Value == zoneId) indices.Add(kv.Key);
+            indices.Sort();
+            foreach (int i in indices)
+            {
+                _zones.Remove(i);
+                if (!_locked[i]) continue;
+                _locked[i] = false;
+                opened.Add(new Vector2Int(i % Width, i / Width));
+            }
+            if (opened.Count == 0) return opened;
+            foreach (var c in opened) CellUnlocked?.Invoke(c);
+            ZoneUnlocked?.Invoke(zoneId, opened);
+            Changed?.Invoke();
+            return opened;
         }
 
         private static readonly Vector2Int[] Neighbors = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
@@ -316,7 +384,7 @@ namespace CatMergeTown.Board
             foreach (var d in diagonal ? Neighbors8 : Neighbors)
             {
                 var n = at + d;
-                if (!IsLocked(n) || _keys.ContainsKey(Index(n))) continue;
+                if (!IsLocked(n) || _keys.ContainsKey(Index(n)) || _zones.ContainsKey(Index(n))) continue; // 봉인·구역 칸은 옆 머지로 안 열림
                 if (_thick.Remove(Index(n))) { thinned.Add(n); continue; }
                 _locked[Index(n)] = false;
                 opened.Add(n);

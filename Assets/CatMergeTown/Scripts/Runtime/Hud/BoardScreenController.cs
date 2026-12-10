@@ -332,6 +332,7 @@ namespace CatMergeTown.Hud
             if (!_villageProgress.TryEnter(board.VillageId))
                 Debug.LogWarning($"[CatMergeTown] 해금되지 않은 마을 {board.VillageId} 을 직접 시작했다 (디버그·테스트용)");
             ApplyGeneratorHousing(db, model);
+            BoardZones.SyncWithHomes(db, model, HomeProgress.DoneForBoard); // 12-10: 이미 고친 건물의 보드 구역을 연다
             Completion = new VillageCompletionService(_villageProgress, Gold, energy);
 
             // 증강(M7): 마을마다 새로 만든다. 선택 화면(AugmentSelectionView, T-016)은 AugmentSelectionRequested 로 연결된다.
@@ -440,6 +441,7 @@ namespace CatMergeTown.Hud
                 CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceAugmentHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
+            if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.Model.UnlockZone(row.Zone); // 12-10: 고치면 보드가 넓어진다
             if (Orders.Progress.Refill() > 0) SaveOrders();
         }
 

@@ -42,11 +42,13 @@ namespace CatMergeTown.Tests
         {
             // 12-05 A안 구석 상자형 (머지 맨션 이벤트 보드 참고): 네 구석에 안개 칸, 구석 안쪽에 회색 아이템 칸.
             // 12-06: 보드는 게임 전체 1개 — 잠긴 칸은 처음 시작 보드(start_board.csv)에만 있다.
-            Assert.AreEqual(10, _db.StartBoard.LockedCells.Count);
+            // 12-10: 위쪽 구석 6칸은 구역 잠금(Z1·Z2), 안개 칸은 아래 구석 4칸 — 잠긴 칸 수·위치는 그대로
+            Assert.AreEqual(4, _db.StartBoard.LockedCells.Count);
+            Assert.AreEqual(6, _db.StartBoard.Zones.Sum(z => z.Cells.Count));
             var board = BoardSetup.CreateStartBoard(_db);
             Assert.AreEqual(7, board.Width);
             Assert.AreEqual(7, board.Height);
-            Assert.AreEqual(14, board.LockedCount, "안개 10 + 회색 아이템 4");
+            Assert.AreEqual(14, board.LockedCount, "구역 6 + 안개 4 + 회색 아이템 4");
             Assert.IsTrue(board.LockedCells().All(c => (c.x <= 1 || c.x >= 5) && (c.y <= 1 || c.y >= 5)), "네 구석에만");
             Assert.IsFalse(Enumerable.Range(0, 7).Any(x => board.IsLocked(V(x, 3))) || Enumerable.Range(0, 7).Any(y => board.IsLocked(V(3, y))), "가운데 십자는 열려 있다");
             Assert.IsFalse(board.Pieces().Any(p => board.IsLocked(p.Key)), "생산기·시작 아이템은 열린 칸에");
@@ -130,7 +132,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(sealedCells.All(kv => dirs.Any(d => board.IsLocked(kv.Key + d) && !board.TryGetKey(kv.Key + d, out _))),
                 "회색 아이템 칸을 열면 붙어 있는 구석 안개 칸도 열린다");
             Assert.IsTrue(sealedCells.All(kv => kv.Value.ChainId == chain && kv.Value.Tier <= 3), "처음 체인(밀) 1~3단계");
-            Assert.AreEqual(14, board.LockedCount, "나머지 10칸은 안개 칸");
+            Assert.AreEqual(14, board.LockedCount, "나머지 10칸은 안개 칸 4 + 구역 칸 6 (12-10)");
         }
 
         [Test]
@@ -173,7 +175,12 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(board.TryPlace(BoardPiece.CreateItem(kv.Value), empty));
                 Assert.AreEqual(BoardMoveResult.Merged, board.Drop(empty, kv.Key), $"{kv.Key} 봉인 칸 열기");
             }
-            Assert.AreEqual(0, board.LockedCount, "봉인 칸 4개를 열면 모서리 칸까지 전부 열린다");
+            // 12-10: 위쪽 구석은 구역 잠금이라 봉인 칸을 열어도 남는다 (섬 홈 건물을 고쳐야 열림)
+            Assert.AreEqual(6, board.LockedCount, "아래 구석 안개 칸은 다 열리고 구역 칸 6개만 남는다");
+            Assert.IsTrue(board.LockedCells().All(c => board.ZoneOf(c) != null));
+            board.UnlockZone("Z1");
+            board.UnlockZone("Z2");
+            Assert.AreEqual(0, board.LockedCount);
         }
 
         [Test]

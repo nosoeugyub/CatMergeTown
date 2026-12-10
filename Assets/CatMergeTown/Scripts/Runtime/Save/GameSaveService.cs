@@ -194,6 +194,8 @@ namespace CatMergeTown.Save
                     hasLocks = old.hasLocks,
                     lockedCells = old.lockedCells,
                     lockKeys = old.lockKeys,
+                    hasZones = old.hasZones, // 12-10 구역 잠금도 보드와 함께 이어 간다
+                    zoneCells = old.zoneCells,
                     hasGenerators = old.hasGenerators,
                     generators = old.generators,
                     hasInventory = old.hasInventory,
@@ -270,6 +272,9 @@ namespace CatMergeTown.Save
             foreach (var kv in board.SealedCells()) v.lockKeys.Add($"{kv.Key.y * board.Width + kv.Key.x}={kv.Value.ChainId}:{kv.Value.Tier}");
             v.thickFogCells = new List<int>();
             foreach (var c in board.ThickFogCells()) v.thickFogCells.Add(c.y * board.Width + c.x);
+            v.hasZones = true;
+            v.zoneCells = new List<string>();
+            foreach (var kv in board.ZoneCells()) v.zoneCells.Add($"{kv.Key.y * board.Width + kv.Key.x}={kv.Value}");
             IsDirty = true;
         }
 
@@ -335,6 +340,18 @@ namespace CatMergeTown.Save
                         var cell = new Vector2Int(i % size.x, i / size.x);
                         if (board.IsLocked(cell)) board.LockThick(cell);
                     }
+                // 12-10 구역 잠금: 저장된 구역 칸, 구역이 생기기 전 저장본이면 아직 잠긴 구석 안개 칸을 구역으로 바꾼다
+                if (v.hasZones && v.zoneCells != null)
+                {
+                    foreach (var s in v.zoneCells)
+                    {
+                        int eq = s != null ? s.IndexOf('=') : -1;
+                        if (eq <= 0 || !int.TryParse(s.Substring(0, eq), out int i)) continue;
+                        var cell = new Vector2Int(i % size.x, i / size.x);
+                        if (board.IsLocked(cell)) board.LockZone(cell, s.Substring(eq + 1));
+                    }
+                }
+                else BoardZones.MigrateLegacyFog(db, board);
             }
             return board;
         }

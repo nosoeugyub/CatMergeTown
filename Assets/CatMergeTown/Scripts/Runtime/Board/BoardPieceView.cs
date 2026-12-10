@@ -51,6 +51,27 @@ namespace CatMergeTown.Board
             _group = GetComponent<CanvasGroup>();
         }
 
+        /// <summary>
+        /// 풀에 돌려보내기 전 상태를 지운다 (BoardView 조각 뷰 풀링, 12-10). 끄는 중이었어도 드래그를 끝낸 것으로 친다.
+        /// 끄기(SetActive false) 전에 불러야 OnDisable 이 Refresh 를 다시 부르지 않는다.
+        /// </summary>
+        internal void ResetForPool()
+        {
+            if (ActiveDrag == this) ActiveDrag = null;
+            IsDragging = false;
+            Piece = null;
+            UiTween.Kill(transform);
+            transform.localScale = Vector3.one;
+            if (_group == null) _group = GetComponent<CanvasGroup>();
+            if (_group != null)
+            {
+                UiTween.Kill(_group);
+                _group.alpha = 1f;
+                _group.blocksRaycasts = true;
+                _group.interactable = true;
+            }
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (_board == null || !CanBeginDrag(this) || IsMultiTouch) return; // 두 번째 손가락은 무시

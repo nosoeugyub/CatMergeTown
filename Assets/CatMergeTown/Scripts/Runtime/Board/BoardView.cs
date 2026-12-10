@@ -31,9 +31,14 @@ namespace CatMergeTown.Board
         /// <summary>잠긴 칸 색 (12-04 T-112). 옆 칸에서 머지하면 열린다.</summary>
         [SerializeField] private Color lockedCellColor = new Color(0.45f, 0.36f, 0.27f);
         [SerializeField] private Color sealedCellColor = new Color(0.58f, 0.5f, 0.42f);
+        [Tooltip("12-10 구역 잠금 칸 색 (섬 홈 건물을 고치면 열림). 공통 '공사 중' 덮개 그림이 생기기 전 임시")]
+        [SerializeField] private Color zoneCellColor = new Color(0.36f, 0.33f, 0.31f);
         /// <summary>12-09 짙은 안개 칸 (마을 10): 덮개 그림·잠긴 칸 색을 이만큼 더 어둡게 (옆 머지 한 번이면 보통 잠긴 칸 색으로 돌아온다).</summary>
         [SerializeField] private Color thickFogTint = new Color(0.62f, 0.6f, 0.66f);
         public const string ThickObjectName = "Thick";
+
+        /// <summary>구역 잠금 칸 안내 글자 오브젝트 이름 (12-10).</summary>
+        public const string ZoneObjectName = "Zone";
         [SerializeField] private Color sealedIconTint = new Color(0.62f, 0.6f, 0.58f, 0.7f);
 
         /// <summary>봉인 아이템 칸의 회색 아이템 그림 오브젝트 이름 (12-05).</summary>
@@ -85,6 +90,35 @@ namespace CatMergeTown.Board
         private RectTransform _piecesRoot;
         private readonly List<Image> _cellImages = new List<Image>();
         private readonly Dictionary<int, BoardPieceView> _pieceViews = new Dictionary<int, BoardPieceView>();
+
+        /// <summary>
+        /// 쓰고 남은 조각 뷰 (12-10 풀링). 생산·머지·납품 때마다 GameObject 를 만들고 지우지 않고, 꺼 두었다가 다시 쓴다.
+        /// 꺼진 뷰는 Pieces 루트 아래에 남는다 (PieceViews 에는 없음).
+        /// </summary>
+        private readonly List<PooledPiece> _piecePool = new List<PooledPiece>();
+
+        private struct PooledPiece
+        {
+            public BoardPieceView View;
+            public int Frame; // 돌려보낸 프레임 — 플레이 중에는 다음 프레임부터 다시 쓴다 (Destroy 예약된 UIEffect 가 끝까지 지워지도록)
+        }
+
+        /// <summary>테스트용: 풀에 쉬고 있는 조각 뷰 수.</summary>
+        public int PooledPieceCount => _piecePool.Count;
+
+        /// <summary>다시 쓸 수 있는 뷰를 풀에서 꺼낸다 (보드와 함께 지워진 뷰는 버림). 없으면 null.</summary>
+        private BoardPieceView TakePooledPiece()
+        {
+            for (int i = _piecePool.Count - 1; i >= 0; i--)
+            {
+                var entry = _piecePool[i];
+                if (entry.View == null) { _piecePool.RemoveAt(i); continue; }
+                if (Application.isPlaying && entry.Frame >= Time.frameCount) continue;
+                _piecePool.RemoveAt(i);
+                return entry.View;
+            }
+            return null;
+        }
 
         public BoardModel Model { get; private set; }
         public GameDatabase Database { get; private set; }
@@ -392,10 +426,12 @@ namespace CatMergeTown.Board
                 if (img == null) continue;
                 bool locked = Model.IsLocked(cell);
                 bool sealedCell = Model.TryGetKey(cell, out var key);
+                string zone = Model.ZoneOf(cell); // 12-10 구역 잠금 (마을 덮개 대신 공통 색 + 안내)
                 // 12-05: 마을별 덮개 그림 (빵집 = 밀가루 포대·먼지 천, 과수원 = 낙엽·덩굴). 없으면 단색.
-                var cover = locked ? Cover(sealedCell) : null;
+                var cover = locked && zone == null ? Cover(sealedCell) : null;
                 img.sprite = cover;
-                img.color = cover != null ? Color.white : locked ? (sealedCell ? sealedCellColor : lockedCellColor) : CellColor(cell);
+                img.color = cover != null ? Color.white : zone != null ? zoneCellColor : locked ? (sealedCell ? sealedCellColor : lockedCellColor) : CellColor(cell);
+                RefreshZoneMark(img, zone);
                 bool thick = Model.IsThickFog(cell);
                 if (thick) img.color *= thickFogTint;
                 // 12-09 짙은 안개 표시: 오른쪽 아래 "×2" (머지 두 번에 열린다)
@@ -434,7 +470,8 @@ namespace CatMergeTown.Board
                 var mark = img.transform.Find("Lock");
                 if (sealedCell && mark != null) { DestroySafe(mark.gameObject); mark = null; }
                 if (mark != null && cover != null) { DestroySafe(mark.gameObject); mark = null; } // 덮개 그림이 있으면 글자 없이
-                if (locked && !sealedCell && cover == null && mark == null)
+                if (zone != null && mark != null) { DestroySafe(mark.gameObject); mark = null; } // 구역 칸은 "공사 중" 안내만
+                if (locked && !sealedCell && zone == null && cover == null && mark == null)
                 {
                     var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
                     rt.SetParent(img.transform, false);
@@ -453,11 +490,39 @@ namespace CatMergeTown.Board
             }
         }
 
+        /// <summary>구역 잠금 칸 안내: "공사 중" + 여는 건물 이름 (12-10). 구역 칸이 아니면 지운다.</summary>
+        private void RefreshZoneMark(Image img, string zone)
+        {
+            var mark = img.transform.Find(ZoneObjectName);
+            if (zone == null)
+            {
+                if (mark != null) DestroySafe(mark.gameObject);
+                return;
+            }
+            TMP_Text t;
+            if (mark == null)
+            {
+                var rt = new GameObject(ZoneObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+                rt.SetParent(img.transform, false);
+                rt.anchorMin = new Vector2(0.06f, 0.1f);
+                rt.anchorMax = new Vector2(0.94f, 0.9f);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                t = CmtText.Add(rt.gameObject, "", 20, new Color(1f, 0.92f, 0.75f, 0.9f));
+                CmtText.Fit(t, TextSlots.BoardPieceLabel); // 칸 크기에 맞춰 줄어든다 (조각 이름 글자와 같은 규칙)
+                t.alignment = TextAlignmentOptions.Center;
+                t.raycastTarget = false;
+            }
+            else t = mark.GetComponent<TMP_Text>();
+            if (t == null) return;
+            var opener = BoardZones.Opener(Database, zone);
+            t.text = opener != null && !string.IsNullOrEmpty(opener.Name) ? $"공사 중\n<size=75%>{opener.Name}</size>" : "공사 중";
+        }
+
         private void ClearPieces()
         {
-            foreach (var v in _pieceViews.Values)
-                if (v != null) DestroySafe(v.gameObject);
+            var views = new List<BoardPieceView>(_pieceViews.Values);
             _pieceViews.Clear();
+            foreach (var v in views) ReleasePieceView(v);
         }
 
         private void Relayout()
@@ -610,8 +675,9 @@ namespace CatMergeTown.Board
                 if (!alive.Contains(kv.Key)) dead.Add(kv.Key);
             foreach (var id in dead)
             {
-                if (_pieceViews[id] != null) DestroySafe(_pieceViews[id].gameObject);
-                _pieceViews.Remove(id);
+                var deadView = _pieceViews[id];
+                _pieceViews.Remove(id); // 먼저 빼야 끄는 중 OnDisable → Refresh 가 다시 돌아도 두 번 돌려보내지 않는다
+                ReleasePieceView(deadView);
             }
         }
 
@@ -634,11 +700,30 @@ namespace CatMergeTown.Board
 
         private BoardPieceView CreatePieceView(BoardPiece piece)
         {
-            var go = new GameObject($"Piece_{piece.Id}_{piece}", typeof(RectTransform), typeof(CanvasGroup));
-            go.layer = gameObject.layer;
-            var rt = go.GetComponent<RectTransform>();
-            rt.SetParent(_piecesRoot, false);
+            // 풀에서 꺼낸다. 없으면 새로 만든다.
+            var view = TakePooledPiece();
+
+            GameObject go;
+            RectTransform rt;
+            if (view != null)
+            {
+                go = view.gameObject;
+                rt = (RectTransform)go.transform;
+                rt.SetParent(_piecesRoot, false);
+                rt.SetAsLastSibling();
+                go.SetActive(true);
+            }
+            else
+            {
+                go = new GameObject("Piece", typeof(RectTransform), typeof(CanvasGroup));
+                go.layer = gameObject.layer;
+                rt = go.GetComponent<RectTransform>();
+                rt.SetParent(_piecesRoot, false);
+                view = go.AddComponent<BoardPieceView>();
+            }
+            go.name = $"Piece_{piece.Id}_{piece}";
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.localScale = Vector3.one;
 
             // 아이템·생산기 아이콘: Simple + Preserve Aspect (규격표 §3). 그림이 없으면 색 칸.
             var sprite = LoadSprite(piece);
@@ -646,9 +731,35 @@ namespace CatMergeTown.Board
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
 
-            var view = go.AddComponent<BoardPieceView>();
             view.Init(this, piece);
             return view;
+        }
+
+        /// <summary>
+        /// 조각 뷰를 풀에 돌려보낸다. 다른 화면이 붙인 자식(이름 글자·생산기 상태 띠·버블·남은 횟수 표시)은 지우고,
+        /// 트윈·광택·선택 테두리를 멈춘 뒤 꺼 둔다. 자식은 떼어 낸 다음 지워서 같은 프레임의 transform.Find 에 걸리지 않게 한다.
+        /// </summary>
+        private void ReleasePieceView(BoardPieceView view)
+        {
+            if (view == null) return;
+            view.ResetForPool(); // SetActive(false) 보다 먼저 (OnDisable 의 드래그 정리·Refresh 를 막는다)
+
+            var rt = (RectTransform)view.transform;
+            var icon = view.GetComponent<Graphic>();
+            if (icon != null) UiFx.StopShine(icon); // 디졸브·광택 연출과 UIEffect 를 뗀다
+            var outline = view.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+
+            for (int i = rt.childCount - 1; i >= 0; i--)
+            {
+                var child = rt.GetChild(i);
+                child.SetParent(null, false);
+                DestroySafe(child.gameObject);
+            }
+
+            view.gameObject.SetActive(false);
+            view.gameObject.name = "Piece_pooled";
+            _piecePool.Add(new PooledPiece { View = view, Frame = Time.frameCount });
         }
 
         /// <summary>조각 이름 (아트 연결 전 글자 표시·인벤토리 칸·확인 팝업에 쓴다).</summary>

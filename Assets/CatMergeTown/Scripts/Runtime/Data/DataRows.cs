@@ -228,6 +228,15 @@ namespace CatMergeTown.Data
         /// <summary>봉인 아이템 칸 (lock_keys "x,y=체인:단계;…"). 같은 아이템을 머지해야 열린다.</summary>
         public List<LockKey> LockKeys = new List<LockKey>();
 
+        /// <summary>
+        /// 구역 잠금 (12-10 보드 공간 성장, zone_cells "Z1=x,y;x,y|Z2=…"). 옆 머지로는 안 열리고,
+        /// homes.csv zone 열에 적은 섬 홈 건물을 고치면 구역째 열린다.
+        /// </summary>
+        public List<BoardZone> Zones = new List<BoardZone>();
+
+        /// <summary>구역 ID 로 찾기 (없으면 null).</summary>
+        public BoardZone GetZone(string zoneId) => Zones.FirstOrDefault(z => z.Id == zoneId);
+
         /// <summary>정한 생산기 자리 (board_layout → locked_gen_layout → gen_spots 순서). 없으면 null.</summary>
         public UnityEngine.Vector2Int? CellOf(string genId)
         {
@@ -239,6 +248,13 @@ namespace CatMergeTown.Data
 
         /// <summary>처음부터 풀린 생산기 ID.</summary>
         public IEnumerable<string> StartGenerators => BoardLayout.Select(p => p.GenId);
+    }
+
+    /// <summary>보드 구역 잠금 1개 (12-10): 구역 ID 와 칸들.</summary>
+    public sealed class BoardZone
+    {
+        public string Id;
+        public List<UnityEngine.Vector2Int> Cells = new List<UnityEngine.Vector2Int>();
     }
 
     public sealed class OrderRow

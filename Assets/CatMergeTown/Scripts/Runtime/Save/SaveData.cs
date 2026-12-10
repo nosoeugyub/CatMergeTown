@@ -106,6 +106,10 @@ namespace CatMergeTown.Save
         /// <summary>짙은 안개 칸 (12-09, y*폭+x). lockedCells 안에 있는 칸만 쓴다.</summary>
         public List<int> thickFogCells = new List<int>();
 
+        /// <summary>12-10 구역 잠금 칸 ("y*폭+x=구역ID"). hasZones 가 false 인 옛 저장본은 구석 안개 칸을 구역으로 바꿔 복원한다.</summary>
+        public bool hasZones;
+        public List<string> zoneCells = new List<string>();
+
         // 생산기 (M3)
         public bool hasGenerators;
         public List<GeneratorState> generators = new List<GeneratorState>();

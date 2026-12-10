@@ -437,6 +437,9 @@ namespace CatMergeTown.Playtest
                     if (_settings.Skill == QaSkill.Beginner && TryWastedTap()) continue;
                     if (!StepToward(focus))
                     {
+                        // 12-10: 보드가 꽉 차 새 생산기(하우징에서 올라올 생산기 등)가 놓이지 못하면 탭할 생산기가 없어 여기로 온다.
+                        // 플레이어처럼 남는 아이템을 머지·정리해 칸을 비우고 다시 해 본다 (비울 게 없으면 진짜 막힘).
+                        if (_board.EmptyCount == 0 && FreeCell()) continue;
                         _result.FailReason = $"주문 {focus} 를 만들 행동이 없다 (보드 가득 등)";
                         break;
                     }
@@ -595,6 +598,7 @@ namespace CatMergeTown.Playtest
                 _homeDone.Add(row.TaskId);
                 _result.HomeRepairs.Add(row.TaskId);
                 if (!string.IsNullOrEmpty(row.GenId)) _gen.Unlock(row.GenId);
+                if (!string.IsNullOrEmpty(row.Zone)) _board.UnlockZone(row.Zone); // 12-10 보드 구역
                 _orders.Progress.Refill();
                 if (row.Role == HomeTaskRole.Augment)
                 {

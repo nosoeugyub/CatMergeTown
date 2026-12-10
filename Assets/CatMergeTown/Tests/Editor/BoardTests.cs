@@ -320,5 +320,48 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(layout.CellCenter(V(3, 0)), ((RectTransform)view.PieceViews[basket.Id].transform).anchoredPosition);
             Assert.AreEqual(layout.CellCenter(V(0, 3)), wheatRt.anchoredPosition);
         }
+
+        [Test]
+        public void View_RemovedPiece_GoesToPool_AndIsReusedClean()
+        {
+            var db = Load();
+            var model = BoardSetup.CreateStartBoard(db, new List<DataIssue>());
+            var view = CreateView(model, db);
+            var wheat = model.Get(V(0, 2));
+            var oldView = view.PieceViews[wheat.Id];
+            new GameObject("Badge", typeof(RectTransform)).transform.SetParent(oldView.transform, false); // 다른 화면이 붙인 표시
+            oldView.transform.localScale = Vector3.one * 1.4f;
+
+            // 지우면 뷰는 꺼져서 풀로 (붙어 있던 표시는 지워짐)
+            model.Remove(V(0, 2));
+            Assert.AreEqual(3, view.PieceViews.Count);
+            Assert.AreEqual(1, view.PooledPieceCount);
+            Assert.IsFalse(oldView.gameObject.activeSelf);
+            Assert.IsNull(oldView.Piece);
+            Assert.AreEqual(0, oldView.transform.childCount);
+
+            // 새 조각은 같은 뷰를 다시 쓴다
+            var fresh = BoardPiece.CreateItem(wheat.Item);
+            Assert.IsTrue(model.TryPlace(fresh, V(3, 0)));
+            Assert.AreEqual(0, view.PooledPieceCount);
+            Assert.AreSame(oldView, view.PieceViews[fresh.Id]);
+            Assert.IsTrue(oldView.gameObject.activeSelf);
+            Assert.AreSame(fresh, oldView.Piece);
+            Assert.AreEqual(Vector3.one, oldView.transform.localScale);
+            Assert.AreEqual(view.Layout.CellCenter(V(3, 0)), ((RectTransform)oldView.transform).anchoredPosition);
+        }
+
+        [Test]
+        public void View_Rebind_ReusesPooledViews()
+        {
+            var db = Load();
+            var view = CreateView(BoardSetup.CreateStartBoard(db, new List<DataIssue>()), db);
+            Assert.AreEqual(4, view.PieceViews.Count);
+
+            view.Bind(db, BoardSetup.CreateStartBoard(db, new List<DataIssue>()));
+            Assert.AreEqual(4, view.PieceViews.Count);
+            Assert.AreEqual(0, view.PooledPieceCount, "새 보드 조각 4개가 풀의 뷰 4개를 그대로 다시 쓴다");
+            foreach (var pv in view.PieceViews.Values) Assert.IsTrue(pv.gameObject.activeSelf);
+        }
     }
 }
