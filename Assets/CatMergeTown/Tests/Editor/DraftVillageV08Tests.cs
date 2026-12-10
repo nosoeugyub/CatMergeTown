@@ -118,6 +118,7 @@ namespace CatMergeTown.Tests
             foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert })
             {
                 double sum = 0;
+                int crossTotal = 0;
                 for (int seed = 1; seed <= Seeds; seed++)
                 {
                     var run = new QaPlaythrough(_db, _time).PlayAllVillages(QaPlaySettings.ForSkill(skill, seed));
@@ -125,9 +126,13 @@ namespace CatMergeTown.Tests
                     Assert.IsNotNull(v8, $"{skill} 시드 {seed}: 마을 8 까지 가지 못했다 — " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
                     Assert.IsTrue(v8.Completed, $"{skill} 시드 {seed} 마을 8 막힘: {v8.FailReason}");
                     TestContext.WriteLine($"[V08 초안] {skill} 시드 {seed}: {v8.TotalGameSec / 60d:0.0}분 (대기 에너지 {v8.EnergyWaitGameSec / 60d:0.0}·쿨타임 {v8.CooldownWaitGameSec / 60d:0.0}분, 시작 에너지 {v8.StartEnergy}, 골드 {v8.GoldEarned}, 탭 {v8.SuccessfulTaps}, 업그레이드 {string.Join(" ", v8.Upgrades)}, 칸 비우기 머지 {v8.FreedByMerge}·버림 {v8.Discarded}, 이종머지 {v8.CrossMerges}, 납품 순서 {string.Join(",", v8.CompletionOrder)})");
-                    Assert.GreaterOrEqual(v8.CrossMerges, 1, "봇이 이종머지로 특제품을 만든다");
+                    // 12-10: 마을 완료 = 해금 건물 수리라, 주문을 아무거나 고르는 초보는 랜덤 주문 골드만으로 이야기 주문 3·4(특제품)를 건너뛰고 끝낼 수 있다
+                    // (테두리 잔해 링으로 보드가 바뀌자 초보 시드 4가 그렇게 끝남) → 초보는 시드 합계로, 보통·고수는 시드마다 본다
+                    if (skill != QaSkill.Beginner) Assert.GreaterOrEqual(v8.CrossMerges, 1, $"{skill} 시드 {seed}: 봇이 이종머지로 특제품을 만든다");
+                    crossTotal += v8.CrossMerges;
                     sum += v8.TotalGameSec / 60d;
                 }
+                Assert.GreaterOrEqual(crossTotal, 1, $"{skill}: 봇이 이종머지로 특제품을 만든다 (시드 합계)");
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V08 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }

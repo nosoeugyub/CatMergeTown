@@ -96,7 +96,7 @@ namespace CatMergeTown.Tests
             foreach (var c in Z1) Assert.AreEqual("Z1", board.ZoneOf(c), $"{c}");
             foreach (var c in Z2) Assert.AreEqual("Z2", board.ZoneOf(c), $"{c}");
             Assert.IsNull(board.ZoneOf(V(0, 6)), "아래 구석은 아직 안개 칸 (마을 4·6 구역 후보)");
-            Assert.AreEqual(14, board.LockedCount, "구역 6 + 안개 4 + 회색 아이템 4 → 열린 칸은 예전과 같은 35");
+            Assert.AreEqual(24, board.LockedCount, "구역 6 + 안개 12 + 회색 아이템 6 (12-10 테두리 잔해 링) → 열린 칸 25");
         }
 
         // ───────── 모델 ─────────
@@ -136,7 +136,7 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(board.IsZoneLocked("Z1"));
             Assert.IsTrue(board.IsZoneLocked("Z2"));
             foreach (var c in Z1) Assert.IsTrue(board.IsEmpty(c));
-            Assert.AreEqual(11, board.LockedCount);
+            Assert.AreEqual(21, board.LockedCount);
             CollectionAssert.IsEmpty(board.UnlockZone("Z1"), "두 번째는 아무것도 안 함");
         }
 
@@ -153,7 +153,7 @@ namespace CatMergeTown.Tests
 
             done["V02"] = Set("barn");
             CollectionAssert.AreEqual(new[] { "Z2" }, BoardZones.SyncWithHomes(_db, board, v => done.TryGetValue(v, out var d) ? d : null));
-            Assert.AreEqual(8, board.LockedCount, "안개 4 + 회색 아이템 4");
+            Assert.AreEqual(18, board.LockedCount, "안개 12 + 회색 아이템 6");
         }
 
         // ───────── 저장 ─────────
@@ -177,7 +177,7 @@ namespace CatMergeTown.Tests
         {
             // 구역이 생기기 전 저장본: 위쪽 구석이 안개 칸이었고, (6,0) 은 플레이어가 이미 열었다
             var legacyCsv = ReadTable("start_board.csv")
-                .Replace("\"0,6;1,6;5,6;6,6\"", "\"0,0;1,0;0,1;5,0;6,0;6,1;0,6;1,6;5,6;6,6\"")
+                .Replace("\"0,6;1,6;5,6;6,6;2,0;3,0;4,0;2,6;3,6;4,6;0,5;6,5\"", "\"0,0;1,0;0,1;5,0;6,0;6,1;0,6;1,6;5,6;6,6;2,0;3,0;4,0;2,6;3,6;4,6;0,5;6,5\"")
                 .Replace("\"Z1=0,0;1,0;0,1|Z2=5,0;6,0;6,1\"", "\"\"");
             var legacyBoard = BoardSetup.CreateStartBoard(LoadDb(legacyCsv));
             Assert.IsTrue(legacyBoard.Unlock(V(6, 0)));
