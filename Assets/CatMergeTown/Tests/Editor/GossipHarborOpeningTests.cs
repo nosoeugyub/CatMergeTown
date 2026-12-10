@@ -84,6 +84,40 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void PieceView_LooksLikeFragment_ThenAssemblyCounts()
+        {
+            // 12-10 4-6c: 조각 그림 전에는 생산기 그림을 기울이고 비치게. 합치면 똑바른 생산기 + 조립 연출 1번
+            var board = BoardSetup.CreateStartBoard(_db);
+            var go = new GameObject("BoardViewTest", typeof(RectTransform));
+            try
+            {
+                ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+                var view = go.AddComponent<CatMergeTown.Board.BoardView>();
+                view.Bind(_db, board);
+                var cells = board.Pieces().Where(p => p.Value.IsFragment).Select(p => p.Key).ToList();
+                foreach (var c in cells)
+                {
+                    var pv = view.PieceViews[board.Get(c).Id];
+                    Assert.AreEqual(CatMergeTown.Board.BoardView.FragmentTilt, Mathf.DeltaAngle(0f, pv.transform.localEulerAngles.z), 0.01f, "조각은 기울어져 있다");
+                    Assert.AreEqual(CatMergeTown.Board.BoardView.FragmentAlpha, pv.GetComponent<UnityEngine.UI.Graphic>().color.a, 0.01f, "조각은 조금 비친다");
+                }
+                Assert.AreEqual(0, view.AssemblyCount);
+                // 12-10 4-6d: 아이템이 든 안개 칸만 실루엣 힌트 (빈 안개 칸은 없음)
+                int Hints() => view.CellImages.Count(img => img != null && img.transform.Find(CatMergeTown.Board.BoardView.FogHintObjectName) != null);
+                Assert.AreEqual(board.HiddenCount, Hints(), "속에 아이템이 있는 안개 칸 수만큼 힌트");
+
+                Assert.AreEqual(BoardMoveResult.Merged, board.Drop(cells[1], cells[0]));
+                view.Refresh();
+                Assert.AreEqual(1, view.AssemblyCount, "조각 2개 → 생산기 조립 1번");
+                Assert.AreEqual(board.HiddenCount, Hints(), "열린 칸의 힌트는 사라진다");
+                var gen = view.PieceViews[board.Get(cells[0]).Id];
+                Assert.AreEqual(0f, Mathf.DeltaAngle(0f, gen.transform.localEulerAngles.z), 0.01f, "완성 생산기는 똑바로");
+                Assert.AreEqual(1f, gen.GetComponent<UnityEngine.UI.Graphic>().color.a, 0.01f);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void Piece_DoesNotMergeWithItem_OrDifferentGenerator()
         {
             var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };

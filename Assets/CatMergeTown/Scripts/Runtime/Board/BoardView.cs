@@ -45,6 +45,13 @@ namespace CatMergeTown.Board
         public const string SealObjectName = "Seal";
 
         /// <summary>
+        /// 12-10 남은작업 4-6d: 안개 칸 속에 아이템이 있으면 덮개 위에 그 아이템의 어두운 실루엣을 비춘다 (빈 안개 칸은 그대로).
+        /// 가십하버처럼 "열면 뭐가 나오는지" 보여서 옆에서 머지할 이유가 생긴다. 덮개 그림 두 종류가 오기 전 임시.
+        /// </summary>
+        public const string FogHintObjectName = "FogHint";
+        public static readonly Color FogHintTint = new Color(0.12f, 0.1f, 0.14f, 0.45f);
+
+        /// <summary>
         /// 마을별 잠긴 칸 덮개 그림 주소 (12-05 레벨 시트): Art/Backgrounds/cover_board_village01_seal·_fog.
         /// 회색 아이템 칸 = seal (가운데가 비어 회색 아이템을 얹는다), 안개 칸 = fog. 그림이 없으면 단색 + "잠김".
         /// </summary>
@@ -334,7 +341,13 @@ namespace CatMergeTown.Board
         {
             if (logMerges) Debug.Log($"[CatMergeTown] {e}");
             _pendingMergeCell = e.Cell; // 다음 Refresh 에서 결과 조각을 튕겨 보인다 (T-087)
-            Haptics.Medium();
+            if (e.Dragged != null && e.Dragged.IsFragment) // 12-10 4-6c: 조각 2개 → 생산기 완성은 더 크게 축하
+            {
+                _pendingAssemblyCell = e.Cell;
+                AssemblyCount++;
+                Haptics.Heavy();
+            }
+            else Haptics.Medium();
             if (e.IsCross) RecipeDiscovery.OnCrossMerge(Model?.MergeRules?.Recipes?.Find(e.Source, e.Target.Item)); // 처음이면 "새 레시피 발견!"
             Merged?.Invoke(e);
         }
@@ -549,11 +562,12 @@ namespace CatMergeTown.Board
                     seal = srt;
                 }
                 else if (!sealedCell && seal != null) DestroySafe(seal.gameObject);
+                bool fogHint = RefreshFogHint(img, cell, locked && !sealedCell && zone == null);
                 var mark = img.transform.Find("Lock");
-                if (sealedCell && mark != null) { DestroySafe(mark.gameObject); mark = null; }
+                if ((sealedCell || fogHint) && mark != null) { DestroySafe(mark.gameObject); mark = null; }
                 if (mark != null && cover != null) { DestroySafe(mark.gameObject); mark = null; } // 덮개 그림이 있으면 글자 없이
                 if (zone != null && mark != null) { DestroySafe(mark.gameObject); mark = null; } // 구역 칸은 "공사 중" 안내만
-                if (locked && !sealedCell && zone == null && cover == null && mark == null)
+                if (locked && !sealedCell && !fogHint && zone == null && cover == null && mark == null)
                 {
                     var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
                     rt.SetParent(img.transform, false);
@@ -570,6 +584,31 @@ namespace CatMergeTown.Board
                 }
                 else if (!locked && mark != null) DestroySafe(mark.gameObject);
             }
+        }
+
+        /// <summary>안개 칸 속 아이템 실루엣을 켜거나 지운다. 켜져 있으면 true.</summary>
+        private bool RefreshFogHint(Image img, Vector2Int cell, bool fogCell)
+        {
+            var hint = img.transform.Find(FogHintObjectName);
+            ItemRef item = default;
+            bool has = fogCell && Model.TryGetHidden(cell, out item, out _);
+            if (!has)
+            {
+                if (hint != null) DestroySafe(hint.gameObject);
+                return false;
+            }
+            if (hint != null) return true;
+            var hrt = new GameObject(FogHintObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+            hrt.SetParent(img.transform, false);
+            hrt.anchorMin = new Vector2(0.18f, 0.18f);
+            hrt.anchorMax = new Vector2(0.82f, 0.82f);
+            hrt.offsetMin = hrt.offsetMax = Vector2.zero;
+            var sprite = Database?.Icons != null ? Database.Icons.GetItemIcon(item) : null;
+            var icon = CmtImage.CreateIconImage(hrt, sprite, FogHintTint);
+            icon.color = FogHintTint; // 검은 실루엣 (아직 무엇인지 반쯤만)
+            icon.raycastTarget = false;
+            if (UiTween.Live) UiTween.PulseLoop(hrt, 0.08f, 1.6f); // 천천히 숨 쉬듯 → "뭔가 있다"
+            return true;
         }
 
         /// <summary>구역 칸만 탭을 받는다 (다른 칸은 지금처럼 레이캐스트 없음 — 드롭 판정은 손가락 위치라 영향 없음).</summary>
@@ -650,6 +689,15 @@ namespace CatMergeTown.Board
         public const float AppearWaveStep = 0.025f;
 
         private Vector2Int? _pendingMergeCell;
+
+        /// <summary>조각 조립 결과 칸 (다음 Refresh 에서 큰 반짝 연출, 12-10 4-6c).</summary>
+        private Vector2Int? _pendingAssemblyCell;
+
+        /// <summary>조각을 합쳐 생산기를 만든 횟수 (테스트·연출 확인용).</summary>
+        public int AssemblyCount { get; private set; }
+
+        /// <summary>마지막 조립 연출을 그린 칸 (테스트용).</summary>
+        public Vector2Int? LastAssemblyFxCell { get; private set; }
         private bool _boundOnce;
 
         /// <summary>
@@ -745,6 +793,7 @@ namespace CatMergeTown.Board
                             UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack); // 머지 결과: 크게 튀었다 자리 잡기
                             UiFx.ShineOnce(icon, 0.45f, 0.12f); // 12-03: 빛줄기가 훑고 지나감
                             UiFx.SparkleBurst(_piecesRoot, rt.position, layout.CellSize, UiFx.SparkleGold); // + 금빛 반짝이
+                            if (_pendingAssemblyCell == pair.Key) PlayAssemblyFx(rt, layout.CellSize);
                         }
                         else if (firstFill)
                             UiTween.ScaleFromTo(rt, 0f, 1f, SpawnPopDuration, UiTween.OutBack, (pair.Key.x + pair.Key.y) * AppearWaveStep); // 보드 등장 물결
@@ -762,6 +811,7 @@ namespace CatMergeTown.Board
                 }
             }
             _pendingMergeCell = null;
+            _pendingAssemblyCell = null;
             if (Model.Width > 0) _boundOnce = true;
 
             var dead = new List<int>();
@@ -825,6 +875,7 @@ namespace CatMergeTown.Board
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
             else if (piece.IsFragment) AddLabel(rt, FragmentLabel); // 12-10 조각 표시 (조각 그림이 생기기 전)
+            ApplyFragmentLook(rt, go.GetComponent<Graphic>(), piece);
 
             view.Init(this, piece);
             return view;
@@ -859,6 +910,34 @@ namespace CatMergeTown.Board
 
         /// <summary>생산기 조각 표시 글자 (12-10).</summary>
         public const string FragmentLabel = "조각";
+
+        /// <summary>
+        /// 12-10 4-6c: 조각 전용 그림이 오기 전, 생산기 그림을 "조각"처럼 보이게 — 살짝 기울이고 조금 비친다.
+        /// 합쳐지면 똑바로 선 완성 생산기가 튀어나와 차이가 보인다.
+        /// </summary>
+        public const float FragmentTilt = -12f, FragmentAlpha = 0.82f;
+
+        /// <summary>조립 완성 연출: 크게 튀고, 금빛 반짝이를 두 번 크게 터뜨린다.</summary>
+        private void PlayAssemblyFx(RectTransform rt, float cellSize)
+        {
+            LastAssemblyFxCell = _pendingAssemblyCell;
+            UiTween.ScaleFromTo(rt, 1.8f, 1f, 0.45f, UiTween.OutBack);
+            UiFx.SparkleBurst(_piecesRoot, rt.position, cellSize * 2.2f, UiFx.SparkleGold, 28);
+            UiFx.SparkleBurst(_piecesRoot, rt.position, cellSize * 1.4f, Color.white, 16);
+        }
+
+        /// <summary>조각이면 기울이고 비치게, 아니면 원래대로 (풀에서 다시 쓰는 뷰도 매번 맞춘다).</summary>
+        private static void ApplyFragmentLook(RectTransform rt, Graphic icon, BoardPiece piece)
+        {
+            bool frag = piece != null && piece.IsFragment;
+            rt.localRotation = frag ? Quaternion.Euler(0f, 0f, FragmentTilt) : Quaternion.identity;
+            if (icon != null && frag)
+            {
+                var c = icon.color;
+                c.a = FragmentAlpha;
+                icon.color = c;
+            }
+        }
 
         /// <summary>조각 이름 (아트 연결 전 글자 표시·인벤토리 칸·확인 팝업에 쓴다).</summary>
         public string DisplayName(BoardPiece piece)

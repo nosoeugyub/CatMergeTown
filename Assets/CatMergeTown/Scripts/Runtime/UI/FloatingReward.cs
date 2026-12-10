@@ -50,6 +50,37 @@ namespace CatMergeTown.UI
             text.outlineColor = new Color32(90, 50, 20, 255);
             text.raycastTarget = false;
 
+            return Attach(go, rt, line);
+        }
+
+        /// <summary>
+        /// 12-10 남은작업 4-7b: 아이콘 없이 글 한 줄 ("손님이 한 명 더 왔어요!") 을 worldPos 에서 띄운다. 크기·움직임은 보상 줄과 같다.
+        /// </summary>
+        public static FloatingReward SpawnText(Transform anyUnderCanvas, Vector3 worldPos, string message)
+        {
+            if (!Application.isPlaying || anyUnderCanvas == null || string.IsNullOrEmpty(message)) return null;
+            var canvas = anyUnderCanvas.GetComponentInParent<Canvas>();
+            if (canvas == null) return null;
+            var layer = (RectTransform)canvas.rootCanvas.transform;
+            var go = new GameObject("FloatingNotice", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(layer, false);
+            rt.SetAsLastSibling();
+            rt.sizeDelta = new Vector2(720f, 70f);
+            var cam = canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, RectTransformUtility.WorldToScreenPoint(cam, worldPos), cam, out var local);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = local - layer.rect.center;
+            var text = AdUi.Text(AdUi.Rect("Text", rt, Vector2.zero, Vector2.one), message, 44, Color.white);
+            text.fontStyle = FontStyles.Bold;
+            text.outlineWidth = 0.25f;
+            text.outlineColor = new Color32(90, 50, 20, 255);
+            text.raycastTarget = false;
+            return Attach(go, rt, 0);
+        }
+
+        private static FloatingReward Attach(GameObject go, RectTransform rt, int line)
+        {
             var fr = go.AddComponent<FloatingReward>();
             fr._rt = rt;
             fr._group = go.AddComponent<CanvasGroup>();

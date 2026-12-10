@@ -151,6 +151,7 @@ namespace CatMergeTown.Tests
             var controller = NewScreen(out _, out _, out var panel);
             Assert.AreEqual(1, panel.Cards.Count, "12-10 가십하버식: 마을 1 시작은 손님 칸 1개 (납품하면 2·3개로)");
             Assert.AreEqual(1, panel.Cards.Count(c => c.Root.activeSelf), "마을 1 시작은 주문 1만");
+            Assert.AreEqual(0, panel.SlotAddedCount, "처음 그릴 때는 '손님 한 명 더' 알림 없음");
 
             var card = panel.Cards[0];
             Assert.IsFalse(card.DeliverButton.interactable);
@@ -163,6 +164,8 @@ namespace CatMergeTown.Tests
             var shown = panel.Shown.Select(c => c.OrderNo).ToArray();
             CollectionAssert.AreEqual(controller.Orders.OpenOrders.Select(o => o.OrderNo).ToArray(), shown);
             Assert.AreEqual(controller.Orders.Progress.OpenOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "주문 1 완료 후 동시 최대 (12-10 가십하버식: 첫 납품 뒤 2명, 더 내면 3명)");
+            Assert.AreEqual(1, panel.SlotAddedCount, "12-10 4-7b: 칸이 1→2 로 늘면 알림 1번");
+            Assert.AreEqual(2, panel.LastSlotAddedMax);
 
             // 모든 경로에서 최대 2개를 넘지 않는다
             for (int n = 0; n < 12; n++) // 주문은 계속 나온다 (12-04) → 두 바퀴
@@ -176,6 +179,9 @@ namespace CatMergeTown.Tests
                     foreach (var cell in _board.Pieces().Where(p => p.Value.IsItem).Select(p => p.Key).ToList()) _board.Remove(cell);
             }
             Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "다 끝내도 다시 주문이 나온다");
+            Assert.AreEqual(_config.openOrdersMax - 1, panel.SlotAddedCount, "칸이 늘 때마다 한 번씩만 알린다 (1→2, 2→3)");
+            Assert.AreEqual(_config.openOrdersMax, panel.LastSlotAddedMax);
+            StringAssert.Contains("손님", OrderPanelView.SlotAddedNotice);
         }
 
         [Test]

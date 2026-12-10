@@ -118,7 +118,7 @@ namespace CatMergeTown.Hud
         /// <summary>주문·보드에 연결한다. npcName 은 npc_id → 표시 이름 (없으면 npc_id 그대로).</summary>
         public void Bind(OrderService orders, BoardModel board, GameDatabase db, Func<string, string> npcName = null)
         {
-            if (_orders != orders) _slots = null; // 다른 마을 주문 → 자리 새로
+            if (_orders != orders) { _slots = null; _lastMax = 0; SlotAddedCount = 0; } // 다른 마을 주문 → 자리 새로, 칸 알림도 새로
             Unbind();
             _orders = orders;
             _board = board;
@@ -199,6 +199,8 @@ namespace CatMergeTown.Hud
         public void Refresh()
         {
             int max = _orders != null ? _orders.Progress.OpenOrdersMax : 0;
+            bool slotAdded = _lastMax > 0 && max > _lastMax; // 12-10 4-7b: 첫 마을 손님 칸 1→2→3
+            _lastMax = max;
             EnsureCards(max);
             if (_slots == null || _slots.Length != max) _slots = new int[max];
             Shown = OrderPanelModel.KeepSlots(OrderPanelModel.Build(_orders), _slots); // 12-06: 카드 자리 고정
@@ -226,6 +228,35 @@ namespace CatMergeTown.Hud
                 ApplyPortrait(card, _npcPortrait?.Invoke(data.NpcId, data.CanDeliver));
                 ApplyDeliverPulse(card, data.CanDeliver);
             }
+            if (slotAdded) OnSlotAdded(max);
+        }
+
+        // ───────── 손님 칸이 늘 때 알림 (12-10 남은작업 4-7b) ─────────
+
+        public const string SlotAddedNotice = "손님이 한 명 더 왔어요!";
+
+        /// <summary>손님 칸이 늘어난 횟수와 마지막 칸 수 (테스트·연출용). 마을이 바뀌면 처음부터 센다.</summary>
+        public int SlotAddedCount { get; private set; }
+        public int LastSlotAddedMax { get; private set; }
+
+        /// <summary>손님 칸이 늘었을 때 (새 칸 수).</summary>
+        public event Action<int> SlotAdded;
+
+        /// <summary>지난번 그린 손님 칸 수 (0 = 아직 안 그림 / 다른 마을로 바뀜 → 그때는 알리지 않는다).</summary>
+        private int _lastMax;
+
+        private void OnSlotAdded(int max)
+        {
+            SlotAddedCount++;
+            LastSlotAddedMax = max;
+            SlotAdded?.Invoke(max);
+            // 새 칸(맨 끝 카드)이 튀어 들어오고, 그 위에서 알림 글이 떠오른다
+            int index = max - 1;
+            if (index < 0 || index >= _cards.Count || _cards[index].Root == null) return;
+            var card = _cards[index];
+            if (UiTween.Live) UiTween.ScaleFromTo(card.Root.transform, 0.4f, 1f, 0.35f, UiTween.OutBack);
+            if (card.Root.activeInHierarchy) FloatingReward.SpawnText(card.Root.transform, RewardFloatOrigin(card), SlotAddedNotice);
+            Haptics.Light();
         }
 
         private void ApplySlot(ReqSlot slot, OrderReqView req, int count)
