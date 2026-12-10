@@ -95,6 +95,29 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void Extras_AppearInEveryVillage_FromTheirUnlock()
+        {
+            // 12-11 남은 작업 5-3: 버블·미션·소멸형 생산기가 해금 마을부터 V10 까지 마을마다 실제로 나온다 (표대로 등장)
+            var db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
+                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+            db.Extras = LevelExtras.FromCsv(db, Merged("missions.csv"), Merged("bubbles.csv"), Merged("temp_generators.csv"));
+            var t = Real();
+            db.Extras.Features = t;
+            var missing = new System.Collections.Generic.List<string>();
+            for (int n = 1; n <= 10; n++)
+            {
+                string v = $"V{n:00}";
+                if (t.IsUnlocked(FeatureTable.Mission, v) && db.Extras.GetMissions(v).Count == 0) missing.Add($"{v} 미션");
+                if (t.IsUnlocked(FeatureTable.Bubble, v) && !db.Extras.GetBubbleRules(v).Any()) missing.Add($"{v} 버블");
+                if (t.IsUnlocked(FeatureTable.TempGenerator, v) && db.Extras.GetTempGenerators(v).Count == 0) missing.Add($"{v} 작은 생산기");
+            }
+            CollectionAssert.IsEmpty(missing, "열린 기능은 그 뒤 마을마다 줄이 있어야 한다");
+            Assert.AreEqual(3, db.Extras.GetMissions("V03").Count, "미션이 처음 나오는 V03");
+            Assert.IsTrue(db.Extras.GetBubbleRules("V04").Any(), "버블이 처음 나오는 V04");
+            Assert.AreEqual(3, db.Extras.GetTempGenerators("V06").Count, "작은 생산기가 처음 나오는 V06 (기믹 마을이라 3개)");
+        }
+
+        [Test]
         public void Data_MatchesTable_NoRecipeOrThickFogBeforeUnlock()
         {
             var db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
