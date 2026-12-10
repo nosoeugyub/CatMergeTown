@@ -279,7 +279,7 @@ namespace CatMergeTown.Extras
         public const float ChipGap = 8f;
         public const float ChipHeight = 64f;
         /// <summary>장면 띠 안 미션 카드 크기 (캔버스 단위, 두 줄).</summary>
-        public static readonly Vector2 SceneChipSize = new Vector2(420f, 112f);
+        public static readonly Vector2 SceneChipSize = new Vector2(560f, 64f); // 12-10 첫 화면 정리: 두 줄 카드 → 한 줄 칩
         /// <summary>장면 띠 왼쪽 위에서 떨어진 거리.</summary>
         public static readonly Vector2 SceneChipMargin = new Vector2(20f, 16f);
         /// <summary>칩 너비 = 격자 너비의 비율 (격자 아래 자리일 때).</summary>
@@ -318,14 +318,14 @@ namespace CatMergeTown.Extras
             return $"미션  {m.Name}  {progress}/{m.Count}  ·  {string.Join(" ", reward)}";
         }
 
-        /// <summary>장면 띠 미션 카드 글자 (두 줄): "미션 · 이름 진행/목표" / "보상 …".</summary>
+        /// <summary>장면 띠 미션 칩 글자 (한 줄, 12-10): "미션 이름 진행/목표 · 보상".</summary>
         public static string MissionCardLabel(MissionRow m, int progress)
         {
             if (m == null) return "";
             var reward = new List<string>();
             if (m.RewardGold > 0) reward.Add($"골드 {m.RewardGold}");
             if (m.RewardEnergy > 0) reward.Add($"에너지 {m.RewardEnergy}");
-            return $"<color=#B5651D>미션</color>  {m.Name}  {progress}/{m.Count}\n<size=80%>보상  {string.Join(" · ", reward)}</size>";
+            return $"<color=#B5651D>미션</color> {m.Name} {progress}/{m.Count}  <size=80%>· {string.Join(" ", reward)}</size>";
         }
 
         private void RefreshChip()

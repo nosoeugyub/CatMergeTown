@@ -49,8 +49,8 @@ namespace CatMergeTown.Audio
         [SerializeField] private string noticeSignedOut = "로그아웃했어요. 진행은 이 기기에 남아 있어요.";
 
         [Header("배치 (화면 비율)")]
-        [SerializeField] private Vector2 openButtonMin = new Vector2(0.83f, 0.905f);
-        [SerializeField] private Vector2 openButtonMax = new Vector2(0.98f, 0.945f);
+        [SerializeField] private Vector2 openButtonMin = new Vector2(0.88f, 0.905f);
+        [SerializeField] private Vector2 openButtonMax = new Vector2(0.98f, 0.935f);
         [SerializeField] private int sortingOrder = 80;
 
         private SoundSettings _settings;
@@ -159,7 +159,7 @@ namespace CatMergeTown.Audio
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
             OpenButton = AdUi.Button("SettingsButton", _root, openButtonMin, openButtonMax, buttonSprite,
-                new Color(1f, 0.85f, 0.5f), openLabel, 36, Open, out _);
+                new Color(1f, 0.85f, 0.5f), openLabel, 28, Open, out _); // 12-10 첫 화면 정리: 작게
 
             _panel = AdUi.Stretch("SettingsPanel", _root);
             var dim = CmtImage.CreateSolidImage(_panel, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기

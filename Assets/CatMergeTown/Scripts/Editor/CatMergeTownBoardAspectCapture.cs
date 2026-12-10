@@ -183,6 +183,13 @@ namespace CatMergeTown.Editor
 
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
 
+            // 12-10: CMT_CAPTURE_FRESH=1 이면 저장된 보드 대신 처음 시작 보드(start_board.csv)로 찍는다 (첫 화면 확인용)
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_FRESH") == "1" && board.DataSource != null)
+            {
+                var freshDb = GameDatabase.Load(board.DataSource);
+                board.Bind(freshDb, BoardSetup.CreateStartBoard(freshDb));
+            }
+
             // 12-10: 환경 변수 CMT_CAPTURE_INVENTORY=1 이면 선반형 인벤토리를 열고 아이템 몇 개를 넣은 채 찍는다 (모양 확인용)
             if (Environment.GetEnvironmentVariable("CMT_CAPTURE_INVENTORY") == "1")
             {

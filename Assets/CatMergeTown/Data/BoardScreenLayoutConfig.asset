@@ -21,7 +21,7 @@ MonoBehaviour:
   hudEnergyX: {x: 0.02, y: 0.36}
   hudGoldX: {x: 0.38, y: 0.6}
   hudRestoreX: {x: 0.62, y: 0.98}
-  hudVerticalPadding: 0.08
+  hudVerticalPadding: 0.16
   generatorBadgeHeight: 0.34
   fixedBands: 1
   bottomBarHeight: 134
