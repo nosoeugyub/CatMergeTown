@@ -352,6 +352,57 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(4, panel.Inventory.Capacity);
         }
 
+        // ───────── 12-11 5-7 다이아로 칸 늘리기 ─────────
+
+        [Test]
+        public void SlotShop_PriceGrows_UpToMax()
+        {
+            var prices = Enumerable.Range(0, _config.inventorySlotMaxBuy).Select(n => InventorySlotShop.PriceFor(_config, n)).ToList();
+            CollectionAssert.AreEqual(new[] { 10, 16, 26, 41, 66, 105, 168, 268 }, prices);
+            Assert.AreEqual(0, InventorySlotShop.PriceFor(_config, _config.inventorySlotMaxBuy), "최대면 더 못 산다");
+        }
+
+        [Test]
+        public void SlotShop_Buy_SpendsDiamonds_AddsSlot_StopsWhenShortOrMaxed()
+        {
+            CatMergeTown.Economy.Diamonds.ResetForTests(30);
+            var inv = new VillageInventory(_config);
+            int baseCap = inv.Capacity;
+
+            Assert.AreEqual(SlotBuyResult.Bought, InventorySlotShop.TryBuy(inv, _config));
+            Assert.AreEqual(baseCap + 1, inv.Capacity);
+            Assert.AreEqual(20, CatMergeTown.Economy.Diamonds.Amount);
+            Assert.AreEqual(SlotBuyResult.Bought, InventorySlotShop.TryBuy(inv, _config)); // 16
+            Assert.AreEqual(4, CatMergeTown.Economy.Diamonds.Amount);
+            Assert.AreEqual(SlotBuyResult.NotEnoughDiamonds, InventorySlotShop.TryBuy(inv, _config), "26 이 필요");
+            Assert.AreEqual(4, CatMergeTown.Economy.Diamonds.Amount, "모자라면 쓰지 않는다");
+            Assert.AreEqual(baseCap + 2, inv.Capacity);
+
+            inv.SetPurchasedSlots(_config.inventorySlotMaxBuy);
+            CatMergeTown.Economy.Diamonds.ResetForTests(9999);
+            Assert.AreEqual(SlotBuyResult.MaxReached, InventorySlotShop.TryBuy(inv, _config));
+            Assert.AreEqual(9999, CatMergeTown.Economy.Diamonds.Amount);
+        }
+
+        [Test]
+        public void ShelfPopup_BuySlotButton_ShowsPrice_AndAddsShelfSlot()
+        {
+            CatMergeTown.Economy.Diamonds.ResetForTests(100);
+            var board = NewBoard();
+            var panel = NewPanel(board, out _);
+            panel.Open();
+            var button = panel.ShelfPopup.GetComponentsInChildren<Button>(true).First(b => b.name == "BuySlotButton");
+            StringAssert.Contains("다이아 10", button.GetComponentInChildren<TMPro.TMP_Text>(true).text);
+            int before = panel.Inventory.Capacity;
+
+            panel.OnBuySlotClicked();
+
+            Assert.AreEqual(before + 1, panel.Inventory.Capacity);
+            Assert.AreEqual("선반 칸이 하나 늘었어요!", panel.LastSlotBuyMessage);
+            StringAssert.Contains("다이아 16", button.GetComponentInChildren<TMPro.TMP_Text>(true).text, "다음 값으로 바뀐다");
+            Assert.AreEqual(before + 1, panel.ShelfPopup.GetComponentsInChildren<RectTransform>(true).Count(r => r.name.StartsWith("Slot_")));
+        }
+
         // ───────── 12-10 선반형 팝업: 누르면 보드로, 보드가 꽉 차면 토스트 ─────────
 
         [Test]

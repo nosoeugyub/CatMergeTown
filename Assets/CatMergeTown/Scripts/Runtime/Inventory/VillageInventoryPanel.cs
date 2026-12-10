@@ -66,6 +66,13 @@ namespace CatMergeTown.Inventory
 
         private RectTransform _slotsRoot;
         private Button _closeButton;
+        private Button _buySlotButton;
+        private TMP_Text _buySlotLabel;
+
+        /// <summary>마지막 칸 구매 결과 문구 (12-11 5-7, 테스트용).</summary>
+        public string LastSlotBuyMessage { get; private set; }
+
+        private GameConfig Config => board != null && board.DataSource != null ? board.DataSource.config : null;
 
         // 12-10 선반형 팝업
         public const string ShelfPopupName = "InventoryShelfPopup";
@@ -336,7 +343,7 @@ namespace CatMergeTown.Inventory
             if (Inventory != null) return;
             var config = board != null && board.DataSource != null ? board.DataSource.config : null;
             if (config == null) Debug.LogError("[CatMergeTown] VillageInventoryPanel: BoardView 의 GameDataSource/GameConfig 가 없다 → 인벤토리 0칸");
-            // 구매한 슬롯 수: 첫 테스트에는 구매 기능이 없어 0 (저장 작업에서 복원한다).
+            // 구매한 슬롯 수: 저장에서 복원한다 (12-11 5-7 다이아로 구매).
             Inventory = new VillageInventory(config, 0);
             Inventory.Changed += RefreshUi;
         }
@@ -551,7 +558,10 @@ namespace CatMergeTown.Inventory
             CmtImage.CreateSolidImage(back, shelfBackColor).raycastTarget = false;
             _slotsRoot = NewRect("Slots", back, Vector2.zero, Vector2.one);
 
-            var hint = NewText(_shelfBox, "Hint", ShelfHint, new Vector2(0.06f, 0.02f), new Vector2(0.94f, 0.09f));
+            var hint = NewText(_shelfBox, "Hint", ShelfHint, new Vector2(0.06f, 0.02f), new Vector2(0.56f, 0.09f));
+            // 12-11 5-7: 다이아로 칸 늘리기
+            _buySlotButton = NewButton(_shelfBox, "BuySlotButton", "", buttonSprite, buttonColor, new Vector2(0.58f, 0.015f), new Vector2(0.94f, 0.095f), OnBuySlotClicked);
+            _buySlotLabel = _buySlotButton.GetComponentInChildren<TMP_Text>(true);
             hint.alignment = TextAlignmentOptions.Center;
             _shelfPopup.SetActive(false);
         }
@@ -613,11 +623,23 @@ namespace CatMergeTown.Inventory
             }
         }
 
+        /// <summary>다이아로 선반 칸 1개를 산다 (12-11 5-7).</summary>
+        public void OnBuySlotClicked()
+        {
+            EnsureInventory();
+            var result = InventorySlotShop.TryBuy(Inventory, Config);
+            LastSlotBuyMessage = InventorySlotShop.Message(result);
+            if (result == SlotBuyResult.Bought) Haptics.Light();
+            RefreshUi();
+        }
+
         /// <summary>인벤토리·선택 상태대로 칸·버튼·팝업 표시를 맞춘다.</summary>
         public void RefreshUi()
         {
             if (_slotsRoot == null) return;
             RebuildSlotsIfNeeded();
+            if (_buySlotLabel != null) _buySlotLabel.text = InventorySlotShop.ButtonLabel(Inventory, Config);
+            if (_buySlotButton != null) _buySlotButton.interactable = !InventorySlotShop.IsMaxed(Inventory, Config);
             if (_shelfPopup != null && _shelfPopup.activeSelf != IsOpen) _shelfPopup.SetActive(IsOpen);
 
             var selected = Actions?.Selected;

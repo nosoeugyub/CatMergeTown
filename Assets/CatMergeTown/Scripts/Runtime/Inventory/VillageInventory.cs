@@ -21,7 +21,7 @@ namespace CatMergeTown.Inventory
     /// <summary>
     /// 마을 인벤토리 (M9). 순수 C# 이라 EditMode 테스트로 확인한다.
     /// - 칸 수 = 기본 칸(GameConfig.villageInventoryBase, 매번 읽음) + 구매한 슬롯 수.
-    /// - 구매한 슬롯 수는 레드다이아 구매로 늘지만 첫 테스트에서는 구매 기능이 없어 0 이다 (볼륨 §2 제외).
+    /// - 구매한 슬롯 수는 다이아 구매로 는다 (12-11 5-7, InventorySlotShop).
     /// - 생산기는 넣을 수 없다. 아이템만 담는다.
     /// - 마을을 옮기면 내용물만 지우고 구매한 슬롯 수는 유지한다 (ClearForVillageChange).
     /// 칸은 빈자리 없이 앞에서부터 채운다 (꺼내면 뒤 칸이 앞으로 당겨진다).

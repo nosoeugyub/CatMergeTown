@@ -39,6 +39,15 @@ namespace CatMergeTown.Data
         [Tooltip("village_inventory_base — 마을 인벤토리 기본 칸")]
         [Range(2, 8)] public int villageInventoryBase = 4;
 
+        [Tooltip("inventory_slot_gem_base — 인벤토리 칸 구매 첫 값 (다이아, 12-11 5-7)")]
+        [Range(1, 100)] public int inventorySlotGemBase = 10;
+
+        [Tooltip("inventory_slot_gem_growth — 칸을 살 때마다 값 배수")]
+        [Range(1f, 3f)] public float inventorySlotGemGrowth = 1.6f;
+
+        [Tooltip("inventory_slot_max_buy — 살 수 있는 칸 수 (기본 칸 + 이만큼)")]
+        [Range(0, 28)] public int inventorySlotMaxBuy = 8;
+
         [Tooltip("open_orders_max — 동시에 열리는 필수 주문")]
         [Range(1, 3)] public int openOrdersMax = 3; // 12-05: 손님 최대 3명 (성엽님 요청)
 
