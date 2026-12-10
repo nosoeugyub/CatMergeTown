@@ -63,6 +63,9 @@ namespace CatMergeTown.Data
         [Tooltip("reroll_per_village — 마을당 리롤 (컨셉 고정)")]
         [Min(0)] public int rerollPerVillage = 1;
 
+        [Tooltip("행운 카드(증강) 켜기. 12-10 30명 테스트에서 재미없다는 의견이 나와 끔 — 코드·데이터는 지우지 않았다. 다시 켜려면 true")]
+        public bool augmentsEnabled = true;
+
         [Tooltip("증강 후보 수 (M7: 후보 3장 중 1장, 컨셉 고정)")]
         [Min(1)] public int augmentCandidateCount = 3;
 

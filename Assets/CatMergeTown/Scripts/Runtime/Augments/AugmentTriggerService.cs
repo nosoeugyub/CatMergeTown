@@ -101,13 +101,19 @@ namespace CatMergeTown.Augments
         /// </summary>
         public event Action<AugmentRequest, IReadOnlyList<string>, bool> CandidatesPresented;
 
+        /// <summary>
+        /// 행운 카드(증강)가 켜져 있다 (GameConfig.augmentsEnabled). 12-10: 30명 테스트 피드백으로 끔.
+        /// 꺼져 있으면 증강 기준이 없는 마을처럼 동작한다 — 3택1 화면이 안 열리고, 장착 카드 효과도 없다. 코드·데이터는 그대로.
+        /// </summary>
+        public static bool IsEnabled(GameDatabase db) => db?.Config == null || db.Config.augmentsEnabled;
+
         public AugmentTriggerService(GameDatabase db, OrderService orders, AugmentService augments)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
             _orders = orders ?? throw new ArgumentNullException(nameof(orders));
             _augments = augments ?? throw new ArgumentNullException(nameof(augments));
             var village = db.GetVillage(augments.VillageId);
-            _thresholds = village != null ? new List<AugmentThreshold>(village.AugmentThresholds) : new List<AugmentThreshold>();
+            _thresholds = village != null && IsEnabled(db) ? new List<AugmentThreshold>(village.AugmentThresholds) : new List<AugmentThreshold>();
             _orders.OrderCompleted += OnOrderCompleted;
         }
 

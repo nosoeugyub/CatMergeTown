@@ -22,6 +22,7 @@ MonoBehaviour:
   villageInventoryBase: 4
   openOrdersMax: 3
   rerollPerVillage: 1
+  augmentsEnabled: 0
   augmentEquipSlots: 3
   capExtraRecipe: 2
   capBonusOutputPct: 50

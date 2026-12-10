@@ -179,6 +179,7 @@ namespace CatMergeTown.Lobby
                 return;
             }
             if (!openMerge || !task.special) return;
+            if (!AugmentsOn) return; // 12-10 행운 카드 끔: 보통 건물처럼 지도에 남는다
             // 12-08 피드백: 지도를 보고 있었으면 지도 위에서 증강 3택1 을 연다 (예전: 머지 보드로 끌려갔다).
             // 이 마을 보드가 이미 열려 있으면(보드는 게임 전체 1개) 그 자리에서 special:n 기준을 따라잡는다.
             var triggers = _lobby.Screen != null ? _lobby.Screen.AugmentTriggers : null;
@@ -186,10 +187,14 @@ namespace CatMergeTown.Lobby
             else _lobby.OpenMerge(); // 보드가 없으면 예전처럼 입장하며 따라잡는다
         }
 
+        /// <summary>행운 카드가 켜져 있다 (12-10, GameConfig.augmentsEnabled).</summary>
+        private bool AugmentsOn => _lobby == null || _lobby.AugmentsEnabled;
+
         /// <summary>말풍선을 눌렀다 → 사연 창. [고쳐 주기] 를 누르면 골드를 쓰고 복구 연출을 재생한다.</summary>
         public void OpenStory(string vid, LobbyLayout.HomeTask task)
         {
             if (_story == null || task == null || (_lobby != null && _lobby.IsInputLocked)) return;
+            _story.AugmentsOn = AugmentsOn;
             var portrait = PortraitOf(task.npcId, out var npcName);
             _story.Open(task, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
             {

@@ -150,7 +150,10 @@ namespace CatMergeTown.Augments
         public IReadOnlyList<string> EquippedIds => _collection.equippedIds;
 
         /// <summary>장착한 증강 (효과 합산에 쓴다).</summary>
-        public List<AugmentRow> Equipped => _collection.equippedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
+        /// <remarks>행운 카드가 꺼져 있으면(12-10) 빈 목록 — 옛 저장본에 장착 카드가 있어도 효과를 주지 않는다.</remarks>
+        public List<AugmentRow> Equipped => !AugmentTriggerService.IsEnabled(_db)
+            ? new List<AugmentRow>()
+            : _collection.equippedIds.Select(_db.GetAugment).Where(a => a != null).ToList();
 
         /// <summary>장착 칸 수 (GameConfig.augmentEquipSlots, 기본 3).</summary>
         public int EquipSlots => _db.Config != null && _db.Config.augmentEquipSlots > 0 ? _db.Config.augmentEquipSlots : DefaultEquipSlots;

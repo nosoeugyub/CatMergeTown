@@ -48,6 +48,9 @@ namespace CatMergeTown.Lobby
         /// <summary>수리 버튼의 비용 글자 (코인 그림 옆): "×20".</summary>
         public static string CostLabel(int cost) => "×" + cost;
 
+        /// <summary>행운 카드가 켜져 있다 (12-10: 꺼져 있으면 증강 건물 버튼에 "+ 행운 카드"를 붙이지 않는다). LobbyQuestLayer 가 열기 전에 넣는다.</summary>
+        public bool AugmentsOn = true;
+
         /// <summary>수리 버튼 비용 글자 (테스트용).</summary>
         public string CostText => _costText != null ? _costText.text : "";
 
@@ -59,7 +62,7 @@ namespace CatMergeTown.Lobby
             _title.text = task.DisplayTitle;
             _story.text = string.IsNullOrEmpty(task.story) ? "이곳을 고쳐 볼까?" : (string.IsNullOrEmpty(npcName) ? task.story : npcName + "\n" + task.story);
             // 12-08 피드백: "(코인20)" 글자 대신 코인 그림 + ×20
-            _buttonText.text = can ? (task.special ? "고쳐 주기 + 행운 카드" : "고쳐 주기") : "코인이 모자라요";
+            _buttonText.text = can ? (task.special && AugmentsOn ? "고쳐 주기 + 행운 카드" : "고쳐 주기") : "코인이 모자라요";
             _costText.text = can ? CostLabel(task.cost) : $"{gold}/{task.cost}";
             CmtImage.ApplyIcon(_costIcon, CatMergeTown.Hud.TopHudView.CoinSprite());
             _fix.interactable = can;

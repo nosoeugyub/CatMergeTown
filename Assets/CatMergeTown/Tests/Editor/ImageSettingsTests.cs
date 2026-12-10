@@ -90,10 +90,13 @@ namespace CatMergeTown.Tests
         private static Regex P(string pathTail) => new Regex("(^|/)" + Regex.Escape(pathTail) + "$");
 
         private readonly List<Object> _cleanup = new List<Object>();
+        private System.Action _restoreConfig;
 
         [TearDown]
         public void TearDown()
         {
+            _restoreConfig?.Invoke();
+            _restoreConfig = null;
             foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
             _cleanup.Clear();
         }
@@ -510,6 +513,10 @@ namespace CatMergeTown.Tests
 
             var db = LoadProjectDatabase();
             var config = db.Config;
+            // 12-10: 출시 설정은 행운 카드를 껐다 (AugmentOffTests). 프리팹 모양 검사는 켜고 한다 (메모리에서만, 끝나면 되돌림).
+            bool wasOn = config.augmentsEnabled;
+            config.augmentsEnabled = true;
+            _restoreConfig = () => config.augmentsEnabled = wasOn;
             var board = new BoardModel(config.BoardSize);
             double now = 1_800_000_000d;
             var energy = new EnergyService(config, () => now, new MemoryEnergyStateStore());

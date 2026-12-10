@@ -172,6 +172,9 @@ namespace CatMergeTown.Lobby
         private GameDatabase Database => boot != null ? boot.Database : (screen != null && screen.Board != null ? screen.Board.Database : null);
         private VillageProgressService Progress => boot != null && boot.Progress != null ? boot.Progress : (screen != null ? screen.VillageProgress : null);
 
+        /// <summary>행운 카드(증강)가 켜져 있다 (12-10 GameConfig.augmentsEnabled, 설정이 없으면 켜진 것으로 본다).</summary>
+        public bool AugmentsEnabled => ActiveConfig == null || ActiveConfig.augmentsEnabled;
+
         private GameConfig ActiveConfig
         {
             get
