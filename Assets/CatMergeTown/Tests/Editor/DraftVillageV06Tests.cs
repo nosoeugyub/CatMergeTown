@@ -13,7 +13,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-08 로드맵 4차: 마을 6 레벨 시트 초안 (Data/Drafts/V06). 실제 테이블 뒤에 마을 3~5 초안, 그 뒤에 마을 6 초안을 붙여
-    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V06: 새 체인 H, 최고 단계 6, 기믹 소멸형 생산기, 보통 봇 20분, 해금 65골드.
+    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V06: 새 체인 H, 최고 단계 6, 기믹 소멸형 생산기, 보통 봇 13분, 해금 65골드.
     /// 초안을 Data/Tables 로 옮기면 이 테스트는 지운다.
     /// </summary>
     public class DraftVillageV06Tests
@@ -119,7 +119,7 @@ namespace CatMergeTown.Tests
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V06 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(15d, 25d), "곡선 표: 보통 봇 20분 (±5분)");
+            Assert.That(minutes[QaSkill.Normal], Is.InRange(8d, 18d), "곡선 표: 보통 봇 13분 (±5분, 12-11 바이블 4-2 규칙 2: 2구간 첫 마을 = V05 결말 18분 × 0.72)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
     }

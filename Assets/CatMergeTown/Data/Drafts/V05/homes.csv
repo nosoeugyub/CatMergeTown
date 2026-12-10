@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V05,sand,모래 창고,26,,,,sand_sieve,,모래 창고 = 모래 체 (마을 5 생산기는 마을 5 건물을 고쳐야 보드에 생긴다)
-V05,dune,모래 언덕 길,22,sand,,N38,,,
-V05,stall,조개 노점,17,sand,,N39,,,
-V05,hut,등대지기 오두막,38,dune;stall,augment,N35,,,등대지기 오두막 = 증강 건물 (중반·선행 2개) + 등대지기 N35 이사
-V05,salt,소금 창고,26,dune,,N40,,,
-V05,dock,낡은 부두,40,salt;cliff,augment,N36,,,낡은 부두 = 증강 건물 (후반·선행 2개) + 뱃사공 N36 이사
-V05,cliff,노을 절벽,25,hut,,N41,,,
-V05,boat,고깃배,21,salt,,,,,
-V05,lamp,등불 거리,30,cliff,,,,,
+V05,sand,모래 창고,25,,,,sand_sieve,,모래 창고 = 모래 체 (마을 5 생산기는 마을 5 건물을 고쳐야 보드에 생긴다)
+V05,dune,모래 언덕 길,18,sand,,N38,,,
+V05,stall,조개 노점,10,sand,,N39,,,
+V05,hut,등대지기 오두막,45,dune;stall,augment,N35,,,등대지기 오두막 = 증강 건물 (중반·선행 2개) + 등대지기 N35 이사
+V05,salt,소금 창고,25,dune,,N40,,,
+V05,dock,낡은 부두,49,salt;cliff,augment,N36,,,낡은 부두 = 증강 건물 (후반·선행 2개) + 뱃사공 N36 이사
+V05,cliff,노을 절벽,23,hut,,N41,,,
+V05,boat,고깃배,17,salt,,,,,
+V05,lamp,등불 거리,32,cliff,,,,,
 V05,light,언덕 등대,55,dock;lamp;boat,unlock,,,,언덕 등대 = 가장 비싼 건물 (곡선 표 V05 해금 55) → 1구간 결말, 다음 마을 해금

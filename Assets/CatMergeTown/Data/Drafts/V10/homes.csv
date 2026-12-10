@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V10,yard,눈 마당,24,,,,snow_box,,눈 마당 = 눈꽃 상자 (마을 10 생산기는 마을 10 건물을 고쳐야 보드에 생긴다)
-V10,bridge,얼음 다리,20,yard,,N78,,,
-V10,stall,군고구마 가판,15,yard,,N79,,,
-V10,cafe,코코아 카페,33,bridge;stall,augment,N75,,,코코아 카페 = 증강 건물 (중반·선행 2개) + 카페 주인 N75 이사
-V10,workshop,썰매 공방,23,bridge,,N80,,,
-V10,lodge,벽난로 산장,35,workshop;cabin,augment,N76,,,벽난로 산장 = 증강 건물 (후반·선행 2개) + 산장지기 N76 이사
-V10,cabin,눈꽃 오두막,21,cafe,,N81,,,
-V10,tower,종탑,18,workshop,,,,,
-V10,rink,얼음 호수,27,cabin,,,,,
+V10,yard,눈 마당,26,,,,snow_box,,눈 마당 = 눈꽃 상자 (마을 10 생산기는 마을 10 건물을 고쳐야 보드에 생긴다)
+V10,bridge,얼음 다리,22,yard,,N78,,,
+V10,stall,군고구마 가판,16,yard,,N79,,,
+V10,cafe,코코아 카페,36,bridge;stall,augment,N75,,,코코아 카페 = 증강 건물 (중반·선행 2개) + 카페 주인 N75 이사
+V10,workshop,썰매 공방,25,bridge,,N80,,,
+V10,lodge,벽난로 산장,38,workshop;cabin,augment,N76,,,벽난로 산장 = 증강 건물 (후반·선행 2개) + 산장지기 N76 이사
+V10,cabin,눈꽃 오두막,23,cafe,,N81,,,
+V10,tower,종탑,20,workshop,,,,,
+V10,rink,얼음 호수,30,cabin,,,,,
 V10,chief,오로라 전망대,95,lodge;rink;tower,unlock,,,,오로라 전망대 = 가장 비싼 건물 (곡선 표 V10 해금 95) → 소프트 런칭 마지막 마을

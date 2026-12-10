@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
 V04,tea,찻잎 창고,22,,,,tea_tin,,찻잎 창고 = 찻잎 통 (마을 4 생산기는 마을 4 건물을 고쳐야 보드에 생긴다)
-V04,steps,안개 돌계단,18,tea,,N30,,,
-V04,field,찻잎 밭,14,tea,,N28,,,
-V04,kiln,도자기 가마,31,steps;field,augment,N27,,,도자기 가마 = 증강 건물 (중반·선행 2개) + 도공 N27 이사
+V04,steps,안개 돌계단,15,tea,,N30,,,
+V04,field,찻잎 밭,9,tea,,N28,,,
+V04,kiln,도자기 가마,36,steps;field,augment,N27,,,도자기 가마 = 증강 건물 (중반·선행 2개) + 도공 N27 이사
 V04,mill,물레방아,22,steps,,N31,,,
-V04,post,구름 우체국,34,mill;pond,augment,N32,,,구름 우체국 = 증강 건물 (후반·선행 2개) + 우편 참새 N32 이사
-V04,pond,연꽃 연못,20,kiln,,N33,,,
-V04,bridge,흔들 다리,17,mill,,,,,
-V04,pavilion,다도 정자,25,pond,,,,,
+V04,post,구름 우체국,41,mill;pond,augment,N32,,,구름 우체국 = 증강 건물 (후반·선행 2개) + 우편 참새 N32 이사
+V04,pond,연꽃 연못,19,kiln,,N33,,,
+V04,bridge,흔들 다리,14,mill,,,,,
+V04,pavilion,다도 정자,26,pond,,,,,
 V04,chief,안개 촌장 집,50,post;pavilion;bridge,unlock,,,,촌장 집 = 가장 비싼 건물 (곡선 표 V04 해금 50) → 다음 마을 해금
