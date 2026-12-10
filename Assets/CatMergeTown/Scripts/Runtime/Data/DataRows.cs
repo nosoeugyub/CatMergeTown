@@ -229,6 +229,12 @@ namespace CatMergeTown.Data
         public List<LockKey> LockKeys = new List<LockKey>();
 
         /// <summary>
+        /// 안개 칸 속 아이템 (12-10 가십하버식, fog_items "x,y=체인:단계;…"). locked_cells 칸 안에 숨겨 두고,
+        /// 칸이 열리면 그 아이템이 나온다. V01 은 다음 마을(V02) 주문 체인 사과·실 — V01 시간은 그대로, 열 때 보상감.
+        /// </summary>
+        public List<LockKey> FogItems = new List<LockKey>();
+
+        /// <summary>
         /// 구역 잠금 (12-10 보드 공간 성장, zone_cells "Z1=x,y;x,y|Z2=…"). 옆 머지로는 안 열리고,
         /// homes.csv zone 열에 적은 섬 홈 건물을 고치면 구역째 열린다.
         /// </summary>

@@ -275,6 +275,9 @@ namespace CatMergeTown.Save
             v.hasZones = true;
             v.zoneCells = new List<string>();
             foreach (var kv in board.ZoneCells()) v.zoneCells.Add($"{kv.Key.y * board.Width + kv.Key.x}={kv.Value}");
+            v.fogItems = new List<string>();
+            foreach (var h in board.HiddenCells())
+                v.fogItems.Add($"{h.cell.y * board.Width + h.cell.x}={h.item.ChainId}:{h.item.Tier}{(h.sealedOnReveal ? "*" : "")}");
             IsDirty = true;
         }
 
@@ -333,6 +336,18 @@ namespace CatMergeTown.Save
                         if (eq <= 0 || !int.TryParse(s.Substring(0, eq), out int i) || !ItemRef.TryParse(s.Substring(eq + 1), out var key)) continue;
                         var cell = new Vector2Int(i % size.x, i / size.x);
                         if (board.IsLocked(cell) && db.HasItem(key)) board.Seal(cell, key);
+                    }
+                if (v.fogItems != null)
+                    foreach (var s in v.fogItems)
+                    {
+                        int eq = s != null ? s.IndexOf('=') : -1;
+                        if (eq <= 0 || !int.TryParse(s.Substring(0, eq), out int i)) continue;
+                        string body = s.Substring(eq + 1);
+                        bool sealedOnReveal = body.EndsWith("*");
+                        if (sealedOnReveal) body = body.Substring(0, body.Length - 1);
+                        if (!ItemRef.TryParse(body, out var item) || !db.HasItem(item)) continue;
+                        var cell = new Vector2Int(i % size.x, i / size.x);
+                        if (board.IsLocked(cell)) board.Hide(cell, item, sealedOnReveal);
                     }
                 if (v.thickFogCells != null)
                     foreach (int i in v.thickFogCells)

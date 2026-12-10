@@ -13,7 +13,7 @@ namespace CatMergeTown.Board
     /// 2. 좌표 없는 "gen_id" → 보드 가운데 칸 (Width/2, Height/2) 에서 가장 가까운 빈칸.
     /// 3. locked_gen_layout → 잠긴 생산기를 그 칸에 놓는다 (섬 홈 건물을 고치면 풀린다).
     /// 4. start_items → 첫 생산기 칸에서 가장 가까운 빈칸부터 차례로 (생산기가 없으면 가운데 칸 기준).
-    /// 5. locked_cells → 안개 칸, lock_keys → 봉인 아이템 칸 (12-05 A안 구석 상자형).
+    /// 5. locked_cells → 안개 칸, fog_items → 안개 칸 속 아이템 (12-10), lock_keys → 봉인 아이템 칸 (12-05 A안 구석 상자형).
     /// 6. zone_cells → 구역 잠금 (12-10, 섬 홈 건물을 고치면 구역째 열림).
     /// 보드 크기는 GameConfig(board_w × board_h) 에서 읽는다.
     /// </summary>
@@ -33,6 +33,7 @@ namespace CatMergeTown.Board
             var board = new BoardModel(size) { MergeRules = new MergeRules(db) };
             Fill(board, db, start, issues);
             LockCells(board, start, issues);
+            HideFogItems(board, db, start, issues);
             SealKeys(board, db, start, issues);
             LockZones(board, start, issues);
             return board;
@@ -59,6 +60,20 @@ namespace CatMergeTown.Board
             {
                 if (board.Lock(cell)) n++;
                 else Report(issues, start.Line, "locked_cells", $"'{cell.x},{cell.y}' 칸을 잠글 수 없다 (보드 밖이거나 조각이 있거나 겹친다)");
+            }
+            return n;
+        }
+
+        /// <summary>fog_items 아이템을 안개 칸 안에 숨긴다 (12-10). 안개 칸이 아니거나 없는 아이템은 건너뛴다. 숨긴 수.</summary>
+        public static int HideFogItems(BoardModel board, GameDatabase db, StartBoardRow start, List<DataIssue> issues = null)
+        {
+            int n = 0;
+            foreach (var f in start.FogItems)
+            {
+                var cell = new Vector2Int(f.X, f.Y);
+                if (!db.HasItem(f.Item)) { Report(issues, start.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다"); continue; }
+                if (!board.IsLocked(cell) || !board.Hide(cell, f.Item)) { Report(issues, start.Line, "fog_items", $"'{f.X},{f.Y}' 는 안개 칸이 아니다"); continue; }
+                n++;
             }
             return n;
         }

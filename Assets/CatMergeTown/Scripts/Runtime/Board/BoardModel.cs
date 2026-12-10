@@ -44,6 +44,13 @@ namespace CatMergeTown.Board
 
         /// <summary>12-10 구역 잠금 칸 (index → 구역 ID). 옆 머지로는 안 열리고 UnlockZone 으로만 구역째 열린다.</summary>
         private readonly Dictionary<int, string> _zones = new Dictionary<int, string>();
+
+        /// <summary>
+        /// 12-10 안개 칸 속 아이템 (가십하버식 상자 칸, start_board.csv fog_items). 칸이 열리면 그 아이템이 나온다.
+        /// sealedOnReveal 이면 묶인 채(봉인 아이템 칸) 나와 같은 아이템을 머지해야 풀린다 (상자 → 거미줄 2단) —
+        /// 봇 실험에서 보드가 막혀 지금 데이터에는 쓰지 않는다 (QA/레퍼런스_가십하버_시작보드비교.md 3-1).
+        /// </summary>
+        private readonly Dictionary<int, (ItemRef item, bool sealedOnReveal)> _hidden = new Dictionary<int, (ItemRef, bool)>();
         private int _nextId = 1;
 
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
@@ -231,6 +238,57 @@ namespace CatMergeTown.Board
             return true;
         }
 
+        /// <summary>
+        /// 12-10: 칸을 안개 칸으로 잠그고(이미 안개 칸이면 그대로) 안에 아이템을 숨긴다. 봉인·구역 칸·조각이 있는 칸이면 false.
+        /// </summary>
+        public bool Hide(Vector2Int cell, ItemRef item, bool sealedOnReveal = false)
+        {
+            if (!InBounds(cell)) return false;
+            int i = Index(cell);
+            if (_cells[i] != null || _keys.ContainsKey(i) || _zones.ContainsKey(i)) return false;
+            _locked[i] = true;
+            _hidden[i] = (item, sealedOnReveal);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>12-10: 아직 열리지 않은 숨긴 아이템 수.</summary>
+        public int HiddenCount => _hidden.Count;
+
+        /// <summary>안개 칸 속 아이템이면 그 아이템.</summary>
+        public bool TryGetHidden(Vector2Int cell, out ItemRef item, out bool sealedOnReveal)
+        {
+            item = default;
+            sealedOnReveal = false;
+            if (!InBounds(cell) || !_hidden.TryGetValue(Index(cell), out var h)) return false;
+            item = h.item;
+            sealedOnReveal = h.sealedOnReveal;
+            return true;
+        }
+
+        /// <summary>안개 칸 속 아이템 (저장용): 칸, 아이템, 묶인 채 나오는지.</summary>
+        public IEnumerable<(Vector2Int cell, ItemRef item, bool sealedOnReveal)> HiddenCells()
+        {
+            foreach (var kv in _hidden)
+                yield return (new Vector2Int(kv.Key % Width, kv.Key / Width), kv.Value.item, kv.Value.sealedOnReveal);
+        }
+
+        /// <summary>안개 칸이 열릴 때 숨긴 아이템을 꺼낸다. 묶인 채 나오면 칸은 봉인 칸으로 남는다 (true = 아직 잠김).</summary>
+        private bool RevealHidden(int i)
+        {
+            if (!_hidden.TryGetValue(i, out var h)) return false;
+            _hidden.Remove(i);
+            if (h.sealedOnReveal)
+            {
+                _keys[i] = h.item;
+                return true;
+            }
+            var piece = BoardPiece.CreateItem(h.item);
+            piece.Id = _nextId++;
+            _cells[i] = piece;
+            return false;
+        }
+
         /// <summary>봉인 아이템 칸이면 그 아이템.</summary>
         public bool TryGetKey(Vector2Int cell, out ItemRef key)
         {
@@ -253,6 +311,13 @@ namespace CatMergeTown.Board
             _keys.Remove(Index(cell));
             _thick.Remove(Index(cell));
             _zones.Remove(Index(cell));
+            if (_hidden.TryGetValue(Index(cell), out var h)) // 안개 칸 속 아이템은 바로 나온다 (묶임 없이)
+            {
+                _hidden.Remove(Index(cell));
+                var piece = BoardPiece.CreateItem(h.item);
+                piece.Id = _nextId++;
+                _cells[Index(cell)] = piece;
+            }
             CellUnlocked?.Invoke(cell);
             Changed?.Invoke();
             return true;
@@ -386,6 +451,7 @@ namespace CatMergeTown.Board
                 var n = at + d;
                 if (!IsLocked(n) || _keys.ContainsKey(Index(n)) || _zones.ContainsKey(Index(n))) continue; // 봉인·구역 칸은 옆 머지로 안 열림
                 if (_thick.Remove(Index(n))) { thinned.Add(n); continue; }
+                if (RevealHidden(Index(n))) { thinned.Add(n); continue; } // 12-10: 묶인 채 나옴 → 아직 잠김
                 _locked[Index(n)] = false;
                 opened.Add(n);
             }

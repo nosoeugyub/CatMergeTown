@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CatMergeTown.Board;
+using CatMergeTown.Data;
+using CatMergeTown.Playtest;
+using CatMergeTown.Timing;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CatMergeTown.Tests
+{
+    /// <summary>
+    /// 12-10 실험 (`QA/레퍼런스_가십하버_시작보드비교.md` 개선 1·3·4·5): 가십하버식 시작 보드를 V01 실험판으로 만들어
+    /// 지금 시작 보드와 실력별 봇으로 비교한다. 데이터 표는 바꾸지 않고, 봇이 첫 마을에 들어갈 때 보드만 바꿔 끼운다.
+    /// 결과표는 Logs/BalanceSim/start_board_variants.md. 측정용이라 [Explicit].
+    /// </summary>
+    public class StartBoardVariantTests
+    {
+        private static readonly string[] Drafts = { "V03", "V04", "V05", "V06", "V07", "V08", "V09", "V10" };
+        private const int Seeds = 3;
+        private GameConfig _config;
+        private TimeScaleConfig _time;
+        private GameDatabase _db;
+
+        private static string Table(string file) =>
+            File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
+
+        private static string Merged(string file)
+        {
+            string text = Table(file).TrimEnd('\r', '\n');
+            foreach (var v in Drafts)
+            {
+                var path = Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Drafts", v, file);
+                if (!File.Exists(path)) continue;
+                text += "\n" + string.Join("\n", File.ReadAllLines(path).Skip(1).Where(l => l.Length > 0));
+            }
+            return text + "\n";
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/CatMergeTown/Data/GameConfig.asset");
+            Assert.IsNotNull(shipped, "GameConfig.asset");
+            _config = Object.Instantiate(shipped);
+            _time = ScriptableObject.CreateInstance<TimeScaleConfig>();
+            _db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
+                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+            _db.Homes = HomeTable.FromCsv(_db, Merged("homes.csv"));
+            _db.NpcOrders = NpcOrderTable.FromCsv(_db, Merged("npc_pool.csv"), Merged("npc_lines.csv"));
+            _db.Recipes = RecipeTable.FromCsv(_db, Merged("recipes.csv"));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_config);
+            Object.DestroyImmediate(_time);
+        }
+
+        private static ItemRef I(string chain, int tier) => new ItemRef(chain, tier);
+
+        /// <summary>안개 칸 안에 넣을 아이템 — 밀 바구니에서 가까운 칸부터. 앞쪽은 주문 1·2 재료 (밀가루 A2·반죽 A3).</summary>
+        private static readonly ItemRef[] FogPool =
+        {
+            I("A", 2), I("A", 3), I("A", 1), I("A", 2), I("B", 1), I("A", 1),
+            I("B", 2), I("A", 3), I("B", 1), I("A", 2), I("A", 1), I("B", 2),
+        };
+
+        private static readonly ItemRef[] ExtraPool = { I("A", 1), I("A", 2), I("B", 1), I("A", 1), I("A", 3), I("B", 2) };
+
+        /// <summary>12-10 2차: V01 주문에 안 쓰는 아이템 — V02 주문 체인 사과(C)·실(D) 낮은 단계 (다음 마을 예고).</summary>
+        private static readonly ItemRef[] TeaserPool = { I("C", 1), I("D", 1), I("C", 2), I("D", 1), I("C", 1), I("D", 2) };
+
+        private static Vector2Int Anchor(GameDatabase db) => BoardSetup.LayoutCell(db, "wheat_basket") ?? new Vector2Int(0, 3);
+
+        private static int Dist(Vector2Int a, Vector2Int b) => Math.Abs(a.x - b.x) + Math.Abs(a.y - b.y);
+
+        /// <summary>지금 시작 보드의 안개 칸에 아이템을 숨긴다 (빈 안개 → 열면 무언가 나옴).</summary>
+        private static BoardModel FogWithItems(GameDatabase db, bool sealedOnReveal, bool fillEmpty, ItemRef[] fogPool = null, ItemRef[] extraPool = null)
+        {
+            var board = BoardSetup.CreateStartBoard(db);
+            var anchor = Anchor(db);
+            var fog = db.StartBoard.LockedCells.OrderBy(c => Dist(c, anchor)).ThenBy(c => c.y).ThenBy(c => c.x).ToList();
+            for (int i = 0; i < fog.Count; i++)
+                board.Hide(fog[i], (fogPool ?? FogPool)[i % (fogPool ?? FogPool).Length], sealedOnReveal);
+
+            if (fillEmpty)
+            {
+                // 개선 4: 가운데 십자(x=3 또는 y=3)만 비워 두고 나머지 빈칸도 아이템 숨긴 안개 칸으로 (가십하버 "꽉 찬 보드")
+                var empties = board.AllCells().Where(c => board.IsEmpty(c) && c.x != 3 && c.y != 3)
+                    .OrderBy(c => Dist(c, anchor)).ThenBy(c => c.y).ThenBy(c => c.x).ToList();
+                for (int i = 0; i < empties.Count; i++)
+                    board.Hide(empties[i], (extraPool ?? ExtraPool)[i % (extraPool ?? ExtraPool).Length], sealedOnReveal);
+            }
+            return board;
+        }
+
+        private sealed class Variant
+        {
+            public string Name;
+            public string Desc;
+            public Func<GameDatabase, BoardModel> Factory;
+        }
+
+        [Test, Explicit("측정용 (12-10 가십하버식 시작 보드 실험)")]
+        public void Measure_StartBoardVariants_V01()
+        {
+            var variants = new[]
+            {
+                new Variant { Name = "A 지금", Desc = "start_board.csv 그대로 (12-10부터 안개 12칸에 사과·실 = E 판)", Factory = null },
+                new Variant { Name = "E 안개 속 예고", Desc = "안개 12칸 안에 V01 주문에 안 쓰는 사과·실 (V02 주문 체인 C·D 1~2단계)", Factory = d => FogWithItems(d, false, false, TeaserPool) },
+                new Variant { Name = "F 꽉 찬 보드 + 예고", Desc = "E + 가운데 십자 밖 빈칸도 사과·실 숨긴 안개 칸으로", Factory = d => FogWithItems(d, false, true, TeaserPool, TeaserPool) },
+            };
+            var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+
+            var md = new System.Text.StringBuilder();
+            md.AppendLine("# 가십하버식 시작 보드 실험 2차 (12-10, 주문 재료가 아닌 아이템)");
+            md.AppendLine();
+            md.AppendLine($"데이터 표는 그대로, 봇이 첫 마을에 들어갈 때 시작 보드만 바꿔 끼웠다. 증강·광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균, 끝까지 앉아 기다림(접속 세션 없음). 실제 표 + Drafts V03~V10.");
+            md.AppendLine();
+            md.AppendLine("| 판 | 설명 | 시작 빈칸 | 시작 잠긴 칸 | 숨긴 아이템 |");
+            md.AppendLine("|---|---|---|---|---|");
+            foreach (var v in variants)
+            {
+                var b = v.Factory != null ? v.Factory(_db) : BoardSetup.CreateStartBoard(_db);
+                md.AppendLine($"| {v.Name} | {v.Desc} | {b.EmptyCount} | {b.LockedCount} | {b.HiddenCount} |");
+            }
+            md.AppendLine();
+            md.AppendLine("| 판 | 봇 | 끝낸 시드 | V01 시간(분) | V01 첫 납품(분) | 첫 납품까지 탭 | V01 탭 | V01 끝 빈칸 | V01 끝 잠긴 칸 | V02 시간(분) | 10마을 합(분) |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
+
+            foreach (var v in variants)
+            foreach (var skill in skills)
+            {
+                var runs = Enumerable.Range(1, Seeds).Select(seed =>
+                {
+                    var s = QaPlaySettings.ForSkill(skill, seed);
+                    s.StartBoardFactory = v.Factory;
+                    return new QaPlaythrough(_db, _time).PlayAllVillages(s);
+                }).ToList();
+                var v01 = runs.Select(r => r.Villages.First(x => x.VillageId == "V01")).ToList();
+                var v02 = runs.Select(r => r.Villages.FirstOrDefault(x => x.VillageId == "V02")).Where(x => x != null).ToList();
+                int full = runs.Count(r => r.AllCompleted && r.Villages.Last().VillageId == "V10");
+                string line = $"| {v.Name} | {names[skill]} | {full}/{Seeds} | {v01.Average(x => x.TotalGameSec) / 60d:0.0} | " +
+                              $"{v01.Where(x => x.FirstDeliveryGameSec >= 0).DefaultIfEmpty().Average(x => x == null ? 0 : x.FirstDeliveryGameSec) / 60d:0.00} | " +
+                              $"{v01.Average(x => (double)x.FirstDeliveryTaps):0.0} | {v01.Average(x => (double)x.SuccessfulTaps):0} | " +
+                              $"{v01.Average(x => (double)x.EndEmptyCells):0.0} | {v01.Average(x => (double)x.EndLockedCells):0.0} | " +
+                              $"{(v02.Count > 0 ? v02.Average(x => x.TotalGameSec) / 60d : 0):0.0} | {runs.Average(r => r.Villages.Sum(x => x.TotalGameSec)) / 60d:0} |";
+                md.AppendLine(line);
+                TestContext.WriteLine(line);
+                foreach (var r in runs)
+                    foreach (var x in r.Villages.Where(x => !x.Completed))
+                    {
+                        md.AppendLine($"  - ⚠ {v.Name} {names[skill]} {x.VillageId} 막힘: {x.FailReason}");
+                        TestContext.WriteLine($"  막힘 {v.Name} {names[skill]} {x.VillageId}: {x.FailReason}");
+                    }
+            }
+
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "start_board_variants_2.md"), md.ToString());
+        }
+    }
+}

@@ -83,6 +83,18 @@ namespace CatMergeTown.Playtest
         /// <summary>확률 효과(bonus_output·merge_luck) 시드.</summary>
         public int Seed = 1;
 
+        /// <summary>
+        /// 12-10 접속 세션: 0 보다 크면 한 번 앉아서 이만큼(게임 초) 하고 나간다. 에너지가 0 이 되면 기다리지 않고 바로 나간다.
+        /// 나가 있는 동안(<see cref="SessionGapGameSec"/>) 에너지·쿨타임이 돌고, 다시 들어와 이어 한다. 0 이면 끝까지 앉아 기다린다 (기존).
+        /// </summary>
+        public double SessionPlayGameSec;
+
+        /// <summary>12-10 접속 세션: 나갔다가 다시 들어오기까지의 게임 시간(초). 기본 4시간 (에너지 상한 30 은 45분이면 다 찬다).</summary>
+        public double SessionGapGameSec = 4 * 3600d;
+
+        /// <summary>12-10 실험: 첫 마을에 들어갈 때 쓸 시작 보드를 만든다 (null 이면 start_board.csv 그대로). 가십하버식 시작 보드 비교용.</summary>
+        public Func<GameDatabase, BoardModel> StartBoardFactory;
+
         /// <summary>광고 사용 여부. 이 자동 플레이는 광고를 쓰지 않는다 (막히면 기다린다) — 기록용.</summary>
         public bool UseAds => false;
     }
@@ -172,6 +184,21 @@ namespace CatMergeTown.Playtest
         /// <summary>마을에 들어갈 때 깐 짙은 안개 칸 수와, 마을을 끝낼 때까지 그중 열린 칸 수 (12-09 마을 10 기믹).</summary>
         public int ThickFogPlaced;
         public int ThickFogOpened;
+
+        /// <summary>12-10 접속 세션: 이 마을을 하는 동안 나갔다 들어온 횟수, 마을을 끝낸 때의 누적 접속 번호(1부터).</summary>
+        public int SessionBreaks;
+        public int SessionAtEnd;
+
+        /// <summary>12-10 접속 세션: 에너지가 0 이라 나간 횟수 (나머지는 앉는 시간이 다 돼서 나감).</summary>
+        public int SessionBreaksByEnergy;
+
+        /// <summary>12-10: 첫 주문을 납품한 때의 마을 시간(초)과 그때까지의 탭 수. 아직 없으면 -1.</summary>
+        public double FirstDeliveryGameSec = -1d;
+        public int FirstDeliveryTaps = -1;
+
+        /// <summary>12-10: 마을을 끝낼 때 보드 빈칸 수와 아직 잠긴 칸 수.</summary>
+        public int EndEmptyCells;
+        public int EndLockedCells;
     }
 
     /// <summary>두 마을 연속 플레이 결과.</summary>
@@ -274,9 +301,25 @@ namespace CatMergeTown.Playtest
             return result;
         }
 
+        /// <summary>12-10 접속 세션: 지금이 몇 번째 접속인지(1부터)와 이번 접속에서 흐른 게임 시간(초). 마을끼리 이어진다.</summary>
+        public int SessionIndex { get; private set; } = 1;
+        public double SessionElapsedGameSec { get; private set; }
+
+        /// <summary>접속 중에 흐른 시간을 센다 (행동·대기).</summary>
+        private void CountSessionTime(double dt) => SessionElapsedGameSec += Math.Max(0d, dt);
+
+        /// <summary>나갔다가 gap 초 뒤에 다시 들어온다 (그동안 에너지·쿨타임이 돈다). 마을 시간에는 넣지 않는다.</summary>
+        public void LeaveAndReturn(double gapGameSec)
+        {
+            WaitGameSeconds(gapGameSec);
+            SessionIndex++;
+            SessionElapsedGameSec = 0d;
+        }
+
         /// <summary>게임 시간 dt 초를 기다린다 (실제 시계를 dt ÷ 배율만큼 움직인다).</summary>
         public void WaitGameSeconds(double dt)
         {
+            CountSessionTime(dt);
             if (dt <= 0d) dt = 1e-3;
             float scale = Math.Max(1f, Time.Scale);
             Clock.UtcNowSeconds += dt / scale + 1e-6; // 부동소수 오차로 회복 직전에 멈추지 않게 살짝 더
@@ -320,7 +363,7 @@ namespace CatMergeTown.Playtest
                     ? p
                     : new List<string>();
 
-                if (owner.Board == null) owner.Board = BoardSetup.CreateStartBoard(_db);
+                if (owner.Board == null) owner.Board = settings.StartBoardFactory != null ? settings.StartBoardFactory(_db) : BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
                 GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
                 var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
@@ -449,6 +492,9 @@ namespace CatMergeTown.Playtest
                 if (_result.Completed) _owner.Progress.MarkCleanupDone(_augments.VillageId);
 
                 _result.EndEnergy = _owner.Energy.Current;
+                _result.SessionAtEnd = _owner.SessionIndex;
+                _result.EndEmptyCells = _board.EmptyCount;
+                _result.EndLockedCells = _board.LockedCount;
                 _result.GoldEarned = _owner.Gold.Amount - goldStart;
                 _result.SelectedAugments.AddRange(_augments.SelectedIds);
             }
@@ -458,6 +504,11 @@ namespace CatMergeTown.Playtest
             private void OnOrderCompleted(OrderCompletedEvent e)
             {
                 _result.CompletionOrder.Add(e.OrderNo);
+                if (_result.FirstDeliveryGameSec < 0d)
+                {
+                    _result.FirstDeliveryGameSec = _result.TotalGameSec;
+                    _result.FirstDeliveryTaps = _result.SuccessfulTaps;
+                }
                 if (e.HasUnlock) _gen.OnOrderCompleted(e.OrderNo);
                 // 4차 보물상자 (BoardScreenController.GrantOrderChest 와 같은 규칙)
                 if (e.Order != null && e.Order.IsRandom)
@@ -665,10 +716,21 @@ namespace CatMergeTown.Playtest
             /// <summary>행동 1번에 드는 시간만큼 시계를 움직인다 (그동안 에너지·쿨타임이 돈다).</summary>
             private void Act()
             {
+                // 12-10 접속 세션: 앉는 시간이 다 됐으면 나갔다가 다시 들어온다.
+                if (_settings.SessionPlayGameSec > 0d && _owner.SessionElapsedGameSec >= _settings.SessionPlayGameSec)
+                    LeaveSession(false);
                 double a = _settings.ActionGameSec;
                 if (a <= 0d) return;
                 _result.ActionGameSec += a;
                 _owner.WaitGameSeconds(a);
+            }
+
+            /// <summary>12-10 접속 세션: 나갔다가 다시 들어온다. 나가 있는 시간은 마을 시간(TotalGameSec)에 넣지 않는다.</summary>
+            private void LeaveSession(bool byEnergy)
+            {
+                _result.SessionBreaks++;
+                if (byEnergy) _result.SessionBreaksByEnergy++;
+                _owner.LeaveAndReturn(_settings.SessionGapGameSec);
             }
 
             /// <summary>이 주문을 끝내려면 1단계 생산이 몇 번 더 필요한지 (보드에 있는 건 뺀다).</summary>
@@ -809,6 +871,12 @@ namespace CatMergeTown.Playtest
                     }
                     case ProduceResult.NoEnergy:
                     {
+                        // 12-10 접속 세션: 에너지가 0 이면 기다리지 않고 나간다 (방금 들어온 참이면 기다린다 — 들락날락 방지).
+                        if (_settings.SessionPlayGameSec > 0d && _owner.SessionElapsedGameSec >= 60d)
+                        {
+                            LeaveSession(true);
+                            return true;
+                        }
                         double dt = _owner.Energy.SecondsUntilNextRegen;
                         _result.EnergyWaitGameSec += Math.Max(0d, dt);
                         _owner.WaitGameSeconds(dt);

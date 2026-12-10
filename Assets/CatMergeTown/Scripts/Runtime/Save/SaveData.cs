@@ -110,6 +110,9 @@ namespace CatMergeTown.Save
         public bool hasZones;
         public List<string> zoneCells = new List<string>();
 
+        /// <summary>12-10 안개 칸 속 아이템 ("y*폭+x=체인:단계", 묶인 채 나오면 끝에 "*"). 없는 옛 저장본은 빈 안개 칸 그대로.</summary>
+        public List<string> fogItems = new List<string>();
+
         // 생산기 (M3)
         public bool hasGenerators;
         public List<GeneratorState> generators = new List<GeneratorState>();

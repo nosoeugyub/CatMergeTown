@@ -270,6 +270,11 @@ namespace CatMergeTown.Data
                 if (LockKey.TryParse(token, out var k)) b.LockKeys.Add(k);
                 else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
             }
+            foreach (var token in SplitList(r.Get("fog_items")))
+            {
+                if (LockKey.TryParse(token, out var k)) b.FogItems.Add(k);
+                else AddFormatIssue(t, r, "fog_items", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+            }
             foreach (var token in SplitList(r.Get("locked_cells")))
             {
                 var xy = token.Split(',');

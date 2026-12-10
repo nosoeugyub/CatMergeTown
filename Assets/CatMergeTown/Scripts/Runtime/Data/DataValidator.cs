@@ -115,6 +115,16 @@ namespace CatMergeTown.Data
                 }
             CheckItemCounts(db, issues, T, b.Line, "start_items", b.StartItems);
 
+            // 12-10 안개 칸 속 아이템: 있는 아이템, locked_cells 칸에만, 같은 칸 두 번 금지
+            var fogSeen = new HashSet<Vector2Int>();
+            foreach (var f in b.FogItems)
+            {
+                var c = new Vector2Int(f.X, f.Y);
+                if (!db.HasItem(f.Item)) Err(issues, T, b.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다");
+                if (!b.LockedCells.Contains(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 은 locked_cells 안개 칸이 아니다");
+                if (!fogSeen.Add(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 이 두 번 나온다");
+            }
+
             // 12-10 구역 잠금: 보드 안, 다른 잠금·생산기 자리와 겹치지 않음, 여는 건물이 정확히 1개
             var taken = new Dictionary<Vector2Int, string>();
             foreach (var c in b.LockedCells) taken[c] = "locked_cells";
