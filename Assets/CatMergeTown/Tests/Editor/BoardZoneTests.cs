@@ -137,7 +137,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("Z1", zoneEvent);
             Assert.IsFalse(board.IsZoneLocked("Z1"));
             Assert.IsTrue(board.IsZoneLocked("Z2"));
-            foreach (var c in Z1) Assert.IsTrue(board.IsEmpty(c));
+            foreach (var c in Z1) Assert.IsTrue(board.Get(c)?.IsItem ?? false, "12-11 5-5: 구역 칸 속 아이템이 나온다");
             Assert.AreEqual(37, board.LockedCount);
             CollectionAssert.IsEmpty(board.UnlockZone("Z1"), "두 번째는 아무것도 안 함");
         }
@@ -284,12 +284,16 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(model.IsLocked(V(0, 0)), "모델은 바로 열린다 (저장·주문 계산용)");
             Assert.IsTrue(view.HasPendingZoneReveal);
             Assert.IsNotNull(view.CellImages[0].transform.Find(BoardView.ZoneObjectName), "보드로 돌아올 때까지 덮인 모습");
+            var revealed = model.Get(V(0, 0));
+            Assert.IsNotNull(revealed, "12-11 5-5: 구역 속 아이템은 모델에 바로 나온다");
+            Assert.IsFalse(view.PieceViews[revealed.Id].gameObject.activeSelf, "덮여 있는 동안은 아이템도 안 보인다");
             CollectionAssert.IsEmpty(fx, "안 보일 때는 열림 효과를 내지 않는다");
 
             // 보드로 돌아옴: 걷히며 칸마다 열림 효과 한 번씩
             Assert.IsTrue(view.PlayPendingZoneReveal());
             Assert.IsFalse(view.HasPendingZoneReveal);
             Assert.IsNull(view.CellImages[0].transform.Find(BoardView.ZoneObjectName), "걷혔다");
+            Assert.IsTrue(view.PieceViews[revealed.Id].gameObject.activeSelf, "걷히면 아이템이 나타난다");
             Assert.AreEqual(view.CellColor(V(0, 0)), view.CellImages[0].color);
             CollectionAssert.AreEquivalent(opened, fx, "열린 칸마다 효과");
             Assert.IsFalse(view.PlayPendingZoneReveal(), "두 번째는 아무것도 안 함");

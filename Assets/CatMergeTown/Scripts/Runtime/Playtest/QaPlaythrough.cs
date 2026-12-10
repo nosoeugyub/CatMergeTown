@@ -372,7 +372,7 @@ namespace CatMergeTown.Playtest
                 if (owner.Board == null) owner.Board = settings.StartBoardFactory != null ? settings.StartBoardFactory(_db) : BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
                 GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
-                VillageFog.ReleaseBound(_board, _db, villageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
+                VillageFog.ReleaseBound(_board, _db, villageId, owner.Housing); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
                 var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
                 _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing, out _result.PreviewFogPlaced);
                 _fogCells = _board.ThickFogCells().Where(c => !fogBefore.Contains(c)).ToList();

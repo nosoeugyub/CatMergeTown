@@ -18,11 +18,15 @@ namespace CatMergeTown.Generators
         /// <summary>"새 기능" 안내를 이미 띄운 마을 (12-10 3-2 기능 해금 표). 마을마다 한 번만.</summary>
         public List<string> featureNoticeVillages = new List<string>();
 
+        /// <summary>마을 회색 칸 (12-11 5-6, villages.csv seal_keys) — "마을ID:x,y". 다음 마을에 들어가면 풀고 지운다.</summary>
+        public List<string> villageSeals = new List<string>();
+
         public GeneratorHousingState Clone() => new GeneratorHousingState
         {
             genIds = new List<string>(genIds ?? new List<string>()),
             thickFogVillages = new List<string>(thickFogVillages ?? new List<string>()),
             featureNoticeVillages = new List<string>(featureNoticeVillages ?? new List<string>()),
+            villageSeals = new List<string>(villageSeals ?? new List<string>()),
         };
     }
 

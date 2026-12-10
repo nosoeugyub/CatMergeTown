@@ -55,7 +55,59 @@ namespace CatMergeTown.Tests
             var issues = new List<DataIssue>();
             var board = BoardSetup.CreateStartBoard(_db, issues);
             CollectionAssert.IsEmpty(issues, string.Join(";", issues));
-            Assert.AreEqual(fog.Count, board.HiddenCount);
+            Assert.AreEqual(fog.Count + _db.StartBoard.ZoneItems.Count(z => _db.HasItem(z.Item)), board.HiddenCount, "안개 + 구역 칸 속 (12-11 5-5)");
+        }
+
+        [Test]
+        public void ZoneItems_ShowThroughCover_AndComeOutWhenZoneOpens()
+        {
+            // 12-11 5-5: 구역 칸 속 다음 아이템 — 덮개 위에 반투명하게 보이고, 건물을 고쳐 구역이 열리면 나온다
+            Assert.AreEqual(6, _db.StartBoard.ZoneItems.Count);
+            Assert.AreEqual(3, _db.StartBoard.ZoneItems.Count(z => z.Item.ChainId == "E"), "Z2 = 다음 마을(V03) 체인 예고 — 표가 아직 없으면 건너뜀");
+            var zoneItems = _db.StartBoard.ZoneItems.Where(z => _db.HasItem(z.Item)).ToList();
+            Assert.AreEqual(3, zoneItems.Count, "Z1 = V02 사과·실 1단계");
+            var board = BoardSetup.CreateStartBoard(_db);
+            foreach (var z in zoneItems)
+            {
+                Assert.IsNotNull(board.ZoneOf(V(z.X, z.Y)), $"({z.X},{z.Y}) 구역 칸");
+                Assert.IsTrue(board.TryGetHidden(V(z.X, z.Y), out var item, out _));
+                Assert.AreEqual(z.Item, item);
+            }
+            var z1 = zoneItems.Where(z => board.ZoneOf(V(z.X, z.Y)) == "Z1").ToList();
+            var opened = board.UnlockZone("Z1");
+            Assert.AreEqual(3, opened.Count);
+            foreach (var z in z1)
+                Assert.AreEqual(z.Item, board.Get(V(z.X, z.Y))?.Item, "구역이 열리면 아이템이 나온다");
+            Assert.AreEqual(3, z1.Count);
+
+            // 저장: 아직 안 열린 구역 속 아이템도 남는다 (시험용으로 Z2 칸에 C:2 를 숨김)
+            var board2 = BoardSetup.CreateStartBoard(_db);
+            Assert.IsTrue(board2.Hide(V(6, 0), new ItemRef("C", 2)));
+            var save = new GameSaveService(new MemorySaveStorage());
+            save.SaveBoard("V01", board2);
+            var restored = save.RestoreBoard(_db, "V01");
+            Assert.AreEqual("Z2", restored.ZoneOf(V(6, 0)));
+            Assert.IsTrue(restored.TryGetHidden(V(6, 0), out var kept, out _), "저장 뒤에도 구역 속 아이템");
+            Assert.AreEqual(new ItemRef("C", 2), kept);
+        }
+
+        [Test]
+        public void ZoneItem_View_ShowsColoredTranslucentIcon()
+        {
+            var board = BoardSetup.CreateStartBoard(_db);
+            var go = new GameObject("ZoneHintView", typeof(RectTransform));
+            try
+            {
+                ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+                var view = go.AddComponent<BoardView>();
+                view.Bind(_db, board);
+                var hint = go.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                    .Where(i => i.name == BoardView.FogHintObjectName).ToList();
+                Assert.GreaterOrEqual(hint.Count, 3, "구역 칸에 비쳐 보이는 아이콘");
+                Assert.IsTrue(hint.Any(i => i.color == BoardView.ZoneHintTint), "구역은 제 색 반투명");
+                Assert.IsTrue(hint.Any(i => i.color == BoardView.FogHintTint), "안개는 검은 실루엣");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test]

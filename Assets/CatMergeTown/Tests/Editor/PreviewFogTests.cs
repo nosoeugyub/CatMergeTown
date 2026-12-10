@@ -22,10 +22,10 @@ namespace CatMergeTown.Tests
         private static Vector2Int V(int x, int y) => new Vector2Int(x, y);
 
         /// <summary>실제 V01·V02 + 시험용 V03 (예고 2칸: C 체인 1단계, 그중 (0,0)은 차 있게 둔다).</summary>
-        private GameDatabase Load(string v03Preview)
+        private GameDatabase Load(string v03Preview, string v03Seals = "")
         {
             var lines = ReadTable("villages.csv").Replace("\r\n", "\n").TrimEnd('\n').Split('\n').ToList();
-            lines.Add($"V03,special:1,시험 마을 3,50,10,,dust,2-4,,,\"{v03Preview}\"");
+            lines.Add($"V03,special:1,시험 마을 3,50,10,,dust,2-4,,,\"{v03Preview}\",\"{v03Seals}\"");
             return GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 string.Join("\n", lines) + "\n", ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
         }
@@ -75,6 +75,38 @@ namespace CatMergeTown.Tests
             VillageFog.Apply(board, db, "V02", new GeneratorHousingState(), out int placed);
             Assert.AreEqual(0, placed);
             Assert.AreEqual(0, board.HiddenCount);
+        }
+
+        [Test]
+        public void VillageSeals_PlacedOnEntry_ReleasedInNextVillage()
+        {
+            // 12-11 5-6: 마을 회색 칸 (seal_keys). 차 있는 칸이면 가까운 빈칸, 다음 마을에 들어가면 그 아이템 그대로 풀린다
+            var db = Load("", "3,3=A:4");
+            CollectionAssert.IsEmpty(db.LoadIssues, string.Join(";", db.LoadIssues));
+            CollectionAssert.IsEmpty(DataValidator.Validate(db).Where(i => i.Column == "seal_keys"));
+            var board = new BoardModel(7, 7) { MergeRules = new MergeRules(db) };
+            board.TryPlace(BoardPiece.CreateItem(new ItemRef("A", 1)), V(3, 3));
+            var state = new GeneratorHousingState();
+
+            VillageFog.Apply(board, db, "V03", state, out _);
+            var seal = board.SealedCells().Single();
+            Assert.AreEqual(new ItemRef("A", 4), seal.Value);
+            Assert.AreNotEqual(V(3, 3), seal.Key, "차 있던 칸은 피한다");
+            Assert.AreEqual(1, state.villageSeals.Count);
+
+            Assert.AreEqual(0, VillageFog.ReleaseBound(board, db, "V03", state), "같은 마을에서는 그대로");
+            Assert.AreEqual(1, VillageFog.ReleaseBound(board, db, "V04", state), "다음 마을에서 풀린다");
+            Assert.AreEqual(new ItemRef("A", 4), board.Get(seal.Key)?.Item, "단계는 그대로");
+            Assert.IsFalse(board.IsLocked(seal.Key));
+            Assert.AreEqual(0, state.villageSeals.Count);
+        }
+
+        [Test]
+        public void VillageSeals_Validator_RejectsTopTierAndMissingItem()
+        {
+            var db = Load("", "1,1=A:8;2,2=A:99");
+            var issues = DataValidator.Validate(db).Where(i => i.Column == "seal_keys").ToList();
+            Assert.AreEqual(2, issues.Count, string.Join(" / ", issues));
         }
 
         [Test]

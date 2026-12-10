@@ -202,6 +202,12 @@ namespace CatMergeTown.Data
         /// </summary>
         public List<LockKey> PreviewFog = new List<LockKey>();
 
+        /// <summary>
+        /// 마을 회색 칸 (12-11 남은 작업 5-6, villages.csv seal_keys "x,y=체인:단계;…"). 처음 들어갈 때 빈칸에 회색 아이템 칸을 깐다.
+        /// 같은 아이템을 머지하면 한 단계 위 아이템으로 열린다 (고수용 보너스). 다음 마을에 들어가면 아직 남은 칸은 그 아이템 그대로 풀린다.
+        /// </summary>
+        public List<LockKey> SealKeys = new List<LockKey>();
+
         public const string UnlockFxDust = "dust";
         public const string UnlockFxLeaves = "leaves";
     }
@@ -261,6 +267,12 @@ namespace CatMergeTown.Data
         /// homes.csv zone 열에 적은 섬 홈 건물을 고치면 구역째 열린다.
         /// </summary>
         public List<BoardZone> Zones = new List<BoardZone>();
+
+        /// <summary>
+        /// 구역 칸 속 아이템 (12-11 남은 작업 5-5, zone_items "x,y=체인:단계;…"). 구역 덮개 위에 반투명하게 비쳐 보이고,
+        /// 건물을 고쳐 구역이 열리면 그 아이템이 나온다 — "저 건물을 고치면 저게 나온다"는 다음 목표.
+        /// </summary>
+        public List<LockKey> ZoneItems = new List<LockKey>();
 
         /// <summary>구역 ID 로 찾기 (없으면 null).</summary>
         public BoardZone GetZone(string zoneId) => Zones.FirstOrDefault(z => z.Id == zoneId);

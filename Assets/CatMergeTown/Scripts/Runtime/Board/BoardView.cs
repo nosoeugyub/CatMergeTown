@@ -51,6 +51,9 @@ namespace CatMergeTown.Board
         public const string FogHintObjectName = "FogHint";
         public static readonly Color FogHintTint = new Color(0.12f, 0.1f, 0.14f, 0.45f);
 
+        /// <summary>구역 칸 속 아이템은 덮개 위에 제 색으로 반쯤 비쳐 보인다 (12-11 5-5, 안개 칸은 검은 실루엣).</summary>
+        public static readonly Color ZoneHintTint = new Color(1f, 1f, 1f, 0.55f);
+
         /// <summary>
         /// 마을별 잠긴 칸 덮개 그림 주소 (12-05 레벨 시트): Art/Backgrounds/cover_board_village01_seal·_fog.
         /// 회색 아이템 칸 = seal (가운데가 비어 회색 아이템을 얹는다), 안개 칸 = fog. 그림이 없으면 단색 + "잠김".
@@ -140,7 +143,7 @@ namespace CatMergeTown.Board
             var cells = new List<Vector2Int>(_pendingZoneReveal.Keys);
             cells.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
             _pendingZoneReveal.Clear();
-            RefreshCellColors();
+            RefreshInternal(false); // 칸 색 + 구역 속에서 나온 아이템 보이기
             int order = 0;
             foreach (var cell in cells)
             {
@@ -519,7 +522,7 @@ namespace CatMergeTown.Board
                 bool locked = Model.IsLocked(cell);
                 bool sealedCell = Model.TryGetKey(cell, out var key);
                 string zone = Model.ZoneOf(cell); // 12-10 구역 잠금 (마을 덮개 대신 공통 색 + 안내)
-                if (zone == null && _pendingZoneReveal.TryGetValue(cell, out var pendingZone) && Model.Get(cell) == null)
+                if (zone == null && _pendingZoneReveal.TryGetValue(cell, out var pendingZone)) // 12-11 5-5: 속에서 나온 아이템도 함께 덮어 둔다
                     zone = pendingZone; // 열렸지만 아직 안 보여 줌 → 보드로 돌아올 때까지 '공사 중' 모습
                 // 12-05: 마을별 덮개 그림 (빵집 = 밀가루 포대·먼지 천, 과수원 = 낙엽·덩굴). 없으면 단색.
                 var cover = locked && zone == null ? Cover(sealedCell) : null;
@@ -562,7 +565,7 @@ namespace CatMergeTown.Board
                     seal = srt;
                 }
                 else if (!sealedCell && seal != null) DestroySafe(seal.gameObject);
-                bool fogHint = RefreshFogHint(img, cell, locked && !sealedCell && zone == null);
+                bool fogHint = RefreshFogHint(img, cell, locked && !sealedCell, zone != null);
                 var mark = img.transform.Find("Lock");
                 if ((sealedCell || fogHint) && mark != null) { DestroySafe(mark.gameObject); mark = null; }
                 if (mark != null && cover != null) { DestroySafe(mark.gameObject); mark = null; } // 덮개 그림이 있으면 글자 없이
@@ -587,7 +590,7 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>안개 칸 속 아이템 실루엣을 켜거나 지운다. 켜져 있으면 true.</summary>
-        private bool RefreshFogHint(Image img, Vector2Int cell, bool fogCell)
+        private bool RefreshFogHint(Image img, Vector2Int cell, bool fogCell, bool zoneCell = false)
         {
             var hint = img.transform.Find(FogHintObjectName);
             ItemRef item = default;
@@ -604,10 +607,11 @@ namespace CatMergeTown.Board
             hrt.anchorMax = new Vector2(0.82f, 0.82f);
             hrt.offsetMin = hrt.offsetMax = Vector2.zero;
             var sprite = Database?.Icons != null ? Database.Icons.GetItemIcon(item) : null;
-            var icon = CmtImage.CreateIconImage(hrt, sprite, FogHintTint);
-            icon.color = FogHintTint; // 검은 실루엣 (아직 무엇인지 반쯤만)
+            var tint = zoneCell ? ZoneHintTint : FogHintTint;
+            var icon = CmtImage.CreateIconImage(hrt, sprite, tint);
+            icon.color = tint; // 안개: 검은 실루엣 (아직 무엇인지 반쯤만) · 구역: 제 색으로 비쳐 보임
             icon.raycastTarget = false;
-            if (UiTween.Live) UiTween.PulseLoop(hrt, 0.08f, 1.6f); // 천천히 숨 쉬듯 → "뭔가 있다"
+            if (!zoneCell && UiTween.Live) UiTween.PulseLoop(hrt, 0.08f, 1.6f); // 천천히 숨 쉬듯 → "뭔가 있다"
             return true;
         }
 
@@ -777,6 +781,8 @@ namespace CatMergeTown.Board
                     isNew = true;
                 }
                 ApplyHighlight(view, piece == Highlighted, _recipePartners.Contains(piece.Id));
+                bool hiddenUnderZone = _pendingZoneReveal.ContainsKey(pair.Key); // 12-11 5-5: 구역이 걷힐 때 같이 나타난다
+                if (view.gameObject.activeSelf == hiddenUnderZone) view.gameObject.SetActive(!hiddenUnderZone);
                 if (view.IsDragging) continue;
                 var rt = (RectTransform)view.transform;
                 rt.sizeDelta = Vector2.one * (layout.CellSize * pieceScale);

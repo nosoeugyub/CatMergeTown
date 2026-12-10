@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog,preview_fog
-V10,special:1;special:2,소복 눈꽃 마을,95,10,#EEF3F6;#DCE6EC,dust,2-5,beehive;snow_box,"3,0;0,3;6,3",
+village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog,preview_fog,seal_keys
+V10,special:1;special:2,소복 눈꽃 마을,95,10,#EEF3F6;#DCE6EC,dust,2-5,beehive;snow_box,"3,0;0,3;6,3",,"0,3=L:5"

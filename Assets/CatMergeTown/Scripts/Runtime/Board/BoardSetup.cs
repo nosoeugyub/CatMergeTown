@@ -37,8 +37,24 @@ namespace CatMergeTown.Board
             HideFogItems(board, db, start, issues);
             SealKeys(board, db, start, issues);
             LockZones(board, start, issues);
+            HideZoneItems(board, db, start, issues); // 12-11 5-5
             PlaceStartItems(board, db, start, anchor, issues); // 12-10: 모든 잠금 뒤 (남은 빈칸에만)
             return board;
+        }
+
+        /// <summary>zone_items 아이템을 구역 칸 안에 숨긴다 (12-11 5-5). 숨긴 수.</summary>
+        public static int HideZoneItems(BoardModel board, GameDatabase db, StartBoardRow start, List<DataIssue> issues = null)
+        {
+            int n = 0;
+            foreach (var z in start.ZoneItems)
+            {
+                var cell = new Vector2Int(z.X, z.Y);
+                if (!db.HasChain(z.Item.ChainId)) continue; // 다음 마을 표가 아직 없음 (Drafts) → 건너뜀
+                if (!db.HasItem(z.Item)) { Report(issues, start.Line, "zone_items", $"아이템 '{z.Item.ChainId}:{z.Item.Tier}' 가 items.csv 에 없다"); continue; }
+                if (board.ZoneOf(cell) == null || !board.Hide(cell, z.Item)) { Report(issues, start.Line, "zone_items", $"'{z.X},{z.Y}' 는 구역 칸이 아니다"); continue; }
+                n++;
+            }
+            return n;
         }
 
         /// <summary>zone_cells 칸을 구역 잠금으로 (12-10). 조각이 있는 칸·보드 밖은 건너뛴다. 잠근 칸 수.</summary>

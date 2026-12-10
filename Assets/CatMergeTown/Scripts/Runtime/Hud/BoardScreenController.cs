@@ -614,8 +614,8 @@ namespace CatMergeTown.Hud
             if (!HousingStore.TryLoad(out var state) || state == null) state = new GeneratorHousingState();
             var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
             LastHousingResult = result;
-            int released = VillageFog.ReleaseBound(model, db, board.VillageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
-            if (released > 0) Debug.Log($"[CatMergeTown] 첫 마을 묶인 재료 {released}칸 풀림");
+            int released = VillageFog.ReleaseBound(model, db, board.VillageId, state); // 12-10 첫 마을의 묶인 재료 + 12-11 앞 마을 회색 칸은 다음 마을부터 풀린다
+            if (released > 0) Debug.Log($"[CatMergeTown] 앞 마을 묶인 칸 {released}칸 풀림");
             bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
             int fog = VillageFog.Apply(model, db, board.VillageId, state, out int preview); // 12-09 마을 10 짙은 안개 + 12-10 다음 마을 예고 (처음 들어갈 때 한 번)
             if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸, 다음 마을 예고 {preview}칸");
@@ -625,7 +625,7 @@ namespace CatMergeTown.Hud
                 LastFeatureNotice = featureNotice;
                 if (_generators != null) _generators.ShowNotice(featureNotice);
             }
-            if (!result.Changed && !fogNew && featureNotice == null) return;
+            if (!result.Changed && !fogNew && featureNotice == null && released == 0) return;
             HousingStore.Save(state);
             if (!result.Changed) return;
             string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);

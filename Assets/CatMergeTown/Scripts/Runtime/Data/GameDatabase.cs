@@ -248,6 +248,11 @@ namespace CatMergeTown.Data
                     if (LockKey.TryParse(token, out var pk)) v.PreviewFog.Add(pk);
                     else AddFormatIssue(t, r, "preview_fog", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
                 }
+                foreach (var token in SplitList(r.Get("seal_keys")))
+                {
+                    if (LockKey.TryParse(token, out var sk)) v.SealKeys.Add(sk);
+                    else AddFormatIssue(t, r, "seal_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+                }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
                     if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
@@ -288,6 +293,11 @@ namespace CatMergeTown.Data
             {
                 if (LockKey.TryParse(token, out var k)) b.LockKeys.Add(k);
                 else AddFormatIssue(t, r, "lock_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+            }
+            foreach (var token in SplitList(r.Get("zone_items"))) // 12-11 5-5
+            {
+                if (LockKey.TryParse(token, out var zk)) b.ZoneItems.Add(zk);
+                else AddFormatIssue(t, r, "zone_items", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
             }
             foreach (var token in SplitList(r.Get("fog_items")))
             {

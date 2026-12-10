@@ -263,7 +263,7 @@ namespace CatMergeTown.Board
         {
             if (!InBounds(cell)) return false;
             int i = Index(cell);
-            if (_cells[i] != null || _keys.ContainsKey(i) || _zones.ContainsKey(i)) return false;
+            if (_cells[i] != null || _keys.ContainsKey(i)) return false; // 12-11 5-5: 구역 칸에도 숨길 수 있다 (열리면 나옴)
             _locked[i] = true;
             _hidden[i] = (item, sealedOnReveal);
             Changed?.Invoke();
@@ -395,6 +395,13 @@ namespace CatMergeTown.Board
                 _zones.Remove(i);
                 if (!_locked[i]) continue;
                 _locked[i] = false;
+                if (_hidden.TryGetValue(i, out var h) && _cells[i] == null) // 12-11 5-5 구역 칸 속 아이템이 나온다
+                {
+                    _hidden.Remove(i);
+                    var piece = BoardPiece.CreateItem(h.item);
+                    piece.Id = _nextId++;
+                    _cells[i] = piece;
+                }
                 opened.Add(new Vector2Int(i % Width, i / Width));
             }
             if (opened.Count == 0) return opened;

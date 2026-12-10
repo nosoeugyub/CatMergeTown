@@ -50,7 +50,7 @@ namespace CatMergeTown.Tests
             Assert.Greater(board.EmptyCount, 0, "생산기 첫 탭이 들어갈 자리는 있다");
             int fog = board.LockedCount - _db.StartBoard.LockKeys.Count - _db.StartBoard.Zones.Sum(z => z.Cells.Count);
             Assert.GreaterOrEqual(fog, 20, "가십하버처럼 대부분 덮여 있다");
-            Assert.AreEqual(fog, board.HiddenCount, "12-10 가십하버식: 빈 안개 없음 — 안개 칸마다 무언가 들어 있다");
+            Assert.AreEqual(fog, board.HiddenCount - _db.StartBoard.ZoneItems.Count(z => _db.HasItem(z.Item)), "12-10 가십하버식: 빈 안개 없음 — 안개 칸마다 무언가 들어 있다");
         }
 
         // ───── 2단계: 생산기 조각 조립 ─────

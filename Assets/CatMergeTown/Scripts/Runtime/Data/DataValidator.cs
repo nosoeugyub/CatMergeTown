@@ -132,6 +132,16 @@ namespace CatMergeTown.Data
                 if (!fogSeen.Add(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 이 두 번 나온다");
             }
 
+            // 12-11 5-5 구역 칸 속 아이템: 구역 칸에만, 칸마다 1개, 아이템이 있어야 한다
+            var zoneItemSeen = new HashSet<Vector2Int>();
+            foreach (var z in b.ZoneItems)
+            {
+                var c = new Vector2Int(z.X, z.Y);
+                if (db.HasChain(z.Item.ChainId) && !db.HasItem(z.Item)) Err(issues, T, b.Line, "zone_items", $"아이템 '{z.Item.ChainId}:{z.Item.Tier}' 가 items.csv 에 없다");
+                if (!b.Zones.Any(zone => zone.Cells.Contains(c))) Err(issues, T, b.Line, "zone_items", $"({z.X},{z.Y}) 은 zone_cells 구역 칸이 아니다");
+                if (!zoneItemSeen.Add(c)) Err(issues, T, b.Line, "zone_items", $"({z.X},{z.Y}) 이 두 번 나온다");
+            }
+
             // 12-10 구역 잠금: 보드 안, 다른 잠금·생산기 자리와 겹치지 않음, 여는 건물이 정확히 1개
             var taken = new Dictionary<Vector2Int, string>();
             foreach (var c in b.LockedCells) taken[c] = "locked_cells";
@@ -183,6 +193,14 @@ namespace CatMergeTown.Data
                     if (db.HasChain(p.Item.ChainId) && !db.HasItem(p.Item))
                         Err(issues, T, v.Line, "preview_fog", $"아이템 '{p.Item.ChainId}:{p.Item.Tier}' 가 items.csv 에 없다");
                     if (!previewSeen.Add(new Vector2Int(p.X, p.Y))) Err(issues, T, v.Line, "preview_fog", $"({p.X},{p.Y}) 이 두 번 나온다");
+                }
+
+                // 12-11 5-6 마을 회색 칸: 열쇠 아이템이 있어야 하고, 열면 한 단계 위가 나오니 최고 단계는 안 된다
+                foreach (var k in v.SealKeys)
+                {
+                    if (!db.HasChain(k.Item.ChainId)) continue; // 그 마을 표가 아직 없음
+                    if (!db.HasItem(k.Item)) Err(issues, T, v.Line, "seal_keys", $"아이템 '{k.Item.ChainId}:{k.Item.Tier}' 가 items.csv 에 없다");
+                    else if (k.Item.Tier >= db.GetMaxTier(k.Item.ChainId)) Err(issues, T, v.Line, "seal_keys", $"'{k.Item.ChainId}:{k.Item.Tier}' 는 최고 단계라 열 수 없다");
                 }
             }
         }
