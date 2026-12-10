@@ -193,8 +193,21 @@ namespace CatMergeTown.Save
 
         public void OpenShop()
         {
+            // 12-10 3-2 기능 해금 표: 상점은 마을 3부터. 그 전엔 안내만.
+            var db = board != null ? board.Database : null;
+            string village = board != null ? board.VillageId : null;
+            if (db?.Features != null && !db.Features.IsUnlocked(CatMergeTown.Data.FeatureTable.Shop, village))
+            {
+                LastShopLockedMessage = db.Features.LockedMessage(CatMergeTown.Data.FeatureTable.Shop);
+                var gens = board.GetComponent<BoardGeneratorController>();
+                if (gens != null) gens.ShowNotice(LastShopLockedMessage);
+                return;
+            }
             if (ShopView != null) ShopView.Open();
         }
+
+        /// <summary>상점이 잠겨 있을 때 띄운 안내 (테스트용).</summary>
+        public string LastShopLockedMessage { get; private set; }
 
         // ───────── 생산기 업그레이드 (12-08, 4차) ─────────
         public CatMergeTown.Hud.GeneratorUpgradePopup UpgradePopup { get; private set; }

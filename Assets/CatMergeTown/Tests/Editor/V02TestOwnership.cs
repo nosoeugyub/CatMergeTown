@@ -130,6 +130,7 @@ namespace CatMergeTown.Tests
             ["DraftVillageV09Tests"] = new Owner(V02Area.게임시스템, "T-133"),
             ["ThickFogTests"] = new Owner(V02Area.게임시스템, "T-134"),
             ["PreviewFogTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 4-8 다음 마을 체인 예고
+            ["FeatureTableTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 3-2 기능 해금 표
             ["DraftVillageV10Tests"] = new Owner(V02Area.게임시스템, "T-135"),
             ["AugmentOffTests"] = new Owner(V02Area.게임시스템, "T-136"),
             ["BoardZoneTests"] = new Owner(V02Area.게임시스템, "T-137"),

@@ -59,6 +59,9 @@ namespace CatMergeTown.Data
         /// <summary>이종머지 레시피 (recipes.csv, 12-09 마을 8부터). 없으면 null = 이종머지 없음.</summary>
         public RecipeTable Recipes { get; set; }
 
+        /// <summary>기능 해금 표 (features.csv, 12-10 3-2). null 이면 모든 기능이 처음부터 열림.</summary>
+        public FeatureTable Features { get; set; }
+
         /// <summary>
         /// 이 아이템을 만들려면 돌려야 하는 생산기 체인 (12-09). 보통은 아이템 체인 하나,
         /// 특제품(체인 R)은 레시피 두 재료의 체인. 레시피가 없는 특제품은 빈 목록.
@@ -119,6 +122,12 @@ namespace CatMergeTown.Data
                     source.tempGenerators != null ? source.tempGenerators.text : null);
                 foreach (var issue in db.Extras.Issues) Debug.LogWarning($"[CatMergeTown] 레벨 부가 테이블: {issue}");
             }
+            if (source.features != null)
+            {
+                db.Features = FeatureTable.FromCsv(source.features.text);
+                foreach (var issue in db.Features.Issues) Debug.LogWarning($"[CatMergeTown] 기능 해금 표: {issue}");
+            }
+            if (db.Extras != null) db.Extras.Features = db.Features; // 열리기 전 마을의 미션·버블·소멸형 생산기는 끈다
             return db;
         }
 

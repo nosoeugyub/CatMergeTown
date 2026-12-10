@@ -26,5 +26,6 @@ MonoBehaviour:
   npcPool: {fileID: 4900000, guid: 3c9a1e5b7f2d4a6c8e0b1d3f5a7c9e21, type: 3}
   npcLines: {fileID: 4900000, guid: 7e2b4d6f8a0c1e3b5d7f9a2c4e6b8d03, type: 3}
   recipes: {fileID: 4900000, guid: 22a72b6d86654eeb90f1b9ed707a7a93, type: 3}
+  features: {fileID: 4900000, guid: c7dc18ccbf95405fa763b536caec7ae8, type: 3}
   tableVersion: 1
   icons: {fileID: 11400000, guid: 0f12b91fa8a857840add26666b28397b, type: 2}

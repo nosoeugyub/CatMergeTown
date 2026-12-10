@@ -105,16 +105,30 @@ namespace CatMergeTown.Data
         /// <summary>형식 오류 + 레벨 규칙 위반.</summary>
         public readonly List<DataIssue> Issues = new List<DataIssue>();
 
+        /// <summary>
+        /// 기능 해금 표 (12-10 3-2). 있으면 미션·버블·소멸형 생산기가 열리기 전 마을의 줄은 없는 것으로 본다.
+        /// null 이면(테스트에서 표 없이 만들 때) 모두 켜짐.
+        /// </summary>
+        public FeatureTable Features;
+
+        private bool On(string feature, string villageId) => FeatureTable.IsUnlocked(Features, feature, villageId);
+
         public List<MissionRow> GetMissions(string villageId) =>
-            Missions.Where(m => m.VillageId == villageId).OrderBy(m => m.MissionNo).ToList();
+            !On(FeatureTable.Mission, villageId) ? new List<MissionRow>()
+                : Missions.Where(m => m.VillageId == villageId).OrderBy(m => m.MissionNo).ToList();
+
+        /// <summary>이 마을 버블 규칙 (열리기 전이면 비어 있음).</summary>
+        public IEnumerable<BubbleRuleRow> GetBubbleRules(string villageId) =>
+            !On(FeatureTable.Bubble, villageId) ? Enumerable.Empty<BubbleRuleRow>() : Bubbles.Where(b => b.VillageId == villageId);
 
         /// <summary>주문 completedOrderNo 까지 납품했을 때 쓰는 버블 규칙 (없으면 null).</summary>
         public BubbleRuleRow GetBubbleRule(string villageId, int completedOrderNo) =>
-            Bubbles.Where(b => b.VillageId == villageId && b.FromOrder <= completedOrderNo)
+            GetBubbleRules(villageId).Where(b => b.FromOrder <= completedOrderNo)
                 .OrderByDescending(b => b.FromOrder).FirstOrDefault();
 
         public List<TempGeneratorRow> GetTempGenerators(string villageId) =>
-            TempGenerators.Where(t => t.VillageId == villageId).ToList();
+            !On(FeatureTable.TempGenerator, villageId) ? new List<TempGeneratorRow>()
+                : TempGenerators.Where(t => t.VillageId == villageId).ToList();
 
         public TempGeneratorRow GetTempGenerator(string tempGenId) =>
             string.IsNullOrEmpty(tempGenId) ? null : TempGenerators.FirstOrDefault(t => t.TempGenId == tempGenId);

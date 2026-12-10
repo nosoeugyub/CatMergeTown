@@ -37,6 +37,9 @@ namespace CatMergeTown.Data
         [Tooltip("이종머지 레시피 recipes.csv (12-09: 마을 8부터 — 서로 다른 체인 2개 → 특제품). 비우면 이종머지 없음")]
         public TextAsset recipes;
 
+        [Tooltip("기능 해금 표 features.csv (12-10 3-2: 미션·상점 V03, 버블 V04 …). 비우면 모든 기능이 처음부터 열림")]
+        public TextAsset features;
+
         [Tooltip("이 테이블 묶음의 버전. 시작 검증(T-065)에서 StartupManifest.tableVersion 과 비교한다. CSV 를 새로 받으면 함께 올린다")]
         public string tableVersion = "1";
 

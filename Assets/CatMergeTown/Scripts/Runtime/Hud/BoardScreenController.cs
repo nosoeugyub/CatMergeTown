@@ -612,12 +612,34 @@ namespace CatMergeTown.Hud
             bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
             int fog = VillageFog.Apply(model, db, board.VillageId, state, out int preview); // 12-09 마을 10 짙은 안개 + 12-10 다음 마을 예고 (처음 들어갈 때 한 번)
             if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸, 다음 마을 예고 {preview}칸");
-            if (!result.Changed && !fogNew) return;
+            string featureNotice = TakeFeatureNotice(db, board.VillageId, state); // 12-10 3-2: 이 마을에서 처음 열린 기능 안내 (한 번)
+            if (featureNotice != null)
+            {
+                LastFeatureNotice = featureNotice;
+                if (_generators != null) _generators.ShowNotice(featureNotice);
+            }
+            if (!result.Changed && !fogNew && featureNotice == null) return;
             HousingStore.Save(state);
             if (!result.Changed) return;
             string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);
             if (message != null && _generators != null) _generators.ShowNotice(message);
             Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 생산기 정리: 하우징으로 [{string.Join(",", result.MovedToHousing)}], 보드로 [{string.Join(",", result.ReturnedToBoard)}]");
+        }
+
+        /// <summary>마지막으로 띄운 "새 기능" 안내 (테스트용).</summary>
+        public string LastFeatureNotice { get; private set; }
+
+        /// <summary>
+        /// 이 마을에서 처음 열리는 기능 안내를 한 번만 꺼낸다 (기능 해금 표, 12-10 3-2). 이미 띄운 마을이거나 안내가 없으면 null.
+        /// </summary>
+        public static string TakeFeatureNotice(GameDatabase db, string villageId, GeneratorHousingState state)
+        {
+            var notices = db?.Features?.NoticesFor(villageId);
+            if (notices == null || notices.Count == 0 || state == null) return null;
+            if (state.featureNoticeVillages == null) state.featureNoticeVillages = new System.Collections.Generic.List<string>();
+            if (state.featureNoticeVillages.Contains(villageId)) return null;
+            state.featureNoticeVillages.Add(villageId);
+            return string.Join(" / ", System.Linq.Enumerable.Select(notices, n => n.Notice));
         }
 
         /// <summary>지난 실행에서 완료 기록 후 데이터 삭제 전에 꺼진 마을의 저장본을 지운다 (M6 "다시 켰을 때 로비로, 보상은 다시 주지 않는다").</summary>

@@ -121,7 +121,7 @@ namespace CatMergeTown.Extras
         public IRandomSource Random { get; set; } = new SeededRandom();
 
         /// <summary>테이블이 연결돼 있고 이 마을에 뭔가 있다.</summary>
-        public bool HasContent => _x != null && (_missions.Count > 0 || _x.Bubbles.Any(b => b.VillageId == VillageId) || _x.GetTempGenerators(VillageId).Count > 0);
+        public bool HasContent => _x != null && (_missions.Count > 0 || _x.GetBubbleRules(VillageId).Any() || _x.GetTempGenerators(VillageId).Count > 0);
 
         public event Action MissionChanged;
         public event Action<MissionRow> MissionCompleted;
@@ -227,7 +227,7 @@ namespace CatMergeTown.Extras
 
         /// <summary>지금 쓰는 버블 규칙 (납품한 주문 중 from_order 가 가장 큰 줄). 없으면 null.</summary>
         public BubbleRuleRow CurrentBubbleRule =>
-            _x?.Bubbles.Where(b => b.VillageId == VillageId && Reached(b.FromOrder)).OrderByDescending(b => b.FromOrder).FirstOrDefault();
+            _x?.GetBubbleRules(VillageId).Where(b => Reached(b.FromOrder)).OrderByDescending(b => b.FromOrder).FirstOrDefault();
 
         private void TrySpawnBubble(Vector2Int near, ItemRef item)
         {

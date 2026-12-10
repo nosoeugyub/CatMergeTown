@@ -15,10 +15,14 @@ namespace CatMergeTown.Generators
         /// <summary>짙은 안개(12-09)를 이미 깐 마을. 다시 켜서 같은 마을에 들어와도 또 깔지 않는다.</summary>
         public List<string> thickFogVillages = new List<string>();
 
+        /// <summary>"새 기능" 안내를 이미 띄운 마을 (12-10 3-2 기능 해금 표). 마을마다 한 번만.</summary>
+        public List<string> featureNoticeVillages = new List<string>();
+
         public GeneratorHousingState Clone() => new GeneratorHousingState
         {
             genIds = new List<string>(genIds ?? new List<string>()),
             thickFogVillages = new List<string>(thickFogVillages ?? new List<string>()),
+            featureNoticeVillages = new List<string>(featureNoticeVillages ?? new List<string>()),
         };
     }
 
