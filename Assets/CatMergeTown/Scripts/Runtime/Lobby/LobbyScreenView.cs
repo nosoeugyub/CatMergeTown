@@ -425,6 +425,8 @@ namespace CatMergeTown.Lobby
         public void Hide()
         {
             if (_root != null) _root.gameObject.SetActive(false);
+            // 12-10: 섬 홈에서 고친 건물이 연 보드 구역을, 보드가 보이는 지금 걷어 낸다
+            if (screen != null && screen.Board != null) screen.Board.PlayPendingZoneReveal();
         }
 
         private void Prepare()

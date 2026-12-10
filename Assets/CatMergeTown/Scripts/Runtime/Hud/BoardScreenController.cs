@@ -441,7 +441,7 @@ namespace CatMergeTown.Hud
                 CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceAugmentHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
-            if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.Model.UnlockZone(row.Zone); // 12-10: 고치면 보드가 넓어진다
+            if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.UnlockZoneDeferred(row.Zone); // 12-10: 고치면 보드가 넓어진다 (보드로 돌아올 때 걷히는 연출)
             if (Orders.Progress.Refill() > 0) SaveOrders();
         }
 

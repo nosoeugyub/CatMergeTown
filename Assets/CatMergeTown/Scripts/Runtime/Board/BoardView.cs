@@ -72,7 +72,68 @@ namespace CatMergeTown.Board
             return a ? cellColorA : cellColorB;
         }
 
-        private void OnModelCellUnlocked(Vector2Int cell) => CellUnlocked?.Invoke(cell);
+        private void OnModelCellUnlocked(Vector2Int cell)
+        {
+            if (_pendingZoneReveal.ContainsKey(cell)) return; // 보드가 안 보일 때 열린 구역: 보드로 돌아올 때 효과를 낸다
+            CellUnlocked?.Invoke(cell);
+        }
+
+        // ───── 구역 열림 연출 (12-10) ─────
+        /// <summary>열렸지만 아직 플레이어에게 보여 주지 않은 구역 칸 → 구역 id (칸은 '공사 중' 모습으로 남는다).</summary>
+        private readonly Dictionary<Vector2Int, string> _pendingZoneReveal = new Dictionary<Vector2Int, string>();
+
+        /// <summary>구역 칸이 하나씩 걷히는 간격·팝 길이.</summary>
+        public const float ZoneRevealStep = 0.12f;
+        public const float ZoneRevealPop = 0.32f;
+
+        /// <summary>보여 줄 구역 열림이 남아 있다.</summary>
+        public bool HasPendingZoneReveal => _pendingZoneReveal.Count > 0;
+
+        /// <summary>
+        /// 보드가 안 보일 때(섬 홈에서 건물 수리) 구역을 연다: 모델은 바로 열고, 칸은 '공사 중' 모습으로 두었다가
+        /// <see cref="PlayPendingZoneReveal"/> 에서 걷히는 연출과 열림 효과를 낸다.
+        /// </summary>
+        public List<Vector2Int> UnlockZoneDeferred(string zoneId)
+        {
+            if (Model == null || string.IsNullOrEmpty(zoneId)) return new List<Vector2Int>();
+            foreach (var pair in Model.ZoneCells())
+                if (pair.Value == zoneId && Model.IsLocked(pair.Key)) _pendingZoneReveal[pair.Key] = zoneId;
+            var opened = Model.UnlockZone(zoneId);
+            // 모델이 못 연 칸(이미 열림 등)은 기다릴 것이 없다
+            foreach (var cell in new List<Vector2Int>(_pendingZoneReveal.Keys))
+                if (_pendingZoneReveal[cell] == zoneId && !opened.Contains(cell)) _pendingZoneReveal.Remove(cell);
+            if (opened.Count > 0) RefreshCellColors();
+            return opened;
+        }
+
+        /// <summary>
+        /// 기다리던 구역 열림을 보여 준다: 칸마다 차례로 '공사 중'이 걷히며 칸이 통통 튀고 열림 효과(먼지·낙엽)가 난다.
+        /// 보드로 돌아올 때 로비가 부른다. 보여 줄 것이 없으면 false.
+        /// </summary>
+        public bool PlayPendingZoneReveal()
+        {
+            if (Model == null || _pendingZoneReveal.Count == 0) return false;
+            var cells = new List<Vector2Int>(_pendingZoneReveal.Keys);
+            cells.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+            _pendingZoneReveal.Clear();
+            RefreshCellColors();
+            int order = 0;
+            foreach (var cell in cells)
+            {
+                int index = cell.y * Model.Width + cell.x;
+                if (index >= 0 && index < _cellImages.Count && _cellImages[index] != null)
+                    UiTween.ScaleFromTo(_cellImages[index].transform, 0.55f, 1f, ZoneRevealPop, UiTween.OutBack, order * ZoneRevealStep);
+                CellUnlocked?.Invoke(cell);
+                order++;
+            }
+            CatMergeTown.UI.Haptics.Light();
+            return true;
+        }
+
+        private void OnEnable()
+        {
+            if (Application.isPlaying && HasPendingZoneReveal) PlayPendingZoneReveal(); // 보드가 다시 켜질 때도 (로비가 보드를 끄는 경우)
+        }
 
         public Color LockedCellColor => lockedCellColor;
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
@@ -216,6 +277,7 @@ namespace CatMergeTown.Board
                 Model.CellUnlocked -= OnModelCellUnlocked;
             }
             var previous = Model;
+            _pendingZoneReveal.Clear();
             _boundOnce = false; // 새 보드: 첫 채우기는 물결 팝인
             Database = db;
             Model = model;
@@ -427,6 +489,8 @@ namespace CatMergeTown.Board
                 bool locked = Model.IsLocked(cell);
                 bool sealedCell = Model.TryGetKey(cell, out var key);
                 string zone = Model.ZoneOf(cell); // 12-10 구역 잠금 (마을 덮개 대신 공통 색 + 안내)
+                if (zone == null && _pendingZoneReveal.TryGetValue(cell, out var pendingZone) && Model.Get(cell) == null)
+                    zone = pendingZone; // 열렸지만 아직 안 보여 줌 → 보드로 돌아올 때까지 '공사 중' 모습
                 // 12-05: 마을별 덮개 그림 (빵집 = 밀가루 포대·먼지 천, 과수원 = 낙엽·덩굴). 없으면 단색.
                 var cover = locked && zone == null ? Cover(sealedCell) : null;
                 img.sprite = cover;

@@ -221,5 +221,40 @@ namespace CatMergeTown.Tests
             Assert.IsNull(cell.Find(BoardView.ZoneObjectName), "열리면 안내가 사라진다");
             Assert.AreEqual(view.CellColor(V(0, 0)), view.CellImages[0].color, "바둑판 칸 색으로");
         }
+
+        [Test]
+        public void View_DeferredZone_StaysCoveredUntilReveal_ThenFiresUnlockFx()
+        {
+            var model = BoardSetup.CreateStartBoard(_db);
+            var go = new GameObject("BoardZoneRevealTest", typeof(RectTransform));
+            _cleanup.Add(go);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+            var view = go.AddComponent<BoardView>();
+            view.CoverLookup = _ => null;
+            view.Bind(_db, model);
+            var fx = new List<Vector2Int>();
+            view.CellUnlocked += fx.Add;
+
+            // 섬 홈에서 부두 수리 (보드는 안 보임): 모델은 열리고, 칸은 '공사 중' 그대로, 효과는 아직
+            var opened = view.UnlockZoneDeferred("Z1");
+            Assert.AreEqual(3, opened.Count);
+            Assert.IsFalse(model.IsLocked(V(0, 0)), "모델은 바로 열린다 (저장·주문 계산용)");
+            Assert.IsTrue(view.HasPendingZoneReveal);
+            Assert.IsNotNull(view.CellImages[0].transform.Find(BoardView.ZoneObjectName), "보드로 돌아올 때까지 덮인 모습");
+            CollectionAssert.IsEmpty(fx, "안 보일 때는 열림 효과를 내지 않는다");
+
+            // 보드로 돌아옴: 걷히며 칸마다 열림 효과 한 번씩
+            Assert.IsTrue(view.PlayPendingZoneReveal());
+            Assert.IsFalse(view.HasPendingZoneReveal);
+            Assert.IsNull(view.CellImages[0].transform.Find(BoardView.ZoneObjectName), "걷혔다");
+            Assert.AreEqual(view.CellColor(V(0, 0)), view.CellImages[0].color);
+            CollectionAssert.AreEquivalent(opened, fx, "열린 칸마다 효과");
+            Assert.IsFalse(view.PlayPendingZoneReveal(), "두 번째는 아무것도 안 함");
+            Assert.AreEqual(3, fx.Count);
+
+            // 이미 열린 구역은 기다릴 것이 없다
+            CollectionAssert.IsEmpty(view.UnlockZoneDeferred("Z1"));
+            Assert.IsFalse(view.HasPendingZoneReveal);
+        }
     }
 }
