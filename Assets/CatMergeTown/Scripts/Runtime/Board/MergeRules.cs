@@ -103,7 +103,8 @@ namespace CatMergeTown.Board
             if (dragged == null || target == null || ReferenceEquals(dragged, target)) return MergeBlockReason.Invalid;
             if (!dragged.IsItem || !target.IsItem) return MergeBlockReason.Generator;
             if (dragged.IsBubble || target.IsBubble) return MergeBlockReason.Bubble;
-            if (BoardRewards.IsReward(dragged) || BoardRewards.IsReward(target)) return MergeBlockReason.Invalid; // 12-10 탭해서 받는 조각
+            if (BoardRewards.IsReward(dragged) || BoardRewards.IsReward(target)) // 12-10 탭해서 받는 조각 · 12-11 같은 조각끼리는 머지
+                return BoardRewards.TryMerge(dragged.Item, target.Item, out result) ? MergeBlockReason.None : MergeBlockReason.Invalid;
 
             var a = dragged.Item;
             var b = target.Item;

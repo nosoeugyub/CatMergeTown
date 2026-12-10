@@ -281,6 +281,9 @@ namespace CatMergeTown.Hud
         public void Connect()
         {
             EnsureGold();
+            // 12-11 상자 속 에너지 조각: 보드 가운데에서 가장 가까운 빈칸에 놓는다 (없으면 바로 에너지)
+            CatMergeTown.Economy.TreasureChests.PlaceOnBoard = PlaceChestReward;
+            CatMergeTown.Economy.TreasureChests.GrantEnergy = GrantChestEnergy;
             if (board == null)
             {
                 Debug.LogError("[CatMergeTown] BoardScreenController 에 BoardView 가 연결되지 않았다");
@@ -639,6 +642,17 @@ namespace CatMergeTown.Hud
         /// <summary>보상 조각 탭 → 받고 보드에서 지운다. 받은 자리에서 "+n" 이 떠오른다.</summary>
         private void OnPieceTappedReward(BoardPiece piece) => CollectReward(piece);
 
+        /// <summary>상자에서 나온 보상 조각을 보드 가운데에서 가장 가까운 빈칸에 놓는다 (12-11). 못 놓으면 false.</summary>
+        public bool PlaceChestReward(ItemRef item)
+        {
+            var model = board != null ? board.Model : null;
+            if (model == null) return false;
+            var center = new Vector2Int(model.Width / 2, model.Height / 2);
+            return model.TryFindNearestEmpty(center, out var cell) && model.TryPlace(BoardPiece.CreateItem(item), cell);
+        }
+
+        private void GrantChestEnergy(int amount) => Energy?.Grant(amount);
+
         public bool CollectReward(BoardPiece piece)
         {
             var model = board != null ? board.Model : null;
@@ -647,7 +661,7 @@ namespace CatMergeTown.Hud
             if (!BoardRewards.Collect(model, cell, Energy, Gold, out var reward)) return false;
             RewardsCollected++;
             var icon = BoardRewards.IsEnergy(reward) ? TopHudView.EnergySprite() : TopHudView.CoinSprite();
-            CatMergeTown.UI.FloatingReward.Spawn(board.transform, at, icon, reward.Tier);
+            CatMergeTown.UI.FloatingReward.Spawn(board.transform, at, icon, BoardRewards.Value(reward));
             CatMergeTown.UI.Haptics.Light();
             return true;
         }
@@ -695,6 +709,8 @@ namespace CatMergeTown.Hud
 
         private void Teardown()
         {
+            if (CatMergeTown.Economy.TreasureChests.PlaceOnBoard == (System.Func<ItemRef, bool>)PlaceChestReward) CatMergeTown.Economy.TreasureChests.PlaceOnBoard = null;
+            if (CatMergeTown.Economy.TreasureChests.GrantEnergy == (System.Action<int>)GrantChestEnergy) CatMergeTown.Economy.TreasureChests.GrantEnergy = null;
             if (_activeLog != null)
             {
                 _activeLog.DetachAll();

@@ -177,6 +177,8 @@ namespace CatMergeTown.Playtest
 
         /// <summary>4차: 이 마을에서 보물상자로 받은 생산기 조각 수.</summary>
         public int ChestPieces;
+        /// <summary>12-11 상자 속 에너지 조각으로 받은 에너지.</summary>
+        public int ChestEnergy;
 
         /// <summary>4차: 이 마을에서 올린 생산기 업그레이드 (예: "wheat_basket→2").</summary>
         public readonly List<string> Upgrades = new List<string>();
@@ -611,7 +613,10 @@ namespace CatMergeTown.Playtest
 
             private void GrantChest(ChestGrade grade)
             {
-                int pieces = TreasureChests.Roll(grade, "qa", _chestRng).Pieces;
+                var chest = TreasureChests.Roll(grade, "qa", _chestRng);
+                int pieces = chest.Pieces;
+                // 12-11 상자 속 에너지 조각: 봇은 보드에 놓는 대신 바로 받는다 (사람도 곧 탭해서 받는다)
+                if (chest.EnergyTotal > 0) { _owner.Energy.Grant(chest.EnergyTotal); _result.ChestEnergy += chest.EnergyTotal; }
                 Materials.Add(_owner.Pieces, GeneratorLevels.PieceMaterialId, pieces);
                 _result.ChestPieces += pieces;
                 UpgradeGenerators();

@@ -78,30 +78,87 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void RewardPiece_Collect_GrantsAndRemoves_NoMergeNoInventory()
+        public void RewardPiece_Collect_GrantsTierValue_AndRemoves_NoInventory()
         {
             var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };
-            var energyPiece = BoardPiece.CreateItem(new ItemRef(BoardRewards.EnergyChain, 3));
-            var goldPiece = BoardPiece.CreateItem(new ItemRef(BoardRewards.GoldChain, 5));
-            var goldPiece2 = BoardPiece.CreateItem(new ItemRef(BoardRewards.GoldChain, 5));
+            var energyPiece = BoardPiece.CreateItem(new ItemRef(BoardRewards.EnergyChain, 2));
+            var goldPiece = BoardPiece.CreateItem(new ItemRef(BoardRewards.GoldChain, 2));
             board.TryPlace(energyPiece, V(0, 0));
             board.TryPlace(goldPiece, V(1, 0));
-            board.TryPlace(goldPiece2, V(2, 0));
-
-            Assert.IsFalse(board.MergeRules.CanMerge(goldPiece2, goldPiece, out _), "보상 조각끼리는 머지 안 됨");
             Assert.IsFalse(VillageInventory.CanStore(goldPiece), "인벤토리에 못 넣는다");
+            Assert.AreEqual("+6", BoardRewards.Label(energyPiece.Item), "단계 2 = 에너지 6 (가십하버 2·6·15·40·100)");
 
             var energy = new EnergyService(_config, () => 0d, new MemoryEnergyStateStore());
             var gold = new GoldWallet();
             int e0 = energy.Current, g0 = gold.Amount;
-            Assert.IsTrue(BoardRewards.Collect(board, V(0, 0), energy, gold, out var r1));
+            Assert.IsTrue(BoardRewards.Collect(board, V(0, 0), energy, gold, out _));
             Assert.IsTrue(BoardRewards.Collect(board, V(1, 0), energy, gold, out _));
-            Assert.AreEqual(e0 + 3, energy.Current);
-            Assert.AreEqual(g0 + 5, gold.Amount);
+            Assert.AreEqual(e0 + 6, energy.Current);
+            Assert.AreEqual(g0 + 6, gold.Amount);
             Assert.IsNull(board.Get(V(0, 0)));
             Assert.IsNull(board.Get(V(1, 0)));
             Assert.IsFalse(BoardRewards.Collect(board, V(5, 5), energy, gold, out _), "빈칸은 받을 게 없다");
         }
+
+        [Test]
+        public void RewardPieces_MergeLikeGossipHarbor_BiggerThanSum()
+        {
+            // 12-11: 같은 보상 조각끼리 머지 → 다음 단계. 2 + 2 = 4 가 아니라 6 (합쳐 쓰면 이득)
+            CollectionAssert.AreEqual(new[] { 2, 6, 15, 40, 100 }, Enumerable.Range(1, 5).Select(t => BoardRewards.Value(BoardRewards.Energy(t))));
+            CollectionAssert.AreEqual(new[] { 2, 6, 14, 30, 62 }, Enumerable.Range(1, 5).Select(t => BoardRewards.Value(new ItemRef(BoardRewards.GoldChain, t))));
+            var rules = new MergeRules(_db);
+            BoardPiece P(string c, int t) => BoardPiece.CreateItem(new ItemRef(c, t));
+            Assert.IsTrue(rules.CanMerge(P("$E", 1), P("$E", 1), out var r));
+            Assert.AreEqual(BoardRewards.Energy(2), r);
+            Assert.Greater(BoardRewards.Value(r), 2 * BoardRewards.Value(BoardRewards.Energy(1)));
+            Assert.IsFalse(rules.CanMerge(P("$E", 1), P("$G", 1), out _), "에너지 + 코인은 안 됨");
+            Assert.IsFalse(rules.CanMerge(P("$E", 1), P("$E", 2), out _), "단계가 다르면 안 됨");
+            Assert.IsFalse(rules.CanMerge(P("$E", 5), P("$E", 5), out _), "마지막 단계는 더 안 됨");
+            Assert.IsFalse(rules.CanMerge(P("$E", 1), P("A", 1), out _), "재료와는 안 됨");
+            Assert.IsFalse(BoardRewards.IsReward(new ItemRef("$E", 6)), "없는 단계");
+
+            var board = new BoardModel(7, 7) { MergeRules = rules };
+            board.TryPlace(P("$G", 2), V(0, 0));
+            board.TryPlace(P("$G", 2), V(1, 0));
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(0, 0), V(1, 0)));
+            Assert.AreEqual(new ItemRef("$G", 3), board.Get(V(1, 0)).Item);
+        }
+
+        [Test]
+        public void Chest_PutsEnergyPiecesOnBoard_OrGrantsWhenFull()
+        {
+            // 12-11 가십하버 에너지 상자: 나무 없음 (작은 상자) · 은 2+2+6 (마을 완료 = 레벨업)
+            Assert.AreEqual(0, TreasureChests.Roll(ChestGrade.Wood, "t").EnergyTotal);
+            Assert.AreEqual(10, TreasureChests.Roll(ChestGrade.Silver, "t").EnergyTotal);
+            StringAssert.Contains("에너지 조각 3개", TreasureChests.Roll(ChestGrade.Silver, "t").Message);
+
+            var board = new BoardModel(3, 1) { MergeRules = new MergeRules(_db) };
+            var placed = new System.Collections.Generic.List<ItemRef>();
+            int granted = 0;
+            try
+            {
+                TreasureChests.PlaceOnBoard = item =>
+                {
+                    if (!board.TryFindNearestEmpty(V(1, 0), out var c)) return false;
+                    placed.Add(item);
+                    return board.TryPlace(BoardPiece.CreateItem(item), c);
+                };
+                TreasureChests.GrantEnergy = n => granted += n;
+                Diamonds.Store = new MemoryDiamondStore();
+                board.TryPlace(P2("A", 1), V(0, 0)); // 빈칸 2개
+                TreasureChests.Grant(ChestGrade.Silver, "t");
+                Assert.AreEqual(2, placed.Count, "빈칸만큼 보드에");
+                Assert.AreEqual(6, granted, "못 놓은 6 은 바로 에너지로");
+            }
+            finally
+            {
+                TreasureChests.PlaceOnBoard = null;
+                TreasureChests.GrantEnergy = null;
+                Diamonds.Store = null;
+            }
+        }
+
+        private static BoardPiece P2(string c, int t) => BoardPiece.CreateItem(new ItemRef(c, t));
 
         [Test]
         public void BoundItems_AreReleased_WhenEnteringNextVillage()

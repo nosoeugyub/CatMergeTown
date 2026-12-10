@@ -1,4 +1,4 @@
 village_id,from_order,min_tier,chance_pct,life_sec,expire_gold
-V04,1,2,10,60,1
+V04,1,3,10,60,1
 V04,3,3,12,60,1
 V04,4,4,15,60,1
