@@ -251,6 +251,12 @@ namespace CatMergeTown.Data
         public List<LockKey> FogItems = new List<LockKey>();
 
         /// <summary>
+        /// 12-10 가십하버식: fog_items 에서 "c#" 을 붙인 칸 ("x,y=c#A:1"). 안개가 열려도 아이템이 묶인 채(회색 아이템 칸) 남아,
+        /// 같은 아이템을 머지해야 풀린다 — 열린 칸이 그냥 사라지지 않고 다음 목표가 된다.
+        /// </summary>
+        public HashSet<UnityEngine.Vector2Int> FogBound = new HashSet<UnityEngine.Vector2Int>();
+
+        /// <summary>
         /// 구역 잠금 (12-10 보드 공간 성장, zone_cells "Z1=x,y;x,y|Z2=…"). 옆 머지로는 안 열리고,
         /// homes.csv zone 열에 적은 섬 홈 건물을 고치면 구역째 열린다.
         /// </summary>

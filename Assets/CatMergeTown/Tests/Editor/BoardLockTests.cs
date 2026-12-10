@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
@@ -179,7 +180,9 @@ namespace CatMergeTown.Tests
             // 12-10: 위쪽 구석은 구역 잠금이라 봉인 칸을 열어도 남는다 (섬 홈 건물을 고쳐야 열림).
             // 12-10 가십하버식 초반: 봉인 칸에서 먼 안개 칸(가운데 줄)은 옆 머지로 따로 연다.
             var seals = new[] { V(1, 1), V(5, 1), V(1, 5), V(5, 5), V(3, 1), V(3, 5) };
-            Assert.IsTrue(board.LockedCells().All(c => board.ZoneOf(c) != null || !seals.Any(s => Mathf.Abs(s.x - c.x) <= 1 && Mathf.Abs(s.y - c.y) <= 1)),
+            // 12-10 가십하버식: 안개가 열려도 묶인 재료는 회색 칸(봉인)으로 남는다 — 안개만 센다.
+            var sealedNow = new HashSet<Vector2Int>(board.SealedCells().Select(k => k.Key));
+            Assert.IsTrue(board.LockedCells().Where(c => !sealedNow.Contains(c)).All(c => board.ZoneOf(c) != null || !seals.Any(s => Mathf.Abs(s.x - c.x) <= 1 && Mathf.Abs(s.y - c.y) <= 1)),
                 "봉인 칸 둘레 안개 칸은 다 열린다");
             Assert.AreEqual(6, board.LockedCells().Count(c => board.ZoneOf(c) != null), "구역 칸 6개는 남는다");
             board.UnlockZone("Z1");

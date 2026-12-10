@@ -125,7 +125,9 @@ namespace CatMergeTown.Data
             foreach (var f in b.FogItems)
             {
                 var c = new Vector2Int(f.X, f.Y);
-                if (!db.HasItem(f.Item)) Err(issues, T, b.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다");
+                bool reward = CatMergeTown.Board.BoardRewards.IsReward(f.Item);
+                if (!reward && !db.HasItem(f.Item)) Err(issues, T, b.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다");
+                if (reward && b.FogBound.Contains(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 코인·에너지 보상은 묶을 수 없다 (c# 빼기)");
                 if (!b.LockedCells.Contains(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 은 locked_cells 안개 칸이 아니다");
                 if (!fogSeen.Add(c)) Err(issues, T, b.Line, "fog_items", $"({f.X},{f.Y}) 이 두 번 나온다");
             }

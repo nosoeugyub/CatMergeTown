@@ -142,6 +142,9 @@ namespace CatMergeTown.Playtest
         /// <summary>같은 아이템을 머지해 연 회색 아이템 칸 수 (고수).</summary>
         public int SealedOpened;
 
+        /// <summary>12-10: 주운 코인·에너지 수집 조각 수.</summary>
+        public int RewardsCollected;
+
         /// <summary>행동(탭·머지·납품·수리)에 쓴 게임 시간(초).</summary>
         public double ActionGameSec;
 
@@ -369,6 +372,7 @@ namespace CatMergeTown.Playtest
                 if (owner.Board == null) owner.Board = settings.StartBoardFactory != null ? settings.StartBoardFactory(_db) : BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
                 GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
+                VillageFog.ReleaseBound(_board, _db, villageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
                 var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
                 _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing, out _result.PreviewFogPlaced);
                 _fogCells = _board.ThickFogCells().Where(c => !fogBefore.Contains(c)).ToList();
@@ -459,6 +463,8 @@ namespace CatMergeTown.Playtest
                     Act();
                     HandleAugments();
                     if (TryAssemble()) continue; // 12-10 가십하버식: 생산기 조각부터 조립
+                    if (TryCollectReward()) continue; // 12-10 상자 속 코인·에너지는 바로 줍는다
+                    if (_board.EmptyCount <= 3 && TryFreeAnySealed()) continue; // 12-10 칸이 모자라면 묶인 재료부터 푼다 (풀면 1칸 빔)
                     if (TryRepairHome())
                     {
                         if (_result.Completed) break;
@@ -487,6 +493,8 @@ namespace CatMergeTown.Playtest
                         // 12-10: 보드가 꽉 차 새 생산기(하우징에서 올라올 생산기 등)가 놓이지 못하면 탭할 생산기가 없어 여기로 온다.
                         // 플레이어처럼 남는 아이템을 머지·정리해 칸을 비우고 다시 해 본다 (비울 게 없으면 진짜 막힘).
                         if (_board.EmptyCount == 0 && FreeCell()) continue;
+                        // 12-10 가십하버식: 묶인 재료 칸을 같은 아이템으로 풀면 칸이 하나 빈다 (사람도 보드가 차면 이렇게 정리한다).
+                        if (_board.EmptyCount == 0 && TryFreeAnySealed()) continue;
                         _result.FailReason = $"주문 {focus} 를 만들 행동이 없다 (보드 가득 등)";
                         break;
                     }
@@ -765,6 +773,30 @@ namespace CatMergeTown.Playtest
                 return 1 << Math.Max(0, item.Tier - 1);
             }
 
+            /// <summary>보드에 같은 아이템이 있는 묶인 칸을 하나 푼다 (주문 수요는 따지지 않음, 보드가 찼을 때만).</summary>
+            private bool TryFreeAnySealed()
+            {
+                foreach (var seal in _board.SealedCells().ToList())
+                {
+                    var from = _board.Pieces().FirstOrDefault(p => p.Value.IsItem && !p.Value.IsBubble && p.Value.Item.Equals(seal.Value));
+                    if (from.Value == null) continue;
+                    if (_board.Drop(from.Key, seal.Key) != BoardMoveResult.Merged) continue;
+                    _result.SealedOpened++;
+                    return true;
+                }
+                return false;
+            }
+
+            /// <summary>보드의 코인·에너지 수집 조각을 하나 줍는다 (사람도 보이면 바로 누른다).</summary>
+            private bool TryCollectReward()
+            {
+                var hit = _board.Pieces().FirstOrDefault(p => BoardRewards.IsReward(p.Value));
+                if (hit.Value == null) return false;
+                if (!BoardRewards.Collect(_board, hit.Key, _owner.Energy, _owner.Gold, out _)) return false;
+                _result.RewardsCollected++;
+                return true;
+            }
+
             /// <summary>고수: 주문에 안 쓰는 같은 아이템이 보드에 있으면 회색 아이템 칸에 머지해 연다.</summary>
             private bool TryOpenSealed(int focus)
             {
@@ -936,6 +968,10 @@ namespace CatMergeTown.Playtest
                 var onBoard = new HashSet<string>(_gen.GeneratorIds.Where(g => _board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == g))
                     .Select(g => _db.GetGenerator(g)?.ChainId));
                 var victim = spare.OrderBy(p => onBoard.Contains(p.Value.Item.ChainId) ? 1 : 0).ThenBy(p => p.Value.Item.Tier).FirstOrDefault();
+                // 12-10 가십하버식(묶인 재료가 칸을 차지): 남는 게 없으면 다시 만들기 쉬운 가장 낮은 단계를 버린다 (사람은 팔거나 인벤토리에 넣는다).
+                if (victim.Value == null)
+                    victim = _board.Pieces().Where(p => p.Value.IsItem && !p.Value.IsBubble && !RecipeTable.IsSpecial(p.Value.Item))
+                        .OrderBy(p => p.Value.Item.Tier).FirstOrDefault();
                 if (victim.Value == null) return false;
                 _board.Remove(victim.Key);
                 _result.Discarded++;

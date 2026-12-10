@@ -50,7 +50,7 @@ namespace CatMergeTown.Tests
             Assert.Greater(board.EmptyCount, 0, "생산기 첫 탭이 들어갈 자리는 있다");
             int fog = board.LockedCount - _db.StartBoard.LockKeys.Count - _db.StartBoard.Zones.Sum(z => z.Cells.Count);
             Assert.GreaterOrEqual(fog, 20, "가십하버처럼 대부분 덮여 있다");
-            Assert.AreEqual(16, board.HiddenCount, "안개 칸 일부에는 아이템, 나머지는 열면 빈칸");
+            Assert.AreEqual(fog, board.HiddenCount, "12-10 가십하버식: 빈 안개 없음 — 안개 칸마다 무언가 들어 있다");
         }
 
         // ───── 2단계: 생산기 조각 조립 ─────
@@ -72,7 +72,8 @@ namespace CatMergeTown.Tests
             var cells = board.Pieces().Where(p => p.Value.IsFragment).Select(p => p.Key).ToList();
             MergeEvent? seen = null;
             board.Merged += e => seen = e;
-            int lockedBefore = board.LockedCount;
+            int FogCount() => board.LockedCount - board.SealedCells().Count(); // 12-10 묶인 재료(봉인)는 빼고 안개만
+            int lockedBefore = FogCount();
 
             Assert.AreEqual(BoardMoveResult.Merged, board.Drop(cells[1], cells[0]));
 
@@ -80,7 +81,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(gen.IsGenerator && !gen.IsFragment && gen.GenId == "wheat_basket");
             Assert.IsNull(board.Get(cells[1]), "끌어 온 조각 자리는 빈다");
             Assert.IsTrue(seen.HasValue && seen.Value.IsAssembly);
-            Assert.Less(board.LockedCount, lockedBefore, "조립도 머지처럼 옆 안개 칸을 연다");
+            Assert.Less(FogCount(), lockedBefore, "조립도 머지처럼 옆 안개 칸을 연다");
         }
 
         [Test]

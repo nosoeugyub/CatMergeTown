@@ -291,8 +291,20 @@ namespace CatMergeTown.Data
             }
             foreach (var token in SplitList(r.Get("fog_items")))
             {
-                if (LockKey.TryParse(token, out var k)) b.FogItems.Add(k);
-                else AddFormatIssue(t, r, "fog_items", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
+                string fogToken = token;
+                bool bound = false;
+                int eqAt = fogToken.IndexOf('=');
+                if (eqAt > 0 && fogToken.Substring(eqAt + 1).TrimStart().StartsWith("c#", StringComparison.Ordinal))
+                {
+                    bound = true; // 12-10: 묶인 채 나온다
+                    fogToken = fogToken.Substring(0, eqAt + 1) + fogToken.Substring(eqAt + 1).TrimStart().Substring(2);
+                }
+                if (LockKey.TryParse(fogToken, out var k))
+                {
+                    b.FogItems.Add(k);
+                    if (bound) b.FogBound.Add(new Vector2Int(k.X, k.Y));
+                }
+                else AddFormatIssue(t, r, "fog_items", $"'{token}' 는 x,y=체인:단계 (묶임은 x,y=c#체인:단계) 형식이 아니다");
             }
             foreach (var token in SplitList(r.Get("locked_cells")))
             {

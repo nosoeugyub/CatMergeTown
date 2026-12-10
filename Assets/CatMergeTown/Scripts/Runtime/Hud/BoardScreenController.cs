@@ -262,7 +262,11 @@ namespace CatMergeTown.Hud
 
         private void OnDisable()
         {
-            if (_subscribed && board != null) board.ModelBound -= OnModelBound;
+            if (_subscribed && board != null)
+            {
+                board.ModelBound -= OnModelBound;
+                board.PieceTapped -= OnPieceTappedReward;
+            }
             _subscribed = false;
         }
 
@@ -286,6 +290,7 @@ namespace CatMergeTown.Hud
             if (!_subscribed)
             {
                 board.ModelBound += OnModelBound;
+                board.PieceTapped += OnPieceTappedReward;
                 _subscribed = true;
             }
             if (board.Model != null && Orders == null) OnModelBound(null, board.Model);
@@ -609,6 +614,8 @@ namespace CatMergeTown.Hud
             if (!HousingStore.TryLoad(out var state) || state == null) state = new GeneratorHousingState();
             var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
             LastHousingResult = result;
+            int released = VillageFog.ReleaseBound(model, db, board.VillageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
+            if (released > 0) Debug.Log($"[CatMergeTown] 첫 마을 묶인 재료 {released}칸 풀림");
             bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
             int fog = VillageFog.Apply(model, db, board.VillageId, state, out int preview); // 12-09 마을 10 짙은 안개 + 12-10 다음 마을 예고 (처음 들어갈 때 한 번)
             if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸, 다음 마을 예고 {preview}칸");
@@ -624,6 +631,25 @@ namespace CatMergeTown.Hud
             string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);
             if (message != null && _generators != null) _generators.ShowNotice(message);
             Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 생산기 정리: 하우징으로 [{string.Join(",", result.MovedToHousing)}], 보드로 [{string.Join(",", result.ReturnedToBoard)}]");
+        }
+
+        /// <summary>코인·에너지 수집 조각을 탭해 받은 횟수 (12-10, 테스트용).</summary>
+        public int RewardsCollected { get; private set; }
+
+        /// <summary>보상 조각 탭 → 받고 보드에서 지운다. 받은 자리에서 "+n" 이 떠오른다.</summary>
+        private void OnPieceTappedReward(BoardPiece piece) => CollectReward(piece);
+
+        public bool CollectReward(BoardPiece piece)
+        {
+            var model = board != null ? board.Model : null;
+            if (model == null || !BoardRewards.IsReward(piece) || !model.TryFind(piece, out var cell)) return false;
+            Vector3 at = board.PieceViews.TryGetValue(piece.Id, out var view) && view != null ? view.transform.position : board.transform.position;
+            if (!BoardRewards.Collect(model, cell, Energy, Gold, out var reward)) return false;
+            RewardsCollected++;
+            var icon = BoardRewards.IsEnergy(reward) ? TopHudView.EnergySprite() : TopHudView.CoinSprite();
+            CatMergeTown.UI.FloatingReward.Spawn(board.transform, at, icon, reward.Tier);
+            CatMergeTown.UI.Haptics.Light();
+            return true;
         }
 
         /// <summary>마지막으로 띄운 "새 기능" 안내 (테스트용).</summary>

@@ -73,8 +73,10 @@ namespace CatMergeTown.Board
             foreach (var f in start.FogItems)
             {
                 var cell = new Vector2Int(f.X, f.Y);
-                if (!db.HasItem(f.Item)) { Report(issues, start.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다"); continue; }
-                if (!board.IsLocked(cell) || !board.Hide(cell, f.Item)) { Report(issues, start.Line, "fog_items", $"'{f.X},{f.Y}' 는 안개 칸이 아니다"); continue; }
+                bool reward = BoardRewards.IsReward(f.Item); // 12-10 코인·에너지 수집 조각
+                if (!reward && !db.HasItem(f.Item)) { Report(issues, start.Line, "fog_items", $"아이템 '{f.Item.ChainId}:{f.Item.Tier}' 가 items.csv 에 없다"); continue; }
+                bool bound = !reward && start.FogBound.Contains(cell);
+                if (!board.IsLocked(cell) || !board.Hide(cell, f.Item, bound)) { Report(issues, start.Line, "fog_items", $"'{f.X},{f.Y}' 는 안개 칸이 아니다"); continue; }
                 n++;
             }
             return n;

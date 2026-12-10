@@ -309,7 +309,7 @@ namespace CatMergeTown.Save
                 else
                 {
                     var item = new ItemRef(c.chainId, c.tier);
-                    if (db.HasItem(item))
+                    if (db.HasItem(item) || BoardRewards.IsReward(item)) // 12-10 코인·에너지 수집 조각
                         piece = c.bubbleExpireAt > 0d ? BoardPiece.CreateBubble(item, c.bubbleExpireAt) : BoardPiece.CreateItem(item);
                 }
                 if (piece != null && !board.InBounds(cell))
@@ -347,7 +347,7 @@ namespace CatMergeTown.Save
                         string body = s.Substring(eq + 1);
                         bool sealedOnReveal = body.EndsWith("*");
                         if (sealedOnReveal) body = body.Substring(0, body.Length - 1);
-                        if (!ItemRef.TryParse(body, out var item) || !db.HasItem(item)) continue;
+                        if (!ItemRef.TryParse(body, out var item) || !(db.HasItem(item) || BoardRewards.IsReward(item))) continue;
                         var cell = new Vector2Int(i % size.x, i / size.x);
                         if (board.IsLocked(cell)) board.Hide(cell, item, sealedOnReveal);
                     }
@@ -448,7 +448,7 @@ namespace CatMergeTown.Save
                 foreach (var it in v.inventory)
                 {
                     var item = new ItemRef(it.chainId, it.tier);
-                    if (db != null && !db.HasItem(item)) continue;
+                    if (db != null && !db.HasItem(item) && !BoardRewards.IsReward(item)) continue;
                     if (inventory.TryAdd(BoardPiece.CreateItem(item)) != InventoryAddResult.Added) break;
                 }
             }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CatMergeTown.Data;
 using CatMergeTown.Generators;
 using UnityEngine;
@@ -24,6 +25,24 @@ namespace CatMergeTown.Board
             var village = db?.GetVillage(villageId);
             if (village == null || (village.ThickFog.Count == 0 && village.PreviewFog.Count == 0) || state == null) return false;
             return state.thickFogVillages == null || !state.thickFogVillages.Contains(villageId);
+        }
+
+        /// <summary>
+        /// 12-10 가십하버식 묶인 재료 (start_board.csv fog_items 의 c# 칸): 첫 마을에서만 장애물이다.
+        /// 다음 마을부터는 아직 묶여 있는 칸을 그 아이템 그대로 풀고, 아직 안개 속에 있으면 묶임 없이 나오게 바꾼다
+        /// (보드는 게임 전체 1개라 그대로 두면 더 안 만드는 재료 칸이 영영 막힌다). 풀거나 바꾼 칸 수. 여러 번 불러도 된다.
+        /// </summary>
+        public static int ReleaseBound(BoardModel board, GameDatabase db, string villageId)
+        {
+            if (board == null || db?.StartBoard == null || db.Villages.Count == 0 || string.IsNullOrEmpty(villageId)) return 0;
+            if (villageId == db.Villages[0].VillageId) return 0;
+            int n = 0;
+            foreach (var cell in db.StartBoard.FogBound)
+            {
+                if (board.SealedCells().Any(k => k.Key == cell)) { if (board.ReleaseSeal(cell)) n++; }
+                else if (board.TryGetHidden(cell, out var item, out bool bound) && bound && board.Hide(cell, item)) n++;
+            }
+            return n;
         }
 
         /// <summary>깐 짙은 안개 칸 수. 깔 것이 없거나 이미 깐 마을이면 0.</summary>

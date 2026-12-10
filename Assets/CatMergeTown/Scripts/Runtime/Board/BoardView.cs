@@ -875,6 +875,7 @@ namespace CatMergeTown.Board
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
             else if (piece.IsFragment) AddLabel(rt, FragmentLabel); // 12-10 조각 표시 (조각 그림이 생기기 전)
+            else if (BoardRewards.IsReward(piece)) AddLabel(rt, BoardRewards.Label(piece.Item)); // "+3"
             ApplyFragmentLook(rt, go.GetComponent<Graphic>(), piece);
 
             view.Init(this, piece);
@@ -950,6 +951,7 @@ namespace CatMergeTown.Board
                 string name = g != null && !string.IsNullOrEmpty(g.Name) ? g.Name : piece.GenId;
                 return piece.IsFragment ? $"{name}\n{FragmentLabel}" : name;
             }
+            if (BoardRewards.IsReward(piece.Item)) return BoardRewards.Name(piece.Item);
             if (Database != null && Database.TryGetItem(piece.Item, out var row) && !string.IsNullOrEmpty(row.Name))
                 return $"{row.Name}\n{piece.Item.Tier}";
             return piece.Item.ToString();
@@ -962,7 +964,10 @@ namespace CatMergeTown.Board
         public Sprite LoadSprite(BoardPiece piece)
         {
             var icons = Database?.Icons;
-            if (piece == null || icons == null) return null;
+            if (piece == null) return null;
+            if (BoardRewards.IsReward(piece)) // 12-10 코인·에너지 수집 조각: 상단 HUD 아이콘
+                return BoardRewards.IsEnergy(piece.Item) ? CatMergeTown.Hud.TopHudView.EnergySprite() : CatMergeTown.Hud.TopHudView.CoinSprite();
+            if (icons == null) return null;
             return piece.IsGenerator ? icons.GetGeneratorIcon(piece.GenId) : icons.GetItemIcon(piece.Item);
         }
 

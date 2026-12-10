@@ -239,6 +239,24 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>
+        /// 봉인 아이템 칸을 풀어 그 아이템을 그대로 놓는다 (12-10 가십하버식 묶인 재료: 마을을 떠나면 풀어 준다).
+        /// 머지가 아니라 단계는 오르지 않고, 옆 안개도 열지 않는다. 봉인 칸이 아니면 false.
+        /// </summary>
+        public bool ReleaseSeal(Vector2Int cell)
+        {
+            if (!InBounds(cell) || !_keys.TryGetValue(Index(cell), out var key)) return false;
+            int i = Index(cell);
+            _keys.Remove(i);
+            _locked[i] = false;
+            var piece = BoardPiece.CreateItem(key);
+            piece.Id = _nextId++;
+            _cells[i] = piece;
+            CellUnlocked?.Invoke(cell);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
         /// 12-10: 칸을 안개 칸으로 잠그고(이미 안개 칸이면 그대로) 안에 아이템을 숨긴다. 봉인·구역 칸·조각이 있는 칸이면 false.
         /// </summary>
         public bool Hide(Vector2Int cell, ItemRef item, bool sealedOnReveal = false)
