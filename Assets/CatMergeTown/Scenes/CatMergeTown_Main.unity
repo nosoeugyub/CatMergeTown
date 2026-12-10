@@ -178,8 +178,8 @@ MonoBehaviour:
   soundOnLabel: "\uC18C\uB9AC: \uCF1C\uC9D0"
   soundOffLabel: "\uC18C\uB9AC: \uAEBC\uC9D0"
   closeLabel: "\uB2EB\uAE30"
-  openButtonMin: {x: 0.83, y: 0.905}
-  openButtonMax: {x: 0.98, y: 0.945}
+  openButtonMin: {x: 0.88, y: 0.905}
+  openButtonMax: {x: 0.98, y: 0.935}
   sortingOrder: 80
 --- !u!114 &136604157
 MonoBehaviour:
