@@ -79,13 +79,13 @@ namespace CatMergeTown.Tests
             var village = _db.GetVillage(Village);
             Assert.IsNotNull(village);
             Assert.AreEqual("V07", _db.Villages.Last().VillageId, "마을 6 다음");
-            CollectionAssert.AreEquivalent(new[] { "mine_cart", "milk_can" }, village.BoardGens, "새 체인 I + 앞 체인 H 재사용");
+            CollectionAssert.AreEquivalent(new[] { "sand_sieve", "mine_cart" }, village.BoardGens, "12-11 깊어지는 마을: 새 체인 없이 앞 체인 G·H");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 6");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "I"), "새 체인 I 주문");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "I" || r.Item.ChainId == "H"),
-                "보드에 있는 체인(H·I)만 요구한다");
+            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-11 깊어지는 마을: 앞 체인 H 를 6단계까지");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "H"), "12-11 깊어지는 마을: 앞 체인 H 를 6단계까지");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "G" || r.Item.ChainId == "H"),
+                "보드에 있는 체인(G·H)만 요구한다");
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
@@ -112,7 +112,7 @@ namespace CatMergeTown.Tests
                     var v7 = run.Villages.SingleOrDefault(v => v.VillageId == Village);
                     Assert.IsNotNull(v7, $"{skill} 시드 {seed}: 마을 7 까지 가지 못했다 — " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
                     Assert.IsTrue(v7.Completed, $"{skill} 시드 {seed} 마을 7 막힘: {v7.FailReason}");
-                    TestContext.WriteLine($"[V07 초안] {skill} 시드 {seed}: {v7.TotalGameSec / 60d:0.0}분 (대기 {(v7.EnergyWaitGameSec + v7.CooldownWaitGameSec) / 60d:0.0}분, 골드 {v7.GoldEarned}, 탭 {v7.SuccessfulTaps}, 업그레이드 {string.Join(" ", v7.Upgrades)}, 칸 비우기 머지 {v7.FreedByMerge}·버림 {v7.Discarded})");
+                    TestContext.WriteLine($"[V07 초안] {skill} 시드 {seed}: {v7.TotalGameSec / 60d:0.0}분 (대기 {(v7.EnergyWaitGameSec + v7.CooldownWaitGameSec) / 60d:0.0}분 = 에너지 {v7.EnergyWaitGameSec / 60d:0.0}·쿨 {v7.CooldownWaitGameSec / 60d:0.0}, 골드 {v7.GoldEarned}, 탭 {v7.SuccessfulTaps}, 업그레이드 {string.Join(" ", v7.Upgrades)}, 칸 비우기 머지 {v7.FreedByMerge}·버림 {v7.Discarded})");
                     sum += v7.TotalGameSec / 60d;
                 }
                 minutes[skill] = sum / Seeds;

@@ -79,13 +79,13 @@ namespace CatMergeTown.Tests
             var village = _db.GetVillage(Village);
             Assert.IsNotNull(village);
             Assert.AreEqual("V05", _db.Villages.Last().VillageId, "마을 4 다음");
-            CollectionAssert.AreEquivalent(new[] { "tea_tin", "sand_sieve" }, village.BoardGens, "새 체인 G + 앞 체인 F 재사용");
+            CollectionAssert.AreEquivalent(new[] { "seed_pouch", "sand_sieve" }, village.BoardGens, "새 체인 G + 앞 체인 E 재사용 (12-11 F 뺌)");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
             Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "곡선 표: 요구 최고 단계 5");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "G"), "새 체인 G 주문");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "G" || r.Item.ChainId == "F"),
-                "보드에 있는 체인(F·G)만 요구한다");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "G"), "새 체인 G + 앞 체인 E (12-11 F 뺌)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "E" || r.Item.ChainId == "G"),
+                "보드에 있는 체인(E·G)만 요구한다");
             var finale = orders.OrderBy(o => o.OrderNo).Last();
             Assert.AreEqual(3, finale.Req.Count, "곡선 표 기믹: 구간 결말 주문 = 마지막 이야기 주문 요구 3줄");
 

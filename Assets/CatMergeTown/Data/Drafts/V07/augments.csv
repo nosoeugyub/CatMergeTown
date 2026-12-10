@@ -1,9 +1,9 @@
 aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
-G1,V07,bonus_output,milk_can,20,bonus_output,*,진한 우유,우유통 20% 확률로 우유병,milk_can
+G1,V07,bonus_output,mine_cart,20,bonus_output,*,진한 우유,우유통 20% 확률로 우유병,mine_cart
 G2,V07,extra_recipe,mine_cart>I,1,extra_recipe,*,광차 배달,광차가 우유 방울도 낸다,mine_cart
-G3,V07,order_discount,I:2,1,,*,덤 우유,모든 주문의 우유병 요구 -1 (최소 1),milk_can
-G4,V07,return_on_deliver,I,2,,*,목장 나눔,우유가 들어간 주문 납품 시 우유 방울 2개,milk_can
-G5,V07,merge_luck,I,10,merge_luck,*,치즈 명인,우유 체인 머지 10% 확률 +1단계,milk_can
-G6,V07,cooldown_down,milk_can,20,cooldown_down,*,빠른 젖 짜기,우유통 쿨타임 -20%,milk_can
-G7,V07,capacity_up,milk_can,2,capacity_up,*,큰 우유통,우유통 충전량 +2,milk_can
+G3,V07,order_discount,H:2,1,,*,덤 우유,모든 주문의 우유병 요구 -1 (최소 1),mine_cart
+G4,V07,return_on_deliver,H,2,,*,목장 나눔,우유가 들어간 주문 납품 시 우유 방울 2개,mine_cart
+G5,V07,merge_luck,H,10,merge_luck,*,치즈 명인,우유 체인 머지 10% 확률 +1단계,mine_cart
+G6,V07,cooldown_down,mine_cart,20,cooldown_down,*,빠른 젖 짜기,우유통 쿨타임 -20%,mine_cart
+G7,V07,capacity_up,mine_cart,2,capacity_up,*,큰 우유통,우유통 충전량 +2,mine_cart
 G8,V07,gold_up,*,20,gold_up,*,축제 손님,주문 골드 +20%,

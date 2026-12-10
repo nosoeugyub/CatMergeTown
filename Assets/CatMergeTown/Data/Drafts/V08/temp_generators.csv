@@ -1,3 +1,3 @@
 temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
 cocoa_pouch,V08,J,5,1,J:3,12,1,2,작은 카카오 주머니
-milk_crate,V08,I,5,1,I:3,10,1,1,작은 우유 상자
+milk_crate,V08,H,5,1,H:3,10,1,1,작은 우유 상자

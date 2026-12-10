@@ -1,5 +1,5 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V04,tea,찻잎 창고,22,,,,tea_tin,,찻잎 창고 = 찻잎 통 (마을 4 생산기는 마을 4 건물을 고쳐야 보드에 생긴다)
+V04,tea,찻잎 창고,22,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
 V04,steps,안개 돌계단,15,tea,,N30,,,
 V04,field,찻잎 밭,9,tea,,N28,,,
 V04,kiln,도자기 가마,36,steps;field,augment,N27,,,도자기 가마 = 증강 건물 (중반·선행 2개) + 도공 N27 이사

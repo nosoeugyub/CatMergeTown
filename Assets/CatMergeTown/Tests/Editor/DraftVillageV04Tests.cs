@@ -79,13 +79,13 @@ namespace CatMergeTown.Tests
             var village = _db.GetVillage(Village);
             Assert.IsNotNull(village);
             Assert.AreEqual("V04", _db.Villages.Last().VillageId, "마을 3 다음");
-            CollectionAssert.AreEquivalent(new[] { "fruit_basket", "tea_tin" }, village.BoardGens, "새 체인 F + 앞 체인 C 재사용");
+            CollectionAssert.AreEquivalent(new[] { "fruit_basket", "seed_pouch" }, village.BoardGens, "12-11 깊어지는 마을: 새 체인 없이 앞 체인 C·E");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "곡선 표: 요구 최고 단계 5");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "F"), "새 체인 F 주문");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "F" || r.Item.ChainId == "C"),
-                "보드에 있는 체인(C·F)만 요구한다");
+            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-11 깊어지는 마을: 앞 체인 E 를 6단계까지 (가십하버식 깊이)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "E"), "12-11 깊어지는 마을: 앞 체인 E 를 6단계까지 (가십하버식 깊이)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "C" || r.Item.ChainId == "E"),
+                "보드에 있는 체인(C·E)만 요구한다");
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);

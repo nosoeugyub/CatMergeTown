@@ -1,3 +1,3 @@
 temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
 sand_bucket,V05,G,5,1,G:4,15,1,2,작은 모래 양동이
-tea_bag,V05,F,5,1,F:3,10,2,1,작은 티백
+tea_bag,V05,E,5,1,E:3,10,2,1,작은 티백

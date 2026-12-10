@@ -83,17 +83,17 @@ namespace CatMergeTown.Tests
             var village = _db.GetVillage(Village);
             Assert.IsNotNull(village);
             Assert.AreEqual("V09", _db.Villages.Last().VillageId, "마을 8 다음");
-            CollectionAssert.AreEquivalent(new[] { "cacao_basket", "beehive" }, village.BoardGens, "새 체인 K + 앞 체인 J 재사용");
+            CollectionAssert.AreEquivalent(new[] { "mine_cart", "cacao_basket" }, village.BoardGens, "12-11 깊어지는 마을: 새 체인 없이 앞 체인 H·J");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "K"), "새 체인 K 주문");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "K" || r.Item.ChainId == "J" || r.Item.ChainId == "R"),
-                "보드에 있는 체인(J·K)과 그 둘로 만드는 특제품만 요구한다");
+            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-11 깊어지는 마을: 앞 체인 J 를 6단계까지 + 특제품");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "J"), "12-11 깊어지는 마을: 앞 체인 J 를 6단계까지 + 특제품");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "H" || r.Item.ChainId == "J" || r.Item.ChainId == "R"),
+                "보드에 있는 체인(H·J·R)만 요구한다");
             // 이종머지 두 번째 마을 — 새 레시피 2개 (J·K), 미션 "꿀 초코볼 만들기", 마지막 이야기 주문에서 한 번 더
             var recipes = _db.Recipes.GetVillageRecipes(Village);
             Assert.AreEqual(2, recipes.Count, "마을당 레시피 2개 (기획 초안)");
-            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "J", "K" })), "마을 두 체인으로 만든다");
+            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "H", "J" })), "마을 두 체인으로 만든다");
             var finaleOrder = orders.OrderBy(o => o.OrderNo).Last();
             Assert.IsTrue(finaleOrder.Req.Any(r => r.Item.ChainId == "R"), "마지막 이야기 주문에서 특제품을 한 번 더 쓴다");
             Assert.AreEqual(2, orders.SelectMany(o => o.Req).Count(r => r.Item.ChainId == "R"), "이종 주문 2개");

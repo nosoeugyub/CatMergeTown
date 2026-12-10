@@ -1,3 +1,3 @@
 temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
-leaf_pouch,V04,F,5,1,F:4,15,1,2,작은 찻잎 주머니
+leaf_pouch,V04,E,5,1,E:4,15,1,2,작은 찻잎 주머니
 jam_jar,V04,C,5,1,C:3,10,2,1,작은 잼 병
