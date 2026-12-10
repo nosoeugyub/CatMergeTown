@@ -223,6 +223,47 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void View_TapZoneCell_ShowsOpenerHintToast()
+        {
+            var model = BoardSetup.CreateStartBoard(_db);
+            var go = new GameObject("BoardZoneTapTest", typeof(RectTransform));
+            _cleanup.Add(go);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+            var view = go.AddComponent<BoardView>();
+            view.CoverLookup = _ => null;
+            var ctrl = go.AddComponent<CatMergeTown.Generators.BoardGeneratorController>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var ctrlType = typeof(CatMergeTown.Generators.BoardGeneratorController);
+            ctrlType.GetMethod("Awake", flags).Invoke(ctrl, null); // EditMode: 직접 부른다
+            ctrlType.GetMethod("OnEnable", flags).Invoke(ctrl, null);
+            view.Bind(_db, model);
+
+            // 구역 칸만 탭을 받는다
+            var zoneImg = view.CellImages[0];
+            Assert.IsTrue(zoneImg.raycastTarget, "구역 칸은 탭을 받는다");
+            var tap = zoneImg.GetComponent<BoardZoneCellTap>();
+            Assert.IsNotNull(tap);
+            Assert.AreEqual(V(0, 0), tap.Cell);
+            Assert.IsFalse(view.CellImages[3 * model.Width + 3].raycastTarget, "보통 칸은 그대로 (레이캐스트 없음)");
+
+            string tappedZone = null;
+            view.ZoneCellTapped += (z, c) => tappedZone = z;
+            Assert.IsTrue(view.TapZoneCell(V(0, 0)));
+            Assert.AreEqual("Z1", tappedZone);
+            Assert.IsTrue(ctrl.IsToastVisible, "안내 말풍선");
+            var text = ((TMP_Text)ctrlType.GetField("_toastText", flags).GetValue(ctrl)).text;
+            Assert.AreEqual(BoardZones.HintText(_db, "Z1"), text);
+            StringAssert.Contains("부두", text);
+            StringAssert.Contains("고치면 열려요", text);
+
+            Assert.IsFalse(view.TapZoneCell(V(3, 3)), "구역이 아닌 칸");
+            model.UnlockZone("Z1");
+            Assert.IsFalse(zoneImg.raycastTarget, "열리면 탭을 안 받는다");
+            Assert.IsFalse(tap.enabled);
+            Assert.IsFalse(view.TapZoneCell(V(0, 0)));
+        }
+
+        [Test]
         public void View_DeferredZone_StaysCoveredUntilReveal_ThenFiresUnlockFx()
         {
             var model = BoardSetup.CreateStartBoard(_db);

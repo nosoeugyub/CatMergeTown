@@ -86,6 +86,23 @@ namespace CatMergeTown.Board
         public const float ZoneRevealStep = 0.12f;
         public const float ZoneRevealPop = 0.32f;
 
+        /// <summary>구역 잠금 칸을 탭했다 (구역 id, 칸). 생산기 컨트롤러가 "부두를 고치면 열려요" 안내를 띄운다.</summary>
+        public event System.Action<string, Vector2Int> ZoneCellTapped;
+
+        /// <summary>구역 칸 탭: 칸이 살짝 튀고 진동 + <see cref="ZoneCellTapped"/>. 구역 칸이 아니면 false.</summary>
+        public bool TapZoneCell(Vector2Int cell)
+        {
+            if (Model == null || !Model.InBounds(cell)) return false;
+            string zone = Model.ZoneOf(cell);
+            if (zone == null) _pendingZoneReveal.TryGetValue(cell, out zone);
+            if (zone == null) return false;
+            int index = cell.y * Model.Width + cell.x;
+            if (index < _cellImages.Count && _cellImages[index] != null) UiTween.Punch(_cellImages[index].transform, 0.12f, 0.25f);
+            CatMergeTown.UI.Haptics.Light();
+            ZoneCellTapped?.Invoke(zone, cell);
+            return true;
+        }
+
         /// <summary>보여 줄 구역 열림이 남아 있다.</summary>
         public bool HasPendingZoneReveal => _pendingZoneReveal.Count > 0;
 
@@ -496,6 +513,7 @@ namespace CatMergeTown.Board
                 img.sprite = cover;
                 img.color = cover != null ? Color.white : zone != null ? zoneCellColor : locked ? (sealedCell ? sealedCellColor : lockedCellColor) : CellColor(cell);
                 RefreshZoneMark(img, zone);
+                RefreshZoneTap(img, cell, zone != null);
                 bool thick = Model.IsThickFog(cell);
                 if (thick) img.color *= thickFogTint;
                 // 12-09 짙은 안개 표시: 오른쪽 아래 "×2" (머지 두 번에 열린다)
@@ -552,6 +570,18 @@ namespace CatMergeTown.Board
                 }
                 else if (!locked && mark != null) DestroySafe(mark.gameObject);
             }
+        }
+
+        /// <summary>구역 칸만 탭을 받는다 (다른 칸은 지금처럼 레이캐스트 없음 — 드롭 판정은 손가락 위치라 영향 없음).</summary>
+        private void RefreshZoneTap(Image img, Vector2Int cell, bool zone)
+        {
+            img.raycastTarget = zone;
+            var tap = img.GetComponent<BoardZoneCellTap>();
+            if (zone && tap == null) tap = img.gameObject.AddComponent<BoardZoneCellTap>();
+            if (tap == null) return;
+            tap.enabled = zone;
+            tap.Board = this;
+            tap.Cell = cell;
         }
 
         /// <summary>구역 잠금 칸 안내: "공사 중" + 여는 건물 이름 (12-10). 구역 칸이 아니면 지운다.</summary>

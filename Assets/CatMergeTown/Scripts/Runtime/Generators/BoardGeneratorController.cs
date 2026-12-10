@@ -86,6 +86,7 @@ namespace CatMergeTown.Generators
             _view.PieceTapped += OnPieceTapped;
             _view.PieceClicked += OnPieceSelected;
             _view.PieceDragStarted += OnPieceSelected;
+            _view.ZoneCellTapped += OnZoneCellTapped;
             if (_view.Model != null && Service == null) OnModelBound(null, _view.Model);
         }
 
@@ -95,7 +96,12 @@ namespace CatMergeTown.Generators
             _view.PieceTapped -= OnPieceTapped;
             _view.PieceClicked -= OnPieceSelected;
             _view.PieceDragStarted -= OnPieceSelected;
+            _view.ZoneCellTapped -= OnZoneCellTapped;
         }
+
+        /// <summary>12-10: 구역 잠금 칸 탭 → "부두를 고치면 열려요".</summary>
+        private void OnZoneCellTapped(string zoneId, Vector2Int cell) =>
+            ShowToast(CatMergeTown.Board.BoardZones.HintText(_view != null ? _view.Database : null, zoneId), null);
 
         /// <summary>
         /// 12-06: 다른 조각을 누르거나(선택) 아무 조각이나 끌기 시작하면 떠 있던 안내(충전 중 등)를 닫는다.
