@@ -1,4 +1,4 @@
 village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
 V10,1,0,produce,snow_box,6,0,3,눈 모으기
-V10,2,2,make,R:5,1,5,3,꿀 빙수 만들기
+V10,2,2,make,R:5,1,5,3,초코 빙수 만들기
 V10,3,4,make,L:5,1,5,3,눈사람 도전

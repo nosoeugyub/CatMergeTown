@@ -1,9 +1,9 @@
 aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
-I1,V09,bonus_output,cacao_basket,20,bonus_output,*,넘치는 꿀,벌통 20% 확률로 꿀 숟가락,cacao_basket
-I2,V09,extra_recipe,cacao_basket>K,1,extra_recipe,*,카카오 꽃꿀,카카오 바구니가 꿀 한 방울도 낸다,cacao_basket
-I3,V09,order_discount,J:2,1,,*,덤 꿀,모든 주문의 꿀 숟가락 요구 -1 (최소 1),cacao_basket
-I4,V09,return_on_deliver,J,2,,*,꿀 나눔,꿀이 들어간 주문 납품 시 꿀 한 방울 2개,cacao_basket
-I5,V09,merge_luck,J,10,merge_luck,*,양봉 명인,꿀 체인 머지 10% 확률 +1단계,cacao_basket
-I6,V09,cooldown_down,cacao_basket,20,cooldown_down,*,부지런한 벌,벌통 쿨타임 -20%,cacao_basket
-I7,V09,capacity_up,cacao_basket,2,capacity_up,*,큰 벌통,벌통 충전량 +2,cacao_basket
+I1,V09,bonus_output,cacao_basket,20,bonus_output,*,벌이 키운 카카오,카카오 바구니 20% 확률로 카카오 콩,cacao_basket
+I2,V09,extra_recipe,mine_cart>J,1,extra_recipe,*,꽃밭 광차,광차가 카카오 열매도 낸다,mine_cart
+I3,V09,order_discount,J:2,1,,*,덤 카카오,모든 주문의 카카오 콩 요구 -1 (최소 1),cacao_basket
+I4,V09,return_on_deliver,J,2,,*,꽃 축제 나눔,카카오가 들어간 주문 납품 시 카카오 열매 2개,cacao_basket
+I5,V09,merge_luck,J,10,merge_luck,*,꿀벌 쇼콜라티에,카카오 체인 머지 10% 확률 +1단계,cacao_basket
+I6,V09,cooldown_down,cacao_basket,20,cooldown_down,*,부지런한 벌,벌들이 도와 카카오 바구니 쿨타임 -20%,cacao_basket
+I7,V09,capacity_up,cacao_basket,2,capacity_up,*,큰 카카오 바구니,카카오 바구니 충전량 +2,cacao_basket
 I8,V09,gold_up,*,20,gold_up,*,꽃 축제 손님,주문 골드 +20%,

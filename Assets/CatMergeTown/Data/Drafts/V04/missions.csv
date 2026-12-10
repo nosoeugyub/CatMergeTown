@@ -1,4 +1,4 @@
 village_id,mission_no,after_order,goal,target,count,reward_gold,reward_energy,name
-V04,1,0,produce,seed_pouch,6,0,3,찻잎 따기
+V04,1,0,produce,seed_pouch,6,0,3,꽃차 씨앗 심기
 V04,2,2,make,C:3,2,5,2,사과 잼 만들기
-V04,3,4,make,E:5,1,5,3,다과 쟁반 도전
+V04,3,4,make,E:5,1,5,3,꽃바구니 도전

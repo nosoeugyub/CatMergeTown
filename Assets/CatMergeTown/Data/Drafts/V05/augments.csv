@@ -1,6 +1,6 @@
 aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
 E1,V05,bonus_output,sand_sieve,20,bonus_output,*,고운 모래,모래 체 20% 확률로 유리 구슬,sand_sieve
-E2,V05,extra_recipe,seed_pouch>G,1,extra_recipe,*,찻잎 유약,찻잎 통이 모래도 낸다,seed_pouch
+E2,V05,extra_recipe,seed_pouch>G,1,extra_recipe,*,꽃 유약,씨앗 주머니가 모래도 낸다,seed_pouch
 E3,V05,order_discount,G:2,1,,*,덤 구슬,모든 주문의 유리 구슬 요구 -1 (최소 1),sand_sieve
 E4,V05,return_on_deliver,G,2,,*,유리 나눔,유리가 들어간 주문 납품 시 모래 2개,sand_sieve
 E5,V05,merge_luck,G,10,merge_luck,*,유리 장인,유리 체인 머지 10% 확률 +1단계,sand_sieve
