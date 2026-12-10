@@ -85,6 +85,74 @@ namespace CatMergeTown.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // ───────── 12-11 5-8 스타터 번들 ─────────
+
+        private static GameDatabase FeatureDb(GameConfig config)
+        {
+            string T(string f) => System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", f));
+            var db = GameDatabase.FromCsv(config, T("items.csv"), T("generators.csv"), T("villages.csv"), T("orders.csv"), T("augments.csv"), T("start_board.csv"));
+            db.Features = FeatureTable.FromCsv(T("features.csv"));
+            return db;
+        }
+
+        [Test]
+        public void 스타터_번들은_V05에_처음_들어가면_48시간_열리고_한번만_산다()
+        {
+            var now = new System.DateTime(2026, 12, 11, 0, 0, 0, System.DateTimeKind.Utc);
+            var store = new MemoryStarterBundleStore();
+            var starter = new StarterBundle(store, () => now);
+            var shop = new ShopService(_energy) { Starter = starter };
+            var db = FeatureDb(_config);
+            Assert.AreEqual("V05", db.Features.Get(FeatureTable.StarterBundle).VillageId);
+
+            Assert.IsFalse(starter.Reach(db, "V04"), "V04 에서는 안 열림");
+            Assert.AreEqual(ShopService.DefaultProducts.Length, shop.VisibleProducts.Count);
+            Assert.IsFalse(shop.CanBuy(StarterBundle.Product));
+
+            Assert.IsTrue(starter.Reach(db, "V05"));
+            Assert.IsFalse(starter.Reach(db, "V06"), "한 번만 시작");
+            Assert.AreSame(StarterBundle.Product, shop.VisibleProducts[0], "맨 위에 뜬다");
+            StringAssert.Contains("48:00 남음", starter.RowLabel());
+
+            now = now.AddHours(47);
+            Assert.IsTrue(starter.IsActive);
+            int energy = _energy.Current;
+            Assert.IsTrue(shop.TryBuy("starter"));
+            Assert.AreEqual(100, Diamonds.Amount);
+            Assert.AreEqual(energy + 100, _energy.Current);
+            Assert.IsFalse(starter.IsActive, "한 번 사면 끝");
+            Assert.IsFalse(shop.TryBuy("starter"));
+
+            var reloaded = new StarterBundle(store, () => now);
+            Assert.IsTrue(reloaded.Started && reloaded.Bought, "저장된다");
+        }
+
+        [Test]
+        public void 스타터_번들은_48시간이_지나면_사라진다()
+        {
+            var now = new System.DateTime(2026, 12, 11, 0, 0, 0, System.DateTimeKind.Utc);
+            var starter = new StarterBundle(new MemoryStarterBundleStore(), () => now);
+            var shop = new ShopService(_energy) { Starter = starter };
+            starter.Reach(FeatureDb(_config), "V07");
+            Assert.IsTrue(starter.IsActive, "V05 를 지나 처음 닿아도 열린다");
+
+            var go = new GameObject("ShopStarterTest", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var view = go.AddComponent<ShopView>();
+                view.Service = shop;
+                view.Open();
+                Assert.AreEqual(ShopService.DefaultProducts.Length + 1, view.BuyButtons.Count);
+                view.Close();
+
+                now = now.AddHours(48.01);
+                Assert.IsFalse(starter.IsActive);
+                view.Open();
+                Assert.AreEqual(ShopService.DefaultProducts.Length, view.BuyButtons.Count, "다시 열면 번들 줄이 없다");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void 상단_다이아_칸은_잔액을_보여주고_누르면_상점을_요청한다()
         {

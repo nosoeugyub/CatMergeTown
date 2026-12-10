@@ -56,6 +56,21 @@ namespace CatMergeTown.Economy
 
         public event Action<ShopProduct> Purchased;
 
+        /// <summary>스타터 번들 (12-11 5-8). 있으면 열려 있는 동안 상점 맨 위에 뜬다.</summary>
+        public StarterBundle Starter { get; set; }
+
+        /// <summary>지금 상점에 보이는 상품 (열린 스타터 번들 + 기본 상품).</summary>
+        public IReadOnlyList<ShopProduct> VisibleProducts
+        {
+            get
+            {
+                if (Starter == null || !Starter.IsActive) return Products;
+                var list = new List<ShopProduct> { StarterBundle.Product };
+                list.AddRange(Products);
+                return list;
+            }
+        }
+
         public ShopService(EnergyService energy = null, IReadOnlyList<ShopProduct> products = null)
         {
             Energy = energy;
@@ -66,6 +81,7 @@ namespace CatMergeTown.Economy
         {
             if (p == null) return false;
             if (p.GiveEnergy > 0 && Energy == null) return false;
+            if (ReferenceEquals(p, StarterBundle.Product) && (Starter == null || !Starter.IsActive)) return false;
             return p.PriceType == ShopPrice.Money ? FakePayments : Diamonds.CanAfford(p.Price);
         }
 
@@ -80,7 +96,7 @@ namespace CatMergeTown.Economy
 
         public bool TryBuy(string id)
         {
-            foreach (var p in Products) if (p.Id == id) return TryBuy(p);
+            foreach (var p in VisibleProducts) if (p.Id == id) return TryBuy(p);
             return false;
         }
 
@@ -90,6 +106,7 @@ namespace CatMergeTown.Economy
             if (p.GiveDiamonds > 0) Diamonds.Add(p.GiveDiamonds);
             if (p.GiveEnergy > 0) Energy?.Grant(p.GiveEnergy);
             _bought[p.Id] = BoughtCount(p.Id) + 1;
+            if (ReferenceEquals(p, StarterBundle.Product)) Starter?.MarkBought(); // 한 번만
             Purchased?.Invoke(p);
         }
 

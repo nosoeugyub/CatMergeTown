@@ -181,6 +181,10 @@ namespace CatMergeTown.Save
         private void SetupShop()
         {
             Shop = new CatMergeTown.Economy.ShopService(Energy);
+            // 12-11 5-8 스타터 번들: 해금 마을(features.csv starter_bundle)에 처음 들어간 때부터 48시간
+            Shop.Starter = new CatMergeTown.Economy.StarterBundle(Application.isPlaying
+                ? new CatMergeTown.Economy.PlayerPrefsStarterBundleStore()
+                : (CatMergeTown.Economy.IStarterBundleStore)new CatMergeTown.Economy.MemoryStarterBundleStore());
             if (adPopups != null)
             {
                 ShopView = adPopups.GetComponent<CatMergeTown.Economy.ShopView>();
@@ -329,6 +333,8 @@ namespace CatMergeTown.Save
             Save.BindBoard(model, board.VillageId, IsCompletedVillage);
             var inventory = inventoryPanel != null ? inventoryPanel.Inventory : null;
             if (inventory != null) Save.BindInventory(inventory, board.VillageId, Database);
+            if (Shop?.Starter != null && Shop.Starter.Reach(Database, board.VillageId))
+                Debug.Log($"[CatMergeTown] 스타터 번들 열림 ({board.VillageId}, 48시간)");
         }
 
         private void OnVillageLeft(string villageId)

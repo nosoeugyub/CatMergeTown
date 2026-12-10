@@ -40,8 +40,10 @@ namespace CatMergeTown.Data
         public const string TempGenerator = "temp_generator";
         public const string CrossMerge = "cross_merge";
         public const string ThickFog = "thick_fog";
+        /// <summary>12-11 5-8 스타터 번들 (48시간 한정 상품).</summary>
+        public const string StarterBundle = "starter_bundle";
 
-        public static readonly string[] Known = { Merge, Inventory, Mission, Shop, Bubble, TempGenerator, CrossMerge, ThickFog };
+        public static readonly string[] Known = { Merge, Inventory, Mission, Shop, Bubble, TempGenerator, CrossMerge, ThickFog, StarterBundle };
         public static readonly string[] Columns = { "feature_id", "village_id", "name", "notice" };
 
         public readonly List<FeatureRow> Rows = new List<FeatureRow>();

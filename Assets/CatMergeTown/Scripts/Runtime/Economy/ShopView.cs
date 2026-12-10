@@ -28,6 +28,9 @@ namespace CatMergeTown.Economy
         private TMP_Text _balance;
         private TMP_Text _notice;
         private readonly List<Button> _buyButtons = new List<Button>();
+        private int _builtCount;
+        private TMP_Text _starterName;
+        private static readonly Color StarterColor = new Color(1f, 0.86f, 0.55f);
 
         public bool IsOpen => _root != null && _root.gameObject.activeSelf;
         public IReadOnlyList<Button> BuyButtons => _buyButtons;
@@ -36,6 +39,12 @@ namespace CatMergeTown.Economy
         public void Open()
         {
             if (Service == null) return;
+            if (_root != null && _builtCount != Service.VisibleProducts.Count) // 12-11 스타터 번들이 열리거나 끝나면 다시 만든다
+            {
+                if (Application.isPlaying) Destroy(_root.gameObject); else DestroyImmediate(_root.gameObject);
+                _root = null;
+                _buyButtons.Clear();
+            }
             Build();
             _notice.text = Service.FakePayments ? "테스트 결제: 실제로 돈이 나가지 않아요" : "";
             Refresh();
@@ -52,8 +61,9 @@ namespace CatMergeTown.Economy
         /// <summary>i 번째 상품을 산다 (버튼과 같은 동작).</summary>
         public bool Buy(int index)
         {
-            if (Service == null || index < 0 || index >= Service.Products.Count) return false;
-            var p = Service.Products[index];
+            var products = Service?.VisibleProducts;
+            if (products == null || index < 0 || index >= products.Count) return false;
+            var p = products[index];
             bool ok = Service.TryBuy(p);
             if (_notice != null)
                 _notice.text = ok ? $"{p.Name} 받았어요" : p.PriceType == ShopPrice.Diamonds ? "다이아가 모자라요" : "지금은 살 수 없어요";
@@ -65,8 +75,10 @@ namespace CatMergeTown.Economy
         {
             if (_root == null || Service == null) return;
             _balance.text = $"보유 다이아 {Diamonds.Amount}";
-            for (int i = 0; i < _buyButtons.Count && i < Service.Products.Count; i++)
-                _buyButtons[i].interactable = Service.CanBuy(Service.Products[i]);
+            var products = Service.VisibleProducts;
+            for (int i = 0; i < _buyButtons.Count && i < products.Count; i++)
+                _buyButtons[i].interactable = Service.CanBuy(products[i]);
+            if (_starterName != null && Service.Starter != null) _starterName.text = Service.Starter.RowLabel();
         }
 
         private void Build()
@@ -83,15 +95,19 @@ namespace CatMergeTown.Economy
             title.fontStyle = FontStyles.Bold;
             _balance = AdUi.Text(AdUi.Rect("Balance", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.92f)), "", 36, new Color(0.2f, 0.35f, 0.7f));
 
-            int n = Service.Products.Count;
+            var products = Service.VisibleProducts;
+            int n = products.Count;
+            _builtCount = n;
+            _starterName = null;
             float top = 0.84f, bottom = 0.2f, h = (top - bottom) / Mathf.Max(1, n);
             for (int i = 0; i < n; i++)
             {
-                var p = Service.Products[i];
+                var p = products[i];
                 float y1 = top - i * h, y0 = y1 - h + 0.01f;
                 var row = AdUi.Rect($"Row_{p.Id}", panel, new Vector2(0.05f, y0), new Vector2(0.95f, y1));
                 CmtImage.CreateSolidImage(row, RowColor);
-                AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
+                var nameText = AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
+                if (ReferenceEquals(p, StarterBundle.Product)) { _starterName = nameText; var bg = row.GetComponent<UnityEngine.UI.Image>(); if (bg != null) bg.color = StarterColor; }
                 int index = i;
                 _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), null, BuyColor,
                     p.PriceLabel, 34, () => Buy(index), out _));
