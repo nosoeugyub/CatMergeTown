@@ -32,6 +32,7 @@
 | `Art/Items` · `Art/Augments` | 512 정사각 | **100** | Tight | Bilinear | **켬** | High | 2048 |
 | `Art/Characters` | 512 정사각 | 100 | Tight | Bilinear | **켬** | High | 2048 |
 | `Art/Effects` | 256 정사각 | 100 | Tight | Bilinear | 끔 | High | 2048 |
+| `Art/Effects/fx_water_flow.png` (바다 물결 타일, 12-11) | 512 정사각, 이음새 없음 | 100 | **Full Rect** | Bilinear | 끔 | High | 2048 · Wrap **Repeat** (UV 를 흘려 반복) |
 | `Art/Backgrounds` (보드 배경, T-068) | 1080 x 2400 | **100** | Tight (불투명이라 사각형) | Bilinear | 끔 | 기본 | 2048 → **4096**(긴 변 2400이라 2048이면 줄어듦) |
 | `Art/Restore` · `Art/Lobby` · `Art/Opening` | 1024 정사각 | 200 | Tight | Bilinear | 끔 | 기본 | 2048 |
 | `Art/Lobby/lobby_world.jpg` (섬 지도) | 8192 정사각 | 200 | Tight | Bilinear | 끔 | 기본 | **8192**(화면 너비 약 10배로 확대해 보므로 줄이면 깨짐) |
@@ -58,6 +59,9 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 | 슬롯 | `ui_slot` | 160 x 160 | **48, 48, 48, 48** | **Sliced** | 주문 재료 칸·증강 슬롯 |
 | HUD 바 | `ui_hud_gold` · `ui_hud_energy` · `ui_hud_restore` | 320 x 96 | **104, 40, 48, 40** | **Sliced** | 왼쪽 원형 아이콘은 L(104) 안에 있다. 채움 막대는 그림에 넣지 않는다(값은 글자) |
 | 배지 | `ui_badge_timer` | 128 x 128 | 0 | Simple + **Preserve Aspect** | |
+| 보드 칸 배지 (12-11) | `ui_badge_lock` · `ui_badge_hammer` · `ui_badge_puzzle` | 256 x 256 | 0 | Simple + **Preserve Aspect** | 코드가 Addressables 라벨 badge 로 불러옴, 없으면 코드 그림 |
+| 복구 말풍선 (12-11) | `ui_bubble_task` | 192 x 160 | **48, 48, 48, 48** | **Sliced** | 꼬리 없는 몸통. 꼬리는 `ui_bubble_task_tail` (64 x 48, Simple) 을 따로 붙인다 |
+| 편지지 (12-11) | `ui_letter` | 256 x 256 | **64, 64, 64, 64** | **Sliced** | 빈 종이 (글자는 TMP). 도장은 `ui_letter_seal` (96 x 96, Simple) 따로 |
 | 증강 카드 틀 | `card_효율` · `card_속도` · `card_수익` | 336 x 480 (7:10) | 0 | Simple + **Preserve Aspect** | 고리 장식이 가운데에 있어 9-slice를 쓰지 않는다. 비율 고정 |
 | 아이템·생산기 아이콘 | `item_*` · `gen_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |
 | 증강 아이콘 | `aug_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |

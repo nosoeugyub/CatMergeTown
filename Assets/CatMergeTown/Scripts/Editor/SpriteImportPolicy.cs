@@ -28,10 +28,13 @@ namespace CatMergeTown.Editor
             /// <summary>화면에서 원본보다 많이 작게 그리는 그림(아이템·캐릭터 등)은 밉맵을 켠다. 끄면 테두리가 지글거리고 선이 끊겨 보인다.</summary>
             public readonly bool Mipmaps;
             public readonly TextureImporterCompression Compression;
+            /// <summary>반복 무늬(물 타일)만 Repeat. 나머지는 규격표 공통값 Clamp.</summary>
+            public readonly TextureWrapMode WrapMode;
 
             public FolderRule(string folder, float ppu, SpriteMeshType meshType, int maxTextureSize, bool mipmaps = false,
-                TextureImporterCompression compression = TextureImporterCompression.CompressedHQ)
+                TextureImporterCompression compression = TextureImporterCompression.CompressedHQ, TextureWrapMode wrap = Wrap)
             {
+                WrapMode = wrap;
                 Mipmaps = mipmaps;
                 Compression = compression;
                 Folder = folder;
@@ -46,6 +49,8 @@ namespace CatMergeTown.Editor
         {
             // 파일 하나만 다른 규칙 (폴더 규칙보다 먼저). 섬 지도는 8192 렌더를 화면 너비의 약 10배로 확대해 보여 주므로 줄이면 안 된다.
             new FolderRule("Lobby/lobby_world.jpg", 200f, SpriteMeshType.Tight, 8192, false, TextureImporterCompression.Compressed), // 커서 압축은 기본
+            // 12-11 바다 물결 타일: UV 를 흘려 반복해 그리므로 Repeat + Full Rect (Tight 면 투명한 곳이 잘려 반복이 어긋난다)
+            new FolderRule("Effects/fx_water_flow.png", 100f, SpriteMeshType.FullRect, 2048, false, TextureImporterCompression.CompressedHQ, TextureWrapMode.Repeat),
             new FolderRule("UI", 200f, SpriteMeshType.FullRect, 2048),
             new FolderRule("Items", 100f, SpriteMeshType.Tight, 2048, true),
             new FolderRule("Augments", 100f, SpriteMeshType.Tight, 2048, true),
@@ -121,9 +126,9 @@ namespace CatMergeTown.Editor
                 st.spriteMeshType = rule.MeshType;
                 st.spriteAlignment = (int)Pivot;
                 st.filterMode = Filter;
-                st.wrapModeU = Wrap;
-                st.wrapModeV = Wrap;
-                st.wrapModeW = Wrap;
+                st.wrapModeU = rule.WrapMode;
+                st.wrapModeV = rule.WrapMode;
+                st.wrapModeW = rule.WrapMode;
                 ti.SetTextureSettings(st);
                 changed = true;
             }
@@ -150,7 +155,7 @@ namespace CatMergeTown.Editor
             st.spriteMeshType == rule.MeshType &&
             st.spriteAlignment == (int)Pivot &&
             st.filterMode == Filter &&
-            st.wrapModeU == Wrap && st.wrapModeV == Wrap && st.wrapModeW == Wrap;
+            st.wrapModeU == rule.WrapMode && st.wrapModeV == rule.WrapMode && st.wrapModeW == rule.WrapMode;
 
         /// <summary>임포터가 규칙에 맞는지 (바꾸지 않고 확인만).</summary>
         public static bool IsConform(TextureImporter ti)
