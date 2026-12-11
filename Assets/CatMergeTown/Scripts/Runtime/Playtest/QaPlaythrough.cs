@@ -209,6 +209,12 @@ namespace CatMergeTown.Playtest
 
         /// <summary>12-10: 마을을 끝낼 때 보드 빈칸 수와 아직 잠긴 칸 수.</summary>
         public int EndEmptyCells;
+
+        /// <summary>12-11: 마을에 들어갈 때 보드에 놓인 아이템 수 (체인별, 보상 조각 포함) — 앞 마을에서 남은 것·안개에서 나온 것.</summary>
+        public Dictionary<string, int> StartItemsByChain = new Dictionary<string, int>();
+
+        /// <summary>12-11: 마을에 들어갈 때 빈칸 수.</summary>
+        public int StartEmptyCells;
         public int EndLockedCells;
     }
 
@@ -457,6 +463,13 @@ namespace CatMergeTown.Playtest
             public void Play()
             {
                 _result.StartEnergy = _owner.Energy.Current;
+                _result.StartEmptyCells = _board.EmptyCount;
+                foreach (var p in _board.Pieces())
+                    if (p.Value.IsItem)
+                    {
+                        _result.StartItemsByChain.TryGetValue(p.Value.Item.ChainId, out int n);
+                        _result.StartItemsByChain[p.Value.Item.ChainId] = n + 1;
+                    }
                 int goldStart = _owner.Gold.Amount;
 
                 _orders.StartVillage();

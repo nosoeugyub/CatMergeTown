@@ -233,6 +233,35 @@ namespace CatMergeTown.Tests
             File.WriteAllText(Path.Combine(dir, "d2_capacity_upgrade.md"), md.ToString());
         }
 
+        [Test, Explicit("측정용 (12-11 마을마다 보드에 남은 아이템 vs 그 마을 주문 체인)")]
+        public void Measure_LeftoverItems_PerVillage()
+        {
+            var md = new System.Text.StringBuilder();
+            md.AppendLine($"# 마을 입장 때 보드에 있는 아이템 (12-11, 보통 봇 시드 {Seeds}개 평균)");
+            md.AppendLine();
+            md.AppendLine("| 마을 | 이 마을 주문 체인 | 입장 빈칸 | 입장 아이템 | 그중 주문에 안 쓰는 체인 | 안 쓰는 체인별 |");
+            md.AppendLine("|---|---|---|---|---|---|");
+            var runs = Enumerable.Range(1, Seeds).Select(seed => new QaPlaythrough(_db, _time).PlayAllVillages(QaPlaySettings.ForSkill(QaSkill.Normal, seed))).ToList();
+            foreach (var vid in runs[0].Villages.Select(v => v.VillageId))
+            {
+                var used = new HashSet<string>(_db.GetOrders(vid).SelectMany(o => o.Req.Select(r => r.Item.ChainId)));
+                if (_db.NpcOrders != null)
+                    foreach (var r in _db.NpcOrders.Pool.Where(p => p.VillageId == vid || p.GuestIn.Contains(vid))) foreach (var c in r.Likes) used.Add(c); // 주민 + 손님
+                var vs = runs.Select(r => r.Villages.FirstOrDefault(x => x.VillageId == vid)).Where(x => x != null).ToList();
+                var chains = vs.SelectMany(x => x.StartItemsByChain.Keys).Distinct().OrderBy(c => c).ToList();
+                double total = vs.Average(x => x.StartItemsByChain.Values.Sum());
+                var unused = chains.Where(c => !used.Contains(c)).ToList();
+                double unusedSum = vs.Average(x => x.StartItemsByChain.Where(kv => !used.Contains(kv.Key)).Sum(kv => kv.Value));
+                string per = string.Join(" ", unused.Select(c => $"{c}:{vs.Average(x => x.StartItemsByChain.TryGetValue(c, out int n) ? n : 0):0.#}"));
+                string line = $"| {vid} | {string.Join(",", used.OrderBy(c => c))} | {vs.Average(x => x.StartEmptyCells):0.#} | {total:0.#} | {unusedSum:0.#} | {per} |";
+                md.AppendLine(line);
+                TestContext.WriteLine(line);
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "leftover_items.md"), md.ToString());
+        }
+
         private sealed class Variant
         {
             public string Name;
