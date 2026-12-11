@@ -139,5 +139,27 @@ namespace CatMergeTown.Tests
             Assert.That(minutes[QaSkill.Normal], Is.InRange(16d, 26d), "곡선 표: 보통 봇 21분 (±5분, 12-11 바이블 4-2 규칙 3: 새 기믹 이종머지 → V07 과 같게)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
+
+        [Test]
+        public void RecipeOrder_ShowsIngredientHintOnce_Automatically()
+        {
+            // 12-11: 특제품 주문이 처음 뜨면 재료 힌트를 한 번 자동으로 (초보 봇이 V10 레시피 재료 모으기에 오래 걸림)
+            var go = new GameObject("OrderPanel", typeof(RectTransform));
+            try
+            {
+                var panel = go.AddComponent<CatMergeTown.Hud.OrderPanelView>();
+                panel.Bind(null, null, _db);
+                var special = new ItemRef("R", 1);
+                Assert.IsNotNull(panel.RecipeHintFor(special), "R:1 은 레시피 특제품");
+                Assert.IsTrue(panel.TakeAutoHint(1, special), "처음 그릴 때 자동 힌트");
+                Assert.IsFalse(panel.TakeAutoHint(1, special), "같은 주문에서는 한 번만");
+                Assert.IsTrue(panel.TakeAutoHint(2, special), "다른 주문이면 다시");
+                Assert.IsFalse(panel.TakeAutoHint(3, new ItemRef("A", 2)), "일반 재료는 힌트 없음");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }

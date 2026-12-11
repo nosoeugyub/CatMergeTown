@@ -220,7 +220,11 @@ namespace CatMergeTown.Hud
                     var slot = card.Slots[s];
                     bool used = s < data.Reqs.Count;
                     slot.Root.SetActive(used);
-                    if (used) ApplySlot(slot, data.Reqs[s], data.Reqs.Count);
+                    if (used)
+                    {
+                        ApplySlot(slot, data.Reqs[s], data.Reqs.Count);
+                        if (TakeAutoHint(data.OrderNo, slot.Item)) ShowRecipeHint(slot); // 12-11: 특제품 주문이 처음 뜨면 재료를 한 번 보여 준다
+                    }
                 }
                 AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, checkColor);
                 card.DeliverButton.transform.parent.gameObject.SetActive(data.CanDeliver); // 가십하버처럼 다 모였을 때만 ✓
@@ -297,6 +301,14 @@ namespace CatMergeTown.Hud
             if (r == null) return null;
             return $"{RecipeDiscoveryPopup.ItemName(_db, r.InA)} + {RecipeDiscoveryPopup.ItemName(_db, r.InB)}";
         }
+
+        private readonly HashSet<(int, ItemRef)> _autoHinted = new HashSet<(int, ItemRef)>();
+
+        /// <summary>
+        /// 12-11: 특제품(이종머지) 재료 힌트를 이 주문에서 처음 그릴 때만 true (자동으로 한 번 보여 준다).
+        /// 봇 실측에서 초보가 V10 레시피 재료 모으기에 오래 걸려 — 눌러야만 보이던 힌트를 먼저 띄운다.
+        /// </summary>
+        public bool TakeAutoHint(int orderNo, ItemRef item) => RecipeHintFor(item) != null && _autoHinted.Add((orderNo, item));
 
         /// <summary>특제품 칸을 누르면 칸 위 말풍선에 재료 2개를 잠깐 보여 준다.</summary>
         public void ShowRecipeHint(ReqSlot slot)
