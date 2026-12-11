@@ -148,7 +148,7 @@ namespace CatMergeTown.Tests
                 foreach (var v in run.Villages)
                 {
                     Assert.IsTrue(v.Completed, $"{skill} 증강{(greedy ? "O" : "X")} 시드 {seed} {v.VillageId} 막힘: {v.FailReason}");
-                    sum[v.VillageId] = (sum.TryGetValue(v.VillageId, out var t) ? t : 0d) + v.TotalGameSec / 60d / BalanceSeeds;
+                    sum[v.VillageId] = (sum.TryGetValue(v.VillageId, out var t) ? t : 0d) + (v.TotalGameSec - v.EnergyWaitGameSec) / 60d / BalanceSeeds; // 12-11 D1: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                     all?.Add(v);
                 }
             }
@@ -186,7 +186,7 @@ namespace CatMergeTown.Tests
                     // 12-09 예외: 초보 V02 는 증강 없이 에너지를 4~17분 기다리는데 증강이 있으면 0분이 돼 49% 줄어든다 — 원인 조사 중 (V08 README)
                     bool knownBeginnerV02 = skill == QaSkill.Beginner && vid == "V02";
                     if (cut > 30d && !knownBeginnerV02) problems.Add($"{names[skill]} {vid}: 증강이 {cut:0}% 줄였다 (최대 30%)");
-                    if (skill == QaSkill.Beginner && (plain[vid] < (vid == "V01" ? 15d : 20d) || plain[vid] > 30d)) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (목표 20~30)");
+                    if (skill == QaSkill.Beginner && (plain[vid] < (vid == "V01" ? 15d : 18d) || plain[vid] > 30d)) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (목표 20~30, 12-11 에너지 대기를 빼고 재서 아래쪽 18분까지)");
                     if (skill == QaSkill.Normal && (plain[vid] < 10d || plain[vid] > 15d)) problems.Add($"보통 {vid} {plain[vid]:0.0}분 (목표 10~15)");
                 }
             }

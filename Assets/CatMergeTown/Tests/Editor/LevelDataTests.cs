@@ -314,9 +314,9 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(c, CatMergeTownDataAssets.GameConfigPath);
             Assert.AreEqual(7, c.boardWidth);
             Assert.AreEqual(7, c.boardHeight, "보드 기본 7×7 (성엽님 결정 11-29)");
-            Assert.AreEqual(30, c.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30");
-            Assert.AreEqual(90, c.energyRegenSec, "12-05 실력별 봇: 초보 에너지 대기 10분 이하 → 2분 → 1분 30초");
-            Assert.AreEqual(20, c.energyStartFirst);
+            Assert.AreEqual(35, c.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30 → 12-11 D1 (10마을 6~7일) 35");
+            Assert.AreEqual(180, c.energyRegenSec, "12-05 1분 30초 → 12-11 D1: 3분 (에너지가 접속을 끝낸다, 가십하버식)");
+            Assert.AreEqual(35, c.energyStartFirst, "12-11: 첫 접속에 마을 1 을 끝낸다");
             Assert.AreEqual(10, c.genCapacity);
             Assert.AreEqual(150, c.genCooldownSec, "12-06 5단계 실력별 봇");
             Assert.AreEqual(4, c.villageInventoryBase);

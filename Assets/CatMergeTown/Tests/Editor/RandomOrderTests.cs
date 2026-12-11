@@ -153,7 +153,7 @@ namespace CatMergeTown.Tests
                 Assert.IsNotEmpty(o.ThanksText);
                 StringAssert.DoesNotContain("{", o.RequestText);
                 Assert.Greater(o.Gold, 0);
-                Assert.Greater(o.Energy, 0);
+                Assert.GreaterOrEqual(o.Energy, 0); // 12-11 D1: 랜덤 주문 에너지 0 + 탭 25% → 작은 주문은 0
             }
         }
 

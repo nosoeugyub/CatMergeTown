@@ -100,7 +100,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(80, unlock.Cost, "곡선 표: 해금 건물 80골드");
+            Assert.AreEqual(132, unlock.Cost, "곡선 표: 해금 건물 80골드 × 1.65 (12-11 D1 = 10마을 6~7일)");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -130,13 +130,13 @@ namespace CatMergeTown.Tests
                     // (테두리 잔해 링으로 보드가 바뀌자 초보 시드 4가 그렇게 끝남) → 초보는 시드 합계로, 보통·고수는 시드마다 본다
                     if (skill != QaSkill.Beginner) Assert.GreaterOrEqual(v8.CrossMerges, 1, $"{skill} 시드 {seed}: 봇이 이종머지로 특제품을 만든다");
                     crossTotal += v8.CrossMerges;
-                    sum += v8.TotalGameSec / 60d;
+                    sum += (v8.TotalGameSec - v8.EnergyWaitGameSec) / 60d; // 12-11: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                 }
                 Assert.GreaterOrEqual(crossTotal, 1, $"{skill}: 봇이 이종머지로 특제품을 만든다 (시드 합계)");
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V08 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(16d, 26d), "곡선 표: 보통 봇 21분 (±5분, 12-11 바이블 4-2 규칙 3: 새 기믹 이종머지 → V07 과 같게)");
+            Assert.That(minutes[QaSkill.Normal], Is.InRange(28d, 36d), "12-11 D1 (10마을 6~7일): 보통 봇 플레이 33분 (전 21분, ±5분, 35분 상한, 12-11 바이블 4-2 규칙 3: 새 기믹 이종머지 → V07 과 같게)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
 

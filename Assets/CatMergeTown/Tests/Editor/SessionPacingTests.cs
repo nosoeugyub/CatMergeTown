@@ -73,6 +73,72 @@ namespace CatMergeTown.Tests
             public int OrderEnergyBase = -1;
         }
 
+        [Test, Explicit("측정용 (12-11 D1 = 10마을 6~7일: 에너지로 접속 끊기 + 마을 분량)")]
+        public void Measure_EnergyGate_Sweep()
+        {
+            // (회복 초, 상한, 랜덤 주문 에너지 기본, 탭당 %, V03~ 건물 비용 배수, 이야기 주문·마을 완료 에너지 배수)
+            var combos = new[]
+            {
+                (90, 30, 1, 50f, 1.0f, 1.0f),
+                (180, 40, 0, 25f, 1.6f, 0.4f),
+                (180, 35, 0, 25f, 1.6f, 0.4f),
+                (180, 40, 0, 25f, 1.7f, 0.3f),
+                (150, 35, 0, 25f, 1.7f, 0.3f),
+                (180, 35, 0, 25f, 1.8f, 0.4f),
+            };
+            var baseCost = _db.Homes.Rows.ToDictionary(r => r, r => r.Cost);
+            var orders = _db.Villages.SelectMany(v => _db.GetOrders(v.VillageId)).ToList();
+            var baseOrderEnergy = orders.ToDictionary(o => o, o => o.Energy);
+            var baseStage = _db.Villages.ToDictionary(v => v, v => v.StageEnergy);
+            var md = new System.Text.StringBuilder();
+            md.AppendLine($"# 에너지로 접속 끊기 + 마을 분량 실험 (12-11, 보통 봇 시드 {Seeds}개, 한 번 20분, 4시간 뒤 재접속)");
+            md.AppendLine();
+            md.AppendLine("V01·V02 는 그대로, V03~V10 건물 비용에만 배수. 하루 2번이어도 4시간 뒤면 에너지가 다 차서 접속 수는 같다 → 접속 수 ÷ 3, ÷ 2.");
+            md.AppendLine();
+            md.AppendLine("| 회복(초) | 상한 | 랜덤 주문 에너지 | 비용 배수 | 이야기·완료 에너지 | 접속 수 | 하루 3번 | 하루 2번 | 에너지0 나감 | 플레이 분 | 접속당 분 | 마을별 분 |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
+            try
+            {
+                foreach (var (regen, max, bas, pct, mul, emul) in combos)
+                {
+                    _config.energyRegenSec = regen;
+                    _config.energyMax = max;
+                    _config.randomOrderEnergyBase = bas;
+                    _config.randomOrderEnergyPerTapPct = pct;
+                    foreach (var kv in baseCost)
+                        kv.Key.Cost = kv.Key.VillageId == "V01" || kv.Key.VillageId == "V02" ? kv.Value
+                            : (int)System.Math.Round(kv.Value * (kv.Key.VillageId == "V10" ? System.Math.Min(mul, 1.5f) : mul)); // V10 은 35분 상한 때문에 1.5 까지
+                    foreach (var kv in baseOrderEnergy) kv.Key.Energy = (int)System.Math.Round(kv.Value * emul);
+                    foreach (var kv in baseStage) kv.Key.StageEnergy = (int)System.Math.Round(kv.Value * emul);
+                    var runs = Enumerable.Range(1, Seeds).Select(seed =>
+                    {
+                        var s = QaPlaySettings.ForSkill(QaSkill.Normal, seed);
+                        s.SessionPlayGameSec = 20 * 60d;
+                        return new QaPlaythrough(_db, _time).PlayAllVillages(s);
+                    }).ToList();
+                    double breaks = runs.Average(r => r.Villages.Sum(v => (double)v.SessionBreaksByEnergy));
+                    double min = runs.Average(r => r.Villages.Sum(v => v.TotalGameSec)) / 60d;
+                    var ids = runs[0].Villages.Select(v => v.VillageId).ToList();
+                    string per = string.Join(" ", ids.Select(id => $"{runs.Average(r => r.Villages.Where(v => v.VillageId == id).Sum(v => v.TotalGameSec)) / 60d:0}"));
+                    double ses = runs.Average(r => (double)r.Villages.Last().SessionAtEnd);
+                    int stuck = runs.Count(r => !r.AllCompleted || r.Villages.Last().VillageId != "V10");
+                    string warn = stuck > 0 ? $" ⚠{stuck}" : "";
+                    string line = $"| {regen} | {max} | {bas}+{pct:0}% | ×{mul:0.0#} | ×{emul:0.0#} | {ses:0.0} | {ses / 3:0.0}일{warn} | {ses / 2:0.0}일 | {breaks:0.0} | {min:0} | {min / ses:0.0} | {per} |";
+                    md.AppendLine(line);
+                    TestContext.WriteLine(line);
+                }
+            }
+            finally
+            {
+                foreach (var kv in baseCost) kv.Key.Cost = kv.Value;
+                foreach (var kv in baseOrderEnergy) kv.Key.Energy = kv.Value;
+                foreach (var kv in baseStage) kv.Key.StageEnergy = kv.Value;
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "energy_gate_sweep.md"), md.ToString());
+        }
+
         [Test, Explicit("측정용 (12-10 접속 세션 시나리오)")]
         public void Measure_SoftLaunch10Villages_DaysBySessionScenario()
         {

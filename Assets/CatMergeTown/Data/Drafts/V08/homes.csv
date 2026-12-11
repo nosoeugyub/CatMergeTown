@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V08,grove,카카오 숲,32,,,,cacao_basket,,카카오 숲 = 카카오 바구니 (마을 8 생산기는 마을 8 건물을 고쳐야 보드에 생긴다)
-V08,path,숲속 오솔길,25,grove,,N62,,,
-V08,stall,열매 가판,18,grove,,N63,,,
-V08,chocolatier,쇼콜라 공방,46,path;stall,augment,N59,,,쇼콜라 공방 = 증강 건물 (중반·선행 2개) + 쇼콜라티에 N59 이사
-V08,roastery,콩 볶는 집,31,path,,N64,,,
-V08,cafe,핫초코 카페,46,roastery;treehouse,augment,N60,,,핫초코 카페 = 증강 건물 (후반·선행 2개) + 카페 주인 N60 이사
-V08,treehouse,나무 위 집,29,chocolatier,,N65,,,
-V08,swing,덩굴 그네,25,roastery,,,,,
-V08,fountain,초콜릿 샘,36,treehouse,,,,,
-V08,chief,숲 촌장 집,80,cafe;fountain;swing,unlock,,,,숲 촌장 집 = 가장 비싼 건물 (곡선 표 V08 해금 80) → 다음 마을 해금
+V08,grove,카카오 숲,53,,,,cacao_basket,,카카오 숲 = 카카오 바구니 (마을 8 생산기는 마을 8 건물을 고쳐야 보드에 생긴다)
+V08,path,숲속 오솔길,41,grove,,N62,,,
+V08,stall,열매 가판,30,grove,,N63,,,
+V08,chocolatier,쇼콜라 공방,76,path;stall,augment,N59,,,쇼콜라 공방 = 증강 건물 (중반·선행 2개) + 쇼콜라티에 N59 이사
+V08,roastery,콩 볶는 집,51,path,,N64,,,
+V08,cafe,핫초코 카페,76,roastery;treehouse,augment,N60,,,핫초코 카페 = 증강 건물 (후반·선행 2개) + 카페 주인 N60 이사
+V08,treehouse,나무 위 집,48,chocolatier,,N65,,,
+V08,swing,덩굴 그네,41,roastery,,,,,
+V08,fountain,초콜릿 샘,59,treehouse,,,,,
+V08,chief,숲 촌장 집,132,cafe;fountain;swing,unlock,,,,숲 촌장 집 = 가장 비싼 건물 (곡선 표 V08 해금 80) → 다음 마을 해금

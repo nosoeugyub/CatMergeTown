@@ -1,2 +1,2 @@
 village_id,augment_thresholds,name,stage_gold,stage_energy,cell_colors,unlock_fx,random_tiers,board_gens,thick_fog,preview_fog,seal_keys
-V06,special:1;special:2,반짝 광산 마을,65,10,#ECE6DF;#DCD2C6,dust,2-5,sand_sieve;mine_cart,,"0,0=H:4;6,6=H:4",
+V06,special:1;special:2,반짝 광산 마을,65,4,#ECE6DF;#DCD2C6,dust,2-5,sand_sieve;mine_cart,,"0,0=H:4;6,6=H:4",

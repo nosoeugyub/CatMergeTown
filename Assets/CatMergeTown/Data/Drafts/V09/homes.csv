@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V09,meadow,꽃 들판,26,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
-V09,bridge,꽃잎 다리,22,meadow,,N70,,,
-V09,stand,꿀 가판,16,meadow,,N71,,,
-V09,bakery,꿀 과자점,38,bridge;stand,augment,N67,,,꿀 과자점 = 증강 건물 (중반·선행 2개) + 과자 장인 N67 이사
-V09,apiary,양봉장,25,bridge,,N72,,,
-V09,teahouse,꿀차 찻집,39,apiary;cottage,augment,N68,,,꿀차 찻집 = 증강 건물 (후반·선행 2개) + 찻집 주인 N68 이사
-V09,cottage,꽃잎 오두막,22,bakery,,N73,,,
-V09,windmill,꽃바람 풍차,21,apiary,,,,,
-V09,garden,해바라기 정원,32,cottage,,,,,
-V09,chief,여왕벌 저택,85,teahouse;garden;windmill,unlock,,,,여왕벌 저택 = 가장 비싼 건물 (곡선 표 V09 해금 85) → 다음 마을 해금
+V09,meadow,꽃 들판,44,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
+V09,bridge,꽃잎 다리,37,meadow,,N70,,,
+V09,stand,꿀 가판,27,meadow,,N71,,,
+V09,bakery,꿀 과자점,65,bridge;stand,augment,N67,,,꿀 과자점 = 증강 건물 (중반·선행 2개) + 과자 장인 N67 이사
+V09,apiary,양봉장,42,bridge,,N72,,,
+V09,teahouse,꿀차 찻집,66,apiary;cottage,augment,N68,,,꿀차 찻집 = 증강 건물 (후반·선행 2개) + 찻집 주인 N68 이사
+V09,cottage,꽃잎 오두막,37,bakery,,N73,,,
+V09,windmill,꽃바람 풍차,36,apiary,,,,,
+V09,garden,해바라기 정원,54,cottage,,,,,
+V09,chief,여왕벌 저택,144,teahouse;garden;windmill,unlock,,,,여왕벌 저택 = 가장 비싼 건물 (곡선 표 V09 해금 85) → 다음 마을 해금

@@ -1,5 +1,5 @@
 village_id,order_no,npc_id,req,gold,energy,unlock_gen
-V04,1,N26,C:2x1,10,2,
-V04,2,N26,E:3x2,15,2,
-V04,3,N27,E:4x1;C:3x1,15,4,
-V04,4,N29,E:6x1,40,10,
+V04,1,N26,C:2x1,10,1,
+V04,2,N26,E:3x2,15,1,
+V04,3,N27,E:4x1;C:3x1,15,2,
+V04,4,N29,E:6x1,40,4,

@@ -100,7 +100,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(85, unlock.Cost, "곡선 표: 해금 건물 85골드");
+            Assert.AreEqual(144, unlock.Cost, "곡선 표: 해금 건물 85골드 × 1.7 (12-11 D1 = 10마을 6~7일)");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -127,12 +127,12 @@ namespace CatMergeTown.Tests
                     TestContext.WriteLine($"[V09 초안] {skill} 시드 {seed}: {v9.TotalGameSec / 60d:0.0}분 (대기 에너지 {v9.EnergyWaitGameSec / 60d:0.0}·쿨타임 {v9.CooldownWaitGameSec / 60d:0.0}분, 시작 에너지 {v9.StartEnergy}, 골드 {v9.GoldEarned}, 탭 {v9.SuccessfulTaps}, 업그레이드 {string.Join(" ", v9.Upgrades)}, 칸 비우기 머지 {v9.FreedByMerge}·버림 {v9.Discarded}, 이종머지 {v9.CrossMerges}, 납품 순서 {string.Join(",", v9.CompletionOrder)})");
                     if (skill == QaSkill.Normal) // 보통 봇은 이야기 주문을 번호 순서로 한다. 초보·고수는 손님 주문 골드로 먼저 끝낼 수 있다
                         Assert.GreaterOrEqual(v9.CrossMerges, 1, "보통 봇이 이종머지로 특제품을 만든다");
-                    sum += v9.TotalGameSec / 60d;
+                    sum += (v9.TotalGameSec - v9.EnergyWaitGameSec) / 60d; // 12-11: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                 }
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V09 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(19d, 29d), "곡선 표: 보통 봇 24분 (±5분)");
+            Assert.That(minutes[QaSkill.Normal], Is.InRange(27d, 36d), "12-11 D1 (10마을 6~7일): 보통 봇 플레이 32분 (전 24분, ±5분, 35분 상한)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
     }

@@ -89,7 +89,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(70, unlock.Cost, "곡선 표: 해금 건물 70골드");
+            Assert.AreEqual(119, unlock.Cost, "곡선 표: 해금 건물 70골드 × 1.7 (12-11 D1 = 10마을 6~7일)");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -113,12 +113,12 @@ namespace CatMergeTown.Tests
                     Assert.IsNotNull(v7, $"{skill} 시드 {seed}: 마을 7 까지 가지 못했다 — " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
                     Assert.IsTrue(v7.Completed, $"{skill} 시드 {seed} 마을 7 막힘: {v7.FailReason}");
                     TestContext.WriteLine($"[V07 초안] {skill} 시드 {seed}: {v7.TotalGameSec / 60d:0.0}분 (대기 {(v7.EnergyWaitGameSec + v7.CooldownWaitGameSec) / 60d:0.0}분 = 에너지 {v7.EnergyWaitGameSec / 60d:0.0}·쿨 {v7.CooldownWaitGameSec / 60d:0.0}, 골드 {v7.GoldEarned}, 탭 {v7.SuccessfulTaps}, 업그레이드 {string.Join(" ", v7.Upgrades)}, 칸 비우기 머지 {v7.FreedByMerge}·버림 {v7.Discarded})");
-                    sum += v7.TotalGameSec / 60d;
+                    sum += (v7.TotalGameSec - v7.EnergyWaitGameSec) / 60d; // 12-11: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                 }
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V07 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(16d, 26d), "곡선 표: 보통 봇 21분 (±5분)");
+            Assert.That(minutes[QaSkill.Normal], Is.InRange(28d, 36d), "12-11 D1 (10마을 6~7일): 보통 봇 플레이 33분 (전 21분, ±5분, 35분 상한)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
     }

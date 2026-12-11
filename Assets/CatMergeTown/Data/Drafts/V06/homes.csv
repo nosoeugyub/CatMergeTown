@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V06,mine,광산 입구,22,,,,mine_cart,,광산 입구 = 광차 (마을 6 생산기는 마을 6 건물을 고쳐야 보드에 생긴다)
-V06,rails,광차 선로,17,mine,,N46,,,
-V06,stall,원석 가게,12,mine,,N47,,,
-V06,workshop,보석 공방,32,rails;stall,augment,N43,,,보석 공방 = 증강 건물 (중반·선행 2개) + 세공사 N43 이사
-V06,forge,대장간,21,rails,,N48,,,
-V06,inn,광부 여관,34,forge;cave,augment,N44,,,광부 여관 = 증강 건물 (후반·선행 2개) + 여관 주인 N44 이사
-V06,cave,수정 동굴,19,workshop,,N49,,,
-V06,lift,승강기,15,forge,,,,,
-V06,tunnel,등불 갱도,24,cave,,,,,
-V06,chief,광산 촌장 집,65,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금
+V06,mine,광산 입구,40,,,,mine_cart,,광산 입구 = 광차 (마을 6 생산기는 마을 6 건물을 고쳐야 보드에 생긴다)
+V06,rails,광차 선로,31,mine,,N46,,,
+V06,stall,원석 가게,22,mine,,N47,,,
+V06,workshop,보석 공방,58,rails;stall,augment,N43,,,보석 공방 = 증강 건물 (중반·선행 2개) + 세공사 N43 이사
+V06,forge,대장간,38,rails,,N48,,,
+V06,inn,광부 여관,61,forge;cave,augment,N44,,,광부 여관 = 증강 건물 (후반·선행 2개) + 여관 주인 N44 이사
+V06,cave,수정 동굴,34,workshop,,N49,,,
+V06,lift,승강기,27,forge,,,,,
+V06,tunnel,등불 갱도,43,cave,,,,,
+V06,chief,광산 촌장 집,117,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금

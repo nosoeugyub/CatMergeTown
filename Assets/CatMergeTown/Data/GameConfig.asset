@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   boardWidth: 7
   boardHeight: 7
-  energyMax: 30
-  energyRegenSec: 90
-  energyStartFirst: 20
+  energyMax: 35
+  energyRegenSec: 180
+  energyStartFirst: 35
   genCapacity: 10
   genCooldownSec: 150
   villageInventoryBase: 4

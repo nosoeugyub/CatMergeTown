@@ -66,8 +66,9 @@ namespace CatMergeTown.Data
         [Min(0)] public float randomOrderGoldPerTap = 3f;
 
         [Tooltip("랜덤 주문 에너지 보상 = 기본 + 필요한 탭 수 × 이 % (반올림)")]
-        [Min(0)] public int randomOrderEnergyBase = 1;
-        [Range(0f, 100f)] public float randomOrderEnergyPerTapPct = 50f;
+        // 12-11 D1 (10마을 6~7일): 1 + 50% → 0 + 25%. 에너지가 접속을 끝내게 (가십하버식)
+        [Min(0)] public int randomOrderEnergyBase = 0;
+        [Range(0f, 100f)] public float randomOrderEnergyPerTapPct = 25f;
 
         [Tooltip("앞 마을 주민이 손님으로 랜덤 주문을 낼 확률 %")]
         [Range(0f, 100f)] public float randomOrderGuestPct = 25f;

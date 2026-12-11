@@ -89,7 +89,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(65, unlock.Cost, "곡선 표: 해금 건물 65골드");
+            Assert.AreEqual(117, unlock.Cost, "곡선 표: 해금 건물 65골드 × 1.8 (12-11 D1 = 10마을 6~7일)");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -114,12 +114,12 @@ namespace CatMergeTown.Tests
                     Assert.IsNotNull(v6, $"{skill} 시드 {seed}: 마을 6 까지 가지 못했다 — " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
                     Assert.IsTrue(v6.Completed, $"{skill} 시드 {seed} 마을 6 막힘: {v6.FailReason}");
                     TestContext.WriteLine($"[V06 초안] {skill} 시드 {seed}: {v6.TotalGameSec / 60d:0.0}분 (대기 {(v6.EnergyWaitGameSec + v6.CooldownWaitGameSec) / 60d:0.0}분, 골드 {v6.GoldEarned}, 탭 {v6.SuccessfulTaps}, 업그레이드 {string.Join(" ", v6.Upgrades)}, 칸 비우기 머지 {v6.FreedByMerge}·버림 {v6.Discarded})");
-                    sum += v6.TotalGameSec / 60d;
+                    sum += (v6.TotalGameSec - v6.EnergyWaitGameSec) / 60d; // 12-11: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                 }
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V06 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(8d, 18d), "곡선 표: 보통 봇 13분 (±5분, 12-11 바이블 4-2 규칙 2: 2구간 첫 마을 = V05 결말 18분 × 0.72)");
+            Assert.That(minutes[QaSkill.Normal], Is.InRange(19d, 29d), "12-11 D1 (10마을 6~7일): 보통 봇 플레이 24분 (전 13분, ±5분, 35분 상한, 12-11 바이블 4-2 규칙 2: 2구간 첫 마을 = V05 결말 18분 × 0.72)");
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
     }
