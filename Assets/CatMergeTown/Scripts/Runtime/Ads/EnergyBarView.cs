@@ -79,13 +79,15 @@ namespace CatMergeTown.Ads
             CatMergeTown.Hud.TopHudView.RegisterHudArt(null, backgroundSprite); // 12-08: 게임 전체 에너지 아이콘 = 이 바의 번개
             var root = (RectTransform)transform;
             var bg = AdUi.Stretch("Background", root);
-            SliceFitHeight.Attach(AdUi.Image(bg, backgroundSprite, new Color(1f, 1f, 1f, 0.85f))); // 왼쪽 번개가 홀쭉해지지 않게
+            SliceFitHeight.Attach(AdUi.Image(bg, backgroundSprite, Color.white)); // 12-11 A03: 골드·다이아와 같은 불투명 // 왼쪽 번개가 홀쭉해지지 않게
             bg.GetComponent<Image>().raycastTarget = false;
 
             _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.24f, 0f), new Vector2(0.48f, 1f)), "-", 44, Color.black);
             _value.fontStyle = FontStyles.Bold;
             _value.richText = true;
             CmtText.Fit(_value, TextSlots.HudEnergy); // "35/35" 가 칸에 들어가게 줄어든다
+            CatMergeTown.Hud.TopHudView.HudNumber(_value); // 12-11 아트 A03: 골드·다이아와 같은 숫자
+            CatMergeTown.Hud.TopHudView.AddHudIcon(root, CatMergeTown.Hud.TopHudView.LeftIconOf(backgroundSprite));
             _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.48f, 0f), new Vector2(0.76f, 1f)), "", 32,
                 new Color(0.3f, 0.3f, 0.3f));
             // 12-11 아트 A06: 분홍 젤리 + 가는 '+' → 초록 원 배지 + 굵은 흰 '+', 막대 오른쪽 끝에 걸친다

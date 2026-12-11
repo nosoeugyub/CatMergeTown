@@ -331,6 +331,8 @@ namespace CatMergeTown.Hud
             SliceFitHeight.Attach(goldImg); // 왼쪽 아이콘이 홀쭉해지지 않게
             _goldText = AdUi.Text(AdUi.Rect("Value", gold, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "-", 44, Color.black);
             _goldText.fontStyle = FontStyles.Bold;
+            HudNumber(_goldText);
+            AddHudIcon(gold, CoinSprite());
             // 복구율 바 삭제 (12-04 T-105) → 12-08: 그 자리를 다이아 칸(누르면 상점)으로 쓴다
             if (restoreRoot != null)
             {
@@ -347,10 +349,43 @@ namespace CatMergeTown.Hud
                 _diamondText = AdUi.Text(AdUi.Rect("DiamondValue", restoreRoot, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "", 44, Color.black); // 골드 숫자와 같은 자리·크기·색
                 _diamondText.fontStyle = FontStyles.Bold;
                 _diamondText.raycastTarget = false;
+                HudNumber(_diamondText);
+                if (diamondBar != null) AddHudIcon(restoreRoot, LeftIconOf(diamondBar));
                 OnDiamondsChanged(Diamonds.Amount);
                 Diamonds.Changed -= OnDiamondsChanged;
                 Diamonds.Changed += OnDiamondsChanged;
             }
+        }
+
+        /// <summary>
+        /// HUD 숫자 색을 셋 다 같게 (12-11 아트 A03). 막대 안쪽이 크림이라 흰 글자+외곽선은 비어 보였다 (캡처 확인)
+        /// → 규칙 4: 크림 위 진갈색, 외곽선 없음.
+        /// </summary>
+        public static readonly Color HudNumberColor = new Color32(77, 43, 20, 255);
+
+        public static void HudNumber(TMP_Text t)
+        {
+            if (t == null) return;
+            t.color = HudNumberColor;
+        }
+
+        public const string HudIconName = "BigIcon";
+
+        /// <summary>
+        /// 막대 왼쪽 원 아이콘을 ×1.4 로 크게 덮어 막대 위아래로 걸친다 (12-11 아트 A03).
+        /// 높이 = 막대 1.4배, 가운데 = 원래 원 가운데(막대 높이 절반) → 피벗 x = 0.2/1.4.
+        /// </summary>
+        public static void AddHudIcon(RectTransform bar, Sprite icon)
+        {
+            if (bar == null || icon == null || bar.Find(HudIconName) != null) return;
+            var rt = AdUi.Rect(HudIconName, bar, new Vector2(0f, -0.2f), new Vector2(0f, 1.2f));
+            rt.pivot = new Vector2(0.2f / 1.4f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
+            var fit = rt.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            fit.aspectRatio = 1f;
+            CmtImage.CreateIconImage(rt.gameObject, icon, Color.white).raycastTarget = false;
         }
 
         private RectTransform Child(string name)

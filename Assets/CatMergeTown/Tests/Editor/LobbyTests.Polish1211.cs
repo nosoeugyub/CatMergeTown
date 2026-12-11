@@ -78,9 +78,12 @@ namespace CatMergeTown.Tests
             var task = _layout.GetHome(Village1).tasks[0];
             var bubble = quest.BubbleOf(task.taskId);
             Assert.IsNotNull(bubble);
-            Assert.AreEqual(new Vector2(LobbyQuestLayer.BubbleSize, LobbyQuestLayer.BubbleSize), bubble.sizeDelta, "작은 배지 (예전 140x124 패널)");
-            Assert.AreSame(CatMergeTown.Board.BoardBadgeIcons.Hammer(), bubble.Find("Badge").GetComponent<Image>().sprite, "망치 배지");
-            Assert.IsNotNull(bubble.Find("Title/Text"), "이름은 어두운 이름표 안");
+            Assert.AreEqual(LobbyQuestLayer.CardLift + LobbyQuestLayer.CardHeight, bubble.sizeDelta.y, 0.01f, "카드 + 꼬리 높이");
+            Assert.LessOrEqual(bubble.sizeDelta.x, LobbyQuestLayer.CardMaxTitleWidth + LobbyQuestLayer.CardPad * 2f + 0.01f, "건물을 덜 가리게 좁게");
+            // 12-11 아트 A09: 받은 말풍선 카드 하나 안에 [망치][코인 알약] + 제목
+            Assert.AreSame(CatMergeTown.Board.BoardBadgeIcons.Hammer(), bubble.Find("Card/Badge").GetComponent<Image>().sprite, "망치 배지");
+            Assert.IsNotNull(bubble.Find("Card/Pill/Cost"), "비용 알약은 카드 안");
+            Assert.IsNotNull(bubble.Find("Card/Title/Text"), "제목은 카드 안 한 줄");
 
             var gold = s.Boot.Screen.Gold;
             if (gold.Amount >= task.cost) gold.TrySpend(gold.Amount);

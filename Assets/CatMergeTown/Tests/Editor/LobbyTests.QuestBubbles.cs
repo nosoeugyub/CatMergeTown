@@ -53,7 +53,7 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(quest.IsRedDotShown(id), "골드가 모자라면 빨간 점 없음");
             gold.Add(cost);
             Assert.IsTrue(quest.IsRedDotShown(id), "고칠 수 있으면 빨간 점");
-            var dot = quest.BubbleOf(id).Find(LobbyQuestLayer.RedDotName);
+            var dot = quest.BubbleOf(id).Find("Card/" + LobbyQuestLayer.RedDotName); // 12-11 A09: 카드 안
             Assert.AreEqual(new Vector2(1f, 1f), ((RectTransform)dot).anchorMin, "오른쪽 위");
         }
 

@@ -298,40 +298,67 @@ namespace CatMergeTown.Lobby
                     _bubbles.Add((rt, null, null, t));
                     continue;
                 }
-                // 12-11 폴리싱 2-6·7-3: 큰 초록 패널 → 건물 위 작은 망치 배지 + 아래 비용 알약 + 어두운 이름표 (건물을 덜 가리고 글자가 읽힌다)
+                // 12-11 아트 A09: 망치 배지·빨간 점·알약·제목 4조각이 세로로 쌓여 어수선했다
+                //  → 받은 말풍선 카드(ui_bubble_task, 9-slice) + 꼬리(ui_bubble_task_tail) 하나 안에 [망치][코인 5/10] 한 줄 + 제목 한 줄.
+                //  카드 묶음("Card")째로 화면 끝에서 안쪽으로 민다 (예전엔 제목만). 핀 = 꼬리 끝.
                 rt.sizeDelta = new Vector2(BubbleSize, BubbleSize);
-                var badge = CmtImage.CreateIconImage(AdUi.Rect("Badge", rt, new Vector2(0.08f, 0.3f), new Vector2(0.92f, 1f)),
-                    CatMergeTown.Board.BoardBadgeIcons.Hammer(), new Color(1f, 0.95f, 0.85f));
                 var btn = rt.gameObject.AddComponent<Button>();
-                btn.targetGraphic = badge;
                 var task = t;
                 btn.onClick.AddListener(() => OpenStory(vid, task));
-                // 12-11 PD: 알약이 글자에 비해 작다 → 192x56 (104 배지의 -0.42~1.42, 아래로 0.16 내림), 글자 28
-                var bg = CmtImage.CreateSlicedImage(AdUi.Rect("Pill", rt, new Vector2(-0.42f, -0.16f), new Vector2(1.42f, 0.38f)), Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
-                var coin = AdUi.Rect("Coin", bg.rectTransform, new Vector2(0.04f, 0.1f), new Vector2(0.26f, 0.9f));
-                CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
-                _coins.Add(coin);
-                var label = AdUi.Text(AdUi.Rect("Cost", bg.rectTransform, new Vector2(0.26f, 0.05f), new Vector2(0.96f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
-                label.fontStyle = FontStyles.Bold;
-                label.raycastTarget = false;
-                var titleRt = AdUi.Rect("Title", rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-                titleRt.pivot = new Vector2(0.5f, 1f);
-                titleRt.anchoredPosition = new Vector2(0f, -22f); // 알약 아래
-                // 12-11 PD: 제목 띠(반투명 어두운 바)는 빈 바처럼 보였다 → 띠 없이 흰 글자 + 진갈색 외곽선 (제목은 유지)
-                // 12-11 아트 A08·규칙 4: 잔디 위 흰 글자가 안 읽힘 → 알약과 같은 불투명 크림 바탕 + 진갈색 26pt
-                CmtImage.CreateSlicedImage(titleRt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 1f)).raycastTarget = false;
-                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), OnCream(t.DisplayTitle), 24, new Color(0.3f, 0.2f, 0.12f));
+
+                var tailSprite = Ui("ui_bubble_task_tail");
+                var tail = AdUi.Rect("Tail", rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+                tail.pivot = new Vector2(0.5f, 0f);
+                tail.sizeDelta = new Vector2(44f, 33f);
+                if (tailSprite != null) CmtImage.CreateIconImage(tail, tailSprite, Color.white).raycastTarget = false;
+
+                var card = AdUi.Rect("Card", rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+                card.pivot = new Vector2(0.5f, 0f);
+                var cardImg = CmtImage.CreateSlicedImage(card, Ui("ui_bubble_task") ?? Ui("ui_panel"), Color.white);
+                cardImg.raycastTarget = true; // 카드 어디를 눌러도 사연이 열린다 (부모 버튼으로 전달)
+                btn.targetGraphic = cardImg;
+
+                var title = AdUi.Text(AdUi.Stretch("Text", AdUi.Rect("Title", card, new Vector2(0f, 0f), new Vector2(1f, 0f))), OnCream(t.DisplayTitle), 26, new Color(0.3f, 0.2f, 0.12f));
                 title.fontStyle = FontStyles.Bold;
                 title.raycastTarget = false;
-                title.margin = new Vector4(14f, 2f, 14f, 2f);
-                float tw = Mathf.Min(title.preferredWidth, 320f) + 8f;
-                titleRt.sizeDelta = new Vector2(tw, 48f);
-                _titles.Add((titleRt, tw * 0.5f));
+                title.enableWordWrapping = false;
+                float titleW = Mathf.Min(title.preferredWidth, CardMaxTitleWidth);
+                float cardW = Mathf.Max(CardRowWidth + CardPad * 2f, titleW + CardPad * 2f);
+                card.sizeDelta = new Vector2(cardW, CardHeight);
+                card.anchoredPosition = new Vector2(0f, CardLift);
+                rt.sizeDelta = new Vector2(cardW, CardLift + CardHeight); // 첫 복구 안내 손가락·강조가 카드 전체를 가리키게
+                var titleRt = (RectTransform)title.transform.parent;
+                titleRt.pivot = new Vector2(0.5f, 0f);
+                titleRt.anchoredPosition = new Vector2(0f, CardPad - 2f);
+                titleRt.sizeDelta = new Vector2(-CardPad * 2f, 40f);
+                title.overflowMode = TextOverflowModes.Ellipsis;
+
+                // 윗줄: [망치 배지 72] [코인 + 5/10 알약]
+                float rowY = CardHeight - CardPad - CardBadge * 0.5f;
+                float left = -CardRowWidth * 0.5f;
+                var badgeRt = AdUi.Rect("Badge", card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+                badgeRt.sizeDelta = new Vector2(CardBadge, CardBadge);
+                badgeRt.anchoredPosition = new Vector2(left + CardBadge * 0.5f, rowY);
+                var badge = CmtImage.CreateIconImage(badgeRt, CatMergeTown.Board.BoardBadgeIcons.Hammer(), new Color(1f, 0.95f, 0.85f));
+                badge.raycastTarget = false;
+                var pillRt = AdUi.Rect("Pill", card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+                float pillW = CardRowWidth - CardBadge - 8f;
+                pillRt.sizeDelta = new Vector2(pillW, 54f);
+                pillRt.anchoredPosition = new Vector2(left + CardBadge + 8f + pillW * 0.5f, rowY);
+                var bg = CmtImage.CreateSlicedImage(pillRt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
+                bg.raycastTarget = false;
+                var coin = AdUi.Rect("Coin", pillRt, new Vector2(0.04f, 0.1f), new Vector2(0.3f, 0.9f));
+                CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
+                _coins.Add(coin);
+                var label = AdUi.Text(AdUi.Rect("Cost", pillRt, new Vector2(0.3f, 0.05f), new Vector2(0.96f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
+                label.fontStyle = FontStyles.Bold;
+                label.raycastTarget = false;
+                _titles.Add((card, cardW * 0.5f));
                 _taskVillage[t] = vid;
-                // 12-06: 고칠 수 있으면(복구하기) 오른쪽 위 빨간 점
-                var dot = AdUi.Rect(RedDotName, rt, new Vector2(1f, 1f), new Vector2(1f, 1f));
+                // 12-06: 고칠 수 있으면 카드 오른쪽 위 빨간 점 (rt 바로 아래 — RedDotName 으로 찾는다)
+                var dot = AdUi.Rect(RedDotName, card, new Vector2(1f, 1f), new Vector2(1f, 1f));
                 dot.sizeDelta = new Vector2(38f, 38f);
-                dot.anchoredPosition = new Vector2(-6f, -6f);
+                dot.anchoredPosition = new Vector2(-4f, -4f);
                 CmtImage.CreateIconImage(dot, HomeRestoreHint.BadgeCircle(), Color.clear).raycastTarget = false;
                 dot.gameObject.SetActive(false);
                 _bubbles.Add((rt, bg, label, t));
@@ -354,7 +381,7 @@ namespace CatMergeTown.Lobby
                 b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
                 b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
                 if (_taskVillage.TryGetValue(b.task, out var tv)) _lobby.SetRepairHighlight(tv, b.task.taskId, can); // 12-11 3-3 건물 밝기 펄스
-                var dot = b.rt.Find(RedDotName);
+                var dot = DotOf(b.rt);
                 if (dot != null) dot.gameObject.SetActive(can);
             }
             ApplyInputLock();
@@ -372,14 +399,25 @@ namespace CatMergeTown.Lobby
         public bool IsRedDotShown(string taskId)
         {
             var rt = BubbleOf(taskId);
-            var dot = rt != null ? rt.Find(RedDotName) : null;
+            var dot = DotOf(rt);
             return dot != null && dot.gameObject.activeSelf;
+        }
+
+        /// <summary>말풍선의 빨간 점 (12-11 A09 부터 카드 안).</summary>
+        private static Transform DotOf(RectTransform bubble)
+        {
+            if (bubble == null) return null;
+            var dot = bubble.Find("Card/" + RedDotName);
+            return dot != null ? dot : bubble.Find(RedDotName);
         }
 
         public const string RedDotName = "RedDot";
 
-        /// <summary>12-11 복구 말풍선 한 변 (예전 140x124 패널 → 작은 망치 배지).</summary>
+        /// <summary>12-11 복구 말풍선 한 변 (예전 140x124 패널 → 작은 망치 배지). A09 부터는 카드 크기로 다시 정한다.</summary>
         public const float BubbleSize = 104f;
+
+        // 12-11 아트 A09 말풍선 카드 치수 (캔버스 단위)
+        public const float CardHeight = 140f, CardLift = 28f, CardPad = 16f, CardBadge = 68f, CardRowWidth = 220f, CardMaxTitleWidth = 300f;
 
         /// <summary>복구 퀘스트 말풍선이 지금 눌리는가 (테스트·튜토리얼 확인용).</summary>
         public bool AnyQuestInteractable

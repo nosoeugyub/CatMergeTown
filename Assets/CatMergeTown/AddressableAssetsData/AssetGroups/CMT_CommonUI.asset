@@ -323,12 +323,14 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - ui
+    - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eb65655124e74a1c942f352948284f6a
     m_Address: ui_bubble_task_tail
     m_ReadOnly: 0
     m_SerializedLabels:
     - ui
+    - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 73af8b1df7504d87a656e5c1677f5a30
     m_Address: ui_letter

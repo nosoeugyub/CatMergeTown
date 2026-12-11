@@ -62,7 +62,7 @@ namespace CatMergeTown.Editor
             // 공용 UI
             R("UI", "^ui_badge_(lock|hammer|puzzle|gear|plus|check|blank)$", GroupCommonUI, "ui", "badge"), // 12-11 보드 칸 배지 (게임 코드가 미리 불러 쓴다)
             R("UI", "^ui_(icon|hud)_diamond$", GroupCommonUI, "ui", "badge"), // 12-11 다이아 아이콘·HUD 막대 (CurrencyIcons 가 미리 불러 쓴다)
-            R("UI", "^ui_bubble_speech$", GroupCommonUI, "ui", "fx"), // 12-11 섬 위 한마디 말풍선 (활기 연출이 미리 불러 쓴다)
+            R("UI", "^ui_bubble_(speech|task|task_tail)$", GroupCommonUI, "ui", "fx"), // 12-11 섬 위 한마디 말풍선·복구 말풍선 카드(A09) (미리 불러 쓴다)
             R("UI", "^ui_", GroupCommonUI, "ui"),
             R("Effects", "^fx_", GroupCommonUI, "ui", "fx"),
             R("Augments", "^aug_", GroupCommonUI, "ui", "augment", "augment_icon"),

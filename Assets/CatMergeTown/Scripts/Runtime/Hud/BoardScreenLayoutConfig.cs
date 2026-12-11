@@ -56,9 +56,10 @@ namespace CatMergeTown.Hud
         public static readonly Vector2 ReferenceSafeArea = new Vector2(1080f, 1920f);
 
         [Header("상단 HUD 안 가로 배치 (HUD 너비 비율, x = 시작, y = 끝)")]
-        public Vector2 hudEnergyX = new Vector2(0.02f, 0.36f);
-        public Vector2 hudGoldX = new Vector2(0.38f, 0.60f);
-        public Vector2 hudRestoreX = new Vector2(0.62f, 0.98f);
+        // 12-11 아트 A03: 세 칸 같은 폭(0.305)·같은 간격(0.0225). 에너지 + 배지는 칸 오른쪽 끝에 걸친다
+        public Vector2 hudEnergyX = new Vector2(0.02f, 0.325f);
+        public Vector2 hudGoldX = new Vector2(0.3475f, 0.6525f);
+        public Vector2 hudRestoreX = new Vector2(0.675f, 0.98f);
 
         [Tooltip("HUD 항목의 위아래 여백 (HUD 높이 비율)")]
         [Range(0f, 0.3f)] public float hudVerticalPadding = 0.08f;
