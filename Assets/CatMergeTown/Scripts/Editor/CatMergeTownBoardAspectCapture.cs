@@ -225,6 +225,15 @@ namespace CatMergeTown.Editor
             var lobby = UnityEngine.Object.FindObjectOfType<LobbyScreenView>(true);
             if (lobby == null) throw new InvalidOperationException("LobbyScreenView 가 씬에 없다");
             for (var t = lobby.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
+            // 12-11: CMT_CAPTURE_DONE=roof,hall,boat… 면 그 과제를 고친 상태로 찍는다 (마을 활기 확인용, 메모리 기록이라 저장은 그대로)
+            var doneEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_DONE");
+            if (!string.IsNullOrEmpty(doneEnv))
+            {
+                CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
+                var cv = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
+                foreach (var id in doneEnv.Split(','))
+                    CatMergeTown.Data.HomeProgress.MarkDone(string.IsNullOrEmpty(cv) ? "V01" : cv, id.Trim());
+            }
             lobby.ShowOnStart();
             // 섬 홈 튜토리얼은 로비와 같은 오브젝트에 붙어 있다 → 컴포넌트만 끄고 안내 층만 숨긴다 (오브젝트를 끄면 로비도 꺼진다)
             foreach (var t in UnityEngine.Object.FindObjectsOfType<IslandHomeTutorialView>(true))
@@ -241,6 +250,13 @@ namespace CatMergeTown.Editor
             if (string.IsNullOrEmpty(village)) village = "V01";
             var art = lobby.Layout != null && lobby.Layout.villageArts != null ? lobby.Layout.villageArts.Find(a => a != null && a.villageId == village) : null;
             lobby.FocusCamera(art != null ? art.mapPosition : lobby.GetPinPosition(village));
+            if (!string.IsNullOrEmpty(doneEnv))
+            {
+                lobby.RefreshVillageArts();
+                lobby.SpawnVisitorsForTest(2, 3f); // 배가 데려온 손님이 걸어 들어오는 중
+                lobby.TickLifeForTest(4f);          // 갈매기·연기가 화면에 나온 뒤
+                Debug.Log($"[CatMergeTown] 마을 활기 캡처: 갈매기 {lobby.GullCount}, 방문객 {lobby.VisitorCount}");
+            }
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
         }
 

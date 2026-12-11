@@ -79,6 +79,7 @@ namespace CatMergeTown.AssetLoading
         public const string BoardBackground = "board_bg";
         public const string Restore = "restore";
         public const string Badge = "badge"; // 12-11 보드 칸 배지 (자물쇠·망치·퍼즐) + 다이아 아이콘·HUD 막대
+        public const string Fx = "fx"; // 12-11 마을 활기 (갈매기·물고기·연기·먼지·물빛, Art/Effects)
 
         public static readonly AssetPreloadRequest[] Default =
         {
@@ -88,6 +89,7 @@ namespace CatMergeTown.AssetLoading
             new AssetPreloadRequest(BoardBackground, typeof(Sprite)),
             new AssetPreloadRequest(Restore, typeof(Sprite)),
             new AssetPreloadRequest(Badge, typeof(Sprite)),
+            new AssetPreloadRequest(Fx, typeof(Sprite)),
         };
     }
 }

@@ -1,0 +1,713 @@
+using System.Collections.Generic;
+using CatMergeTown.Ads;
+using CatMergeTown.AssetLoading;
+using CatMergeTown.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace CatMergeTown.Lobby
+{
+    /// <summary>
+    /// 12-11 마을 활기 (PD 요청): 복구할수록 마을이 살아난다.
+    /// - 갈매기가 하늘을 난다 (복구 1개부터, 4·8개에 한 마리씩 더)
+    /// - 고친 배가 물결에 흔들리다 바다로 나갔다 돌아오고, 돌아올 때마다 다른 마을 동물이 내려 마을을 구경하고 돌아간다
+    /// - 고친 집 굴뚝에서 연기가 오른다, 고친 부두 옆에서 물고기가 뛰고 물이 반짝인다
+    /// - 주민은 복구가 늘수록 더 많이 거닌다
+    /// 터치: 주민·방문객 = 폴짝 + 한마디, 고친 건물 = 통통 + 반짝, 배 = 통통 + 바로 출항, 갈매기 = 놀라 날아감, 물고기 = 반짝.
+    /// 그림: 갈매기·물고기·연기·먼지·물빛은 Art/Effects (Addressables 라벨 fx), 반짝·별·펑은 LobbyLayout.fx*.
+    /// </summary>
+    public partial class LobbyScreenView
+    {
+        public const string LifeLayerName = "VillageLife";
+        public const string BoatTask = "boat", PierTask = "pier";
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집).</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt" };
+
+        /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
+        public struct LifeSpec
+        {
+            public int Gulls;          // 하늘의 갈매기 수
+            public bool BoatSails;     // 배가 나갔다 돌아온다
+            public int VisitorsMax;    // 배가 데려오는 방문객 동시 최대
+            public bool FishJump;      // 부두 옆 물고기·물빛
+            public int Smokes;         // 연기 나는 굴뚝 수
+            public float ResidentWander; // 주민 거닐기 폭 (지도 너비 비율)
+        }
+
+        public static LifeSpec LifeFor(ICollection<string> done, int total)
+        {
+            var s = new LifeSpec();
+            int n = done != null ? done.Count : 0;
+            if (n == 0) return s;
+            s.Gulls = n < 4 ? 1 : n < 8 ? 2 : 3;
+            s.BoatSails = done.Contains(BoatTask);
+            s.VisitorsMax = s.BoatSails ? Mathf.Min(3, 1 + n / 4) : 0;
+            s.FishJump = done.Contains(PierTask);
+            foreach (var c in ChimneyTasks) if (done.Contains(c)) s.Smokes++;
+            s.ResidentWander = Mathf.Lerp(0.003f, 0.009f, Mathf.Clamp01(n / (float)Mathf.Max(1, total)));
+            return s;
+        }
+
+        /// <summary>주민·방문객이 터치되면 하는 말.</summary>
+        public static readonly string[] ResidentLines = { "냥!", "마을이 예뻐졌어!", "고마워, 모카!", "오늘도 힘내자냥", "바닷바람 좋다~", "뭐 만들까?" };
+        public static readonly string[] VisitorLines = { "놀러 왔어요!", "소문 듣고 왔냥!", "여기 참 아늑하다~", "빵 냄새가 나!" };
+
+        // ───────── 상태 ─────────
+
+        private enum BoatPhase { Docked, Leaving, Away, Returning }
+
+        private sealed class Puff
+        {
+            public RectTransform Rt;
+            public Image Img;
+            public Vector2 Pos, Vel;       // 지도 좌표, 지도 좌표/초
+            public float Age, Life;
+            public float Size0, Size1;     // 주민 키 배율
+            public Color Color;
+            public Sprite[] Frames;
+            public bool FlipX;
+            public float Fps = 6f;
+        }
+
+        private sealed class Gull
+        {
+            public RectTransform Rt;
+            public Image Img;
+            public float Age, Life, Wait, Phase;
+            public Vector2 From, To;
+            public bool Flee;
+            public float FleeAge;
+            public Vector2 FleeFrom;
+        }
+
+        private sealed class Visitor
+        {
+            public Standee St;
+            public List<Vector2> Path = new List<Vector2>();
+            public int Leg;
+            public float Wait;
+            public bool Returning, Gone;
+            public float DustTimer;
+        }
+
+        private sealed class VillageLife
+        {
+            public LobbyLayout.VillageArt Art;
+            public Vector2 ArtMin, ArtSize;
+            public LifeSpec Spec;
+            public Image Boat;
+            public BoatPhase Phase = BoatPhase.Docked;
+            public float PhaseAge;
+            public readonly List<Gull> Gulls = new List<Gull>();
+            public readonly List<Visitor> Visitors = new List<Visitor>();
+            public float FishTimer = 1.2f, SmokeTimer;
+            public readonly List<Image> Glints = new List<Image>();
+            public Vector2 ArtPoint(float u, float v) => ArtMin + Vector2.Scale(new Vector2(u, v), ArtSize);
+        }
+
+        private RectTransform _lifeLayer;
+        private readonly List<VillageLife> _lives = new List<VillageLife>();
+        private readonly List<Puff> _puffs = new List<Puff>();
+        private readonly List<(RectTransform rt, float until, Standee follow)> _speech = new List<(RectTransform, float, Standee)>();
+        private readonly Dictionary<Image, float> _bounce = new Dictionary<Image, float>();
+        private float _lifeTime, _sortTimer;
+        private string _lifeKey;
+
+        public const float BoatDockSec = 14f, BoatSailSec = 5f, BoatAwaySec = 4f;
+
+        /// <summary>방문객 수 (테스트·캡처용).</summary>
+        public int VisitorCount { get { int n = 0; foreach (var l in _lives) foreach (var v in l.Visitors) if (!v.Gone) n++; return n; } }
+        /// <summary>하늘의 갈매기 수 (테스트용).</summary>
+        public int GullCount { get { int n = 0; foreach (var l in _lives) n += l.Gulls.Count; return n; } }
+        /// <summary>떠 있는 말풍선 수 (테스트용).</summary>
+        public int SpeechCount => _speech.Count;
+
+        private static void Kill(Component c)
+        {
+            if (c == null) return;
+            if (Application.isPlaying) Destroy(c.gameObject);
+            else DestroyImmediate(c.gameObject);
+        }
+
+        private static Sprite FxSprite(string key) => AddressableAssetStore.Find<Sprite>(key);
+
+        private static Sprite[] FxFrames(string prefix, int count)
+        {
+            var list = new List<Sprite>();
+            for (int i = 0; i < count; i++)
+            {
+                var s = FxSprite($"{prefix}_{i:00}");
+                if (s != null) list.Add(s);
+            }
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+
+        private float StandH => _mapContent != null ? _mapContent.sizeDelta.x * (layout != null ? layout.standeeHeight * layout.residentDisplayScale * layout.residentSizeFactor : 0.05f) : 50f;
+
+        private RectTransform EnsureLifeLayer()
+        {
+            if (_lifeLayer != null) return _lifeLayer;
+            _lifeLayer = AdUi.Stretch(LifeLayerName, _mapContent);
+            return _lifeLayer;
+        }
+
+        // ───────── 만들기·갱신 ─────────
+
+        /// <summary>복구 상태가 바뀌면(또는 처음) 마을마다 활기를 다시 정한다. RefreshVillageArts 가 부른다.</summary>
+        private void RefreshLife()
+        {
+            if (_mapContent == null || layout == null || layout.villageArts == null) return;
+            var key = new System.Text.StringBuilder();
+            foreach (var a in layout.villageArts)
+                if (a != null && !string.IsNullOrEmpty(a.villageId)) key.Append(a.villageId).Append(':').Append(LobbyQuestLayer.DoneCount(a.villageId)).Append(';');
+            if (_lifeKey == key.ToString()) return;
+            _lifeKey = key.ToString();
+            EnsureLifeLayer();
+
+            foreach (var a in layout.villageArts)
+            {
+                if (a == null || string.IsNullOrEmpty(a.villageId)) continue;
+                var home = layout.GetHome(a.villageId);
+                var done = new HashSet<string>();
+                if (home != null && home.tasks != null)
+                    foreach (var t in home.tasks) if (t != null && LobbyQuestLayer.IsDone(a.villageId, t.taskId)) done.Add(t.taskId);
+                var life = _lives.Find(l => l.Art == a);
+                if (life == null)
+                {
+                    var half = new Vector2(a.width, a.width * a.aspect) * 0.5f;
+                    life = new VillageLife { Art = a, ArtMin = a.mapPosition - half, ArtSize = half * 2f };
+                    _lives.Add(life);
+                }
+                life.Spec = LifeFor(done, home != null && home.tasks != null ? home.tasks.Count : 0);
+                life.Boat = null;
+                foreach (var (vid, o, img) in _villageObjects)
+                    if (vid == a.villageId && o.taskId == BoatTask && life.Spec.BoatSails) life.Boat = img;
+                while (life.Gulls.Count < life.Spec.Gulls) life.Gulls.Add(NewGull(life, life.Gulls.Count == 0 ? 0.35f : -1f));
+                while (life.Gulls.Count > life.Spec.Gulls) { Kill(life.Gulls[life.Gulls.Count - 1].Rt); life.Gulls.RemoveAt(life.Gulls.Count - 1); }
+                if (life.Spec.FishJump && life.Glints.Count == 0) BuildGlints(life);
+                foreach (var g in life.Glints) if (g != null) g.gameObject.SetActive(life.Spec.FishJump);
+            }
+
+            // 주민 거닐기: 복구가 늘수록 넓게 (원래 거니는 폭보다 좁아지지는 않는다)
+            foreach (var st in _standees)
+            {
+                if (st.VillageId == null || st.LifeDriven) continue;
+                var life = _lives.Find(l => l.Art.villageId == st.VillageId);
+                if (life != null) st.Wander = Mathf.Max(st.BaseWander, life.Spec.ResidentWander);
+            }
+        }
+
+        private Gull NewGull(VillageLife life, float startProgress)
+        {
+            var rt = AdUi.Rect("Gull", _lifeLayer, life.ArtPoint(0.5f, 0.9f), life.ArtPoint(0.5f, 0.9f));
+            var frames = FxFrames("fx_gull", 4);
+            var img = CmtImage.CreateIconImage(rt, frames != null ? frames[0] : null, Color.clear); // 갈매기 (Art/Effects/fx_gull)
+            img.raycastTarget = true;
+            var g = new Gull { Rt = rt, Img = img, Phase = Random.value * 6f };
+            LifeTap.Attach(rt.gameObject, this, () => TapGull(g));
+            ResetGull(life, g, startProgress < 0f ? Random.Range(1f, 4f) : 0f);
+            if (startProgress >= 0f) g.Age = g.Life * startProgress;
+            return g;
+        }
+
+        private static void ResetGull(VillageLife life, Gull g, float wait)
+        {
+            bool right = Random.value < 0.5f;
+            float y0 = Random.Range(0.62f, 0.95f), y1 = y0 + Random.Range(-0.08f, 0.08f);
+            g.From = life.ArtPoint(right ? -0.08f : 1.08f, y0);
+            g.To = life.ArtPoint(right ? 1.08f : -0.08f, y1);
+            g.Age = 0f;
+            g.Life = Random.Range(9f, 13f);
+            g.Wait = wait;
+            g.Flee = false;
+        }
+
+        private void BuildGlints(VillageLife life)
+        {
+            var sp = FxSprite("fx_water_glint");
+            if (sp == null) return;
+            foreach (var p in new[] { new Vector2(0.30f, 0.05f), new Vector2(0.72f, 0.04f), new Vector2(0.86f, 0.13f), new Vector2(0.38f, 0.14f) })
+            {
+                var at = life.ArtPoint(p.x, p.y);
+                var rt = AdUi.Rect("Glint", _lifeLayer, at, at);
+                var img = CmtImage.CreateIconImage(rt, sp, Color.clear); // 물빛 반짝 (Art/Effects/fx_water_glint)
+                img.raycastTarget = false;
+                life.Glints.Add(img);
+            }
+        }
+
+        // ───────── 매 프레임 ─────────
+
+        private void TickLife(float dt)
+        {
+            if (_mapContent == null || !IsShown || _lifeLayer == null) return;
+            _lifeTime += dt;
+            float h = StandH;
+            foreach (var life in _lives)
+            {
+                bool visible = PinVisible(life.Art.villageId);
+                TickGulls(life, dt, h, visible);
+                if (!visible) continue;
+                TickBoat(life, dt);
+                TickVisitors(life, dt);
+                TickSmoke(life, dt);
+                TickFish(life, dt);
+                for (int i = 0; i < life.Glints.Count; i++)
+                {
+                    var g = life.Glints[i];
+                    if (g == null || !g.gameObject.activeSelf) continue;
+                    float a = Mathf.Clamp01(Mathf.Sin(_lifeTime * 1.7f + i * 1.9f) * 0.8f + 0.2f);
+                    g.color = new Color(1f, 1f, 1f, a);
+                    g.rectTransform.sizeDelta = new Vector2(h * 0.55f, h * 0.55f) * (0.8f + 0.2f * a);
+                }
+            }
+            TickPuffs(dt, h);
+            TickBounce();
+            TickSpeech(h);
+            _sortTimer -= dt;
+            if (_sortTimer <= 0f && VisitorCount > 0)
+            {
+                _sortTimer = 0.25f;
+                SortDepth(); // 방문객이 걸으면 앞뒤가 바뀐다
+            }
+        }
+
+        private bool PinVisible(string vid) => Progress == null || GetPinState(vid) != LobbyPinState.Locked;
+
+        private void TickGulls(VillageLife life, float dt, float h, bool visible)
+        {
+            var frames = FxFrames("fx_gull", 4);
+            foreach (var g in life.Gulls)
+            {
+                if (g.Rt == null) continue;
+                if (!visible) { g.Rt.gameObject.SetActive(false); continue; }
+                if (g.Wait > 0f) { g.Wait -= dt; g.Rt.gameObject.SetActive(false); continue; }
+                g.Rt.gameObject.SetActive(true);
+                Vector2 pos;
+                bool goingRight = g.To.x > g.From.x;
+                if (g.Flee)
+                {
+                    g.FleeAge += dt;
+                    pos = g.FleeFrom + new Vector2(goingRight ? 1f : -1f, 1.1f) * (life.ArtSize.x * 0.5f * g.FleeAge);
+                    if (g.FleeAge > 1.6f) ResetGull(life, g, Random.Range(3f, 6f));
+                }
+                else
+                {
+                    g.Age += dt;
+                    float p = g.Age / g.Life;
+                    pos = Vector2.Lerp(g.From, g.To, p) + new Vector2(0f, Mathf.Sin(g.Age * 1.3f + g.Phase) * life.ArtSize.y * 0.015f);
+                    if (p >= 1f) ResetGull(life, g, Random.Range(2f, 6f));
+                }
+                g.Rt.anchorMin = g.Rt.anchorMax = pos;
+                g.Rt.sizeDelta = new Vector2(h * 0.75f, h * 0.75f);
+                g.Rt.localScale = new Vector3(goingRight ? 1f : -1f, 1f, 1f); // 그림은 오른쪽을 본다
+                if (frames != null)
+                {
+                    var f = frames[FrameIndex(_lifeTime, g.Phase, g.Flee ? 14f : 7f, frames.Length)];
+                    if (g.Img.sprite != f) CmtImage.ApplyIcon(g.Img, f);
+                }
+                g.Rt.SetAsLastSibling(); // 하늘이라 맨 위
+            }
+        }
+
+        private void TickBoat(VillageLife life, float dt)
+        {
+            var boat = life.Boat;
+            if (boat == null) return;
+            life.PhaseAge += dt;
+            var rt = boat.rectTransform;
+            var outVec = Vector2.Scale(new Vector2(0.34f, -0.18f), life.ArtSize); // 오른쪽 아래 바다로
+            var px = Vector2.Scale(outVec, _mapContent.sizeDelta);
+            float k = 0f, alpha = 1f;
+            switch (life.Phase)
+            {
+                case BoatPhase.Docked:
+                    if (life.PhaseAge >= BoatDockSec) NextBoatPhase(life, BoatPhase.Leaving);
+                    break;
+                case BoatPhase.Leaving:
+                    k = Mathf.SmoothStep(0f, 1f, life.PhaseAge / BoatSailSec);
+                    alpha = 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
+                    if (life.PhaseAge >= BoatSailSec) NextBoatPhase(life, BoatPhase.Away);
+                    break;
+                case BoatPhase.Away:
+                    k = 1f; alpha = 0f;
+                    if (life.PhaseAge >= BoatAwaySec) NextBoatPhase(life, BoatPhase.Returning);
+                    break;
+                case BoatPhase.Returning:
+                    k = 1f - Mathf.SmoothStep(0f, 1f, life.PhaseAge / BoatSailSec);
+                    alpha = 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
+                    if (life.PhaseAge >= BoatSailSec)
+                    {
+                        NextBoatPhase(life, BoatPhase.Docked);
+                        SpawnVisitor(life); // 배가 손님을 데려왔다
+                    }
+                    break;
+            }
+            float bob = Mathf.Sin(_lifeTime * 1.4f) * _mapContent.sizeDelta.y * life.ArtSize.y * 0.004f;
+            rt.anchoredPosition = px * k + new Vector2(0f, bob);
+            rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_lifeTime * 1.1f) * 3f);
+            boat.color = new Color(1f, 1f, 1f, alpha);
+            boat.raycastTarget = alpha > 0.5f;
+            // 물살: 움직이는 동안 배 꼬리에 물보라
+            if ((life.Phase == BoatPhase.Leaving || life.Phase == BoatPhase.Returning) && alpha > 0.3f && Random.value < dt * 5f)
+            {
+                var foot = new Vector2((rt.anchorMin.x + rt.anchorMax.x) * 0.5f, rt.anchorMin.y) + new Vector2(px.x / _mapContent.sizeDelta.x, px.y / _mapContent.sizeDelta.y) * k;
+                AddPuff(layout != null ? layout.fxPoof : null, null, foot, new Vector2(0f, life.ArtSize.y * 0.01f), 0.9f, 0.25f, 0.6f, new Color(0.9f, 0.97f, 1f, 0.8f));
+            }
+        }
+
+        private static void NextBoatPhase(VillageLife life, BoatPhase p)
+        {
+            life.Phase = p;
+            life.PhaseAge = 0f;
+        }
+
+        /// <summary>배가 손님(다른 마을 동물)을 내려 준다: 부두 → 광장 → 고친 건물 앞 → 잠시 구경 → 되돌아가 배에 탄다.</summary>
+        private void SpawnVisitor(VillageLife life)
+        {
+            int alive = 0;
+            foreach (var v in life.Visitors) if (!v.Gone) alive++;
+            if (alive >= life.Spec.VisitorsMax || layout == null || layout.residents == null) return;
+            // 아직 열리지 않은 마을의 동물 (이 섬에 없는 얼굴)
+            var guests = layout.residents.FindAll(r => r != null && r.frames != null && r.frames.Count > 0 && r.frames[0] != null
+                                                      && r.villageId != life.Art.villageId
+                                                      && !life.Visitors.Exists(v => !v.Gone && v.St.Rt.name == "Visitor_" + r.npcId));
+            if (guests.Exists(r => !PinVisible(r.villageId))) guests.RemoveAll(r => PinVisible(r.villageId)); // 아직 섬에 없는 얼굴부터
+            if (guests.Count == 0) return;
+            var g = guests[Random.Range(0, guests.Count)];
+            var path = VisitorPath(life);
+            if (path.Count < 2) return;
+
+            var rt = AdUi.Rect("Visitor_" + g.npcId, EnsureStandeeLayer(), path[0], path[0]);
+            rt.pivot = new Vector2(0.5f, layout.residentFootFrac);
+            var img = CmtImage.CreateIconImage(rt, g.frames[0], Color.clear); // 방문객 (다른 마을 주민 동작 프레임)
+            img.raycastTarget = true;
+            var st = new Standee { Rt = rt, VillageId = null, Img = img, Frames = g.frames, Phase = Random.value * 3f, LifeDriven = true, Face = 1f };
+            _standees.Add(st);
+            var visitor = new Visitor { St = st, Path = path };
+            life.Visitors.Add(visitor);
+            LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, VisitorLines));
+            AddPuff(layout.fxSparkle, null, path[0] + new Vector2(0f, life.ArtSize.y * 0.03f), Vector2.up * life.ArtSize.y * 0.02f, 0.6f, 0.5f, 0.8f, Color.white);
+            SortDepth();
+        }
+
+        private List<Vector2> VisitorPath(VillageLife life)
+        {
+            var path = new List<Vector2>();
+            Rect? boat = null, pier = null, plaza = null;
+            var targets = new List<Rect>();
+            foreach (var (vid, o, img) in _villageObjects)
+            {
+                if (vid != life.Art.villageId || o == null) continue;
+                if (o.taskId == BoatTask) boat = o.rect;
+                else if (o.taskId == PierTask) pier = o.rect;
+                else if (o.taskId == "plaza") plaza = o.rect;
+                else if (LobbyQuestLayer.IsDone(vid, o.taskId)) targets.Add(o.rect);
+            }
+            if (boat == null) return path;
+            var b = boat.Value;
+            path.Add(life.ArtPoint(b.xMin + b.width * 0.1f, b.yMin + b.height * 0.35f)); // 배 왼쪽 (부두 쪽)
+            if (pier != null) path.Add(life.ArtPoint(pier.Value.center.x, pier.Value.yMax - pier.Value.height * 0.05f)); // 부두 위 끝 (뭍)
+            if (plaza != null) path.Add(life.ArtPoint(plaza.Value.center.x, plaza.Value.yMin + plaza.Value.height * 0.2f));
+            if (targets.Count > 0)
+            {
+                var t = targets[Random.Range(0, targets.Count)];
+                path.Add(life.ArtPoint(t.center.x + Random.Range(-0.15f, 0.15f) * t.width, t.yMin + 0.01f)); // 건물 앞 땅
+            }
+            return path;
+        }
+
+        private void TickVisitors(VillageLife life, float dt)
+        {
+            float speed = life.ArtSize.x * 0.07f; // 지도 좌표/초
+            for (int i = life.Visitors.Count - 1; i >= 0; i--)
+            {
+                var v = life.Visitors[i];
+                if (v.Gone) { life.Visitors.RemoveAt(i); continue; }
+                var st = v.St;
+                var pos = st.Rt.anchorMin;
+                if (v.Wait > 0f)
+                {
+                    v.Wait -= dt;
+                    st.Moving = false;
+                    continue;
+                }
+                int next = v.Returning ? v.Leg - 1 : v.Leg + 1;
+                if (next < 0 || next >= v.Path.Count)
+                {
+                    if (!v.Returning) { v.Returning = true; v.Wait = Random.Range(4f, 7f); continue; } // 구경
+                    // 배로 돌아왔다 → 사라진다 (배가 다음에 데려간다)
+                    AddPuff(layout != null ? layout.fxPoof : null, null, pos, Vector2.up * life.ArtSize.y * 0.02f, 0.7f, 0.6f, 0.9f, new Color(1f, 0.97f, 0.9f, 0.9f));
+                    _standees.Remove(st);
+                    Kill(st.Shadow);
+                    Kill(st.Rt);
+                    v.Gone = true;
+                    continue;
+                }
+                var target = v.Path[next];
+                var d = target - pos;
+                float step = speed * dt;
+                st.Moving = true;
+                if (Mathf.Abs(d.x) > 1e-5f) st.Face = d.x >= 0f ? 1f : -1f;
+                if (d.magnitude <= step) { pos = target; v.Leg = next; if (!v.Returning && v.Leg == 1) v.Wait = 0.4f; }
+                else pos += d.normalized * step;
+                st.Rt.anchorMin = st.Rt.anchorMax = pos;
+                v.DustTimer -= dt;
+                if (v.DustTimer <= 0f)
+                {
+                    v.DustTimer = 0.45f;
+                    var dust = FxFrames("fx_dust", 4);
+                    if (dust != null) AddPuff(null, dust, pos, Vector2.zero, 0.5f, 0.35f, 0.5f, new Color(1f, 1f, 1f, 0.8f));
+                }
+            }
+        }
+
+        private void TickSmoke(VillageLife life, float dt)
+        {
+            if (life.Spec.Smokes == 0) return;
+            life.SmokeTimer -= dt;
+            if (life.SmokeTimer > 0f) return;
+            life.SmokeTimer = 1.1f;
+            var smoke = FxSprite("fx_smoke");
+            if (smoke == null) return;
+            foreach (var (vid, o, img) in _villageObjects)
+            {
+                if (vid != life.Art.villageId || o == null || System.Array.IndexOf(ChimneyTasks, o.taskId) < 0 || !LobbyQuestLayer.IsDone(vid, o.taskId)) continue;
+                var r = o.rect;
+                var at = life.ArtPoint(r.center.x - r.width * 0.12f, r.yMax - r.height * 0.16f); // 지붕 위 (굴뚝 자리 근사)
+                AddPuff(smoke, null, at, new Vector2(life.ArtSize.x * 0.004f, life.ArtSize.y * 0.018f), 3.2f, 0.35f, 0.9f, new Color(1f, 1f, 1f, 0.75f));
+            }
+        }
+
+        private void TickFish(VillageLife life, float dt)
+        {
+            if (!life.Spec.FishJump) return;
+            life.FishTimer -= dt;
+            if (life.FishTimer > 0f) return;
+            life.FishTimer = Random.Range(4f, 8f);
+            SpawnFish(life);
+        }
+
+        private void SpawnFish(VillageLife life)
+        {
+            var fish = FxFrames("fx_fish", 4);
+            if (fish == null) return;
+            Rect pier = new Rect(0.43f, 0.07f, 0.1f, 0.19f);
+            foreach (var (vid, o, img) in _villageObjects) if (vid == life.Art.villageId && o.taskId == PierTask) pier = o.rect;
+            bool left = Random.value < 0.5f;
+            var at = life.ArtPoint(left ? pier.xMin - Random.Range(0.04f, 0.12f) : pier.xMax + Random.Range(0.02f, 0.06f), pier.yMin + Random.Range(0.0f, 0.06f));
+            var p = AddPuff(null, fish, at, Vector2.zero, 0.9f, 0.7f, 0.7f, Color.white);
+            p.Fps = 4f / 0.9f;
+            p.FlipX = !left;
+            if (p.Rt != null)
+            {
+                p.Img.raycastTarget = true;
+                LifeTap.Attach(p.Rt.gameObject, this, () => { Burst(p.Pos, 3); Haptics.Light(); });
+            }
+        }
+
+        // ───────── 작은 조각 (연기·물보라·반짝) ─────────
+
+        private Puff AddPuff(Sprite sprite, Sprite[] frames, Vector2 pos, Vector2 vel, float life, float s0, float s1, Color c)
+        {
+            var sp = frames != null ? frames[0] : sprite;
+            var p = new Puff { Pos = pos, Vel = vel, Life = life, Size0 = s0, Size1 = s1, Color = c, Frames = frames };
+            if (sp == null || _lifeLayer == null) return p;
+            p.Rt = AdUi.Rect("Puff", _lifeLayer, pos, pos);
+            p.Img = CmtImage.CreateIconImage(p.Rt, sp, Color.clear); // 연기·물보라·반짝 (Art/Effects)
+            p.Img.raycastTarget = false;
+            _puffs.Add(p);
+            return p;
+        }
+
+        private void TickPuffs(float dt, float h)
+        {
+            for (int i = _puffs.Count - 1; i >= 0; i--)
+            {
+                var p = _puffs[i];
+                p.Age += dt;
+                if (p.Rt == null || p.Age >= p.Life)
+                {
+                    Kill(p.Rt);
+                    _puffs.RemoveAt(i);
+                    continue;
+                }
+                float k = p.Age / p.Life;
+                p.Pos += p.Vel * dt;
+                p.Rt.anchorMin = p.Rt.anchorMax = p.Pos;
+                float s = Mathf.Lerp(p.Size0, p.Size1, k) * h;
+                p.Rt.sizeDelta = new Vector2(s, s);
+                p.Rt.localScale = new Vector3(p.FlipX ? -1f : 1f, 1f, 1f);
+                if (p.Frames != null)
+                {
+                    var f = p.Frames[Mathf.Min(p.Frames.Length - 1, Mathf.FloorToInt(p.Age * p.Fps))];
+                    if (p.Img.sprite != f) CmtImage.ApplyIcon(p.Img, f);
+                    p.Img.color = p.Color;
+                }
+                else p.Img.color = new Color(p.Color.r, p.Color.g, p.Color.b, p.Color.a * (1f - k * k));
+            }
+        }
+
+        private void Burst(Vector2 at, int n)
+        {
+            if (layout == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                var dir = Random.insideUnitCircle.normalized;
+                AddPuff(i % 3 == 0 ? layout.fxStar : layout.fxSparkle, null, at, dir * 0.012f, Random.Range(0.6f, 0.9f), 0.35f, 0.15f, Color.white);
+            }
+        }
+
+        // ───────── 터치 ─────────
+
+        /// <summary>주민·방문객 터치: 폴짝 + 한마디 + 반짝.</summary>
+        private void TapStandee(Standee st, string[] lines)
+        {
+            if (IsInputLocked || st == null || st.Rt == null) return;
+            st.JumpStart = _lifeTime;
+            Haptics.Light();
+            Burst(st.Rt.anchorMin + new Vector2(0f, 0.01f), 3);
+            Say(st, lines[Random.Range(0, lines.Length)]);
+        }
+
+        /// <summary>고친 건물 터치: 통통 + 반짝 (굴뚝 집이면 연기 한 번 더).</summary>
+        private void TapObject(string vid, LobbyLayout.VillageObjectArt o, Image img)
+        {
+            if (IsInputLocked || img == null || !LobbyQuestLayer.IsDone(vid, o.taskId)) return;
+            var life = _lives.Find(l => l.Art.villageId == vid);
+            if (o.taskId == BoatTask && life != null && life.Boat == img)
+            {
+                if (life.Phase == BoatPhase.Docked) NextBoatPhase(life, BoatPhase.Leaving); // 뱃고동 → 바로 출항
+            }
+            _bounce[img] = _lifeTime;
+            Haptics.Light();
+            var r = img.rectTransform;
+            var top = new Vector2((r.anchorMin.x + r.anchorMax.x) * 0.5f, Mathf.Lerp(r.anchorMin.y, r.anchorMax.y, 0.7f));
+            Burst(top, 5);
+            if (life != null && System.Array.IndexOf(ChimneyTasks, o.taskId) >= 0) life.SmokeTimer = 0f;
+        }
+
+        private void TapGull(Gull g)
+        {
+            if (IsInputLocked || g.Flee || g.Rt == null) return;
+            g.Flee = true;
+            g.FleeAge = 0f;
+            g.FleeFrom = g.Rt.anchorMin;
+            Haptics.Light();
+            AddPuff(layout != null ? layout.fxPoof : null, null, g.FleeFrom, Vector2.zero, 0.5f, 0.4f, 0.8f, Color.white);
+        }
+
+        private void TickBounce()
+        {
+            var ended = new List<Image>();
+            foreach (var kv in _bounce)
+            {
+                var img = kv.Key;
+                if (img == null) { ended.Add(img); continue; }
+                float p = (_lifeTime - kv.Value) / 0.45f;
+                if (p >= 1f) { img.rectTransform.localScale = Vector3.one; ended.Add(img); continue; }
+                float sy = 1f + Mathf.Sin(p * Mathf.PI * 2f) * 0.07f * (1f - p);
+                img.rectTransform.localScale = new Vector3(2f - sy, sy, 1f);
+            }
+            foreach (var e in ended) _bounce.Remove(e);
+        }
+
+        private void Say(Standee st, string line)
+        {
+            for (int i = _speech.Count - 1; i >= 0; i--)
+                if (_speech[i].follow == st) { Kill(_speech[i].rt); _speech.RemoveAt(i); }
+            var rt = AdUi.Rect("Speech", EnsureLifeLayer(), st.Rt.anchorMin, st.Rt.anchorMin);
+            rt.pivot = new Vector2(0.5f, 0f);
+            var bg = CmtImage.CreateSlicedImage(rt, layout != null ? layout.panelSprite : null, new Color(1f, 0.98f, 0.92f, 0.97f)); // 말풍선 (크림 패널)
+            bg.raycastTarget = false;
+            var t = AdUi.Text(AdUi.Stretch("Text", rt), line, 26, new Color(0.3f, 0.2f, 0.12f));
+            t.fontStyle = FontStyles.Bold;
+            t.raycastTarget = false;
+            rt.sizeDelta = new Vector2(Mathf.Min(t.preferredWidth, 360f) + 40f, 52f);
+            _speech.Add((rt, _lifeTime + 1.8f, st));
+        }
+
+        private void TickSpeech(float h)
+        {
+            for (int i = _speech.Count - 1; i >= 0; i--)
+            {
+                var (rt, until, st) = _speech[i];
+                if (rt == null || st == null || st.Rt == null || _lifeTime >= until)
+                {
+                    Kill(rt);
+                    _speech.RemoveAt(i);
+                    continue;
+                }
+                rt.anchorMin = rt.anchorMax = st.Rt.anchorMin;
+                rt.anchoredPosition = st.Rt.anchoredPosition + new Vector2(0f, st.Rt.sizeDelta.y * 0.95f);
+                rt.SetAsLastSibling();
+            }
+        }
+
+        /// <summary>폴짝 높이 (터치 후 0.5초, 주민 키 비율).</summary>
+        public static float JumpHeight(float sinceTap) => sinceTap < 0f || sinceTap > 0.5f ? 0f : Mathf.Sin(sinceTap / 0.5f * Mathf.PI) * 0.35f;
+
+        /// <summary>복구 직후 축하: 고친 자리에서 반짝 + 그 마을 주민이 차례로 폴짝 (LobbyQuestLayer 가 부른다).</summary>
+        public void PlayRestoreCelebration(string villageId, string taskId)
+        {
+            RefreshLife();
+            var obj = GetVillageObject(villageId, taskId);
+            if (obj != null) Burst(new Vector2((obj.anchorMin.x + obj.anchorMax.x) * 0.5f, Mathf.Lerp(obj.anchorMin.y, obj.anchorMax.y, 0.6f)), 8);
+            int k = 0;
+            foreach (var st in _standees)
+                if (st.VillageId == villageId && st.Rt.gameObject.activeSelf) st.JumpStart = _lifeTime + 0.15f * k++;
+        }
+
+        /// <summary>테스트·캡처용: 시간을 흘린다 (Update 와 같은 일).</summary>
+        public void TickLifeForTest(float seconds, float step = 0.1f)
+        {
+            RefreshLife();
+            for (float t = 0f; t < seconds; t += step) TickLife(step);
+        }
+
+        /// <summary>테스트·캡처용: 배가 바로 손님을 데려온다.</summary>
+        public void SpawnVisitorsForTest(int n, float walkSeconds)
+        {
+            RefreshLife();
+            for (int i = 0; i < n; i++)
+            {
+                foreach (var life in _lives)
+                    if (life.Spec.BoatSails) SpawnVisitor(life);
+                TickLifeForTest(walkSeconds / (i + 1)); // 먼저 내린 손님이 더 멀리 가 있게
+            }
+        }
+
+        /// <summary>섬 위 오브젝트·주민 터치 (끌기는 지도로 넘긴다: 누르는 동안만 받고 끌면 클릭이 취소된다).</summary>
+        private sealed class LifeTap : MonoBehaviour, IPointerDownHandler, IPointerClickHandler
+        {
+            public LobbyScreenView Owner;
+            public System.Action OnTap;
+
+            public static void Attach(GameObject go, LobbyScreenView owner, System.Action onTap)
+            {
+                var t = go.GetComponent<LifeTap>();
+                if (t == null) t = go.AddComponent<LifeTap>();
+                t.Owner = owner;
+                t.OnTap = onTap;
+            }
+
+            public void OnPointerDown(PointerEventData e) => Owner?.StopInertia();
+
+            public void OnPointerClick(PointerEventData e)
+            {
+                if (e.dragging) return;
+                OnTap?.Invoke();
+            }
+        }
+
+        /// <summary>터치 (테스트용): 이름으로 찾은 섬 위 오브젝트·주민의 터치 동작을 부른다. 없으면 false.</summary>
+        public bool TapLifeForTest(string name)
+        {
+            foreach (var t in _mapContent.GetComponentsInChildren<LifeTap>(true))
+                if (t.name == name) { t.OnTap?.Invoke(); return true; }
+            return false;
+        }
+    }
+}

@@ -23,7 +23,7 @@ namespace CatMergeTown.Lobby
     /// 화면은 플레이 시 코드가 만든다 (씬에는 빈 오브젝트와 참조만). 별도 Canvas(sortingOrder)로 보드 화면 위에 그린다.
     /// </summary>
     [DisallowMultipleComponent]
-    public class LobbyScreenView : MonoBehaviour
+    public partial class LobbyScreenView : MonoBehaviour
     {
         public const string RootName = "LobbyRoot";
         public const string BackdropName = "Backdrop";
@@ -67,6 +67,11 @@ namespace CatMergeTown.Lobby
             public List<Sprite> Frames; // 동작 프레임 (없으면 한 장 + 숨쉬기)
             public float Depth = 1f;    // 12-11 원근 배율 (마을 그림 아래쪽일수록 크다)
             public RectTransform Shadow; // 12-11 발밑 그림자 (주민 바로 뒤 형제)
+            public float BaseWander;     // 12-11 활기: 레이아웃이 정한 원래 거닐기 폭
+            public bool LifeDriven;      // 12-11 활기: 방문객처럼 길을 따라 걷는다 (위치는 LobbyScreenView.Life 가 정한다)
+            public bool Moving;
+            public float Face = 1f;
+            public float JumpStart = -100f; // 12-11 터치: 폴짝 시작 시각 (_lifeTime)
         }
         private readonly List<Standee> _standees = new List<Standee>();
         private RectTransform _standeeLayer;
@@ -535,6 +540,7 @@ namespace CatMergeTown.Lobby
             TickInertia(Time.unscaledDeltaTime);
             if (_pendingSprites.Count > 0) ResolvePendingSprites();
             AnimateStandees(Time.unscaledTime);
+            TickLife(Time.unscaledDeltaTime); // 12-11 마을 활기
         }
 
         /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 좌우로 천천히 거닐며 걷는 방향을 바라본다.</summary>
@@ -546,8 +552,10 @@ namespace CatMergeTown.Lobby
             {
                 if (!st.Rt.gameObject.activeSelf) continue;
                 float h = st.Rt.sizeDelta.y;
-                float x = st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
-                float hop = st.Wander > 0f ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
+                bool walking = st.LifeDriven ? st.Moving : st.Wander > 0f;
+                float x = !st.LifeDriven && st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
+                float hop = walking ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
+                hop += JumpHeight(_lifeTime - st.JumpStart) * h; // 12-11 터치·복구 축하 폴짝
                 st.Rt.anchoredPosition = new Vector2(x, hop);
                 bool animated = st.Frames != null && st.Frames.Count > 1;
                 if (animated && st.Img != null)
@@ -556,11 +564,12 @@ namespace CatMergeTown.Lobby
                     if (frame != null && st.Img.sprite != frame) st.Img.sprite = frame;
                 }
                 float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다
-                float face = st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
+                float face = st.LifeDriven ? st.Face : st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
                 st.Rt.localScale = new Vector3(face * (2f - breathe), breathe, 1f);
                 if (st.Shadow != null)
                 {
                     if (st.Shadow.gameObject.activeSelf != st.Rt.gameObject.activeSelf) st.Shadow.gameObject.SetActive(st.Rt.gameObject.activeSelf);
+                    if (st.LifeDriven && st.Shadow.anchorMin != st.Rt.anchorMin) { st.Shadow.anchorMin = st.Rt.anchorMin; st.Shadow.anchorMax = st.Rt.anchorMax; } // 걷는 방문객
                     var sp = new Vector2(x, 0f);
                     if (st.Shadow.anchoredPosition != sp) st.Shadow.anchoredPosition = sp;
                     float k = 1f - hop / Mathf.Max(1f, h) * 4f; // 폴짝 뛰면 그림자가 살짝 작아진다
@@ -644,8 +653,11 @@ namespace CatMergeTown.Lobby
                     var ort = AdUi.Rect("VillageObj_" + o.taskId, depthLayer, artMin + Vector2.Scale(o.rect.min, artSize), artMin + Vector2.Scale(o.rect.max, artSize));
                     ort.pivot = new Vector2(0.5f, 0f); // 펄스 때 아래를 기준으로 커진다
                     var oimg = CmtImage.CreateIconImage(ort, o.broken != null ? o.broken : o.repaired, Color.clear); // 복구 오브젝트 그림
-                    oimg.raycastTarget = false;
+                    oimg.raycastTarget = false; // 고치면 켠다 (터치 반응, RefreshVillageArts)
                     _villageObjects.Add((a.villageId, o, oimg));
+                    string avid = a.villageId;
+                    var obj = o;
+                    LifeTap.Attach(ort.gameObject, this, () => TapObject(avid, obj, oimg));
                 }
             }
             depthLayer.SetAsLastSibling(); // 마을 그림 위
@@ -673,7 +685,9 @@ namespace CatMergeTown.Lobby
                 bool done = LobbyQuestLayer.IsDone(vid, o.taskId);
                 var sprite = done && o.repaired != null ? o.repaired : o.broken != null ? o.broken : o.repaired;
                 if (sprite != null) img.sprite = sprite;
+                img.raycastTarget = done; // 12-11 고친 건물만 터치 반응
             }
+            RefreshLife(); // 12-11 복구 수에 맞춰 마을 활기
         }
 
         /// <summary>동작 프레임 번호: 초당 fps 장, 주민마다 phase 만큼 어긋나게 (모두 같은 순간에 같은 동작을 하지 않게).</summary>
@@ -825,8 +839,10 @@ namespace CatMergeTown.Lobby
                 var rt = AdUi.Rect("Resident_" + r.npcId, layer, r.mapPosition, r.mapPosition);
                 rt.pivot = new Vector2(0.5f, animated ? layout.residentFootFrac : 0f); // 발끝이 자리
                 var img = CmtImage.CreateIconImage(rt, animated ? r.frames[0] : r.sprite, new Color(0f, 0f, 0f, 0f)); // 섬 위 주민 그림
-                img.raycastTarget = false;
-                _standees.Add(new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null });
+                img.raycastTarget = true; // 12-11 터치하면 폴짝 + 한마디
+                var st = new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, BaseWander = r.wander, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null };
+                _standees.Add(st);
+                LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, ResidentLines));
             }
         }
 
@@ -1180,6 +1196,7 @@ namespace CatMergeTown.Lobby
                 st.Frames = layout.guideFrames;
             }
             SortDepth(); // 12-11: 오브젝트·주민·나비 앞뒤 정렬 + 그림자
+            EnsureLifeLayer(); // 12-11 마을 활기 (갈매기·연기·방문객 말풍선) — 주민 위, 복구 말풍선 아래
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
             CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);

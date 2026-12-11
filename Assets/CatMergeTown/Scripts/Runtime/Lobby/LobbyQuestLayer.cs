@@ -156,6 +156,7 @@ namespace CatMergeTown.Lobby
             _builtFor = null;
             Rebuild();
             _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
+            _lobby.PlayRestoreCelebration(vid, task.taskId); // 12-11 마을 활기: 반짝 + 주민 폴짝
             AfterRestore(vid, task, false);
             return true;
         }
@@ -301,21 +302,22 @@ namespace CatMergeTown.Lobby
                 btn.targetGraphic = badge;
                 var task = t;
                 btn.onClick.AddListener(() => OpenStory(vid, task));
-                var bg = CmtImage.CreateSlicedImage(AdUi.Rect("Pill", rt, new Vector2(-0.22f, 0f), new Vector2(1.22f, 0.34f)), Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
-                var coin = AdUi.Rect("Coin", bg.rectTransform, new Vector2(0.03f, 0.08f), new Vector2(0.3f, 0.92f));
+                // 12-11 PD: 알약이 글자에 비해 작다 → 192x56 (104 배지의 -0.42~1.42, 아래로 0.16 내림), 글자 28
+                var bg = CmtImage.CreateSlicedImage(AdUi.Rect("Pill", rt, new Vector2(-0.42f, -0.16f), new Vector2(1.42f, 0.38f)), Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
+                var coin = AdUi.Rect("Coin", bg.rectTransform, new Vector2(0.04f, 0.1f), new Vector2(0.26f, 0.9f));
                 CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
                 _coins.Add(coin);
-                var label = AdUi.Text(AdUi.Rect("Cost", bg.rectTransform, new Vector2(0.28f, 0.05f), new Vector2(0.97f, 0.95f)), "", 22, new Color(0.3f, 0.2f, 0.12f));
+                var label = AdUi.Text(AdUi.Rect("Cost", bg.rectTransform, new Vector2(0.26f, 0.05f), new Vector2(0.96f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
                 label.raycastTarget = false;
                 var titleRt = AdUi.Rect("Title", rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
                 titleRt.pivot = new Vector2(0.5f, 1f);
-                titleRt.anchoredPosition = new Vector2(0f, -4f);
-                var titleBg = CmtImage.CreateSlicedImage(titleRt, Ui("ui_panel"), new Color(0.22f, 0.14f, 0.08f, 0.78f));
-                titleBg.raycastTarget = false;
-                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), t.DisplayTitle, 20, Color.white);
+                titleRt.anchoredPosition = new Vector2(0f, -22f); // 알약 아래
+                // 12-11 PD: 제목 띠(반투명 어두운 바)는 빈 바처럼 보였다 → 띠 없이 흰 글자 + 진갈색 외곽선 (제목은 유지)
+                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), t.DisplayTitle, 22, Color.white);
                 title.fontStyle = FontStyles.Bold;
                 title.raycastTarget = false;
+                CmtText.SetOutline(title, new Color(0.35f, 0.2f, 0.1f), 0.28f);
                 float tw = Mathf.Min(title.preferredWidth, 280f) + 28f;
                 titleRt.sizeDelta = new Vector2(tw, 34f);
                 _titles.Add((titleRt, tw * 0.5f));
