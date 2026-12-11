@@ -1188,6 +1188,12 @@ def state_set(st):
     return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS}
 
 
+def nudged(rid, xy, nudge=None):
+    """A14: 마을 1 주민 자리 손보기 (village01_iso.RESIDENT_UV_NUDGE). 다른 마을은 그대로."""
+    dx, dy = (nudge if nudge is not None else getattr(vi, "RESIDENT_UV_NUDGE", {})).get(rid, (0.0, 0.0))
+    return [round(xy[0] + dx, 4), round(xy[1] + dy, 4)]
+
+
 def render_village(vdir, cam, res, uv, w, prefix, objects, quest_of, residents):
     """마을 배경(오브젝트 없이) + 오브젝트 파손/복구(배경은 홀드아웃)를 잘라 저장하고 layout.json 을 쓴다."""
     raw = os.path.join(vdir, "_raw")
@@ -1203,7 +1209,7 @@ def render_village(vdir, cam, res, uv, w, prefix, objects, quest_of, residents):
     W_, H_ = res
     char_frac = vi.CHAR_HEIGHT * math.sin(math.radians(58)) / cam.data.ortho_scale * (max(W_, H_) / W_)
     layout = {"size": [W_, H_], "mapCenter": list(uv), "mapWidth": w, "charWidthFrac": round(char_frac, 5), "objects": [],
-              "residents": [dict(zip(("id", "x", "y"), [rid] + uv_of(cam, p, res))) for rid, p in residents.items()]}
+              "residents": [dict(zip(("id", "x", "y"), [rid] + nudged(rid, uv_of(cam, p, res)))) for rid, p in residents.items()]}
     for k in objects:
         arrs = [vi.load_rgba(os.path.join(raw, f"{k}_{st}.png")) for st in (0, 1)]
         boxes = [b for b in (vi.alpha_bbox(a) for a in arrs) if b]
