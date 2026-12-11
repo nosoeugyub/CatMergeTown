@@ -88,5 +88,32 @@ namespace CatMergeTown.Tests
             gold.Add(task.cost);
             Assert.IsTrue(s.Lobby.IsRepairHighlighted(Village1, task.taskId), "고칠 수 있으면 건물 밝기 펄스");
         }
+
+        [Test]
+        public void SortKey_ResidentOnFrontGroundOfBuilding_IsDrawnInFront()
+        {
+            // 건물 그림 칸: 가로 0.2~0.6, 세로 0.5~0.8 (아래 끝 가운데 x=0.4 가 바닥 앞 꼭짓점)
+            var house = new[] { Rect.MinMaxRect(0.2f, 0.5f, 0.6f, 0.8f) };
+            // 앞 꼭짓점 옆 땅(세모 안): 아래 끝보다 위지만 건물 앞에 선다
+            float side = LobbyScreenView.SortKey(new Vector2(0.28f, 0.53f), house);
+            Assert.Less(side, 0.5f, "바닥 앞 세모에 선 주민은 건물(아래 끝 0.5)보다 앞");
+            // 건물 몸통 쪽(세모 위): 건물 뒤
+            Assert.AreEqual(0.62f, LobbyScreenView.SortKey(new Vector2(0.4f, 0.62f), house), 1e-5f, "몸통 쪽은 발 y 그대로 → 건물 뒤");
+            // 건물 칸 밖: 발 y 그대로
+            Assert.AreEqual(0.53f, LobbyScreenView.SortKey(new Vector2(0.1f, 0.53f), house), 1e-5f);
+        }
+
+        [Test]
+        public void V01Residents_StandingBesideBuildings_AreNotHiddenBehindThem()
+        {
+            // 12-11 성엽님 캡처: N01(빨간 지붕 집 앞)·N03(목수 집 앞)·N04(회관 앞)이 건물에 가려졌다. 실제 V01 배치 값.
+            var roof = Rect.MinMaxRect(0.2029f, 0.5688f, 0.7571f, 0.8833f);
+            var carp = Rect.MinMaxRect(0.6533f, 0.4653f, 0.9512f, 0.7378f);
+            var hall = Rect.MinMaxRect(0.0016f, 0.4854f, 0.3005f, 0.7847f);
+            var objs = new[] { roof, carp, hall };
+            Assert.Less(LobbyScreenView.SortKey(new Vector2(0.3729f, 0.5931f), objs), roof.yMin, "N01 은 빨간 지붕 집 앞");
+            Assert.Less(LobbyScreenView.SortKey(new Vector2(0.6907f, 0.5068f), objs), carp.yMin, "N03 은 목수 집 앞");
+            Assert.Less(LobbyScreenView.SortKey(new Vector2(0.0714f, 0.5046f), objs), hall.yMin, "N04 는 회관 앞");
+        }
     }
 }

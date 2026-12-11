@@ -167,6 +167,13 @@ namespace CatMergeTown.Editor
         /// <summary>보드 화면만 보이게 한다. 보드가 아직 없으면 마을 1을 연다.</summary>
         private static void PrepareScreen()
         {
+            // 12-11: CMT_CAPTURE_LOBBY=1 이면 보드 대신 섬 홈(마을 화면)을 마을 1 그림에 맞춰 찍는다 (주민·건물 앞뒤 확인용)
+            if (IsLobbyCapture)
+            {
+                PrepareLobby();
+                SetupCaptureCamera();
+                return;
+            }
             HideAll<TitleScreenView>();
             HideAll<LobbyScreenView>();
             HideAll<OpeningView>();
@@ -203,6 +210,42 @@ namespace CatMergeTown.Editor
                 }
             }
 
+            SetupCaptureCamera();
+        }
+
+        private static bool IsLobbyCapture => Environment.GetEnvironmentVariable("CMT_CAPTURE_LOBBY") == "1";
+
+        private static void PrepareLobby()
+        {
+            HideAll<TitleScreenView>();
+            HideAll<OpeningView>();
+            HideAll<TutorialGuideView>();
+            HideAll<AugmentSelectionView>();
+            HideAll<VillageCompleteScreenView>();
+            var lobby = UnityEngine.Object.FindObjectOfType<LobbyScreenView>(true);
+            if (lobby == null) throw new InvalidOperationException("LobbyScreenView 가 씬에 없다");
+            for (var t = lobby.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
+            lobby.ShowOnStart();
+            // 섬 홈 튜토리얼은 로비와 같은 오브젝트에 붙어 있다 → 컴포넌트만 끄고 안내 층만 숨긴다 (오브젝트를 끄면 로비도 꺼진다)
+            foreach (var t in UnityEngine.Object.FindObjectsOfType<IslandHomeTutorialView>(true))
+            {
+                t.enabled = false;
+                var overlay = lobby.RootRect != null ? lobby.RootRect.Find(IslandHomeTutorialView.OverlayName) : null;
+                if (overlay != null) overlay.gameObject.SetActive(false);
+            }
+            // 첫 복구 안내(띠·손가락)도 주민을 덮으니 끈다 (안내는 매 프레임 다시 켤 수 있어 컴포넌트까지 끈다)
+            foreach (var g in UnityEngine.Object.FindObjectsOfType<FirstRepairGuide>(true)) g.enabled = false;
+            foreach (var t in UnityEngine.Object.FindObjectsOfType<RectTransform>(true))
+                if (t.name == FirstRepairGuide.OverlayName) t.gameObject.SetActive(false); // 로비·보드 어느 캔버스에 있든
+            var village = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
+            if (string.IsNullOrEmpty(village)) village = "V01";
+            var art = lobby.Layout != null && lobby.Layout.villageArts != null ? lobby.Layout.villageArts.Find(a => a != null && a.villageId == village) : null;
+            lobby.FocusCamera(art != null ? art.mapPosition : lobby.GetPinPosition(village));
+            foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
+        }
+
+        private static void SetupCaptureCamera()
+        {
             var src = Camera.main;
             var go = new GameObject("T048_CaptureCamera");
             _cam = go.AddComponent<Camera>();
@@ -258,7 +301,7 @@ namespace CatMergeTown.Editor
             RenderTexture.active = prev;
 
             Directory.CreateDirectory(OutputFolder);
-            var path = $"{OutputFolder}/T-048_board_{res.x}x{res.y}.png";
+            var path = $"{OutputFolder}/T-048_{(IsLobbyCapture ? "lobby" : "board")}_{res.x}x{res.y}.png";
             File.WriteAllBytes(path, tex.EncodeToPNG());
             UnityEngine.Object.Destroy(tex);
             Debug.Log($"[CatMergeTown] T-048 캡처: {path}");

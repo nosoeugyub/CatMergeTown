@@ -687,17 +687,25 @@ namespace CatMergeTown.Lobby
         /// <summary>
         /// 12-11 폴리싱 2-2·2-3·2-4: 주민 층 안을 발 위치(지도 y)로 앞뒤 정렬한다 — 위쪽(멀리)부터 그려 아래쪽(가까이)이 앞에 겹친다.
         /// 복구 오브젝트·주민·나비가 같은 층에 있다. 그림자는 주인 바로 뒤. 원근 배율도 여기서 정한다.
+        /// 12-11 수정: 건물은 그림 아래 끝(바닥 앞 꼭짓점) 하나로 정렬하면, 바닥 앞쪽 세모(앞 벽 아래 땅)에 선 주민이
+        /// 건물 뒤로 가려진다. 그 세모 안에 선 주민은 그 건물보다 앞으로 보낸다 (<see cref="SortKey"/>).
         /// </summary>
         private void SortDepth()
         {
             if (_standeeLayer == null) return;
             var items = new List<(float y, RectTransform rt, RectTransform shadow)>();
+            var objRects = new List<Rect>();
             foreach (var (vid, o, img) in _villageObjects)
-                if (img != null) items.Add((img.rectTransform.anchorMin.y, img.rectTransform, null));
+            {
+                if (img == null) continue;
+                var r = img.rectTransform;
+                items.Add((r.anchorMin.y, r, null));
+                objRects.Add(Rect.MinMaxRect(r.anchorMin.x, r.anchorMin.y, r.anchorMax.x, r.anchorMax.y));
+            }
             foreach (var st in _standees)
             {
                 if (st.Rt.parent != _standeeLayer) continue;
-                float y = st.Rt.anchorMin.y;
+                float y = SortKey(new Vector2((st.Rt.anchorMin.x + st.Rt.anchorMax.x) * 0.5f, st.Rt.anchorMin.y), objRects);
                 st.Depth = DepthScaleAt(st.Rt.anchorMin);
                 if (st.Shadow == null)
                 {
@@ -714,6 +722,30 @@ namespace CatMergeTown.Lobby
                 if (it.shadow != null) it.shadow.SetSiblingIndex(i++);
                 it.rt.SetSiblingIndex(i++);
             }
+        }
+
+        /// <summary>
+        /// 마을 렌더 카메라 기울기: 바닥 앞 모서리가 화면에서 가로 1 에 세로 약 0.53 올라간다
+        /// (Tools/Blender/village0x_iso.py — 방위 45°, 세로 z 가 sin 58° 로 보이는 정사영 → 바닥 깊이는 sin 32°).
+        /// </summary>
+        public const float FootprintSlope = 0.53f;
+
+        /// <summary>
+        /// 주민 발(foot, 지도 좌표)의 정렬 값 (작을수록 앞). 기본은 발 y.
+        /// 건물 그림 칸(objects) 안에서 발이 바닥 앞 세모 — 아래 끝 가운데에서 좌우로 <see cref="FootprintSlope"/> 기울기로 올라가는 선 아래 — 에 있으면
+        /// 그 건물 아래 끝보다 조금 작게 해서 건물 앞에 그린다. 세모 위(건물 몸통 쪽)면 건물 뒤.
+        /// </summary>
+        public static float SortKey(Vector2 foot, IList<Rect> objects)
+        {
+            float key = foot.y;
+            if (objects == null) return key;
+            foreach (var r in objects)
+            {
+                if (foot.x < r.xMin || foot.x > r.xMax || foot.y < r.yMin || foot.y > r.yMax) continue;
+                float ground = r.yMin + FootprintSlope * Mathf.Abs(foot.x - r.center.x);
+                if (foot.y <= ground) key = Mathf.Min(key, r.yMin - 0.0001f);
+            }
+            return key;
         }
 
         /// <summary>그 지도 위치의 원근 배율: 그 자리를 덮는 마을 그림의 아래 끝 = 1+d/2, 위 끝 = 1-d/2 (마을 그림 밖이면 1).</summary>
