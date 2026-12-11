@@ -74,7 +74,7 @@ namespace CatMergeTown.Economy
         private void Refresh()
         {
             if (_root == null || Service == null) return;
-            _balance.text = $"보유 다이아 {Diamonds.Amount}";
+            _balance.text = $"보유 {CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Diamonds.Amount)}";
             var products = Service.VisibleProducts;
             for (int i = 0; i < _buyButtons.Count && i < products.Count; i++)
                 _buyButtons[i].interactable = Service.CanBuy(products[i]);

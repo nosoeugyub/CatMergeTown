@@ -27,7 +27,7 @@ namespace CatMergeTown.Economy
                 var parts = new List<string>();
                 if (Gold > 0) parts.Add($"골드 {Gold}");
                 if (Energy > 0) parts.Add($"에너지 {Energy}");
-                if (Diamonds > 0) parts.Add($"다이아 {Diamonds}");
+                if (Diamonds > 0) parts.Add(CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Diamonds)); // 12-11 A33 아이콘+숫자
                 return string.Join("\n", parts);
             }
         }

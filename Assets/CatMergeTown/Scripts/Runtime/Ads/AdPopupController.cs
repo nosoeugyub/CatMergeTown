@@ -356,7 +356,7 @@ namespace CatMergeTown.Ads
                 SetLabel(_shortageGold, $"골드 {goldRefillPrice} → +{goldRefillEnergy}");
                 AdUi.SetEnabled(_shortageDiamond, energy != null && CatMergeTown.Economy.Diamonds.CanAfford(DiamondEnergyCost),
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                SetLabel(_shortageDiamond, $"다이아 {DiamondEnergyCost} → +{DiamondEnergyAmount}");
+                SetLabel(_shortageDiamond, $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(DiamondEnergyCost)} → +{DiamondEnergyAmount}");
             }
 
             if (_confirm.activeSelf)
@@ -374,7 +374,7 @@ namespace CatMergeTown.Ads
                 {
                     AdUi.SetEnabled(_confirmDiamond, targetOk && CatMergeTown.Economy.Diamonds.CanAfford(DiamondCooldownSkipCost),
                         primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                    SetLabel(_confirmDiamond, $"다이아 {DiamondCooldownSkipCost}로 바로 채우기");
+                    SetLabel(_confirmDiamond, $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(DiamondCooldownSkipCost)}로 바로 채우기");
                 }
             }
 

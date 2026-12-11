@@ -45,7 +45,7 @@ namespace CatMergeTown.Inventory
 
         /// <summary>버튼 글자 (예: "칸 +1 · 다이아 16", 다 샀으면 "칸을 다 늘렸어요").</summary>
         public static string ButtonLabel(VillageInventory inventory, GameConfig config) =>
-            IsMaxed(inventory, config) ? "칸을 다 늘렸어요" : $"칸 +1 · 다이아 {NextPrice(inventory, config)}";
+            IsMaxed(inventory, config) ? "칸을 다 늘렸어요" : $"칸 +1 · {CatMergeTown.Hud.CurrencyIcons.DiamondAmount(NextPrice(inventory, config))}";
 
         public static string Message(SlotBuyResult result) => result switch
         {

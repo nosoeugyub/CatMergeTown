@@ -524,7 +524,7 @@ namespace CatMergeTown.Augments
             if (_reroll != null) _reroll.gameObject.SetActive(_forcedPick < 0 || IsSwapping); // 튜토리얼 첫 화면엔 리롤 없음
             int left = _augments != null ? _augments.RerollsLeft : 0;
             bool can = left > 0 || Diamonds.CanAfford(RerollDiamondCost);
-            _rerollLabel.text = left > 0 ? $"리롤 (남은 {left}회)" : $"리롤 (다이아 {RerollDiamondCost})";
+            _rerollLabel.text = left > 0 ? $"리롤 (남은 {left}회)" : $"리롤 ({CatMergeTown.Hud.CurrencyIcons.DiamondAmount(RerollDiamondCost)})";
             AdUi.SetEnabled(_reroll, can && !_playing, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
         }
 

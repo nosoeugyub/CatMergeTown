@@ -128,7 +128,7 @@ namespace CatMergeTown.Extras
             var reward = new List<string>();
             if (m.RewardGold > 0) reward.Add($"골드 +{m.RewardGold}");
             if (m.RewardEnergy > 0) reward.Add($"에너지 +{m.RewardEnergy}");
-            if (Service != null && Service.MissionDiamonds > 0) reward.Add($"다이아 +{Service.MissionDiamonds}");
+            if (Service != null && Service.MissionDiamonds > 0) reward.Add($"{CatMergeTown.Hud.CurrencyIcons.DiamondTag}+{Service.MissionDiamonds}");
             ShowToast($"미션 완료! {m.Name}  ({string.Join(", ", reward)})");
         }
 
@@ -211,7 +211,7 @@ namespace CatMergeTown.Extras
             int cost = Service.BubbleDiamondCost(_popupBubble);
             bool afford = Diamonds.CanAfford(cost);
             _diamondButton.interactable = afford;
-            _diamondLabel.text = $"다이아 {cost}  (보유 {Diamonds.Amount})";
+            _diamondLabel.text = $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(cost)}  (보유 {CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Diamonds.Amount)})";
             ((Image)_diamondButton.targetGraphic).color = afford ? new Color(0.45f, 0.75f, 1f) : new Color(0.7f, 0.7f, 0.7f);
 
             var ads = Ads;

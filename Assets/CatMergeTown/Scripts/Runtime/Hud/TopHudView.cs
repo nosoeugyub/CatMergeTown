@@ -55,7 +55,7 @@ namespace CatMergeTown.Hud
 
         private void OnDiamondsChanged(int amount)
         {
-            if (_diamondText != null) _diamondText.text = $"다이아 {amount}";
+            if (_diamondText != null) _diamondText.text = amount.ToString(); // 12-11 규칙 1: 아이콘(막대 왼쪽 다이아) + 숫자만
         }
 
         public void SetRoots(RectTransform gold, RectTransform restore)
@@ -336,12 +336,15 @@ namespace CatMergeTown.Hud
             {
                 restoreRoot.gameObject.SetActive(true);
                 var bg = AdUi.Stretch("DiamondBackground", restoreRoot);
-                var bgImg = AdUi.Image(bg, restoreSprite, itemColor); // 다이아 칸 아트가 없으면 단색 (ImageSettingsTests 예외)
+                // 12-11 A01: 다이아 막대(골드 막대와 같은 틀 + 다이아 아이콘). 없으면 예전 그림 (ImageSettingsTests 예외)
+                var diamondBar = CurrencyIcons.DiamondBar();
+                var bgImg = AdUi.Image(bg, diamondBar != null ? diamondBar : restoreSprite, itemColor);
+                if (diamondBar != null) SliceFitHeight.Attach(bgImg); // 왼쪽 아이콘이 홀쭉해지지 않게 (골드와 같게)
                 _diamondButton = restoreRoot.gameObject.GetComponent<Button>();
                 if (_diamondButton == null) _diamondButton = restoreRoot.gameObject.AddComponent<Button>();
                 _diamondButton.targetGraphic = bgImg;
                 _diamondButton.onClick.AddListener(() => ShopRequested?.Invoke());
-                _diamondText = AdUi.Text(AdUi.Rect("DiamondValue", restoreRoot, new Vector2(0.05f, 0f), new Vector2(0.95f, 1f)), "", 38, new Color(0.15f, 0.3f, 0.7f));
+                _diamondText = AdUi.Text(AdUi.Rect("DiamondValue", restoreRoot, new Vector2(0.3f, 0f), new Vector2(0.95f, 1f)), "", 44, Color.black); // 골드 숫자와 같은 자리·크기·색
                 _diamondText.fontStyle = FontStyles.Bold;
                 _diamondText.raycastTarget = false;
                 OnDiamondsChanged(Diamonds.Amount);

@@ -78,7 +78,7 @@ namespace CatMergeTown.AssetLoading
         public const string Sound = "sound";
         public const string BoardBackground = "board_bg";
         public const string Restore = "restore";
-        public const string Badge = "badge"; // 12-11 보드 칸 배지 (자물쇠·망치·퍼즐)
+        public const string Badge = "badge"; // 12-11 보드 칸 배지 (자물쇠·망치·퍼즐) + 다이아 아이콘·HUD 막대
 
         public static readonly AssetPreloadRequest[] Default =
         {

@@ -433,6 +433,20 @@ MonoBehaviour:
     - ui
     - lobby
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0f829db709f14732b2baf1ef7057a996
+    m_Address: ui_hud_diamond
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7b7a2164936b444aa21175adf3976f85
+    m_Address: ui_icon_diamond
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
   m_SchemaSet:

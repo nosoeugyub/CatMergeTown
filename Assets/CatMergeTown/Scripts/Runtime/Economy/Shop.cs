@@ -27,7 +27,7 @@ namespace CatMergeTown.Economy
         public int GiveDiamonds;
         public int GiveEnergy;
 
-        public string PriceLabel => PriceType == ShopPrice.Money ? $"₩{Price:N0}" : $"다이아 {Price}";
+        public string PriceLabel => PriceType == ShopPrice.Money ? $"₩{Price:N0}" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Price); // 12-11 A33 아이콘+숫자
     }
 
     /// <summary>

@@ -190,7 +190,7 @@ namespace CatMergeTown.Tests
                 // 12-08: 무료 리롤을 다 쓰면 다이아 리롤. 다이아가 없으면 비활성.
                 Assert.AreEqual(0, run.Augments.RerollsLeft);
                 int cost = run.View.RerollDiamondCost;
-                StringAssert.Contains($"다이아 {cost}", run.View.RerollLabel.text);
+                StringAssert.Contains(CatMergeTown.Hud.CurrencyIcons.DiamondAmount(cost), run.View.RerollLabel.text, "다이아 아이콘+숫자 (12-11 A33)");
                 Assert.IsFalse(run.View.RerollButton.interactable, "다이아가 없으면 비활성");
                 Assert.IsFalse(run.View.Reroll());
                 Assert.AreEqual(3, run.View.Cards.Count, "리롤 뒤에도 카드 3장");

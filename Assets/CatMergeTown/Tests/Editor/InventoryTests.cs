@@ -392,14 +392,14 @@ namespace CatMergeTown.Tests
             var panel = NewPanel(board, out _);
             panel.Open();
             var button = panel.ShelfPopup.GetComponentsInChildren<Button>(true).First(b => b.name == "BuySlotButton");
-            StringAssert.Contains("다이아 10", button.GetComponentInChildren<TMPro.TMP_Text>(true).text);
+            StringAssert.Contains(CatMergeTown.Hud.CurrencyIcons.DiamondAmount(10), button.GetComponentInChildren<TMPro.TMP_Text>(true).text);
             int before = panel.Inventory.Capacity;
 
             panel.OnBuySlotClicked();
 
             Assert.AreEqual(before + 1, panel.Inventory.Capacity);
             Assert.AreEqual("선반 칸이 하나 늘었어요!", panel.LastSlotBuyMessage);
-            StringAssert.Contains("다이아 16", button.GetComponentInChildren<TMPro.TMP_Text>(true).text, "다음 값으로 바뀐다");
+            StringAssert.Contains(CatMergeTown.Hud.CurrencyIcons.DiamondAmount(16), button.GetComponentInChildren<TMPro.TMP_Text>(true).text, "다음 값으로 바뀐다");
             Assert.AreEqual(before + 1, panel.ShelfPopup.GetComponentsInChildren<RectTransform>(true).Count(r => r.name.StartsWith("Slot_")));
         }
 

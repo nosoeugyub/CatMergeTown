@@ -44,7 +44,7 @@ namespace CatMergeTown.Economy
 
         /// <summary>안내 문구 (예: "은 상자: 생산기 조각 +3 · 다이아 +1").</summary>
         public string Message =>
-            $"{GradeName}: 생산기 조각 +{Pieces}" + (Diamonds > 0 ? $" · 다이아 +{Diamonds}" : "") + (EnergyChests.Get(EnergyChestId) is TempGeneratorRow e ? $" · {e.Name}" : "");
+            $"{GradeName}: 생산기 조각 +{Pieces}" + (Diamonds > 0 ? $" · {CatMergeTown.Hud.CurrencyIcons.DiamondTag}+{Diamonds}" : "") + (EnergyChests.Get(EnergyChestId) is TempGeneratorRow e ? $" · {e.Name}" : "");
     }
 
     /// <summary>

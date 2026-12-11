@@ -154,6 +154,30 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void 다이아_가격은_글자_대신_아이콘과_숫자로_그린다()
+        {
+            // 12-11 A33: "다이아 10" → [다이아 그림]10. TMP 가 태그를 그림 한 칸으로 그리는지 실제 텍스트로 확인
+            StringAssert.DoesNotContain("다이아", CurrencyIcons.DiamondAmount(10));
+            var go = new GameObject("DiamondTagTest", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var t = new GameObject("Label", typeof(RectTransform)).AddComponent<TMPro.TextMeshProUGUI>();
+                t.transform.SetParent(go.transform, false);
+                t.rectTransform.sizeDelta = new Vector2(400, 100);
+                t.font = TMPro.TMP_Settings.defaultFontAsset;
+                t.text = "10";
+                t.ForceMeshUpdate(true, true);
+                Assert.AreEqual(2, t.textInfo.characterCount, "숫자만 (TMP 준비 확인)");
+                t.text = CurrencyIcons.DiamondAmount(10);
+                t.ForceMeshUpdate(true, true);
+                Assert.AreEqual(3, t.textInfo.characterCount, "그림 1 + 숫자 2");
+                Assert.AreEqual(TMPro.TMP_TextElementType.Sprite, t.textInfo.characterInfo[0].elementType);
+                Assert.AreEqual(CurrencyIcons.SpriteAssetName, t.textInfo.characterInfo[0].spriteAsset.name);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void 상단_다이아_칸은_잔액을_보여주고_누르면_상점을_요청한다()
         {
             var go = new GameObject("HudTest", typeof(RectTransform), typeof(Canvas));
@@ -169,10 +193,14 @@ namespace CatMergeTown.Tests
                 hud.SetRoots(gold, slot);
                 hud.BuildUi();
                 Assert.IsTrue(slot.gameObject.activeSelf);
-                Assert.AreEqual("다이아 0", hud.DiamondText.text);
+                Assert.AreEqual("0", hud.DiamondText.text, "재화는 아이콘+숫자만 (12-11 규칙 1)");
+                // 12-11 A01: 다이아 칸 바탕 = 다이아 막대(Art/UI/ui_hud_diamond, 골드 막대와 같은 틀)
+                Assert.AreEqual(CurrencyIcons.DiamondBarName, CurrencyIcons.DiamondBar().name);
+                Assert.AreEqual(CurrencyIcons.DiamondName, CurrencyIcons.Diamond().name);
+                Assert.AreSame(CurrencyIcons.DiamondBar(), slot.Find("DiamondBackground").GetComponent<UnityEngine.UI.Image>().sprite, "옛 복구율 바(망치·집) 대신 다이아 막대");
 
                 Diamonds.Add(5);
-                Assert.AreEqual("다이아 5", hud.DiamondText.text, "다이아 변경 즉시 갱신");
+                Assert.AreEqual("5", hud.DiamondText.text, "다이아 변경 즉시 갱신");
 
                 int requested = 0;
                 hud.ShopRequested += () => requested++;
