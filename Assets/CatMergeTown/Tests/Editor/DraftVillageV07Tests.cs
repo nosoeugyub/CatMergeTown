@@ -13,7 +13,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-08 로드맵 4차: 마을 7 레벨 시트 초안 (Data/Drafts/V07). 실제 테이블 뒤에 마을 3~6 초안, 그 뒤에 마을 7 초안을 붙여
-    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V07: 새 체인 I, 최고 단계 6, 새 기믹 없음, 보통 봇 21분, 해금 70골드.
+    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V07: 새 체인 I, 최고 단계 6, 새 기믹 소멸형 생산기 (12-11 V06 에서 옮김), 보통 봇 21분, 해금 70골드.
     /// 초안을 Data/Tables 로 옮기면 이 테스트는 지운다.
     /// </summary>
     public class DraftVillageV07Tests
@@ -93,6 +93,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
+            Assert.GreaterOrEqual(extras.TempGenerators.Count(t => t.VillageId == Village), 3, "곡선 표 기믹: 소멸형 생산기 본격 (3종, 12-11 V06 에서 옮김)");
 
             var dialogues = File.ReadAllLines(DraftPath(Village, "order_dialogues.csv")).Skip(1).Where(l => l.Length > 0).ToList();
             Assert.AreEqual(orders.Count, dialogues.Count, "이야기 주문마다 대사");

@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// 12-10 남은작업 3-2 기능 해금 표 (features.csv): 미션·상점 V03, 버블 V04, 작은 생산기 V06, 이종머지 V08, 짙은 안개 V10.
+    /// 12-10 남은작업 3-2 기능 해금 표 (features.csv): 미션·상점 V03, 버블 V04, 작은 생산기 V07 (12-11 V06 → V07), 이종머지 V08, 짙은 안개 V10.
     /// 가십하버 FunctionEnableConfig 처럼 기능을 하나씩 연다 (수치 구조만 참고).
     /// </summary>
     public class FeatureTableTests
@@ -58,7 +58,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V03", t.Get(FeatureTable.Mission).VillageId);
             Assert.AreEqual("V03", t.Get(FeatureTable.Shop).VillageId);
             Assert.AreEqual("V04", t.Get(FeatureTable.Bubble).VillageId);
-            Assert.AreEqual("V06", t.Get(FeatureTable.TempGenerator).VillageId);
+            Assert.AreEqual("V07", t.Get(FeatureTable.TempGenerator).VillageId);
             Assert.AreEqual("V08", t.Get(FeatureTable.CrossMerge).VillageId);
             Assert.AreEqual("V10", t.Get(FeatureTable.ThickFog).VillageId);
 
@@ -90,7 +90,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.IsEmpty(db.Extras.GetMissions("V01"), "미션은 V03부터");
             CollectionAssert.IsEmpty(db.Extras.GetMissions("V02"));
             Assert.IsNull(db.Extras.GetBubbleRule("V02", 99), "버블은 V04부터");
-            CollectionAssert.IsEmpty(db.Extras.GetTempGenerators("V01"), "작은 생산기는 V06부터");
+            CollectionAssert.IsEmpty(db.Extras.GetTempGenerators("V01"), "작은 생산기는 V07부터");
             Assert.Greater(db.Extras.Missions.Count, 0, "줄은 지우지 않았다 — 표의 마을만 바꾸면 다시 켜진다");
         }
 
@@ -114,7 +114,8 @@ namespace CatMergeTown.Tests
             CollectionAssert.IsEmpty(missing, "열린 기능은 그 뒤 마을마다 줄이 있어야 한다");
             Assert.AreEqual(3, db.Extras.GetMissions("V03").Count, "미션이 처음 나오는 V03");
             Assert.IsTrue(db.Extras.GetBubbleRules("V04").Any(), "버블이 처음 나오는 V04");
-            Assert.AreEqual(3, db.Extras.GetTempGenerators("V06").Count, "작은 생산기가 처음 나오는 V06 (기믹 마을이라 3개)");
+            Assert.AreEqual(3, db.Extras.GetTempGenerators("V07").Count, "작은 생산기가 처음 나오는 V07 (기믹 마을이라 3개)");
+            CollectionAssert.IsEmpty(db.Extras.GetTempGenerators("V06"), "V06 은 쉬는 마을");
         }
 
         [Test]

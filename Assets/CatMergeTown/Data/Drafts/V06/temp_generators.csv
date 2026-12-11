@@ -1,4 +1,1 @@
 temp_gen_id,village_id,chain_id,summons,output_tier,drop_from,drop_chance_pct,from_order,max_per_village,name
-ore_bag,V06,H,5,1,H:3,12,1,2,작은 원석 자루
-gem_pouch,V06,H,5,2,H:5,15,3,2,작은 보석 주머니
-glass_crate,V06,G,5,1,G:3,10,1,1,작은 유리 상자
