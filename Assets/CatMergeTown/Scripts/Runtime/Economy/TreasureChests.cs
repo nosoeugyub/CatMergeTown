@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Common;
+using CatMergeTown.Data;
 using CatMergeTown.Generators;
 using UnityEngine;
 
@@ -21,34 +22,29 @@ namespace CatMergeTown.Economy
         public readonly int Pieces;
         public readonly int Diamonds;
 
-        /// <summary>보드에 놓을 에너지 조각 단계들 (12-11, 가십하버 에너지 상자). 빈칸이 없으면 바로 에너지로 받는다.</summary>
-        public readonly int[] EnergyPieces;
+        /// <summary>
+        /// 보드에 놓을 에너지 상자 (12-11, 가십하버 에너지 상자 — 탭하면 에너지 조각을 뱉는 소멸형 생산기). 없으면 null.
+        /// 빈칸이 없으면 상자 대신 다 뽑은 만큼의 에너지를 바로 받는다.
+        /// </summary>
+        public readonly string EnergyChestId;
 
-        public ChestReward(ChestGrade grade, string source, int pieces, int diamonds, int[] energyPieces = null)
+        public ChestReward(ChestGrade grade, string source, int pieces, int diamonds, string energyChestId = null)
         {
             Grade = grade;
             Source = source;
             Pieces = pieces;
             Diamonds = diamonds;
-            EnergyPieces = energyPieces ?? Array.Empty<int>();
+            EnergyChestId = energyChestId;
         }
 
-        /// <summary>에너지 조각을 다 받았을 때의 에너지 합.</summary>
-        public int EnergyTotal
-        {
-            get
-            {
-                int sum = 0;
-                foreach (int t in EnergyPieces) sum += CatMergeTown.Board.BoardRewards.Value(CatMergeTown.Board.BoardRewards.Energy(t));
-                return sum;
-            }
-        }
+        /// <summary>에너지 상자를 다 뽑았을 때의 에너지 합.</summary>
+        public int EnergyTotal => EnergyChests.Total(EnergyChests.Get(EnergyChestId));
 
         public string GradeName => Grade == ChestGrade.Gold ? "금 상자" : Grade == ChestGrade.Silver ? "은 상자" : "나무 상자";
 
         /// <summary>안내 문구 (예: "은 상자: 생산기 조각 +3 · 다이아 +1").</summary>
         public string Message =>
-            $"{GradeName}: 생산기 조각 +{Pieces}" + (Diamonds > 0 ? $" · 다이아 +{Diamonds}" : "") + (EnergyPieces.Length > 0 ? $" · 에너지 조각 {EnergyPieces.Length}개" : "");
+            $"{GradeName}: 생산기 조각 +{Pieces}" + (Diamonds > 0 ? $" · 다이아 +{Diamonds}" : "") + (EnergyChests.Get(EnergyChestId) is TempGeneratorRow e ? $" · {e.Name}" : "");
     }
 
     /// <summary>
@@ -87,28 +83,23 @@ namespace CatMergeTown.Economy
             rng = rng ?? Random;
             switch (grade)
             {
-                case ChestGrade.Gold: return new ChestReward(grade, source, 4 + rng.Next(3), 2, GoldEnergy);
-                case ChestGrade.Silver: return new ChestReward(grade, source, 2 + rng.Next(2), 1, SilverEnergy);
-                default: return new ChestReward(grade, source, 1, 0, WoodEnergy);
+                case ChestGrade.Gold: return new ChestReward(grade, source, 4 + rng.Next(3), 2, EnergyChests.GoldId);
+                case ChestGrade.Silver: return new ChestReward(grade, source, 2 + rng.Next(2), 1, EnergyChests.SilverId);
+                default: return new ChestReward(grade, source, 1, 0);
             }
         }
 
-        /// <summary>
-        /// 등급별 에너지 조각 단계 (12-11, 가십하버 레벨업 에너지 상자 2901 구조 — 우리 에너지 상한 30 에 맞춰 작게).
-        /// 정해진 값이라 난수를 쓰지 않는다 (봇 측정의 상자 난수 순서가 바뀌지 않게). 은 2+2+6=10 · 금 6+6+15=27.
-        /// 가십하버도 작은 상자(2701·2801)엔 에너지가 없고 레벨업 상자(2901)에만 있다 → 나무 상자는 에너지 없음, 마을 완료(은)에만.
-        /// (12-11 봇: 나무 상자에도 2씩 주면 깊어지는 마을 V08 26 → 14분으로 너무 빨라짐)
-        /// </summary>
-        public static readonly int[] WoodEnergy = { };
-        public static readonly int[] SilverEnergy = { 1, 1, 2 };
-        public static readonly int[] GoldEnergy = { 2, 2, 3 };
+        // 등급별 에너지 (12-11, 가십하버 레벨업 에너지 상자 2901 구조 — 우리 에너지 상한 30 에 맞춰 작게): <see cref="EnergyChests"/>.
+        // 은 = 에너지 상자 (2 ×5 = 10) · 금 = 큰 에너지 상자 (6 ×5 = 30). 정해진 값이라 난수를 쓰지 않는다 (봇 측정의 상자 난수 순서가 바뀌지 않게).
+        // 가십하버도 작은 상자(2701·2801)엔 에너지가 없고 레벨업 상자(2901)에만 있다 → 나무 상자는 에너지 없음, 마을 완료(은)에만.
+        // (12-11 봇: 나무 상자에도 2씩 주면 깊어지는 마을 V08 26 → 14분으로 너무 빨라짐)
 
         /// <summary>
-        /// 에너지 조각을 보드에 놓는 곳 (보드 화면이 연결한다). 못 놓으면(빈칸 없음·연결 없음) false → <see cref="GrantEnergy"/> 로 바로 받는다.
+        /// 에너지 상자를 보드에 놓는 곳 (보드 화면이 연결한다). 못 놓으면(빈칸 없음·연결 없음) false → <see cref="GrantEnergy"/> 로 바로 받는다.
         /// </summary>
-        public static Func<CatMergeTown.Data.ItemRef, bool> PlaceOnBoard;
+        public static Func<CatMergeTown.Board.BoardPiece, bool> PlaceOnBoard;
 
-        /// <summary>보드에 못 놓은 에너지 조각 값을 바로 주는 곳 (보드 화면이 연결한다).</summary>
+        /// <summary>보드에 못 놓은 에너지 상자 값을 바로 주는 곳 (보드 화면이 연결한다).</summary>
         public static Action<int> GrantEnergy;
 
         /// <summary>상자를 바로 열어 지급한다: 조각 → 재료 보관함, 다이아 → 다이아, 에너지 조각 → 보드 빈칸 (없으면 바로 에너지).</summary>
@@ -117,10 +108,10 @@ namespace CatMergeTown.Economy
             var r = Roll(grade, source);
             Materials.Add(GeneratorLevels.PieceMaterialId, r.Pieces);
             Diamonds.Add(r.Diamonds);
-            foreach (int t in r.EnergyPieces)
+            if (EnergyChests.Get(r.EnergyChestId) is TempGeneratorRow e)
             {
-                var piece = CatMergeTown.Board.BoardRewards.Energy(t);
-                if (PlaceOnBoard == null || !PlaceOnBoard(piece)) GrantEnergy?.Invoke(CatMergeTown.Board.BoardRewards.Value(piece));
+                var chest = CatMergeTown.Board.BoardPiece.CreateTempGenerator(e.TempGenId, e.Summons);
+                if (PlaceOnBoard == null || !PlaceOnBoard(chest)) GrantEnergy?.Invoke(EnergyChests.Total(e));
             }
             Opened?.Invoke(r);
             return r;

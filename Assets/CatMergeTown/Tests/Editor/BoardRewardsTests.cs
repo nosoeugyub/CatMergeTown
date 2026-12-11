@@ -125,30 +125,30 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Chest_PutsEnergyPiecesOnBoard_OrGrantsWhenFull()
+        public void Chest_PutsEnergyChestOnBoard_OrGrantsWhenFull()
         {
-            // 12-11 가십하버 에너지 상자: 나무 없음 (작은 상자) · 은 2+2+6 (마을 완료 = 레벨업)
+            // 12-11 가십하버 에너지 상자: 나무 없음 (작은 상자) · 은 2 ×5 (마을 완료 = 레벨업) · 금 6 ×5
             Assert.AreEqual(0, TreasureChests.Roll(ChestGrade.Wood, "t").EnergyTotal);
             Assert.AreEqual(10, TreasureChests.Roll(ChestGrade.Silver, "t").EnergyTotal);
-            StringAssert.Contains("에너지 조각 3개", TreasureChests.Roll(ChestGrade.Silver, "t").Message);
+            Assert.AreEqual(30, TreasureChests.Roll(ChestGrade.Gold, "t").EnergyTotal);
+            StringAssert.Contains("에너지 상자", TreasureChests.Roll(ChestGrade.Silver, "t").Message);
 
-            var board = new BoardModel(3, 1) { MergeRules = new MergeRules(_db) };
-            var placed = new System.Collections.Generic.List<ItemRef>();
+            var board = new BoardModel(2, 1) { MergeRules = new MergeRules(_db) };
             int granted = 0;
             try
             {
-                TreasureChests.PlaceOnBoard = item =>
-                {
-                    if (!board.TryFindNearestEmpty(V(1, 0), out var c)) return false;
-                    placed.Add(item);
-                    return board.TryPlace(BoardPiece.CreateItem(item), c);
-                };
+                TreasureChests.PlaceOnBoard = piece => board.TryFindNearestEmpty(V(1, 0), out var c) && board.TryPlace(piece, c);
                 TreasureChests.GrantEnergy = n => granted += n;
                 Diamonds.Store = new MemoryDiamondStore();
-                board.TryPlace(P2("A", 1), V(0, 0)); // 빈칸 2개
+                board.TryPlace(P2("A", 1), V(0, 0)); // 빈칸 1개
                 TreasureChests.Grant(ChestGrade.Silver, "t");
-                Assert.AreEqual(2, placed.Count, "빈칸만큼 보드에");
-                Assert.AreEqual(6, granted, "못 놓은 6 은 바로 에너지로");
+                var chest = board.Get(V(1, 0));
+                Assert.IsTrue(chest != null && chest.IsTempGenerator && chest.GenId == EnergyChests.SilverId, "빈칸에 에너지 상자 1개");
+                Assert.AreEqual(5, chest.UsesLeft);
+                Assert.AreEqual(0, granted);
+
+                TreasureChests.Grant(ChestGrade.Silver, "t"); // 보드가 꽉 찼다
+                Assert.AreEqual(10, granted, "못 놓으면 다 뽑은 만큼 바로 에너지로");
             }
             finally
             {
@@ -156,6 +156,25 @@ namespace CatMergeTown.Tests
                 TreasureChests.GrantEnergy = null;
                 Diamonds.Store = null;
             }
+        }
+
+        [Test]
+        public void EnergyChest_TapsOutEnergyPieces_ThenDisappears()
+        {
+            // 에너지 0 으로 탭 → 에너지 조각 1단계, 5번이면 사라진다. 뽑은 조각끼리 머지된다.
+            var board = new BoardModel(7, 1) { MergeRules = new MergeRules(_db) };
+            var energy = new EnergyService(_config, () => 0, new MemoryEnergyStateStore());
+            int before = energy.Current;
+            var x = new CatMergeTown.Extras.LevelExtrasService(_db, "V01", board, null, new GoldWallet(), energy, () => 0);
+            var chest = BoardPiece.CreateTempGenerator(EnergyChests.SilverId, EnergyChests.Silver.Summons);
+            board.TryPlace(chest, V(0, 0));
+            for (int i = 0; i < 5; i++) Assert.IsTrue(x.TapTempGenerator(chest), $"{i + 1}번째");
+            Assert.IsFalse(board.TryFind(chest, out _), "다 뽑으면 사라진다");
+            Assert.AreEqual(before, energy.Current, "탭에 에너지가 들지 않는다");
+            var pieces = board.Pieces().Select(p => p.Value.Item).ToList();
+            Assert.AreEqual(5, pieces.Count);
+            Assert.IsTrue(pieces.All(i => i.Equals(BoardRewards.Energy(1))));
+            Assert.AreEqual(10, pieces.Sum(BoardRewards.Value));
         }
 
         private static BoardPiece P2(string c, int t) => BoardPiece.CreateItem(new ItemRef(c, t));

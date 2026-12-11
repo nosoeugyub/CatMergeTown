@@ -281,7 +281,7 @@ namespace CatMergeTown.Hud
         public void Connect()
         {
             EnsureGold();
-            // 12-11 상자 속 에너지 조각: 보드 가운데에서 가장 가까운 빈칸에 놓는다 (없으면 바로 에너지)
+            // 12-11 상자 속 에너지 상자: 보드 가운데에서 가장 가까운 빈칸에 놓는다 (없으면 바로 에너지)
             CatMergeTown.Economy.TreasureChests.PlaceOnBoard = PlaceChestReward;
             CatMergeTown.Economy.TreasureChests.GrantEnergy = GrantChestEnergy;
             if (board == null)
@@ -643,12 +643,12 @@ namespace CatMergeTown.Hud
         private void OnPieceTappedReward(BoardPiece piece) => CollectReward(piece);
 
         /// <summary>상자에서 나온 보상 조각을 보드 가운데에서 가장 가까운 빈칸에 놓는다 (12-11). 못 놓으면 false.</summary>
-        public bool PlaceChestReward(ItemRef item)
+        public bool PlaceChestReward(BoardPiece piece)
         {
             var model = board != null ? board.Model : null;
-            if (model == null) return false;
+            if (model == null || piece == null) return false;
             var center = new Vector2Int(model.Width / 2, model.Height / 2);
-            return model.TryFindNearestEmpty(center, out var cell) && model.TryPlace(BoardPiece.CreateItem(item), cell);
+            return model.TryFindNearestEmpty(center, out var cell) && model.TryPlace(piece, cell);
         }
 
         private void GrantChestEnergy(int amount) => Energy?.Grant(amount);
@@ -709,7 +709,7 @@ namespace CatMergeTown.Hud
 
         private void Teardown()
         {
-            if (CatMergeTown.Economy.TreasureChests.PlaceOnBoard == (System.Func<ItemRef, bool>)PlaceChestReward) CatMergeTown.Economy.TreasureChests.PlaceOnBoard = null;
+            if (CatMergeTown.Economy.TreasureChests.PlaceOnBoard == (System.Func<BoardPiece, bool>)PlaceChestReward) CatMergeTown.Economy.TreasureChests.PlaceOnBoard = null;
             if (CatMergeTown.Economy.TreasureChests.GrantEnergy == (System.Action<int>)GrantChestEnergy) CatMergeTown.Economy.TreasureChests.GrantEnergy = null;
             if (_activeLog != null)
             {

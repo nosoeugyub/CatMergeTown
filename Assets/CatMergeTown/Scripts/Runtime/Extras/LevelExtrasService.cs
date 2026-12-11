@@ -321,7 +321,7 @@ namespace CatMergeTown.Extras
         // ───────── 소멸형 생산기 ─────────
 
         public TempGeneratorRow GetTempGenerator(BoardPiece piece) =>
-            piece != null && piece.IsTempGenerator ? _x?.GetTempGenerator(piece.GenId) : null;
+            piece != null && piece.IsTempGenerator ? (EnergyChests.Get(piece.GenId) ?? _x?.GetTempGenerator(piece.GenId)) : null;
 
         /// <summary>소멸형 생산기를 눌렀다 → 아이템 1개 (에너지 없음). 마지막 1번이면 생산기가 사라진다.</summary>
         public bool TapTempGenerator(BoardPiece piece)

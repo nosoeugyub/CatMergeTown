@@ -60,6 +60,31 @@ namespace CatMergeTown.Data
     }
 
     /// <summary>temp_generators.csv 한 줄 — 소멸형 생산기: summons 번 생산하면 사라진다. 머지 때 확률 드롭 (12-03).</summary>
+    /// <summary>
+    /// 에너지 상자 (12-11, 가십하버 레벨업 에너지 상자 2901 구조: 에너지 0 으로 탭해 에너지 조각을 정해진 개수만큼 뱉고 사라진다).
+    /// 소멸형 생산기 틀을 그대로 쓴다 — temp_generators.csv 에 없는 내장 행이고, 머지로 떨어지지 않는다 (보물상자에서만 나온다).
+    /// 은 = 에너지 조각 1단계(2) ×5 = 10 · 금 = 2단계(6) ×5 = 30. 뱉은 조각끼리 머지하면 더 커진다 (2+2 → 6).
+    /// </summary>
+    public static class EnergyChests
+    {
+        public const string SilverId = "energy_chest_s";
+        public const string GoldId = "energy_chest_g";
+
+        public static readonly TempGeneratorRow Silver = new TempGeneratorRow
+            { TempGenId = SilverId, ChainId = "$E", Summons = 5, OutputTier = 1, Name = "에너지 상자" };
+
+        public static readonly TempGeneratorRow Gold = new TempGeneratorRow
+            { TempGenId = GoldId, ChainId = "$E", Summons = 5, OutputTier = 2, Name = "큰 에너지 상자" };
+
+        public static TempGeneratorRow Get(string id) => id == SilverId ? Silver : id == GoldId ? Gold : null;
+
+        public static bool Is(string id) => Get(id) != null;
+
+        /// <summary>다 뽑았을 때 받는 에너지 합.</summary>
+        public static int Total(TempGeneratorRow row) =>
+            row == null ? 0 : row.Summons * CatMergeTown.Board.BoardRewards.Value(new ItemRef(row.ChainId, row.OutputTier));
+    }
+
     public sealed class TempGeneratorRow
     {
         public int Line;
@@ -131,7 +156,7 @@ namespace CatMergeTown.Data
                 : TempGenerators.Where(t => t.VillageId == villageId).ToList();
 
         public TempGeneratorRow GetTempGenerator(string tempGenId) =>
-            string.IsNullOrEmpty(tempGenId) ? null : TempGenerators.FirstOrDefault(t => t.TempGenId == tempGenId);
+            string.IsNullOrEmpty(tempGenId) ? null : EnergyChests.Get(tempGenId) ?? TempGenerators.FirstOrDefault(t => t.TempGenId == tempGenId);
 
         public static LevelExtras FromCsv(GameDatabase db, string missionsCsv, string bubblesCsv, string tempGeneratorsCsv)
         {

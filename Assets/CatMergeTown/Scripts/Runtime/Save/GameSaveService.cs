@@ -303,7 +303,7 @@ namespace CatMergeTown.Save
                 {
                     if (db.GetGenerator(c.genId) != null)
                         piece = c.isFragment ? BoardPiece.CreateGeneratorFragment(c.genId) : BoardPiece.CreateGenerator(c.genId);
-                    else if (c.usesLeft > 0 && db.Extras?.GetTempGenerator(c.genId) != null)
+                    else if (c.usesLeft > 0 && (EnergyChests.Is(c.genId) || db.Extras?.GetTempGenerator(c.genId) != null))
                         piece = BoardPiece.CreateTempGenerator(c.genId, c.usesLeft); // 12-03 소멸형 생산기
                 }
                 else

@@ -974,6 +974,7 @@ namespace CatMergeTown.Board
             if (BoardRewards.IsReward(piece)) // 12-10 코인·에너지 수집 조각: 상단 HUD 아이콘
                 return BoardRewards.IsEnergy(piece.Item) ? CatMergeTown.Hud.TopHudView.EnergySprite() : CatMergeTown.Hud.TopHudView.CoinSprite();
             if (icons == null) return null;
+            if (piece.IsGenerator && EnergyChests.Is(piece.GenId)) return CatMergeTown.Hud.TopHudView.EnergySprite(); // 12-11 에너지 상자: 전용 그림 전까지
             return piece.IsGenerator ? icons.GetGeneratorIcon(piece.GenId) : icons.GetItemIcon(piece.Item);
         }
 
