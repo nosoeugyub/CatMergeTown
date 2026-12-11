@@ -65,6 +65,7 @@ namespace CatMergeTown.Lobby
             public float HeightScale = 1f;
             public Image Img;
             public List<Sprite> Frames; // 동작 프레임 (없으면 한 장 + 숨쉬기)
+            public List<Sprite> WalkFrames; // 12-11 활기: 걷는 동안 쓰는 걷기 8장 (Art/Characters/Anim/Nxx/walk_Nxx_*). 없으면 Frames + 깡충
             public float Depth = 1f;    // 12-11 원근 배율 (마을 그림 아래쪽일수록 크다)
             public RectTransform Shadow; // 12-11 발밑 그림자 (주민 바로 뒤 형제)
             public float BaseWander;     // 12-11 활기: 레이아웃이 정한 원래 거닐기 폭
@@ -554,13 +555,15 @@ namespace CatMergeTown.Lobby
                 float h = st.Rt.sizeDelta.y;
                 bool walking = st.LifeDriven ? st.Moving : st.Wander > 0f;
                 float x = !st.LifeDriven && st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
-                float hop = walking ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
+                bool walkAnim = walking && st.WalkFrames != null && st.WalkFrames.Count > 1;
+                float hop = walking && !walkAnim ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
                 hop += JumpHeight(_lifeTime - st.JumpStart) * h; // 12-11 터치·복구 축하 폴짝
                 st.Rt.anchoredPosition = new Vector2(x, hop);
-                bool animated = st.Frames != null && st.Frames.Count > 1;
+                var frames = walkAnim ? st.WalkFrames : st.Frames; // 걷기 그림이 몸을 올렸다 내린다
+                bool animated = frames != null && frames.Count > 1;
                 if (animated && st.Img != null)
                 {
-                    var frame = st.Frames[FrameIndex(t, st.Phase, layout != null ? layout.residentFps : 10f, st.Frames.Count)];
+                    var frame = frames[FrameIndex(t, st.Phase, layout != null ? layout.residentFps : 10f, frames.Count)];
                     if (frame != null && st.Img.sprite != frame) st.Img.sprite = frame;
                 }
                 float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다

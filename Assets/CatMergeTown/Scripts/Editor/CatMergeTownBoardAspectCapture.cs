@@ -255,7 +255,10 @@ namespace CatMergeTown.Editor
                 lobby.RefreshVillageArts();
                 lobby.SpawnVisitorsForTest(2, 3f); // 배가 데려온 손님이 걸어 들어오는 중
                 lobby.TickLifeForTest(4f);          // 갈매기·연기가 화면에 나온 뒤
-                Debug.Log($"[CatMergeTown] 마을 활기 캡처: 갈매기 {lobby.GullCount}, 방문객 {lobby.VisitorCount}");
+                if (Environment.GetEnvironmentVariable("CMT_CAPTURE_SAIL") == "1" && lobby.TapLifeForTest("VillageObj_boat"))
+                    lobby.TickLifeForTest(2.2f);    // 12-11: 배가 나가는 중 (물살)
+                lobby.TapLifeForTest("Resident_N01"); // 12-11: 한마디 말풍선
+                Debug.Log($"[CatMergeTown] 마을 활기 캡처: 갈매기 {lobby.GullCount}, 앉은 갈매기 {lobby.SitGullCount}, 나비 {lobby.ButterflyCount}, 방문객 {lobby.VisitorCount}, 말풍선 {lobby.SpeechCount}");
             }
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
         }

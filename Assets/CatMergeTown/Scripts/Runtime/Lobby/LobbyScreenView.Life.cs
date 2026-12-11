@@ -17,11 +17,12 @@ namespace CatMergeTown.Lobby
     /// - 주민은 복구가 늘수록 더 많이 거닌다
     /// 터치: 주민·방문객 = 폴짝 + 한마디, 고친 건물 = 통통 + 반짝, 배 = 통통 + 바로 출항, 갈매기 = 놀라 날아감, 물고기 = 반짝.
     /// 그림: 갈매기·물고기·연기·먼지·물빛은 Art/Effects (Addressables 라벨 fx), 반짝·별·펑은 LobbyLayout.fx*.
+    /// 12-11 2차: 방문객 걷기 8장(walk_Nxx)·배 물살(fx_wake)·꽃밭 나비(fx_butterfly)·부두 앉은 갈매기(fx_gull_sit)·말풍선(ui_bubble_speech).
     /// </summary>
     public partial class LobbyScreenView
     {
         public const string LifeLayerName = "VillageLife";
-        public const string BoatTask = "boat", PierTask = "pier";
+        public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden";
         /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집).</summary>
         public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt" };
 
@@ -34,6 +35,8 @@ namespace CatMergeTown.Lobby
             public bool FishJump;      // 부두 옆 물고기·물빛
             public int Smokes;         // 연기 나는 굴뚝 수
             public float ResidentWander; // 주민 거닐기 폭 (지도 너비 비율)
+            public int Butterflies;    // 고친 꽃밭 위 나비 수
+            public bool GullSits;      // 고친 부두 끝에 갈매기가 앉아 쉰다
         }
 
         public static LifeSpec LifeFor(ICollection<string> done, int total)
@@ -45,6 +48,8 @@ namespace CatMergeTown.Lobby
             s.BoatSails = done.Contains(BoatTask);
             s.VisitorsMax = s.BoatSails ? Mathf.Min(3, 1 + n / 4) : 0;
             s.FishJump = done.Contains(PierTask);
+            s.GullSits = s.FishJump;
+            s.Butterflies = done.Contains(GardenTask) ? (n >= 8 ? 3 : 2) : 0;
             foreach (var c in ChimneyTasks) if (done.Contains(c)) s.Smokes++;
             s.ResidentWander = Mathf.Lerp(0.003f, 0.009f, Mathf.Clamp01(n / (float)Mathf.Max(1, total)));
             return s;
@@ -69,6 +74,15 @@ namespace CatMergeTown.Lobby
             public Sprite[] Frames;
             public bool FlipX;
             public float Fps = 6f;
+            public float Rot;              // 도 (물살 V 를 배가 온 쪽으로 연다)
+        }
+
+        private sealed class Butterfly
+        {
+            public RectTransform Rt;
+            public Image Img;
+            public float Phase, Speed = 1f, Excite;
+            public Vector2 Prev;
         }
 
         private sealed class Gull
@@ -102,8 +116,12 @@ namespace CatMergeTown.Lobby
             public float PhaseAge;
             public readonly List<Gull> Gulls = new List<Gull>();
             public readonly List<Visitor> Visitors = new List<Visitor>();
-            public float FishTimer = 1.2f, SmokeTimer;
+            public float FishTimer = 1.2f, SmokeTimer, WakeTimer;
             public readonly List<Image> Glints = new List<Image>();
+            public readonly List<Butterfly> Butterflies = new List<Butterfly>();
+            public Image SitGull;
+            public float SitGullAway;      // 날아간 뒤 돌아오기까지 남은 초
+            public Vector2 SitGullAt;
             public Vector2 ArtPoint(float u, float v) => ArtMin + Vector2.Scale(new Vector2(u, v), ArtSize);
         }
 
@@ -121,6 +139,10 @@ namespace CatMergeTown.Lobby
         public int VisitorCount { get { int n = 0; foreach (var l in _lives) foreach (var v in l.Visitors) if (!v.Gone) n++; return n; } }
         /// <summary>하늘의 갈매기 수 (테스트용).</summary>
         public int GullCount { get { int n = 0; foreach (var l in _lives) n += l.Gulls.Count; return n; } }
+        /// <summary>꽃밭 나비 수 (테스트용).</summary>
+        public int ButterflyCount { get { int n = 0; foreach (var l in _lives) n += l.Butterflies.Count; return n; } }
+        /// <summary>부두에 앉아 있는 갈매기 수 (테스트용).</summary>
+        public int SitGullCount { get { int n = 0; foreach (var l in _lives) if (l.SitGull != null && l.SitGull.gameObject.activeSelf) n++; return n; } }
         /// <summary>떠 있는 말풍선 수 (테스트용).</summary>
         public int SpeechCount => _speech.Count;
 
@@ -188,6 +210,15 @@ namespace CatMergeTown.Lobby
                 while (life.Gulls.Count > life.Spec.Gulls) { Kill(life.Gulls[life.Gulls.Count - 1].Rt); life.Gulls.RemoveAt(life.Gulls.Count - 1); }
                 if (life.Spec.FishJump && life.Glints.Count == 0) BuildGlints(life);
                 foreach (var g in life.Glints) if (g != null) g.gameObject.SetActive(life.Spec.FishJump);
+                while (life.Butterflies.Count < life.Spec.Butterflies)
+                {
+                    var bf = NewButterfly(life);
+                    if (bf == null) break;
+                    life.Butterflies.Add(bf);
+                }
+                while (life.Butterflies.Count > life.Spec.Butterflies) { Kill(life.Butterflies[life.Butterflies.Count - 1].Rt); life.Butterflies.RemoveAt(life.Butterflies.Count - 1); }
+                if (life.Spec.GullSits && life.SitGull == null) BuildSitGull(life);
+                if (!life.Spec.GullSits && life.SitGull != null) { Kill(life.SitGull); life.SitGull = null; }
             }
 
             // 주민 거닐기: 복구가 늘수록 넓게 (원래 거니는 폭보다 좁아지지는 않는다)
@@ -238,6 +269,39 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        private Rect? TaskRect(VillageLife life, string taskId)
+        {
+            foreach (var (vid, o, img) in _villageObjects)
+                if (vid == life.Art.villageId && o != null && o.taskId == taskId) return o.rect;
+            return null;
+        }
+
+        private Butterfly NewButterfly(VillageLife life)
+        {
+            var frames = FxFrames("fx_butterfly", 4);
+            if (frames == null || TaskRect(life, GardenTask) == null) return null;
+            var rt = AdUi.Rect("Butterfly", _lifeLayer, life.ArtPoint(0.5f, 0.5f), life.ArtPoint(0.5f, 0.5f));
+            var img = CmtImage.CreateIconImage(rt, frames[0], Color.clear); // 꽃밭 나비 (Art/Effects/fx_butterfly)
+            img.raycastTarget = true;
+            var b = new Butterfly { Rt = rt, Img = img, Phase = Random.value * 20f, Speed = Random.Range(0.8f, 1.2f) };
+            LifeTap.Attach(rt.gameObject, this, () => TapButterfly(b));
+            return b;
+        }
+
+        private void BuildSitGull(VillageLife life)
+        {
+            var sp = FxSprite("fx_gull_sit");
+            var pier = TaskRect(life, PierTask);
+            if (sp == null || pier == null) return;
+            var p = pier.Value;
+            life.SitGullAt = life.ArtPoint(p.center.x + p.width * 0.12f, p.yMin + p.height * 0.22f); // 부두 바다 쪽 끝
+            var rt = AdUi.Rect("GullSit", EnsureStandeeLayer(), life.SitGullAt, life.SitGullAt);
+            rt.pivot = new Vector2(0.5f, 0.15f);
+            life.SitGull = CmtImage.CreateIconImage(rt, sp, Color.clear); // 앉은 갈매기 (Art/Effects/fx_gull_sit)
+            life.SitGull.raycastTarget = true;
+            LifeTap.Attach(rt.gameObject, this, () => TapSitGull(life));
+        }
+
         // ───────── 매 프레임 ─────────
 
         private void TickLife(float dt)
@@ -254,6 +318,8 @@ namespace CatMergeTown.Lobby
                 TickVisitors(life, dt);
                 TickSmoke(life, dt);
                 TickFish(life, dt);
+                TickButterflies(life, dt, h);
+                TickSitGull(life, dt, h);
                 for (int i = 0; i < life.Glints.Count; i++)
                 {
                     var g = life.Glints[i];
@@ -350,11 +416,26 @@ namespace CatMergeTown.Lobby
             rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_lifeTime * 1.1f) * 3f);
             boat.color = new Color(1f, 1f, 1f, alpha);
             boat.raycastTarget = alpha > 0.5f;
-            // 물살: 움직이는 동안 배 꼬리에 물보라
-            if ((life.Phase == BoatPhase.Leaving || life.Phase == BoatPhase.Returning) && alpha > 0.3f && Random.value < dt * 5f)
+            // 물살: 움직이는 동안 배 꼬리에 V 물살 (fx_wake 4장, 없으면 물보라)
+            bool moving = life.Phase == BoatPhase.Leaving || life.Phase == BoatPhase.Returning;
+            life.WakeTimer -= dt;
+            if (moving && alpha > 0.3f && life.WakeTimer <= 0f)
             {
                 var foot = new Vector2((rt.anchorMin.x + rt.anchorMax.x) * 0.5f, rt.anchorMin.y) + new Vector2(px.x / _mapContent.sizeDelta.x, px.y / _mapContent.sizeDelta.y) * k;
-                AddPuff(layout != null ? layout.fxPoof : null, null, foot, new Vector2(0f, life.ArtSize.y * 0.01f), 0.9f, 0.25f, 0.6f, new Color(0.9f, 0.97f, 1f, 0.8f));
+                var wake = FxFrames("fx_wake", 4);
+                if (wake != null)
+                {
+                    life.WakeTimer = 0.35f;
+                    // 그림의 V 는 아래로 열린다 → 나갈 때(오른쪽 아래로 감) 왼쪽 위로, 돌아올 때 오른쪽 아래로 열리게 돌린다
+                    var p = AddPuff(null, wake, foot, Vector2.zero, 1.2f, 0.9f, 1.15f, new Color(1f, 1f, 1f, 0.9f));
+                    p.Fps = 4f / 1.2f;
+                    p.Rot = life.Phase == BoatPhase.Leaving ? -135f : 45f;
+                }
+                else
+                {
+                    life.WakeTimer = 0.2f;
+                    AddPuff(layout != null ? layout.fxPoof : null, null, foot, new Vector2(0f, life.ArtSize.y * 0.01f), 0.9f, 0.25f, 0.6f, new Color(0.9f, 0.97f, 1f, 0.8f));
+                }
             }
         }
 
@@ -384,7 +465,9 @@ namespace CatMergeTown.Lobby
             rt.pivot = new Vector2(0.5f, layout.residentFootFrac);
             var img = CmtImage.CreateIconImage(rt, g.frames[0], Color.clear); // 방문객 (다른 마을 주민 동작 프레임)
             img.raycastTarget = true;
-            var st = new Standee { Rt = rt, VillageId = null, Img = img, Frames = g.frames, Phase = Random.value * 3f, LifeDriven = true, Face = 1f };
+            var walk = FxFrames("walk_" + g.npcId, 8); // 12-11 걷기 8장 (없으면 동작 프레임 + 깡충)
+            var st = new Standee { Rt = rt, VillageId = null, Img = img, Frames = g.frames, WalkFrames = walk != null ? new List<Sprite>(walk) : null,
+                                   Phase = Random.value * 3f, LifeDriven = true, Face = 1f };
             _standees.Add(st);
             var visitor = new Visitor { St = st, Path = path };
             life.Visitors.Add(visitor);
@@ -540,6 +623,7 @@ namespace CatMergeTown.Lobby
                 float s = Mathf.Lerp(p.Size0, p.Size1, k) * h;
                 p.Rt.sizeDelta = new Vector2(s, s);
                 p.Rt.localScale = new Vector3(p.FlipX ? -1f : 1f, 1f, 1f);
+                if (p.Rot != 0f) p.Rt.localRotation = Quaternion.Euler(0f, 0f, p.Rot);
                 if (p.Frames != null)
                 {
                     var f = p.Frames[Mathf.Min(p.Frames.Length - 1, Mathf.FloorToInt(p.Age * p.Fps))];
@@ -599,6 +683,79 @@ namespace CatMergeTown.Lobby
             AddPuff(layout != null ? layout.fxPoof : null, null, g.FleeFrom, Vector2.zero, 0.5f, 0.4f, 0.8f, Color.white);
         }
 
+        private void TapButterfly(Butterfly b)
+        {
+            if (IsInputLocked || b.Rt == null) return;
+            b.Excite = 1.5f; // 1.5초 동안 빠르고 크게 돈다
+            Haptics.Light();
+            Burst(b.Rt.anchorMin, 2);
+        }
+
+        private void TapSitGull(VillageLife life)
+        {
+            if (IsInputLocked || life.SitGull == null || !life.SitGull.gameObject.activeSelf) return;
+            Haptics.Light();
+            AddPuff(layout != null ? layout.fxPoof : null, null, life.SitGullAt, Vector2.zero, 0.5f, 0.4f, 0.8f, Color.white);
+            life.SitGull.gameObject.SetActive(false);
+            life.SitGullAway = Random.Range(8f, 12f);
+            // 하늘의 갈매기 하나가 그 자리에서 날아오른다
+            var g = life.Gulls.Find(x => !x.Flee);
+            if (g != null && g.Rt != null)
+            {
+                g.Wait = 0f;
+                g.Flee = true;
+                g.FleeAge = 0f;
+                g.FleeFrom = life.SitGullAt;
+            }
+        }
+
+        private void TickButterflies(VillageLife life, float dt, float h)
+        {
+            if (life.Butterflies.Count == 0) return;
+            var frames = FxFrames("fx_butterfly", 4);
+            var garden = TaskRect(life, GardenTask);
+            if (frames == null || garden == null) return;
+            var gr = garden.Value;
+            for (int i = 0; i < life.Butterflies.Count; i++)
+            {
+                var b = life.Butterflies[i];
+                if (b.Rt == null) continue;
+                b.Excite = Mathf.Max(0f, b.Excite - dt);
+                b.Phase += dt * b.Speed * (1f + b.Excite * 1.5f);
+                float t = b.Phase;
+                // 꽃밭 위를 팔랑팔랑 (큰 고리 + 작은 출렁임)
+                float u = 0.5f + Mathf.Sin(t * 0.7f + i * 2.1f) * (0.45f + b.Excite * 0.2f);
+                float v = 0.75f + Mathf.Sin(t * 1.4f + i) * 0.25f + Mathf.Sin(t * 6f) * 0.06f;
+                var pos = life.ArtPoint(gr.xMin + gr.width * u, gr.yMin + gr.height * v);
+                float dx = pos.x - b.Prev.x;
+                b.Prev = pos;
+                b.Rt.anchorMin = b.Rt.anchorMax = pos;
+                b.Rt.sizeDelta = new Vector2(h * 0.3f, h * 0.3f);
+                if (Mathf.Abs(dx) > 1e-6f) b.Rt.localScale = new Vector3(dx >= 0f ? 1f : -1f, 1f, 1f);
+                var f = frames[FrameIndex(_lifeTime, i * 0.37f, 12f * (1f + b.Excite), frames.Length)];
+                if (b.Img.sprite != f) CmtImage.ApplyIcon(b.Img, f);
+                b.Rt.SetAsLastSibling();
+            }
+        }
+
+        private void TickSitGull(VillageLife life, float dt, float h)
+        {
+            var g = life.SitGull;
+            if (g == null) return;
+            var rt = g.rectTransform;
+            rt.sizeDelta = new Vector2(h * 0.42f, h * 0.42f);
+            if (!g.gameObject.activeSelf)
+            {
+                life.SitGullAway -= dt;
+                if (life.SitGullAway > 0f) return;
+                g.gameObject.SetActive(true); // 돌아와 앉는다
+                AddPuff(layout != null ? layout.fxSparkle : null, null, life.SitGullAt, Vector2.zero, 0.5f, 0.3f, 0.5f, Color.white);
+            }
+            // 가끔 고개 까딱
+            float nod = Mathf.Sin(_lifeTime * 0.9f) > 0.92f ? Mathf.Sin(_lifeTime * 12f) * 6f : 0f;
+            rt.localRotation = Quaternion.Euler(0f, 0f, nod);
+        }
+
         private void TickBounce()
         {
             var ended = new List<Image>();
@@ -620,13 +777,57 @@ namespace CatMergeTown.Lobby
                 if (_speech[i].follow == st) { Kill(_speech[i].rt); _speech.RemoveAt(i); }
             var rt = AdUi.Rect("Speech", EnsureLifeLayer(), st.Rt.anchorMin, st.Rt.anchorMin);
             rt.pivot = new Vector2(0.5f, 0f);
-            var bg = CmtImage.CreateSlicedImage(rt, layout != null ? layout.panelSprite : null, new Color(1f, 0.98f, 0.92f, 0.97f)); // 말풍선 (크림 패널)
-            bg.raycastTarget = false;
-            var t = AdUi.Text(AdUi.Stretch("Text", rt), line, 26, new Color(0.3f, 0.2f, 0.12f));
+            var halves = BubbleHalves();
+            const float bubbleH = 72f; // 꼬리 포함 높이 (그림 192x96 의 비율로 몸통·꼬리가 나뉜다)
+            if (halves != null)
+            {
+                // 말풍선 그림을 꼬리 가운데에서 둘로 나눠, 꼬리에서 먼 쪽만 늘린다 (글이 길어도 꼬리 모양 그대로)
+                for (int k = 0; k < 2; k++)
+                {
+                    var half = AdUi.Rect(k == 0 ? "BubbleL" : "BubbleR", rt, new Vector2(k * 0.5f, 0f), new Vector2(0.5f + k * 0.5f, 1f));
+                    var img = CmtImage.CreateSlicedImage(half, halves[k], Color.clear); // 말풍선 (UI/ui_bubble_speech)
+                    img.raycastTarget = false;
+                    SliceFitHeight.Attach(img);
+                }
+            }
+            else
+            {
+                var bg = CmtImage.CreateSlicedImage(rt, layout != null ? layout.panelSprite : null, new Color(1f, 0.98f, 0.92f, 0.97f)); // 말풍선 (크림 패널)
+                bg.raycastTarget = false;
+            }
+            var textRt = AdUi.Stretch("Text", rt);
+            if (halves != null) { textRt.anchorMin = new Vector2(0f, 0.2f); textRt.anchorMax = new Vector2(1f, 0.98f); } // 꼬리 위 몸통 안
+            var t = AdUi.Text(textRt, line, 26, new Color(0.3f, 0.2f, 0.12f));
             t.fontStyle = FontStyles.Bold;
             t.raycastTarget = false;
-            rt.sizeDelta = new Vector2(Mathf.Min(t.preferredWidth, 360f) + 40f, 52f);
+            rt.sizeDelta = halves != null ? new Vector2(Mathf.Max(Mathf.Min(t.preferredWidth, 360f) + 56f, bubbleH * 2f), bubbleH)
+                                          : new Vector2(Mathf.Min(t.preferredWidth, 360f) + 40f, 52f);
             _speech.Add((rt, _lifeTime + 1.8f, st));
+        }
+
+        private static Sprite[] _bubbleHalves;
+        private static Sprite _bubbleSrc;
+
+        /// <summary>ui_bubble_speech(192x96, 꼬리 가운데 아래)를 꼬리 가운데에서 둘로 자른 9-슬라이스 2장. 왼쪽 장은 왼쪽 끝 36px·꼬리 쪽 20px 을 고정하고 가운데만 늘린다.</summary>
+        private static Sprite[] BubbleHalves()
+        {
+            var src = FxSprite("ui_bubble_speech");
+            if (src == null) return null;
+            if (_bubbleHalves != null && _bubbleSrc == src && _bubbleHalves[0] != null) return _bubbleHalves;
+            Rect r;
+            try { r = src.textureRect; } // 아틀라스에 빽빽하게 묶이면 못 자른다 → 크림 패널로
+            catch (System.Exception) { return null; }
+            float sc = r.width / 192f, hw = r.width * 0.5f;
+            var pivot = new Vector2(0.5f, 0.5f);
+            _bubbleHalves = new[]
+            {
+                Sprite.Create(src.texture, new Rect(r.x, r.y, hw, r.height), pivot, src.pixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(36f * sc, 0f, 20f * sc, 0f)),
+                Sprite.Create(src.texture, new Rect(r.x + hw, r.y, hw, r.height), pivot, src.pixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(20f * sc, 0f, 36f * sc, 0f)),
+            };
+            _bubbleHalves[0].name = "ui_bubble_speech_L";
+            _bubbleHalves[1].name = "ui_bubble_speech_R";
+            _bubbleSrc = src;
+            return _bubbleHalves;
         }
 
         private void TickSpeech(float h)
