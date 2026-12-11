@@ -45,7 +45,7 @@ namespace CatMergeTown.Tests
             // 테두리 12칸 = V02 사과·실 예고 · 안쪽 10칸 = V01 밀·판자 재료(묶인 채 나옴) · 6칸 = 코인·에너지 조각.
             var fog = _db.StartBoard.FogItems;
             Assert.AreEqual(28, fog.Count);
-            Assert.AreEqual(8, _db.StartBoard.FogBound.Count, "안쪽 재료 대부분은 묶인 채 나온다 (봇: 10칸이면 V02 보통 15분 넘음)");
+            Assert.AreEqual(20, _db.StartBoard.FogBound.Count, "안쪽 재료 8칸 (봇: 10칸이면 V02 보통 15분 넘음) + 12-11 테두리 사과·실 12칸은 묶인 채 나온다");
             Assert.AreEqual(6, fog.Count(f => BoardRewards.IsReward(f.Item)), "코인·에너지 조각");
             CollectionAssert.IsSubsetOf(fog.Select(f => V(f.X, f.Y)), _db.StartBoard.LockedCells, "안개 칸에만");
             Assert.AreEqual(fog.Count, fog.Select(f => V(f.X, f.Y)).Distinct().Count(), "칸마다 1개");

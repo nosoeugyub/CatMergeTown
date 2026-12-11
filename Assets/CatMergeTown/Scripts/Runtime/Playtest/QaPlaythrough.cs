@@ -210,6 +210,9 @@ namespace CatMergeTown.Playtest
         /// <summary>12-10: 마을을 끝낼 때 보드 빈칸 수와 아직 잠긴 칸 수.</summary>
         public int EndEmptyCells;
 
+        /// <summary>12-11: 마을을 하는 동안 가장 적었던 빈칸 수 (보드가 얼마나 꽉 찼었나).</summary>
+        public int MinEmptyCells = int.MaxValue;
+
         /// <summary>12-11: 마을에 들어갈 때 보드에 놓인 아이템 수 (체인별, 보상 조각 포함) — 앞 마을에서 남은 것·안개에서 나온 것.</summary>
         public Dictionary<string, int> StartItemsByChain = new Dictionary<string, int>();
 
@@ -478,6 +481,7 @@ namespace CatMergeTown.Playtest
 
                 for (int step = 0; step < MaxSteps; step++)
                 {
+                    if (_board.EmptyCount < _result.MinEmptyCells) _result.MinEmptyCells = _board.EmptyCount;
                     Act();
                     HandleAugments();
                     if (TryAssemble()) continue; // 12-10 가십하버식: 생산기 조각부터 조립

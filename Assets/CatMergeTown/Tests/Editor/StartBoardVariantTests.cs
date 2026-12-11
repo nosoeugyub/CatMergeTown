@@ -233,6 +233,84 @@ namespace CatMergeTown.Tests
             File.WriteAllText(Path.Combine(dir, "d2_capacity_upgrade.md"), md.ToString());
         }
 
+        /// <summary>12-11: 바깥 테두리 12칸 (V02 예고 사과·실) 을 거미줄로 묶는다 / V01 재료로 바꾼다.</summary>
+        private static BoardModel BorderVariant(GameDatabase db, bool bind, bool toV01)
+        {
+            var start = db.StartBoard;
+            var border = start.FogItems.Where(f => !f.Item.ChainId.StartsWith("$") && (f.Item.ChainId == "C" || f.Item.ChainId == "D")).ToList();
+            var added = new List<Vector2Int>();
+            var swapped = new List<(int idx, LockKey old)>();
+            if (bind)
+                foreach (var f in border) { var c = new Vector2Int(f.X, f.Y); if (start.FogBound.Add(c)) added.Add(c); }
+            if (toV01)
+            {
+                var pool = new[] { I("A", 1), I("B", 1), I("A", 2), I("A", 1), I("B", 2), I("A", 1) };
+                for (int i = 0, k = 0; i < start.FogItems.Count; i++)
+                {
+                    var f = start.FogItems[i];
+                    if (!border.Contains(f)) continue;
+                    swapped.Add((i, f));
+                    start.FogItems[i] = new LockKey(f.X, f.Y, pool[k++ % pool.Length]);
+                }
+            }
+            try { return BoardSetup.CreateStartBoard(db); }
+            finally
+            {
+                foreach (var c in added) start.FogBound.Remove(c);
+                foreach (var (idx, old) in swapped) start.FogItems[idx] = old;
+            }
+        }
+
+        [Test, Explicit("측정용 (12-11 테두리 12칸 거미줄로 묶기 vs 지금 vs V01 재료)")]
+        public void Measure_BorderTeaserBound()
+        {
+            var variants = new (string name, Func<GameDatabase, BoardModel> f)[]
+            {
+                ("지금 (풀린 사과·실)", null),
+                ("테두리 거미줄로 묶기", d => BorderVariant(d, true, false)),
+                ("테두리 V01 재료로", d => BorderVariant(d, false, true)),
+            };
+            var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
+            var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
+            const int seeds = 5;
+            var md = new System.Text.StringBuilder();
+            md.AppendLine($"# 테두리 예고 12칸 실험 (12-11, 시드 {seeds}개 평균, 플레이 분 = 에너지 대기 제외)");
+            md.AppendLine();
+            md.AppendLine("| 판 | 봇 | 끝냄 | V01 분 | V01 첫 납품 분 | V01 끝 빈칸 | V01 최소 빈칸 | V01 버림+억지머지 | V01 끝 잠긴 칸 | V02 입장 사과·실 | V02 분 | V02 입장 빈칸 | V02 버림+억지머지 | 묶임 푼 수(V01·V02) | V03 분 | 10마을 분 |");
+            md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+            foreach (var v in variants)
+            {
+                var b0 = v.f != null ? v.f(_db) : BoardSetup.CreateStartBoard(_db);
+                TestContext.WriteLine($"{v.name}: 시작 빈칸 {b0.EmptyCount}, 잠긴 칸 {b0.LockedCount}, 숨김 {b0.HiddenCount}, 묶임 {b0.SealedCells().Count()}");
+                foreach (var skill in skills)
+                {
+                    var runs = Enumerable.Range(1, seeds).Select(seed =>
+                    {
+                        var st = QaPlaySettings.ForSkill(skill, seed);
+                        st.StartBoardFactory = v.f;
+                        return new QaPlaythrough(_db, _time).PlayAllVillages(st);
+                    }).ToList();
+                    QaVillageResult X(QaCampaignResult r, string id) => r.Villages.FirstOrDefault(x => x.VillageId == id);
+                    string Avg(string id, Func<QaVillageResult, double> sel, string fmt = "0.0")
+                    {
+                        var xs = runs.Select(r => X(r, id)).Where(x => x != null).ToList();
+                        return xs.Count == 0 ? "-" : xs.Average(sel).ToString(fmt);
+                    }
+                    double Play(QaVillageResult x) => (x.TotalGameSec - x.EnergyWaitGameSec) / 60d;
+                    int full = runs.Count(r => r.AllCompleted && r.Villages.Last().VillageId == "V10");
+                    string line = $"| {v.name} | {names[skill]} | {full}/{seeds} | {Avg("V01", Play)} | {Avg("V01", x => x.FirstDeliveryGameSec / 60d)} | {Avg("V01", x => x.EndEmptyCells)} | {Avg("V01", x => x.MinEmptyCells)} | {Avg("V01", x => x.Discarded + x.FreedByMerge)} | {Avg("V01", x => x.EndLockedCells)} | {Avg("V02", x => (x.StartItemsByChain.TryGetValue("C", out int c) ? c : 0) + (x.StartItemsByChain.TryGetValue("D", out int d) ? d : 0))} | {Avg("V02", Play)} | {Avg("V02", x => x.StartEmptyCells)} | {Avg("V02", x => x.Discarded + x.FreedByMerge)} | {Avg("V01", x => x.SealedOpened)}·{Avg("V02", x => x.SealedOpened)} | {Avg("V03", Play)} | {runs.Average(r => r.Villages.Sum(Play)):0} |";
+                    md.AppendLine(line);
+                    TestContext.WriteLine(line);
+                    foreach (var r in runs)
+                        foreach (var x in r.Villages.Where(x => !x.Completed))
+                            md.AppendLine($"  - ⚠ {v.name} {names[skill]} {x.VillageId} 막힘: {x.FailReason}");
+                }
+            }
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "border_teaser_bound.md"), md.ToString());
+        }
+
         [Test, Explicit("측정용 (12-11 마을마다 보드에 남은 아이템 vs 그 마을 주문 체인)")]
         public void Measure_LeftoverItems_PerVillage()
         {

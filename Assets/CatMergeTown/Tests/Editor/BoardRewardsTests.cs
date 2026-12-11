@@ -53,8 +53,9 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(board.TryGetHidden(c, out _, out _), $"{c} 안개가 비어 있다 (가십하버식: 빈 상자 없음)");
 
             var hidden = board.HiddenCells().ToList();
-            Assert.AreEqual(8, hidden.Count(h => h.sealedOnReveal));
-            Assert.IsTrue(hidden.Where(h => h.sealedOnReveal).All(h => h.item.ChainId == "A" || h.item.ChainId == "B"), "묶인 건 V01 재료");
+            Assert.AreEqual(20, hidden.Count(h => h.sealedOnReveal), "안쪽 재료 8 + 12-11 테두리 사과·실 12");
+            Assert.IsTrue(hidden.Where(h => h.sealedOnReveal).All(h => "ABCD".Contains(h.item.ChainId)), "묶인 건 V01 재료(A·B) + V02 예고(C·D)");
+            Assert.IsTrue(hidden.Where(h => h.item.ChainId == "C" || h.item.ChainId == "D").Where(h => _db.StartBoard.LockedCells.Contains(h.cell)).All(h => h.sealedOnReveal), "12-11 V02 예고 사과·실은 묶인 채 나온다 (다음 마을에서 풀림)");
             Assert.IsFalse(hidden.Any(h => h.sealedOnReveal && BoardRewards.IsReward(h.item)), "보상 조각은 묶지 않는다");
         }
 
