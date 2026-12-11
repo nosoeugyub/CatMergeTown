@@ -28,6 +28,7 @@ namespace CatMergeTown.Lobby
         private readonly List<(RectTransform rt, Image bg, TMP_Text label, LobbyLayout.HomeTask task)> _bubbles =
             new List<(RectTransform, Image, TMP_Text, LobbyLayout.HomeTask)>();
         private readonly List<RectTransform> _coins = new List<RectTransform>();
+        private readonly Dictionary<LobbyLayout.HomeTask, string> _taskVillage = new Dictionary<LobbyLayout.HomeTask, string>();
         private readonly List<(RectTransform rt, float half)> _titles = new List<(RectTransform, float)>();
         private RectTransform _bubbleLayer;
 
@@ -94,6 +95,8 @@ namespace CatMergeTown.Lobby
             if (_builtFor != key)
             {
                 foreach (var b in _bubbles) if (b.rt != null) Destroy(b.rt.gameObject);
+                foreach (var kv in _taskVillage) _lobby.SetRepairHighlight(kv.Value, kv.Key.taskId, false);
+                _taskVillage.Clear();
                 _bubbles.Clear();
                 _coins.Clear();
                 _titles.Clear();
@@ -290,21 +293,33 @@ namespace CatMergeTown.Lobby
                     _bubbles.Add((rt, null, null, t));
                     continue;
                 }
-                rt.sizeDelta = new Vector2(140f, 124f); // "복구하기" 가 테두리에 걸리지 않는 너비
-                var bg = CmtImage.CreateSlicedImage(rt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
+                // 12-11 폴리싱 2-6·7-3: 큰 초록 패널 → 건물 위 작은 망치 배지 + 아래 비용 알약 + 어두운 이름표 (건물을 덜 가리고 글자가 읽힌다)
+                rt.sizeDelta = new Vector2(BubbleSize, BubbleSize);
+                var badge = CmtImage.CreateIconImage(AdUi.Rect("Badge", rt, new Vector2(0.08f, 0.3f), new Vector2(0.92f, 1f)),
+                    CatMergeTown.Board.BoardBadgeIcons.Hammer(), new Color(1f, 0.95f, 0.85f));
                 var btn = rt.gameObject.AddComponent<Button>();
-                btn.targetGraphic = bg;
+                btn.targetGraphic = badge;
                 var task = t;
                 btn.onClick.AddListener(() => OpenStory(vid, task));
-                var coin = AdUi.Rect("Coin", rt, new Vector2(0.2f, 0.42f), new Vector2(0.8f, 0.92f));
+                var bg = CmtImage.CreateSlicedImage(AdUi.Rect("Pill", rt, new Vector2(-0.22f, 0f), new Vector2(1.22f, 0.34f)), Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
+                var coin = AdUi.Rect("Coin", bg.rectTransform, new Vector2(0.03f, 0.08f), new Vector2(0.3f, 0.92f));
                 CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
                 _coins.Add(coin);
-                var label = AdUi.Text(AdUi.Rect("Cost", rt, new Vector2(0.13f, 0.12f), new Vector2(0.87f, 0.42f)), "", 26, new Color(0.3f, 0.2f, 0.12f));
+                var label = AdUi.Text(AdUi.Rect("Cost", bg.rectTransform, new Vector2(0.28f, 0.05f), new Vector2(0.97f, 0.95f)), "", 22, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
-                var title = AdUi.Text(AdUi.Rect("Title", rt, new Vector2(-0.6f, -0.34f), new Vector2(1.6f, -0.02f)), t.DisplayTitle, 24, Color.white);
+                label.raycastTarget = false;
+                var titleRt = AdUi.Rect("Title", rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+                titleRt.pivot = new Vector2(0.5f, 1f);
+                titleRt.anchoredPosition = new Vector2(0f, -4f);
+                var titleBg = CmtImage.CreateSlicedImage(titleRt, Ui("ui_panel"), new Color(0.22f, 0.14f, 0.08f, 0.78f));
+                titleBg.raycastTarget = false;
+                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), t.DisplayTitle, 20, Color.white);
                 title.fontStyle = FontStyles.Bold;
-                CmtText.SetOutline(title, new Color(0.25f, 0.15f, 0.08f), 0.25f);
-                _titles.Add((title.rectTransform, Mathf.Min(title.preferredWidth, 308f) * 0.5f));
+                title.raycastTarget = false;
+                float tw = Mathf.Min(title.preferredWidth, 280f) + 28f;
+                titleRt.sizeDelta = new Vector2(tw, 34f);
+                _titles.Add((titleRt, tw * 0.5f));
+                _taskVillage[t] = vid;
                 // 12-06: 고칠 수 있으면(복구하기) 오른쪽 위 빨간 점
                 var dot = AdUi.Rect(RedDotName, rt, new Vector2(1f, 1f), new Vector2(1f, 1f));
                 dot.sizeDelta = new Vector2(38f, 38f);
@@ -330,6 +345,7 @@ namespace CatMergeTown.Lobby
                 bool can = have >= b.task.cost;
                 b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
                 b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
+                if (_taskVillage.TryGetValue(b.task, out var tv)) _lobby.SetRepairHighlight(tv, b.task.taskId, can); // 12-11 3-3 건물 밝기 펄스
                 var dot = b.rt.Find(RedDotName);
                 if (dot != null) dot.gameObject.SetActive(can);
             }
@@ -353,6 +369,9 @@ namespace CatMergeTown.Lobby
         }
 
         public const string RedDotName = "RedDot";
+
+        /// <summary>12-11 복구 말풍선 한 변 (예전 140x124 패널 → 작은 망치 배지).</summary>
+        public const float BubbleSize = 104f;
 
         /// <summary>복구 퀘스트 말풍선이 지금 눌리는가 (테스트·튜토리얼 확인용).</summary>
         public bool AnyQuestInteractable

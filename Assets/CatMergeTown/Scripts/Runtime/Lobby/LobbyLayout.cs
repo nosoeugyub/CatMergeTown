@@ -72,6 +72,12 @@ namespace CatMergeTown.Lobby
         [Tooltip("12-08 피드백 '지도 주민이 너무 작아 움직이는 게 안 보인다' → 게임적 허용으로 집 크기만큼 키운다 (standeeHeight 에 곱함, 지도 배율 계산에는 쓰지 않음)")]
         [Range(1f, 5f)] public float residentDisplayScale = 3f;
 
+        [Tooltip("12-11 폴리싱 2-1 (가십하버 비교: 캐릭터가 건물보다 너무 크다) → 주민 키에 한 번 더 곱한다. 1 = 12-08 크기")]
+        [Range(0.3f, 1.5f)] public float residentSizeFactor = 0.62f;
+
+        [Tooltip("12-11 폴리싱 2-2 원근: 마을 그림 아래쪽(앞) 주민은 1+값/2 배, 위쪽(뒤) 주민은 1-값/2 배")]
+        [Range(0f, 0.6f)] public float residentDepthScale = 0.3f;
+
         [Tooltip("섬 위 나비 동작 프레임 (Art/Characters/Anim/N09). 비어 있으면 guideSprite 한 장")]
         public List<Sprite> guideFrames = new List<Sprite>();
         [Tooltip("동작 프레임 재생 속도 (초당 장 수). 12장 = 1.2초 한 바퀴")]

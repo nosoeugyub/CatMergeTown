@@ -65,6 +65,8 @@ namespace CatMergeTown.Lobby
             public float HeightScale = 1f;
             public Image Img;
             public List<Sprite> Frames; // 동작 프레임 (없으면 한 장 + 숨쉬기)
+            public float Depth = 1f;    // 12-11 원근 배율 (마을 그림 아래쪽일수록 크다)
+            public RectTransform Shadow; // 12-11 발밑 그림자 (주민 바로 뒤 형제)
         }
         private readonly List<Standee> _standees = new List<Standee>();
         private RectTransform _standeeLayer;
@@ -556,6 +558,63 @@ namespace CatMergeTown.Lobby
                 float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다
                 float face = st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
                 st.Rt.localScale = new Vector3(face * (2f - breathe), breathe, 1f);
+                if (st.Shadow != null)
+                {
+                    if (st.Shadow.gameObject.activeSelf != st.Rt.gameObject.activeSelf) st.Shadow.gameObject.SetActive(st.Rt.gameObject.activeSelf);
+                    var sp = new Vector2(x, 0f);
+                    if (st.Shadow.anchoredPosition != sp) st.Shadow.anchoredPosition = sp;
+                    float k = 1f - hop / Mathf.Max(1f, h) * 4f; // 폴짝 뛰면 그림자가 살짝 작아진다
+                    st.Shadow.localScale = new Vector3(k, k, 1f);
+                }
+            }
+            AnimateRepairHighlights(t);
+        }
+
+        // ───────── 12-11 폴리싱 3-3: 고칠 수 있는 건물 밝기 펄스 ─────────
+
+        private readonly HashSet<string> _highlighted = new HashSet<string>();
+        private readonly HashSet<Image> _pulsing = new HashSet<Image>();
+
+        /// <summary>밝기 펄스 주기(초)와 가장 어두울 때 밝기 (가십하버 슬롯 밝기 1↔1.2 를 곱셈 색으로 흉내: 0.78↔1).</summary>
+        public const float RepairPulsePeriod = 1.6f, RepairPulseLow = 0.78f;
+
+        /// <summary>그 마을 과제의 복구 오브젝트를 깜빡이게 한다 (골드가 모여 고칠 수 있을 때, LobbyQuestLayer 가 부른다).</summary>
+        public void SetRepairHighlight(string villageId, string taskId, bool on)
+        {
+            string key = villageId + "/" + taskId;
+            if (on) _highlighted.Add(key);
+            else _highlighted.Remove(key);
+        }
+
+        /// <summary>그 과제 오브젝트가 지금 깜빡이는 중인가 (테스트용).</summary>
+        public bool IsRepairHighlighted(string villageId, string taskId) => _highlighted.Contains(villageId + "/" + taskId);
+
+        /// <summary>펄스 밝기 (0~1 주기에서 RepairPulseLow~1).</summary>
+        public static float RepairPulse(float time)
+        {
+            float s = 0.5f + 0.5f * Mathf.Cos(time / RepairPulsePeriod * Mathf.PI * 2f);
+            return Mathf.Lerp(RepairPulseLow, 1f, s);
+        }
+
+        private void AnimateRepairHighlights(float t)
+        {
+            foreach (var (vid, o, img) in _villageObjects)
+            {
+                if (img == null) continue;
+                bool on = _highlighted.Contains(vid + "/" + o.taskId) && !LobbyQuestLayer.IsDone(vid, o.taskId);
+                if (on)
+                {
+                    float v = RepairPulse(t);
+                    img.color = new Color(v, v, v, 1f);
+                    float sc = 1f + (1f - v) * 0.12f; // 어두워질 때 살짝 커진다 (눌러 보라는 신호)
+                    img.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                    _pulsing.Add(img);
+                }
+                else if (_pulsing.Remove(img))
+                {
+                    img.color = Color.white;
+                    img.rectTransform.localScale = Vector3.one;
+                }
             }
         }
 
@@ -563,6 +622,7 @@ namespace CatMergeTown.Lobby
         private void BuildVillageArts()
         {
             if (layout == null || layout.villageArts == null) return;
+            var depthLayer = EnsureStandeeLayer();
             foreach (var a in layout.villageArts)
             {
                 if (a == null || string.IsNullOrEmpty(a.villageId) || a.stages == null || a.stages.Count == 0) continue;
@@ -576,14 +636,19 @@ namespace CatMergeTown.Lobby
                 var objs = new List<LobbyLayout.VillageObjectArt>(a.objects);
                 objs.RemoveAll(o => o == null || (o.broken == null && o.repaired == null));
                 objs.Sort((p, q) => q.rect.yMin.CompareTo(p.rect.yMin));
+                var artMin = a.mapPosition - half;
+                var artSize = half * 2f;
                 foreach (var o in objs)
                 {
-                    var ort = AdUi.Rect("VillageObj_" + o.taskId, rt, o.rect.min, o.rect.max);
+                    // 12-11 폴리싱 2-3: 오브젝트를 주민과 같은 층(지도 좌표)에 둬서 발 위치로 앞뒤를 정렬한다
+                    var ort = AdUi.Rect("VillageObj_" + o.taskId, depthLayer, artMin + Vector2.Scale(o.rect.min, artSize), artMin + Vector2.Scale(o.rect.max, artSize));
+                    ort.pivot = new Vector2(0.5f, 0f); // 펄스 때 아래를 기준으로 커진다
                     var oimg = CmtImage.CreateIconImage(ort, o.broken != null ? o.broken : o.repaired, Color.clear); // 복구 오브젝트 그림
                     oimg.raycastTarget = false;
                     _villageObjects.Add((a.villageId, o, oimg));
                 }
             }
+            depthLayer.SetAsLastSibling(); // 마을 그림 위
             RefreshVillageArts();
         }
 
@@ -617,6 +682,90 @@ namespace CatMergeTown.Lobby
             if (count <= 0) return 0;
             int i = Mathf.FloorToInt((time + phase) * Mathf.Max(1f, fps));
             return ((i % count) + count) % count;
+        }
+
+        /// <summary>
+        /// 12-11 폴리싱 2-2·2-3·2-4: 주민 층 안을 발 위치(지도 y)로 앞뒤 정렬한다 — 위쪽(멀리)부터 그려 아래쪽(가까이)이 앞에 겹친다.
+        /// 복구 오브젝트·주민·나비가 같은 층에 있다. 그림자는 주인 바로 뒤. 원근 배율도 여기서 정한다.
+        /// </summary>
+        private void SortDepth()
+        {
+            if (_standeeLayer == null) return;
+            var items = new List<(float y, RectTransform rt, RectTransform shadow)>();
+            foreach (var (vid, o, img) in _villageObjects)
+                if (img != null) items.Add((img.rectTransform.anchorMin.y, img.rectTransform, null));
+            foreach (var st in _standees)
+            {
+                if (st.Rt.parent != _standeeLayer) continue;
+                float y = st.Rt.anchorMin.y;
+                st.Depth = DepthScaleAt(st.Rt.anchorMin);
+                if (st.Shadow == null)
+                {
+                    st.Shadow = AdUi.Rect(st.Rt.name + "_Shadow", _standeeLayer, st.Rt.anchorMin, st.Rt.anchorMax);
+                    st.Shadow.pivot = new Vector2(0.5f, 0.5f);
+                    CmtImage.CreateIconImage(st.Shadow, FootShadowSprite(), Color.clear).raycastTarget = false;
+                }
+                items.Add((y, st.Rt, st.Shadow));
+            }
+            items.Sort((p, q) => q.y.CompareTo(p.y)); // 위쪽(먼 곳) 먼저
+            int i = 0;
+            foreach (var it in items)
+            {
+                if (it.shadow != null) it.shadow.SetSiblingIndex(i++);
+                it.rt.SetSiblingIndex(i++);
+            }
+        }
+
+        /// <summary>그 지도 위치의 원근 배율: 그 자리를 덮는 마을 그림의 아래 끝 = 1+d/2, 위 끝 = 1-d/2 (마을 그림 밖이면 1).</summary>
+        private float DepthScaleAt(Vector2 mapPos)
+        {
+            if (layout == null || layout.villageArts == null) return 1f;
+            foreach (var a in layout.villageArts)
+            {
+                if (a == null) continue;
+                var half = new Vector2(a.width, a.width * a.aspect) * 0.5f;
+                var min = a.mapPosition - half;
+                var max = a.mapPosition + half;
+                if (mapPos.x < min.x || mapPos.x > max.x || mapPos.y < min.y || mapPos.y > max.y) continue;
+                return DepthScale(Mathf.InverseLerp(min.y, max.y, mapPos.y), layout.residentDepthScale);
+            }
+            return 1f;
+        }
+
+        /// <summary>원근 배율: t = 0(그림 아래, 가까이) → 1+d/2, t = 1(위, 멀리) → 1-d/2.</summary>
+        public static float DepthScale(float t, float d) => 1f + d * (0.5f - Mathf.Clamp01(t));
+
+        private static Sprite s_footShadow;
+
+        /// <summary>발밑 그림자: 가운데가 진하고 가장자리로 흐려지는 납작한 타원 (코드로 그림, 그림 파일 없음).</summary>
+        public static Sprite FootShadowSprite()
+        {
+            if (s_footShadow != null) return s_footShadow;
+            const int w = 128, h = 64;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "cmt_foot_shadow", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = (x + 0.5f) / w * 2f - 1f, dy = (y + 0.5f) / h * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - r);
+                    a = a * a * (3f - 2f * a) * 0.42f; // 부드럽게
+                    px[y * w + x] = new Color32(40, 28, 16, (byte)(a * 255f));
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            s_footShadow = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            s_footShadow.name = "cmt_foot_shadow";
+            return s_footShadow;
+        }
+
+        /// <summary>주민 하나의 화면 크기·원근 배율 (테스트용, 이름 Resident_N01 등). 없으면 (0,0,0).</summary>
+        public Vector3 StandeeSizeAndDepth(string name)
+        {
+            foreach (var st in _standees)
+                if (st.Rt != null && st.Rt.name == name) return new Vector3(st.Rt.sizeDelta.x, st.Rt.sizeDelta.y, st.Depth);
+            return Vector3.zero;
         }
 
         /// <summary>주민·나비 층: 지도 위 중첩 캔버스 (정렬은 부모를 따르고 다시 그리기만 따로).</summary>
@@ -724,8 +873,18 @@ namespace CatMergeTown.Lobby
             if (sprite != null && sprite.rect.width > 0f) aspect = sprite.rect.height / sprite.rect.width;
             var size = MapSizeFor(vp, zoom, aspect);
             _mapContent.sizeDelta = size;
-            float standH = size.x * (layout != null ? layout.standeeHeight * layout.residentDisplayScale : 0.05f);
-            foreach (var st in _standees) st.Rt.sizeDelta = new Vector2(standH * 0.85f, standH) * st.HeightScale;
+            float standH = size.x * (layout != null ? layout.standeeHeight * layout.residentDisplayScale * layout.residentSizeFactor : 0.05f);
+            foreach (var st in _standees)
+            {
+                float hh = standH * st.HeightScale * st.Depth;
+                var sd = new Vector2(hh * 0.85f, hh);
+                if (st.Rt.sizeDelta != sd) st.Rt.sizeDelta = sd;
+                if (st.Shadow != null)
+                {
+                    var shd = new Vector2(hh * 0.62f, hh * 0.17f);
+                    if (st.Shadow.sizeDelta != shd) st.Shadow.sizeDelta = shd;
+                }
+            }
 
             var offset = new Vector2(-(CameraPosition.x - 0.5f) * size.x, -(CameraPosition.y - 0.5f) * size.y);
             float maxX = Mathf.Max(0f, (size.x - vp.x) * 0.5f);
@@ -988,6 +1147,7 @@ namespace CatMergeTown.Lobby
                 st.Img = guideImg;
                 st.Frames = layout.guideFrames;
             }
+            SortDepth(); // 12-11: 오브젝트·주민·나비 앞뒤 정렬 + 그림자
             var nameTag = AdUi.Rect("NameTag", guide, new Vector2(0.15f, -0.02f), new Vector2(0.85f, 0.12f));
             CmtImage.CreateSolidImage(nameTag, new Color(1f, 1f, 1f, 0.9f)).raycastTarget = false; // 이름표 띠 (단색)
             AdUi.Text(AdUi.Stretch("Name", nameTag), layout != null ? layout.guideName : "나비", 40, Color.black);
