@@ -145,6 +145,9 @@ namespace CatMergeTown.Playtest
         /// <summary>12-10: 주운 코인·에너지 수집 조각 수.</summary>
         public int RewardsCollected;
 
+        /// <summary>12-11: 줍기 전에 합친 보상 조각 머지 수.</summary>
+        public int RewardsMerged;
+
         /// <summary>행동(탭·머지·납품·수리)에 쓴 게임 시간(초).</summary>
         public double ActionGameSec;
 
@@ -792,10 +795,22 @@ namespace CatMergeTown.Playtest
                 return false;
             }
 
-            /// <summary>보드의 코인·에너지 수집 조각을 하나 줍는다 (사람도 보이면 바로 누른다).</summary>
+            /// <summary>
+            /// 보드의 코인·에너지 수집 조각을 처리한다. 12-11: 같은 조각 2개가 있으면 먼저 머지한다
+            /// (가십하버 비율이라 2+2 → 6 처럼 합칠수록 이득 — 사람도 합친 뒤 줍는다). 짝이 없으면 하나 줍는다.
+            /// </summary>
             private bool TryCollectReward()
             {
-                var hit = _board.Pieces().FirstOrDefault(p => BoardRewards.IsReward(p.Value));
+                var rewards = _board.Pieces().Where(p => BoardRewards.IsReward(p.Value)).ToList();
+                foreach (var a in rewards)
+                    foreach (var b in rewards)
+                        if (!a.Key.Equals(b.Key) && BoardRewards.TryMerge(a.Value.Item, b.Value.Item, out _)
+                            && _board.Drop(a.Key, b.Key) == BoardMoveResult.Merged)
+                        {
+                            _result.RewardsMerged++;
+                            return true;
+                        }
+                var hit = rewards.FirstOrDefault();
                 if (hit.Value == null) return false;
                 if (!BoardRewards.Collect(_board, hit.Key, _owner.Energy, _owner.Gold, out _)) return false;
                 _result.RewardsCollected++;
