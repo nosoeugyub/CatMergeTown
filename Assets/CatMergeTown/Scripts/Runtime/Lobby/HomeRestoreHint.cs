@@ -61,6 +61,9 @@ namespace CatMergeTown.Lobby
             if (_firstRepair == null) _firstRepair = GetComponent<FirstRepairGuide>();
             bool busy = !onBoard || (_guide != null && _guide.IsOverlayVisible) || (screen.Dialogue != null && screen.Dialogue.IsShowing)
                         || (_firstRepair != null && _firstRepair.IsVisible); // 12-06 첫 복구 안내가 같은 말을 한다
+            // 12-11 아트 A23 (한 화면 한 메시지): 튜토리얼·첫 복구 안내가 이미 같은 말을 했으면 끝난 뒤에 다시 띄우지 않는다
+            bool guided = (_guide != null && _guide.IsOverlayVisible) || (_firstRepair != null && _firstRepair.IsVisible);
+            if (_pending && onBoard && guided) _pending = false;
             if (_pending && !busy)
             {
                 _pending = false;
@@ -108,13 +111,16 @@ namespace CatMergeTown.Lobby
 
             _bubble = AdUi.Rect(BubbleName, home, Vector2.zero, Vector2.zero);
             _bubble.pivot = new Vector2(1f, 0f);
-            _bubble.sizeDelta = new Vector2(500f, 56f);
+            _bubble.sizeDelta = new Vector2(500f, 60f);
             _bubble.anchoredPosition = new Vector2(-14f, -16f); // 미션 칩 아래, [홈] 왼쪽
             var layout = _lobby.Layout;
             CmtImage.CreateSlicedImage(_bubble, layout != null ? layout.panelSprite : null, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
-            var text = AdUi.Text(AdUi.Stretch("Text", _bubble), Message, 28, new Color(0.72f, 0.3f, 0.14f));
+            // 12-11 아트 A24: 붉은 글자 + 고정 폭(양끝 잘림) → 진갈색 28pt, 글자 폭에 맞춘 크림 알약
+            var text = AdUi.Text(AdUi.Stretch("Text", _bubble), Message, 28, new Color(0.3f, 0.17f, 0.08f));
             text.fontStyle = FontStyles.Bold;
             text.raycastTarget = false;
+            text.margin = new Vector4(22f, 0f, 22f, 0f);
+            _bubble.sizeDelta = new Vector2(Mathf.Min(text.preferredWidth + 8f, 620f), 60f);
             _bubble.gameObject.SetActive(false);
 
             _badge = AdUi.Rect(BadgeName, home, new Vector2(1f, 1f), new Vector2(1f, 1f));

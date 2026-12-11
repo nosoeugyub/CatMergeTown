@@ -35,6 +35,12 @@ namespace CatMergeTown.Lobby
     public sealed class FirstRepairGuide : MonoBehaviour
     {
         public const string OverlayName = "FirstRepairGuide";
+
+        /// <summary>손가락(세모) 가운데 ~ 대상 윗변 거리. 세모 아래 끝이 대상에 닿는다 (110 칸 안 96pt ▼).</summary>
+        public const float FingerGapNear = 36f;
+
+        /// <summary>화면 아래 끝 대상일 때 안내 상자 높이 (안전 영역 비율, 보드 위 주문 영역).</summary>
+        public const float BoxYForBottomTarget = 0.66f;
         public const string HomeText = "골드가 모였어요! [홈]을 눌러 마을을 고치러 가요";
         public const string BubbleText = "말풍선을 눌러 첫 건물을 고쳐 봐요";
         public const string FixText = "[고쳐 주기]를 눌러요";
@@ -220,10 +226,12 @@ namespace CatMergeTown.Lobby
             Vector2 max = _root.InverseTransformPoint(c[2]);
             var center = (min + max) * 0.5f;
             float bob = TutorialBoxLayout.FingerBob * Mathf.Sin(_time * 5f);
-            _finger.anchoredPosition = new Vector2(center.x, max.y + TutorialBoxLayout.FingerGap + bob) - _root.rect.center;
+            // 12-11 아트 A25: 화면 아래 끝 [홈] 위 60px 에 띄우면 세모가 그 위 보드 칸을 가리키는 것처럼 보였다 → 세모 끝이 대상 윗변에 닿게
+            _finger.anchoredPosition = new Vector2(center.x, max.y + FingerGapNear + bob) - _root.rect.center;
             float h = _root.rect.height;
             float y01 = h > 1f ? (center.y - _root.rect.yMin) / h : 0.5f;
-            float boxY = y01 > 0.5f ? Mathf.Clamp(y01 - 0.22f, 0.12f, 0.8f) : Mathf.Clamp(y01 + 0.28f, 0.2f, 0.85f);
+            // 아래쪽 대상([홈])이면 안내 상자는 보드 위(주문 영역 높이)로 — 보드 가운데(빵 바구니)를 가리지 않게
+            float boxY = y01 > 0.5f ? Mathf.Clamp(y01 - 0.22f, 0.12f, 0.8f) : y01 < 0.2f ? BoxYForBottomTarget : Mathf.Clamp(y01 + 0.28f, 0.2f, 0.85f);
             _box.anchorMin = new Vector2(0.06f, boxY);
             _box.anchorMax = new Vector2(0.94f, boxY);
             _box.anchoredPosition = Vector2.zero;

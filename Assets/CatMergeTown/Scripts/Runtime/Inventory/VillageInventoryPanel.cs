@@ -216,9 +216,10 @@ namespace CatMergeTown.Inventory
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = frame;
             button.onClick.AddListener(onClick);
-            var iconRt = NewRect("Icon", rt, new Vector2(0.16f, 0.34f), new Vector2(0.84f, 0.92f));
+            // 12-11 아트 A28: 아이콘 ×1.25, 글자 칸 넓혀 22pt → 자동 크기가 커지게 (규칙 3)
+            var iconRt = NewRect("Icon", rt, new Vector2(0.08f, 0.3f), new Vector2(0.92f, 0.98f));
             CmtImage.CreateIconImage(iconRt.gameObject, icon, Color.clear).raycastTarget = false;
-            var text = NewText(rt, "Label", label, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.36f));
+            var text = NewText(rt, "Label", label, new Vector2(0.08f, 0.05f), new Vector2(0.92f, 0.33f));
             CmtText.Fit(text, TextSlots.InventoryBarLabel);
             text.fontStyle = FontStyles.Bold;
             text.color = new Color(0.3f, 0.17f, 0.08f); // 크림색 칸 위라 흰 글씨는 안 읽힌다 → 진한 갈색, 외곽선 없음

@@ -203,7 +203,7 @@ namespace CatMergeTown.Hud
             badge.LevelLabel.fontStyle = FontStyles.Bold;
             badge.LevelLabel.raycastTarget = false;
             var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(0.82f, 0.62f), new Vector2(1.05f, 1.08f));
-            badge.UpgradeDot = CmtImage.CreateSolidImage(dot, DotColor); // 올릴 수 있음 빨간 점 (임시 단색)
+            badge.UpgradeDot = CmtImage.CreateIconImage(dot, CatMergeTown.Lobby.HomeRestoreHint.BadgeCircle(), DotColor); // 12-11 아트 A11: 흰 테두리 빨간 원 (섬 홈 알림과 같은 그림)
             badge.UpgradeDot.raycastTarget = false;
             dot.gameObject.SetActive(false);
             chip.gameObject.SetActive(false);

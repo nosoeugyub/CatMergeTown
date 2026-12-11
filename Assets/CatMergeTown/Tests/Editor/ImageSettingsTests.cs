@@ -55,6 +55,7 @@ namespace CatMergeTown.Tests
             (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.AcquireFxObjectName), "증강 획득 연출 뒤 어둡게 + 탭하면 닫기 (12-08)"),
             (P(AugmentSelectionView.PreviewObjectName), "입장 미리보기 구역 옅은 바탕"),
             (new Regex(@"(^|/)Cell_\d+_\d+$"), "보드 바둑판 칸 (칸 그림 없음)"),
+            (P(CatMergeTown.Board.BoardView.BoardBaseObjectName), "보드 칸 뒤 나무 바탕 (칸 사이 줄·위아래 틀, 12-11 아트 A22)"),
             (P("DialoguePanel"), "대사 넘기기 탭 영역 (거의 투명)"),
             (P("DialoguePanel/Portrait"), "스탠딩이 없을 때 실루엣 판"),
             (P("NamePlate"), "대사·튜토리얼 이름표 띠"),

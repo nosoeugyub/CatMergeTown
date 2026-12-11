@@ -652,17 +652,48 @@ namespace CatMergeTown.Board
             foreach (var v in views) ReleasePieceView(v);
         }
 
+        /// <summary>칸 사이 여백 (캔버스 단위). 아래 나무 바탕이 칸 경계선으로 보인다 (12-11 아트 A22).</summary>
+        public const float CellGap = 5f;
+
+        /// <summary>칸 바깥 나무 틀 두께 (위·아래).</summary>
+        public const float BoardFrame = 8f;
+
+        public const string BoardBaseObjectName = "BoardBase";
+        private static readonly Color BoardBaseColor = new Color(0.62f, 0.45f, 0.29f);
+
+        /// <summary>칸 뒤 나무 바탕 (칸 영역 + 위아래 틀). 칸보다 먼저 그린다.</summary>
+        private void PlaceBoardBase(BoardGridLayout layout)
+        {
+            if (_cellsRoot == null || Model == null) return;
+            var t = _cellsRoot.Find(BoardBaseObjectName) as RectTransform;
+            if (t == null)
+            {
+                t = new GameObject(BoardBaseObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+                t.gameObject.layer = gameObject.layer;
+                t.SetParent(_cellsRoot, false);
+                CmtImage.CreateSolidImage(t.gameObject, BoardBaseColor).raycastTarget = false; // 나무 바탕 (단색, 칸 사이 줄)
+            }
+            t.SetAsFirstSibling();
+            var a = layout.CellCenter(new Vector2Int(0, 0));
+            var b = layout.CellCenter(new Vector2Int(Model.Width - 1, Model.Height - 1));
+            t.anchorMin = t.anchorMax = new Vector2(0.5f, 0.5f);
+            t.anchoredPosition = (a + b) * 0.5f;
+            t.sizeDelta = new Vector2(Mathf.Abs(b.x - a.x) + layout.CellSize, Mathf.Abs(b.y - a.y) + layout.CellSize + BoardFrame * 2f);
+        }
+
         private void Relayout()
         {
             if (Model == null) return;
             var layout = Layout;
+            PlaceBoardBase(layout);
             int i = 0;
+            float inner = Mathf.Max(1f, layout.CellSize - CellGap);
             foreach (var cell in Model.AllCells())
             {
                 if (i >= _cellImages.Count) break;
                 var rt = _cellImages[i++].rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-                rt.sizeDelta = new Vector2(layout.CellSize, layout.CellSize);
+                rt.sizeDelta = new Vector2(inner, inner); // 12-11 아트 A22: 칸 사이 여백 → 아래 나무 바탕이 줄로 보인다
                 rt.anchoredPosition = layout.CellCenter(cell);
             }
             RefreshInternal(true);

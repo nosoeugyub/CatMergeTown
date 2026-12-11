@@ -207,8 +207,12 @@ namespace CatMergeTown.Tests
                 first = false;
             }
 
-            Assert.AreEqual(size.x * cell, grid.width, 0.05f, "가로 칸이 빈틈 없이 이어진다");
-            Assert.AreEqual(size.y * cell, grid.height, 0.05f, "세로 칸이 빈틈 없이 이어진다");
+            // 12-11 아트 A22: 칸 사이에 얇은 여백(나무 바탕 줄)을 둔다 → 칸 간격이 가로·세로 같고, 여백은 칸의 6% 미만
+            float pitchX = (grid.width - cell) / Mathf.Max(1, size.x - 1);
+            float pitchY = (grid.height - cell) / Mathf.Max(1, size.y - 1);
+            Assert.AreEqual(pitchX, pitchY, 0.05f, "가로·세로 칸 간격이 같다");
+            Assert.GreaterOrEqual(pitchX, cell - 0.01f, "칸이 겹치지 않는다");
+            Assert.Less(pitchX - cell, cell * 0.06f, "칸 사이 여백은 얇은 줄");
             Assert.GreaterOrEqual(grid.xMin, b.CanvasRect.xMin - 0.01f, "보드가 화면 왼쪽 밖으로 나간다");
             Assert.LessOrEqual(grid.xMax, b.CanvasRect.xMax + 0.01f, "보드가 화면 오른쪽 밖으로 나간다");
             Assert.IsTrue(BoardScreenLayout.Contains(b.SafeRect, grid), "보드 그리드가 safeArea 안");

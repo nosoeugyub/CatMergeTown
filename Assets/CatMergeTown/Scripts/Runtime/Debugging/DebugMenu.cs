@@ -7,7 +7,7 @@ namespace CatMergeTown.Debugging
 {
     /// <summary>
     /// 개발·QA 빌드 전용 디버그 메뉴 (볼륨 §2 "시간 배율 + 디버그 메뉴").
-    /// - 화면 오른쪽 위 "DBG" 버튼 또는 F1 키로 연다.
+    /// - 화면 왼쪽 아래 구석 반투명 점(12-11, 예전 오른쪽 위 "DBG") 또는 F1 키로 연다.
     /// - 시간 배율을 MinScale~MaxScale(1~60) 정수로 지정한다. 지정한 값은 GameTime 하나에 적용되므로
     ///   에너지 회복과 생산기 쿨타임에 함께 반영된다.
     /// - 출시 빌드(Development Build 꺼짐 또는 CMT_RELEASE)에서는 만들어지지 않고 열리지 않는다.
@@ -106,10 +106,15 @@ namespace CatMergeTown.Debugging
             float width = safe.width / scale;
 
             var service = GameTime.Service;
-            if (GUI.Button(new Rect(left + width - 230f, top + 10f, 220f, 80f), $"DBG x{service.Scale:0}", _button))
+            // 12-11 아트 A02: 오른쪽 위 "DBG x1" 버튼이 다이아 칸을 가렸다 → 왼쪽 아래 구석 작은 반투명 점 (열려 있으면 또렷하게)
+            float height = safe.height / scale;
+            var oldColor = GUI.color;
+            if (!IsOpen) GUI.color = new Color(1f, 1f, 1f, 0.35f);
+            if (GUI.Button(new Rect(left + 4f, top + height - 58f, 54f, 54f), service.Scale > 1f ? $"x{service.Scale:0}" : "·", _button))
             {
                 if (IsOpen) Close(); else Open();
             }
+            GUI.color = oldColor;
 
             if (IsOpen) DrawPanel(service, new Rect(left + 20f, top + 100f, width - 40f, 1500f));
 
