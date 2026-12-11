@@ -67,6 +67,7 @@ namespace CatMergeTown.Editor
             R("Effects", "^fx_", GroupCommonUI, "ui", "fx"),
             R("Augments", "^aug_", GroupCommonUI, "ui", "augment", "augment_icon"),
             R("Augments", "^card_", GroupCommonUI, "ui", "augment", "augment_card"),
+            R("Lobby", "^lobby_bottle$", GroupCommonUI, "ui", "lobby", "fx"), // 12-12 A13 섬 아래 바다에 떠다니는 병 (미리 불러 쓴다)
             R("Lobby", "^(lobby_|pin_)", GroupCommonUI, "ui", "lobby"),
             // 아이템·생산기
             R("Items", "^item_", GroupItems, "item"),

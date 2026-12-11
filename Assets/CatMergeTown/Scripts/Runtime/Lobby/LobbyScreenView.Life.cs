@@ -106,6 +106,16 @@ namespace CatMergeTown.Lobby
             public float DustTimer;
         }
 
+        private enum SeaKind { Flow, Glint, Bottle }
+
+        private sealed class SeaBit
+        {
+            public Image Img;
+            public SeaKind Kind;
+            public Vector2 At;
+            public float Phase;
+        }
+
         private sealed class VillageLife
         {
             public LobbyLayout.VillageArt Art;
@@ -118,6 +128,7 @@ namespace CatMergeTown.Lobby
             public readonly List<Visitor> Visitors = new List<Visitor>();
             public float FishTimer = 1.2f, SmokeTimer, WakeTimer;
             public readonly List<Image> Glints = new List<Image>();
+            public readonly List<SeaBit> Sea = new List<SeaBit>(); // A13: 처음부터 보이는 아래 바다 (물결·반짝임·병)
             public readonly List<Butterfly> Butterflies = new List<Butterfly>();
             public Image SitGull;
             public float SitGullAway;      // 날아간 뒤 돌아오기까지 남은 초
@@ -208,6 +219,7 @@ namespace CatMergeTown.Lobby
                     if (vid == a.villageId && o.taskId == BoatTask && life.Spec.BoatSails) life.Boat = img;
                 while (life.Gulls.Count < life.Spec.Gulls) life.Gulls.Add(NewGull(life, life.Gulls.Count == 0 ? 0.35f : -1f));
                 while (life.Gulls.Count > life.Spec.Gulls) { Kill(life.Gulls[life.Gulls.Count - 1].Rt); life.Gulls.RemoveAt(life.Gulls.Count - 1); }
+                if (life.Sea.Count == 0) BuildSea(life);
                 if (life.Spec.FishJump && life.Glints.Count == 0) BuildGlints(life);
                 foreach (var g in life.Glints) if (g != null) g.gameObject.SetActive(life.Spec.FishJump);
                 while (life.Butterflies.Count < life.Spec.Butterflies)
@@ -269,6 +281,77 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        // A13 (12-12): 섬 아래 빈 바다에 받은 그림을 깐다 — 물결(fx_water_flow)·물빛(fx_water_glint)·떠다니는 병(lobby_bottle).
+        // 부두가 있는 마을(바다에 닿은 마을)만. 자리는 마을 그림 비율 (v < 0 은 그림 아래 바다).
+        internal static readonly Vector2[] SeaFlowAt = { new Vector2(0.33f, -0.04f), new Vector2(0.66f, -0.09f) };
+        internal static readonly Vector2[] SeaGlintAt =
+        {
+            new Vector2(0.30f, 0.06f), new Vector2(0.47f, -0.05f), new Vector2(0.66f, 0.03f),
+            new Vector2(0.36f, -0.12f), new Vector2(0.62f, -0.10f), new Vector2(0.55f, 0.06f),
+        };
+        internal static readonly Vector2 SeaBottleAt = new Vector2(0.62f, 0.05f);
+        internal const string SeaFlowName = "SeaFlow", SeaGlintName = "SeaGlint", SeaBottleName = "SeaBottle";
+
+        private void BuildSea(VillageLife life)
+        {
+            if (TaskRect(life, PierTask) == null) return;
+            var flow = FxSprite("fx_water_flow");
+            if (flow != null)
+                for (int i = 0; i < SeaFlowAt.Length; i++) AddSea(life, SeaFlowName, flow, SeaKind.Flow, SeaFlowAt[i], i * 2.3f);
+            var glint = FxSprite("fx_water_glint");
+            if (glint != null)
+                for (int i = 0; i < SeaGlintAt.Length; i++) AddSea(life, SeaGlintName, glint, SeaKind.Glint, SeaGlintAt[i], i * 1.37f);
+            var bottle = FxSprite("lobby_bottle");
+            if (bottle != null) AddSea(life, SeaBottleName, bottle, SeaKind.Bottle, SeaBottleAt, 0f);
+        }
+
+        private void AddSea(VillageLife life, string name, Sprite sp, SeaKind kind, Vector2 uv, float phase)
+        {
+            var at = life.ArtPoint(uv.x, uv.y);
+            var rt = AdUi.Rect(name, _lifeLayer, at, at);
+            var img = CmtImage.CreateIconImage(rt, sp, Color.clear);
+            img.raycastTarget = false;
+            if (kind == SeaKind.Flow) rt.SetAsFirstSibling(); // 물결은 맨 아래
+            life.Sea.Add(new SeaBit { Img = img, Kind = kind, At = at, Phase = phase });
+        }
+
+        private void TickSea(VillageLife life, float h)
+        {
+            float t = _lifeTime;
+            foreach (var b in life.Sea)
+            {
+                if (b.Img == null) continue;
+                var rt = b.Img.rectTransform;
+                switch (b.Kind)
+                {
+                    case SeaKind.Flow: // 천천히 옆으로 흐르며 숨 쉬듯
+                    {
+                        float dx = Mathf.Sin(t * 0.25f + b.Phase) * life.ArtSize.x * 0.015f;
+                        rt.anchorMin = rt.anchorMax = b.At + new Vector2(dx, 0f);
+                        rt.sizeDelta = new Vector2(h * 2.6f, h * 2.6f);
+                        b.Img.color = new Color(1f, 1f, 1f, 0.4f + 0.25f * Mathf.Sin(t * 0.6f + b.Phase));
+                        break;
+                    }
+                    case SeaKind.Glint:
+                    {
+                        float a = Mathf.Clamp01(Mathf.Sin(t * 1.4f + b.Phase * 1.9f) * 0.8f + 0.2f);
+                        b.Img.color = new Color(1f, 1f, 1f, a);
+                        rt.sizeDelta = new Vector2(h * 0.5f, h * 0.5f) * (0.8f + 0.2f * a);
+                        break;
+                    }
+                    case SeaKind.Bottle: // 물 위에서 까딱
+                    {
+                        float bob = Mathf.Sin(t * 1.3f) * life.ArtSize.y * 0.004f;
+                        rt.anchorMin = rt.anchorMax = b.At + new Vector2(0f, bob);
+                        rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 0.9f) * 8f);
+                        rt.sizeDelta = new Vector2(h * 0.6f, h * 0.6f);
+                        b.Img.color = Color.white;
+                        break;
+                    }
+                }
+            }
+        }
+
         private Rect? TaskRect(VillageLife life, string taskId)
         {
             foreach (var (vid, o, img) in _villageObjects)
@@ -313,7 +396,9 @@ namespace CatMergeTown.Lobby
             {
                 bool visible = PinVisible(life.Art.villageId);
                 TickGulls(life, dt, h, visible);
+                foreach (var b in life.Sea) if (b.Img != null) b.Img.gameObject.SetActive(visible);
                 if (!visible) continue;
+                TickSea(life, h);
                 TickBoat(life, dt);
                 TickVisitors(life, dt);
                 TickSmoke(life, dt);

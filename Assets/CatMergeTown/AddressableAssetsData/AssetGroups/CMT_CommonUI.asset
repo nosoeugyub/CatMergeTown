@@ -462,6 +462,7 @@ MonoBehaviour:
     m_SerializedLabels:
     - ui
     - lobby
+    - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0f829db709f14732b2baf1ef7057a996
     m_Address: ui_hud_diamond
