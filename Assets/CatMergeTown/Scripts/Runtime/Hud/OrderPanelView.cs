@@ -37,6 +37,8 @@ namespace CatMergeTown.Hud
         [SerializeField] private string checkLabel = "✓";
 
         private static Sprite CheckBadge => CatMergeTown.Board.BoardBadgeIcons.Check();
+        private static readonly Color ReqCountColor = new Color(0.4f, 0.28f, 0.2f);
+        private static readonly Color ReqDoneColor = new Color(0.22f, 0.52f, 0.16f);
 
         /// <summary>카드 1장의 UI.</summary>
         public sealed class Card
@@ -60,6 +62,9 @@ namespace CatMergeTown.Hud
             public Image Icon;
             public TMP_Text NameText;
             public TMP_Text CountText;
+
+            /// <summary>다 모인 칸 오른쪽 아래 초록 체크 배지 (12-11 아트 A18, 배지 그림이 없으면 null).</summary>
+            public Image DoneBadge;
 
             /// <summary>특제품 칸을 누르면 재료 힌트 (12-09 이종머지).</summary>
             public Image HitArea;
@@ -288,6 +293,10 @@ namespace CatMergeTown.Hud
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required); // 12-05: 재료 그림 위 초록 체크는 뺐다 (개수 글자로 충분)
+            // 12-11 아트 A18: 다 모인 칸은 그림을 가리지 않는 오른쪽 아래 작은 체크 배지 + 초록 숫자
+            bool full = req.OnBoard >= req.Required;
+            slot.CountText.color = full ? ReqDoneColor : ReqCountColor;
+            if (slot.DoneBadge != null) slot.DoneBadge.gameObject.SetActive(full);
             slot.Item = req.Item;
             slot.HitArea.raycastTarget = RecipeHintFor(req.Item) != null;
         }
@@ -478,8 +487,19 @@ namespace CatMergeTown.Hud
                 CmtText.Fit(slot.NameText, TextSlots.OrderReqName);
                 // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0f), new Vector2(0.95f, 0.28f)), "", 32,
-                    new Color(0.4f, 0.28f, 0.2f));
+                    ReqCountColor);
                 slot.CountText.fontStyle = FontStyles.Bold;
+                var check = CheckBadge;
+                if (check != null)
+                {
+                    var doneRt = AdUi.Rect("Done", rt, new Vector2(0.68f, 0.22f), new Vector2(1.0f, 0.54f));
+                    var fit = doneRt.gameObject.AddComponent<AspectRatioFitter>();
+                    fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                    fit.aspectRatio = 1f;
+                    slot.DoneBadge = CmtImage.CreateIconImage(doneRt, check, Color.white);
+                    slot.DoneBadge.raycastTarget = false;
+                    doneRt.gameObject.SetActive(false);
+                }
                 card.Slots.Add(slot);
             }
         }

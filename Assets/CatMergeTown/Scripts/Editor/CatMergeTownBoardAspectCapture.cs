@@ -153,6 +153,7 @@ namespace CatMergeTown.Editor
                 if (_settle == 0) SetupResolution(res, SafeAreaFor(_index, res));
                 if (++_settle < SettleFrames) return; // CanvasScaler·SafeArea·배치·BoardView 가 새 크기를 반영할 시간
 
+                if (IsTutorialCapture) ShowTutorialPreview(); // 해상도마다 강조·딤 구멍을 다시 맞춘다
                 Written.Add(Capture(res));
                 _index++;
                 _settle = 0;
@@ -211,6 +212,25 @@ namespace CatMergeTown.Editor
             }
 
             SetupCaptureCamera();
+        }
+
+        // 12-11: CMT_CAPTURE_TUTORIAL=1 이면 보드 위에 튜토리얼 첫 안내(주문 소개: 주문 카드 강조 + 딤 + 안내 상자)를 띄워 찍는다 (아트 A25·A26 확인용)
+        private static bool IsTutorialCapture => Environment.GetEnvironmentVariable("CMT_CAPTURE_TUTORIAL") == "1";
+
+        private static void ShowTutorialPreview()
+        {
+            var guide = UnityEngine.Object.FindObjectOfType<TutorialGuideView>(true);
+            var orders = UnityEngine.Object.FindObjectOfType<CatMergeTown.Hud.OrderPanelView>(true);
+            if (guide == null) return;
+            RectTransform target = null;
+            if (orders != null)
+                foreach (var card in orders.Cards)
+                    if (card != null && card.Root != null && card.Root.activeInHierarchy) { target = (RectTransform)card.Root.transform; break; }
+            guide.gameObject.SetActive(true);
+            guide.enabled = false; // 실제 진행 상태로 되돌리는 Refresh 를 막는다
+            Canvas.ForceUpdateCanvases();
+            guide.ShowLayoutPreview(TutorialStep.OrderIntro, "곰 요리사", "밀가루가 필요해요! 밀 바구니를 눌러 밀을 모아 봐요", target);
+            Canvas.ForceUpdateCanvases();
         }
 
         private static bool IsLobbyCapture => Environment.GetEnvironmentVariable("CMT_CAPTURE_LOBBY") == "1";

@@ -86,6 +86,7 @@ namespace CatMergeTown.Tests
             (P("TitleRoot"), "타이틀 배경 그림 미지정(LobbyLayout.titleBackground 없음) → 바탕색"),
             (P("StartupPopup"), "로딩 씬 시작 검증 안내 팝업 뒤 어둡게 깔기 (탭 막기, T-066)"),
             (P("TapCatcher"), "튜토리얼 소개 반투명 덮개"),
+            (new Regex(@"(^|/)TapCatcher/Dim(Top|Bottom|Left|Right)$"), "튜토리얼 대상 둘레 딤 4장 (12-11 아트 A26)"),
             (P(IslandHomeTutorialView.OverlayName + "/Blocker"), "섬 홈 튜토리얼 반투명 덮개 (다른 입력 막기·대사 넘기기, T-097)"),
             (new Regex(@"(^|/)Highlight/(Top|Bottom|Left|Right)$"), "튜토리얼 강조 테두리 막대"),
             (P(VillageCompleteScreenView.RootName + "/" + VillageCompleteScreenView.DimName), "마을 완료 화면 뒤 어둡게 깔기 (화면 전체, T-049)"),

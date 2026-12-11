@@ -52,7 +52,10 @@ namespace CatMergeTown.Tutorial
         private readonly DialogueTypewriter _typer = new DialogueTypewriter();
 
         /// <summary>주문 소개 단계 탭 덮개 색 (화면을 살짝 어둡게).</summary>
-        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.25f);
+        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.7f); // 12-11 아트 A26: 대상만 뚫린 딤이라 더 진하게 (0.25 → 0.7). 리니어 색 공간이라 0.55 는 화면에서 30% 만 어두워 보였다 (캡처 픽셀 확인) → 0.7 ≈ 42%
+        private readonly Image[] _dims = new Image[4]; // 위·아래·왼쪽·오른쪽
+        private bool _dimOn;
+        private static readonly string[] DimNames = { "DimTop", "DimBottom", "DimLeft", "DimRight" };
 
         /// <summary>복구율 단계 탭 덮개 색: 복구 연출이 보이도록 거의 투명 (누르기만 받는다).</summary>
         private static readonly Color ClearColor = new Color(0f, 0f, 0f, 0.001f);
@@ -294,11 +297,13 @@ namespace CatMergeTown.Tutorial
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
             bool tapStep = _flow.IsTapStep;
             _tapCatcher.gameObject.SetActive(tapStep);
-            _tapImage.color = step == TutorialStep.RestoreFx ? ClearColor : DimColor;
+            _tapImage.color = ClearColor; // 12-11 아트 A26: 덮개 자체는 탭만 받고, 어둡게는 대상 둘레 4장이 한다
+            _dimOn = step != TutorialStep.RestoreFx;
             ApplyTyping(tapStep);
 
             HighlightTarget = FindTarget(step);
             PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
+            PlaceDim();
             PlaceBox(step);
         }
 
@@ -317,10 +322,12 @@ namespace CatMergeTown.Tutorial
             _speaker.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_speaker.text));
             bool tapStep = step == TutorialStep.OrderIntro || step == TutorialStep.RestoreFx;
             _tapCatcher.gameObject.SetActive(tapStep);
-            _tapImage.color = step == TutorialStep.RestoreFx ? ClearColor : DimColor;
+            _tapImage.color = ClearColor; // 12-11 아트 A26: 덮개 자체는 탭만 받고, 어둡게는 대상 둘레 4장이 한다
+            _dimOn = step != TutorialStep.RestoreFx;
             ApplyTyping(tapStep);
             HighlightTarget = target;
             PlaceHighlight(target, step != TutorialStep.RestoreFx);
+            PlaceDim();
             PlaceBox(step);
         }
 
@@ -424,6 +431,52 @@ namespace CatMergeTown.Tutorial
             _finger.anchoredPosition = new Vector2(center.x, max.y + TutorialBoxLayout.FingerGap + bob) - RootCenterOffset();
         }
 
+        /// <summary>
+        /// 12-11 아트 A26: 화면 전체 딤 → 강조 테두리 안만 뚫린 딤. 덮개(TapCatcher) 좌표로 구멍을 구해 둘레 4장을 놓는다.
+        /// 강조 대상이 없으면 위 장 하나가 화면 전체를 덮는다.
+        /// </summary>
+        private void PlaceDim()
+        {
+            if (_dims[0] == null) return;
+            var tap = (RectTransform)_tapCatcher.transform;
+            var r = tap.rect;
+            bool hole = _highlight.gameObject.activeSelf;
+            Vector2 lo = r.min, hi = r.min;
+            if (hole)
+            {
+                var c = new Vector3[4];
+                _highlight.GetWorldCorners(c);
+                lo = tap.InverseTransformPoint(c[0]);
+                hi = tap.InverseTransformPoint(c[2]);
+                lo = Vector2.Max(lo, r.min); hi = Vector2.Min(hi, r.max);
+            }
+            for (int i = 0; i < _dims.Length; i++)
+            {
+                _dims[i].color = DimColor;
+                _dims[i].gameObject.SetActive(_dimOn && (hole || i == 0));
+            }
+            if (!_dimOn) return;
+            if (!hole)
+            {
+                Set(_dims[0], Vector2.zero, Vector2.zero);
+                return;
+            }
+            float bottom = lo.y - r.yMin, top = r.yMax - hi.y, left = lo.x - r.xMin, right = r.xMax - hi.x;
+            Set(_dims[0], new Vector2(0f, r.height - top), Vector2.zero);                      // 위: 구멍 위쪽 전부
+            Set(_dims[1], Vector2.zero, new Vector2(0f, -(r.height - bottom)));               // 아래: 구멍 아래쪽 전부
+            Set(_dims[2], new Vector2(0f, bottom), new Vector2(-(r.width - left), -top));      // 왼쪽: 구멍 높이만
+            Set(_dims[3], new Vector2(r.width - right, bottom), new Vector2(0f, -top));        // 오른쪽
+        }
+
+        private static void Set(Image img, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            var rt = img.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+        }
+
         // anchoredPosition 은 부모 가운데 기준 → InverseTransformPoint(피벗 기준) 와 맞춘다.
         private Vector2 RootCenterOffset() => _root.rect.center;
 
@@ -501,6 +554,11 @@ namespace CatMergeTown.Tutorial
             _tapCatcher.targetGraphic = _tapImage;
             _tapCatcher.transition = Selectable.Transition.None;
             _tapCatcher.onClick.AddListener(() => Tap()); // T-098: 출력 중 → 전부 보이기, 다 보임 → 다음 단계
+            for (int i = 0; i < _dims.Length; i++)
+            {
+                _dims[i] = CmtImage.CreateSolidImage(AdUi.Stretch(DimNames[i], tapRt), DimColor); // 대상 둘레 어둡게 (12-11 A26)
+                _dims[i].raycastTarget = false;
+            }
 
             _highlight = AdUi.Rect("Highlight", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             const float t = 8f;

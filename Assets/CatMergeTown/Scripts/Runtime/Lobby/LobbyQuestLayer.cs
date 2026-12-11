@@ -378,8 +378,9 @@ namespace CatMergeTown.Lobby
             {
                 if (b.label == null) continue;
                 bool can = have >= b.task.cost;
-                b.label.text = can ? "복구하기" : $"{have}/{b.task.cost}";
-                b.bg.color = can ? new Color(0.75f, 0.95f, 0.6f, 0.97f) : new Color(1f, 0.98f, 0.92f, 0.97f);
+                // 12-11 아트 A10: 같은 자리 글자가 "복구하기" ↔ "5/10" 으로 바뀌었다 → 글자 없이 색으로 (초록 알약 = 고칠 수 있음, 비용만)
+                b.label.text = can ? b.task.cost.ToString() : $"{have}/{b.task.cost}";
+                b.bg.color = can ? CanRepairPill : new Color(1f, 0.98f, 0.92f, 0.97f);
                 if (_taskVillage.TryGetValue(b.task, out var tv)) _lobby.SetRepairHighlight(tv, b.task.taskId, can); // 12-11 3-3 건물 밝기 펄스
                 var dot = DotOf(b.rt);
                 if (dot != null) dot.gameObject.SetActive(can);
@@ -415,6 +416,9 @@ namespace CatMergeTown.Lobby
 
         /// <summary>12-11 복구 말풍선 한 변 (예전 140x124 패널 → 작은 망치 배지). A09 부터는 카드 크기로 다시 정한다.</summary>
         public const float BubbleSize = 104f;
+
+        /// <summary>고칠 수 있을 때 비용 알약 색 (12-11 A10, 진갈색 글자가 읽히는 밝은 초록).</summary>
+        public static readonly Color CanRepairPill = new Color(0.66f, 0.9f, 0.5f, 1f);
 
         // 12-11 아트 A09 말풍선 카드 치수 (캔버스 단위)
         public const float CardHeight = 140f, CardLift = 28f, CardPad = 16f, CardBadge = 68f, CardRowWidth = 220f, CardMaxTitleWidth = 300f;
