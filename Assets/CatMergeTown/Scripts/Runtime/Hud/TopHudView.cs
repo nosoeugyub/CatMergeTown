@@ -325,6 +325,7 @@ namespace CatMergeTown.Hud
             RegisterHudArt(goldSprite, null);
             var gold = goldRoot != null ? goldRoot : Child("Gold");
 
+            AddBarShadow(gold, goldSprite);
             var goldBg = AdUi.Stretch("Background", gold);
             var goldImg = AdUi.Image(goldBg, goldSprite, itemColor);
             goldImg.raycastTarget = false;
@@ -337,9 +338,10 @@ namespace CatMergeTown.Hud
             if (restoreRoot != null)
             {
                 restoreRoot.gameObject.SetActive(true);
-                var bg = AdUi.Stretch("DiamondBackground", restoreRoot);
                 // 12-11 A01: 다이아 막대(골드 막대와 같은 틀 + 다이아 아이콘). 없으면 예전 그림 (ImageSettingsTests 예외)
                 var diamondBar = CurrencyIcons.DiamondBar();
+                if (diamondBar != null) AddBarShadow(restoreRoot, diamondBar);
+                var bg = AdUi.Stretch("DiamondBackground", restoreRoot);
                 var bgImg = AdUi.Image(bg, diamondBar != null ? diamondBar : restoreSprite, itemColor);
                 if (diamondBar != null) SliceFitHeight.Attach(bgImg); // 왼쪽 아이콘이 홀쭉해지지 않게 (골드와 같게)
                 _diamondButton = restoreRoot.gameObject.GetComponent<Button>();
@@ -369,7 +371,26 @@ namespace CatMergeTown.Hud
             t.color = HudNumberColor;
         }
 
-        public const string HudIconName = "BigIcon";
+        public const string HudIconName = "BigIcon", BarShadowName = "Shadow";
+
+        /// <summary>
+        /// 12-11 아트 A04: 숲·지붕 위에 막대가 떠서 잎과 섞였다 → 같은 막대 그림을 진갈색 반투명으로 6px 아래에 깔아 그림자.
+        /// 막대 바탕보다 먼저(뒤에) 그린다.
+        /// </summary>
+        public static void AddBarShadow(RectTransform bar, Sprite sprite)
+        {
+            if (bar == null || sprite == null || bar.Find(BarShadowName) != null) return;
+            var rt = AdUi.Stretch(BarShadowName, bar);
+            rt.offsetMin = new Vector2(2f, -7f);
+            rt.offsetMax = new Vector2(2f, -7f);
+            var img = AdUi.Image(rt, sprite, BarShadowColor);
+            img.color = BarShadowColor; // 그림이 있으면 흰색이 되므로 다시 칠한다 (같은 막대 모양 그림자)
+            img.raycastTarget = false;
+            SliceFitHeight.Attach(img);
+            rt.SetAsFirstSibling();
+        }
+
+        public static readonly Color BarShadowColor = new Color(0.24f, 0.13f, 0.05f, 0.45f);
 
         /// <summary>
         /// 막대 왼쪽 원 아이콘을 ×1.4 로 크게 덮어 막대 위아래로 걸친다 (12-11 아트 A03).
