@@ -214,10 +214,10 @@ namespace CatMergeTown.Tests
             var cell = view.CellImages[0].transform; // (0,0) = Z1
             var mark = cell.Find(BoardView.ZoneObjectName);
             Assert.IsNotNull(mark, "구역 칸 안내");
-            var text = mark.GetComponent<TMP_Text>().text;
-            StringAssert.Contains("공사 중", text);
-            StringAssert.Contains("부두", text, "여는 건물 이름");
-            Assert.IsNull(cell.Find("Lock"), "\"잠김\" 글자 대신 구역 안내만");
+            // 12-11: "공사 중 + 건물 이름" 글자 대신 망치 배지 (건물 이름은 칸을 누르면 안내)
+            Assert.IsNull(mark.GetComponent<TMP_Text>(), "글자 없음");
+            Assert.AreEqual(BoardBadgeIcons.Hammer(), mark.GetComponent<UnityEngine.UI.Image>().sprite, "망치 배지");
+            Assert.IsNull(cell.Find("Lock"), "자물쇠 대신 구역 안내만");
 
             model.UnlockZone("Z1");
             Assert.IsNull(cell.Find(BoardView.ZoneObjectName), "열리면 안내가 사라진다");

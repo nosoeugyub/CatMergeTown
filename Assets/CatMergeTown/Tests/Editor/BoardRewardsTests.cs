@@ -177,6 +177,51 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(10, pieces.Sum(BoardRewards.Value));
         }
 
+        [Test]
+        public void BadgeIcons_AreDrawn_AndRewardPiecesShowStackByTier()
+        {
+            // 12-11 피드백: 조각·공사 중·잠김 글자 → 아이콘, "+2" → 단계별로 쌓인 더미 + 값 배지
+            // PNG 리소스를 먼저 쓴다 (디자이너 교체용) — 없으면 코드 그림
+            Assert.AreEqual(BoardBadgeIcons.LockName, BoardBadgeIcons.Lock().name, "Resources PNG");
+            Assert.AreEqual(BoardBadgeIcons.HammerName, BoardBadgeIcons.Hammer().name);
+            Assert.AreEqual(BoardBadgeIcons.PuzzleName, BoardBadgeIcons.Puzzle().name);
+            foreach (var s in new[] { BoardBadgeIcons.CodeLock(), BoardBadgeIcons.CodeHammer(), BoardBadgeIcons.CodePuzzle() })
+            {
+                Assert.IsNotNull(s);
+                var tex = s.texture;
+                Assert.Greater(tex.GetPixel(128, 128).a, 0.9f, $"{s.name}: 가운데가 채워져 있다");
+                Assert.Less(tex.GetPixel(2, 2).a, 0.05f, $"{s.name}: 모서리는 투명 (둥근 배지)");
+            }
+
+            var go = new GameObject("RewardLookTest", typeof(RectTransform));
+            try
+            {
+                ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 700f);
+                var view = go.AddComponent<BoardView>();
+                var board = new BoardModel(5, 1) { MergeRules = new MergeRules(_db) };
+                for (int t = 1; t <= 5; t++) board.TryPlace(BoardPiece.CreateItem(new ItemRef("$G", t)), V(t - 1, 0));
+                view.Bind(_db, board);
+                foreach (var pv in view.PieceViews.Values)
+                {
+                    var stack = pv.transform.Find(BoardView.RewardStackName);
+                    Assert.IsNotNull(stack, "더미");
+                    Assert.AreEqual(pv.Piece.Item.Tier, stack.childCount, "단계만큼 쌓인다");
+                    var value = pv.transform.Find(BoardView.RewardValueName).GetComponent<TMPro.TMP_Text>();
+                    Assert.AreEqual(BoardRewards.Label(pv.Piece.Item), value.text);
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test, Explicit("미리보기 (12-11 코드로 그린 배지 아이콘 PNG → Logs/BadgePreview, Resources 의 처음 PNG 를 이걸로 만들었다)")]
+        public void Preview_BadgeIcons()
+        {
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BadgePreview");
+            Directory.CreateDirectory(dir);
+            foreach (var s in new[] { BoardBadgeIcons.CodeLock(), BoardBadgeIcons.CodeHammer(), BoardBadgeIcons.CodePuzzle() })
+                File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), s.texture.EncodeToPNG());
+        }
+
         private static BoardPiece P2(string c, int t) => BoardPiece.CreateItem(new ItemRef(c, t));
 
         [Test]

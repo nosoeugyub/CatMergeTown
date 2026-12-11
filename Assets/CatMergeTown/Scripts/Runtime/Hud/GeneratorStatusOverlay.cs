@@ -20,6 +20,7 @@ namespace CatMergeTown.Hud
     {
         public const string BadgeObjectName = "GeneratorStatus";
         public const string LockDimObjectName = "GeneratorLockDim";
+        public const string LockIconObjectName = "GeneratorLockIcon";
         public const string LevelChipObjectName = "GeneratorLevelChip";
 
         /// <summary>4차: 생산기 오른쪽 위 레벨 칩을 눌렀다 (gen_id) → 업그레이드 팝업.</summary>
@@ -48,6 +49,7 @@ namespace CatMergeTown.Hud
             public Image Background;
             public Image Clock;
             public TMP_Text Label;
+            public Image LockIcon; // 12-11 잠김 = 자물쇠 (글자 대신)
             public Image LockDim;
             public Button LevelChip;
             public TMP_Text LevelLabel;
@@ -132,7 +134,8 @@ namespace CatMergeTown.Hud
             lrt.anchorMin = new Vector2(status.ShowClock ? 0.36f : 0f, 0f);
             lrt.anchorMax = Vector2.one;
             lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-            badge.Label.text = status.Label;
+            badge.Label.text = status.IsLocked ? "" : status.Label; // 12-11: 잠김은 자물쇠 아이콘으로
+            if (badge.LockIcon != null) badge.LockIcon.gameObject.SetActive(status.IsLocked);
         }
 
         /// <summary>4차: 레벨 칩 "Lv2" (최고 레벨은 금색), 조각으로 올릴 수 있으면 빨간 점. 잠긴 생산기는 숨긴다.</summary>
@@ -173,6 +176,11 @@ namespace CatMergeTown.Hud
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);
             badge.Label.fontStyle = FontStyles.Bold;
             CmtText.Fit(badge.Label, TextSlots.GeneratorBadge);
+
+            var lockRt = AdUi.Rect(LockIconObjectName, root, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.98f));
+            badge.LockIcon = CmtImage.CreateIconImage(lockRt, CatMergeTown.Board.BoardBadgeIcons.Lock(), Color.white);
+            badge.LockIcon.raycastTarget = false;
+            lockRt.gameObject.SetActive(false);
 
             // 4차: 레벨 칩 (오른쪽 위). 칩만 눌림을 받고 나머지 생산기 칸은 그대로 탭·드래그된다
             var chip = AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.56f, 0.74f), new Vector2(1f, 1f));

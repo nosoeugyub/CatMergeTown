@@ -114,6 +114,7 @@ MonoBehaviour:
     - bgm
     - sfx
     - opening
+    - badge
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 68fd7bd6d038bfe40a5322a1c4b1453d, type: 2}

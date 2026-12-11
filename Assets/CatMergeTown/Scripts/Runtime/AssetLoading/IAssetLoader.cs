@@ -78,6 +78,7 @@ namespace CatMergeTown.AssetLoading
         public const string Sound = "sound";
         public const string BoardBackground = "board_bg";
         public const string Restore = "restore";
+        public const string Badge = "badge"; // 12-11 보드 칸 배지 (자물쇠·망치·퍼즐)
 
         public static readonly AssetPreloadRequest[] Default =
         {
@@ -86,6 +87,7 @@ namespace CatMergeTown.AssetLoading
             new AssetPreloadRequest(Sound, typeof(AudioClip)),
             new AssetPreloadRequest(BoardBackground, typeof(Sprite)),
             new AssetPreloadRequest(Restore, typeof(Sprite)),
+            new AssetPreloadRequest(Badge, typeof(Sprite)),
         };
     }
 }

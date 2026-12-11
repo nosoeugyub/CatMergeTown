@@ -60,6 +60,7 @@ namespace CatMergeTown.Editor
         public static readonly Rule[] Rules =
         {
             // 공용 UI
+            R("UI", "^ui_badge_(lock|hammer|puzzle)$", GroupCommonUI, "ui", "badge"), // 12-11 보드 칸 배지 (게임 코드가 미리 불러 쓴다)
             R("UI", "^ui_", GroupCommonUI, "ui"),
             R("Effects", "^fx_", GroupCommonUI, "ui", "fx"),
             R("Augments", "^aug_", GroupCommonUI, "ui", "augment", "augment_icon"),

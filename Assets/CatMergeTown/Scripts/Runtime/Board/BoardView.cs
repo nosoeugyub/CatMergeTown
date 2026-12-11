@@ -574,16 +574,11 @@ namespace CatMergeTown.Board
                 {
                     var rt = new GameObject("Lock", typeof(RectTransform)).GetComponent<RectTransform>();
                     rt.SetParent(img.transform, false);
-                    rt.anchorMin = new Vector2(0.2f, 0.2f);
-                    rt.anchorMax = new Vector2(0.8f, 0.8f);
+                    rt.anchorMin = new Vector2(0.28f, 0.28f);
+                    rt.anchorMax = new Vector2(0.72f, 0.72f);
                     rt.offsetMin = rt.offsetMax = Vector2.zero;
-                    var t = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
-                    t.text = "잠김";
-                    t.fontSize = Mathf.Round(20f * CmtText.Scale());
-                    t.alignment = TMPro.TextAlignmentOptions.Center;
-                    t.color = new Color(1f, 0.92f, 0.75f, 0.85f);
-                    t.raycastTarget = false;
-                    CmtText.Apply(t);
+                    var lockIcon = CmtImage.CreateIconImage(rt, BoardBadgeIcons.Lock(), Color.white); // 12-11 "잠김" 글자 → 자물쇠
+                    lockIcon.raycastTarget = false;
                 }
                 else if (!locked && mark != null) DestroySafe(mark.gameObject);
             }
@@ -627,7 +622,10 @@ namespace CatMergeTown.Board
             tap.Cell = cell;
         }
 
-        /// <summary>구역 잠금 칸 안내: "공사 중" + 여는 건물 이름 (12-10). 구역 칸이 아니면 지운다.</summary>
+        /// <summary>
+        /// 구역 잠금 칸 표시: 왼쪽 위 망치 배지 (12-11 피드백 — "공사 중 + 건물 이름" 글자 대신 아이콘).
+        /// 어느 건물을 고쳐야 하는지는 칸을 누르면 안내가 뜬다 (<see cref="TapZoneCell"/>). 구역 칸이 아니면 지운다.
+        /// </summary>
         private void RefreshZoneMark(Image img, string zone)
         {
             var mark = img.transform.Find(ZoneObjectName);
@@ -636,23 +634,14 @@ namespace CatMergeTown.Board
                 if (mark != null) DestroySafe(mark.gameObject);
                 return;
             }
-            TMP_Text t;
-            if (mark == null)
-            {
-                var rt = new GameObject(ZoneObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
-                rt.SetParent(img.transform, false);
-                rt.anchorMin = new Vector2(0.06f, 0.1f);
-                rt.anchorMax = new Vector2(0.94f, 0.9f);
-                rt.offsetMin = rt.offsetMax = Vector2.zero;
-                t = CmtText.Add(rt.gameObject, "", 20, new Color(1f, 0.92f, 0.75f, 0.9f));
-                CmtText.Fit(t, TextSlots.BoardPieceLabel); // 칸 크기에 맞춰 줄어든다 (조각 이름 글자와 같은 규칙)
-                t.alignment = TextAlignmentOptions.Center;
-                t.raycastTarget = false;
-            }
-            else t = mark.GetComponent<TMP_Text>();
-            if (t == null) return;
-            var opener = BoardZones.Opener(Database, zone);
-            t.text = opener != null && !string.IsNullOrEmpty(opener.Name) ? $"공사 중\n<size=75%>{opener.Name}</size>" : "공사 중";
+            if (mark != null) return;
+            var rt = new GameObject(ZoneObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(img.transform, false);
+            rt.anchorMin = new Vector2(0.04f, 0.56f);
+            rt.anchorMax = new Vector2(0.44f, 0.96f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var icon = CmtImage.CreateIconImage(rt, BoardBadgeIcons.Hammer(), Color.white);
+            icon.raycastTarget = false;
         }
 
         private void ClearPieces()
@@ -880,8 +869,8 @@ namespace CatMergeTown.Board
             CmtImage.CreateIconImage(go, sprite, piece.IsGenerator ? generatorColor : itemColor);
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             if (sprite == null || IsFallbackIcon(sprite)) AddLabel(rt, DisplayName(piece));
-            else if (piece.IsFragment) AddLabel(rt, FragmentLabel); // 12-10 조각 표시 (조각 그림이 생기기 전)
-            else if (BoardRewards.IsReward(piece)) AddLabel(rt, BoardRewards.Label(piece.Item)); // "+3"
+            else if (piece.IsFragment) AddCornerBadge(rt, FragmentBadgeName, BoardBadgeIcons.Puzzle()); // 12-11 "조각" 글자 → 퍼즐 배지
+            else if (BoardRewards.IsReward(piece)) AddRewardLook(rt, go.GetComponent<Image>(), sprite, piece.Item); // 12-11 단계별로 쌓인 동전·번개 + 아래 값 배지
             ApplyFragmentLook(rt, go.GetComponent<Graphic>(), piece);
 
             view.Init(this, piece);
@@ -915,8 +904,71 @@ namespace CatMergeTown.Board
             _piecePool.Add(new PooledPiece { View = view, Frame = Time.frameCount });
         }
 
-        /// <summary>생산기 조각 표시 글자 (12-10).</summary>
+        /// <summary>생산기 조각 표시 글자 (12-10). 보드 칸에서는 퍼즐 배지로 보이고, 이름(인벤토리·팝업)에만 쓴다.</summary>
         public const string FragmentLabel = "조각";
+
+        public const string FragmentBadgeName = "FragmentBadge";
+
+        public const string RewardStackName = "RewardStack";
+        public const string RewardValueName = "RewardValue";
+
+        /// <summary>
+        /// 보상 조각 단계별 모양 (12-11 피드백 "+2 가 싸 보인다"). 가십하버 코인·에너지 체인처럼 단계가 오를수록 더 쌓인 더미로 보인다
+        /// (1단계 1개 → 5단계 5개). 그림은 상단 HUD 아이콘을 겹쳐 쓴다. 받는 양은 아래쪽 작은 배지 "+6".
+        /// 조각 본체 그림은 비워 두고(드래그·탭 판정용으로 남김) 더미를 자식으로 그린다.
+        /// </summary>
+        private static readonly Vector3[][] RewardStackLayout =
+        {
+            new[] { new Vector3(0.5f, 0.58f, 0.66f) },
+            new[] { new Vector3(0.38f, 0.52f, 0.54f), new Vector3(0.62f, 0.64f, 0.54f) },
+            new[] { new Vector3(0.33f, 0.50f, 0.48f), new Vector3(0.67f, 0.50f, 0.48f), new Vector3(0.5f, 0.68f, 0.48f) },
+            new[] { new Vector3(0.30f, 0.46f, 0.44f), new Vector3(0.70f, 0.46f, 0.44f), new Vector3(0.40f, 0.68f, 0.44f), new Vector3(0.62f, 0.70f, 0.44f) },
+            new[] { new Vector3(0.28f, 0.44f, 0.42f), new Vector3(0.72f, 0.44f, 0.42f), new Vector3(0.36f, 0.66f, 0.42f), new Vector3(0.64f, 0.66f, 0.42f), new Vector3(0.5f, 0.56f, 0.5f) },
+        };
+
+        private void AddRewardLook(RectTransform piece, Image body, Sprite sprite, ItemRef item)
+        {
+            if (body != null) body.color = new Color(1f, 1f, 1f, 0f); // 판정은 남기고 그림만 숨긴다
+            var layout = RewardStackLayout[Mathf.Clamp(item.Tier, 1, RewardStackLayout.Length) - 1];
+            var stack = new GameObject(RewardStackName, typeof(RectTransform)).GetComponent<RectTransform>();
+            stack.SetParent(piece, false);
+            stack.anchorMin = Vector2.zero;
+            stack.anchorMax = Vector2.one;
+            stack.offsetMin = stack.offsetMax = Vector2.zero;
+            foreach (var c in layout)
+            {
+                var rt = new GameObject("Coin", typeof(RectTransform)).GetComponent<RectTransform>();
+                rt.SetParent(stack, false);
+                float h = c.z * 0.5f;
+                rt.anchorMin = new Vector2(c.x - h, c.y - h);
+                rt.anchorMax = new Vector2(c.x + h, c.y + h);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                var img = CmtImage.CreateIconImage(rt, sprite, Color.white);
+                img.raycastTarget = false;
+            }
+            var label = CreatePieceLabel(piece, BoardRewards.Label(item));
+            label.gameObject.name = RewardValueName;
+            var lrt = label.rectTransform;
+            lrt.anchorMin = new Vector2(0.08f, -0.02f);
+            lrt.anchorMax = new Vector2(0.92f, 0.3f);
+            lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+            label.color = Color.white;
+            label.fontStyle = FontStyles.Bold;
+            label.outlineWidth = 0.28f;
+            label.outlineColor = new Color32(92, 56, 24, 255);
+        }
+
+        /// <summary>조각 오른쪽 위 작은 배지 (기울기 연출에 같이 기울지 않게 조각 크기의 40%).</summary>
+        private static void AddCornerBadge(RectTransform piece, string name, Sprite sprite)
+        {
+            var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(piece, false);
+            rt.anchorMin = new Vector2(0.58f, 0.58f);
+            rt.anchorMax = new Vector2(1.02f, 1.02f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var icon = CmtImage.CreateIconImage(rt, sprite, Color.white);
+            icon.raycastTarget = false;
+        }
 
         /// <summary>
         /// 12-10 4-6c: 조각 전용 그림이 오기 전, 생산기 그림을 "조각"처럼 보이게 — 살짝 기울이고 조금 비친다.
