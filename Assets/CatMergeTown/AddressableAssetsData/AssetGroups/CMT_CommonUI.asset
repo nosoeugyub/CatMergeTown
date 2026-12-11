@@ -24,6 +24,34 @@ MonoBehaviour:
     - ui
     - badge
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df814f3f9238487695ebd038988a00da
+    m_Address: ui_badge_blank
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc9692781ce2459188d12ea5613a2e7f
+    m_Address: ui_badge_check
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 01386f357fb34a829699fe3d1fc3288d
+    m_Address: ui_badge_gear
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 55f6017cdcd3478c8744fe2536a395ea
+    m_Address: ui_badge_plus
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dcab060ea82417446ada25baf5b0ef23
     m_Address: ui_badge_lock
     m_ReadOnly: 0

@@ -35,6 +35,14 @@ namespace CatMergeTown.Board
         public static Sprite Hammer() => _hammer != null ? _hammer : (_hammer = Load(HammerName)) ?? CodeHammer(); // 못 찾으면 기억하지 않고 다음에 다시 찾는다
         public static Sprite Puzzle() => _puzzle != null ? _puzzle : (_puzzle = Load(PuzzleName)) ?? CodePuzzle(); // 못 찾으면 기억하지 않고 다음에 다시 찾는다
 
+        // 12-11 아트 폴리싱 2차: 버튼 배지 (Tools/ArtSpec/make_ui_badges_1211.py). 못 찾으면 null → 부르는 쪽이 예전 모양을 쓴다.
+        public const string GearName = "ui_badge_gear", PlusName = "ui_badge_plus", CheckName = "ui_badge_check", BlankName = "ui_badge_blank";
+        private static Sprite _gear, _plus, _check, _blank;
+        public static Sprite Gear() => _gear != null ? _gear : (_gear = Load(GearName));
+        public static Sprite Plus() => _plus != null ? _plus : (_plus = Load(PlusName));
+        public static Sprite Check() => _check != null ? _check : (_check = Load(CheckName));
+        public static Sprite Blank() => _blank != null ? _blank : (_blank = Load(BlankName));
+
         public static Sprite CodeLock() => _codeLock != null ? _codeLock : _codeLock = Draw("cmt_badge_lock", DrawLock);
         public static Sprite CodeHammer() => _codeHammer != null ? _codeHammer : _codeHammer = Draw("cmt_badge_hammer", DrawHammer);
         public static Sprite CodePuzzle() => _codePuzzle != null ? _codePuzzle : _codePuzzle = Draw("cmt_badge_puzzle", DrawPuzzle);

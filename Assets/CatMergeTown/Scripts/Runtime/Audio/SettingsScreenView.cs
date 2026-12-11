@@ -158,8 +158,18 @@ namespace CatMergeTown.Audio
             canvas.sortingOrder = sortingOrder;
             _root.gameObject.AddComponent<GraphicRaycaster>();
 
-            OpenButton = AdUi.Button("SettingsButton", _root, openButtonMin, openButtonMax, buttonSprite,
-                new Color(1f, 0.85f, 0.5f), openLabel, 28, Open, out _); // 12-10 첫 화면 정리: 작게
+            var gear = CatMergeTown.Board.BoardBadgeIcons.Gear();
+            if (gear != null)
+            {
+                // 12-11 아트 A07: 민트 젤리 + "설정" 글자 → 톱니 원 배지 (배지 화풍). 칸 높이를 너비만큼 키우고 원 비율 유지
+                float cy = (openButtonMin.y + openButtonMax.y) * 0.5f, half = (openButtonMax.x - openButtonMin.x) * 0.5f * 1080f / 2400f;
+                OpenButton = AdUi.Button("SettingsButton", _root, new Vector2(openButtonMin.x, cy - half), new Vector2(openButtonMax.x, cy + half), gear,
+                    Color.white, "", 28, Open, out _);
+                ((Image)OpenButton.targetGraphic).preserveAspect = true;
+            }
+            else
+                OpenButton = AdUi.Button("SettingsButton", _root, openButtonMin, openButtonMax, buttonSprite,
+                    new Color(1f, 0.85f, 0.5f), openLabel, 28, Open, out _); // 12-10 첫 화면 정리: 작게
 
             _panel = AdUi.Stretch("SettingsPanel", _root);
             var dim = CmtImage.CreateSolidImage(_panel, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기

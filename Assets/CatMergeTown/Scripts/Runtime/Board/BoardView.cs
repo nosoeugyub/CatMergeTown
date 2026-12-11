@@ -32,7 +32,8 @@ namespace CatMergeTown.Board
         [SerializeField] private Color lockedCellColor = new Color(0.45f, 0.36f, 0.27f);
         [SerializeField] private Color sealedCellColor = new Color(0.58f, 0.5f, 0.42f);
         [Tooltip("12-10 구역 잠금 칸 색 (섬 홈 건물을 고치면 열림). 공통 '공사 중' 덮개 그림이 생기기 전 임시")]
-        [SerializeField] private Color zoneCellColor = new Color(0.36f, 0.33f, 0.31f);
+        // 12-11 아트: 짙은 회색 칸이 보드에서 혼자 무거웠다 → 보드 칸보다 한 단계 어두운 따뜻한 모래색 (망치 배지가 '공사 중' 뜻)
+        [SerializeField] private Color zoneCellColor = new Color(0.70f, 0.62f, 0.52f);
         /// <summary>12-09 짙은 안개 칸 (마을 10): 덮개 그림·잠긴 칸 색을 이만큼 더 어둡게 (옆 머지 한 번이면 보통 잠긴 칸 색으로 돌아온다).</summary>
         [SerializeField] private Color thickFogTint = new Color(0.62f, 0.6f, 0.66f);
         public const string ThickObjectName = "Thick";
@@ -52,7 +53,7 @@ namespace CatMergeTown.Board
         public static readonly Color FogHintTint = new Color(0.12f, 0.1f, 0.14f, 0.45f);
 
         /// <summary>구역 칸 속 아이템은 덮개 위에 제 색으로 반쯤 비쳐 보인다 (12-11 5-5, 안개 칸은 검은 실루엣).</summary>
-        public static readonly Color ZoneHintTint = new Color(1f, 1f, 1f, 0.55f);
+        public static readonly Color ZoneHintTint = new Color(1f, 1f, 1f, 0.42f); // 12-11: 0.55 는 거의 진하게 보였다 → "비쳐 보이게"
 
         /// <summary>
         /// 마을별 잠긴 칸 덮개 그림 주소 (12-05 레벨 시트): Art/Backgrounds/cover_board_village01_seal·_fog.

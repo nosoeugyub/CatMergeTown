@@ -127,7 +127,9 @@ namespace CatMergeTown.Hud
         {
             badge.Root.gameObject.SetActive(hasService);
             if (!hasService) return;
-            badge.Background.color = status.IsLocked ? lockedBadgeColor : status.IsCoolingDown ? cooldownBadgeColor : badgeColor;
+            // 12-11 아트 A20·규칙 4·7: 평소엔 회색 반투명 띠 없이 외곽선 숫자만 (쿨타임·잠김만 띠로 상태를 보인다)
+            // 12-11 아트 A21: 잠김은 아래 띠 대신 칸 전체 덮개 + 가운데 자물쇠 배지
+            badge.Background.color = status.IsLocked ? Color.clear : status.IsCoolingDown ? cooldownBadgeColor : Color.clear;
             if (badge.LockDim != null) badge.LockDim.gameObject.SetActive(status.IsLocked); // 12-05: 잠긴 생산기는 어둡게
             badge.Clock.gameObject.SetActive(status.ShowClock);
             var lrt = badge.Label.rectTransform;
@@ -146,8 +148,9 @@ namespace CatMergeTown.Hud
             badge.LevelChip.gameObject.SetActive(show);
             if (!show) return;
             int level = service.GetLevel(badge.GenId);
-            badge.LevelLabel.text = $"Lv{level}";
-            ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor : LevelChipColor;
+            bool round = CatMergeTown.Board.BoardBadgeIcons.Blank() != null && ((Image)badge.LevelChip.targetGraphic).sprite != null;
+            badge.LevelLabel.text = round ? level.ToString() : $"Lv{level}"; // 12-11 아트 A20: 원 배지 안 숫자
+            ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor : round ? Color.white : LevelChipColor;
             badge.UpgradeDot.gameObject.SetActive(service.CanUpgrade(badge.GenId));
         }
 
@@ -175,21 +178,28 @@ namespace CatMergeTown.Hud
 
             badge.Label = AdUi.Text(AdUi.Stretch("Label", root), "", 28, Color.white);
             badge.Label.fontStyle = FontStyles.Bold;
+            CmtText.SetOutline(badge.Label, new Color32(110, 70, 32, 255), 0.3f); // 12-11 UI 규칙 2: 흰 글자 + 진갈색 외곽선 (띠 없이)
             CmtText.Fit(badge.Label, TextSlots.GeneratorBadge);
 
-            var lockRt = AdUi.Rect(LockIconObjectName, root, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.98f));
+            var lockRt = AdUi.Rect(LockIconObjectName, root, new Vector2(0.28f, 0.28f / h), new Vector2(0.72f, 0.72f / h)); // 띠(아래 h) 기준 좌표 → 칸 가운데 44%
             badge.LockIcon = CmtImage.CreateIconImage(lockRt, CatMergeTown.Board.BoardBadgeIcons.Lock(), Color.white);
             badge.LockIcon.raycastTarget = false;
             lockRt.gameObject.SetActive(false);
 
             // 4차: 레벨 칩 (오른쪽 위). 칩만 눌림을 받고 나머지 생산기 칸은 그대로 탭·드래그된다
-            var chip = AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.56f, 0.74f), new Vector2(1f, 1f));
+            var blank = CatMergeTown.Board.BoardBadgeIcons.Blank();
+            // 12-11 아트 A20: "Lv1" 맨 글자 칩 → 크림 원 배지 + 숫자 (없으면 예전 단색 칩)
+            var chip = blank != null
+                ? AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.68f, 0.68f), new Vector2(1.02f, 1.02f))
+                : AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.56f, 0.74f), new Vector2(1f, 1f));
             chip.SetAsLastSibling();
-            var chipBg = CmtImage.CreateSolidImage(chip, LevelChipColor); // 레벨 칩 바탕 (임시 단색)
+            Image chipBg;
+            if (blank != null) chipBg = CmtImage.CreateIconImage(chip, blank, Color.white); // Simple + Preserve
+            else chipBg = CmtImage.CreateSolidImage(chip, LevelChipColor); // 레벨 칩 바탕 (임시 단색)
             badge.LevelChip = chip.gameObject.AddComponent<Button>();
             badge.LevelChip.targetGraphic = chipBg;
             badge.LevelChip.onClick.AddListener(() => ClickLevelChip(badge.GenId));
-            badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), "Lv1", 24, new Color(0.3f, 0.17f, 0.08f));
+            badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), blank != null ? "1" : "Lv1", blank != null ? 30 : 24, new Color(0.3f, 0.17f, 0.08f));
             badge.LevelLabel.fontStyle = FontStyles.Bold;
             badge.LevelLabel.raycastTarget = false;
             var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(0.82f, 0.62f), new Vector2(1.05f, 1.08f));

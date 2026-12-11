@@ -266,6 +266,10 @@ namespace CatMergeTown.Lobby
         /// <summary>
         /// 화면 가장자리 말풍선의 이름표를 안쪽으로 미는 거리 (가로, 화면 가운데 = 0). 말풍선이 화면 밖이면 0.
         /// </summary>
+        /// <summary>크림 바탕용 제목 색 (흰 글자용 하늘색·금색 → 같은 뜻의 진한 색).</summary>
+        public static string OnCream(string title) =>
+            title?.Replace("#8FE3FF", "#1F7FA8").Replace("#FFD54A", "#B87800");
+
         public static float TitleShift(float x, float halfTitle, float halfScreen, float margin = 12f)
         {
             float limit = halfScreen - margin - halfTitle;
@@ -314,12 +318,14 @@ namespace CatMergeTown.Lobby
                 titleRt.pivot = new Vector2(0.5f, 1f);
                 titleRt.anchoredPosition = new Vector2(0f, -22f); // 알약 아래
                 // 12-11 PD: 제목 띠(반투명 어두운 바)는 빈 바처럼 보였다 → 띠 없이 흰 글자 + 진갈색 외곽선 (제목은 유지)
-                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), t.DisplayTitle, 22, Color.white);
+                // 12-11 아트 A08·규칙 4: 잔디 위 흰 글자가 안 읽힘 → 알약과 같은 불투명 크림 바탕 + 진갈색 26pt
+                CmtImage.CreateSlicedImage(titleRt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 1f)).raycastTarget = false;
+                var title = AdUi.Text(AdUi.Stretch("Text", titleRt), OnCream(t.DisplayTitle), 24, new Color(0.3f, 0.2f, 0.12f));
                 title.fontStyle = FontStyles.Bold;
                 title.raycastTarget = false;
-                CmtText.SetOutline(title, new Color(0.35f, 0.2f, 0.1f), 0.28f);
-                float tw = Mathf.Min(title.preferredWidth, 280f) + 28f;
-                titleRt.sizeDelta = new Vector2(tw, 34f);
+                title.margin = new Vector4(14f, 2f, 14f, 2f);
+                float tw = Mathf.Min(title.preferredWidth, 320f) + 8f;
+                titleRt.sizeDelta = new Vector2(tw, 48f);
                 _titles.Add((titleRt, tw * 0.5f));
                 _taskVillage[t] = vid;
                 // 12-06: 고칠 수 있으면(복구하기) 오른쪽 위 빨간 점
@@ -405,7 +411,7 @@ namespace CatMergeTown.Lobby
         }
 
         public const string GoalButtonName = "GoalButton";
-        public const float GoalButtonSize = 150f;
+        public const float GoalButtonSize = 170f; // 12-11 아트 A12: [머지] 와 같은 크기
 
         /// <summary>섬 홈 [목표로] 버튼 (왼쪽 아래).</summary>
         public Button GoalButton { get; private set; }
@@ -568,7 +574,7 @@ namespace CatMergeTown.Lobby
         // ───────── [머지]·골드 ─────────
 
         /// <summary>섬 홈 [머지] 아이콘 버튼 한 변 (캔버스 단위, 보드 하단 아이콘 버튼보다 조금 크다).</summary>
-        public const float MergeIconSize = 190f;
+        public const float MergeIconSize = 170f; // 12-11 아트 A12: [목표로] 와 같은 크기
         private Image _mergeIcon;
 
         /// <summary>[머지] 아이콘 = 지금 마을의 첫 생산기 그림 (마을 1 밀 바구니, 마을 2 과일 바구니).</summary>
@@ -584,6 +590,14 @@ namespace CatMergeTown.Lobby
             MergeIconGenerator = gen;
             CmtImage.ApplyIcon(_mergeIcon, gen != null ? db.Icons?.GetGeneratorIcon(gen) : null, new Color(1f, 0.8f, 0.3f));
             if (MergeButton != null && !MergeButton.interactable && _mergeIcon.sprite != null) _mergeIcon.color = DimmedIconColor;
+        }
+
+        /// <summary>홈 하단 버튼 아래 글자 (12-11 아트 A12: 두 버튼 같은 모양 — 크림 틀 위 진갈색 28pt, 규칙 4).</summary>
+        private static void BottomLabel(RectTransform button, string text)
+        {
+            var label = AdUi.Text(AdUi.Rect("Label", button, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.3f)), text, 28, new Color(0.3f, 0.17f, 0.08f));
+            label.fontStyle = FontStyles.Bold;
+            label.raycastTarget = false;
         }
 
         private void BuildFixedUi(RectTransform root)
@@ -612,8 +626,10 @@ namespace CatMergeTown.Lobby
             MergeButton.targetGraphic = frame;
             MergeButton.onClick.AddListener(() => _lobby.OpenMerge());
             // 12-05: "머지" 글자 없이 생산기 그림만 (성엽님 폴리싱 요청)
-            _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f)));
+            // 12-11 아트 A12: 두 버튼 모두 [그림 + 짧은 외곽선 글자] — [머지] 는 "보드" 로 가는 뜻이 보이게
+            _mergeIcon = CmtImage.CreateIconImage(AdUi.Rect("Icon", mrt, new Vector2(0.16f, 0.3f), new Vector2(0.84f, 0.94f)));
             _mergeIcon.raycastTarget = false;
+            BottomLabel(mrt, "보드");
 
             // 12-08 피드백: [목표로] = 왼쪽 아래. 누르면 다음에 고칠 건물(없으면 지금 마을)로 지도가 쭉 끌려간다.
             var grt = AdUi.Rect(GoalButtonName, _layer, new Vector2(1f - aMax.x, aMin.y), new Vector2(1f - aMax.x, aMin.y));
@@ -623,12 +639,10 @@ namespace CatMergeTown.Lobby
             GoalButton = grt.gameObject.AddComponent<Button>();
             GoalButton.targetGraphic = gframe;
             GoalButton.onClick.AddListener(() => GoToGoal());
-            var gicon = CmtImage.CreateIconImage(AdUi.Rect("Icon", grt, new Vector2(0.2f, 0.32f), new Vector2(0.8f, 0.92f)),
+            var gicon = CmtImage.CreateIconImage(AdUi.Rect("Icon", grt, new Vector2(0.16f, 0.3f), new Vector2(0.84f, 0.94f)),
                 l != null ? l.pinOpen : null, new Color(1f, 0.8f, 0.3f));
             gicon.raycastTarget = false;
-            var glabel = AdUi.Text(AdUi.Rect("Label", grt, new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.34f)), "목표로", 26, new Color(0.3f, 0.17f, 0.08f));
-            glabel.fontStyle = FontStyles.Bold;
-            glabel.raycastTarget = false;
+            BottomLabel(grt, "목표로");
             _layer.SetAsLastSibling();
             OnGold(0);
             ApplyInputLock();

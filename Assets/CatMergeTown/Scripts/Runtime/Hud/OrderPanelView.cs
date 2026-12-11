@@ -36,6 +36,8 @@ namespace CatMergeTown.Hud
         [SerializeField] private string deliverLabel = "납품";
         [SerializeField] private string checkLabel = "✓";
 
+        private static Sprite CheckBadge => CatMergeTown.Board.BoardBadgeIcons.Check();
+
         /// <summary>카드 1장의 UI.</summary>
         public sealed class Card
         {
@@ -226,7 +228,8 @@ namespace CatMergeTown.Hud
                         if (TakeAutoHint(data.OrderNo, slot.Item)) ShowRecipeHint(slot); // 12-11: 특제품 주문이 처음 뜨면 재료를 한 번 보여 준다
                     }
                 }
-                AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, checkColor);
+                if (CheckBadge != null) card.DeliverButton.interactable = data.CanDeliver; // 12-11 아트 A19: 초록 체크 배지 (다 모였을 때만 보임)
+                else AdUi.SetEnabled(card.DeliverButton, data.CanDeliver, deliverSprite, disabledSprite, checkColor);
                 card.DeliverButton.transform.parent.gameObject.SetActive(data.CanDeliver); // 가십하버처럼 다 모였을 때만 ✓
                 card.RewardText.text = HudFormat.OrderReward(data.Gold, data.Energy);
                 ApplyPortrait(card, _npcPortrait?.Invoke(data.NpcId, data.CanDeliver));
@@ -419,8 +422,11 @@ namespace CatMergeTown.Hud
                 var btnRt = AdUi.Rect("DeliverSlot", rt, new Vector2(0.78f, 0f), new Vector2(0.78f, 0f));
                 btnRt.sizeDelta = new Vector2(96f, 96f);
                 btnRt.anchoredPosition = new Vector2(34f, PlateBottom + 48f);
+                // 12-11 아트 A19: 분홍 젤리 + 체크(분홍은 '취소'로 읽힘) → 초록 체크 배지 (없으면 예전 젤리)
+                var check = CheckBadge;
                 card.DeliverButton = AdUi.Button("DeliverButton", btnRt, Vector2.zero, Vector2.one,
-                    deliverSprite, checkColor, checkLabel, 48, null, out var deliverText);
+                    check != null ? check : deliverSprite, check != null ? Color.white : checkColor, check != null ? "" : checkLabel, 48, null, out var deliverText);
+                if (check != null) ((Image)card.DeliverButton.targetGraphic).preserveAspect = true;
                 deliverText.fontStyle = FontStyles.Bold;
                 deliverText.color = Color.white;
                 int captured = i;

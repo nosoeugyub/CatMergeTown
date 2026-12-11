@@ -26,6 +26,7 @@ namespace CatMergeTown.Ads
         private TMP_Text _value;
         private TMP_Text _timer;
         private Button _adButton;
+        private bool _plusBadge;
 
         public AdPopupController Popups
         {
@@ -62,7 +63,8 @@ namespace CatMergeTown.Ads
                 _timer.text = Hud.HudFormat.EnergyTimer(energy); // 상한 이상이면 표시하지 않음 (M4 일시정지)
             }
             bool can = popups != null && energy != null && popups.CanWatch(AdType.EnergyRefill);
-            AdUi.SetEnabled(_adButton, can, adButtonSprite, disabledButtonSprite, AdFallback);
+            if (_plusBadge) { _adButton.interactable = can; _adButton.targetGraphic.color = can ? Color.white : new Color(0.62f, 0.62f, 0.62f); }
+            else AdUi.SetEnabled(_adButton, can, adButtonSprite, disabledButtonSprite, AdFallback);
         }
 
         private void OnAdButton()
@@ -86,8 +88,13 @@ namespace CatMergeTown.Ads
             CmtText.Fit(_value, TextSlots.HudEnergy); // "35/35" 가 칸에 들어가게 줄어든다
             _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.48f, 0f), new Vector2(0.76f, 1f)), "", 32,
                 new Color(0.3f, 0.3f, 0.3f));
-            _adButton = AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f),
-                adButtonSprite, AdFallback, "+", 44, OnAdButton, out _);
+            // 12-11 아트 A06: 분홍 젤리 + 가는 '+' → 초록 원 배지 + 굵은 흰 '+', 막대 오른쪽 끝에 걸친다
+            var plus = CatMergeTown.Board.BoardBadgeIcons.Plus();
+            _plusBadge = plus != null;
+            _adButton = _plusBadge
+                ? AdUi.Button("AdButton", root, new Vector2(0.78f, -0.12f), new Vector2(1.04f, 1.12f), plus, AdFallback, "", 44, OnAdButton, out _)
+                : AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f), adButtonSprite, AdFallback, "+", 44, OnAdButton, out _);
+            if (_plusBadge) ((Image)_adButton.targetGraphic).preserveAspect = true;
         }
     }
 }
