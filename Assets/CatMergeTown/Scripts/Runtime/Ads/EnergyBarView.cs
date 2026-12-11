@@ -58,7 +58,7 @@ namespace CatMergeTown.Ads
             }
             else
             {
-                _value.text = energy.Current.ToString();
+                _value.text = Hud.HudFormat.EnergyCount(energy); // 12-11 "현재/상한" (상한을 넘으면 초록, 회복 멈춤)
                 _timer.text = Hud.HudFormat.EnergyTimer(energy); // 상한 이상이면 표시하지 않음 (M4 일시정지)
             }
             bool can = popups != null && energy != null && popups.CanWatch(AdType.EnergyRefill);
@@ -82,6 +82,8 @@ namespace CatMergeTown.Ads
 
             _value = AdUi.Text(AdUi.Rect("Value", root, new Vector2(0.24f, 0f), new Vector2(0.48f, 1f)), "-", 44, Color.black);
             _value.fontStyle = FontStyles.Bold;
+            _value.richText = true;
+            CmtText.Fit(_value, TextSlots.HudEnergy); // "35/35" 가 칸에 들어가게 줄어든다
             _timer = AdUi.Text(AdUi.Rect("Timer", root, new Vector2(0.48f, 0f), new Vector2(0.76f, 1f)), "", 32,
                 new Color(0.3f, 0.3f, 0.3f));
             _adButton = AdUi.Button("AdButton", root, new Vector2(0.77f, 0.1f), new Vector2(0.98f, 0.9f),

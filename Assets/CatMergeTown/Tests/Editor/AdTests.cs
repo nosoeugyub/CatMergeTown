@@ -32,6 +32,7 @@ namespace CatMergeTown.Tests
         private const string ToolBox = "tool_box";
 
         private GameConfig _config;
+        private FakeClock _clock;
         private TimeScaleConfig _timeConfig;
         private GameTimeService _time;
         private GameDatabase _db;
@@ -53,7 +54,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _timeConfig = ScriptableObject.CreateInstance<TimeScaleConfig>();
-            _time = new GameTimeService(_timeConfig, false, new FakeClock(), new MemoryTimeStateStore());
+            _time = new GameTimeService(_timeConfig, false, _clock = new FakeClock(), new MemoryTimeStateStore());
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
@@ -359,7 +360,7 @@ namespace CatMergeTown.Tests
         {
             var popups = NewPopups();
             var bar = NewEnergyBar(popups);
-            Assert.AreEqual(_energy.Current.ToString(), bar.ValueText.text);
+            Assert.AreEqual(CatMergeTown.Hud.HudFormat.EnergyCount(_energy), bar.ValueText.text);
             Assert.IsTrue(bar.AdButton.interactable);
 
             int before = _energy.Current;
@@ -372,7 +373,30 @@ namespace CatMergeTown.Tests
             WatchToEnd();
             Assert.AreEqual(before + 5, _energy.Current);
             bar.Refresh();
-            Assert.AreEqual((before + 5).ToString(), bar.ValueText.text);
+            Assert.AreEqual(CatMergeTown.Hud.HudFormat.EnergyCount(_energy), bar.ValueText.text);
+        }
+
+        [Test]
+        public void EnergyBar_ShowsCurrentOverMax_AndRegenStopsAboveMax()
+        {
+            // 12-11: "현재/상한". 에너지 아이템으로 상한을 넘어도 그대로 오르고, 넘어 있는 동안 회복 시간이 돌지 않는다.
+            var popups = NewPopups();
+            var bar = NewEnergyBar(popups);
+            SetEnergy(_config.energyMax - 1);
+            bar.Refresh();
+            Assert.AreEqual($"{_config.energyMax - 1}/{_config.energyMax}", bar.ValueText.text);
+            Assert.IsNotEmpty(bar.TimerText.text, "상한 아래면 다음 회복 시간");
+
+            _energy.Grant(6); // 에너지 조각
+            bar.Refresh();
+            int over = _config.energyMax + 5;
+            Assert.AreEqual(over, _energy.Current, "상한을 넘어 오른다");
+            Assert.AreEqual($"<color={CatMergeTown.Hud.HudFormat.EnergyOverMaxColor}>{over}</color>/{_config.energyMax}", bar.ValueText.text);
+            Assert.IsEmpty(bar.TimerText.text, "넘어 있으면 회복 시간 표시 없음");
+
+            _clock.UtcNowSeconds += _config.energyRegenSec * 10d;
+            _energy.Refresh();
+            Assert.AreEqual(over, _energy.Current, "넘어 있는 동안 회복이 돌지 않는다");
         }
 
         // ───────── 완료 기준 3: 쿨타임 광고 → 그 생산기만 즉시 가득 ─────────

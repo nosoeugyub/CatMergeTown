@@ -22,6 +22,17 @@ namespace CatMergeTown.Hud
             return Time(energy.SecondsUntilNextRegen);
         }
 
+        /// <summary>에너지 숫자 "현재/상한" (12-11). 아이템·보상으로 상한을 넘으면 현재 값을 초록으로 — 그동안 자연 회복은 멈춘다.</summary>
+        public static string EnergyCount(EnergyService energy)
+        {
+            if (energy == null) return "-";
+            int cur = Math.Max(0, energy.Current);
+            string c = cur > energy.Max ? $"<color={EnergyOverMaxColor}>{cur}</color>" : cur.ToString();
+            return $"{c}/{energy.Max}";
+        }
+
+        public const string EnergyOverMaxColor = "#2E9E3E";
+
         public static string Gold(int amount) => Math.Max(0, amount).ToString();
 
         /// <summary>요구 수량 표기 "보드 개수/요구 개수" (보드 개수는 요구 개수에서 자른다).</summary>
