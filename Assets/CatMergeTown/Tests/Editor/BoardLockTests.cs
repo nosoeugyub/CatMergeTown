@@ -213,21 +213,23 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("를", KoreanJosa.EulReul("빵집 모카네"), "받침 없음 → 를");
         }
 
-        // ───────── 12-05 레벨 시트: 마을별 덮개·칸 색·열림 효과 ─────────
+        // ───────── 12-12: 보드는 마을이 바뀌어도 똑같다 ─────────
 
-        [TestCase("V01", "01", "dust", 0)]
-        [TestCase("V02", "02", "leaves", 2)]
-        public void Village_HasThemedCoversColorsAndUnlockFx(string village, string digits, string fx, int colors)
+        [Test]
+        public void Board_LooksSame_InEveryVillage()
         {
-            var row = _db.GetVillage(village);
-            Assert.AreEqual(fx, row.UnlockFx);
-            Assert.AreEqual(colors, row.CellColors.Count, "칸 2색 (비면 기본 베이지)");
             foreach (bool sealedCell in new[] { true, false })
             {
-                string key = BoardView.CoverKey(village, sealedCell);
-                Assert.AreEqual($"cover_board_village{digits}_{(sealedCell ? "seal" : "fog")}", key);
+                string key = BoardView.CoverKey(sealedCell);
                 Assert.IsTrue(File.Exists(Path.Combine(Application.dataPath, "CatMergeTown", "Art", "Backgrounds", key + ".png")), key + " 그림");
             }
+            foreach (var dir in new[] { "Tables", "Drafts" })
+                foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "CatMergeTown", "Data", dir), "villages.csv", SearchOption.AllDirectories))
+                {
+                    string header = File.ReadLines(file).First();
+                    foreach (var column in new[] { "cell_colors", "unlock_fx", "thick_fog", "preview_fog", "seal_keys", "board_gens" })
+                        StringAssert.DoesNotContain(column, header, file + ": 마을별 보드 모양·배치 열은 없다");
+                }
         }
 
         // ───────── 12-05 생산기 배치 레벨디자인 ─────────

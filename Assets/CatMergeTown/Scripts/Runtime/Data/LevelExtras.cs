@@ -250,7 +250,7 @@ namespace CatMergeTown.Data
         public static bool ChainProducibleAfter(GameDatabase db, VillageRow v, string chainId, int afterOrder)
         {
             var gens = new HashSet<string>(db.StartBoard.StartGenerators);
-            // 12-08 A안: 앞 마을에서 생긴 생산기도 보드에 남는다. board_gens 가 있으면 그 목록만 남고 나머지는 하우징으로 간다.
+            // 보드는 게임 전체 1개 — 앞 마을에서 생긴 생산기도 보드에 남는다.
             foreach (var prev in db.Villages)
             {
                 if (prev.VillageId == v.VillageId) break;
@@ -258,7 +258,6 @@ namespace CatMergeTown.Data
                     if (!string.IsNullOrEmpty(o.UnlockGen)) gens.Add(o.UnlockGen);
                 if (db.Homes != null) gens.UnionWith(db.Homes.AllHouseGenerators(prev.VillageId));
             }
-            if (v.BoardGens != null && v.BoardGens.Count > 0) gens.IntersectWith(v.BoardGens);
             foreach (var o in db.GetOrders(v.VillageId))
                 if (o.OrderNo <= afterOrder && !string.IsNullOrEmpty(o.UnlockGen)) gens.Add(o.UnlockGen);
             // 12-04: 집 건물을 고치면 생기는 생산기 (homes.csv). 미션·드롭은 그 집을 고치기 전엔 진행할 수 없다.

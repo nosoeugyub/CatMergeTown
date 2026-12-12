@@ -56,14 +56,10 @@ namespace CatMergeTown.Board
         public static readonly Color ZoneHintTint = new Color(1f, 1f, 1f, 0.42f); // 12-11: 0.55 는 거의 진하게 보였다 → "비쳐 보이게"
 
         /// <summary>
-        /// 마을별 잠긴 칸 덮개 그림 주소 (12-05 레벨 시트): Art/Backgrounds/cover_board_village01_seal·_fog.
+        /// 잠긴 칸 덮개 그림 주소. 보드는 게임 전체에 1개라 마을이 바뀌어도 같은 덮개를 쓴다 (12-12 마을별 덮개 삭제).
         /// 회색 아이템 칸 = seal (가운데가 비어 회색 아이템을 얹는다), 안개 칸 = fog. 그림이 없으면 단색 + "잠김".
         /// </summary>
-        public static string CoverKey(string villageId, bool sealedCell)
-        {
-            string digits = villageId != null && villageId.Length > 1 && villageId[0] == 'V' ? villageId.Substring(1) : villageId;
-            return int.TryParse(digits, out int n) ? $"cover_board_village{n:00}_{(sealedCell ? "seal" : "fog")}" : null;
-        }
+        public static string CoverKey(bool sealedCell) => sealedCell ? "cover_board_village01_seal" : "cover_board_village01_fog";
 
         /// <summary>덮개 그림 찾기 (테스트가 바꿔 끼운다). 기본 = 미리 불러온 Addressables.</summary>
         public System.Func<string, Sprite> CoverLookup = key => string.IsNullOrEmpty(key) ? null : CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(key);
@@ -71,17 +67,10 @@ namespace CatMergeTown.Board
         /// <summary>잠긴 칸이 열렸다 (모델 CellUnlocked 를 그대로 알린다, 열림 효과용).</summary>
         public event System.Action<Vector2Int> CellUnlocked;
 
-        private Sprite Cover(bool sealedCell) => CoverLookup?.Invoke(CoverKey(villageId, sealedCell));
+        private Sprite Cover(bool sealedCell) => CoverLookup?.Invoke(CoverKey(sealedCell));
 
-        /// <summary>이 마을의 바둑판 칸 색 (villages.csv cell_colors, 없으면 기본 베이지).</summary>
-        public Color CellColor(Vector2Int cell)
-        {
-            var row = Database?.GetVillage(villageId);
-            bool a = (cell.x + cell.y) % 2 == 0;
-            if (row != null && row.CellColors.Count >= 2 &&
-                ColorUtility.TryParseHtmlString(row.CellColors[a ? 0 : 1], out var c)) return c;
-            return a ? cellColorA : cellColorB;
-        }
+        /// <summary>바둑판 칸 색. 마을과 상관없이 같다 (12-12 마을별 칸 색 삭제).</summary>
+        public Color CellColor(Vector2Int cell) => (cell.x + cell.y) % 2 == 0 ? cellColorA : cellColorB;
 
         private void OnModelCellUnlocked(Vector2Int cell)
         {

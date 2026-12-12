@@ -185,23 +185,6 @@ namespace CatMergeTown.Data
                     if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
                         Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
                 }
-
-                // 12-10 4-8 다음 마을 체인 예고: 체인이 불러와져 있으면 그 단계가 있어야 한다 (다음 마을 표가 아직 없으면 넘어감)
-                var previewSeen = new HashSet<Vector2Int>();
-                foreach (var p in v.PreviewFog)
-                {
-                    if (db.HasChain(p.Item.ChainId) && !db.HasItem(p.Item))
-                        Err(issues, T, v.Line, "preview_fog", $"아이템 '{p.Item.ChainId}:{p.Item.Tier}' 가 items.csv 에 없다");
-                    if (!previewSeen.Add(new Vector2Int(p.X, p.Y))) Err(issues, T, v.Line, "preview_fog", $"({p.X},{p.Y}) 이 두 번 나온다");
-                }
-
-                // 12-11 5-6 마을 회색 칸: 열쇠 아이템이 있어야 하고, 열면 한 단계 위가 나오니 최고 단계는 안 된다
-                foreach (var k in v.SealKeys)
-                {
-                    if (!db.HasChain(k.Item.ChainId)) continue; // 그 마을 표가 아직 없음
-                    if (!db.HasItem(k.Item)) Err(issues, T, v.Line, "seal_keys", $"아이템 '{k.Item.ChainId}:{k.Item.Tier}' 가 items.csv 에 없다");
-                    else if (k.Item.Tier >= db.GetMaxTier(k.Item.ChainId)) Err(issues, T, v.Line, "seal_keys", $"'{k.Item.ChainId}:{k.Item.Tier}' 는 최고 단계라 열 수 없다");
-                }
             }
         }
 

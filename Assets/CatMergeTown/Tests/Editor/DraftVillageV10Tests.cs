@@ -83,7 +83,6 @@ namespace CatMergeTown.Tests
             var village = _db.GetVillage(Village);
             Assert.IsNotNull(village);
             Assert.AreEqual("V10", _db.Villages.Last().VillageId, "마을 9 다음");
-            CollectionAssert.AreEquivalent(new[] { "cacao_basket", "snow_box" }, village.BoardGens, "새 체인 L + 앞 체인 J 재사용 (12-11 K 뺌)");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
             Assert.AreEqual(5, orders.SelectMany(o => o.Req).Where(r => r.Item.ChainId != "R").Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 (특제품 R 의 단계는 번호라 빼고 센다)");
@@ -100,8 +99,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(133, unlock.Cost, "곡선 표: 해금 건물 95골드 × 1.4 (12-11 D1 = 10마을 6~7일)");
-            Assert.AreEqual(3, village.ThickFog.Count, "새 기믹: 짙은 안개 칸 3개 (4개면 초보 봇이 보드가 막힌다) (마을에 처음 들어갈 때 깐다)");
+            Assert.AreEqual(140, unlock.Cost, "12-13 생산기가 보드에 다 남는 상태로 다시 맞춘 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -125,11 +123,9 @@ namespace CatMergeTown.Tests
                     var v10 = run.Villages.SingleOrDefault(v => v.VillageId == Village);
                     Assert.IsNotNull(v10, $"{skill} 시드 {seed}: 마을 10 까지 가지 못했다 — " + string.Join(", ", run.Villages.Select(v => v.FailReason)));
                     Assert.IsTrue(v10.Completed, $"{skill} 시드 {seed} 마을 10 막힘: {v10.FailReason}");
-                    TestContext.WriteLine($"[V10 초안] {skill} 시드 {seed}: {v10.TotalGameSec / 60d:0.0}분 (대기 에너지 {v10.EnergyWaitGameSec / 60d:0.0}·쿨타임 {v10.CooldownWaitGameSec / 60d:0.0}분, 시작 에너지 {v10.StartEnergy}, 골드 {v10.GoldEarned}, 탭 {v10.SuccessfulTaps}, 업그레이드 {string.Join(" ", v10.Upgrades)}, 칸 비우기 머지 {v10.FreedByMerge}·버림 {v10.Discarded}, 이종머지 {v10.CrossMerges}, 짙은 안개 {v10.ThickFogPlaced}칸 중 {v10.ThickFogOpened}칸 열림, 납품 순서 {string.Join(",", v10.CompletionOrder)})");
+                    TestContext.WriteLine($"[V10 초안] {skill} 시드 {seed}: {v10.TotalGameSec / 60d:0.0}분 (대기 에너지 {v10.EnergyWaitGameSec / 60d:0.0}·쿨타임 {v10.CooldownWaitGameSec / 60d:0.0}분, 시작 에너지 {v10.StartEnergy}, 골드 {v10.GoldEarned}, 탭 {v10.SuccessfulTaps}, 업그레이드 {string.Join(" ", v10.Upgrades)}, 칸 비우기 머지 {v10.FreedByMerge}·버림 {v10.Discarded}, 이종머지 {v10.CrossMerges}, 납품 순서 {string.Join(",", v10.CompletionOrder)})");
                     if (skill == QaSkill.Normal) // 보통 봇은 이야기 주문을 번호 순서로 한다. 초보·고수는 손님 주문 골드로 먼저 끝낼 수 있다
                         Assert.GreaterOrEqual(v10.CrossMerges, 1, "보통 봇이 이종머지로 특제품을 만든다");
-                    if (skill == QaSkill.Normal)
-                        Assert.Greater(v10.ThickFogPlaced, 0, "짙은 안개 칸이 깔린다 (마을 10 기믹)");
                     sum += (v10.TotalGameSec - v10.EnergyWaitGameSec) / 60d; // 12-11: 에너지 대기는 나가 있는 시간 → 플레이 시간만
                 }
                 minutes[skill] = sum / Seeds;

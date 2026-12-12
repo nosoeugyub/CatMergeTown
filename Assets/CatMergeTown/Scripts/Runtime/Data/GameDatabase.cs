@@ -211,18 +211,6 @@ namespace CatMergeTown.Data
                     StageGold = ReadInt(t, r, "stage_gold", required: false),
                     StageEnergy = ReadInt(t, r, "stage_energy", required: false),
                 };
-                foreach (var token in SplitList(r.Get("cell_colors")))
-                {
-                    if (ColorUtility.TryParseHtmlString(token, out _)) v.CellColors.Add(token);
-                    else AddFormatIssue(t, r, "cell_colors", $"'{token}' 는 #RRGGBB 색이 아니다");
-                }
-                if (v.CellColors.Count == 1) AddFormatIssue(t, r, "cell_colors", "칸 색은 2개 (#RRGGBB;#RRGGBB)");
-                string fx = r.Get("unlock_fx")?.Trim();
-                if (!string.IsNullOrEmpty(fx))
-                {
-                    if (fx == VillageRow.UnlockFxDust || fx == VillageRow.UnlockFxLeaves) v.UnlockFx = fx;
-                    else AddFormatIssue(t, r, "unlock_fx", $"'{fx}' 는 dust 또는 leaves 가 아니다");
-                }
                 string tiers = r.Get("random_tiers")?.Trim();
                 if (!string.IsNullOrEmpty(tiers))
                 {
@@ -233,25 +221,6 @@ namespace CatMergeTown.Data
                         v.RandomTierMax = hi;
                     }
                     else AddFormatIssue(t, r, "random_tiers", $"'{tiers}' 는 최소-최대 단계(예: 2-4) 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("board_gens")))
-                    if (!v.BoardGens.Contains(token)) v.BoardGens.Add(token); // 생산기 존재 확인은 BuildLookups
-                foreach (var token in SplitList(r.Get("thick_fog")))
-                {
-                    var xy = token.Split(',');
-                    if (xy.Length == 2 && int.TryParse(xy[0].Trim(), out int fogX) && int.TryParse(xy[1].Trim(), out int fogY))
-                        v.ThickFog.Add(new Vector2Int(fogX, fogY));
-                    else AddFormatIssue(t, r, "thick_fog", $"'{token}' 는 x,y 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("preview_fog")))
-                {
-                    if (LockKey.TryParse(token, out var pk)) v.PreviewFog.Add(pk);
-                    else AddFormatIssue(t, r, "preview_fog", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("seal_keys")))
-                {
-                    if (LockKey.TryParse(token, out var sk)) v.SealKeys.Add(sk);
-                    else AddFormatIssue(t, r, "seal_keys", $"'{token}' 는 x,y=체인:단계 형식이 아니다");
                 }
                 foreach (var token in SplitList(r.Get("augment_thresholds")))
                 {
@@ -406,14 +375,6 @@ namespace CatMergeTown.Data
                 if (!string.IsNullOrEmpty(g.GenId) && !_generators.ContainsKey(g.GenId)) _generators.Add(g.GenId, g);
             foreach (var v in Villages)
                 if (!string.IsNullOrEmpty(v.VillageId) && !_villages.ContainsKey(v.VillageId)) _villages.Add(v.VillageId, v);
-            // 12-08 A안: board_gens 에 없는 생산기를 적으면 오류로 알리고 목록에서 뺀다
-            foreach (var v in Villages)
-                for (int k = v.BoardGens.Count - 1; k >= 0; k--)
-                {
-                    if (_generators.ContainsKey(v.BoardGens[k])) continue;
-                    LoadIssues.Add(new DataIssue(IssueSeverity.Error, VillagesTable, v.Line, "board_gens", $"생산기 '{v.BoardGens[k]}' 가 generators.csv 에 없다"));
-                    v.BoardGens.RemoveAt(k);
-                }
             foreach (var a in Augments)
                 if (!string.IsNullOrEmpty(a.AugId) && !_augments.ContainsKey(a.AugId)) _augments.Add(a.AugId, a);
         }

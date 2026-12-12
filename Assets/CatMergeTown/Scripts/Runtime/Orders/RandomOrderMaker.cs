@@ -108,7 +108,7 @@ namespace CatMergeTown.Orders
         private NpcPoolRow PickNpc(NpcOrderTable table, List<string> chains, string lastNpc, ICollection<string> busyNpcs)
         {
             var residents = table.Residents(VillageId).Where(p => IsNpcHere == null || IsNpcHere(p.NpcId)).ToList();
-            // 12-08: 손님은 좋아하는 체인의 생산기가 보드에 있을 때만 온다 (A안으로 앞 마을 생산기는 하우징에 있다)
+            // 12-08: 손님은 좋아하는 체인의 생산기가 보드에 있을 때만 온다
             var guests = table.Guests(VillageId).Where(p => p.Likes.Any(chains.Contains)).ToList();
             float guestPct = _db.Config != null ? _db.Config.randomOrderGuestPct : 25f;
             var group = guests.Count > 0 && (residents.Count == 0 || Random.RollPercent(guestPct)) ? guests : residents;

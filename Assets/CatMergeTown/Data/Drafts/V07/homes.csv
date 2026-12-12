@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V07,barn,외양간,44,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
-V07,path,눈길,31,barn,,N54,,,
-V07,stall,우유 가판,20,barn,,N55,,,
-V07,dairy,치즈 공방,70,path;stall,augment,N51,,,치즈 공방 = 증강 건물 (중반·선행 2개) + 치즈 장인 N51 이사
-V07,fence,목장 울타리,41,path,,N56,,,
-V07,parlor,아이스크림 가게,75,fence;pasture,augment,N52,,,아이스크림 가게 = 증강 건물 (후반·선행 2개) + 가게 주인 N52 이사
-V07,pasture,눈 덮인 목초지,37,dairy,,N57,,,
-V07,windmill,작은 풍차,26,fence,,,,,
-V07,sled,썰매 창고,53,pasture,,,,,
-V07,chief,목장 촌장 집,119,parlor;sled;windmill,unlock,,,,목장 촌장 집 = 가장 비싼 건물 (곡선 표 V07 해금 70) → 다음 마을 해금
+V07,barn,외양간,42,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
+V07,path,눈길,29,barn,,N54,,,
+V07,stall,우유 가판,19,barn,,N55,,,
+V07,dairy,치즈 공방,66,path;stall,augment,N51,,,치즈 공방 = 증강 건물 (중반·선행 2개) + 치즈 장인 N51 이사
+V07,fence,목장 울타리,39,path,,N56,,,
+V07,parlor,아이스크림 가게,71,fence;pasture,augment,N52,,,아이스크림 가게 = 증강 건물 (후반·선행 2개) + 가게 주인 N52 이사
+V07,pasture,눈 덮인 목초지,35,dairy,,N57,,,
+V07,windmill,작은 풍차,25,fence,,,,,
+V07,sled,썰매 창고,50,pasture,,,,,
+V07,chief,목장 촌장 집,113,parlor;sled;windmill,unlock,,,,목장 촌장 집 = 가장 비싼 건물 (곡선 표 V07 해금 70) → 다음 마을 해금

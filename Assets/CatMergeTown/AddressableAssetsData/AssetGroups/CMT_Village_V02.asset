@@ -17,22 +17,6 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: b940dd958adf5f7458710350dca07642
   m_SerializeEntries:
-  - m_GUID: 7b8a6e267044dcb4da29ab7b3c496d91
-    m_Address: bg_board_village02
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - background
-    - board_bg
-    - V02
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9b43d50bd93a4dd5917955165d825b10
-    m_Address: bg_board_village02_restored
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - background
-    - board_bg
-    - V02
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 45946813e470ccd44a270b907d2dfa65
     m_Address: "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_0_\uD30C\uC190"
     m_ReadOnly: 0
@@ -55,22 +39,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - background
     - restore
-    - V02
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5a9d112bc80de234e9966f338042cf34
-    m_Address: cover_board_village02_fog
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - background
-    - board_bg
-    - V02
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 7122f4e0c7d993c4da2efad9636996b8
-    m_Address: cover_board_village02_seal
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - background
-    - board_bg
     - V02
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0

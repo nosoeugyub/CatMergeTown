@@ -60,7 +60,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V04", t.Get(FeatureTable.Bubble).VillageId);
             Assert.AreEqual("V07", t.Get(FeatureTable.TempGenerator).VillageId);
             Assert.AreEqual("V08", t.Get(FeatureTable.CrossMerge).VillageId);
-            Assert.AreEqual("V10", t.Get(FeatureTable.ThickFog).VillageId);
 
             Assert.IsFalse(t.IsUnlocked(FeatureTable.Mission, "V02"));
             Assert.IsTrue(t.IsUnlocked(FeatureTable.Mission, "V03"));
@@ -119,7 +118,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Data_MatchesTable_NoRecipeOrThickFogBeforeUnlock()
+        public void Data_MatchesTable_NoRecipeBeforeUnlock()
         {
             var db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
                 Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
@@ -129,8 +128,8 @@ namespace CatMergeTown.Tests
             db.Features = t;
             var issues = t.CheckData(db);
             Assert.IsTrue(issues.All(i => i.Severity == IssueSeverity.Warning), "오류 없음");
-            CollectionAssert.IsEmpty(issues.Where(i => i.Table == RecipeTable.Table || i.Column == "thick_fog"),
-                "이종머지·짙은 안개 데이터는 표의 마을부터");
+            CollectionAssert.IsEmpty(issues.Where(i => i.Table == RecipeTable.Table),
+                "이종머지 데이터는 표의 마을부터");
             Assert.IsTrue(issues.All(i => i.Table == LevelExtras.MissionsTable || i.Table == LevelExtras.BubblesTable || i.Table == LevelExtras.TempGeneratorsTable),
                 "꺼지는 줄은 미션·버블·작은 생산기뿐");
         }
@@ -141,7 +140,7 @@ namespace CatMergeTown.Tests
             var db = GameDatabase.FromCsv(_config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"),
                 Table("orders.csv"), Table("augments.csv"), Table("start_board.csv"));
             db.Features = Real();
-            var state = new GeneratorHousingState();
+            var state = new FeatureNoticeState();
             Assert.IsNull(BoardScreenController.TakeFeatureNotice(db, "V02", state), "V02 에서 새로 열리는 기능 없음");
             string v03 = BoardScreenController.TakeFeatureNotice(db, "V03", state);
             StringAssert.Contains("미션", v03);

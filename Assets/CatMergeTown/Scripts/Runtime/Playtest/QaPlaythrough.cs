@@ -189,13 +189,6 @@ namespace CatMergeTown.Playtest
         /// <summary>이종머지로 특제품을 만든 횟수 (12-09).</summary>
         public int CrossMerges;
 
-        /// <summary>마을에 들어갈 때 깐 짙은 안개 칸 수와, 마을을 끝낼 때까지 그중 열린 칸 수 (12-09 마을 10 기믹).</summary>
-        public int ThickFogPlaced;
-        public int ThickFogOpened;
-
-        /// <summary>12-10 4-8: 마을에 들어갈 때 안개 칸 속에 숨긴 다음 마을 체인 예고 수.</summary>
-        public int PreviewFogPlaced;
-
         /// <summary>12-10 접속 세션: 이 마을을 하는 동안 나갔다 들어온 횟수, 마을을 끝낸 때의 누적 접속 번호(1부터).</summary>
         public int SessionBreaks;
         public int SessionAtEnd;
@@ -258,9 +251,6 @@ namespace CatMergeTown.Playtest
 
         /// <summary>생산기 상태 (게임 전체 보드 것, 마을이 바뀌어도 이어진다).</summary>
         public MemoryGeneratorStateStore GeneratorStore { get; } = new MemoryGeneratorStateStore();
-
-        /// <summary>하우징으로 이사한 생산기 (12-08 A안, 게임과 같이 마을에 들어갈 때 정리).</summary>
-        public GeneratorHousingState Housing { get; } = new GeneratorHousingState();
 
         /// <summary>증강 보유·장착 (GreedyAugments 일 때 마을끼리 이어진다 — 게임과 같이 영구 보유).</summary>
         public MemoryAugmentStateStore AugmentStore { get; } = new MemoryAugmentStateStore();
@@ -371,7 +361,6 @@ namespace CatMergeTown.Playtest
             private readonly Func<string, HashSet<string>> _prevBoardSource;
             private readonly Random _rng;
             private readonly SeededRandom _chestRng;
-            private readonly List<UnityEngine.Vector2Int> _fogCells;
 
             public VillageRun(QaPlaythrough owner, string villageId, QaPlaySettings settings, QaVillageResult result)
             {
@@ -385,11 +374,7 @@ namespace CatMergeTown.Playtest
 
                 if (owner.Board == null) owner.Board = settings.StartBoardFactory != null ? settings.StartBoardFactory(_db) : BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
-                GeneratorHousing.Apply(_board, _db, villageId, owner.Housing);
-                VillageFog.ReleaseBound(_board, _db, villageId, owner.Housing); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
-                var fogBefore = new HashSet<UnityEngine.Vector2Int>(_board.LockedCells());
-                _result.ThickFogPlaced = VillageFog.Apply(_board, _db, villageId, owner.Housing, out _result.PreviewFogPlaced);
-                _fogCells = _board.ThickFogCells().Where(c => !fogBefore.Contains(c)).ToList();
+                VillageFog.ReleaseBound(_board, _db, villageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
                 _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
                 _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,
@@ -512,7 +497,7 @@ namespace CatMergeTown.Playtest
                     if (_settings.Skill == QaSkill.Beginner && TryWastedTap()) continue;
                     if (!StepToward(focus))
                     {
-                        // 12-10: 보드가 꽉 차 새 생산기(하우징에서 올라올 생산기 등)가 놓이지 못하면 탭할 생산기가 없어 여기로 온다.
+                        // 12-10: 보드가 꽉 차 새 생산기가 놓이지 못하면 탭할 생산기가 없어 여기로 온다.
                         // 플레이어처럼 남는 아이템을 머지·정리해 칸을 비우고 다시 해 본다 (비울 게 없으면 진짜 막힘).
                         if (_board.EmptyCount == 0 && FreeCell()) continue;
                         // 12-10 가십하버식: 묶인 재료 칸을 같은 아이템으로 풀면 칸이 하나 빈다 (사람도 보드가 차면 이렇게 정리한다).
@@ -657,7 +642,7 @@ namespace CatMergeTown.Playtest
                     }
                 for (int guard = 0; guard < 20; guard++)
                 {
-                    var pick = _gen.GeneratorIds.Where(g => _gen.CanUpgrade(g) && _board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == g)) // 하우징에 있는 생산기는 올리지 않는다
+                    var pick = _gen.GeneratorIds.Where(g => _gen.CanUpgrade(g) && _board.Pieces().Any(p => p.Value.IsGenerator && p.Value.GenId == g)) // 보드에 있는 것만
                         .OrderByDescending(g => need.TryGetValue(_db.GetGenerator(g)?.ChainId ?? "", out int c) ? c : 0)
                         .ThenBy(_gen.GetLevel)
                         .FirstOrDefault();
@@ -697,7 +682,6 @@ namespace CatMergeTown.Playtest
                 if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage())
                 {
                     _result.Completed = true;
-                    _result.ThickFogOpened = _fogCells.Count(c => !_board.IsLocked(c));
                     GrantChest(ChestGrade.Silver); // 4차: 마을 완료 = 은 상자
                 }
                 return true;

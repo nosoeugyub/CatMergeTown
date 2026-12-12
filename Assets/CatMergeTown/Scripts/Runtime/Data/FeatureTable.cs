@@ -39,11 +39,10 @@ namespace CatMergeTown.Data
         public const string Bubble = "bubble";
         public const string TempGenerator = "temp_generator";
         public const string CrossMerge = "cross_merge";
-        public const string ThickFog = "thick_fog";
         /// <summary>12-11 5-8 스타터 번들 (48시간 한정 상품).</summary>
         public const string StarterBundle = "starter_bundle";
 
-        public static readonly string[] Known = { Merge, Inventory, Mission, Shop, Bubble, TempGenerator, CrossMerge, ThickFog, StarterBundle };
+        public static readonly string[] Known = { Merge, Inventory, Mission, Shop, Bubble, TempGenerator, CrossMerge, StarterBundle };
         public static readonly string[] Columns = { "feature_id", "village_id", "name", "notice" };
 
         public readonly List<FeatureRow> Rows = new List<FeatureRow>();
@@ -140,8 +139,6 @@ namespace CatMergeTown.Data
             if (db.Recipes != null)
                 foreach (var r in db.Recipes.Rows.Where(r => !IsUnlocked(CrossMerge, r.VillageId)))
                     Warn(RecipeTable.Table, r.Line, "village_id", $"{r.VillageId} 는 이종머지가 열리기 전이다");
-            foreach (var v in db.Villages.Where(v => v.ThickFog.Count > 0 && !IsUnlocked(ThickFog, v.VillageId)))
-                Warn(GameDatabase.VillagesTable, v.Line, "thick_fog", $"{v.VillageId} 는 짙은 안개가 열리기 전이다");
             return list;
         }
 

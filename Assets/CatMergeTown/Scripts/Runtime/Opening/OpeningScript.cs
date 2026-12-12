@@ -228,7 +228,7 @@ namespace CatMergeTown.Opening
         [Min(1)] public int skipFontSize = 44;
 
         [Header("보드로 이어지기 (T-084)")]
-        [Tooltip("useBoardBackground 컷이 그릴 마을별 보드 배경 (Data/BoardBackgroundSet.asset — 보드 화면과 같은 에셋). 비우면 씬의 BoardBackgroundView 설정을 쓴다")]
+        [Tooltip("useBoardBackground 컷이 그릴 보드 배경 (Data/BoardBackgroundSet.asset — 보드 화면과 같은 에셋). 비우면 씬의 BoardBackgroundView 설정을 쓴다")]
         public BoardBackgroundSet boardBackgrounds;
 
         [Tooltip("첫 생산기 반짝임 그림 (Art/Effects/fx_sparkle, T-041). 비우면 반짝임 없이 넘어간다")]

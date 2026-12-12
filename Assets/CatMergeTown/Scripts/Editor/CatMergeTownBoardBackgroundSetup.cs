@@ -77,7 +77,7 @@ namespace CatMergeTown.Editor
         }
 
         /// <summary>
-        /// BoardBackgroundSet 에셋을 만들거나 연다. RestoreArtSet 의 마을마다 칸을 두고, 그림이 비어 있으면(또는 relink)
+        /// BoardBackgroundSet 에셋을 만들거나 연다. 배경은 첫 마을 것 1개만 두고 (12-12), 그림이 비어 있으면(또는 relink)
         /// Art/Restore 그림으로 채운다. 이미 넣어 둔 그림(N5 보드 전용 배경 등)은 relink 가 아니면 그대로 둔다.
         /// </summary>
         public static BoardBackgroundSet EnsureBackgroundSet(bool relink = false)
@@ -91,7 +91,7 @@ namespace CatMergeTown.Editor
             }
 
             var restoreArt = CatMergeTownRestoreSceneSetup.EnsureArtSet(false);
-            foreach (var village in restoreArt.villages)
+            foreach (var village in restoreArt.villages.Take(1))
             {
                 if (village == null || string.IsNullOrEmpty(village.villageId)) continue;
                 var entry = set.Get(village.villageId);

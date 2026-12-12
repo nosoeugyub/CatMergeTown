@@ -39,11 +39,8 @@ namespace CatMergeTown.Audio
         /// <summary>복구 단계 전환 — 대표 장소 위.</summary>
         RestoreStage = 3,
 
-        /// <summary>잠긴 칸이 열림 — 먼지 (12-05, villages.csv unlock_fx = dust).</summary>
+        /// <summary>잠긴 칸이 열림 — 먼지 (12-05).</summary>
         CellUnlockDust = 4,
-
-        /// <summary>잠긴 칸이 열림 — 낙엽 (unlock_fx = leaves).</summary>
-        CellUnlockLeaves = 5,
     }
 
     /// <summary>

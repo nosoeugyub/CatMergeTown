@@ -306,7 +306,6 @@ namespace CatMergeTown.Editor
             SetFx(config, overwrite, FxEvent.Deliver, new[] { "fx_heart" }, 0.8f, 0.5f, 0.8f, 1.2f, 0f, new Vector2(0f, 0.2f));
             SetFx(config, overwrite, FxEvent.RestoreStage, new[] { "fx_star", "fx_leaf" }, 1.0f, 0.6f, 0.5f, 1.5f, 45f, Vector2.zero);
             SetFx(config, overwrite, FxEvent.CellUnlockDust, new[] { "fx_poof", "fx_poof" }, 0.45f, 1.5f, 0.6f, 1.6f, 20f, Vector2.zero);
-            SetFx(config, overwrite, FxEvent.CellUnlockLeaves, new[] { "fx_leaf", "fx_leaf" }, 0.6f, 1.2f, 0.6f, 1.4f, 90f, Vector2.zero);
         }
 
         private static void SetFx(AudioFxConfig config, bool overwrite, FxEvent evt, string[] sprites, float sec, float size,

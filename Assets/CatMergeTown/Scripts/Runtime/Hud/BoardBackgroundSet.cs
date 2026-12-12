@@ -6,8 +6,7 @@ using UnityEngine;
 namespace CatMergeTown.Hud
 {
     /// <summary>
-    /// 마을 ID → 머지 보드 화면 배경 그림 (T-067). 마을마다 다른 배경이 나온다 (공용 1장 아님).
-    /// 지금은 Art/Restore 의 마을 대표 장소 그림을 쓰고, 보드 전용 배경(N5)이 나오면 이 에셋의 칸만 바꾼다.
+    /// 머지 보드 화면 배경 그림. 보드는 게임 전체에 1개라 마을이 바뀌어도 같은 배경이다 (12-12 마을별 배경 삭제, 첫 칸만 쓴다).
     /// 에셋: Assets/CatMergeTown/Data/BoardBackgroundSet.asset (메뉴 CatMergeTown/Setup/Add Board Background To Main Scene 이 만든다).
     /// </summary>
     [CreateAssetMenu(fileName = "BoardBackgroundSet", menuName = "CatMergeTown/Board Background Set")]
@@ -38,12 +37,14 @@ namespace CatMergeTown.Hud
         [Tooltip("배경 위에 덮는 반투명 색 (보드·HUD 가 잘 보이게). 기획서에 값이 없어 UI 연출 값으로 둔다")]
         public Color dimColor = new Color(0f, 0f, 0f, 0.35f);
 
+        /// <summary>어느 마을이든 같은 배경 칸. 없으면 null.</summary>
         public VillageBackground Get(string villageId)
         {
-            foreach (var v in villages)
-                if (v != null && v.villageId == villageId) return v;
-            return null;
+            return villages.Count > 0 ? villages[0] : null;
         }
+
+        /// <summary>배경 그림의 마을 (이 마을 집을 고치면 배경도 고친 모습). 없으면 null.</summary>
+        public string BaseVillageId => villages.Count > 0 ? villages[0]?.villageId : null;
 
         /// <summary>마을 배경 그림. 없으면(미리 불러오기 전 포함) null.</summary>
         public Sprite GetBackground(string villageId) => Get(villageId)?.Background;

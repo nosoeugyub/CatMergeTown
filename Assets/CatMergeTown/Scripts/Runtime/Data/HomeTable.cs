@@ -297,10 +297,6 @@ namespace CatMergeTown.Data
                 if (vid != villageId) gens.UnionWith(db.Homes.HouseGenerators(vid, DoneForBoard(vid)));
             foreach (var o in db.GetOrders(villageId))
                 if (!string.IsNullOrEmpty(o.UnlockGen) && !houseLocked.Contains(o.UnlockGen)) gens.Add(o.UnlockGen); // 주문 해금은 OrderProgress 가 따로 기다린다
-            // 12-09 A안: board_gens 가 있는 마을은 그 생산기만 보드에 있다 (나머지는 하우징으로 이사).
-            // 하우징에 있는 생산기 체인으로 주문(이야기·손님)을 내면 만들 방법이 없다.
-            var village = db.GetVillage(villageId);
-            if (village != null && village.BoardGens.Count > 0) gens.IntersectWith(village.BoardGens);
             return gens;
         }
 

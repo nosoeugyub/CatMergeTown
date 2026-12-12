@@ -8,7 +8,7 @@ namespace CatMergeTown.Hud
 {
     /// <summary>
     /// 머지 보드 화면 맨 뒤 배경 (T-067). UICanvas 의 첫 자식(형제 순서 0)으로 화면 전체에 늘어나 있고,
-    /// 보드(BoardView)가 새 마을 모델을 연결할 때마다(ModelBound) 그 마을의 배경 그림(BoardBackgroundSet)으로 바꾼다.
+    /// 보드(BoardView)가 새 마을 모델을 연결할 때마다(ModelBound) 배경 그림(BoardBackgroundSet, 게임 전체 1개)을 다시 맞춘다.
     /// 구성: 이 오브젝트(화면 전체) ┬ Art  — Image + AspectRatioFitter(Envelope Parent): 비율을 지키며 화면을 꽉 채운다 (넘치는 쪽은 잘림)
     ///                              └ Dim  — 반투명 덮개 (보드 가독성, 색은 BoardBackgroundSet.dimColor)
     /// 씬 배치: 메뉴 CatMergeTown/Setup/Add Board Background To Main Scene.
@@ -83,10 +83,10 @@ namespace CatMergeTown.Hud
             if (model != null) Show(board.VillageId);
         }
 
-        /// <summary>섬 홈에서 지금 보드 마을의 과제를 고쳤다 → 고친 모습 배경으로 (A27).</summary>
+        /// <summary>섬 홈에서 배경 마을의 과제를 고쳤다 → 고친 모습 배경으로 (A27).</summary>
         private void OnHomeTaskDone(string villageId, string taskId)
         {
-            if (villageId == ShownVillageId) Show(villageId);
+            if (backgrounds != null && villageId == backgrounds.BaseVillageId) Show(ShownVillageId);
         }
 
         /// <summary>마을 배경으로 바꾼다 (고친 과제가 있으면 고친 모습). 그림이 없으면 false (배경 그림을 끈다).</summary>
@@ -94,7 +94,7 @@ namespace CatMergeTown.Hud
         {
             EnsureParts();
             ShownVillageId = villageId;
-            var sprite = backgrounds != null ? backgrounds.GetBackground(villageId, HomeProgress.DoneForBoard(villageId)) : null;
+            var sprite = backgrounds != null ? backgrounds.GetBackground(villageId, HomeProgress.DoneForBoard(backgrounds.BaseVillageId)) : null;
             art.sprite = sprite;
             art.enabled = sprite != null;
             if (sprite != null && sprite.rect.height > 0f)

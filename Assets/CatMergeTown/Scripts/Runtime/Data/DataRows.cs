@@ -171,45 +171,10 @@ namespace CatMergeTown.Data
         public int StageGold;
         public int StageEnergy;
 
-        /// <summary>
-        /// 보드 칸 2색 (12-05 레벨 시트, villages.csv cell_colors "#RRGGBB;#RRGGBB"). 비면 BoardView 기본 베이지.
-        /// </summary>
-        public List<string> CellColors = new List<string>();
-
-        /// <summary>잠긴 칸이 열릴 때 효과 (12-05, villages.csv unlock_fx: dust = 먼지, leaves = 낙엽). 비면 dust.</summary>
-        public string UnlockFx = UnlockFxDust;
-
         /// <summary>랜덤 주문 단계 범위 (12-06, villages.csv random_tiers "2-4"). 비면 2~4.</summary>
         public int RandomTierMin = 2;
         public int RandomTierMax = 4;
 
-        /// <summary>
-        /// 이 마을 보드에 두는 생산기 (12-08 A안, villages.csv board_gens "gen_id;gen_id"). 여기 없는 생산기는
-        /// 마을에 들어갈 때 하우징으로 이사하고, 하우징에 있던 생산기가 여기 있으면 보드로 돌아온다. 비면 보드 그대로.
-        /// </summary>
-        public List<string> BoardGens = new List<string>();
-
-        /// <summary>
-        /// 마을에 처음 들어갈 때 까는 짙은 안개 칸 (12-09 마을 10 기믹, villages.csv thick_fog "x,y;x,y", y=0 맨 위).
-        /// 옆 칸 머지 두 번에 열린다. 칸이 차 있으면 가장 가까운 빈칸에 깐다 (VillageFog).
-        /// </summary>
-        public List<UnityEngine.Vector2Int> ThickFog = new List<UnityEngine.Vector2Int>();
-
-        /// <summary>
-        /// 12-10 남은작업 4-8: 마을에 처음 들어갈 때 안개 칸 속에 숨겨 두는 다음 마을 체인 예고 (villages.csv preview_fog "x,y=체인:단계;…").
-        /// 가십하버 시작 보드 끝 행처럼 "다음에 뭐가 나올지" 미리 보여 준다. 칸이 차 있으면 가장 가까운 빈칸 (VillageFog).
-        /// 아직 불러오지 않은 체인(다음 마을 표가 없음)이면 건너뛴다.
-        /// </summary>
-        public List<LockKey> PreviewFog = new List<LockKey>();
-
-        /// <summary>
-        /// 마을 회색 칸 (12-11 남은 작업 5-6, villages.csv seal_keys "x,y=체인:단계;…"). 처음 들어갈 때 빈칸에 회색 아이템 칸을 깐다.
-        /// 같은 아이템을 머지하면 한 단계 위 아이템으로 열린다 (고수용 보너스). 다음 마을에 들어가면 아직 남은 칸은 그 아이템 그대로 풀린다.
-        /// </summary>
-        public List<LockKey> SealKeys = new List<LockKey>();
-
-        public const string UnlockFxDust = "dust";
-        public const string UnlockFxLeaves = "leaves";
     }
 
     /// <summary>

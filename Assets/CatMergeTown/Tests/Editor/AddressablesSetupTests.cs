@@ -114,7 +114,7 @@ namespace CatMergeTown.Tests
             {
                 var group = s.FindGroup(CatMergeTownAddressablesSetup.GroupVillagePrefix + v.VillageId);
                 Assert.IsNotNull(group, $"마을 {v.VillageId} 배경 그룹 없음");
-                Assert.IsTrue(group.entries.Any(e => e.labels.Contains("board_bg")), $"{v.VillageId} 보드 배경 없음");
+                Assert.AreEqual(v.VillageId == "V01", group.entries.Any(e => e.labels.Contains("board_bg")), $"{v.VillageId}: 보드 배경·덮개는 첫 마을 것 1벌만 (12-12)");
                 Assert.IsTrue(group.entries.All(e => e.labels.Contains(v.VillageId)), $"{v.VillageId} 라벨 누락");
             }
         }

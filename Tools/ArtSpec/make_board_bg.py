@@ -1,4 +1,4 @@
-"""T-068: 마을별 머지 보드 배경(1080x2400)을 이미지 AI로 만든다. 기존 복구 장면 그림을 화풍 참고로 넣는다.
+"""T-068: 모든 마을 공용 머지 보드 배경(1080x2400)을 이미지 AI로 만든다. 기존 복구 장면 그림을 화풍 참고로 넣는다.
 
 사용: python make_board_bg.py <Art 폴더> <출력 원본 폴더>   (OPENAI_API_KEY 환경변수 필요)
 """
@@ -25,9 +25,6 @@ VILLAGES = {
     "bg_board_village01": ("ch1_빵집항구_2_복구100.png",
         "Village 1: a restored seaside bakery harbor town. Top: blue sky, harbor with small boats, bakery roofs. "
         "Center: light sandy plaza / wooden boardwalk tone, very plain. Bottom: soft sea-side grass, a few bread crates at the corners."),
-    "bg_board_village02": ("ch2_과수원언덕_2_복구100.png",
-        "Village 2: a restored apple orchard hill village. Top: sky, rolling hills, apple trees, small farmhouse. "
-        "Center: soft pale meadow, very plain. Bottom: grass with a few apple baskets and flowers at the corners."),
 }
 
 

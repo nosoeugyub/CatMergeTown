@@ -65,7 +65,7 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 | 증강 카드 틀 | `card_효율` · `card_속도` · `card_수익` | 336 x 480 (7:10) | 0 | Simple + **Preserve Aspect** | 고리 장식이 가운데에 있어 9-slice를 쓰지 않는다. 비율 고정 |
 | 아이템·생산기 아이콘 | `item_*` · `gen_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |
 | 증강 아이콘 | `aug_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |
-| 보드 배경 | `bg_board_village01` · `bg_board_village02` (새 파일) | 1080 x 2400 | 0 | Simple, 화면 꽉 채움(Envelope) | §5 |
+| 보드 배경 | `bg_board_village01` (모든 마을 같은 배경) | 1080 x 2400 | 0 | Simple, 화면 꽉 채움(Envelope) | §5 |
 
 **9-slice 그리기 규칙** (새 틀을 만들 때)
 - 모서리 장식, 둥근 모서리, 그림자, 하이라이트는 모두 Border 안에 넣는다.
@@ -93,7 +93,7 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 | 크기 | **1080 x 2400** (20:9 기준) |
 | 안전 영역 | 가운데 **1080 x 1920**. 주요 그림은 여기 안에 둔다. 위아래 240px씩은 20:9에서만 보인다 |
 | 보드 자리 | 화면 가운데 약 **1000 x 1000** (7x7 보드). 낮은 채도·낮은 대비로 비워 둔다 |
-| 마을별 | 마을마다 1장 (`bg_board_village01` 빵집 항구, `bg_board_village02` 과수원 언덕) |
+| 장수 | 게임 전체 1장 (`bg_board_village01`). 마을마다 다르게 하지 않는다 |
 | 화면 맞춤 | AspectRatioFitter Envelope Parent. 남는 부분은 잘린다 |
 | 오프닝 컷 | **1080 x 1920** 세로 전체 화면. 오른쪽 위 약 20%x8%(SKIP 자리)와 아래 22%(자막 자리)에는 중요한 그림을 두지 않는다 |
 

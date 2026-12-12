@@ -202,7 +202,7 @@ namespace CatMergeTown.Generators
 
         // ───────── 임시 토스트 ─────────
 
-        /// <summary>안내 문구만 잠깐 띄운다 (12-08 A안: 생산기 하우징 이사 안내).</summary>
+        /// <summary>안내 문구만 잠깐 띄운다 (새 기능 안내 등).</summary>
         public void ShowNotice(string message)
         {
             if (!string.IsNullOrEmpty(message)) ShowToast(message, null);

@@ -60,11 +60,8 @@ namespace CatMergeTown.Hud
         /// <summary>생산기 상태 저장소 (T-019). 앱 재시작 후 삭제 대기 마을 정리에 쓴다. null 이면 플레이 중 PlayerPrefs.</summary>
         public IGeneratorStateStore GeneratorStore { get; set; }
 
-        /// <summary>하우징으로 이사한 생산기 저장소 (12-08 A안). 비우면 플레이 중엔 기기 저장, 에디터·테스트에선 메모리.</summary>
-        public IGeneratorHousingStore HousingStore { get; set; }
-
-        /// <summary>마지막으로 마을에 들어갈 때 생산기를 정리한 결과 (테스트·QA 확인용).</summary>
-        public GeneratorHousingResult LastHousingResult { get; private set; }
+        /// <summary>"새 기능" 안내 기록 저장소. 비우면 플레이 중엔 기기 저장, 에디터·테스트에선 메모리.</summary>
+        public IFeatureNoticeStore NoticeStore { get; set; }
 
         /// <summary>미션 진행·소멸형 생산기 드롭 수 저장소 (12-03). null 이면 플레이 중 PlayerPrefs, 편집 모드는 메모리.</summary>
         public ILevelExtrasStateStore ExtrasStore { get; set; }
@@ -339,7 +336,7 @@ namespace CatMergeTown.Hud
             }
             if (!_villageProgress.TryEnter(board.VillageId))
                 Debug.LogWarning($"[CatMergeTown] 해금되지 않은 마을 {board.VillageId} 을 직접 시작했다 (디버그·테스트용)");
-            ApplyGeneratorHousing(db, model);
+            OnVillageEntered(db, model);
             BoardZones.SyncWithHomes(db, model, HomeProgress.DoneForBoard); // 12-10: 이미 고친 건물의 보드 구역을 연다
             Completion = new VillageCompletionService(_villageProgress, Gold, energy);
 
@@ -607,33 +604,20 @@ namespace CatMergeTown.Hud
         }
 
         /// <summary>
-        /// A안 (12-08): 이 마을 board_gens 에 없는 생산기는 하우징으로 보내고, 하우징에 있던 이 마을 생산기는 보드로 돌려놓는다.
-        /// 하우징 화면이 오기 전까지는 안내 토스트만 띄운다.
+        /// 마을에 들어갈 때: 보드·생산기는 그대로 이어진다. 첫 마을의 묶인 재료를 풀고, 새 기능 안내를 한 번 띄운다.
         /// </summary>
-        private void ApplyGeneratorHousing(GameDatabase db, BoardModel model)
+        private void OnVillageEntered(GameDatabase db, BoardModel model)
         {
-            if (HousingStore == null)
-                HousingStore = Application.isPlaying ? new PlayerPrefsGeneratorHousingStore() : (IGeneratorHousingStore)new MemoryGeneratorHousingStore();
-            if (!HousingStore.TryLoad(out var state) || state == null) state = new GeneratorHousingState();
-            var result = GeneratorHousing.Apply(model, db, board.VillageId, state);
-            LastHousingResult = result;
-            int released = VillageFog.ReleaseBound(model, db, board.VillageId, state); // 12-10 첫 마을의 묶인 재료 + 12-11 앞 마을 회색 칸은 다음 마을부터 풀린다
+            int released = VillageFog.ReleaseBound(model, db, board.VillageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
             if (released > 0) Debug.Log($"[CatMergeTown] 앞 마을 묶인 칸 {released}칸 풀림");
-            bool fogNew = VillageFog.NeedsApply(db, board.VillageId, state);
-            int fog = VillageFog.Apply(model, db, board.VillageId, state, out int preview); // 12-09 마을 10 짙은 안개 + 12-10 다음 마을 예고 (처음 들어갈 때 한 번)
-            if (fogNew) Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 짙은 안개 {fog}칸, 다음 마을 예고 {preview}칸");
+            if (NoticeStore == null)
+                NoticeStore = Application.isPlaying ? new PlayerPrefsFeatureNoticeStore() : (IFeatureNoticeStore)new MemoryFeatureNoticeStore();
+            if (!NoticeStore.TryLoad(out var state) || state == null) state = new FeatureNoticeState();
             string featureNotice = TakeFeatureNotice(db, board.VillageId, state); // 12-10 3-2: 이 마을에서 처음 열린 기능 안내 (한 번)
-            if (featureNotice != null)
-            {
-                LastFeatureNotice = featureNotice;
-                if (_generators != null) _generators.ShowNotice(featureNotice);
-            }
-            if (!result.Changed && !fogNew && featureNotice == null && released == 0) return;
-            HousingStore.Save(state);
-            if (!result.Changed) return;
-            string message = GeneratorHousing.MovedMessage(db, result.MovedToHousing);
-            if (message != null && _generators != null) _generators.ShowNotice(message);
-            Debug.Log($"[CatMergeTown] 마을 {board.VillageId} 생산기 정리: 하우징으로 [{string.Join(",", result.MovedToHousing)}], 보드로 [{string.Join(",", result.ReturnedToBoard)}]");
+            if (featureNotice == null) return;
+            LastFeatureNotice = featureNotice;
+            if (_generators != null) _generators.ShowNotice(featureNotice);
+            NoticeStore.Save(state);
         }
 
         /// <summary>코인·에너지 수집 조각을 탭해 받은 횟수 (12-10, 테스트용).</summary>
@@ -672,7 +656,7 @@ namespace CatMergeTown.Hud
         /// <summary>
         /// 이 마을에서 처음 열리는 기능 안내를 한 번만 꺼낸다 (기능 해금 표, 12-10 3-2). 이미 띄운 마을이거나 안내가 없으면 null.
         /// </summary>
-        public static string TakeFeatureNotice(GameDatabase db, string villageId, GeneratorHousingState state)
+        public static string TakeFeatureNotice(GameDatabase db, string villageId, FeatureNoticeState state)
         {
             var notices = db?.Features?.NoticesFor(villageId);
             if (notices == null || notices.Count == 0 || state == null) return null;

@@ -115,7 +115,6 @@ namespace CatMergeTown.Tests
             ["OpeningCharacterAnimationTests"] = new Owner(V02Area.게임시스템, "T-062"),
             ["HalfBodyPortraitTests"] = new Owner(V02Area.게임시스템, "T-093"),
             ["V02IntegrationCheckTests"] = new Owner(V02Area.게임시스템, "T-077"),
-            ["GeneratorHousingTests"] = new Owner(V02Area.게임시스템, "T-018"),
             ["DailyRewardTests"] = new Owner(V02Area.게임시스템, "T-109"),
             ["ShopTests"] = new Owner(V02Area.게임시스템, "T-123"),
             ["DraftVillageV03Tests"] = new Owner(V02Area.게임시스템, "T-124"),
@@ -129,7 +128,6 @@ namespace CatMergeTown.Tests
             ["DraftVillageV08Tests"] = new Owner(V02Area.게임시스템, "T-132"),
             ["DraftVillageV09Tests"] = new Owner(V02Area.게임시스템, "T-133"),
             ["ThickFogTests"] = new Owner(V02Area.게임시스템, "T-134"),
-            ["PreviewFogTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 4-8 다음 마을 체인 예고
             ["FeatureTableTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 3-2 기능 해금 표
             ["BoardRewardsTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 빈 안개 없음: 묶인 재료·코인·에너지 조각
             ["DraftVillageV10Tests"] = new Owner(V02Area.게임시스템, "T-135"),

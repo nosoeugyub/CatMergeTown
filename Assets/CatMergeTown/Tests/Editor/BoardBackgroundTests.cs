@@ -75,14 +75,15 @@ namespace CatMergeTown.Tests
                 Assert.IsNotNull(db.GetVillage(id), $"villages.csv 에 {id}");
                 Assert.IsNotNull(set.GetBackground(id), $"{id} 보드 배경 스프라이트가 비어 있다");
             }
-            Assert.AreNotSame(set.GetBackground("V01"), set.GetBackground("V02"), "마을마다 다른 배경 (공용 1장 아님)");
+            Assert.AreSame(set.GetBackground("V01"), set.GetBackground("V02"), "보드는 1개 — 마을이 바뀌어도 같은 배경 (12-12)");
         }
 
         [Test]
         public void BackgroundSet_UsesDedicatedBoardBackgrounds_T068()
         {
             var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
-            foreach (var id in Villages)
+            Assert.AreEqual(1, set.villages.Count, "배경 칸은 1개");
+            foreach (var id in new[] { "V01" })
             {
                 var dedicated = CatMergeTownBoardBackgroundSetup.LoadBoardBackground(id);
                 Assert.IsNotNull(dedicated, $"{id}: {CatMergeTownBoardBackgroundSetup.BoardBackgroundPath(id)} 가 없다");
@@ -91,7 +92,6 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(dedicated.name, set.GetBackgroundKey(id), $"{id}: 보드 전용 배경 주소가 연결되어 있어야 한다 (T-054)");
                 Assert.AreSame(dedicated, set.Get(id).Background, $"{id}: 보드 전용 배경이 연결되어 있어야 한다");
             }
-            Assert.AreNotSame(set.Get("V01").Background, set.Get("V02").Background, "마을마다 다른 배경");
         }
 
         [Test]
@@ -102,10 +102,10 @@ namespace CatMergeTown.Tests
                 Assert.IsNotNull(set.GetBackground(v.VillageId), $"{v.VillageId} 보드 배경 없음");
         }
 
-        // ───────── 완료 기준 2: 마을 1 → 마을 2 로 들어가면 배경이 바뀐다 ─────────
+        // ───────── 완료 기준 2: 마을 1 → 마을 2 로 들어가도 배경은 그대로다 (12-12) ─────────
 
         [Test]
-        public void EnteringVillage2_SwapsBackgroundSprite()
+        public void EnteringVillage2_KeepsBackgroundSprite()
         {
             var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
             var db = LoadDb();
@@ -127,12 +127,10 @@ namespace CatMergeTown.Tests
 
             board.StartVillage(db, "V02");
             Assert.AreEqual("V02", bg.ShownVillageId);
-            Assert.AreSame(set.GetBackground("V02"), bg.Art.sprite, "마을 2 로 들어가면 마을 2 배경");
-            Assert.AreNotSame(set.GetBackground("V01"), bg.Art.sprite);
+            Assert.AreSame(set.GetBackground("V01"), bg.Art.sprite, "마을 2 로 들어가도 같은 배경");
         }
 
         [TestCase("V01", "roof", "crates", "bg_board_village01")]
-        [TestCase("V02", "apple", "well", "bg_board_village02")]
         public void RepairingMainHouse_SwapsBoardBackground_A27(string village, string mainTask, string otherTask, string key)
         {
             var done = new System.Collections.Generic.HashSet<string>();
@@ -166,6 +164,8 @@ namespace CatMergeTown.Tests
 
                 board.StartVillage(db, village);
                 Assert.AreEqual(key + "_restored", bg.Art.sprite.name, "다시 들어와도 고친 모습");
+                board.StartVillage(db, "V02");
+                Assert.AreEqual(key + "_restored", bg.Art.sprite.name, "다음 마을에서도 그대로");
             }
             finally
             {

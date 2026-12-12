@@ -17,8 +17,4 @@ MonoBehaviour:
     backgroundKey: bg_board_village01
     restoredTaskId: roof
     restoredKey: bg_board_village01_restored
-  - villageId: V02
-    backgroundKey: bg_board_village02
-    restoredTaskId: apple
-    restoredKey: bg_board_village02_restored
   dimColor: {r: 0, g: 0, b: 0, a: 0.35}
