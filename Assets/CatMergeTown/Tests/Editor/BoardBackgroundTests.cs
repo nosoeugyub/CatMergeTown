@@ -129,6 +129,49 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void RepairingBakery_SwapsVillage1Background_A27()
+        {
+            var done = new System.Collections.Generic.HashSet<string>();
+            var oldSource = CatMergeTown.Data.HomeProgress.BoardSource;
+            var oldStore = CatMergeTown.Data.HomeProgress.Store;
+            CatMergeTown.Data.HomeProgress.BoardSource = v => v == "V01" ? done : null;
+            CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
+            BoardBackgroundView bg = null;
+            try
+            {
+                var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
+                var db = LoadDb();
+                db.Homes = CatMergeTown.Data.HomeTable.FromCsv(db, ReadTable("homes.csv"));
+                Assert.IsNotNull(db.Homes.Get("V01", set.Get("V01").restoredTaskId), "배경을 바꾸는 과제가 homes.csv 에 있다");
+                var board = NewUi("MergeBoard").gameObject.AddComponent<BoardView>();
+                bg = NewUi("BoardBackground").gameObject.AddComponent<BoardBackgroundView>();
+                bg.Backgrounds = set;
+                bg.Board = board;
+                bg.Connect();
+                board.StartVillage(db, "V01");
+                Assert.AreEqual("bg_board_village01", bg.Art.sprite.name, "고치기 전");
+
+                done.Add("crates");
+                CatMergeTown.Data.HomeProgress.MarkDone("V01", "crates");
+                Assert.AreEqual("bg_board_village01", bg.Art.sprite.name, "다른 과제로는 안 바뀐다");
+
+                done.Add("roof");
+                CatMergeTown.Data.HomeProgress.MarkDone("V01", "roof");
+                Assert.AreEqual("bg_board_village01_restored", bg.Art.sprite.name, "빵집을 고치면 바로 바뀐다");
+                Assert.AreEqual(2400, bg.Art.sprite.texture.height);
+
+                board.StartVillage(db, "V01");
+                Assert.AreEqual("bg_board_village01_restored", bg.Art.sprite.name, "다시 들어와도 고친 모습");
+            }
+            finally
+            {
+                if (bg != null) bg.Disconnect();
+                CatMergeTown.Data.HomeProgress.BoardSource = oldSource;
+                CatMergeTown.Data.HomeProgress.Store = oldStore;
+            }
+        }
+
+        [Test]
         public void Connect_AfterBoardStarted_ShowsCurrentVillage()
         {
             var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();

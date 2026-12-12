@@ -22,6 +22,9 @@ namespace CatMergeTown.Restore
             public string backgroundKey;
             public List<string> stageLayerKeys = new List<string>();
 
+            [Tooltip("켜면 보드 위에 대표 장소 그림(원판 섬)을 그리지 않는다. 보드 배경에 대표 장소가 이미 들어 있는 마을 (A27)")]
+            public bool hideOnBoard;
+
             /// <summary>미리 불러온 배경 그림. 없으면 null.</summary>
             public Sprite Background => AddressableAssetStore.Find<Sprite>(backgroundKey);
         }
@@ -34,6 +37,9 @@ namespace CatMergeTown.Restore
                 if (v != null && v.villageId == villageId) return v;
             return null;
         }
+
+        /// <summary>보드 위에 대표 장소 그림을 그리지 않는 마을인가 (A27).</summary>
+        public bool IsHiddenOnBoard(string villageId) => Get(villageId)?.hideOnBoard ?? false;
 
         /// <summary>단계 그림 주소. 비었으면 그 아래 단계 중 가장 가까운 주소 (없으면 null).</summary>
         public string GetStageLayerKey(string villageId, int stage)

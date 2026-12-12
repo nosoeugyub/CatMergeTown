@@ -1,4 +1,5 @@
 using CatMergeTown.Board;
+using CatMergeTown.Data;
 using CatMergeTown.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,6 +62,7 @@ namespace CatMergeTown.Hud
             if (!_subscribed)
             {
                 board.ModelBound += OnModelBound;
+                HomeProgress.TaskDone += OnHomeTaskDone;
                 _subscribed = true;
             }
             if (board.Model != null) Show(board.VillageId);
@@ -68,7 +70,11 @@ namespace CatMergeTown.Hud
 
         public void Disconnect()
         {
-            if (_subscribed && board != null) board.ModelBound -= OnModelBound;
+            if (_subscribed)
+            {
+                if (board != null) board.ModelBound -= OnModelBound;
+                HomeProgress.TaskDone -= OnHomeTaskDone;
+            }
             _subscribed = false;
         }
 
@@ -77,12 +83,18 @@ namespace CatMergeTown.Hud
             if (model != null) Show(board.VillageId);
         }
 
-        /// <summary>마을 배경으로 바꾼다. 그림이 없으면 false (배경 그림을 끈다).</summary>
+        /// <summary>섬 홈에서 지금 보드 마을의 과제를 고쳤다 → 고친 모습 배경으로 (A27).</summary>
+        private void OnHomeTaskDone(string villageId, string taskId)
+        {
+            if (villageId == ShownVillageId) Show(villageId);
+        }
+
+        /// <summary>마을 배경으로 바꾼다 (고친 과제가 있으면 고친 모습). 그림이 없으면 false (배경 그림을 끈다).</summary>
         public bool Show(string villageId)
         {
             EnsureParts();
             ShownVillageId = villageId;
-            var sprite = backgrounds != null ? backgrounds.GetBackground(villageId) : null;
+            var sprite = backgrounds != null ? backgrounds.GetBackground(villageId, HomeProgress.DoneForBoard(villageId)) : null;
             art.sprite = sprite;
             art.enabled = sprite != null;
             if (sprite != null && sprite.rect.height > 0f)

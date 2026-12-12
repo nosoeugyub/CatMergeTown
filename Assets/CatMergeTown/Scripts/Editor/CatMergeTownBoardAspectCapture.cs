@@ -198,6 +198,8 @@ namespace CatMergeTown.Editor
                 board.Bind(freshDb, BoardSetup.CreateStartBoard(freshDb));
             }
 
+            MarkCaptureDone(); // 12-12 A27: 고친 과제에 따라 보드 배경이 바뀌는지 확인용
+
             // 12-10: 환경 변수 CMT_CAPTURE_INVENTORY=1 이면 선반형 인벤토리를 열고 아이템 몇 개를 넣은 채 찍는다 (모양 확인용)
             if (Environment.GetEnvironmentVariable("CMT_CAPTURE_INVENTORY") == "1")
             {
@@ -235,6 +237,17 @@ namespace CatMergeTown.Editor
 
         private static bool IsLobbyCapture => Environment.GetEnvironmentVariable("CMT_CAPTURE_LOBBY") == "1";
 
+        /// <summary>CMT_CAPTURE_DONE 의 과제를 고친 것으로 기록한다 (메모리 기록이라 저장은 그대로).</summary>
+        private static void MarkCaptureDone()
+        {
+            var doneEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_DONE");
+            if (string.IsNullOrEmpty(doneEnv)) return;
+            CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
+            var cv = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
+            foreach (var id in doneEnv.Split(','))
+                CatMergeTown.Data.HomeProgress.MarkDone(string.IsNullOrEmpty(cv) ? "V01" : cv, id.Trim());
+        }
+
         private static void PrepareLobby()
         {
             HideAll<TitleScreenView>();
@@ -247,13 +260,7 @@ namespace CatMergeTown.Editor
             for (var t = lobby.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
             // 12-11: CMT_CAPTURE_DONE=roof,hall,boat… 면 그 과제를 고친 상태로 찍는다 (마을 활기 확인용, 메모리 기록이라 저장은 그대로)
             var doneEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_DONE");
-            if (!string.IsNullOrEmpty(doneEnv))
-            {
-                CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
-                var cv = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
-                foreach (var id in doneEnv.Split(','))
-                    CatMergeTown.Data.HomeProgress.MarkDone(string.IsNullOrEmpty(cv) ? "V01" : cv, id.Trim());
-            }
+            MarkCaptureDone();
             lobby.ShowOnStart();
             // 섬 홈 튜토리얼은 로비와 같은 오브젝트에 붙어 있다 → 컴포넌트만 끄고 안내 층만 숨긴다 (오브젝트를 끄면 로비도 꺼진다)
             foreach (var t in UnityEngine.Object.FindObjectsOfType<IslandHomeTutorialView>(true))

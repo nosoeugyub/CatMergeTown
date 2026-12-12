@@ -244,7 +244,7 @@ namespace CatMergeTown.Tests
             // T-091: 처음 만들 때 ApplyIcon(null) 이 넣은 Color.clear 의 검정이 남아 복구 그림이 검은 덩어리로 보이던 버그
             var art = UnityEditor.AssetDatabase.LoadAssetAtPath<RestoreArtSet>("Assets/CatMergeTown/Data/RestoreArtSet.asset");
             Assert.IsNotNull(art, "RestoreArtSet.asset");
-            var run = Start("V01");
+            var run = Start("V02"); // 마을 1 은 보드 배경에 빵집이 들어 있어 원판 섬을 그리지 않는다 (A27)
             var go = new GameObject("RestoreArea", typeof(RectTransform));
             _destroy.Add(go);
             var view = go.AddComponent<RestoreSceneView>();
@@ -254,6 +254,19 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(layer.sprite, "0단계 그림이 들어가야 한다");
             Assert.IsTrue(layer.enabled);
             Assert.AreEqual(Color.white, layer.color, "흰색(원래 색) 으로 그려야 한다");
+        }
+
+        [Test]
+        public void View_Village1_DoesNotDrawDiorama_A27()
+        {
+            var art = UnityEditor.AssetDatabase.LoadAssetAtPath<RestoreArtSet>("Assets/CatMergeTown/Data/RestoreArtSet.asset");
+            var go = new GameObject("RestoreArea", typeof(RectTransform));
+            _destroy.Add(go);
+            var view = go.AddComponent<RestoreSceneView>();
+            view.ArtSet = art;
+            view.Bind(Start("V01").Restore, _config);
+            Assert.IsNotNull(art.GetStageLayer("V01", 0), "그림 자체는 남아 있다");
+            Assert.IsFalse(go.transform.Find(RestoreSceneView.LayerFromName).GetComponent<Image>().enabled, "보드 배경 위에 원판 섬을 겹쳐 그리지 않는다");
         }
     }
 }

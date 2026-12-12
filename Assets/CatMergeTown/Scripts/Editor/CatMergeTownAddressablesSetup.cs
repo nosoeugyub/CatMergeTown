@@ -82,7 +82,7 @@ namespace CatMergeTown.Editor
             // 마을별 배경 (보드 배경·복구 장면)
             new Rule
             {
-                Folder = "Backgrounds", Pattern = new Regex("^bg_board_village(\\d+)$"),
+                Folder = "Backgrounds", Pattern = new Regex("^bg_board_village(\\d+)(?:_restored)?$"),
                 Group = m => GroupVillagePrefix + VillageId(m.Groups[1].Value),
                 Labels = m => new[] { "background", "board_bg", VillageId(m.Groups[1].Value) },
             },

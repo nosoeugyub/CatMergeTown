@@ -120,7 +120,7 @@ namespace CatMergeTown.Restore
         {
             EnsureChildren();
             ApplyBackground(village);
-            SetLayer(_layerFrom, artSet != null ? artSet.GetStageLayer(village, stage) : null, 1f);
+            SetLayer(_layerFrom, Layer(village, stage), 1f);
             SetLayer(_layerTo, null, 0f);
             if (skipOverlay != null) skipOverlay.gameObject.SetActive(false);
         }
@@ -144,7 +144,10 @@ namespace CatMergeTown.Restore
             if (skipOverlay != null) skipOverlay.gameObject.SetActive(Presentation.CanSkip);
         }
 
-        private Sprite Layer(int stage) => artSet != null ? artSet.GetStageLayer(villageId, stage) : null;
+        private Sprite Layer(int stage) => Layer(villageId, stage);
+
+        private Sprite Layer(string village, int stage) =>
+            artSet != null && !artSet.IsHiddenOnBoard(village) ? artSet.GetStageLayer(village, stage) : null;
 
         private void ApplyBackground(string village)
         {

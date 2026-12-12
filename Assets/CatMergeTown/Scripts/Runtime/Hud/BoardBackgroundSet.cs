@@ -22,6 +22,12 @@ namespace CatMergeTown.Hud
             [Tooltip("보드 화면 맨 뒤에 깔리는 배경 그림의 Addressables 주소 (예: bg_board_village01). 그림을 직접 참조하지 않는다 (T-054)")]
             public string backgroundKey;
 
+            [Tooltip("이 섬 홈 과제(homes.csv task_id)를 고치면 restoredKey 배경으로 바뀐다. 비우면 늘 backgroundKey (A27)")]
+            public string restoredTaskId;
+
+            [Tooltip("과제를 고친 뒤 배경의 Addressables 주소 (예: bg_board_village01_restored)")]
+            public string restoredKey;
+
             /// <summary>미리 불러온 배경 그림 (에셋 저장소). 미리 불러오기 전이거나 없으면 null.</summary>
             public Sprite Background => AddressableAssetStore.Find<Sprite>(backgroundKey);
         }
@@ -41,6 +47,19 @@ namespace CatMergeTown.Hud
 
         /// <summary>마을 배경 그림. 없으면(미리 불러오기 전 포함) null.</summary>
         public Sprite GetBackground(string villageId) => Get(villageId)?.Background;
+
+        /// <summary>고친 과제에 맞는 마을 배경. 고친 뒤 그림이 없으면 기본 배경 (A27).</summary>
+        public Sprite GetBackground(string villageId, ICollection<string> done)
+        {
+            var v = Get(villageId);
+            if (v == null) return null;
+            if (done != null && !string.IsNullOrEmpty(v.restoredTaskId) && done.Contains(v.restoredTaskId))
+            {
+                var restored = AddressableAssetStore.Find<Sprite>(v.restoredKey);
+                if (restored != null) return restored;
+            }
+            return v.Background;
+        }
 
         /// <summary>마을 배경 주소. 없으면 null.</summary>
         public string GetBackgroundKey(string villageId) => Get(villageId)?.backgroundKey;

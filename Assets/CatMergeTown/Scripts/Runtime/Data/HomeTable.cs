@@ -252,6 +252,9 @@ namespace CatMergeTown.Data
         /// </summary>
         public static Func<string, HashSet<string>> BoardSource;
 
+        /// <summary>과제를 새로 고쳤다 (마을 ID, 과제 ID). 보드 배경이 고친 모습으로 바꾸는 데 쓴다 (A27).</summary>
+        public static event Action<string, string> TaskDone;
+
         public static HashSet<string> DoneForBoard(string villageId)
         {
             if (BoardSource != null) return BoardSource(villageId) ?? new HashSet<string>();
@@ -321,6 +324,7 @@ namespace CatMergeTown.Data
             var done = Done(villageId);
             if (!done.Add(taskId)) return false;
             Store.Save(villageId, done);
+            TaskDone?.Invoke(villageId, taskId);
             return true;
         }
     }
