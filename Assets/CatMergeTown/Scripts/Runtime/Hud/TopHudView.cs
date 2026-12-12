@@ -263,18 +263,59 @@ namespace CatMergeTown.Hud
             if (energyBar != null && energyBar != _hudEnergyBar) { _hudEnergyBar = energyBar; _hudEnergyIcon = null; }
         }
 
-        /// <summary>바 그림의 왼쪽 정사각(원 아이콘)만 잘라 낸 그림. 자를 수 없으면 null.</summary>
+        private static readonly System.Collections.Generic.Dictionary<Sprite, Sprite> _leftIcons = new System.Collections.Generic.Dictionary<Sprite, Sprite>();
+
+        /// <summary>왼쪽 원의 가로 지름 / 막대 그림 높이 (그림에서 잰 값: 골드·다이아 103/96, 에너지 98/96. 세로보다 조금 넓다).</summary>
+        private static float LeftIconAspect(Sprite bar) => (bar.name.Contains("energy") ? 98f : 103f) / 96f;
+
+        /// <summary>
+        /// 바 그림의 왼쪽 원 아이콘만 둥글게 오려 낸 그림. 자를 수 없으면 null.
+        /// 12-12 A05: 예전에는 높이만큼의 정사각으로 잘라 원 오른쪽이 잘리고 막대 조각이 남았다.
+        /// </summary>
         public static Sprite LeftIconOf(Sprite bar)
         {
             if (bar == null || bar.texture == null) return null;
+            if (_leftIcons.TryGetValue(bar, out var cached) && cached != null) return cached;
             Rect r;
             try { r = bar.textureRect; }
             catch (System.Exception) { return null; } // 아틀라스에 빽빽하게 묶인 그림
-            float s = Mathf.Min(r.height, r.width);
-            if (s < 8f) return null;
-            var icon = Sprite.Create(bar.texture, new Rect(r.x, r.y, s, s), new Vector2(0.5f, 0.5f), bar.pixelsPerUnit);
+            if (Mathf.Min(r.height, r.width) < 8f) return null;
+            var cut = new Rect(r.x, r.y, Mathf.Min(Mathf.Round(r.height * LeftIconAspect(bar)), r.width), r.height);
+            // 그래픽 장치가 없으면(테스트 -nographics) 그림을 읽을 수 없다 → 자리만 자른다
+            var tex = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null ? null : CutEllipse(bar.texture, cut);
+            var icon = tex != null
+                ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), bar.pixelsPerUnit)
+                : Sprite.Create(bar.texture, cut, new Vector2(0.5f, 0.5f), bar.pixelsPerUnit);
             icon.name = bar.name + "_icon";
+            _leftIcons[bar] = icon;
             return icon;
+        }
+
+        /// <summary>그림의 한 칸을 복사해 칸에 꽉 차는 타원 밖을 투명하게 한다 (읽기 꺼진 그림도 GPU 로 복사).</summary>
+        private static Texture2D CutEllipse(Texture src, Rect cut)
+        {
+            int w = Mathf.RoundToInt(cut.width), h = Mathf.RoundToInt(cut.height);
+            var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var before = RenderTexture.active;
+            Graphics.Blit(src, rt, new Vector2(cut.width / src.width, cut.height / src.height), new Vector2(cut.x / src.width, cut.y / src.height));
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            RenderTexture.active = before;
+            RenderTexture.ReleaseTemporary(rt);
+
+            var px = tex.GetPixels32();
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float dx = (x + 0.5f) / w * 2f - 1f, dy = (y + 0.5f) / h * 2f - 1f;
+                float inside = (1f - Mathf.Sqrt(dx * dx + dy * dy)) * h * 0.5f; // 가장자리에서 안쪽으로 몇 px 인가
+                int i = y * w + x;
+                px[i].a = (byte)(px[i].a * Mathf.Clamp01(inside));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true);
+            return tex;
         }
 
         /// <summary>코인 아이콘: 상단 골드 바의 동전 그림 (없으면 코드로 그린 금화).</summary>
@@ -394,7 +435,7 @@ namespace CatMergeTown.Hud
 
         /// <summary>
         /// 막대 왼쪽 원 아이콘을 ×1.4 로 크게 덮어 막대 위아래로 걸친다 (12-11 아트 A03).
-        /// 높이 = 막대 1.4배, 가운데 = 원래 원 가운데(막대 높이 절반) → 피벗 x = 0.2/1.4.
+        /// 높이 = 막대 1.4배, 가운데 = 원래 원 가운데(막대 높이 절반) → 피벗 x = 0.2/1.4 (정사각 기준, 원이 조금 넓어도 왼쪽 끝은 거의 같다).
         /// </summary>
         public static void AddHudIcon(RectTransform bar, Sprite icon)
         {
@@ -405,7 +446,7 @@ namespace CatMergeTown.Hud
             rt.sizeDelta = Vector2.zero;
             var fit = rt.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            fit.aspectRatio = 1f;
+            fit.aspectRatio = icon.rect.width / icon.rect.height;
             CmtImage.CreateIconImage(rt.gameObject, icon, Color.white).raycastTarget = false;
         }
 
