@@ -31,6 +31,13 @@ MonoBehaviour:
     - ui
     - badge
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a4828c8986c443d87631115862d9493
+    m_Address: ui_badge_close
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - ui
+    - badge
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: df814f3f9238487695ebd038988a00da
     m_Address: ui_badge_blank
     m_ReadOnly: 0
@@ -84,7 +91,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - ui
-    - badge
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a3045fe6dd47f244b9b4db9822fce873
     m_Address: ui_btn_disabled
