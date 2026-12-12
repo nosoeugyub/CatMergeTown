@@ -27,7 +27,7 @@ namespace CatMergeTown.Economy
         public int GiveDiamonds;
         public int GiveEnergy;
 
-        public string PriceLabel => PriceType == ShopPrice.Money ? $"₩{Price:N0}" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Price); // 12-11 A33 아이콘+숫자
+        public string PriceLabel => PriceType == ShopPrice.Money ? $"{Price:N0}원" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Price); // 12-11 A33 아이콘+숫자, 12-12 게임 글꼴에 원화 기호가 없어 □ 로 깨져 "원" 으로
     }
 
     /// <summary>

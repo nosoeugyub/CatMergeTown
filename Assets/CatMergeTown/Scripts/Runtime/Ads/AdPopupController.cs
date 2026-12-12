@@ -78,6 +78,7 @@ namespace CatMergeTown.Ads
         private RectTransform _dim;
         private GameObject _confirm;
         private TMP_Text _confirmTitle, _confirmBody, _confirmRemaining;
+        private TMP_Text _shortageTitle;
         private Button _confirmWatch;
         private GameObject _shortage;
         private TMP_Text _shortageTimer, _shortageRemaining;
@@ -203,6 +204,11 @@ namespace CatMergeTown.Ads
         public bool IsConfirmOpen => _confirm != null && _confirm.activeSelf;
         public bool IsFakeAdOpen => _fakeAd != null && _fakeAd.activeSelf;
 
+        // 상점(같은 오브젝트)이 같은 틀·버튼 그림을 쓴다 (12-12 A30)
+        public Sprite PopupSprite => popupSprite;
+        public Sprite PrimaryButtonSprite => primaryButtonSprite;
+        public Sprite SecondaryButtonSprite => secondaryButtonSprite;
+
         public GameObject EnergyShortagePopup => _shortage;
         public GameObject ConfirmPopup => _confirm;
         public GameObject FakeAdScreen => _fakeAd;
@@ -216,6 +222,7 @@ namespace CatMergeTown.Ads
         {
             BuildUi();
             HideAll();
+            PopupSkin.RibbonTitle((RectTransform)_shortage.transform, _shortageTitle);
             _shortage.SetActive(true);
             ShowDim(true);
             RefreshUi();
@@ -228,6 +235,7 @@ namespace CatMergeTown.Ads
             _confirmType = type;
             _confirmGenId = genId;
             _confirmTitle.text = "광고 보기";
+            PopupSkin.RibbonTitle((RectTransform)_confirm.transform, _confirmTitle);
             _confirm.SetActive(true);
             ShowDim(true);
             RefreshUi();
@@ -353,7 +361,7 @@ namespace CatMergeTown.Ads
                 SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
                 bool canBuy = Gold != null && energy != null && Gold.Amount >= goldRefillPrice;
                 AdUi.SetEnabled(_shortageGold, canBuy, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                SetLabel(_shortageGold, $"골드 {goldRefillPrice} → +{goldRefillEnergy}");
+                SetLabel(_shortageGold, $"{CatMergeTown.Hud.CurrencyIcons.CoinAmount(goldRefillPrice)} → +{goldRefillEnergy}");
                 AdUi.SetEnabled(_shortageDiamond, energy != null && CatMergeTown.Economy.Diamonds.CanAfford(DiamondEnergyCost),
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageDiamond, $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(DiamondEnergyCost)} → +{DiamondEnergyAmount}");
@@ -447,7 +455,7 @@ namespace CatMergeTown.Ads
             CmtImage.CreateSolidImage(_dim, new Color(0f, 0f, 0f, 0.55f)); // 뒤쪽 탭을 막는다
 
             // 에너지 부족 팝업: 기다리기 · 광고 (상점 없음)
-            _shortage = NewPopup(EnergyShortagePopupName, _dim, "에너지가 없어요", out _);
+            _shortage = NewPopup(EnergyShortagePopupName, _dim, "에너지가 없어요", out _shortageTitle);
             _shortageTimer = AdUi.Text(AdUi.Rect("Timer", _shortage.transform, new Vector2(0.05f, 0.52f), new Vector2(0.95f, 0.72f)),
                 "", 40, Color.black);
             _shortageRemaining = AdUi.Text(AdUi.Rect("Remaining", _shortage.transform, new Vector2(0.05f, 0.36f), new Vector2(0.95f, 0.5f)),

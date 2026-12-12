@@ -156,6 +156,8 @@ namespace CatMergeTown.Inventory
             IsOpen = true;
             Actions?.ClearSelection();
             if (_shelfPopup != null) _shelfPopup.transform.SetAsLastSibling();
+            PopupSkin.RibbonTitle(_shelfBox, _shelfTitle, 0.62f); // 12-12 A30
+            PopupSkin.CloseBadge(_closeButton);
             RefreshUi();
         }
 
@@ -166,6 +168,7 @@ namespace CatMergeTown.Inventory
             else Open();
         }
 
+        private TMP_Text _shelfTitle;
         private RectTransform _inventoryButton;
 
         /// <summary>하단 바 [인벤토리] 버튼 (보드 조각을 여기에 놓으면 보관, 12-08).</summary>
@@ -549,7 +552,7 @@ namespace CatMergeTown.Inventory
 
             _shelfBox = NewRect("Box", dim, new Vector2(0.05f, 0.17f), new Vector2(0.95f, 0.83f));
             CmtImage.CreateSlicedImage(_shelfBox, popupSprite != null ? popupSprite : panelSprite, panelColor); // 상자가 딤드 탭을 막는다
-            var title = NewText(_shelfBox, "Title", inventoryLabel, new Vector2(0.2f, 0.9f), new Vector2(0.8f, 0.98f));
+            var title = _shelfTitle = NewText(_shelfBox, "Title", inventoryLabel, new Vector2(0.2f, 0.9f), new Vector2(0.8f, 0.98f));
             title.fontStyle = FontStyles.Bold;
             title.alignment = TextAlignmentOptions.Center;
             _closeButton = NewButton(_shelfBox, "CloseButton", "X", buttonSprite, buttonColor,

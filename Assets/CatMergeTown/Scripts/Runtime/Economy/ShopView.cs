@@ -10,11 +10,12 @@ namespace CatMergeTown.Economy
     /// <summary>
     /// 상점 팝업 (12-08 로드맵 3차). 상단 HUD 다이아 칸을 누르면 열린다.
     /// 위: 보유 다이아. 가운데: 상품 줄(이름 · 가격 버튼). 아래: [닫기]. 결제는 가짜 (누르면 바로 지급, "테스트 결제" 표시).
-    /// 그림이 정해지기 전이라 단색 상자로 그린다 (뒤는 딤드).
+    /// 틀·버튼은 광고 팝업과 같은 그림 (12-12 A30). 그림이 없으면 단색 상자 (뒤는 딤드).
     /// </summary>
     public class ShopView : MonoBehaviour
     {
         public const string RootName = "ShopPopup";
+        private const string RowSpriteName = "ui_bubble_task"; // 상품 줄 카드 (크림 종이)
 
         private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color PanelColor = new Color(1f, 0.97f, 0.9f);
@@ -90,9 +91,17 @@ namespace CatMergeTown.Economy
 
             var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(900f, 1300f);
-            CmtImage.CreateSolidImage(panel, PanelColor);
+            // 12-12 A30: 단색 상자 → 다른 창과 같은 틀·버튼 (그림은 같은 오브젝트의 광고 팝업이 갖고 있다. 없으면 예전 단색)
+            var art = GetComponent<AdPopupController>();
+            var popupArt = art != null ? art.PopupSprite : null;
+            var buyArt = art != null ? art.PrimaryButtonSprite : null;
+            var closeArt = art != null ? art.SecondaryButtonSprite : null;
+            var rowArt = popupArt != null ? CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(RowSpriteName) : null;
+            if (popupArt != null) CmtImage.CreateSlicedImage(panel, popupArt, PanelColor);
+            else CmtImage.CreateSolidImage(panel, PanelColor);
             var title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.92f), new Vector2(0.95f, 0.99f)), "상점", 56, Color.black);
             title.fontStyle = FontStyles.Bold;
+            if (popupArt != null) PopupSkin.RibbonTitle(panel, title, 0.5f);
             _balance = AdUi.Text(AdUi.Rect("Balance", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.92f)), "", 36, new Color(0.2f, 0.35f, 0.7f));
 
             var products = Service.VisibleProducts;
@@ -105,16 +114,17 @@ namespace CatMergeTown.Economy
                 var p = products[i];
                 float y1 = top - i * h, y0 = y1 - h + 0.01f;
                 var row = AdUi.Rect($"Row_{p.Id}", panel, new Vector2(0.05f, y0), new Vector2(0.95f, y1));
-                CmtImage.CreateSolidImage(row, RowColor);
+                if (rowArt != null) CmtImage.CreateSlicedImage(row, rowArt, RowColor);
+                else CmtImage.CreateSolidImage(row, RowColor);
                 var nameText = AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
                 if (ReferenceEquals(p, StarterBundle.Product)) { _starterName = nameText; var bg = row.GetComponent<UnityEngine.UI.Image>(); if (bg != null) bg.color = StarterColor; }
                 int index = i;
-                _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), null, BuyColor,
+                _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), buyArt, BuyColor,
                     p.PriceLabel, 34, () => Buy(index), out _));
             }
 
             _notice = AdUi.Text(AdUi.Rect("Notice", panel, new Vector2(0.05f, 0.13f), new Vector2(0.95f, 0.19f)), "", 28, new Color(0.35f, 0.35f, 0.35f));
-            AdUi.Button("CloseButton", panel, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.11f), null, CloseColor, "닫기", 38, Close, out _);
+            AdUi.Button("CloseButton", panel, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.11f), closeArt, CloseColor, "닫기", 38, Close, out _);
             _root.gameObject.SetActive(false);
         }
     }

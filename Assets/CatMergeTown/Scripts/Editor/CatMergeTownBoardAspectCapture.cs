@@ -218,6 +218,20 @@ namespace CatMergeTown.Editor
                 }
             }
 
+            // 12-12: CMT_CAPTURE_POPUP=energy 면 에너지 부족 창을 띄워 찍는다 (창 틀·닫기 배지 확인용, 아트 A30·A31)
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_POPUP") == "energy")
+            {
+                var popups = UnityEngine.Object.FindObjectOfType<CatMergeTown.Ads.AdPopupController>(true);
+                if (popups != null) popups.OpenEnergyShortage();
+            }
+
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_POPUP") == "shop")
+            {
+                var shop = UnityEngine.Object.FindObjectOfType<CatMergeTown.Economy.ShopView>(true);
+                if (shop != null) shop.Open();
+                else Debug.LogWarning("[CatMergeTown] 상점 창 캡처: ShopView 가 없다");
+            }
+
             SetupCaptureCamera();
         }
 
