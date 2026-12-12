@@ -337,12 +337,14 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - ui
+    - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 97a4094fdcfa41fbb034ca90d8381e9d
     m_Address: ui_letter_seal
     m_ReadOnly: 0
     m_SerializedLabels:
     - ui
+    - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23b0bca90d134f93954f9778e474853c
     m_Address: fx_dust_00

@@ -280,6 +280,17 @@ namespace CatMergeTown.Editor
                 lobby.TapLifeForTest("Resident_N01"); // 12-11: 한마디 말풍선
                 Debug.Log($"[CatMergeTown] 마을 활기 캡처: 갈매기 {lobby.GullCount}, 앉은 갈매기 {lobby.SitGullCount}, 나비 {lobby.ButterflyCount}, 방문객 {lobby.VisitorCount}, 말풍선 {lobby.SpeechCount}");
             }
+            // 12-12: CMT_CAPTURE_STORY=roof 면 그 과제의 사연 창(편지지·봉인)을 띄워 찍는다
+            var storyEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_STORY");
+            if (!string.IsNullOrEmpty(storyEnv))
+            {
+                var quest = lobby.GetComponent<LobbyQuestLayer>();
+                var home = lobby.Layout != null ? lobby.Layout.GetHome(village) : null;
+                var task = home != null && home.tasks != null ? home.tasks.Find(t => t != null && t.taskId == storyEnv) : null;
+                if (quest != null && task != null) quest.OpenStory(village, task);
+                else Debug.LogWarning($"[CatMergeTown] 사연 창 캡처: 과제 {storyEnv} 를 못 찾음");
+                Canvas.ForceUpdateCanvases();
+            }
             foreach (var f in UnityEngine.Object.FindObjectsOfType<SafeAreaFitter>(true)) f.enabled = false;
         }
 

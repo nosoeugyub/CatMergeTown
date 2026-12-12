@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using CatMergeTown.Ads;
+using CatMergeTown.AssetLoading;
 using CatMergeTown.UI;
 using TMPro;
 using UnityEngine;
@@ -101,7 +102,8 @@ namespace CatMergeTown.Lobby
             _portraitImage.raycastTarget = false;
 
             var frame = AdUi.Stretch("Frame", panel);
-            CmtImage.CreateSlicedImage(frame, panelSprite, new Color(1f, 0.97f, 0.88f));
+            LetterFrame(frame, panelSprite);
+            AddSeal(frame);
             var dark = new Color(0.3f, 0.18f, 0.1f);
             _title = AdUi.Text(AdUi.Rect("Title", frame, new Vector2(0.06f, 0.76f), new Vector2(0.94f, 0.94f)), "", 32, new Color(0.72f, 0.34f, 0.16f));
             _title.fontStyle = FontStyles.Bold;
@@ -199,7 +201,7 @@ namespace CatMergeTown.Lobby
                 HalfBodyPortrait.PlaceInClip(body, scale);
                 CmtImage.CreateIconImage(body, portrait, Color.clear).raycastTarget = false;
                 var frame = AdUi.Stretch("Frame", say);
-                CmtImage.CreateSlicedImage(frame, panel, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
+                LetterFrame(frame, panel).raycastTarget = false;
                 var thanks = AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), task.thanks, StoryFontSize, new Color(0.3f, 0.18f, 0.1f));
                 CmtText.Fit(thanks, TextSlots.DialogueLine);
                 DialogueStyle.Body(thanks);
@@ -213,6 +215,28 @@ namespace CatMergeTown.Lobby
         }
 
         private void OnDisable() => IsPlaying = false;
+
+        // A32 (12-12): 사연 창·고맙다는 한마디 틀은 받은 편지지(ui_letter), 창 오른쪽 위에 밀랍 봉인(ui_letter_seal). 없으면 예전 판넬.
+        internal const string LetterKey = "ui_letter", SealKey = "ui_letter_seal", SealName = "Seal";
+        internal const float SealSize = 84f;
+
+        internal static Image LetterFrame(RectTransform frame, Sprite fallbackPanel)
+        {
+            var letter = AddressableAssetStore.Find<Sprite>(LetterKey);
+            var img = CmtImage.CreateSlicedImage(frame, letter != null ? letter : fallbackPanel, new Color(1f, 0.97f, 0.88f));
+            img.color = letter != null ? Color.white : new Color(1f, 0.97f, 0.88f);
+            return img;
+        }
+
+        internal static void AddSeal(RectTransform frame)
+        {
+            var seal = AddressableAssetStore.Find<Sprite>(SealKey);
+            if (seal == null) return;
+            var rt = AdUi.Rect(SealName, frame, new Vector2(0.92f, 0.95f), new Vector2(0.92f, 0.95f));
+            rt.sizeDelta = new Vector2(SealSize, SealSize);
+            rt.localEulerAngles = new Vector3(0f, 0f, -12f);
+            CmtImage.CreateIconImage(rt, seal, Color.clear).raycastTarget = false;
+        }
 
         /// <summary>지도 위에 잠깐 떴다 사라지는 그림 (먼지·반짝임).</summary>
         private void Puff(Sprite sprite, Vector2 mapPos, float spread, float size, float life, Color color)

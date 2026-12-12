@@ -106,7 +106,7 @@ namespace CatMergeTown.Lobby
             public float DustTimer;
         }
 
-        private enum SeaKind { Flow, Glint, Bottle }
+        private enum SeaKind { Flow, Glint, Bottle, Light }
 
         private sealed class SeaBit
         {
@@ -114,6 +114,7 @@ namespace CatMergeTown.Lobby
             public SeaKind Kind;
             public Vector2 At;
             public float Phase;
+            public float Size; // Light: 마을 그림 너비 비율
         }
 
         private sealed class VillageLife
@@ -129,6 +130,7 @@ namespace CatMergeTown.Lobby
             public float FishTimer = 1.2f, SmokeTimer, WakeTimer;
             public readonly List<Image> Glints = new List<Image>();
             public readonly List<SeaBit> Sea = new List<SeaBit>(); // A13: 처음부터 보이는 아래 바다 (물결·반짝임·병)
+            public readonly List<SeaBit> Lights = new List<SeaBit>(); // A32: 고친 집 창문 불빛
             public readonly List<Butterfly> Butterflies = new List<Butterfly>();
             public Image SitGull;
             public float SitGullAway;      // 날아간 뒤 돌아오기까지 남은 초
@@ -220,6 +222,7 @@ namespace CatMergeTown.Lobby
                 while (life.Gulls.Count < life.Spec.Gulls) life.Gulls.Add(NewGull(life, life.Gulls.Count == 0 ? 0.35f : -1f));
                 while (life.Gulls.Count > life.Spec.Gulls) { Kill(life.Gulls[life.Gulls.Count - 1].Rt); life.Gulls.RemoveAt(life.Gulls.Count - 1); }
                 if (life.Sea.Count == 0) BuildSea(life);
+                BuildWindowLights(life, done);
                 if (life.Spec.FishJump && life.Glints.Count == 0) BuildGlints(life);
                 foreach (var g in life.Glints) if (g != null) g.gameObject.SetActive(life.Spec.FishJump);
                 while (life.Butterflies.Count < life.Spec.Butterflies)
@@ -315,8 +318,44 @@ namespace CatMergeTown.Lobby
             life.Sea.Add(new SeaBit { Img = img, Kind = kind, At = at, Phase = phase });
         }
 
+        // A32 (12-12): 고친 집에 따뜻한 창문 불빛(fx_window_light)을 은은하게 켠다. 자리는 그 집 그림 칸 안 비율.
+        internal static readonly Dictionary<string, Vector2> WindowLightAt = new Dictionary<string, Vector2>
+        {
+            { "roof", new Vector2(0.602f, 0.357f) }, { "hall", new Vector2(0.763f, 0.332f) }, { "carp", new Vector2(0.365f, 0.368f) },
+            { "moka", new Vector2(0.737f, 0.420f) }, { "capt", new Vector2(0.705f, 0.334f) },
+        }; // 완성 집 캡처(1080x2400)에서 잰 창문 자리
+        internal const float WindowLightSize = 0.1f; // 마을 그림 너비 비율 (창문 약 2.4배)
+        internal const string WindowLightName = "WindowLight";
+
+        private void BuildWindowLights(VillageLife life, HashSet<string> done)
+        {
+            foreach (var b in life.Lights) if (b.Img != null) Kill(b.Img.rectTransform);
+            life.Lights.Clear();
+            var sp = FxSprite("fx_window_light");
+            if (sp == null) return;
+            foreach (var kv in WindowLightAt)
+            {
+                if (!done.Contains(kv.Key)) continue;
+                var r = TaskRect(life, kv.Key);
+                if (r == null) continue;
+                var p = r.Value;
+                var at = life.ArtPoint(p.xMin + p.width * kv.Value.x, p.yMin + p.height * kv.Value.y);
+                var rt = AdUi.Rect(WindowLightName, _lifeLayer, at, at);
+                var img = CmtImage.CreateIconImage(rt, sp, Color.clear);
+                img.raycastTarget = false;
+                life.Lights.Add(new SeaBit { Img = img, Kind = SeaKind.Light, At = at, Phase = life.Lights.Count * 1.7f, Size = WindowLightSize });
+            }
+        }
+
         private void TickSea(VillageLife life, float h)
         {
+            foreach (var b in life.Lights)
+            {
+                if (b.Img == null) continue;
+                float w = b.Size * life.ArtSize.x * _mapContent.sizeDelta.x;
+                b.Img.rectTransform.sizeDelta = new Vector2(w, w);
+                b.Img.color = new Color(1f, 1f, 1f, 0.55f + 0.15f * Mathf.Sin(_lifeTime * 2.1f + b.Phase) * Mathf.Sin(_lifeTime * 0.7f + b.Phase));
+            }
             float t = _lifeTime;
             foreach (var b in life.Sea)
             {
@@ -397,6 +436,7 @@ namespace CatMergeTown.Lobby
                 bool visible = PinVisible(life.Art.villageId);
                 TickGulls(life, dt, h, visible);
                 foreach (var b in life.Sea) if (b.Img != null) b.Img.gameObject.SetActive(visible);
+                foreach (var b in life.Lights) if (b.Img != null) b.Img.gameObject.SetActive(visible);
                 if (!visible) continue;
                 TickSea(life, h);
                 TickBoat(life, dt);
