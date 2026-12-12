@@ -374,7 +374,7 @@ def build_protos():
         def f():
             cyl("PTrunk", (0, 0, 0.6), 0.13, 1.1, "trunk", verts=10, outline=0.012)
             ball("SLtop", (0, 0, 1.45), 0.72, "leaf_dark" if dark else "leaf", outline=0.02)
-            ball("SLside", (0.3, -0.3, 1.2), 0.48, "leaf" if dark else "leaf_dark", outline=0.016)
+            ball("SLside", (0.3, -0.3, 1.2), 0.48, "leaf_mid", outline=0.016)
             if fruit:
                 rr = random.Random(7)
                 for k in range(7):

@@ -43,7 +43,7 @@ for k, v in {
     "tape": (0.98, 0.84, 0.25), "cone_orange": (0.98, 0.55, 0.20), "sea": (0.40, 0.72, 0.84),
     "beach": (0.95, 0.82, 0.55), "rope": (0.85, 0.72, 0.50), "buoy_red": (0.92, 0.30, 0.28),
     "soil": (0.62, 0.42, 0.26), "weed": (0.58, 0.55, 0.25), "dry": (0.80, 0.70, 0.45),
-    "foam": (0.95, 0.98, 1.0),
+    "foam": (0.95, 0.98, 1.0), "leaf_mid": (0.47, 0.585, 0.18),
 }.items():
     C.setdefault(k, v)
 
@@ -143,7 +143,7 @@ def tree(name, sx, sy, s=1.0, kind=0):
     cyl(f"{name}Trunk", (p.x, p.y, 0.6 * s), 0.13 * s, 1.1 * s, "trunk", verts=10, outline=0.012)
     if kind == 0:
         ball(f"SL{name}", (p.x, p.y, 1.45 * s), 0.72 * s, "leaf", outline=0.02)
-        ball(f"SL{name}b", (p.x + 0.3 * s, p.y - 0.3 * s, 1.2 * s), 0.48 * s, "leaf_dark", outline=0.016)
+        ball(f"SL{name}b", (p.x + 0.3 * s, p.y - 0.3 * s, 1.2 * s), 0.48 * s, "leaf_mid", outline=0.016)
     else:
         for k, (h, r) in enumerate([(1.0, 0.75), (1.55, 0.58), (2.0, 0.38)]):
             cone(f"{name}Pine{k}", (p.x, p.y, h * s), r * s, 0.05 * s, 0.75 * s, "pine", verts=10, outline=0.016)

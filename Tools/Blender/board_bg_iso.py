@@ -302,7 +302,7 @@ def scene_f(rng, st):
 def apple_tree(name, sx, sy, s, rng, z=0.0):
     p = vi.WV(sx, sy)
     vi.cyl(f"{name}Trunk", (p.x, p.y, z + 0.5 * s), 0.13 * s, 1.0 * s, "trunk", verts=10, outline=0.012)
-    blobs = ((0, 0, 1.4, 0.7, "leaf"), (0.32, -0.32, 1.15, 0.46, "leaf_dark"))
+    blobs = ((0, 0, 1.4, 0.7, "leaf"), (0.32, -0.32, 1.15, 0.46, "leaf_mid"))
     for k, (dx, dy, dz, rr, col) in enumerate(blobs):
         vi.ball(f"SL{name}{k}", (p.x + dx * s, p.y + dy * s, z + dz * s), rr * s, col, outline=0.02 if k == 0 else 0.016)
     for j, (u, w) in enumerate(((-0.62, 0.35), (-0.15, 0.62), (0.3, 0.25), (-0.4, -0.1), (0.62, 0.55), (0.2, -0.35))):

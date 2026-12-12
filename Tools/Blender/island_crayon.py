@@ -40,6 +40,7 @@ TINT = {
     "locked_grass": (0.64, 0.66, 0.36),
     "leaf": (0.53, 0.64, 0.20),
     "leaf_dark": (0.40, 0.52, 0.16),
+    "leaf_mid": (0.47, 0.585, 0.18),  # 앞쪽 그늘 뭉치 (A16: leaf_dark 는 얼룩처럼 보였다)
     "pine": (0.36, 0.50, 0.22),
     "trunk": (0.55, 0.36, 0.20),
     "beach": (0.95, 0.82, 0.55),
@@ -112,7 +113,7 @@ def mul(nt, x, y, a, b):
     return m.outputs[2]
 
 
-def crayon(m, color_srgb, water=False, outline=False, strong=False, meadow=False):
+def crayon(m, color_srgb, water=False, outline=False, strong=False, meadow=False, leafy=False):
     nt = m.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
@@ -183,6 +184,35 @@ def crayon(m, color_srgb, water=False, outline=False, strong=False, meadow=False
         nt.links.new(fl.outputs[0], mx.inputs[7])
         col = mx.outputs[2]
 
+    if leafy:
+        # 잎 붓자국 (A16): 칸마다 작은 얼룩, 일부만 밝게·일부만 어둡게 → 잎이 겹친 느낌
+        lg = nt.nodes.new("ShaderNodeNewGeometry")
+        lmap = nt.nodes.new("ShaderNodeMapping")
+        lmap.inputs["Rotation"].default_value = (0, 0, math.radians(35))
+        lmap.inputs["Scale"].default_value = (LEAF_DAB_SCALE, LEAF_DAB_SCALE * 0.45, LEAF_DAB_SCALE * 0.8)
+        nt.links.new(lg.outputs["Position"], lmap.inputs["Vector"])
+        lv = nt.nodes.new("ShaderNodeTexVoronoi")
+        lv.inputs["Scale"].default_value = 1.0
+        nt.links.new(lmap.outputs[0], lv.inputs["Vector"])
+        lh = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(lv.outputs["Color"], lh.inputs[0])
+        tone = ramp(nt, 850, 1300, [(0.0, (0.88, 0.92, 0.88)), (0.30, (1.0, 1.0, 1.0)), (0.62, (1.14, 1.10, 1.0))], "CONSTANT")
+        nt.links.new(lh.outputs[0], tone.inputs[0])
+        edge = ramp(nt, 850, 1500, [(0.36, 1.0), (0.50, 0.0)], "EASE")
+        nt.links.new(lv.outputs["Distance"], edge.inputs[0])
+        lm = nt.nodes.new("ShaderNodeMix")
+        lm.data_type = "RGBA"
+        lm.inputs[6].default_value = (1, 1, 1, 1)
+        nt.links.new(edge.outputs[0], lm.inputs["Factor"])
+        nt.links.new(tone.outputs[0], lm.inputs[7])
+        col = mul(nt, 950, 250, col, lm.outputs[2])
+        # 잎 뭉치 사이 골은 그늘지게, 볼록한 곳은 밝게 (fluff 가 꼭짓점마다 적어 둔 높이. 없으면 1 = 그대로)
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_name = "puff"
+        pr_ = ramp(nt, 850, 1700, [(0.0, (1.0, 1.0, 1.0)), (0.02, (0.60, 0.68, 0.60)), (0.45, (0.90, 0.94, 0.88)), (1.0, (1.14, 1.10, 1.0))])
+        nt.links.new(at.outputs["Fac"], pr_.inputs[0])
+        col = mul(nt, 980, 250, col, pr_.outputs[0])
+
     # 크레용 결 (가는 줄) + 종이 얼룩 (큰 무늬)
     if water:
         g = stroke_noise(nt, 600, -300, 1.6, 0.12, 0, 2.0)
@@ -209,7 +239,7 @@ def crayonize():
         if key == "outline":
             crayon(m, OUTLINE_COL, outline=True)
             continue
-        crayon(m, TINT.get(key, C[key]), water=key in WATER, strong=key in STRONG, meadow=key in MEADOW)
+        crayon(m, TINT.get(key, C[key]), water=key in WATER, strong=key in STRONG, meadow=key in MEADOW, leafy=key in LEAFY)
     for o in bpy.data.objects:
         for md in o.modifiers:
             if md.type == "SOLIDIFY" and md.name == "Outline":
@@ -339,12 +369,56 @@ def cozy_house(name, loc, size=1.0, colors=("wall", "roof"), rot=0.0, door_side=
                  rnd.choice(["flower_pink", "flower_yellow", "flower_white", "leaf"]), outline=0.004, sub=1)
 
 
+LEAFY = {"leaf", "leaf_dark", "leaf_mid"}
+LEAF_DAB_SCALE = 12.0  # 칸 ≈ 0.08 x 0.18 (나무 잎 반지름 0.72)
+
+
+def fluff(o, rng):
+    """거친 다각형 공 → 잎 뭉치가 올록볼록한 매끈한 덩어리 (A16). 크기(둘레 상자)는 그대로."""
+    import bmesh
+    old = o.data
+    co = [v.co for v in old.vertices]
+    lo = Vector([min(c[i] for c in co) for i in range(3)])
+    hi = Vector([max(c[i] for c in co) for i in range(3)])
+    mid, half = (lo + hi) / 2, (hi - lo) / 2
+    big = max(half) > 0.3
+    n = 22 if big else 12
+    ph = rng.uniform(0, math.tau)
+    dirs = []
+    for i in range(n):  # 공 위에 고르게 퍼진 잎 뭉치 중심 (조금씩 흔들어 손그림처럼)
+        z = 1 - 2 * (i + 0.5) / n
+        t = ph + i * 2.39996
+        q = math.sqrt(1 - z * z)
+        d = Vector((q * math.cos(t), q * math.sin(t), z)) + Vector([rng.uniform(-0.16, 0.16) for _ in range(3)])
+        dirs.append(d.normalized())
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=5 if big else 4, radius=1.0)
+    spread = 3.6 / math.sqrt(n)  # 이웃 뭉치 사이 거리쯤
+    puff = bm.verts.layers.float.new("puff")
+    for v in bm.verts:
+        d = v.co.normalized()
+        near = min((d - c).length for c in dirs) / spread
+        dip = min(near, 0.75) / 0.75
+        k = 1.05 - 0.24 * dip ** 2
+        v[puff] = max(0.03, 1.0 - dip ** 2)
+        v.co = Vector((mid.x + d.x * half.x * k, mid.y + d.y * half.y * k, mid.z + d.z * half.z * k))
+    for f in bm.faces:
+        f.smooth = True
+    bm.to_mesh(old)  # 재질 칸은 그대로 남는다
+    bm.free()
+    old.update()
+
+
 def soften_greenery(rng):
     """나무·덤불을 손그림처럼: 한 덩이 공 → 둥근 잎 뭉치 3개 + 매끈한 음영 (같은 메시 복제라 가볍다)."""
+    fluffy = os.environ.get("CMT_OLD_TREES") != "1"  # 전후 비교용
+    frng = random.Random(29)  # 뭉치 배치(rng)는 예전 그대로 두려고 따로 쓴다
     for o in list(bpy.data.objects):
         if o.type != "MESH":
             continue
         if o.name.startswith(("SL", "Bush", "AC")) or "Leaf" in o.name:
+            if fluffy and len(o.data.vertices) >= 42:
+                fluff(o, frng)
             for p in o.data.polygons:
                 p.use_smooth = True
             if o.name.startswith(("SL", "AC")):
