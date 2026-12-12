@@ -33,6 +33,9 @@ namespace CatMergeTown.Tests
         [TearDown]
         public void TearDown()
         {
+            // EditMode 에서는 OnDisable 이 불리지 않는다 → 집 고침 알림(HomeProgress.TaskDone)을 직접 끊는다
+            foreach (var go in _cleanup.OfType<GameObject>().Where(g => g != null))
+                foreach (var view in go.GetComponentsInChildren<BoardBackgroundView>(true)) view.Disconnect();
             foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
             _cleanup.Clear();
             Object.DestroyImmediate(_config);
@@ -128,13 +131,14 @@ namespace CatMergeTown.Tests
             Assert.AreNotSame(set.GetBackground("V01"), bg.Art.sprite);
         }
 
-        [Test]
-        public void RepairingBakery_SwapsVillage1Background_A27()
+        [TestCase("V01", "roof", "crates", "bg_board_village01")]
+        [TestCase("V02", "apple", "well", "bg_board_village02")]
+        public void RepairingMainHouse_SwapsBoardBackground_A27(string village, string mainTask, string otherTask, string key)
         {
             var done = new System.Collections.Generic.HashSet<string>();
             var oldSource = CatMergeTown.Data.HomeProgress.BoardSource;
             var oldStore = CatMergeTown.Data.HomeProgress.Store;
-            CatMergeTown.Data.HomeProgress.BoardSource = v => v == "V01" ? done : null;
+            CatMergeTown.Data.HomeProgress.BoardSource = v => v == village ? done : null;
             CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
             BoardBackgroundView bg = null;
             try
@@ -142,26 +146,26 @@ namespace CatMergeTown.Tests
                 var set = CatMergeTownBoardBackgroundSetup.EnsureBackgroundSet();
                 var db = LoadDb();
                 db.Homes = CatMergeTown.Data.HomeTable.FromCsv(db, ReadTable("homes.csv"));
-                Assert.IsNotNull(db.Homes.Get("V01", set.Get("V01").restoredTaskId), "배경을 바꾸는 과제가 homes.csv 에 있다");
+                Assert.IsNotNull(db.Homes.Get(village, set.Get(village).restoredTaskId), "배경을 바꾸는 과제가 homes.csv 에 있다");
                 var board = NewUi("MergeBoard").gameObject.AddComponent<BoardView>();
                 bg = NewUi("BoardBackground").gameObject.AddComponent<BoardBackgroundView>();
                 bg.Backgrounds = set;
                 bg.Board = board;
                 bg.Connect();
-                board.StartVillage(db, "V01");
-                Assert.AreEqual("bg_board_village01", bg.Art.sprite.name, "고치기 전");
+                board.StartVillage(db, village);
+                Assert.AreEqual(key, bg.Art.sprite.name, "고치기 전");
 
-                done.Add("crates");
-                CatMergeTown.Data.HomeProgress.MarkDone("V01", "crates");
-                Assert.AreEqual("bg_board_village01", bg.Art.sprite.name, "다른 과제로는 안 바뀐다");
+                done.Add(otherTask);
+                CatMergeTown.Data.HomeProgress.MarkDone(village, otherTask);
+                Assert.AreEqual(key, bg.Art.sprite.name, "다른 과제로는 안 바뀐다");
 
-                done.Add("roof");
-                CatMergeTown.Data.HomeProgress.MarkDone("V01", "roof");
-                Assert.AreEqual("bg_board_village01_restored", bg.Art.sprite.name, "빵집을 고치면 바로 바뀐다");
+                done.Add(mainTask);
+                CatMergeTown.Data.HomeProgress.MarkDone(village, mainTask);
+                Assert.AreEqual(key + "_restored", bg.Art.sprite.name, "큰 집을 고치면 바로 바뀐다");
                 Assert.AreEqual(2400, bg.Art.sprite.texture.height);
 
-                board.StartVillage(db, "V01");
-                Assert.AreEqual("bg_board_village01_restored", bg.Art.sprite.name, "다시 들어와도 고친 모습");
+                board.StartVillage(db, village);
+                Assert.AreEqual(key + "_restored", bg.Art.sprite.name, "다시 들어와도 고친 모습");
             }
             finally
             {

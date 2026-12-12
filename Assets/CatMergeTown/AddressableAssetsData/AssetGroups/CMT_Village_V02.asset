@@ -25,6 +25,14 @@ MonoBehaviour:
     - board_bg
     - V02
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9b43d50bd93a4dd5917955165d825b10
+    m_Address: bg_board_village02_restored
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - background
+    - board_bg
+    - V02
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 45946813e470ccd44a270b907d2dfa65
     m_Address: "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_0_\uD30C\uC190"
     m_ReadOnly: 0

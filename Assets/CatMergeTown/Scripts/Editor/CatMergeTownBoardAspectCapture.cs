@@ -198,6 +198,11 @@ namespace CatMergeTown.Editor
                 board.Bind(freshDb, BoardSetup.CreateStartBoard(freshDb));
             }
 
+            // 12-12: CMT_CAPTURE_VILLAGE=V02 면 그 마을 보드로 찍는다 (마을별 보드 배경 확인용)
+            var boardVillage = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
+            if (!string.IsNullOrEmpty(boardVillage) && board.DataSource != null)
+                board.StartVillage(GameDatabase.Load(board.DataSource), boardVillage);
+
             MarkCaptureDone(); // 12-12 A27: 고친 과제에 따라 보드 배경이 바뀌는지 확인용
 
             // 12-10: 환경 변수 CMT_CAPTURE_INVENTORY=1 이면 선반형 인벤토리를 열고 아이템 몇 개를 넣은 채 찍는다 (모양 확인용)

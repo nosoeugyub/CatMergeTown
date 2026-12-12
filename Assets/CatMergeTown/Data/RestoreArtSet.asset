@@ -26,4 +26,4 @@ MonoBehaviour:
     - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_0_\uD30C\uC190"
     - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_1_\uC911\uAC0440"
     - "ch2_\uACFC\uC218\uC6D0\uC5B8\uB355_2_\uBCF5\uAD6C100"
-    hideOnBoard: 0
+    hideOnBoard: 1

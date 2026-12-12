@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import village01_iso as vi  # noqa: E402
 import island_iso as ii  # noqa: E402
+import village02_iso as v2  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 ic, v1 = vi.ic, vi.v1
@@ -295,6 +296,153 @@ def scene_f(rng, st):
              [(520, 700), (1030, 745), (120, 1050), (950, 1050)])
 
 
+# ───────── 마을 2 과수원 언덕 시안 (12-12) ─────────
+# 섬 홈에서 따로 고치는 것(우물·주스 수레·허수아비 밭·그네 나무·헛간·다른 집)은 그리지 않는다. 첫 과제 사과 할멈 집(apple)만 두 모습.
+
+def apple_tree(name, sx, sy, s, rng, z=0.0):
+    p = vi.WV(sx, sy)
+    vi.cyl(f"{name}Trunk", (p.x, p.y, z + 0.5 * s), 0.13 * s, 1.0 * s, "trunk", verts=10, outline=0.012)
+    blobs = ((0, 0, 1.4, 0.7, "leaf"), (0.32, -0.32, 1.15, 0.46, "leaf_dark"))
+    for k, (dx, dy, dz, rr, col) in enumerate(blobs):
+        vi.ball(f"SL{name}{k}", (p.x + dx * s, p.y + dy * s, z + dz * s), rr * s, col, outline=0.02 if k == 0 else 0.016)
+    for j, (u, w) in enumerate(((-0.62, 0.35), (-0.15, 0.62), (0.3, 0.25), (-0.4, -0.1), (0.62, 0.55), (0.2, -0.35))):
+        # 화면 오른쪽 u, 화면 위쪽 w 로 벌려 카메라가 보는 잎 겉면에 붙인다
+        d = Vector((0.6 + 0.70711 * u - 0.3 * w, -0.6 + 0.70711 * u + 0.3 * w, 0.45 + 0.75 * w)).normalized()
+        if j in (2, 5):
+            c, rr = Vector((p.x + 0.32 * s, p.y - 0.32 * s, z + 1.15 * s)), 0.46 * s
+        else:
+            c, rr = Vector((p.x, p.y, z + 1.4 * s)), 0.7 * s
+        vi.ball(f"{name}Apple{j}", c + d * (rr + 0.02), 0.1 * s, "apple_red", outline=0.007, sub=2)
+
+
+def apple_crate(name, sx, sy, rng, z=0.0, color="apple_red"):
+    p = vi.WV(sx, sy)
+    vi.box(name, (p.x, p.y, z + 0.19), (0.52, 0.42, 0.34), "wood", outline=0.014)
+    for k in range(6):
+        vi.ball(f"{name}A{k}", (p.x - 0.15 + 0.15 * (k % 3), p.y - 0.09 + 0.18 * (k // 3), z + 0.4), 0.09, color, outline=0.006, sub=1)
+
+
+def ladder(name, sx, sy, z=0.0, h=1.5):
+    """나무에 기댄 사다리 (앞으로 기운다)."""
+    p = vi.WV(sx, sy)
+    r = v2.Ruin(name, (p.x, p.y), 1.0, random.Random(1))
+    up = Vector((-0.28, 0.28, h))
+    side = Vector((0.15, 0.15, 0))
+    for sg in (-1, 1):
+        a = Vector((p.x, p.y, z)) + side * sg
+        m, d = a + up / 2, up.normalized()
+        o = vi.cyl(f"{name}R{sg}", (0, 0, 0), 0.04, up.length, "wood_light", verts=8, outline=0.008)
+        o.matrix_world = __import__("mathutils").Matrix.Translation(m) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
+    for k in range(5):
+        c = Vector((p.x, p.y, z)) + up * (0.14 + k * 0.18)
+        vi.box(f"{name}S{k}", tuple(c), (0.44, 0.05, 0.05), "wood_light", rot=(0, 0, math.radians(45)), outline=0.006)
+
+
+def dirt_street(name="Street"):
+    vi.plan_poly(name, wavy(735, 9, 0.5) + wavy(985, 9, 1.7)[::-1], 0.04, 0.02, "path")
+    rng = random.Random(5)
+    for i in range(46):
+        p = vi.WV(rng.uniform(-20, 1100), rng.uniform(760, 960))
+        vi.ball(f"Pebble{i}", (p.x, p.y, 0.05), rng.uniform(0.05, 0.1), rng.choice(["stone", "cobble"]), scale=(1.2, 1, 0.5), outline=0.005, sub=1)
+
+
+def apple_house(sx, sy, s, st, rng):
+    (v2.home_apple if st else v2.ruin_apple)(PX(sx, sy), s, rng)
+    if not st:                                  # 산사태: 집 뒤 언덕에서 흘러내린 진흙과 바위 (길은 막지 않는다)
+        r = v2.Ruin("Slide", PX(sx, sy), s, random.Random(4))
+        v2.mound(r, -0.1, 0.95, 0.5, 0.5, 6)
+        v2.mound(r, 0.75, 0.55, 0.36, 0.45, 5)
+        for lx, ly, rr in ((0.95, 0.2, 0.15), (-0.75, 0.75, 0.17), (0.45, 1.15, 0.14)):
+            v2.boulder(r, lx, ly, -0.1, rr)
+
+
+def scene_g(rng, st):
+    """과수원 앞길: 왼쪽 사과 할멈 집, 오른쪽 울타리 친 과수원(줄 맞춘 사과나무). 문·울타리 문에서 큰길로 길이 이어진다."""
+    grass()
+    dirt_street()
+    hx, hy, s = 300, 545, 2.05
+    dx, dy = door_px(hx, hy, s)
+    vi.ribbon("PathH", [(dx, dy), (dx + 30, 690), (dx + 70, 790)], 88, 0.035, "path")
+    apple_house(hx, hy, s, st, rng)
+    # 과수원: 월드 x·y 축으로 줄을 맞춘다 (한 칸 = 화면 (±dx, dy))
+    ox, oy, ux, uy = 800, 400, 122, 65          # 가운데, 한 칸
+    at = lambda i, j: (ox + (i + j) * ux, oy + (i - j) * uy)
+    corners = [at(-1.65, -1.6), at(1.6, -1.6), at(1.6, 1.6), at(-1.65, 1.6)]
+    vi.plan_poly("OrchardGrass", corners, 0.03, 0.03, "grass")
+    for j in (-1, 0, 1):                         # 나무 줄마다 흙 이랑
+        a, b = at(-1.4, j), at(1.4, j)
+        vi.ribbon(f"Row{j}", [a, b], 62, 0.035, "soil")
+    for i in (-1, 0, 1):
+        for j in (1, 0, -1):
+            x, y = at(i, j)
+            apple_tree(f"Or{i}{j}", x, y, rng.uniform(0.92, 1.0), rng)
+    g0, g1 = at(0.15, -1.6), at(0.95, -1.6)     # 울타리 문 (앞쪽 왼 변)
+    vi.fence_line("FenceA", [corners[3], corners[0], g0])
+    vi.fence_line("FenceB", [g1, corners[1], corners[2]])
+    for k, (x, y) in enumerate((g0, g1)):
+        p = vi.WV(x, y)
+        vi.box(f"GatePost{k}", (p.x, p.y, 0.6), (0.16, 0.16, 1.15), "wood", outline=0.012)
+        vi.ball(f"GateApple{k}", (p.x, p.y, 1.26), 0.14, "apple_red", outline=0.01)
+    gm = at(0.55, -1.6)
+    vi.ribbon("PathG", [at(0.55, -1.2), (gm[0] - 40, gm[1] + 45), (gm[0] - 60, 790)], 82, 0.034, "path")
+    apple_crate("Crate0", gm[0] + 62, gm[1] + 82, rng)
+    apple_crate("Crate1", gm[0] + 112, gm[1] + 70, rng, color="flower_yellow")
+    vi.lamp("Lamp0", 60, 755)
+    for i, (x, y, k) in enumerate([(70, 300, 1.15), (215, 205, 1.05), (400, 215, 1.0), (40, 100, 1.2), (330, 70, 1.1), (560, 90, 1.1), (820, 70, 1.1), (1040, 110, 1.15)]):
+        vi.tree(f"T{i}", x, y, s=k, kind=0)
+    greenery(rng, [], ([(505, 640, 0.85)] if st else []) + [(55, 610, 0.95), (1020, 690, 0.9), (40, 1060, 1.4), (1040, 1060, 1.4)],
+             [(470, 700), (960, 715), (120, 1050), (950, 1050), (90, 690)])
+
+
+def scene_h(rng, st):
+    """언덕 집: 큰길 → 집. 뒤로 돌담을 쌓은 계단식 과수원 두 단, 오른쪽 돌계단으로 올라간다."""
+    grass()
+    dirt_street()
+    H1, H2 = 0.75, 1.5
+    f1, f2 = wavy(455, 8, 0.3), wavy(285, 8, 1.4)
+    vi.plan_poly("Terrace1", f1 + [(1200, -160), (-120, -160)], H1, H1 + 0.02, "grass", outline=0.0, side="stone")
+    vi.plan_poly("Terrace2", f2 + [(1200, -160), (-120, -160)], H2, H2 - H1 + 0.02, "grass", outline=0.0, side="stone")
+    rs = random.Random(9)
+    for t, (f, z0) in enumerate(((455, 0.0), (285, H1))):   # 돌담: 화면 앞면에 돌을 박고 위에 갓돌
+        for i in range(34):
+            x = -20 + i * 34
+            yy = f + (8 * math.sin(x / 130 + (0.3 if t == 0 else 1.4)) + 4 * math.sin(x / 57 + (0.6 if t == 0 else 2.8)))
+            p = vi.WV(x, yy)
+            for k in range(3):
+                q = p + Vector((0.7071, 0.7071, 0)) * (0.16 if k % 2 else 0.0)
+                vi.box(f"Wall{t}_{i}_{k}", (q.x, q.y, z0 + 0.14 + k * 0.23), (0.31, 0.14, 0.2), rs.choice(["stone", "boulder", "wall_stone"]),
+                       rot=(0, 0, math.radians(45)), outline=0.009, bevel=0.03)
+    hx, hy, s = 370, 585, 1.95
+    dx, dy = door_px(hx, hy, s)
+    vi.ribbon("PathH", [(dx, dy), (dx + 30, 710), (dx + 70, 790)], 88, 0.035, "path")
+    apple_house(hx, hy, s, st, rng)
+    # 돌계단: 화면 정면으로 올라간다
+    stx = 790
+    for k in range(4):                           # 단마다 어두운 앞면 + 밝은 디딤돌
+        top = (k + 1) * H1 / 4
+        p = vi.WV(stx, 538 - k * 24)
+        vi.box(f"StairF{k}", (p.x, p.y, top / 2), (1.12, 0.42, top), "old_wall", rot=(0, 0, math.radians(45)), outline=0.0)
+        vi.box(f"StairT{k}", (p.x, p.y, top), (1.22, 0.5, 0.07), "wall_stone", rot=(0, 0, math.radians(45)), outline=0.014)
+    for sx in (stx - 74, stx + 74):              # 계단 옆 낮은 기둥돌
+        p = vi.WV(sx, 520)
+        vi.box(f"StairPost{sx}", (p.x, p.y, 0.3), (0.26, 0.26, 0.6), "stone", rot=(0, 0, math.radians(45)), outline=0.014, bevel=0.04)
+    vi.ribbon("PathS", [(stx, 540), (stx - 10, 650), (stx - 40, 790)], 92, 0.034, "path")
+    q0, q1 = (stx, 440), (stx + 10, 330)
+    vi.ribbon("PathT", [q0, q1], 80, H1 + 0.015, "path")
+    for i, x in enumerate((60, 205, 590, 955, 1075)):
+        apple_tree(f"Ta{i}", x, 372 + (i % 2) * 10, 0.95, rng, z=H1)
+    for i, x in enumerate((-10, 130, 270, 410, 550, 690, 830, 970, 1100)):
+        apple_tree(f"Tb{i}", x, 215 + (i % 2) * 10, 0.9, rng, z=H2)
+    ladder("Ladder", 985, 428, z=H1, h=1.3)
+    apple_crate("Crate0", 890, 590, rng)
+    apple_crate("Crate1", 945, 600, rng, color="flower_yellow")
+    apple_crate("Crate2", 700, 412, rng, z=H1)
+    vi.lamp("Lamp0", 60, 755)
+    vi.lamp("Lamp1", 890, 755)
+    greenery(rng, [], ([(600, 620, 0.9)] if st else []) + [(60, 590, 1.0), (1020, 640, 1.1), (40, 1060, 1.4), (1040, 1060, 1.4)],
+             [(120, 680), (620, 690), (980, 700), (120, 1050), (950, 1050)])
+
+
 def render_bg(key, fn):
     v1.reset()
     rng = random.Random(21)
@@ -326,4 +474,5 @@ for key in WHICH:
         render_diorama()
     else:
         render_bg(key, {"A": scene_a, "B": scene_b, "C": scene_c,
-                        "E0": lambda r: scene_e(r, 0), "E1": lambda r: scene_e(r, 1), "F0": lambda r: scene_f(r, 0), "F1": lambda r: scene_f(r, 1)}[key])
+                        "E0": lambda r: scene_e(r, 0), "E1": lambda r: scene_e(r, 1), "F0": lambda r: scene_f(r, 0), "F1": lambda r: scene_f(r, 1),
+                        "G0": lambda r: scene_g(r, 0), "G1": lambda r: scene_g(r, 1), "H0": lambda r: scene_h(r, 0), "H1": lambda r: scene_h(r, 1)}[key])
