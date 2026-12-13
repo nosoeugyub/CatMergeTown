@@ -21,16 +21,8 @@ MonoBehaviour:
   genCooldownSec: 150
   villageInventoryBase: 4
   openOrdersMax: 3
-  rerollPerVillage: 1
-  augmentsEnabled: 0
-  augmentEquipSlots: 3
-  capExtraRecipe: 2
   capBonusOutputPct: 50
-  capMergeLuckPct: 30
   capCooldownDownPct: 40
-  capCapacityUp: 10
-  capGoldUpPct: 100
-  minOrdersAfterLastAugment: 2
   adDailyLimit: 5
   adEnergyReward: 5
   adStageRewardMultiplier: 2

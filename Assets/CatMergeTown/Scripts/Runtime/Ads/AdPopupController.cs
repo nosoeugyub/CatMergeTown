@@ -434,7 +434,7 @@ namespace CatMergeTown.Ads
         // ───────── UI 만들기 ─────────
 
         /// <summary>팝업·가짜 광고 화면을 만든다 (한 번만).</summary>
-        /// <summary>팝업(에너지·광고·상점·출석) 캔버스 순서: 섬 지도(50)·지도 위 HUD(55)·증강(60)·완료 화면(60) 위, 설정(80) 아래 (12-08).</summary>
+        /// <summary>팝업(에너지·광고·상점·출석) 캔버스 순서: 섬 지도(50)·지도 위 HUD(55)·완료 화면(60) 위, 설정(80) 아래 (12-08).</summary>
         public const int PopupSortingOrder = 70;
 
         public void BuildUi()

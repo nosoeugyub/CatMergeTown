@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Data;
 using CatMergeTown.Economy;
 using CatMergeTown.UI;
@@ -53,7 +52,6 @@ namespace CatMergeTown.Lobby
             if (_story == null) _story = gameObject.AddComponent<QuestStoryView>();
             _story.Init(lobby);
             _lobby.QuestLock = () => _story != null && _story.IsPlaying;
-            AugmentTriggerService.SpecialRepairCounter = v => SpecialDoneCount(Layout, v);
             _lobby.Shown += Rebuild;
             if (_lobby.IsShown) Rebuild();
         }
@@ -131,17 +129,6 @@ namespace CatMergeTown.Lobby
         /// <summary>이 마을 홈 과제 중 복구한 수 (섬 위 마을 그림 단계에 쓴다).</summary>
         public static int DoneCount(string vid) => string.IsNullOrEmpty(vid) ? 0 : Done(vid).Count;
 
-        /// <summary>이 마을에서 고친 스페셜 가구·특이 건물 수 (증강 기준 special:n, 12-03).</summary>
-        public static int SpecialDoneCount(LobbyLayout layout, string vid)
-        {
-            var home = layout != null ? layout.GetHome(vid) : null;
-            if (home?.tasks == null) return 0;
-            var done = Done(vid);
-            int n = 0;
-            foreach (var t in home.tasks) if (t != null && t.special && done.Contains(t.taskId)) n++;
-            return n;
-        }
-
         /// <summary>그 마을 홈 과제를 끝냈는지 (복구 오브젝트 그림 교체용).</summary>
         public static bool IsDone(string vid, string taskId) =>
             !string.IsNullOrEmpty(vid) && !string.IsNullOrEmpty(taskId) && Done(vid).Contains(taskId);
@@ -157,7 +144,7 @@ namespace CatMergeTown.Lobby
             Rebuild();
             _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
             _lobby.PlayRestoreCelebration(vid, task.taskId); // 12-11 마을 활기: 반짝 + 주민 폴짝
-            AfterRestore(vid, task, false);
+            AfterRestore(vid, task);
             return true;
         }
 
@@ -173,32 +160,17 @@ namespace CatMergeTown.Lobby
             return true;
         }
 
-        /// <summary>복구 연출 뒤: 해금 건물이면 마을 완료(→ 완료 화면·다음 마을), 증강 건물이면 보드로 (증강 3택1).</summary>
-        private void AfterRestore(string vid, LobbyLayout.HomeTask task, bool openMerge)
+        /// <summary>복구 연출 뒤: 해금 건물이면 마을 완료(→ 완료 화면·다음 마을). 그 밖에는 지도에 남는다.</summary>
+        private void AfterRestore(string vid, LobbyLayout.HomeTask task)
         {
             if (task == null || _lobby == null || vid != _lobby.CurrentVillageId) return;
-            if (task.unlockNext)
-            {
-                if (_lobby.Screen != null) _lobby.Screen.CompleteVillageFromHome(vid);
-                return;
-            }
-            if (!openMerge || !task.special) return;
-            if (!AugmentsOn) return; // 12-10 행운 카드 끔: 보통 건물처럼 지도에 남는다
-            // 12-08 피드백: 지도를 보고 있었으면 지도 위에서 증강 3택1 을 연다 (예전: 머지 보드로 끌려갔다).
-            // 이 마을 보드가 이미 열려 있으면(보드는 게임 전체 1개) 그 자리에서 special:n 기준을 따라잡는다.
-            var triggers = _lobby.Screen != null ? _lobby.Screen.AugmentTriggers : null;
-            if (triggers != null && triggers.VillageId == vid) triggers.CatchUpSpecialRepairs();
-            else _lobby.OpenMerge(); // 보드가 없으면 예전처럼 입장하며 따라잡는다
+            if (task.unlockNext && _lobby.Screen != null) _lobby.Screen.CompleteVillageFromHome(vid);
         }
-
-        /// <summary>행운 카드가 켜져 있다 (12-10, GameConfig.augmentsEnabled).</summary>
-        private bool AugmentsOn => _lobby == null || _lobby.AugmentsEnabled;
 
         /// <summary>말풍선을 눌렀다 → 사연 창. [고쳐 주기] 를 누르면 골드를 쓰고 복구 연출을 재생한다.</summary>
         public void OpenStory(string vid, LobbyLayout.HomeTask task)
         {
             if (_story == null || task == null || (_lobby != null && _lobby.IsInputLocked)) return;
-            _story.AugmentsOn = AugmentsOn;
             var portrait = PortraitOf(task.npcId, out var npcName);
             _story.Open(task, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
             {
@@ -208,7 +180,7 @@ namespace CatMergeTown.Lobby
                 {
                     _builtFor = null;
                     Rebuild();
-                    AfterRestore(vid, task, true);
+                    AfterRestore(vid, task);
                 });
                 ApplyInputLock();
             });
@@ -499,7 +471,7 @@ namespace CatMergeTown.Lobby
         private CatMergeTown.Hud.BoardScreenLayoutApplier _hudSource;
         private bool _hudOnMap;
 
-        /// <summary>섬 지도 위로 올린 보드 상단 HUD 의 캔버스 순서: 지도(50) 위, 증강(60)·팝업(70) 아래.</summary>
+        /// <summary>섬 지도 위로 올린 보드 상단 HUD 의 캔버스 순서: 지도(50) 위, 팝업(70) 아래.</summary>
         public const int HudOnMapSortingOrder = 55;
 
         /// <summary>지금 보드 상단 HUD(에너지·골드·다이아)를 지도 위에 보여 주고 있다.</summary>

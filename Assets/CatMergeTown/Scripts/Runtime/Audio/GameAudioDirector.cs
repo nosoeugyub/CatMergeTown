@@ -19,7 +19,6 @@ namespace CatMergeTown.Audio
     /// - 생산(GeneratorService.Produced) → 생산 효과음 + 나온 칸에 이펙트
     /// - 납품(OrderService.OrderCompleted) → 납품 효과음 + 주민 반응(대사 창 위 하트)
     /// - 복구 단계 전환(RestoreSceneView.TransitionStarted, 없으면 RestoreService.StageChanged) → 복구 효과음 + 대표 장소 이펙트
-    /// - 증강 선택 → AugmentSelectionView 가 GameAudio.Play(AugmentSelect) 를 부른다 (획득 연출은 그 화면이 그린다)
     /// - 버튼 탭 → 씬의 모든 Button 에 버튼 효과음을 붙인다 (같은 프레임에 다른 효과음이 나면 생략)
     /// - BGM: 타이틀·오프닝·로비 화면이면 로비 곡, 마을 진행 중이면 마을 곡. 화면이 바뀌면 곡을 바꾼다.
     /// 마을이 바뀌면 서비스 인스턴스가 새로 만들어지므로 매 프레임 참조를 비교해 다시 연결한다.

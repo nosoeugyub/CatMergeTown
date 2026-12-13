@@ -9,7 +9,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-09 이종머지 (마을 8부터, 기획 초안 그대로): 레시피 두 아이템(서로 다른 체인, 단계 정확히) → 특제품 1개,
-    /// 특제품은 다시 머지 안 됨, 봉인 칸은 같은 아이템으로만 열림, 머지 행운 없음, 레시피 표 검증, 처음 발견 기록.
+    /// 특제품은 다시 머지 안 됨, 봉인 칸은 같은 아이템으로만 열림, 레시피 표 검증, 처음 발견 기록.
     /// </summary>
     public class CrossMergeTests
     {
@@ -47,7 +47,6 @@ namespace CatMergeTown.Tests
             Assert.IsNull(b.Get(V(0, 0)), "재료 2칸 → 1칸");
             Assert.AreEqual(new ItemRef("R", 1), b.Get(V(1, 0)).Item, "놓은 칸에 특제품");
             Assert.IsTrue(seen.Value.IsCross);
-            Assert.IsFalse(seen.Value.Lucky, "이종머지는 머지 행운이 아니다");
 
             Put(b, "B", 3, V(2, 0));
             Put(b, "A", 4, V(3, 0));
@@ -88,19 +87,6 @@ namespace CatMergeTown.Tests
             Put(b, "B", 2, V(1, 0));
             Assert.AreEqual(BoardMoveResult.Merged, b.Drop(V(1, 0), V(2, 2)));
             Assert.AreEqual(new ItemRef("B", 3), b.Get(V(2, 2)).Item);
-        }
-
-        [Test]
-        public void RollResult_NoLuckOnSpecial()
-        {
-            var rules = new MergeRules(c => 6) { Modifiers = new AlwaysLucky() };
-            Assert.AreEqual(new ItemRef("R", 1), rules.RollResult(new ItemRef("R", 1)));
-            Assert.AreEqual(new ItemRef("A", 3), rules.RollResult(new ItemRef("A", 2)), "일반 머지는 그대로 행운");
-        }
-
-        private sealed class AlwaysLucky : IMergeModifiers
-        {
-            public float GetMergeLuckPct(string chainId) => 100f;
         }
 
         [Test]

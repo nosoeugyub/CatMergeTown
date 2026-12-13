@@ -56,7 +56,7 @@ namespace CatMergeTown.Board
         /// <summary>칸 내용이 바뀌면 호출된다 (뷰 갱신용).</summary>
         public event Action Changed;
 
-        /// <summary>머지 성공 (M2). Changed 보다 먼저 호출된다 — 연출·로그·증강 효과 연결용.</summary>
+        /// <summary>머지 성공 (M2). Changed 보다 먼저 호출된다 — 연출·로그 연결용.</summary>
         public event Action<MergeEvent> Merged;
 
         /// <summary>잠긴 칸이 열렸다 (머지 옆 칸). Changed 보다 먼저 호출된다.</summary>
@@ -463,7 +463,7 @@ namespace CatMergeTown.Board
 
             if (target != null && MergeRules != null && MergeRules.CanMerge(piece, target, out var next))
             {
-                var result = BoardPiece.CreateItem(MergeRules.RollResult(next)); // merge_luck (M7)
+                var result = BoardPiece.CreateItem(next);
                 result.Id = _nextId++;
                 _cells[fi] = null;
                 _cells[ti] = result;
@@ -508,7 +508,7 @@ namespace CatMergeTown.Board
             if (!piece.IsItem || !piece.Item.Equals(key)) return BoardMoveResult.Returned; // 같은 아이템만 연다 (이종머지 짝으로는 안 열림)
             var sealedPiece = BoardPiece.CreateItem(key);
             if (!MergeRules.CanMerge(piece, sealedPiece, out var next)) return BoardMoveResult.Returned;
-            var result = BoardPiece.CreateItem(MergeRules.RollResult(next));
+            var result = BoardPiece.CreateItem(next);
             result.Id = _nextId++;
             sealedPiece.Id = _nextId++;
             int ti = Index(to);

@@ -31,13 +31,6 @@ MonoBehaviour:
     - sound
     - bgm
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 3a4d2d198259919498000da72e97f5d5
-    m_Address: sfx_augment
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - sound
-    - sfx
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 60620e2aea138704789ca74adb65169d
     m_Address: sfx_click
     m_ReadOnly: 0

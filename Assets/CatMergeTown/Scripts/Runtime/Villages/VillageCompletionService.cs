@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Economy;
 using CatMergeTown.Energy;
@@ -33,7 +32,7 @@ namespace CatMergeTown.Villages
 
     /// <summary>
     /// 메커닉 M6 마을 완료 처리 순서 1: 마지막 납품 → (아이템 차감·주문 보상은 OrderService 가 이미 처리)
-    /// 스테이지 보상 지급(villages.csv stage_gold·stage_energy, 골드는 증강 stage_gold_up 반영 값) → 완료 기록·다음 마을 해금 저장.
+    /// 스테이지 보상 지급(villages.csv stage_gold·stage_energy) → 완료 기록·다음 마을 해금 저장.
     /// 완료한 마을은 다시 처리하지 않는다 (보상 1회, 앱 재시작 후에도 다시 주지 않음).
     /// </summary>
     public sealed class VillageCompletionService : IDisposable
@@ -98,19 +97,16 @@ namespace CatMergeTown.Villages
         public BoardModel Board;
         public VillageInventory Inventory;
         public GeneratorService Generators;
-        public AugmentService Augments;
 
         /// <summary>서비스 없이 저장본만 지울 때 (앱 재시작 후 삭제 대기 처리).</summary>
         public IGeneratorStateStore GeneratorStore;
-
-        public IAugmentStateStore AugmentStore;
 
         /// <summary>미션 진행·소멸형 생산기 드롭 수 (12-03).</summary>
         public Extras.ILevelExtrasStateStore ExtrasStore;
     }
 
     /// <summary>
-    /// 메커닉 M6 처리 순서 4 — 마을을 떠날 때 지우는 것: 주문 진행, 미션 진행, 증강, 남은 리롤.
+    /// 메커닉 M6 처리 순서 4 — 마을을 떠날 때 지우는 것: 주문 진행, 미션 진행.
     /// 12-06: 보드는 게임 전체 1개라 보드 내용물·잠긴 칸·생산기 상태·인벤토리 내용물은 지우지 않고 다음 마을로 이어진다.
     /// 유지 = 에너지(상한 초과분 포함), 골드, 구매한 인벤토리 슬롯 수, 보드·생산기·인벤토리.
     /// 주문 진행은 호출하는 쪽이 OrderStore 를 지우고 OrderService 참조를 버린다.
@@ -123,10 +119,6 @@ namespace CatMergeTown.Villages
 
             // 생산기: 상태는 지우지 않는다. 보드 이벤트 구독만 푼다 (다음 마을 연결 때 저장본에서 다시 만든다).
             refs.Generators?.Dispose();
-
-            // 증강·남은 리롤·대기 후보 (마을별 저장본 삭제).
-            if (refs.Augments != null) refs.Augments.ClearSaved();
-            if (refs.AugmentStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.AugmentStore.Clear(refs.VillageId);
 
             // 미션 진행·소멸형 생산기 드롭 수 (12-03).
             if (refs.ExtrasStore != null && !string.IsNullOrEmpty(refs.VillageId)) refs.ExtrasStore.Clear(refs.VillageId);

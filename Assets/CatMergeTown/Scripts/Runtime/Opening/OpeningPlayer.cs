@@ -177,14 +177,14 @@ namespace CatMergeTown.Opening
         /// <summary>
         /// 오프닝이 끝난 순간 화면 상태로 다음 화면을 정한다 (T-084).
         /// 로비가 떠 있으면 Lobby, 보드에 마을이 없으면 None,
-        /// 보드 마을이 튜토리얼 마을이고 튜토리얼이 진행 중(1단계~증강 안내)이면 VillageBoardTutorial, 그 밖에는 VillageBoard.
+        /// 보드 마을이 튜토리얼 마을이고 튜토리얼이 진행 중(1단계~골드 안내)이면 VillageBoardTutorial, 그 밖에는 VillageBoard.
         /// </summary>
         public static OpeningExitScreen ExitScreen(bool lobbyShown, string boardVillageId, bool boardReady,
             string tutorialVillageId, TutorialStep tutorialStep)
         {
             if (lobbyShown) return OpeningExitScreen.Lobby;
             if (!boardReady || string.IsNullOrEmpty(boardVillageId)) return OpeningExitScreen.None;
-            bool tutorialRunning = tutorialStep >= TutorialStep.OrderIntro && tutorialStep <= TutorialStep.AugmentIntro;
+            bool tutorialRunning = tutorialStep >= TutorialStep.OrderIntro && tutorialStep <= TutorialStep.RestoreFx;
             return boardVillageId == tutorialVillageId && tutorialRunning
                 ? OpeningExitScreen.VillageBoardTutorial
                 : OpeningExitScreen.VillageBoard;

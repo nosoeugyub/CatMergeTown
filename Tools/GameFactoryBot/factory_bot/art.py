@@ -14,7 +14,7 @@ from . import devpipe
 
 # Drive 세트 폴더 이름(버전 제외) → 프로젝트 안 분류 폴더
 ART_MAP = {
-    "아이콘": "Items", "증강": "Augments", "캐릭터": "Characters", "UI": "UI", "이펙트": "Effects",
+    "아이콘": "Items", "캐릭터": "Characters", "UI": "UI", "이펙트": "Effects",
     "사운드": "Audio", "복구장면": "Restore", "로비": "Lobby", "오프닝": "Opening",
 }
 SKIP = re.compile(r"(모아보기|_sheet)", re.I)

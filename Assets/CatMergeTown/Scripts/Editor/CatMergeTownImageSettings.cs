@@ -13,7 +13,7 @@ namespace CatMergeTown.Editor
     /// <summary>
     /// 씬·프리팹에 저장된 Image 설정을 규격표(Art/README_ResourceSpec.md §3)에 맞춘다 (T-073).
     ///   - Border 가 있는 스프라이트(버튼·패널·팝업·카드·슬롯·HUD 바) → Sliced
-    ///   - 아이템·생산기·증강 아이콘과 증강 카드 틀(Art/Items · Art/Augments) → Simple + Preserve Aspect
+    ///   - 아이템·생산기 아이콘(Art/Items) → Simple + Preserve Aspect
     /// 화면 코드는 CmtImage 로 처음부터 맞게 만들고, 이 도구는 이미 저장된 오브젝트를 다시 맞추는 안전망이다.
     /// 씬 조립(CatMergeTownSceneAssembler)의 마지막 단계로 실행된다. 맞는 Image 는 건드리지 않으므로 여러 번 실행해도 파일이 더 바뀌지 않는다.
     /// - 메뉴: CatMergeTown/Setup/Apply Image Settings (Sliced · Preserve Aspect)
@@ -24,7 +24,6 @@ namespace CatMergeTown.Editor
         public static readonly string[] IconFolders =
         {
             CatMergeTownSceneBuilder.Root + "/Art/Items/",
-            CatMergeTownSceneBuilder.Root + "/Art/Augments/",
         };
 
         public static bool IsIconSprite(Sprite sprite)

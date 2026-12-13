@@ -66,8 +66,6 @@ namespace CatMergeTown.Editor
             R("UI", "^ui_(bubble_(speech|task|task_tail)|letter|letter_seal)$", GroupCommonUI, "ui", "fx"), // 12-11 섬 위 한마디 말풍선·복구 말풍선 카드(A09), 12-12 사연 창 편지지·봉인(A32) (미리 불러 쓴다)
             R("UI", "^ui_", GroupCommonUI, "ui"),
             R("Effects", "^fx_", GroupCommonUI, "ui", "fx"),
-            R("Augments", "^aug_", GroupCommonUI, "ui", "augment", "augment_icon"),
-            R("Augments", "^card_", GroupCommonUI, "ui", "augment", "augment_card"),
             R("Lobby", "^lobby_bottle$", GroupCommonUI, "ui", "lobby", "fx"), // 12-12 A13 섬 아래 바다에 떠다니는 병 (미리 불러 쓴다)
             R("Lobby", "^(lobby_|pin_)", GroupCommonUI, "ui", "lobby"),
             // 아이템·생산기
@@ -95,6 +93,10 @@ namespace CatMergeTown.Editor
             R("Characters/Anim/N35", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 5 주민 걷기
             R("Characters/Anim/N37", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 5 주민 걷기
             R("Characters/Anim/N38", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 5 주민 걷기
+            R("Characters/Anim/N42", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 6 주민 걷기
+            R("Characters/Anim/N43", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 6 주민 걷기
+            R("Characters/Anim/N45", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 6 주민 걷기
+            R("Characters/Anim/N46", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 6 주민 걷기
             R("Characters", "^PC\\d+_", GroupCharacters, "character", "player"),
             R("Characters", "^N\\d+_", GroupCharacters, "character", "npc"),
             // 마을별 배경 (보드 배경·복구 장면)

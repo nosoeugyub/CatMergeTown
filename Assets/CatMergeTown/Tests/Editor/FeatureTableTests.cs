@@ -81,7 +81,7 @@ namespace CatMergeTown.Tests
         public void Extras_AreOff_BeforeTheirVillage()
         {
             var db = GameDatabase.FromCsv(_config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"),
-                Table("orders.csv"), Table("augments.csv"), Table("start_board.csv"));
+                Table("orders.csv"), Table("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, Table(LevelExtras.MissionsTable), Table(LevelExtras.BubblesTable), Table(LevelExtras.TempGeneratorsTable));
             Assert.Greater(db.Extras.GetMissions("V01").Count, 0, "표가 없으면 V01 미션 줄이 그대로 켜짐");
 
@@ -98,7 +98,7 @@ namespace CatMergeTown.Tests
         {
             // 12-11 남은 작업 5-3: 버블·미션·소멸형 생산기가 해금 마을부터 V10 까지 마을마다 실제로 나온다 (표대로 등장)
             var db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
-                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+                Merged("orders.csv"), Table("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, Merged("missions.csv"), Merged("bubbles.csv"), Merged("temp_generators.csv"));
             var t = Real();
             db.Extras.Features = t;
@@ -121,7 +121,7 @@ namespace CatMergeTown.Tests
         public void Data_MatchesTable_NoRecipeBeforeUnlock()
         {
             var db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
-                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+                Merged("orders.csv"), Table("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, Merged("missions.csv"), Merged("bubbles.csv"), Merged("temp_generators.csv"));
             db.Recipes = RecipeTable.FromCsv(db, Merged("recipes.csv"));
             var t = Real();
@@ -138,7 +138,7 @@ namespace CatMergeTown.Tests
         public void Notice_ShowsOncePerVillage()
         {
             var db = GameDatabase.FromCsv(_config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"),
-                Table("orders.csv"), Table("augments.csv"), Table("start_board.csv"));
+                Table("orders.csv"), Table("start_board.csv"));
             db.Features = Real();
             var state = new FeatureNoticeState();
             Assert.IsNull(BoardScreenController.TakeFeatureNotice(db, "V02", state), "V02 에서 새로 열리는 기능 없음");

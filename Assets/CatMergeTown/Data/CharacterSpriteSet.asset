@@ -259,6 +259,54 @@ MonoBehaviour:
     smile: {fileID: 21300000, guid: 333eb479ecab2d54e8518d019d13b872, type: 3}
     surprised: {fileID: 0}
     troubled: {fileID: 0}
+  - characterId: N42
+    displayName: "\uACE1\uAD2D\uC774"
+    normal: {fileID: 21300000, guid: be4365f2fcaa4d44793aca35fb6c75d7, type: 3}
+    smile: {fileID: 21300000, guid: 139aa3364d60f894dab94960c1f396d3, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N43
+    displayName: "\uBC18\uC9C0"
+    normal: {fileID: 21300000, guid: ae829660bf0476b40b1d079b57440510, type: 3}
+    smile: {fileID: 21300000, guid: d74c68d25f6a8884085a7d9443d33cc6, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N44
+    displayName: "\uB4F1\uC794"
+    normal: {fileID: 21300000, guid: 18148d522fc213347a3b80c7a5fa159c, type: 3}
+    smile: {fileID: 21300000, guid: c76a58cf42e742c44b7834ee4d356aff, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N45
+    displayName: "\uAD11\uC0B0\uCD0C\uC7A5"
+    normal: {fileID: 21300000, guid: 2eaa3fdfa0995f843b68b147e70553b4, type: 3}
+    smile: {fileID: 21300000, guid: a875efdac6ec8b64f84c149a034263e5, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N46
+    displayName: "\uC790\uAC08"
+    normal: {fileID: 21300000, guid: 1ef1cb5363544384cbb6598e4ec6ac76, type: 3}
+    smile: {fileID: 21300000, guid: 799fe266271780643893906277028cd7, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N47
+    displayName: "\uC218\uC815"
+    normal: {fileID: 21300000, guid: 35b8391262e07c94d9d8fa5ec51e9320, type: 3}
+    smile: {fileID: 21300000, guid: bbca8c84139be4c4e84f08988de31f0f, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N48
+    displayName: "\uAD74\uB69D"
+    normal: {fileID: 21300000, guid: 398aaecab21b24d48a9cd641c4385825, type: 3}
+    smile: {fileID: 21300000, guid: 3216a50a53879bd498f3d534615f791a, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N49
+    displayName: "\uBCC4\uBE5B"
+    normal: {fileID: 21300000, guid: b7e15da977cee4d4c900085efac6c0d9, type: 3}
+    smile: {fileID: 21300000, guid: 2367a656f7d03b44c823d4ca4b212ea4, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
   - characterId: PC01
     displayName: "\uBAA8\uCE74"
     normal: {fileID: 21300000, guid: 3bfef6442a076b64989fbb72ec52a4b6, type: 3}

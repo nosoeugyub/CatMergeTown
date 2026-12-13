@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Dialogue;
@@ -311,7 +310,7 @@ namespace CatMergeTown.Editor
             yield return WaitUntil(() => !Lobby.IsShown && isl.Step == IslandHomeStep.Done, 10f);
             Require("TC-02", _ok, "[머지] → 보드");
 
-            // TC-03 튜토리얼: 주문 소개 → 생산기 → 머지 → ✓ 납품, TC-04 첫 증강
+            // TC-03 튜토리얼: 주문 소개 → 생산기 → 머지 → ✓ 납품
             var guide = Find<TutorialGuideView>();
             yield return DialogueShot("주문대사");
             yield return WaitUntil(() => guide.IsOverlayVisible && guide.IsTextComplete, 15f);
@@ -328,9 +327,8 @@ namespace CatMergeTown.Editor
             }
             Require("TC-03", ctl.Orders.Progress.CompletedCount > 0, "주문 1 을 만들어 ✓ 로 납품했다");
             Check("TC-03", guide.Script.deliverText.Contains("✓"), "납품 안내 문구가 ✓ 버튼을 말한다");
-            for (int i = 0; i < 40 && !Find<AugmentSelectionView>().IsOpen; i++) { yield return Pass(); yield return Wait(0.3f); }
-            Require("TC-04", Find<AugmentSelectionView>().IsOpen, "주문 1 뒤 첫 증강 화면");
-            yield return Augment("증강1", true);
+            for (int i = 0; i < 40 && !guide.Flow.IsFinished; i++) { yield return Pass(); yield return Wait(0.3f); }
+            Require("TC-04", guide.Flow.IsFinished, "주문 1 뒤 튜토리얼이 끝난다");
 
             var hint = Lobby.GetComponent<HomeRestoreHint>();
             for (int i = 0; i < 30 && !hint.IsBubbleShown; i++) { yield return Pass(); yield return Wait(0.3f); }
@@ -351,9 +349,9 @@ namespace CatMergeTown.Editor
             int had = ctl.Energy.Current;
             if (had > 0) ctl.Energy.TrySpend(had);
             // 12-06: 밀 바구니가 쿨타임이면 (공구 상자는 아직 잠김) 쿨타임을 채우고 시험한다
-            if (!ctl.Board.Model.Pieces().Any(p => p.Value.IsGenerator && Gens.CanProduceIgnoringEnergy(p.Value.GenId)))
+            if (!ctl.Board.Model.Pieces().Any(p => p.Value.IsGenerator && !p.Value.IsFragment && Gens.CanProduceIgnoringEnergy(p.Value.GenId)))
                 Gens.Svc.RefillNow("wheat_basket");
-            var gen = ctl.Board.Model.Pieces().First(p => p.Value.IsGenerator && Gens.CanProduceIgnoringEnergy(p.Value.GenId)).Value;
+            var gen = ctl.Board.Model.Pieces().First(p => p.Value.IsGenerator && !p.Value.IsFragment && Gens.CanProduceIgnoringEnergy(p.Value.GenId)).Value;
             ctl.Board.TapPiece(gen);
             yield return Wait(0.6f);
             if (Check("TC-06", ads.IsEnergyShortageOpen, "에너지 0 에서 생산기 탭 → 부족 팝업"))
@@ -443,7 +441,7 @@ namespace CatMergeTown.Editor
             Check("TC-09", ctl.Orders.Progress.CompletedCount >= 3, "주문 진행이 그대로");
 
             // TC-10 마을 1 완료 = 섬 홈 해금 건물(선장집) 수리 (12-04: 주문은 끝나지 않는다)
-            // 골드를 모아 열린 과제 중 가장 싼 것부터 고친다 (증강 건물 → 보드로 돌아가 3택1).
+            // 골드를 모아 열린 과제 중 가장 싼 것부터 고친다.
             var home1 = Lobby.Layout.GetHome(vid);
             var completeView = Find<VillageCompleteScreenView>();
             float end10 = Time.realtimeSinceStartup + 1500f;
@@ -456,7 +454,6 @@ namespace CatMergeTown.Editor
                 if (next == null) break;
                 while (ctl.Gold.Amount < next.cost && Time.realtimeSinceStartup < end10)
                 {
-                    if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
                     // TC-17 랜덤 주문 (12-06): 이야기 주문 4개 뒤 주민 랜덤 주문. 납품 뒤 주문 대사는 없어야 한다 (대사가 나오면 찍어 둔다)
                     for (int i = 0; !randomShot && i < 10 && ctl.Orders != null && ctl.Dialogue != null && ctl.Dialogue.IsShowing; i++)
                     {
@@ -491,9 +488,6 @@ namespace CatMergeTown.Editor
                 Click(Lobby.MergeButton.gameObject);
                 yield return WaitUntil(() => !Lobby.IsShown, 3f);
                 yield return Wait(0.5f);
-                // 증강 건물(마을 회관)을 고치고 보드로 오면 3택1 (12-06)
-                for (int i = 0; i < 5 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.2f);
-                if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2_마을회관", false);
             }
             Check("TC-17", randomDelivered > 0 && !randomShot, $"이야기 주문 뒤 랜덤 주문 납품 {randomDelivered}번, 납품 뒤 주문 대사 없음 {!randomShot} (12-06)");
             Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
@@ -535,41 +529,14 @@ namespace CatMergeTown.Editor
             Click(Lobby.MergeButton.gameObject);
             yield return WaitUntil(() => !Lobby.IsShown && Ctl.Board.VillageId == "V02", 5f);
             Require("TC-11", _ok, "[머지] → 마을 2 보드");
-            for (int i = 0; i < 6 && !Find<AugmentSelectionView>().IsOpen; i++) yield return Wait(0.3f);
-            Check("TC-11", !Find<AugmentSelectionView>().IsOpen, "12-06: 마을 2 입장 증강 없음 (증강은 증강 건물을 고쳐야)");
-            Check("TC-11", Ctl.Augments != null && Ctl.Augments.SelectedIds.Count >= 2, $"마을 1에서 얻은 증강을 그대로 가지고 온다 (보유 {(Ctl.Augments != null ? Ctl.Augments.SelectedIds.Count : -1)}개)");
             yield return Pass();
             yield return Wait(0.8f);
             Snap("마을2_보드");
             // 12-06: 보드는 게임 전체 1개 — 마을 1 보드가 그대로 이어지고, 사과 할멈 집을 고쳐 과일 바구니가 생겼다
-            var gens2 = Ctl.Board.Model.Pieces().Where(p => p.Value.IsGenerator).ToDictionary(p => p.Value.GenId, p => p.Key);
+            var gens2 = Ctl.Board.Model.Pieces().Where(p => p.Value.IsGenerator && !p.Value.IsFragment).GroupBy(p => p.Value.GenId).Select(g => g.First()).ToDictionary(p => p.Value.GenId, p => p.Key);
             Check("TC-11", gens2.ContainsKey("wheat_basket") && gens2.ContainsKey("tool_box"), "마을 1 생산기가 그대로 있다 (보드 이어짐)");
-            Check("TC-11", gens2.TryGetValue("fruit_basket", out var fb) && fb == new Vector2Int(6, 2), "과일 바구니가 (6,2)에 생겼다");
+            Check("TC-11", gens2.TryGetValue("fruit_basket", out var fb), $"과일 바구니가 생겼다 {fb} (자리 (6,2), 안개·아이템이 있으면 가까운 빈칸)");
             Check("TC-11", !gens2.ContainsKey("yarn"), "실타래는 재봉소를 고치기 전엔 없다");
-            // TC-16 증강 장착 칸 3개 (12-06): 칸을 채운 뒤 새 증강을 얻으면 바꿀 증강을 고른다 — 캡처용으로 보유 증강을 직접 넣는다
-            var augs = Ctl.Augments;
-            var view = Find<AugmentSelectionView>();
-            foreach (var row in Ctl.Board.Database.GetVillageAugments("V02"))
-            {
-                if (augs.HasFreeSlot == false) break;
-                if (!augs.IsSelected(row.AugId)) augs.Select(row.AugId);
-            }
-            Check("TC-16", augs.EquippedIds.Count == augs.EquipSlots, $"장착 칸 {augs.EquippedIds.Count}/{augs.EquipSlots}");
-            var extra = Ctl.Board.Database.GetVillageAugments("V02").FirstOrDefault(r => !augs.IsSelected(r.AugId));
-            if (Check("TC-16", extra != null, "넷째 증강 후보"))
-            {
-                augs.Select(extra.AugId);
-                Check("TC-16", augs.IsSelected(extra.AugId) && !augs.IsEquipped(extra.AugId), "칸이 차 있으면 보관함으로 간다");
-                view.ShowSwap(extra.AugId);
-                yield return Wait(1f);
-                Check("TC-16", view.IsSwapping, "바꿀 증강 고르기 화면");
-                Snap("증강_장착교체");
-                string removed = augs.EquippedIds[0];
-                view.SwapWith(0);
-                yield return Wait(0.5f);
-                Check("TC-16", augs.IsEquipped(extra.AugId) && !augs.IsEquipped(removed) && augs.IsSelected(removed), "교체: 새 증강 장착, 뺀 증강은 보관");
-                Snap("증강_교체후_보드");
-            }
             Log("플레이 끝");
         }
 
@@ -591,30 +558,12 @@ namespace CatMergeTown.Editor
             for (int i = 0; i < 4 && g != null && g.IsTapCatcherActive; i++) { g.Tap(); yield return null; }
         }
 
-        private static IEnumerator Augment(string shot, bool detail)
-        {
-            var v = Find<AugmentSelectionView>();
-            yield return Wait(1f); // 열린 직후 0.5초 입력 무시
-            Snap(shot);
-            int index = 0;
-            v.TapCard(index);
-            if (detail)
-            {
-                yield return Wait(0.3f);
-                Check("TC-04", v.SelectedCard == index, "탭한 카드가 확대된다");
-                Snap(shot + "_선택");
-            }
-            yield return WaitUntil(() => !v.IsOpen, 5f);
-            Check("TC-04", _ok, "한 번 탭으로 확정 (12-03)");
-        }
-
         private static IEnumerator PlayOrders(int target, float sec)
         {
             var ctl = Ctl;
             float end = Time.realtimeSinceStartup + sec;
             while (ctl.Orders != null && ctl.Orders.Progress.CompletedCount < target && Time.realtimeSinceStartup < end)
             {
-                if (Find<AugmentSelectionView>().IsOpen) yield return Augment("증강2", false);
                 yield return Pass();
                 yield return BoardStep(false);
                 if (Find<VillageCompleteScreenView>().IsShown || ctl.IsAwaitingLeave) break;
@@ -634,7 +583,7 @@ namespace CatMergeTown.Editor
         {
             yield return Wait(tutorial ? 0.35f : 0.06f);
             var ctl = Ctl;
-            if (ctl.Orders == null || ctl.IsAwaitingLeave || Find<AugmentSelectionView>().IsOpen) yield break;
+            if (ctl.Orders == null || ctl.IsAwaitingLeave) yield break;
             var model = ctl.Board.Model;
             // 12-04: 주문은 다시 열린다 → 아직 납품 안 한 주문을 먼저 노린다 (다시 열린 쉬운 주문만 돌지 않게)
             var progress = ctl.Orders.Progress;
@@ -651,6 +600,16 @@ namespace CatMergeTown.Editor
                 if (!SnapOnce.Contains("납품가능")) { SnapOnce.Add("납품가능"); yield return Wait(0.5f); Snap("납품가능"); }
                 Click(card.DeliverButton.gameObject);
                 yield return Wait(0.5f);
+                yield break;
+            }
+
+            // 12-10: 생산기 조각 2개는 겹쳐서 조립한다
+            var part = model.Pieces().Where(p => p.Value.IsFragment).GroupBy(p => p.Value.GenId).FirstOrDefault(g => g.Count() >= 2);
+            if (part != null)
+            {
+                var pair = part.Take(2).ToList();
+                ctl.Board.DropPiece(pair[0].Value, ctl.Board.Layout.CellCenter(pair[1].Key));
+                yield return Wait(0.6f);
                 yield break;
             }
 
@@ -672,10 +631,10 @@ namespace CatMergeTown.Editor
             // 튜토리얼 "바구니를 눌러요" 전에 밀을 먼저 합쳐 버린 경우: 안내대로 바구니를 누르면 이어져야 한다
             if (tutorial && Find<TutorialGuideView>().Flow.Step == TutorialStep.TapGenerator)
             {
-                ctl.Board.TapPiece(model.Pieces().First(p => p.Value.IsGenerator).Value);
+                ctl.Board.TapPiece(model.Pieces().First(p => p.Value.IsGenerator && !p.Value.IsFragment).Value);
                 yield break;
             }
-            foreach (var p in model.Pieces().Where(p => p.Value.IsGenerator).ToList())
+            foreach (var p in model.Pieces().Where(p => p.Value.IsGenerator && !p.Value.IsFragment).ToList())
             {
                 var row = db.GetGenerator(p.Value.GenId);
                 if (row == null || !needs.Any(n => n.Item.ChainId == row.ChainId && ctl.Orders.CountOnBoard(n.Item) < n.Count)) continue;

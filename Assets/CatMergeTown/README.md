@@ -30,7 +30,7 @@
 ## 세로 해상도 기준·세이프에어리어 (T-047)
 - 기준: `Data/ScreenLayoutConfig.asset` (1080×1920, Scale With Screen Size, Match Width Or Height, match 0 = 가로 폭 기준). 모든 CanvasScaler 는 이 값만 쓴다.
 - `UI/SafeAreaFitter` — `Screen.safeArea` → RectTransform 앵커 (계산은 `SafeAreaMath`). `ApplySafeArea(safeArea, screen)` 로 임의 기기 값을 넣어 볼 수 있다.
-- 화면 루트 패널 = 씬 루트 Canvas(`UICanvas`) 바로 아래 자식 전부 (`SafeAreaRoot`, `TutorialGuide`, `AugmentSelectionScreen`, `AdPopups`, `Lobby`, `VillageComplete`, `Opening`, `Title`) + 화면 전체로 늘어나는 `Prefabs/` 프리팹 루트. 여기에만 SafeAreaFitter 를 붙인다 (안쪽에 또 붙이면 안전 영역이 두 번 줄어든다).
+- 화면 루트 패널 = 씬 루트 Canvas(`UICanvas`) 바로 아래 자식 전부 (`SafeAreaRoot`, `TutorialGuide`, `AdPopups`, `Lobby`, `VillageComplete`, `Opening`, `Title`) + 화면 전체로 늘어나는 `Prefabs/` 프리팹 루트. 여기에만 SafeAreaFitter 를 붙인다 (안쪽에 또 붙이면 안전 영역이 두 번 줄어든다).
 - 예외: 보드 배경 `BoardBackground` 는 노치·홈 바 아래까지 덮어야 하므로 Fitter 를 붙이지 않는다 (붙어 있으면 셋업 메뉴가 뗀다).
 - SafeAreaFitter 가 여러 개이므로 보드 화면 루트는 "첫 SafeAreaFitter" 가 아니라 `CatMergeTownSceneBuilder.FindSafeAreaRoot(scene)` (이름 `SafeAreaRoot`) 로 찾는다.
 - 메뉴 `CatMergeTown/Setup/Apply Portrait Scaler + Safe Area` — 프리팹·메인 씬의 CanvasScaler 를 기준값으로 맞추고 빠진 SafeAreaFitter 를 붙인다. 에디터를 열 때 한 번 자동 실행 (바뀐 것이 있을 때만 저장). 새 화면을 캔버스 아래에 추가했으면 이 메뉴를 다시 실행.
@@ -55,15 +55,15 @@
 ## 글자 넘침 방지 (T-052)
 - `CmtText.Add` 로 만든 글자는 모두 자동 크기(TMP Auto Size)다: 정한 크기가 최대, `TextFitConfig` 기본 최소(크기 × 0.6, 바닥 18)까지 칸에 맞춰 줄어든다. 줄바꿈 켬.
 - 칸마다 다른 최소·최대는 `CmtText.Fit(text, TextSlots.X)` + `TextFitConfig.rules` 로만 정한다 (코드에 `SetAutoSize(…, 8, …)` 같은 숫자를 두지 않는다 — 테스트가 막는다).
-- 굵은 글씨 칸(증강 카드 이름·주문 손님 이름·주문 보상)은 규칙의 `padding`(기본 4)으로 TMP 안쪽 여백을 둔다. 자동 크기는 글자 자리 폭으로 맞추지만 굵은 글자 그림은 1~2 더 넓어, 칸에 꽉 차면 칸 밖으로 삐져나오기 때문이다.
+- 굵은 글씨 칸(주문 손님 이름·주문 보상)은 규칙의 `padding`(기본 4)으로 TMP 안쪽 여백을 둔다. 자동 크기는 글자 자리 폭으로 맞추지만 굵은 글자 그림은 1~2 더 넓어, 칸에 꽉 차면 칸 밖으로 삐져나오기 때문이다.
 - 설정 에셋: 메뉴 `CatMergeTown/Setup/Text Fit Config` → `Resources/CatMergeTown/TextFitConfig.asset`. 없으면 코드 기본값(`TextFitConfig.DefaultRules`).
-- 확인: EditMode `TextOverflowTests` — 화면을 16:9~20:9 에 실제로 만들고 칸마다 들어갈 수 있는 데이터 문구(대사 12줄·주민 이름·증강 21종·아이템 이름·보상·튜토리얼·오프닝·로딩 문구)를 모두 넣어 `isTextOverflowing == false`, 글자 영역이 칸 안, 최소 크기 이상인지 본다.
+- 확인: EditMode `TextOverflowTests` — 화면을 16:9~20:9 에 실제로 만들고 칸마다 들어갈 수 있는 데이터 문구(대사 12줄·주민 이름·아이템 이름·보상·튜토리얼·오프닝·로딩 문구)를 모두 넣어 `isTextOverflowing == false`, 글자 영역이 칸 안, 최소 크기 이상인지 본다.
 - 로딩 씬(`Loading.unity`)은 저장된 씬이라, 자동 크기를 씬에도 넣으려면 `CatMergeTown/Setup/Assemble Loading Scene` 을 한 번 다시 실행한다.
 
 ## 데이터 테이블 (메커닉 §3·§4)
-- 원본: `Data/Tables/` 의 CSV 5종 (`items`·`generators`·`villages`·`orders`·`augments`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
+- 원본: `Data/Tables/` 의 CSV 4종 (`items`·`generators`·`villages`·`orders`). Drive `04_데이터` 에서 내려받아 덮어쓴다.
   필수 열은 §4 정의 그대로이고, 그 밖의 열(`name`, `desc`, `stage_gold`, `stage_energy`, `restore_stages`)은 있으면 읽는다.
-- 설정: `Data/GameConfig.asset` — §3 수치(보드 크기, 에너지, 생산기 기본 생산량·쿨타임, 인벤토리, 동시 주문, 리롤, 증강 상한, 광고 횟수, 개발 시간 배율).
+- 설정: `Data/GameConfig.asset` — §3 수치(보드 크기, 에너지, 생산기 기본 생산량·쿨타임, 인벤토리, 동시 주문, 광고 횟수, 개발 시간 배율).
   인스펙터 슬라이더 범위 = §3 "범위" 열. 런타임 코드는 값을 복사하지 않고 이 에셋에서 매번 읽는다.
 - 묶음: `Data/GameDataSource.asset` (CSV 5개 + GameConfig). 코드: `GameDatabase.Load(source)` → `DataValidator.Validate(db)`.
 - 에셋 만들기/다시 연결: 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` (없으면 에디터 로드 시 자동 생성).
@@ -73,10 +73,10 @@
 - 키: `items.csv` sprite 칸, `generators.csv` sprite 칸(선택 열) = `Art/Items` 의 Sprite 이름 (파일 이름에서 `.png` 뺀 것, 예: `item_A1_밀`, `gen_A_밀바구니`).
 - 에셋: `Data/IconCatalog.asset` (Art/Items 의 Sprite 전부 + 대체 아이콘 `fallback`, 비우면 회색 네모). `GameDataSource.icons` 에 연결. 메뉴 `CatMergeTown/Data/Create or Relink Data Assets` 가 만들고 다시 채운다.
 - 코드: `GameDatabase.Load(source)` → `db.Icons` (`IconService`). `GetItemIcon(ItemRef)`, `GetGeneratorIcon(gen_id)`. 못 찾으면 대체 아이콘 + `[CatMergeTown 아이콘]` 경고(같은 대상 1번).
-- 보드·주문 패널·인벤토리·증강 미리보기는 이 서비스만 쓴다 (화면 코드에 아이콘 경로 없음). 대체 아이콘이면 이름 글자를 함께 표시.
+- 보드·주문 패널·인벤토리는 이 서비스만 쓴다 (화면 코드에 아이콘 경로 없음). 대체 아이콘이면 이름 글자를 함께 표시.
 
 ### 챕터 1·2 레벨 데이터 (T-003)
-- 내용 = 레벨 기획서 §1 체인 표, §2 주문 표·시작 배치·생산기 해금·스테이지 보상·증강 21종. 기대값은 `Tests/Editor/LevelDataTests.cs` 에 기획서 표 그대로 적혀 있다.
+- 내용 = 레벨 기획서 §1 체인 표, §2 주문 표·시작 배치·생산기 해금·스테이지 보상. 기대값은 `Tests/Editor/LevelDataTests.cs` 에 기획서 표 그대로 적혀 있다.
 - 계산 도우미: `GameDatabase.RequiredProductions(order)` (= Σ 2^(단계-1)×수량), `GetVillageProductions(village)`, `GetUnlockOrder(village, gen)`.
 - 검증기 레벨 규칙 (`DataValidator.ValidateLevels`): 주문 번호 1부터 연속,
   요구 체인의 생산기가 마을에 있음(시작 배치·앞 주문 unlock_gen·섬 홈 집 생산기), unlock_gen 중복·시작 배치와 겹침 금지.
@@ -84,12 +84,10 @@
   복구율은 없다 (orders.restore_pct·villages.restore_stages 삭제, HUD 복구 바 숨김). 주민 주문은 끝나지 않고 계속 나온다
   (`OrderProgress`: 안 연 주문 먼저 → 다 돌면 마지막 납품 다음 번호부터 다시 연다, `PreferredOpenOrder` = 아직 납품 안 한 열린 주문).
   마을 완료 = 섬 홈 **해금 건물**(role `unlock`, 가장 비싼 건물: V01 capt · V02 chief)을 고칠 때 (`BoardScreenController.CompleteVillageFromHome`).
-  **증강 건물**(role `augment` = `special:n`: V01 carp·hall, V02 sew·post) 을 고치면 3택1. 과제는 `requires` 선행 그래프로 열린다 (`LobbyQuestLayer.OpenTasks`).
+  **스페셜 건물**(role `chest`: V01 hall, V02 sew·post …) 을 고치면 나무 보물상자. 과제는 `requires` 선행 그래프로 열린다 (`LobbyQuestLayer.OpenTasks`).
   주민·생산기는 집 건물에만: `resident` 주민은 그 집을 고쳐야 오고(주문 `HomeProgress.IsOrderEligible`), `gen_id` 생산기(V01 tool_box·V02 yarn)는 그 집을 고쳐야 보드에 생긴다.
   진행 저장 = `cmt.home.{마을}` (`HomeProgress`). 확인: `SpecialRepairTimingTests`, `RestoreTests`, `OrderTests`.
-- 12-03 증강 규칙: 첫 증강(마을 1 튜토리얼 후 / 이후 입장) + 섬 홈 증강 건물 수리마다 1개 (`special:n`).
   스페셜·해금·선행 지정은 `homes.csv` → `LobbyLayout` (셋업 `CatMergeTownLobbySceneSetup.ApplyHomeTable`).
-  스페셜을 고치면 바로 보드로 들어가고, `AugmentTriggerService.EnterVillage()` 가 `SpecialRepairCounter` 로 수리 수를 따라잡아 3택1 을 연다.
 - 12-03 레벨 부가 요소 (`LevelExtras` 데이터 + `Extras/LevelExtrasService` 동작 + `LevelExtrasView` 표시, `BoardScreenController.Extras`): `missions.csv`(보드 안 목표형 미션),
   `bubbles.csv`(고단계 머지 때 확률 버블), `temp_generators.csv`(머지 확률 드롭 소멸형 생산기, 5회 생산 뒤 사라짐).
   규칙: 모두 필수 주문 2개 이상 남은 시점(주문 4 뒤)까지만 새로 등장, 대상 체인은 그때 이미 생산 가능. 확인: `LevelExtrasTests`.
@@ -106,14 +104,9 @@
 | 아이템 ID | `체인:단계` | `A:2` (밀가루) |
 | 아이템×수량 (req, start_items) | `체인:단계x수량`, 여러 개는 `;` | `B:2x2;A:3x1` |
 | board_layout | `gen_id` 또는 `gen_id@x,y`, `;` 구분 | `wheat_basket` |
-| augment_thresholds | `entry` / `after_order:n` / `special:n` (스페셜 n개째 수리) / 복구율 숫자(예전), `;` 구분 | `after_order:1;special:1;special:2` |
 | villages.locked_rows | 시작할 때 잠긴 아래쪽 줄 수 (12-04 T-112, 없으면 0) | `2` |
 | homes.requires | 선행 과제 task_id, `;` 구분 (모두 고쳐야 열림) | `pier;hall;moka` |
-| homes.role | 빈칸 / `augment`(증강 건물) / `unlock`(다음 마을 해금 건물, 마을에 1개·가장 비쌈) | `unlock` |
-| augments.pool | `village_id` 또는 `fallback` | `V01` |
-| augments.target | bonus_output·cooldown_down·capacity_up = `gen_id`/`*`, extra_recipe = `gen_id>chain_id`, merge_luck = `chain_id`/`*`, return_on_deliver = `chain_id`/`*`/`most_used`, order_discount = `체인:단계`, gold_up·stage_gold_up = `*` | `tool_box>A` |
-| augments.valid_orders | 주문 번호, 범위, `;` 구분, 전부 = `*` (대체 증강은 `*` 만) | `1-6`, `4`, `*` |
-| augments.cap_group | 상한 이름 = effect_type (`extra_recipe`, `bonus_output`, `merge_luck`, `cooldown_down`, `capacity_up`, `gold_up`) 또는 빈칸 | `bonus_output` |
+| homes.role | 빈칸 / `chest`(스페셜 건물, 나무 상자) / `unlock`(다음 마을 해금 건물, 마을에 1개·가장 비쌈) | `unlock` |
 
 ## 머지 보드 M1 (T-005)
 - 코드: `Scripts/Runtime/Board/` — `BoardModel`(칸 상태·이동), `BoardSetup`(마을 시작 배치), `BoardGridLayout`(칸↔화면 좌표), `BoardView`/`BoardPieceView`(표시·드래그).
@@ -232,8 +225,8 @@
 - 점검표: `QA/T-028_수용기준_점검표.md` (메커닉 §6 9개·레벨 §6 6개·콘텐츠 §6·볼륨 §5 — 통과/실패·확인 방법·실패 재현 절차).
 - 자동 플레이: `Scripts/Runtime/Playtest/QaPlaythrough.cs` — 화면 없이 실제 서비스로 두 마을을 끝까지 플레이
   (10배 `GameTimeService`, 광고 없음, 막히면 기다림, 테스트 로그 연결). 시나리오는 `QaAcceptanceScenarios.cs`.
-- 메뉴 `CatMergeTown/QA/Run Acceptance Playthrough (T-028)`: 증강·광고 없는 두 마을 / 마을 1 주문 순서 2가지 /
-  효율 증강 2개(A1+A4, 시드 20개) 결과 표와 테스트 로그를 `{persistentDataPath}/CatMergeTown/qa/` 에 쓴다.
+- 메뉴 `CatMergeTown/QA/Run Acceptance Playthrough (T-028)`: 광고 없이 모든 마을 / 마을 1 주문 순서 2가지
+  결과 표와 테스트 로그를 `{persistentDataPath}/CatMergeTown/qa/` 에 쓴다.
 - 테스트: `Tests/Editor/AcceptancePlaythroughTests.cs`.
 
 ## 0.2V 통합 점검 (T-077)

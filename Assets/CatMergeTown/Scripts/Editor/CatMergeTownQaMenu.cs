@@ -14,7 +14,7 @@ namespace CatMergeTown.EditorTools
 {
     /// <summary>
     /// T-028 통합 플레이 테스트 메뉴. 실제 데이터 테이블·GameConfig·TimeScaleConfig 에셋으로
-    /// 두 마을 자동 플레이(증강·광고 없음 / 주문 순서 2가지 / 효율 증강 2개)를 돌리고
+    /// 두 마을 자동 플레이(광고 없음 / 주문 순서 2가지)를 돌리고
     /// 실행 기록(마크다운)과 테스트 로그(JSON·CSV)를 쓴 뒤, 점검표의 "실행 결과" 칸(QA-AUTO 표시 사이)을 채운다.
     /// - 메뉴: {persistentDataPath}/CatMergeTown/qa/ 에 쓰고 점검표도 채운다.
     /// - 배치·자동 실행: Assets/CatMergeTown/QA/RunRecords/ 에 써서 실행 기록이 커밋되게 한다.
@@ -85,7 +85,7 @@ namespace CatMergeTown.EditorTools
                 Directory.CreateDirectory(dir);
                 // 12-06: 시작 보드(start_board.csv)를 빠뜨리면 보드가 비어 첫 주문부터 막혔다 (A1+A4 시드 1 "생산기 잠김" 오류의 원인)
                 var db = GameDatabase.FromCsv(config, Read("items.csv"), Read("generators.csv"), Read("villages.csv"),
-                    Read("orders.csv"), Read("augments.csv"), Read("start_board.csv"));
+                    Read("orders.csv"), Read("start_board.csv"));
                 db.Homes = HomeTable.FromCsv(db, Read("homes.csv")); // 12-04: 섬 홈 집 생산기·주민
                 db.NpcOrders = NpcOrderTable.FromCsv(db, Read("npc_pool.csv"), Read("npc_lines.csv")); // 12-06 랜덤 주문 (게임과 같게)
                 if (db.LoadIssues.Count > 0)
@@ -97,9 +97,9 @@ namespace CatMergeTown.EditorTools
                 report = title + "\n" + header.ToString().Replace("\r\n", "\n") +
                          (report.StartsWith(title) ? report.Substring(title.Length) : "\n" + report);
 
-                // 증강·광고 없는 두 마을 플레이의 테스트 로그(JSON·CSV)도 같이 내보낸다.
+                // 광고 없는 플레이의 테스트 로그(JSON·CSV)도 같이 내보낸다.
                 var exported = PlaytestLogExporter.Export(run.Campaign.LogData, dir, now);
-                report += $"\n- 테스트 로그 파일: {Path.GetFileName(exported.JsonPath)}, {Path.GetFileName(exported.RunsCsvPath)}, {Path.GetFileName(exported.AugmentsCsvPath)}\n";
+                report += $"\n- 테스트 로그 파일: {Path.GetFileName(exported.JsonPath)}, {Path.GetFileName(exported.RunsCsvPath)}\n";
 
                 string path = Path.Combine(dir, $"qa_T-028_{now:yyyyMMdd_HHmmss}.md");
                 File.WriteAllText(path, report);
@@ -141,11 +141,10 @@ namespace CatMergeTown.EditorTools
             if (!File.Exists(ChecklistPath)) return;
             string stamp = $"{now:yyyy-MM-dd HH:mm} UTC · Unity {Application.unityVersion} · {trigger} · 기록 `RunRecords/{recordFile}`";
             ReplaceBlock(ChecklistPath, "STATUS",
-                $"> **자동 플레이 실행 상태: 실행됨** ({stamp}) — 완료 기준 2 {V(run.PassNoAugmentNoAd)} · 완료 기준 3 {V(run.PassOrderSequences)} · " +
-                $"완료 기준 4 {V(run.PassEfficiency)}. EditMode 테스트 전체 결과는 §5-0 (테스트 실행 시 자동 기록).");
-            ReplaceBlock(ChecklistPath, "5-1", $"**실행 결과** ({stamp})\n\n" + Demote(QaAcceptanceScenarios.SectionNoAugment(run)));
+                $"> **자동 플레이 실행 상태: 실행됨** ({stamp}) — 완료 기준 2 {V(run.PassNoAds)} · 완료 기준 3 {V(run.PassOrderSequences)}. " +
+                $"EditMode 테스트 전체 결과는 §5-0 (테스트 실행 시 자동 기록).");
+            ReplaceBlock(ChecklistPath, "5-1", $"**실행 결과** ({stamp})\n\n" + Demote(QaAcceptanceScenarios.SectionNoAds(run)));
             ReplaceBlock(ChecklistPath, "5-2", $"**실행 결과** ({stamp})\n\n" + Demote(QaAcceptanceScenarios.SectionOrderSequences(run)));
-            ReplaceBlock(ChecklistPath, "5-3", $"**실행 결과** ({stamp})\n\n" + Demote(QaAcceptanceScenarios.SectionEfficiency(run)));
         }
 
         /// <summary>보고서 절 제목(## …)은 점검표 안에서 빼고 표·판정만 남긴다.</summary>

@@ -11,8 +11,8 @@ using UnityEngine;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// 12-04 섬 홈 규칙 (homes.csv): 과제는 선행 과제 그래프로 열리고, 증강 건물(special:n)·해금 건물(다음 마을)이 나뉜다.
-    /// 해금 건물은 모든 증강 건물을 지나야 열린다 → 증강을 다 고친 뒤에 다음 마을로 간다.
+    /// 12-04 섬 홈 규칙 (homes.csv): 과제는 선행 과제 그래프로 열리고, 스페셜 건물(나무 상자)·해금 건물(다음 마을)이 나뉜다.
+    /// 해금 건물은 모든 스페셜 건물을 지나야 열린다 → 다 고친 뒤에 다음 마을로 간다.
     /// </summary>
     public class SpecialRepairTimingTests
     {
@@ -29,7 +29,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join(";", _db.LoadIssues));
             _homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
             CollectionAssert.IsEmpty(_homes.Issues, string.Join(";", _homes.Issues));
@@ -51,22 +51,20 @@ namespace CatMergeTown.Tests
                 var task = _layout.GetHome(row.VillageId)?.tasks.FirstOrDefault(t => t.taskId == row.TaskId);
                 Assert.IsNotNull(task, $"{row.VillageId} {row.TaskId}");
                 Assert.AreEqual(row.Cost, task.cost, $"{row.TaskId} 비용");
-                Assert.AreEqual(row.Role == HomeTaskRole.Augment, task.special, $"{row.TaskId} 스페셜");
+                Assert.AreEqual(row.Role == HomeTaskRole.Chest, task.special, $"{row.TaskId} 스페셜");
                 Assert.AreEqual(row.Role == HomeTaskRole.Unlock, task.unlockNext, $"{row.TaskId} 다음 마을");
                 CollectionAssert.AreEquivalent(row.Requires, task.requires ?? new List<string>(), $"{row.TaskId} 선행 과제");
             }
         }
 
         [Test]
-        public void AugmentCount_MatchesSpecialThresholds_AndAllPrecedeUnlock()
+        public void SpecialBuildings_AllPrecedeUnlock()
         {
             foreach (var vid in new[] { "V01", "V02" })
             {
                 var rows = _homes.GetVillage(vid);
-                var village = _db.GetVillage(vid);
-                int thresholds = village.AugmentThresholds.Count(t => t.Kind == AugmentTriggerKind.SpecialRepair);
-                var augments = rows.Where(r => r.Role == HomeTaskRole.Augment).ToList();
-                Assert.AreEqual(thresholds, augments.Count, $"{vid}: special:n 수 = 증강 건물 수");
+                var specials = rows.Where(r => r.Role == HomeTaskRole.Chest).ToList();
+                Assert.IsNotEmpty(specials, $"{vid}: 스페셜 건물");
 
                 var unlock = _homes.UnlockTask(vid);
                 Assert.IsNotNull(unlock, vid);
@@ -78,8 +76,8 @@ namespace CatMergeTown.Tests
                     if (!ancestors.Add(id)) continue;
                     foreach (var r in _homes.Get(vid, id).Requires) stack.Push(r);
                 }
-                foreach (var a in augments)
-                    Assert.IsTrue(ancestors.Contains(a.TaskId), $"{vid} 증강 {a.TaskId} 은 해금 건물 {unlock.TaskId} 보다 먼저");
+                foreach (var a in specials)
+                    Assert.IsTrue(ancestors.Contains(a.TaskId), $"{vid} 스페셜 {a.TaskId} 은 해금 건물 {unlock.TaskId} 보다 먼저");
                 Assert.AreEqual(rows.Count - 1, ancestors.Count, $"{vid}: 해금 건물 전에 모든 과제를 고친다");
             }
         }

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CatMergeTown.Data
 {
     /// <summary>
-    /// 아이콘 찾기 서비스 (T-045, T-054). 보드·주문 패널·인벤토리·증강 미리보기가 모두 이것으로 아이콘을 얻는다.
+    /// 아이콘 찾기 서비스 (T-045, T-054). 보드·주문 패널·인벤토리가 모두 이것으로 아이콘을 얻는다.
     /// - 아이템: chain_id + tier → items.csv sprite 칸(= Addressables 주소) → 에셋 저장소의 Sprite
     /// - 생산기: gen_id → generators.csv sprite 칸 → 에셋 저장소의 Sprite
     /// 에셋 저장소(<see cref="AddressableAssetStore"/>)는 로딩 때 미리 불러온 것만 바로 돌려준다.

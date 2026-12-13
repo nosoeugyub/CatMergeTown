@@ -50,19 +50,6 @@ namespace CatMergeTown.Generators
         /// <summary>생산기 상태 저장소 (T-019 기기 저장 파일). null 이면 PlayerPrefs. 다음 마을 연결부터 적용.</summary>
         public IGeneratorStateStore StateStore { get; set; }
 
-        private IGeneratorModifiers _modifiers;
-
-        /// <summary>증강 보정 (M7 cooldown_down·capacity_up). 넣으면 지금 서비스와 이후 만드는 서비스에 적용된다.</summary>
-        public IGeneratorModifiers Modifiers
-        {
-            get => _modifiers;
-            set
-            {
-                _modifiers = value;
-                if (Service != null) Service.Modifiers = value;
-            }
-        }
-
         /// <summary>쿨타임 중 탭 → 광고 버튼 노출 (M8 광고 작업이 구독한다).</summary>
         public event Action<GeneratorCooldownInfo> AdButtonShown;
 
@@ -141,7 +128,7 @@ namespace CatMergeTown.Generators
             if (Energy == null) Energy = EnergyService.CreateDefault(view.Database.Config);
 
             Service = new GeneratorService(view.Database, view.Model, Energy, () => GameTime.Now,
-                view.VillageId, StateStore ?? new PlayerPrefsGeneratorStateStore(), _modifiers);
+                view.VillageId, StateStore ?? new PlayerPrefsGeneratorStateStore());
             Service.BoardFull += OnBoardFull;
             Service.LockedTapped += OnLockedTapped;
             Service.CooldownTapped += OnCooldownTapped;

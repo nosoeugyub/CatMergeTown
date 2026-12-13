@@ -1,4 +1,3 @@
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -36,20 +35,11 @@ namespace CatMergeTown.Hud
         [Tooltip("선택: 주문 요청·감사 대사 (T-024). 있으면 주문 카드의 주민 이름도 여기서 읽는다")]
         [SerializeField] private NpcDialogueView dialogue;
 
-        [Tooltip("확률 판정(증강 bonus_output·extra_recipe·merge_luck) 난수 시드. 0 이면 고정하지 않는다 (재현·QA 용)")]
+        [Tooltip("확률 판정(생산기 레벨 2단계 출력·랜덤 주문) 난수 시드. 0 이면 고정하지 않는다 (재현·QA 용)")]
         [SerializeField] private int randomSeed;
 
-        [Tooltip("증강 선택 요청이 대기 중이면 보드 입력을 막는다 (M7 입장 증강: 보드 조작 전에 선택). " +
-                 "AugmentSelectionRequested 를 받는 선택 화면이 있을 때만 막는다")]
-        [SerializeField] private bool blockBoardWhileAugmentPending = true;
-
         private BoardGeneratorController _generators;
-        private MergeRules _mergeRules;
         private bool _subscribed;
-        private CanvasGroup _boardGroup;
-
-        /// <summary>증강 상태 저장소. null 이면 기기 저장 (PlayerPrefs). 테스트는 메모리 저장소를 넣는다. 다음 마을 연결부터 적용.</summary>
-        public IAugmentStateStore AugmentStore { get; set; }
 
         /// <summary>
         /// 주문 진행 저장소 (T-019). 있으면 마을 연결 때 저장된 진행으로 복원하고, 주문 완료마다 저장한다.
@@ -82,36 +72,8 @@ namespace CatMergeTown.Hud
             if (gold != null) Gold = gold;
         }
 
-        /// <summary>증강 등장 시점 트리거·선택 요청 큐 (M7, T-015).</summary>
-        public AugmentTriggerService AugmentTriggers { get; private set; }
-
         /// <summary>
-        /// 증강 선택 화면을 열어야 한다 (요청이 큐 맨 앞이 됨). 받는 쪽은 AugmentTriggers.OpenCurrent 로 후보를 받고 Choose 로 고른다.
-        /// 마을 연결 중(입장 증강·저장 복원)에도 보내므로, 늦게 붙는 화면은 AugmentTriggers.TryGetCurrent 로 대기 요청을 확인한다.
-        /// </summary>
-        public event System.Action<AugmentRequest> AugmentSelectionRequested;
-
-        /// <summary>지금 증강 선택 때문에 보드 입력이 막혀 있다.</summary>
-        public bool IsBoardBlockedByAugment { get; private set; }
-
-        /// <summary>
-        /// 증강 선택 화면 열기를 잠시 미룬다 (T-025 튜토리얼: 납품 → 복구율 연출 → 첫 증강 화면 순서).
-        /// 미루는 동안에도 요청은 큐에 남고 보드 입력은 막힌다. 새 마을이 연결되면 풀린다.
-        /// </summary>
-        public bool IsAugmentScreenHeld { get; private set; }
-
-        /// <summary>증강 화면 열기를 미루거나 푼다. 풀 때 대기 중인 요청이 있으면 AugmentSelectionRequested 를 바로 보낸다.</summary>
-        public void SetAugmentScreenHold(bool hold)
-        {
-            if (IsAugmentScreenHeld == hold) return;
-            IsAugmentScreenHeld = hold;
-            UpdateBoardBlock();
-            if (!hold && AugmentTriggers != null && AugmentTriggers.TryGetCurrent(out var pending))
-                AugmentSelectionRequested?.Invoke(pending);
-        }
-
-        /// <summary>
-        /// 마을 연결이 끝났다 (주문 시작·저장 복원·입장 증강 요청 뒤, 보드 조작 전). 튜토리얼 안내(T-025)가 이 마을 서비스에 붙는다.
+        /// 마을 연결이 끝났다 (주문 시작·저장 복원 뒤, 보드 조작 전). 튜토리얼 안내(T-025)가 이 마을 서비스에 붙는다.
         /// </summary>
         public event System.Action<BoardScreenController> VillageStarted;
 
@@ -193,9 +155,6 @@ namespace CatMergeTown.Hud
         public GoldWallet Gold { get; private set; }
         public OrderService Orders { get; private set; }
         public RestoreService Restore { get; private set; }
-
-        /// <summary>이번 마을의 증강 상태·효과 (M7).</summary>
-        public AugmentService Augments { get; private set; }
 
         public BoardView Board
         {
@@ -340,26 +299,12 @@ namespace CatMergeTown.Hud
             BoardZones.SyncWithHomes(db, model, HomeProgress.DoneForBoard); // 12-10: 이미 고친 건물의 보드 구역을 연다
             Completion = new VillageCompletionService(_villageProgress, Gold, energy);
 
-            // 증강(M7): 마을마다 새로 만든다. 선택 화면(AugmentSelectionView, T-016)은 AugmentSelectionRequested 로 연결된다.
-            Augments = new AugmentService(db, board.VillageId, AugmentStore ?? new PlayerPrefsAugmentStateStore());
-            if (_generators != null) _generators.Modifiers = Augments; // 속도 + 출력(bonus_output·extra_recipe)
             if (model.MergeRules == null) model.MergeRules = new MergeRules(db);
-            _mergeRules = model.MergeRules;
-            _mergeRules.Modifiers = Augments; // merge_luck
-            if (randomSeed != 0)
-            {
-                _mergeRules.Random = new SeededRandom(randomSeed);
-                if (_generators != null && _generators.Service != null)
-                    _generators.Service.Random = new SeededRandom(unchecked(randomSeed + 1));
-            }
+            if (randomSeed != 0 && _generators != null && _generators.Service != null)
+                _generators.Service.Random = new SeededRandom(unchecked(randomSeed + 1));
 
-            Orders = new OrderService(db, board.VillageId, model, energy, Gold)
-            {
-                RewardModifiers = Augments,
-                RequirementModifiers = Augments, // order_discount
-                ReturnModifiers = Augments, // return_on_deliver
-            };
-            Restore = new RestoreService(db, Orders) { StageRewardModifiers = Augments };
+            Orders = new OrderService(db, board.VillageId, model, energy, Gold);
+            Restore = new RestoreService(db, Orders);
             // 12-04 T-107: 주민 주문은 그 주민의 집을 섬 홈에서 고친 뒤부터 나온다 (집이 없는 주민은 처음부터).
             string homeVillage = board.VillageId;
             Orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(db, homeVillage, o, HomeProgress.DoneForBoard(homeVillage));
@@ -399,19 +344,13 @@ namespace CatMergeTown.Hud
                 orderPanel.RewardFlyRequested += OnRewardFlyRequested;
             }
 
-            // 증강 등장 시점 (T-015): 주문 완료·복구율 기준은 OrderCompleted 에서, 입장 증강은 여기서 (보드 조작 전).
-            AugmentTriggers = new AugmentTriggerService(db, Orders, Augments);
-            AugmentTriggers.RequestOpened += OnAugmentRequestOpened;
-            AugmentTriggers.RequestResolved += OnAugmentRequestResolved;
-
-            // 테스트 로그 (T-027): 입장 증강 화면도 남기도록 EnterVillage 전에 연결한다.
+            // 테스트 로그 (T-027)
             _activeLog = PlaytestLog;
             if (_activeLog != null)
             {
                 _activeLog.BeginVillage(board.VillageId);
                 _activeLog.AttachGenerators(_generators != null ? _generators.Service : null);
                 _activeLog.AttachEnergy(energy);
-                _activeLog.AttachAugments(AugmentTriggers);
                 _activeLog.AttachRestore(Restore);
             }
 
@@ -422,8 +361,6 @@ namespace CatMergeTown.Hud
             if (_extrasView == null) _extrasView = gameObject.AddComponent<LevelExtrasView>();
             _extrasView.Bind(Extras, board, _generators);
 
-            AugmentTriggers.EnterVillage();
-            UpdateBoardBlock();
             VillageStarted?.Invoke(this);
 
             // 옛 저장본·연출 중 종료: 해금 건물을 이미 고쳤는데 마을 완료가 안 됐으면 지금 끝낸다.
@@ -442,8 +379,8 @@ namespace CatMergeTown.Hud
             if (db?.Homes == null || Orders == null || villageId != Orders.VillageId) return;
             var row = db.Homes.Get(villageId, taskId);
             if (row == null) return;
-            if (row.Role == HomeTaskRole.Augment) // 4차: 증강 건물 수리 → 나무 상자
-                CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceAugmentHome);
+            if (row.Role == HomeTaskRole.Chest) // 4차: 스페셜 건물 수리 → 나무 상자
+                CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceChestHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
             if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.UnlockZoneDeferred(row.Zone); // 12-10: 고치면 보드가 넓어진다 (보드로 돌아올 때 걷히는 연출)
@@ -463,43 +400,6 @@ namespace CatMergeTown.Hud
             CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Silver, CatMergeTown.Economy.TreasureChests.SourceVillageComplete); // 4차 (금 상자는 출석 7일째·이벤트용으로 아낀다)
             if (autoLeaveAfterCompletion && IsAwaitingLeave) _leaveNextFrame = true;
             return true;
-        }
-
-        private void OnAugmentRequestOpened(AugmentRequest request)
-        {
-            UpdateBoardBlock();
-            if (IsAugmentScreenHeld) return; // SetAugmentScreenHold(false) 에서 연다
-            if (AugmentSelectionRequested == null)
-                Debug.Log($"[CatMergeTown] {request} — 증강 선택 화면이 연결되지 않았다");
-            AugmentSelectionRequested?.Invoke(request);
-        }
-
-        private void OnAugmentRequestResolved(AugmentRequest request, string augId) => UpdateBoardBlock();
-
-        /// <summary>
-        /// 증강 선택 화면이 늦게 연결됐을 때(AugmentSelectionRequested 구독 직후) 보드 입력 막기를 다시 맞춘다 (T-016 AugmentSelectionView).
-        /// </summary>
-        public void RefreshAugmentBoardBlock() => UpdateBoardBlock();
-
-        private void UpdateBoardBlock()
-        {
-            bool block = blockBoardWhileAugmentPending && AugmentSelectionRequested != null &&
-                         AugmentTriggers != null && AugmentTriggers.HasPendingRequest;
-            SetBoardBlocked(block);
-        }
-
-        private void SetBoardBlocked(bool block)
-        {
-            IsBoardBlockedByAugment = block;
-            if (board == null) return;
-            if (_boardGroup == null)
-            {
-                if (!block) return;
-                _boardGroup = board.GetComponent<CanvasGroup>();
-                if (_boardGroup == null) _boardGroup = board.gameObject.AddComponent<CanvasGroup>();
-            }
-            _boardGroup.blocksRaycasts = !block;
-            _boardGroup.interactable = !block;
         }
 
         /// <summary>납품 보상: 카드 위치에서 골드 칸으로 코인이 날아간다 (T-087).</summary>
@@ -574,7 +474,7 @@ namespace CatMergeTown.Hud
         }
 
         /// <summary>
-        /// 완료한 마을을 떠난다 (M6 순서 4): 보드·주문·생산기 상태·마을 인벤토리 내용물·증강·남은 리롤 삭제.
+        /// 완료한 마을을 떠난다 (M6 순서 4): 보드·주문·생산기 상태·마을 인벤토리 내용물 삭제.
         /// 에너지·골드·구매 슬롯 수는 유지한다. 완료 처리 전이면 아무것도 하지 않고 false.
         /// </summary>
         public bool LeaveCompletedVillage()
@@ -592,12 +492,11 @@ namespace CatMergeTown.Hud
                 Board = board != null ? board.Model : null,
                 Inventory = inventory != null ? inventory.Inventory : null,
                 Generators = genService != null && genService.VillageId == villageId ? genService : null,
-                Augments = Augments,
                 ExtrasStore = ResolveExtrasStore(),
             });
             if (_generators != null) _generators.ReleaseService();
             OrderStore?.Clear(villageId);
-            Teardown(); // 주문 진행·증강 서비스 참조를 버린다
+            Teardown(); // 주문 진행 참조를 버린다
             _villageProgress?.MarkCleanupDone(villageId);
             VillageLeft?.Invoke(villageId);
             return true;
@@ -675,7 +574,6 @@ namespace CatMergeTown.Hud
             {
                 VillageId = id,
                 GeneratorStore = GeneratorStore ?? (Application.isPlaying ? new PlayerPrefsGeneratorStateStore() : null),
-                AugmentStore = AugmentStore ?? (Application.isPlaying ? new PlayerPrefsAugmentStateStore() : null),
                 ExtrasStore = ResolveExtrasStore(),
             });
             OrderStore?.Clear(id);
@@ -710,15 +608,6 @@ namespace CatMergeTown.Hud
                 Extras.Dispose();
                 Extras = null;
             }
-            if (AugmentTriggers != null)
-            {
-                AugmentTriggers.RequestOpened -= OnAugmentRequestOpened;
-                AugmentTriggers.RequestResolved -= OnAugmentRequestResolved;
-                AugmentTriggers.Dispose();
-                AugmentTriggers = null;
-            }
-            IsAugmentScreenHeld = false;
-            SetBoardBlocked(false);
             if (restoreView != null) restoreView.TransitionFinished -= OnRestoreTransitionFinished;
             if (Completion != null)
             {
@@ -728,11 +617,8 @@ namespace CatMergeTown.Hud
             }
             if (Restore != null) Restore.Dispose();
             if (Orders != null) Orders.OrderCompleted -= OnOrderCompleted;
-            if (_mergeRules != null && ReferenceEquals(_mergeRules.Modifiers, Augments)) _mergeRules.Modifiers = null;
-            _mergeRules = null;
             Restore = null;
             Orders = null;
-            Augments = null;
         }
     }
 }

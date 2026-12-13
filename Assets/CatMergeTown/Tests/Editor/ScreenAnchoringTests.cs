@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -23,10 +22,9 @@ using UnityEngine;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// T-049 완료 기준: 보드 화면을 뺀 화면(타이틀·로비·증강·마을 완료·광고 팝업 2종·가짜 광고·튜토리얼·오프닝)이
+    /// T-049 완료 기준: 보드 화면을 뺀 화면(타이틀·로비·마을 완료·광고 팝업 2종·가짜 광고·튜토리얼·오프닝)이
     /// 16:9 · 18:9 · 19.5:9 · 20:9 (LayoutRatio.All, 노치·홈 바 안전 영역 포함)에서
     ///   - 버튼·카드·대사 창이 안전 영역 안에 있고 서로 겹치지 않는다
-    ///   - 증강 카드 3장(테두리 포함)이 화면 가로 안에 다 들어간다
     ///   - 배경·덮개(FullBleedRect)와 배경 그림(Envelope)이 화면 전체를 빈 여백 없이 덮는다
     /// main 의 T-087(타이틀 "화면을 터치하여 시작" 숨쉬기 문구)·T-090(튜토리얼 상자 위치 규칙) 위에서 확인한다.
     /// 사각형은 앵커·오프셋으로 계산한다 (SafeAreaMath.RectIn) — Game 뷰 크기·Canvas 갱신·그래픽 장치(-nographics)와 상관없이 같은 값.
@@ -267,99 +265,6 @@ namespace CatMergeTown.Tests
             var fake = Find(root, AdPopupController.FakeAdObjectName);
             AssertInsideSafeAndApart(s, "가짜 광고 화면", ("Text", Find(fake, "Text")), ("CloseButton", Find(fake, "CloseButton")));
             AssertCoversScreen(s, "가짜 광고 바탕", Find(fake, AdPopupController.BackdropObjectName));
-        }
-
-        // ───────── 증강 선택 ─────────
-
-        private AugmentSelectionView OpenEntryAugment(RectTransform root, string village)
-        {
-            var config = ScriptableObject.CreateInstance<GameConfig>();
-            _cleanup.Add(config);
-            string Table(string f) => File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", f));
-            var db = GameDatabase.FromCsv(config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"), Table("orders.csv"),
-                Table("augments.csv"), Table("start_board.csv"));
-            CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
-
-            var board = new BoardModel(config.BoardSize);
-            double now = 1_800_000_000d;
-            var energy = new EnergyService(config, () => now, new MemoryEnergyStateStore());
-            var augments = new AugmentService(db, village, new MemoryAugmentStateStore());
-            var orders = new OrderService(db, village, board, energy, new GoldWallet())
-            {
-                RewardModifiers = augments,
-                RequirementModifiers = augments,
-                ReturnModifiers = augments,
-            };
-            orders.StartVillage();
-            var triggers = new AugmentTriggerService(db, orders, augments);
-            var view = root.gameObject.AddComponent<AugmentSelectionView>();
-            view.Bind(db, orders, augments, triggers, new SeededRandom(7));
-            triggers.RequestOpened += view.HandleRequest;
-            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
-            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
-            AugmentTriggerService.SpecialRepairCounter = _ => 1;
-            triggers.EnterVillage();
-            AugmentTriggerService.SpecialRepairCounter = prevCounter;
-            Assert.IsTrue(view.IsOpen, "입장 증강 화면이 열린다");
-            return view;
-        }
-
-        private static void AssertAugmentScreen(LayoutStage s, AugmentSelectionView view, RectTransform root, string label, bool guide)
-        {
-            var screen = Find(root, AugmentSelectionView.ScreenObjectName);
-            var panel = Find(screen, "Panel");
-            AssertInsideSafeAndApart(s, label + " 패널", ("Panel", panel));
-            var items = new List<(string, RectTransform)>
-            {
-                ("Title", Find(panel, "Title")), ("Cards", Find(panel, "Cards")), ("RerollButton", Find(panel, "RerollButton")),
-            };
-            if (view.IsPreviewVisible) items.Add(("EntryPreview", view.PreviewRoot));
-            if (guide) items.Add(("Guide", (RectTransform)view.GuideText.transform));
-            AssertInsideSafeAndApart(s, label, items.ToArray());
-
-            var cards = view.CardViews.Where(c => c.Root.gameObject.activeSelf)
-                .Select((c, i) => ("Card" + i, c.Root)).ToArray();
-            Assert.AreEqual(3, cards.Length, "카드 3장");
-            AssertInsideSafeAndApart(s, label + " 카드 3장", cards);
-            AssertCoversScreen(s, label + " 덮개", Find(screen, AugmentSelectionView.DimObjectName));
-        }
-
-        [TestCaseSource(nameof(Ratios))]
-        public void Augment_PanelCardsReroll_InsideSafeArea_NotOverlapping_WithAndWithoutGuide(LayoutRatio ratio)
-        {
-            var s = Stage(ratio);
-            var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
-            var view = OpenEntryAugment(root, "V02");
-            Assert.IsFalse(view.IsPreviewVisible, "12-06: 입장 미리보기 삭제");
-            AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기)", guide: false);
-
-            view.SetGuide("증강은 3칸까지 장착해요. 칸이 차면 바꿔 끼울 수 있어요.");
-            AssertAugmentScreen(s, view, root, "증강 선택 (입장 미리보기 + 안내 문구)", guide: true);
-        }
-
-        [TestCaseSource(nameof(Ratios))]
-        public void Augment_ThreeCards_FitInsideScreenWidth_IncludingBorder(LayoutRatio ratio)
-        {
-            var s = Stage(ratio);
-            var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
-            var view = OpenEntryAugment(root, "V02");
-            var border = AugmentSelectionView.CardBorderDistance;
-
-            var cards = view.CardViews.Where(c => c.Root.gameObject.activeSelf).ToList();
-            Assert.AreEqual(3, cards.Count, "카드 3장");
-            float totalWidth = 0f;
-            foreach (var c in cards)
-            {
-                var r = s.RectOf(c.Root);
-                // Outline 은 effectDistance 만큼 한쪽으로 번진다 → 그만큼 넓혀서 본다.
-                var drawn = Rect.MinMaxRect(r.xMin + Mathf.Min(0f, border.x), r.yMin + Mathf.Min(0f, border.y),
-                    r.xMax + Mathf.Max(0f, border.x), r.yMax + Mathf.Max(0f, border.y));
-                Assert.GreaterOrEqual(drawn.xMin, Mathf.Max(0f, s.SafeArea.xMin) - Eps, $"[{ratio.Name}] {c.Root.name} 왼쪽이 화면 밖");
-                Assert.LessOrEqual(drawn.xMax, Mathf.Min(s.CanvasSize.x, s.SafeArea.xMax) + Eps, $"[{ratio.Name}] {c.Root.name} 오른쪽이 화면 밖");
-                Assert.Greater(r.width, 0f);
-                totalWidth += drawn.width;
-            }
-            Assert.LessOrEqual(totalWidth, s.SafeArea.width + Eps, "카드 3장 너비 합 ≤ 화면 가로");
         }
 
         // ───────── 오프닝 ─────────

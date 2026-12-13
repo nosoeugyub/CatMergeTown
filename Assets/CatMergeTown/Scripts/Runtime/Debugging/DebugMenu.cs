@@ -182,7 +182,7 @@ namespace CatMergeTown.Debugging
             {
                 var result = PlaytestLogExporter.Export(log.Data, null, System.DateTime.UtcNow);
                 _lastExport = "Exported: " + result.Directory;
-                Debug.Log($"[CatMergeTown] 테스트 로그 내보냄: {result.JsonPath}\n{result.RunsCsvPath}\n{result.AugmentsCsvPath}");
+                Debug.Log($"[CatMergeTown] 테스트 로그 내보냄: {result.JsonPath}\n{result.RunsCsvPath}");
             }
             catch (System.Exception e)
             {

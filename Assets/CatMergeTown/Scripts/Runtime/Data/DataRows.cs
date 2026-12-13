@@ -112,62 +112,15 @@ namespace CatMergeTown.Data
         public int Y;
     }
 
-    public enum AugmentTriggerKind
-    {
-        /// <summary>옛 "마을 입장 직후" 기준 (12-06 삭제 — villages.csv 에 쓸 수 없다. 옛 로그 호환용 값).</summary>
-        Entry,
-
-        /// <summary>특정 주문 완료 직후 (첫 마을 튜토리얼 후).</summary>
-        AfterOrder,
-
-        /// <summary>
-        /// 이 마을의 스페셜 가구·특이 건물(난이도 매우 어려움)을 n개째 수리 완료 (12-03 결정).
-        /// 수리할 때마다 랜덤 증강 3택1 이 뜬다.
-        /// </summary>
-        SpecialRepair,
-    }
-
-    /// <summary>증강 등장 기준 1개. 표기 = "after_order:1" | "special:1" (12-06: 입장 증강 "entry" 삭제).</summary>
-    public struct AugmentThreshold
-    {
-        public AugmentTriggerKind Kind;
-        public int Value;
-
-        public static bool TryParse(string text, out AugmentThreshold value)
-        {
-            value = default;
-            if (string.IsNullOrWhiteSpace(text)) return false;
-            text = text.Trim();
-            const string after = "after_order:";
-            if (text.StartsWith(after, StringComparison.OrdinalIgnoreCase))
-            {
-                if (!int.TryParse(text.Substring(after.Length), NumberStyles.Integer,
-                        CultureInfo.InvariantCulture, out int no)) return false;
-                value = new AugmentThreshold { Kind = AugmentTriggerKind.AfterOrder, Value = no };
-                return true;
-            }
-            const string special = "special:";
-            if (text.StartsWith(special, StringComparison.OrdinalIgnoreCase))
-            {
-                if (!int.TryParse(text.Substring(special.Length), NumberStyles.Integer,
-                        CultureInfo.InvariantCulture, out int k)) return false;
-                value = new AugmentThreshold { Kind = AugmentTriggerKind.SpecialRepair, Value = k };
-                return true;
-            }
-            return false;
-        }
-    }
-
     /// <summary>
     /// 마을 1개 (villages.csv). 12-06: 보드는 게임 전체에 1개라 마을마다 보드 배치·시작 아이템·잠긴 칸을 두지 않는다
-    /// (처음 시작 보드 = start_board.csv). 마을은 이름·보상·증강 기준·보드 칸 색·열림 효과(테마)만 정한다.
+    /// (처음 시작 보드 = start_board.csv). 마을은 이름·보상·보드 칸 색·열림 효과(테마)만 정한다.
     /// </summary>
     public sealed class VillageRow
     {
         public int Line;
         public string VillageId;
         public string Name;
-        public List<AugmentThreshold> AugmentThresholds = new List<AugmentThreshold>();
         public int StageGold;
         public int StageEnergy;
 
@@ -288,96 +241,6 @@ namespace CatMergeTown.Data
         /// <summary>랜덤 주문의 요청·감사 대사 (조사까지 채운 것). 이야기 주문은 order_dialogues.csv 를 쓴다.</summary>
         public string RequestText;
         public string ThanksText;
-    }
-
-    public enum AugmentBranch
-    {
-        Efficiency, // 효율 (초록)
-        Speed,      // 속도 (파랑)
-        Profit,     // 수익 (노랑)
-    }
-
-    /// <summary>메커닉 M7 effect_type 9종과 갈래.</summary>
-    public static class EffectTypes
-    {
-        public const string BonusOutput = "bonus_output";
-        public const string ExtraRecipe = "extra_recipe";
-        public const string MergeLuck = "merge_luck";
-        public const string OrderDiscount = "order_discount";
-        public const string ReturnOnDeliver = "return_on_deliver";
-        public const string CooldownDown = "cooldown_down";
-        public const string CapacityUp = "capacity_up";
-        public const string GoldUp = "gold_up";
-        public const string StageGoldUp = "stage_gold_up";
-
-        private static readonly Dictionary<string, AugmentBranch> Branches =
-            new Dictionary<string, AugmentBranch>(StringComparer.Ordinal)
-            {
-                { BonusOutput, AugmentBranch.Efficiency },
-                { ExtraRecipe, AugmentBranch.Efficiency },
-                { MergeLuck, AugmentBranch.Efficiency },
-                { OrderDiscount, AugmentBranch.Efficiency },
-                { ReturnOnDeliver, AugmentBranch.Efficiency },
-                { CooldownDown, AugmentBranch.Speed },
-                { CapacityUp, AugmentBranch.Speed },
-                { GoldUp, AugmentBranch.Profit },
-                { StageGoldUp, AugmentBranch.Profit },
-            };
-
-        public static IEnumerable<string> All => Branches.Keys;
-        public static bool IsKnown(string effectType) => effectType != null && Branches.ContainsKey(effectType);
-
-        public static bool TryGetBranch(string effectType, out AugmentBranch branch)
-        {
-            branch = default;
-            return effectType != null && Branches.TryGetValue(effectType, out branch);
-        }
-    }
-
-    public sealed class AugmentRow
-    {
-        public const string FallbackPool = "fallback";
-        public const string Wildcard = "*";
-
-        public int Line;
-        public string AugId;
-
-        /// <summary>village_id 또는 "fallback".</summary>
-        public string Pool;
-
-        public string EffectType;
-
-        /// <summary>
-        /// 대상 원문. effect_type 별 표기:
-        /// bonus_output·cooldown_down·capacity_up = gen_id | *,
-        /// extra_recipe = gen_id&gt;chain_id,
-        /// merge_luck = chain_id | *, return_on_deliver = chain_id | * | most_used,
-        /// order_discount = 체인:단계, gold_up·stage_gold_up = * (또는 빈칸).
-        /// </summary>
-        public string Target;
-
-        public float Value;
-        public string CapGroup;
-
-        /// <summary>valid_orders 가 "*" (전부) 이면 true.</summary>
-        public bool AllOrdersValid;
-
-        /// <summary>효과가 있는 주문 번호 (pool 마을의 order_no).</summary>
-        public List<int> ValidOrders = new List<int>();
-
-        public string Name;
-        public string Desc;
-
-        /// <summary>
-        /// 이 생산기가 해금되어야 효과가 실제로 쓰인다 (선택 열 requires_gen). 증강 화면에서 그 생산기가 아직 잠겨 있으면
-        /// "{생산기 이름} 해금 후 적용" 을 표시한다 (레벨 §2: A2·A4 = 공구 상자). 비어 있으면 표시 없음.
-        /// </summary>
-        public string RequiresGen;
-
-        public bool IsFallback => string.Equals(Pool, FallbackPool, StringComparison.OrdinalIgnoreCase);
-
-        public AugmentBranch Branch =>
-            EffectTypes.TryGetBranch(EffectType, out var b) ? b : AugmentBranch.Efficiency;
     }
 
     /// <summary>봉인 아이템 칸 하나 (12-05). 좌표는 BoardModel 기준 (y=0 이 맨 위 줄).</summary>

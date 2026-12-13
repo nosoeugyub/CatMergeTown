@@ -82,16 +82,11 @@ namespace CatMergeTown.Tests
             ["OrderTests"] = new Owner(V02Area.게임시스템, "T-009"),
             ["RestoreTests"] = new Owner(V02Area.게임시스템, "T-010"),
             ["InventoryTests"] = new Owner(V02Area.게임시스템, "T-011"),
-            ["AugmentTests"] = new Owner(V02Area.게임시스템, "T-012"),
-            ["EfficiencyAugmentTests"] = new Owner(V02Area.게임시스템, "T-013"),
-            ["AugmentDrawTests"] = new Owner(V02Area.게임시스템, "T-014"),
-            ["AugmentTriggerTests"] = new Owner(V02Area.게임시스템, "T-015"),
             ["SpecialRepairTimingTests"] = new Owner(V02Area.게임시스템, "T-015"),
             ["LevelExtrasTests"] = new Owner(V02Area.게임시스템, "T-003"),
             ["LevelExtrasServiceTests"] = new Owner(V02Area.게임시스템, "T-003"),
             ["BoardTouchTests"] = new Owner(V02Area.게임시스템, "T-003"),
             ["LevelExtrasViewTests"] = new Owner(V02Area.게임시스템, "T-003"),
-            ["AugmentScreenTests"] = new Owner(V02Area.게임시스템, "T-016"),
             ["AdTests"] = new Owner(V02Area.게임시스템, "T-017"),
             ["VillageCompletionTests"] = new Owner(V02Area.게임시스템, "T-018"),
             ["SaveTests"] = new Owner(V02Area.게임시스템, "T-019"),
@@ -119,7 +114,6 @@ namespace CatMergeTown.Tests
             ["ShopTests"] = new Owner(V02Area.게임시스템, "T-123"),
             ["GeneratorUpgradeTests"] = new Owner(V02Area.게임시스템, "T-125"),
             ["TreasureChestTests"] = new Owner(V02Area.게임시스템, "T-126"),
-            ["DraftVillageV06Tests"] = new Owner(V02Area.게임시스템, "T-129"),
             ["DraftVillageV07Tests"] = new Owner(V02Area.게임시스템, "T-130"),
             ["CrossMergeTests"] = new Owner(V02Area.게임시스템, "T-131"),
             ["DraftVillageV08Tests"] = new Owner(V02Area.게임시스템, "T-132"),
@@ -128,7 +122,6 @@ namespace CatMergeTown.Tests
             ["FeatureTableTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 3-2 기능 해금 표
             ["BoardRewardsTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 빈 안개 없음: 묶인 재료·코인·에너지 조각
             ["DraftVillageV10Tests"] = new Owner(V02Area.게임시스템, "T-135"),
-            ["AugmentOffTests"] = new Owner(V02Area.게임시스템, "T-136"),
             ["BoardZoneTests"] = new Owner(V02Area.게임시스템, "T-137"),
             ["FogItemTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 안개 칸 속 아이템 (가십하버 시작보드 비교)
             ["GossipHarborOpeningTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 가십하버식 초반 (꽉 찬 보드·조각 조립·손님 칸 1→2→3)

@@ -52,31 +52,6 @@ namespace CatMergeTown.Generators
     }
 
     /// <summary>
-    /// 생산기 충전량·쿨타임 보정 (M7 속도 증강 capacity_up·cooldown_down). 증강 서비스가 구현한다.
-    /// </summary>
-    public interface IGeneratorModifiers
-    {
-        /// <summary>보정한 충전량. baseCapacity = generators.csv capacity.</summary>
-        int ModifyCapacity(string genId, int baseCapacity);
-
-        /// <summary>보정한 쿨타임(게임 초). baseSec = generators.csv cooldown_sec.</summary>
-        double ModifyCooldownSec(string genId, double baseSec);
-    }
-
-    /// <summary>
-    /// 생산 결과 보정 (M7 효율 증강 bonus_output·extra_recipe). 증강 서비스가 구현한다.
-    /// GeneratorService.Modifiers 가 이 인터페이스도 구현하면 자동으로 쓴다.
-    /// </summary>
-    public interface IGeneratorOutputModifiers
-    {
-        /// <summary>한 단계 높은 아이템(2단계)이 나올 확률(%) — 생산기별 합, 상한 적용 후.</summary>
-        float GetBonusOutputPct(string genId);
-
-        /// <summary>보조 레시피 체인 (생산기 자기 체인 제외, 상한 cap_extra_recipe 이하).</summary>
-        IReadOnlyList<string> GetExtraRecipeChains(string genId);
-    }
-
-    /// <summary>
     /// 메커닉 M3 생산기 (마을 1개 범위).
     /// - 탭: 에너지 1 을 쓰고 생산기에서 가장 가까운 빈칸에 해당 체인 1단계 아이템 1개 (출력 1단계 100%).
     /// - 빈칸 없음: 생산하지 않고 에너지·생산량 차감 없음, BoardFull 이벤트("보드가 가득 찼어요").
@@ -93,7 +68,7 @@ namespace CatMergeTown.Generators
         /// <summary>탭 1회당 에너지 (컨셉 재화 표 "생산기를 1회 누를 때마다 1개", M3 고정 규칙).</summary>
         public const int EnergyPerProduction = 1;
 
-        /// <summary>출력 단계 (M3 "출력 확률 1단계 100%". 확률 상위 출력은 증강으로만 생긴다).</summary>
+        /// <summary>출력 단계 (M3 "출력 확률 1단계 100%". 확률 상위 출력은 생산기 레벨로만 생긴다).</summary>
         public const int OutputTier = 1;
 
         /// <summary>빈칸이 없을 때 안내 문구 (M3).</summary>
@@ -113,21 +88,6 @@ namespace CatMergeTown.Generators
 
         /// <summary>생산기 상태 저장 키 (12-06: 보드가 게임 전체 1개라 마을별로 나누지 않는다).</summary>
         public const string StoreKey = "board";
-
-        /// <summary>
-        /// 증강 보정 (M7). null 이면 데이터 값 그대로.
-        /// 충전량은 다음에 다시 찰 때(쿨타임 종료·광고·해금)부터, 쿨타임은 다음에 들어가는 쿨타임부터 적용된다.
-        /// </summary>
-        public IGeneratorModifiers Modifiers { get; set; }
-
-        /// <summary>생산 결과 보정 (bonus_output·extra_recipe). 따로 정하지 않으면 Modifiers 가 구현한 경우 그것을 쓴다.</summary>
-        public IGeneratorOutputModifiers OutputModifiers
-        {
-            get => _outputModifiers ?? Modifiers as IGeneratorOutputModifiers;
-            set => _outputModifiers = value;
-        }
-
-        private IGeneratorOutputModifiers _outputModifiers;
 
         /// <summary>확률 판정 난수. 테스트에서는 시드를 고정한 SeededRandom 을 넣는다.</summary>
         public IRandomSource Random { get; set; } = new SeededRandom();
@@ -163,9 +123,8 @@ namespace CatMergeTown.Generators
         public event Action<string> StateChanged;
 
         public GeneratorService(GameDatabase db, BoardModel board, EnergyService energy, Func<double> now,
-            string villageId, IGeneratorStateStore store = null, IGeneratorModifiers modifiers = null)
+            string villageId, IGeneratorStateStore store = null)
         {
-            Modifiers = modifiers;
             _db = db ?? throw new ArgumentNullException(nameof(db));
             _board = board ?? throw new ArgumentNullException(nameof(board));
             _energy = energy ?? throw new ArgumentNullException(nameof(energy));
@@ -219,25 +178,24 @@ namespace CatMergeTown.Generators
             return Math.Max(0d, s.cooldownEndGameSeconds - _now());
         }
 
-        /// <summary>충전량 (증강 capacity_up + 업그레이드 레벨 반영). 모르는 생산기면 0.</summary>
+        /// <summary>충전량 (업그레이드 레벨 반영). 모르는 생산기면 0.</summary>
         public int GetCapacity(string genId)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0;
-            int baseCapacity = _db.GetCapacity(row) + GeneratorLevels.CapacityBonus(GetLevel(genId));
-            return Modifiers != null ? Math.Max(0, Modifiers.ModifyCapacity(genId, baseCapacity)) : baseCapacity;
+            return _db.GetCapacity(row) + GeneratorLevels.CapacityBonus(GetLevel(genId));
         }
 
         /// <summary>
-        /// 쿨타임 길이(게임 초, 증강 cooldown_down + 업그레이드 레벨 반영). 모르는 생산기면 0.
-        /// 증강과 레벨을 합친 감소는 cap_cooldown_down(GameConfig, 기본 40%)을 넘지 않는다.
+        /// 쿨타임 길이(게임 초, 업그레이드 레벨 반영). 모르는 생산기면 0.
+        /// 레벨 감소는 cap_cooldown_down(GameConfig, 기본 40%)을 넘지 않는다.
         /// </summary>
         public double GetCooldownSec(string genId)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0d;
             double baseSec = Math.Max(0, _db.GetCooldownSec(row));
-            double sec = Modifiers != null ? Math.Max(0d, Modifiers.ModifyCooldownSec(genId, baseSec)) : baseSec;
+            double sec = baseSec;
             float levelPct = GeneratorLevels.CooldownDownPct(GetLevel(genId));
             if (levelPct <= 0f) return sec;
             sec *= (100d - levelPct) / 100d;
@@ -372,58 +330,32 @@ namespace CatMergeTown.Generators
             return ProduceResult.Produced;
         }
 
-        // ───────── 생산 결과 (M7 효율 증강) ─────────
-
-        /// <summary>
-        /// 이 생산기가 낼 수 있는 체인: [자기 체인, 보조 레시피...]. 보조 레시피는 items.csv 에 1단계가 있는 체인만.
-        /// </summary>
-        public List<string> GetRecipeChains(string genId)
-        {
-            var result = new List<string>();
-            var row = _db.GetGenerator(genId);
-            if (row == null) return result;
-            result.Add(row.ChainId);
-            var extras = OutputModifiers?.GetExtraRecipeChains(genId);
-            if (extras == null) return result;
-            foreach (var chain in extras)
-            {
-                if (string.IsNullOrEmpty(chain) || result.Contains(chain)) continue;
-                if (!_db.HasItem(new ItemRef(chain, OutputTier))) continue;
-                result.Add(chain);
-            }
-            return result;
-        }
+        // ───────── 생산 결과 ─────────
 
         /// <summary>
         /// 한 번 생산할 때 나올 아이템을 정한다 (TapAt 이 쓰는 판정 그대로 — 시뮬레이션·테스트용으로 공개).
-        /// 1) 레시피 체인(자기 + 보조) 중 하나를 같은 확률로 고른다.
-        /// 2) bonus_output 확률로 한 단계 높은 아이템(2단계)이 된다 (그 체인에 2단계가 있을 때).
-        /// 증강이 없으면 난수를 쓰지 않고 자기 체인 1단계.
+        /// 생산기 레벨 확률로 한 단계 높은 아이템(2단계)이 된다 (그 체인에 2단계가 있을 때). 확률이 0 이면 난수를 쓰지 않는다.
         /// </summary>
         public ItemRef RollOutput(string genId)
         {
-            var chains = GetRecipeChains(genId);
-            if (chains.Count == 0) return default;
-            string chain = chains.Count > 1 ? chains[Random.Next(chains.Count)] : chains[0];
-            var item = new ItemRef(chain, OutputTier);
+            var row = _db.GetGenerator(genId);
+            if (row == null) return default;
+            var item = new ItemRef(row.ChainId, OutputTier);
 
             float bonus = GetBonusOutputPct(genId);
             if (bonus > 0f)
             {
-                var upper = new ItemRef(chain, OutputTier + 1);
+                var upper = new ItemRef(row.ChainId, OutputTier + 1);
                 if (_db.HasItem(upper) && Random.RollPercent(bonus)) item = upper;
             }
             return item;
         }
 
-        /// <summary>2단계가 나올 확률(%) = 증강 bonus_output + 업그레이드 레벨, cap_bonus_output(기본 50%)에서 자름.</summary>
+        /// <summary>2단계가 나올 확률(%) = 업그레이드 레벨, cap_bonus_output(기본 50%)에서 자름.</summary>
         public float GetBonusOutputPct(string genId)
         {
-            float aug = OutputModifiers?.GetBonusOutputPct(genId) ?? 0f;
             float level = GeneratorLevels.BonusOutputPct(GetLevel(genId));
-            if (level <= 0f) return aug;
-            float total = aug + level;
-            return _db.Config != null ? Math.Min(total, Math.Max(aug, _db.Config.capBonusOutputPct)) : total;
+            return _db.Config != null ? Math.Min(level, _db.Config.capBonusOutputPct) : level;
         }
 
         // ───────── 광고 (M8 쿨타임 초기화) ─────────

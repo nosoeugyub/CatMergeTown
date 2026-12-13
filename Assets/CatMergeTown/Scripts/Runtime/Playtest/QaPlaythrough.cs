@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -66,21 +65,12 @@ namespace CatMergeTown.Playtest
             WastedTapChance = skill == QaSkill.Beginner ? 0.35 : 0.25,
         };
 
-        /// <summary>마을별 고를 증강 (화면 순서). 비었거나 없으면 증강 화면을 열지 않는다 (= 증강 없이 플레이).</summary>
-        public Dictionary<string, List<string>> AugmentPicks = new Dictionary<string, List<string>>();
-
-        /// <summary>
-        /// 12-06 5단계: 증강 화면마다 후보 중 가장 좋아 보이는 증강을 고른다 (<see cref="QaGreedyAugments.Score"/>).
-        /// 얻은 증강은 다음 마을로 이어지고, 장착 칸이 차면 가장 약한 장착 증강과 바꾼다. AugmentPicks 보다 먼저.
-        /// </summary>
-        public bool GreedyAugments;
-
         public QaOrderPolicy OrderPolicy = QaOrderPolicy.LowestFirst;
 
         /// <summary>4차: 보물상자 조각을 받아 생산기를 올린다 (게임과 같다). 끄면 업그레이드 이전 균형을 잰다.</summary>
         public bool UpgradeGenerators = true;
 
-        /// <summary>확률 효과(bonus_output·merge_luck) 시드.</summary>
+        /// <summary>확률(생산기 2단계 출력·랜덤 주문·상자) 시드.</summary>
         public int Seed = 1;
 
         /// <summary>
@@ -99,17 +89,6 @@ namespace CatMergeTown.Playtest
         public bool UseAds => false;
     }
 
-    /// <summary>증강 등장 기준을 충족한 순간의 기록.</summary>
-    public sealed class QaAugmentTriggerRecord
-    {
-        public int ThresholdIndex;
-        public string Trigger;
-        public List<int> CompletedOrders = new List<int>();
-
-        /// <summary>그 순간 남은(완료 안 된) 필수 주문 수.</summary>
-        public int RemainingOrders;
-    }
-
     /// <summary>마을 1개 자동 플레이 결과.</summary>
     public sealed class QaVillageResult
     {
@@ -119,9 +98,6 @@ namespace CatMergeTown.Playtest
 
         /// <summary>주문 완료 순서.</summary>
         public readonly List<int> CompletionOrder = new List<int>();
-
-        public readonly List<QaAugmentTriggerRecord> AugmentTriggers = new List<QaAugmentTriggerRecord>();
-        public readonly List<string> SelectedAugments = new List<string>();
 
         /// <summary>섬 홈에서 고친 과제 순서 (12-04: 골드로 고치고, 해금 건물을 고치면 마을 완료).</summary>
         public readonly List<string> HomeRepairs = new List<string>();
@@ -226,9 +202,9 @@ namespace CatMergeTown.Playtest
     /// T-028 통합 플레이 테스트용 자동 플레이어 (화면 없이 실제 서비스만 사용).
     /// - 시간: GameTimeService(개발·QA 빌드, 배율 = TimeScaleConfig.devDefaultScale 기본 10배) + 손으로 움직이는 기기 시계.
     /// - 행동: 열린 주문 하나를 골라 요구 아이템을 생산기 탭·머지로 만들고 납품한다. 에너지 0·쿨타임이면 기다린다.
-    /// - 광고는 쓰지 않는다. 증강은 설정한 ID 만 고르고, 설정이 없으면 증강 화면을 열지 않는다.
+    /// - 광고는 쓰지 않는다.
     /// - 마을 완료 처리(VillageCompletionService)로 스테이지 보상을 받고, 같은 에너지·골드로 다음 마을에 들어간다.
-    /// - 테스트 로그(PlaytestLogger)를 붙여 생산 횟수·대기 시간·증강 선택을 기록한다.
+    /// - 테스트 로그(PlaytestLogger)를 붙여 생산 횟수·대기 시간을 기록한다.
     /// 수치는 모두 GameDatabase(데이터 테이블)·GameConfig·TimeScaleConfig 에서 읽는다.
     /// </summary>
     public sealed class QaPlaythrough
@@ -251,9 +227,6 @@ namespace CatMergeTown.Playtest
 
         /// <summary>생산기 상태 (게임 전체 보드 것, 마을이 바뀌어도 이어진다).</summary>
         public MemoryGeneratorStateStore GeneratorStore { get; } = new MemoryGeneratorStateStore();
-
-        /// <summary>증강 보유·장착 (GreedyAugments 일 때 마을끼리 이어진다 — 게임과 같이 영구 보유).</summary>
-        public MemoryAugmentStateStore AugmentStore { get; } = new MemoryAugmentStateStore();
 
         /// <summary>4차: 봇의 재료 보관함 (게임 저장과 따로, 마을끼리 이어진다).</summary>
         public MemoryMaterialStore Pieces { get; } = new MemoryMaterialStore();
@@ -344,20 +317,15 @@ namespace CatMergeTown.Playtest
             private readonly GameDatabase _db;
             private readonly QaPlaySettings _settings;
             private readonly QaVillageResult _result;
-            private readonly List<string> _picks;
 
             private readonly BoardModel _board;
-            private readonly AugmentService _augments;
             private readonly GeneratorService _gen;
             private readonly OrderService _orders;
             private readonly RestoreService _restore;
-            private readonly AugmentTriggerService _triggers;
             private readonly VillageCompletionService _completion;
 
-            private int _triggeredSeen;
             private readonly string _villageId;
             private readonly HashSet<string> _homeDone;
-            private readonly Func<string, int> _prevSpecialCounter;
             private readonly Func<string, HashSet<string>> _prevBoardSource;
             private readonly Random _rng;
             private readonly SeededRandom _chestRng;
@@ -368,29 +336,20 @@ namespace CatMergeTown.Playtest
                 _db = owner._db;
                 _settings = settings;
                 _result = result;
-                _picks = settings.AugmentPicks != null && settings.AugmentPicks.TryGetValue(villageId, out var p) && p != null
-                    ? p
-                    : new List<string>();
 
                 if (owner.Board == null) owner.Board = settings.StartBoardFactory != null ? settings.StartBoardFactory(_db) : BoardSetup.CreateStartBoard(_db);
                 _board = owner.Board;
                 VillageFog.ReleaseBound(_board, _db, villageId); // 12-10 첫 마을의 묶인 재료는 다음 마을부터 풀린다
-                _augments = new AugmentService(_db, villageId, settings.GreedyAugments ? owner.AugmentStore : new MemoryAugmentStateStore());
-                _board.MergeRules = new MergeRules(_db) { Modifiers = _augments, Random = new SeededRandom(settings.Seed * 31 + 1) };
+                _board.MergeRules = new MergeRules(_db);
                 _gen = new GeneratorService(_db, _board, owner.Energy, () => owner.Time.Now, villageId,
-                    owner.GeneratorStore, _augments)
+                    owner.GeneratorStore)
                 {
                     Random = new SeededRandom(settings.Seed * 31 + 2),
                     PieceStore = owner.Pieces,
                 };
                 _chestRng = new SeededRandom(settings.Seed * 31 + 5);
-                _orders = new OrderService(_db, villageId, _board, owner.Energy, owner.Gold)
-                {
-                    RewardModifiers = _augments,
-                    RequirementModifiers = _augments,
-                    ReturnModifiers = _augments,
-                };
-                _restore = new RestoreService(_db, _orders) { StageRewardModifiers = _augments };
+                _orders = new OrderService(_db, villageId, _board, owner.Energy, owner.Gold);
+                _restore = new RestoreService(_db, _orders);
                 _villageId = villageId;
                 _rng = new Random(settings.Seed * 31 + 3);
                 // 12-09: 앞 마을에서 고친 집(그 집 생산기)은 보드에 남는다 — 게임은 저장된 로비 기록을 읽지만
@@ -399,7 +358,7 @@ namespace CatMergeTown.Playtest
                     owner.HomeDoneByVillage[villageId] = _homeDone = new HashSet<string>();
                 _prevBoardSource = HomeProgress.BoardSource;
                 HomeProgress.BoardSource = v => owner.HomeDoneByVillage.TryGetValue(v, out var d) ? d : new HashSet<string>();
-                // 12-04: 주민 주문은 집을 고친 뒤부터, 증강 건물 수리 수는 이 자동 플레이가 센다.
+                // 12-04: 주민 주문은 집을 고친 뒤부터 나온다.
                 _orders.Progress.Eligible = o => HomeProgress.IsOrderEligible(_db, _villageId, o, _homeDone);
                 // 12-06 4단계: 게임과 같이 이야기 주문 뒤 빈자리는 주민 풀 랜덤 주문
                 if (_db.NpcOrders != null)
@@ -409,9 +368,6 @@ namespace CatMergeTown.Playtest
                         IsNpcHere = npc => _db.Homes == null || _db.Homes.IsResidentActive(_villageId, npc, _homeDone),
                         AvailableChains = () => HomeProgress.AvailableChains(_db, _villageId, _homeDone),
                     };
-                _prevSpecialCounter = AugmentTriggerService.SpecialRepairCounter;
-                AugmentTriggerService.SpecialRepairCounter = v => v == _villageId ? CountAugmentRepairs() : 0;
-                _triggers = new AugmentTriggerService(_db, _orders, _augments);
                 _completion = new VillageCompletionService(owner.Progress, owner.Gold, owner.Energy);
                 _completion.Attach(_restore);
 
@@ -427,7 +383,6 @@ namespace CatMergeTown.Playtest
                 log.BeginVillage(villageId);
                 log.AttachGenerators(_gen);
                 log.AttachEnergy(owner.Energy);
-                log.AttachAugments(_triggers);
                 log.AttachRestore(_restore);
                 _result.Log = log.Current;
 
@@ -439,11 +394,9 @@ namespace CatMergeTown.Playtest
             public void Dispose()
             {
                 _orders.OrderCompleted -= OnOrderCompleted;
-                AugmentTriggerService.SpecialRepairCounter = _prevSpecialCounter;
                 HomeProgress.BoardSource = _prevBoardSource;
                 _owner.Log.DetachAll();
                 _completion.Dispose();
-                _triggers.Dispose();
                 _restore.Dispose();
                 _gen.Dispose();
             }
@@ -461,14 +414,11 @@ namespace CatMergeTown.Playtest
                 int goldStart = _owner.Gold.Amount;
 
                 _orders.StartVillage();
-                _triggers.EnterVillage();
-                RecordNewTriggers();
 
                 for (int step = 0; step < MaxSteps; step++)
                 {
                     if (_board.EmptyCount < _result.MinEmptyCells) _result.MinEmptyCells = _board.EmptyCount;
                     Act();
-                    HandleAugments();
                     if (TryAssemble()) continue; // 12-10 가십하버식: 생산기 조각부터 조립
                     if (TryCollectReward()) continue; // 12-10 상자 속 코인·에너지는 바로 줍는다
                     if (_board.EmptyCount <= 3 && TryFreeAnySealed()) continue; // 12-10 칸이 모자라면 묶인 재료부터 푼다 (풀면 1칸 빔)
@@ -508,17 +458,16 @@ namespace CatMergeTown.Playtest
                 }
                 if (!_result.Completed && _result.FailReason == null) _result.FailReason = "단계 한도 초과";
                 // 로비로 나가며 마을 데이터를 지운 것으로 표시 (이 자동 플레이는 서비스를 통째로 버린다).
-                if (_result.Completed) _owner.Progress.MarkCleanupDone(_augments.VillageId);
+                if (_result.Completed) _owner.Progress.MarkCleanupDone(_villageId);
 
                 _result.EndEnergy = _owner.Energy.Current;
                 _result.SessionAtEnd = _owner.SessionIndex;
                 _result.EndEmptyCells = _board.EmptyCount;
                 _result.EndLockedCells = _board.LockedCount;
                 _result.GoldEarned = _owner.Gold.Amount - goldStart;
-                _result.SelectedAugments.AddRange(_augments.SelectedIds);
             }
 
-            // ───── 증강 ─────
+            // ───── 주문 완료 ─────
 
             private void OnOrderCompleted(OrderCompletedEvent e)
             {
@@ -540,78 +489,6 @@ namespace CatMergeTown.Playtest
                 }
                 else if (e.Order != null && e.OrderNo == _db.GetOrders(_villageId).Where(o => !o.IsRandom).Select(o => o.OrderNo).DefaultIfEmpty(0).Max())
                     GrantChest(ChestGrade.Wood);
-                RecordNewTriggers();
-            }
-
-            private void RecordNewTriggers()
-            {
-                var triggered = _augments.TriggeredThresholds;
-                for (; _triggeredSeen < triggered.Count; _triggeredSeen++)
-                {
-                    int index = triggered[_triggeredSeen];
-                    var th = _triggers.Thresholds[index];
-                    var completed = _orders.Progress.CompletedOrderNos;
-                    _result.AugmentTriggers.Add(new QaAugmentTriggerRecord
-                    {
-                        ThresholdIndex = index,
-                        Trigger = PlaytestLogger.FormatTrigger(th),
-                        CompletedOrders = completed,
-                        RemainingOrders = _orders.Progress.Orders.Count - completed.Count,
-                    });
-                }
-            }
-
-            /// <summary>
-            /// 설정한 증강만 고른다. 고를 ID 가 후보에 나오는 추첨 시드를 찾아 화면을 열고(테스트 로그에 후보가 남는다) 그 카드를 고른다.
-            /// 고를 ID 가 없으면 화면을 열지 않는다 (증강 없이 플레이).
-            /// </summary>
-            private void HandleAugments()
-            {
-                int guard = 0;
-                while (_triggers.HasPendingRequest && guard++ < 10)
-                {
-                    if (!_triggers.TryGetCurrent(out var request)) return;
-                    if (_settings.GreedyAugments)
-                    {
-                        PickGreedy(request.Sequence);
-                        continue;
-                    }
-                    int index = request.Sequence - 1;
-                    if (index >= _picks.Count || string.IsNullOrEmpty(_picks[index])) return;
-                    string pick = _picks[index];
-
-                    var remaining = AugmentDraw.RemainingOrderNos(_db, _augments.VillageId, _orders.Progress);
-                    int count = _db.Config != null ? Math.Max(1, _db.Config.augmentCandidateCount) : 3;
-                    int seed = -1;
-                    for (int s = 0; s < 500 && seed < 0; s++)
-                        if (AugmentDraw.Draw(_db, _augments, remaining, new SeededRandom(s), count).Any(a => a.AugId == pick))
-                            seed = s;
-                    if (seed < 0)
-                        throw new InvalidOperationException($"{_augments.VillageId} 증강 화면 #{request.Sequence}: {pick} 이 후보에 나올 수 없다");
-
-                    var shown = _triggers.OpenCurrent(new SeededRandom(seed));
-                    if (shown.All(a => a.AugId != pick))
-                        throw new InvalidOperationException($"{pick} 이 후보에 없다: {string.Join(",", shown.Select(a => a.AugId))}");
-                    var r = _triggers.Choose(pick);
-                    if (r != AugmentSelectResult.Selected)
-                        throw new InvalidOperationException($"{pick} 선택 실패: {r}");
-                }
-            }
-
-            private void PickGreedy(int sequence)
-            {
-                var shown = _triggers.OpenCurrent(new SeededRandom(_settings.Seed * 101 + sequence * 7 + _db.Villages.TakeWhile(v => v.VillageId != _villageId).Count() * 13));
-                if (shown.Count == 0) throw new InvalidOperationException($"{_villageId} 증강 화면 #{sequence}: 후보가 없다");
-                var best = shown.OrderByDescending(a => QaGreedyAugments.Score(_db, a, _gen)).First();
-                var r = _triggers.Choose(best.AugId);
-                if (r != AugmentSelectResult.Selected) throw new InvalidOperationException($"{best.AugId} 선택 실패: {r}");
-                if (!_augments.IsEquipped(best.AugId))
-                {
-                    // 칸이 찼다 → 지금 가장 약한 장착 증강보다 좋으면 바꾼다 (게임의 "바꿀 증강 고르기")
-                    var weakest = _augments.Equipped.OrderBy(a => QaGreedyAugments.Score(_db, a, _gen)).FirstOrDefault();
-                    if (weakest != null && QaGreedyAugments.Score(_db, best, _gen) > QaGreedyAugments.Score(_db, weakest, _gen))
-                        _augments.Equip(best.AugId, weakest.AugId);
-                }
             }
 
             // ───── 보물상자·생산기 업그레이드 (4차) ─────
@@ -653,12 +530,9 @@ namespace CatMergeTown.Playtest
 
             // ───── 섬 홈 (12-04) ─────
 
-            private int CountAugmentRepairs() =>
-                _db.Homes == null ? 0 : _db.Homes.GetVillage(_villageId).Count(r => r.Role == HomeTaskRole.Augment && _homeDone.Contains(r.TaskId));
-
             /// <summary>
             /// 골드가 되면 지금 열린 섬 홈 과제 중 가장 싼 것을 고친다 (해금 건물은 가장 비싸 마지막에).
-            /// 집 → 생산기·주민 주문, 증강 건물 → 증강 3택1 따라잡기, 해금 건물 → 마을 완료. 고쳤으면 true.
+            /// 집 → 생산기·주민 주문, 스페셜 건물 → 나무 상자, 해금 건물 → 마을 완료. 고쳤으면 true.
             /// </summary>
             private bool TryRepairHome()
             {
@@ -673,12 +547,7 @@ namespace CatMergeTown.Playtest
                 if (!string.IsNullOrEmpty(row.GenId)) _gen.Unlock(row.GenId);
                 if (!string.IsNullOrEmpty(row.Zone)) _board.UnlockZone(row.Zone); // 12-10 보드 구역
                 _orders.Progress.Refill();
-                if (row.Role == HomeTaskRole.Augment)
-                {
-                    _triggers.EnterVillage(); // 보드 입장 때처럼 special:n 을 따라잡는다
-                    RecordNewTriggers();
-                    GrantChest(ChestGrade.Wood); // 4차: 증강 건물 = 나무 상자
-                }
+                if (row.Role == HomeTaskRole.Chest) GrantChest(ChestGrade.Wood); // 4차: 스페셜 건물 = 나무 상자
                 if (row.Role == HomeTaskRole.Unlock && _restore.CompleteVillage())
                 {
                     _result.Completed = true;
@@ -998,35 +867,6 @@ namespace CatMergeTown.Playtest
                 _result.Discarded++;
                 return true;
             }
-        }
-    }
-
-    /// <summary>
-    /// 욕심쟁이 증강 점수 (12-06 5단계). 마을 시간을 얼마나 줄일지 대충 매긴 값 — 큰 것을 고른다.
-    /// 생산기가 아직 없으면(해금 후 적용) 절반만 친다.
-    /// </summary>
-    public static class QaGreedyAugments
-    {
-        public static float Score(GameDatabase db, AugmentRow a, GeneratorService gen)
-        {
-            if (a == null) return 0f;
-            float w;
-            switch (a.EffectType)
-            {
-                case EffectTypes.CooldownDown: w = 1.2f * a.Value; break;      // 쿨타임 대기가 가장 길다
-                case EffectTypes.CapacityUp: w = 6f * a.Value; break;
-                case EffectTypes.BonusOutput: w = 1.0f * a.Value; break;
-                case EffectTypes.GoldUp: w = 1.0f * a.Value; break;
-                case EffectTypes.MergeLuck: w = 1.5f * a.Value; break;
-                case EffectTypes.OrderDiscount: w = 20f * a.Value; break;
-                case EffectTypes.ReturnOnDeliver: w = 7f * a.Value; break;
-                case EffectTypes.ExtraRecipe: w = 15f * a.Value; break;
-                case EffectTypes.StageGoldUp: w = 0.3f * a.Value; break;
-                default: w = a.Value; break;
-            }
-            if (a.Target == AugmentRow.Wildcard) w *= 1.3f; // 모든 생산기·체인
-            if (!string.IsNullOrEmpty(a.RequiresGen) && gen != null && !gen.IsUnlocked(a.RequiresGen)) w *= 0.5f;
-            return w;
         }
     }
 }

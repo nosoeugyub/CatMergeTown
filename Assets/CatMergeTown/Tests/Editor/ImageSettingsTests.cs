@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -33,7 +32,7 @@ namespace CatMergeTown.Tests
     /// <summary>
     /// T-073 완료 기준: 프리팹·씬 Image 설정 (규격표 Art/README_ResourceSpec.md §3).
     ///   - 조립된 씬과 프리팹(+ 런타임에 만드는 화면)의 Image 중 Border 가 있는 스프라이트를 쓰는 것은 Sliced
-    ///   - 아이템·생산기·증강 아이콘(Art/Items · Art/Augments)을 표시하는 Image 는 Simple + Preserve Aspect
+    ///   - 아이템·생산기 아이콘(Art/Items)을 표시하는 Image 는 Simple + Preserve Aspect
     ///   - sprite 가 null 인(그려지는) Image 가 없다. 의도적인 단색 덮개는 아래 <see cref="SolidFillExceptions"/> 로 관리한다
     ///   - 씬 조립 코드를 다시 실행해도 그대로 통과한다 (저장하지 않고 조립 단계를 다시 돌려 확인)
     /// 꺼진(enabled=false) Image 는 그려지지 않으므로 null 검사에서 뺀다 (예: 아직 채우지 않은 아이콘 칸).
@@ -51,9 +50,6 @@ namespace CatMergeTown.Tests
             (P("AdPopupDim"), "광고 팝업 뒤 어둡게 깔기 (탭 막기)"),
             (P(AdPopupController.FakeAdObjectName + "/" + AdPopupController.BackdropObjectName), "가짜 광고 화면 바탕 (화면 전체, T-049)"),
             (P("SettingsPanel"), "설정 화면 뒤 어둡게 깔기"),
-            (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.DimObjectName), "증강 화면 뒤 어둡게 깔기 (화면 전체, T-049)"),
-            (P(AugmentSelectionView.ScreenObjectName + "/" + AugmentSelectionView.AcquireFxObjectName), "증강 획득 연출 뒤 어둡게 + 탭하면 닫기 (12-08)"),
-            (P(AugmentSelectionView.PreviewObjectName), "입장 미리보기 구역 옅은 바탕"),
             (new Regex(@"(^|/)Cell_\d+_\d+$"), "보드 바둑판 칸 (칸 그림 없음)"),
             (P(CatMergeTown.Board.BoardView.BoardBaseObjectName), "보드 칸 뒤 나무 바탕 (칸 사이 줄·위아래 틀, 12-11 아트 A22)"),
             (P("DialoguePanel"), "대사 넘기기 탭 영역 (거의 투명)"),
@@ -96,13 +92,10 @@ namespace CatMergeTown.Tests
         private static Regex P(string pathTail) => new Regex("(^|/)" + Regex.Escape(pathTail) + "$");
 
         private readonly List<Object> _cleanup = new List<Object>();
-        private System.Action _restoreConfig;
 
         [TearDown]
         public void TearDown()
         {
-            _restoreConfig?.Invoke();
-            _restoreConfig = null;
             foreach (var o in _cleanup) if (o != null) Object.DestroyImmediate(o);
             _cleanup.Clear();
         }
@@ -151,7 +144,7 @@ namespace CatMergeTown.Tests
             public void AssertClean()
             {
                 Assert.IsEmpty(NotSliced, "Border 가 있는 스프라이트인데 Sliced 가 아닌 Image:\n" + string.Join("\n", NotSliced));
-                Assert.IsEmpty(IconNotPreserved, "아이템·생산기·증강 아이콘인데 Simple + Preserve Aspect 가 아닌 Image:\n" + string.Join("\n", IconNotPreserved));
+                Assert.IsEmpty(IconNotPreserved, "아이템·생산기 아이콘인데 Simple + Preserve Aspect 가 아닌 Image:\n" + string.Join("\n", IconNotPreserved));
                 Assert.IsEmpty(NullSprite,
                     "sprite 가 null 인 Image (의도적인 단색이면 ImageSettingsTests.SolidFillExceptions 에 올릴 것):\n" + string.Join("\n", NullSprite));
             }
@@ -215,7 +208,7 @@ namespace CatMergeTown.Tests
             int built = BuildRuntimeUi(roots, failures);
             if (failures.Count > 0)
                 Debug.LogWarning("[ImageSettingsTests] 에디트 모드에서 만들지 못한 화면 (런타임 서비스 필요):\n" + string.Join("\n", failures));
-            Assert.GreaterOrEqual(built, 8, "씬의 화면(광고·HUD·인벤토리·증강·로비·타이틀·오프닝·튜토리얼·마을 완료 등)을 만들어 검사해야 한다");
+            Assert.GreaterOrEqual(built, 8, "씬의 화면(광고·HUD·인벤토리·로비·타이틀·오프닝·튜토리얼·마을 완료 등)을 만들어 검사해야 한다");
 
             foreach (var root in scene.GetRootGameObjects()) report.Check(root, "씬(+런타임 화면)");
         }
@@ -314,17 +307,13 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void IconFolders_ClassifyItemAndAugmentSprites()
+        public void IconFolders_ClassifyItemSprites()
         {
             var item = AssetDatabase.FindAssets("t:Sprite", new[] { CatMergeTownSceneBuilder.Root + "/Art/Items" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(s => s != null);
-            var aug = AssetDatabase.FindAssets("t:Sprite", new[] { CatMergeTownSceneBuilder.Root + "/Art/Augments" })
-                .Select(g => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(s => s != null);
             var ui = AssetDatabase.LoadAssetAtPath<Sprite>(CatMergeTownSceneBuilder.Root + "/Art/UI/ui_btn_primary.png");
             Assert.IsNotNull(item, "Art/Items 스프라이트");
-            Assert.IsNotNull(aug, "Art/Augments 스프라이트");
             Assert.IsTrue(CatMergeTownImageSettings.IsIconSprite(item));
-            Assert.IsTrue(CatMergeTownImageSettings.IsIconSprite(aug));
             if (ui != null) Assert.IsFalse(CatMergeTownImageSettings.IsIconSprite(ui));
         }
 
@@ -369,18 +358,13 @@ namespace CatMergeTown.Tests
         /// <summary>
         /// 씬 조립(CatMergeTownSceneAssembler.Steps)의 각 단계를 저장 없이 다시 실행하는 방법. 이름은 Steps 와 같다.
         /// 메뉴 함수는 씬을 Single 로 열고 저장하므로, 같은 일을 하는 AddToScene(scene, …) 을 열린 씬에 직접 부른다.
-        /// 프리팹 단계는 저장 전 내용(BuildPrefabContents)을 만들어 돌려준다 — 부른 쪽이 검사하고 지운다.
         /// </summary>
-        private const string PrefabStep = "증강 화면 프리팹";
-
         private static (string name, Func<Scene, Object> run)[] ReassembleSteps() => new (string, Func<Scene, Object>)[]
         {
             ("머지 보드", s => CatMergeTownBoardSceneSetup.AddToScene(s, CatMergeTownDataAssets.EnsureAssets())),
             ("보드 화면 HUD", s => CatMergeTownBoardScreenSetup.AddToScene(s)),
             ("마을 인벤토리", s => CatMergeTownInventorySceneSetup.AddToScene(s)),
             ("광고·에너지 바", s => CatMergeTownAdSceneSetup.AddToScene(s)),
-            (PrefabStep, s => CatMergeTownAugmentScreenSetup.BuildPrefabContents()),
-            ("증강 화면", s => CatMergeTownAugmentScreenSetup.AddToScene(s)),
             ("복구 장면", s => CatMergeTownRestoreSceneSetup.AddToScene(s, CatMergeTownRestoreSceneSetup.EnsureArtSet(false))),
             ("기기 저장", s => CatMergeTownSaveSetup.AddToScene(s)),
             ("타이틀·로비", s => CatMergeTownLobbySceneSetup.AddToScene(s, CatMergeTownLobbySceneSetup.EnsureLayout(false))),
@@ -421,15 +405,6 @@ namespace CatMergeTown.Tests
                 {
                     var result = run(scene);
                     Assert.IsNotNull(result, $"조립 단계 '{name}' 실패");
-                    if (name == PrefabStep && result is GameObject loose)
-                    {
-                        // 프리팹 다시 만들기: 저장할 내용과 그 내용이 만드는 화면을 검사하고 지운다
-                        _cleanup.Add(loose);
-                        Assert.AreEqual(0, CatMergeTownImageSettings.ApplyTo(loose), $"'{name}': 'Image 설정' 단계가 바꿀 것이 없어야 한다");
-                        report.Check(loose, $"다시 만든 프리팹({name})");
-                        BuildRuntimeUi(new[] { loose }, new List<string>());
-                        report.Check(loose, $"다시 만든 프리팹({name}, 만든 화면)");
-                    }
                 }
 
                 Assert.AreEqual(0, CatMergeTownImageSettings.ApplyTo(scene),
@@ -452,29 +427,6 @@ namespace CatMergeTown.Tests
         {
             var names = AssemblerStepNames();
             Assert.AreEqual("Image 설정", names[names.Length - 1], "씬 조립 마지막 단계에서 저장된 Image 를 다시 맞춘다");
-        }
-
-        // ───────── 프리팹 ─────────
-
-        [Test]
-        public void Prefabs_AndTheirBuiltUi_ImagesFollowSpec()
-        {
-            var paths = CatMergeTownImageSettings.PrefabPaths();
-            Assert.IsNotEmpty(paths, "UI 프리팹 (증강 선택 화면 등). " + SetupHint);
-            var report = new Report();
-            var failures = new List<string>();
-            foreach (var path in paths)
-            {
-                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                report.Check(asset, path);
-
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
-                _cleanup.Add(instance);
-                BuildRuntimeUi(new[] { instance }, failures);
-                report.Check(instance, path + " (만든 화면)");
-            }
-            if (failures.Count > 0) Debug.LogWarning("[ImageSettingsTests] 프리팹 화면 만들기 실패:\n" + string.Join("\n", failures));
-            report.AssertClean();
         }
 
         // ───────── 아이콘을 실제로 채운 화면 ─────────
@@ -508,63 +460,6 @@ namespace CatMergeTown.Tests
             }
             var report = new Report();
             report.Check(go, "BoardView");
-            report.AssertClean();
-        }
-
-        [Test]
-        public void AugmentScreenPrefab_CardsAndPreview_IconsArePreserveAspect_FramesSliced()
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CatMergeTownAugmentScreenSetup.PrefabPath);
-            if (asset == null) Assert.Inconclusive("증강 선택 화면 프리팹이 없다. " + SetupHint);
-
-            var db = LoadProjectDatabase();
-            var config = db.Config;
-            // 12-10: 출시 설정은 행운 카드를 껐다 (AugmentOffTests). 프리팹 모양 검사는 켜고 한다 (메모리에서만, 끝나면 되돌림).
-            bool wasOn = config.augmentsEnabled;
-            config.augmentsEnabled = true;
-            _restoreConfig = () => config.augmentsEnabled = wasOn;
-            var board = new BoardModel(config.BoardSize);
-            double now = 1_800_000_000d;
-            var energy = new EnergyService(config, () => now, new MemoryEnergyStateStore());
-            var augments = new AugmentService(db, "V02", new MemoryAugmentStateStore());
-            var orders = new OrderService(db, "V02", board, energy, new GoldWallet())
-            {
-                RewardModifiers = augments,
-                RequirementModifiers = augments,
-                ReturnModifiers = augments,
-            };
-            orders.StartVillage();
-            var triggers = new AugmentTriggerService(db, orders, augments);
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
-            _cleanup.Add(instance);
-            var view = instance.GetComponentInChildren<AugmentSelectionView>(true);
-            Assert.IsNotNull(view, "프리팹의 AugmentSelectionView");
-            view.Bind(db, orders, augments, triggers, new SeededRandom(7));
-            triggers.RequestOpened += view.HandleRequest;
-            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
-            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
-            AugmentTriggerService.SpecialRepairCounter = _ => 1;
-            triggers.EnterVillage();
-            AugmentTriggerService.SpecialRepairCounter = prevCounter;
-            Assert.IsTrue(view.IsOpen, "마을 2 입장 증강 화면");
-
-            int cards = 0;
-            foreach (var cv in view.CardViews.Where(c => c.Root.gameObject.activeSelf))
-            {
-                cards++;
-                Assert.IsNotNull(cv.Icon.sprite, $"{cv.AugId} 증강 아이콘");
-                Assert.IsTrue(cv.Icon.enabled);
-                Assert.IsTrue(cv.Icon.preserveAspect, $"{cv.AugId} 증강 아이콘 Preserve Aspect");
-                Assert.AreEqual(Image.Type.Simple, cv.Icon.type);
-                Assert.IsTrue(cv.Frame.preserveAspect, $"{cv.AugId} 카드 틀(card_*) Preserve Aspect");
-            }
-            Assert.Greater(cards, 0, "카드");
-            foreach (var (icon, _, _) in view.PreviewGeneratorViews)
-                Assert.IsTrue(icon.preserveAspect, "미리보기 생산기 아이콘 Preserve Aspect");
-
-            var report = new Report();
-            report.Check(instance, "증강 화면 (카드·미리보기 채움)");
             report.AssertClean();
         }
     }

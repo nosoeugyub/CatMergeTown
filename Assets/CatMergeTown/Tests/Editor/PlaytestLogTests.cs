@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -20,7 +19,7 @@ using Object = UnityEngine.Object;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// T-027 완료 기준: 테스트 로그 (생산 횟수·에너지 0·쿨타임 대기·증강 후보/리롤/선택).
+    /// T-027 완료 기준: 테스트 로그 (생산 횟수·에너지 0·쿨타임 대기).
     /// 실제 데이터 테이블과 GameConfig 기본값으로 마을 1을 처음부터 끝까지 자동 플레이(생산기 탭·머지·납품·시간 대기)하고
     /// 로그 값을 시뮬레이션이 따로 센 값과 비교한다.
     /// </summary>
@@ -40,12 +39,8 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(_config);
-            // 로그 기록 확인용: 보드 안에서 증강 화면이 2번 열리도록 12-03 이전 기준(복구율 50%)을 쓴다.
-            // (지금 규칙의 두 번째 증강은 섬 홈 스페셜 수리 뒤 보드 입장 때 열리며, 로그 형식은 같다.)
-            string villages = ReadTable("villages.csv")
-                .Replace("V01,after_order:1;special:1,", "V01,after_order:1;after_order:3,");
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                villages, ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 공구 상자·실타래 = 섬 홈 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
@@ -66,14 +61,11 @@ namespace CatMergeTown.Tests
             public string Village;
             public BoardModel Board;
             public EnergyService Energy;
-            public AugmentService Augments;
             public GeneratorService Gen;
             public OrderService Orders;
             public RestoreService Restore;
-            public AugmentTriggerService Triggers;
             public PlaytestLogger Log;
             public MemoryPlaytestLogStore Store = new MemoryPlaytestLogStore();
-            public IRandomSource AugRandom = new SeededRandom(11);
 
             // 시뮬레이션이 따로 센 값
             public int SuccessfulTaps;
@@ -81,12 +73,6 @@ namespace CatMergeTown.Tests
             public double ExpectedEnergyZeroSec;
             public readonly List<(string gen, double start, double end)> Cooldowns = new List<(string, double, double)>();
             public double CompletedAt = -1d;
-
-            /// <summary>증강 화면마다 (처음 후보, 리롤 후보 또는 null, 선택 ID).</summary>
-            public readonly List<(List<string> first, List<string> rerolled, string chosen)> Screens =
-                new List<(List<string>, List<string>, string)>();
-
-            public Func<int, bool> RerollOnScreen = seq => seq == 1;
 
             public void Advance(double dt)
             {
@@ -96,33 +82,11 @@ namespace CatMergeTown.Tests
                 Log.Tick(); // 화면 갱신 프레임 역할
             }
 
-            public void HandleAugments()
-            {
-                int guard = 0;
-                while (Triggers.HasPendingRequest && guard++ < 10)
-                {
-                    Triggers.TryGetCurrent(out var req);
-                    var first = Triggers.OpenCurrent(AugRandom).Select(a => a.AugId).ToList();
-                    Assert.IsNotEmpty(first);
-                    List<string> rerolled = null;
-                    var final = first;
-                    if (RerollOnScreen(req.Sequence) && Triggers.TryReroll(AugRandom, out var r))
-                    {
-                        rerolled = r.Select(a => a.AugId).ToList();
-                        final = rerolled;
-                    }
-                    string chosen = final[0];
-                    Assert.AreEqual(AugmentSelectResult.Selected, Triggers.Choose(chosen));
-                    Screens.Add((first, rerolled, chosen));
-                }
-            }
-
             /// <summary>열린 주문을 하나씩 채워 모든 주문을 한 번씩 끝내고, 섬 홈 해금 건물을 고친 것으로 마을을 끝낸다 (12-04).</summary>
             public void PlayToEnd()
             {
                 for (int guard = 0; guard < 20000; guard++)
                 {
-                    HandleAugments();
                     if (Orders.Progress.AllCompleted) return;
                     bool delivered = false;
                     // 아직 납품 안 한 주문만 (12-04: 주문은 다시 열린다 — 다시 열린 쉬운 주문이 만든 아이템을 가로채지 않게, 12-06)
@@ -214,36 +178,27 @@ namespace CatMergeTown.Tests
             if (store != null) sim.Store = store;
             sim.Board = TestBoards.Ready(_db);
             sim.Energy = new EnergyService(_config, () => sim.Now, new MemoryEnergyStateStore());
-            sim.Augments = new AugmentService(_db, village, new MemoryAugmentStateStore());
-            sim.Board.MergeRules = new MergeRules(_db) { Modifiers = sim.Augments, Random = new SeededRandom(5) };
-            sim.Gen = new GeneratorService(_db, sim.Board, sim.Energy, () => sim.Now, village, new MemoryGeneratorStateStore(), sim.Augments)
+            sim.Board.MergeRules = new MergeRules(_db);
+            sim.Gen = new GeneratorService(_db, sim.Board, sim.Energy, () => sim.Now, village, new MemoryGeneratorStateStore())
             {
                 Random = new SeededRandom(6),
             };
-            sim.Orders = new OrderService(_db, village, sim.Board, sim.Energy, new GoldWallet())
-            {
-                RewardModifiers = sim.Augments,
-                RequirementModifiers = sim.Augments,
-                ReturnModifiers = sim.Augments,
-            };
-            sim.Restore = new RestoreService(_db, sim.Orders) { StageRewardModifiers = sim.Augments };
+            sim.Orders = new OrderService(_db, village, sim.Board, sim.Energy, new GoldWallet());
+            sim.Restore = new RestoreService(_db, sim.Orders);
             sim.Orders.OrderCompleted += e =>
             {
                 if (e.HasUnlock) sim.Gen.OnOrderCompleted(e.OrderNo);
                 // 12-04: 주문 2 무렵 섬 홈 집(목공소·재봉소)을 고친 셈 → 집 생산기 해금
                 if (e.OrderNo == 2) foreach (var g in _db.Homes.AllHouseGenerators(village)) sim.Gen.Unlock(g);
             };
-            sim.Triggers = new AugmentTriggerService(_db, sim.Orders, sim.Augments);
 
             sim.Log = new PlaytestLogger(sim.Store, () => sim.Now, () => new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc));
             sim.Log.BeginVillage(village);
             sim.Log.AttachGenerators(sim.Gen);
             sim.Log.AttachEnergy(sim.Energy);
-            sim.Log.AttachAugments(sim.Triggers);
             sim.Log.AttachRestore(sim.Restore);
 
             sim.Orders.StartVillage();
-            sim.Triggers.EnterVillage();
             return sim;
         }
 
@@ -282,102 +237,6 @@ namespace CatMergeTown.Tests
             var next = sim.Log.BeginVillage("V01");
             Assert.AreEqual(2, next.runNo, "끝난 마을을 다시 시작하면 새 기록");
             Assert.AreEqual(2, sim.Log.Data.runs.Count);
-        }
-
-        // ───────── 완료 기준 2: 증강 화면마다 후보 3개·리롤 여부·선택 ID ─────────
-
-        [Test]
-        public void Village1_EachAugmentScreen_RecordsCandidatesRerollAndChoice()
-        {
-            var sim = Start("V01");
-            sim.PlayToEnd();
-
-            var screens = sim.Log.Current.augmentScreens;
-            Assert.AreEqual(2, screens.Count, "마을 1 증강 화면 2번");
-            Assert.AreEqual(sim.Screens.Count, screens.Count);
-            for (int i = 0; i < screens.Count; i++)
-            {
-                var log = screens[i];
-                var expected = sim.Screens[i];
-                Assert.AreEqual(i + 1, log.sequence);
-                Assert.AreEqual(_config.augmentCandidateCount, log.candidateIds.Count, "후보 ID 3개");
-                CollectionAssert.AreEqual(expected.first, log.candidateIds, "처음 제시된 후보");
-                Assert.AreEqual(expected.rerolled != null, log.rerolled, "리롤 여부");
-                if (expected.rerolled != null)
-                {
-                    Assert.AreEqual(1, log.rerollCount);
-                    CollectionAssert.AreEqual(expected.rerolled, log.rerolls.Single().candidateIds, "리롤 후보");
-                }
-                else
-                {
-                    CollectionAssert.IsEmpty(log.rerolls);
-                }
-                Assert.AreEqual(expected.chosen, log.selectedId, "선택한 ID");
-                Assert.IsTrue(log.resolved);
-                CollectionAssert.Contains(log.FinalCandidateIds, log.selectedId);
-            }
-            Assert.AreEqual("after_order:1", screens[0].trigger);
-            Assert.AreEqual("after_order:3", screens[1].trigger);
-            Assert.IsTrue(screens[0].rerolled);
-            Assert.IsFalse(screens[1].rerolled);
-            CollectionAssert.AreEqual(sim.Augments.SelectedIds.ToList(), sim.Log.Current.SelectedAugmentIds);
-        }
-
-        [Test]
-        public void ReopeningSameScreen_DoesNotDuplicate()
-        {
-            // 12-06: 입장 증강 삭제 → 증강 건물(재봉소) 수리 1번으로 연다
-            var prev = AugmentTriggerService.SpecialRepairCounter;
-            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0;
-            Sim sim;
-            try { sim = Start("V02"); }
-            finally { AugmentTriggerService.SpecialRepairCounter = prev; }
-            var first = sim.Triggers.OpenCurrent(sim.AugRandom).Select(a => a.AugId).ToList();
-            var again = sim.Triggers.OpenCurrent(sim.AugRandom).Select(a => a.AugId).ToList(); // 앱 재시작 복원
-            CollectionAssert.AreEqual(first, again);
-
-            var screens = sim.Log.Current.augmentScreens;
-            Assert.AreEqual(1, screens.Count);
-            Assert.IsFalse(screens[0].isEntry);
-            Assert.AreEqual("special:1", screens[0].trigger);
-            CollectionAssert.AreEqual(first, screens[0].candidateIds);
-            Assert.IsFalse(screens[0].rerolled);
-            Assert.IsEmpty(screens[0].selectedId, "아직 고르지 않음");
-        }
-
-        [Test]
-        public void BoardScreenController_RecordsEntryAugmentScreen()
-        {
-            var root = new GameObject("SafeAreaRoot", typeof(RectTransform));
-            _cleanup.Add(root);
-            var viewGo = new GameObject("MergeBoard", typeof(RectTransform));
-            viewGo.transform.SetParent(root.transform, false);
-            var view = viewGo.AddComponent<BoardView>();
-            var generators = viewGo.AddComponent<BoardGeneratorController>();
-            double now = 1_800_000_000d;
-            generators.Energy = new EnergyService(_config, () => now, new MemoryEnergyStateStore());
-            view.VillageId = "V02";
-            view.Bind(_db, TestBoards.Ready(_db));
-
-            var log = new PlaytestLogger(new MemoryPlaytestLogStore(), () => now);
-            var controller = root.AddComponent<BoardScreenController>();
-            controller.Board = view;
-            controller.AugmentStore = new MemoryAugmentStateStore();
-            controller.PlaytestLog = log;
-            controller.AugmentSelectionRequested += _ => { };
-            var prev = AugmentTriggerService.SpecialRepairCounter;
-            AugmentTriggerService.SpecialRepairCounter = v => v == "V02" ? 1 : 0; // 12-06: 증강 건물 수리 뒤
-            try { controller.Connect(); }
-            finally { AugmentTriggerService.SpecialRepairCounter = prev; }
-
-            Assert.IsNotNull(log.Current);
-            Assert.AreEqual("V02", log.Current.villageId);
-            var c = controller.AugmentTriggers.OpenCurrent(new SeededRandom(3)).Select(a => a.AugId).ToList();
-            Assert.AreEqual(AugmentSelectResult.Selected, controller.AugmentTriggers.Choose(c[1]));
-            var screen = log.Current.augmentScreens.Single();
-            Assert.IsFalse(screen.isEntry);
-            CollectionAssert.AreEqual(c, screen.candidateIds);
-            Assert.AreEqual(c[1], screen.selectedId);
         }
 
         // ───────── 완료 기준 3: 에너지 0 지속 시간·쿨타임 대기 시간 (초) ─────────
@@ -493,11 +352,6 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(2, runs.Length);
                 StringAssert.StartsWith("village_id,", runs[0].TrimStart('﻿'));
                 StringAssert.Contains($",{sim.SuccessfulTaps},", runs[1]);
-
-                var aug = File.ReadAllLines(result.AugmentsCsvPath);
-                Assert.AreEqual(3, aug.Length, "헤더 + 증강 화면 2줄");
-                StringAssert.Contains(string.Join(" ", sim.Screens[0].first), aug[1]);
-                StringAssert.Contains(sim.Screens[1].chosen, aug[2]);
             }
             finally
             {

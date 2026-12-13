@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using CatMergeTown.Audio;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -23,7 +22,7 @@ using Object = UnityEngine.Object;
 namespace CatMergeTown.Tests
 {
     /// <summary>
-    /// T-026 완료 기준: 머지·생산·납품·복구 단계 전환·증강 선택·버튼 탭마다 지정 SFX 1회,
+    /// T-026 완료 기준: 머지·생산·납품·복구 단계 전환·버튼 탭마다 지정 SFX 1회,
     /// 머지 성공 시 결과 칸에 머지 팝, 로비 = 로비 BGM / 마을 = 마을 BGM 이고 화면 전환 시 바뀐다.
     /// 실제 데이터 테이블(마을 1·2)과 실제 아트(Art/Audio·Art/Effects)로 만든 설정을 쓴다.
     /// </summary>
@@ -60,7 +59,7 @@ namespace CatMergeTown.Tests
             _cleanup.AddRange(new Object[] { _config, timeConfig, _fxConfig });
             GameTime.SetService(new GameTimeService(timeConfig, false, new FakeClock(), new MemoryTimeStateStore()));
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
@@ -109,7 +108,6 @@ namespace CatMergeTown.Tests
             public BoardScreenController Controller;
             public GeneratorService Generators;
             public RestoreSceneView Restore;
-            public AugmentSelectionView Augment;
         }
 
         private BoardScreen NewBoardScreen(bool withRestoreView)
@@ -128,7 +126,6 @@ namespace CatMergeTown.Tests
             s.Controller.Board = s.Board;
             s.Controller.Hud = NewUi<TopHudView>("TopHud", root);
             s.Controller.OrderPanel = NewUi<OrderPanelView>("OrderPanel", root);
-            s.Controller.AugmentStore = new MemoryAugmentStateStore();
             s.Controller.PlaytestLog = null;
             if (withRestoreView)
             {
@@ -138,18 +135,6 @@ namespace CatMergeTown.Tests
             }
             s.Controller.Connect();
             s.Generators = new GeneratorService(_db, s.Board.Model, energy, () => _now, Village1, new MemoryGeneratorStateStore());
-
-            // 증강 선택 화면 (AugmentSelectionView 의 컨트롤러 연결을 흉내 낸다)
-            s.Augment = NewUi<AugmentSelectionView>("AugmentSelection", s.Canvas);
-            var c = s.Controller;
-            System.Action<AugmentRequest> open = r =>
-            {
-                s.Augment.Bind(_db, c.Orders, c.Augments, c.AugmentTriggers, new SeededRandom(5));
-                s.Augment.HandleRequest(r);
-            };
-            c.AugmentSelectionRequested += open;
-            c.RefreshAugmentBoardBlock();
-            if (c.AugmentTriggers.TryGetCurrent(out var pending)) open(pending);
             return s;
         }
 
@@ -165,14 +150,6 @@ namespace CatMergeTown.Tests
             foreach (var r in orders.GetRequirements(orders.Progress.GetOrder(orderNo)))
                 for (int i = 0; i < r.Count; i++)
                     Put(board, r.Item);
-        }
-
-        /// <summary>증강 선택 화면이 열려 있으면 첫 카드를 고르고 획득 연출을 끝낸다 (다음 납품 진행용).</summary>
-        private void ResolveAugment(BoardScreen s)
-        {
-            if (!s.Augment.IsOpen) return;
-            Assert.AreEqual(AugmentSelectResult.Selected, s.Augment.ChooseCard(0));
-            s.Augment.Tick(100f);
         }
 
         private Dictionary<SfxEvent, int> Flush()
@@ -352,7 +329,7 @@ namespace CatMergeTown.Tests
             AssertOnly(Flush(), SfxEvent.Button);
         }
 
-        // ───────── 완료 기준 1: 복구 단계 전환 · 증강 선택 ─────────
+        // ───────── 완료 기준 1: 복구 단계 전환 ─────────
 
         [Test]
         public void Delivery_NoLongerPlaysRestoreStageSfx()
@@ -367,7 +344,6 @@ namespace CatMergeTown.Tests
             var orders = s.Controller.Orders;
             for (int n = 0; n < 6; n++)
             {
-                ResolveAugment(s);
                 Flush();
                 int no = orders.Progress.PreferredOpenOrder.OrderNo;
                 PutRequirements(orders, s.Board.Model, no);
@@ -380,30 +356,13 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void AugmentCardTap_PlaysAugmentSfxOnce_NotButtonSfx()
-        {
-            var s = NewBoardScreen(false);
-            var d = NewDirector(s.Controller);
-            Put(s.Board.Model, new ItemRef("A", 2));
-            Assert.AreEqual(DeliverResult.Delivered, s.Controller.Orders.TryDeliver(1));
-            Assert.IsTrue(s.Augment.IsOpen, "튜토리얼 주문 1 → 첫 증강 화면");
-            Flush();
-
-            d.ScanButtons();
-            s.Augment.CardViews[0].Button.onClick.Invoke();
-            Assert.IsTrue(s.Augment.IsPlayingAcquire, "카드 한 번 탭 → 바로 확정 (12-03)");
-            s.Augment.CardViews[0].Button.onClick.Invoke(); // 연출 중 추가 탭은 무시
-            AssertOnly(Flush(), SfxEvent.AugmentSelect);
-        }
-
-        [Test]
         public void GameAudio_WithoutDirector_DoesNothing()
         {
             Assert.IsFalse(GameAudio.Play(SfxEvent.Merge));
             var d = NewDirector(null);
             Assert.AreSame(d, GameAudio.Active);
-            Assert.IsTrue(GameAudio.Play(SfxEvent.AugmentSelect));
-            AssertOnly(Flush(), SfxEvent.AugmentSelect);
+            Assert.IsTrue(GameAudio.Play(SfxEvent.Deliver));
+            AssertOnly(Flush(), SfxEvent.Deliver);
         }
 
         // ───────── 완료 기준 3: 로비 BGM ↔ 마을 BGM ─────────
@@ -440,7 +399,6 @@ namespace CatMergeTown.Tests
             var screen = safe.gameObject.AddComponent<BoardScreenController>();
             screen.Board = view;
             screen.PlaytestLog = null;
-            screen.AugmentStore = new MemoryAugmentStateStore();
             screen.Connect();
 
             var bootGo = new GameObject("GameSave");

@@ -1,5 +1,4 @@
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Dialogue;
 using CatMergeTown.Generators;
@@ -12,14 +11,13 @@ using UnityEngine.UI;
 namespace CatMergeTown.Tutorial
 {
     /// <summary>
-    /// 마을 1 튜토리얼 안내 화면과 입장 증강 안내 1줄 (T-025, 레벨 §5).
+    /// 마을 1 튜토리얼 안내 화면 (T-025, 레벨 §5).
     /// - 보드 화면 위에 손가락(▼)·강조 테두리·안내 상자를 겹쳐 그린다. 대상: 1 주문 카드 → 2 밀 바구니 → 3 밀 → 4 납품 버튼 → 4-1 복구율 바.
     /// - 1단계(주문 소개)·4-1단계(복구율)는 안내 상자(화면 전체)를 눌러 넘긴다. 2~4단계는 안내한 조작만 다음으로 넘긴다 (TutorialFlow).
     ///   납품 단계 전에는 주문 패널을 막는다 (주문을 미리 내 단계를 건너뛰지 않게).
     /// - T-098: 안내 문구는 한 글자씩 나온다. 누르는 단계에서 출력 중 누르면 전부 보이고, 다 보인 뒤(▼ 표시) 누르면 다음 단계.
     ///   시간으로는 넘어가지 않는다 (DialogueTypewriter).
-    /// - 주민 대사(NpcDialogueView)나 증강 화면이 떠 있는 동안에는 안내를 숨기고 글자 출력도 멈춘다.
-    /// - 첫 증강 화면: 레벨 §5 안내 문구 + 리롤 설명 1줄. 입장 증강 화면: TutorialScript.entryHints (마을 2 1줄).
+    /// - 주민 대사(NpcDialogueView)가 떠 있는 동안에는 안내를 숨기고 글자 출력도 멈춘다.
     /// 캔버스 바로 아래(전체 화면, 보드 화면 위)에 둔다. UI 는 처음 쓸 때 코드로 만든다.
     /// 메뉴 CatMergeTown/Setup/Add Tutorial To Main Scene 이 씬에 넣는다.
     /// </summary>
@@ -30,12 +28,10 @@ namespace CatMergeTown.Tutorial
         public const string OverlayObjectName = "TutorialOverlay";
 
         [SerializeField] private BoardScreenController controller;
-        [SerializeField] private AugmentSelectionView augmentView;
         [SerializeField] private TutorialScript script;
 
         private TutorialFlow _flow;
         private BoardScreenController _subscribed;
-        private AugmentSelectionView _subscribedAugment;
         private CanvasGroup _orderPanelGroup;
         private float _time;
 
@@ -68,18 +64,6 @@ namespace CatMergeTown.Tutorial
                 if (controller == value) return;
                 Unsubscribe();
                 controller = value;
-                if (isActiveAndEnabled) Subscribe();
-            }
-        }
-
-        public AugmentSelectionView AugmentView
-        {
-            get => augmentView;
-            set
-            {
-                if (augmentView == value) return;
-                Unsubscribe();
-                augmentView = value;
                 if (isActiveAndEnabled) Subscribe();
             }
         }
@@ -132,7 +116,7 @@ namespace CatMergeTown.Tutorial
             _flow = null;
         }
 
-        /// <summary>보드 화면·증강 화면에 연결한다 (EditMode 테스트는 직접 부른다). 이미 시작한 마을이 있으면 바로 붙는다.</summary>
+        /// <summary>보드 화면에 연결한다 (EditMode 테스트는 직접 부른다). 이미 시작한 마을이 있으면 바로 붙는다.</summary>
         public void Subscribe()
         {
             if (controller != null && _subscribed != controller)
@@ -141,20 +125,12 @@ namespace CatMergeTown.Tutorial
                 _subscribed = controller;
                 if (controller.Orders != null) OnVillageStarted(controller);
             }
-            if (augmentView != null && _subscribedAugment != augmentView)
-            {
-                augmentView.Opened += OnAugmentOpened;
-                _subscribedAugment = augmentView;
-                if (augmentView.IsOpen) OnAugmentOpened(augmentView.CurrentRequest);
-            }
         }
 
         private void Unsubscribe()
         {
             if (_subscribed != null) _subscribed.VillageStarted -= OnVillageStarted;
             _subscribed = null;
-            if (_subscribedAugment != null) _subscribedAugment.Opened -= OnAugmentOpened;
-            _subscribedAugment = null;
         }
 
         private void OnVillageStarted(BoardScreenController c)
@@ -167,14 +143,11 @@ namespace CatMergeTown.Tutorial
             var store = c.TutorialStore ?? (Application.isPlaying
                 ? new PlayerPrefsTutorialProgressStore()
                 : (ITutorialProgressStore)new MemoryTutorialProgressStore());
-            _flow = new TutorialFlow(Script, store) { AugmentHold = c.SetAugmentScreenHold };
+            _flow = new TutorialFlow(Script, store);
             _flow.StepChanged += OnStepChanged;
             var board = c.Board;
-            _flow.Bind(board != null ? board.VillageId : null, board != null ? board.Model : null, c.Orders, c.AugmentTriggers,
-                FindGenerators(c));
-            // 마을 연결 중(EnterVillage — 저장 복원)에 증강 화면이 먼저 열렸으면 새 진행 기준으로 안내를 다시 넣는다.
-            if (augmentView != null && augmentView.IsOpen) OnAugmentOpened(augmentView.CurrentRequest);
-            else Refresh();
+            _flow.Bind(board != null ? board.VillageId : null, board != null ? board.Model : null, c.Orders, FindGenerators(c));
+            Refresh();
         }
 
         private static GeneratorService FindGenerators(BoardScreenController c)
@@ -184,36 +157,6 @@ namespace CatMergeTown.Tutorial
         }
 
         private void OnStepChanged(TutorialStep step) => Refresh();
-
-        // ───────── 증강 화면 안내 ─────────
-
-        private void OnAugmentOpened(AugmentRequest request)
-        {
-            if (augmentView == null) return;
-            string guide = GuideFor(request);
-            if (!string.IsNullOrEmpty(guide)) augmentView.SetGuide(guide);
-            // 12-08 피드백: 첫 튜토리얼 카드 화면은 하나를 고르게 유도 (첫 카드만 반짝 + 손가락, 리롤 숨김)
-            if (IsTutorialAugment(request)) augmentView.SetForcedPick(0);
-            Refresh();
-        }
-
-        /// <summary>튜토리얼 첫 증강 화면이다.</summary>
-        public bool IsTutorialAugment(AugmentRequest request) =>
-            _flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId;
-
-        /// <summary>증강 화면 안내 문구: 튜토리얼 첫 증강(안내) 또는 마을 첫 증강 안내 1줄.</summary>
-        public string GuideFor(AugmentRequest request)
-        {
-            if (_flow != null && _flow.IsActive && _flow.Step == TutorialStep.AugmentIntro && request.VillageId == Script.villageId)
-            {
-                var config = controller != null && controller.Board != null && controller.Board.Database != null
-                    ? controller.Board.Database.Config
-                    : null;
-                return Script.FormatAugmentIntro(config != null ? config.rerollPerVillage : 1);
-            }
-            // 12-06: 입장 증강 삭제 → 그 마을 첫 증강 화면에 안내 1줄 (장착 칸 설명)
-            return request.Sequence == 1 ? Script.GetEntryHint(request.VillageId) : null;
-        }
 
         // ───────── 매 프레임 ─────────
 
@@ -228,13 +171,12 @@ namespace CatMergeTown.Tutorial
             Refresh();
         }
 
-        /// <summary>주민 대사·증강 화면이 떠 있다 → 안내를 숨기고 기다린다.</summary>
+        /// <summary>주민 대사가 떠 있다 → 안내를 숨기고 기다린다.</summary>
         private bool IsInterrupted()
         {
             if (Hold != null && Hold()) return true; // T-097: 섬 홈 안내·보드 등장이 끝날 때까지
             var dialogue = controller != null ? controller.Dialogue : null;
-            if (dialogue != null && dialogue.IsShowing) return true;
-            return augmentView != null && augmentView.IsOpen;
+            return dialogue != null && dialogue.IsShowing;
         }
 
         /// <summary>

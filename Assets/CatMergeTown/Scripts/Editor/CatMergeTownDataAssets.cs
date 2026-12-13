@@ -23,7 +23,6 @@ namespace CatMergeTown.Editor
         public const string GeneratorsPath = TablesFolder + "/generators.csv";
         public const string VillagesPath = TablesFolder + "/villages.csv";
         public const string OrdersPath = TablesFolder + "/orders.csv";
-        public const string AugmentsPath = TablesFolder + "/augments.csv";
         public const string MissionsPath = TablesFolder + "/missions.csv";
         public const string BubblesPath = TablesFolder + "/bubbles.csv";
         public const string TempGeneratorsPath = TablesFolder + "/temp_generators.csv";
@@ -67,7 +66,7 @@ namespace CatMergeTown.Editor
             var db = GameDatabase.Load(source);
             int errors = DataValidator.ValidateAndLog(db);
             Debug.Log($"[CatMergeTown] 데이터 검증 끝: 오류 {errors}개 · items {db.Items.Count} · generators {db.Generators.Count} · " +
-                      $"villages {db.Villages.Count} · orders {db.Orders.Count} · augments {db.Augments.Count} · " +
+                      $"villages {db.Villages.Count} · orders {db.Orders.Count} · " +
                       $"보드 {db.BoardSize.x}×{db.BoardSize.y}");
         }
 
@@ -96,7 +95,6 @@ namespace CatMergeTown.Editor
             dirty |= Link(ref source.generators, AssetDatabase.LoadAssetAtPath<TextAsset>(GeneratorsPath));
             dirty |= Link(ref source.villages, AssetDatabase.LoadAssetAtPath<TextAsset>(VillagesPath));
             dirty |= Link(ref source.orders, AssetDatabase.LoadAssetAtPath<TextAsset>(OrdersPath));
-            dirty |= Link(ref source.augments, AssetDatabase.LoadAssetAtPath<TextAsset>(AugmentsPath));
             dirty |= Link(ref source.missions, AssetDatabase.LoadAssetAtPath<TextAsset>(MissionsPath));
             dirty |= Link(ref source.bubbles, AssetDatabase.LoadAssetAtPath<TextAsset>(BubblesPath));
             dirty |= Link(ref source.tempGenerators, AssetDatabase.LoadAssetAtPath<TextAsset>(TempGeneratorsPath));

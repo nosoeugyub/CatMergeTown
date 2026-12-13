@@ -35,6 +35,10 @@ CAPS = {
     "V05_iso/sand": [(179, 48, 20, 11)],
     "V05_iso/hut": [(130, 53, 18, 10)],
     "V05_iso/salt": [(152, 45, 19, 10)],
+    "V06_iso/workshop": [(194, 100, 20, 11)],
+    "V06_iso/forge": [(175, 35, 38, 21)],
+    "V06_iso/inn": [(168, 51, 21, 11)],
+    "V06_iso/chief": [(217, 187, 20, 10)],
 }
 OPEN = 0.62  # 구멍 크기 / 윗면
 INK = (92, 56, 34)
@@ -55,16 +59,19 @@ def paint(a, mask, color):
     a[..., :3] = a[..., :3] * (1 - m) + np.array(color, np.float32) * m
 
 
-def wipe_baked_smoke(a):
-    """빵집 큰 굴뚝 위 멈춘 연기: 뚜껑 밖은 투명하게, 뚜껑 위는 돌색으로 다시 칠하고 외곽선을 잇는다."""
-    cx, cy, w, h = CAPS["V01_iso/roof"][0]
-    d = 16  # 뚜껑 두께
+def wipe_baked_smoke(a, name):
+    """빵집·대장간 큰 굴뚝 위 멈춘 연기: 뚜껑 밖은 투명하게, 뚜껑 위는 돌색으로 다시 칠하고 외곽선을 잇는다."""
+    cx, cy, w, h = CAPS[name][0]
+    forge = name == "V06_iso/forge"
+    d = 11 if forge else 16  # 뚜껑 두께
     H, W = a.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
     hexa = [(cx - w, cy), (cx, cy - h), (cx + w, cy), (cx + w, cy + d), (cx, cy + h + d), (cx - w, cy + d)]
     inside = poly_mask((W, H), hexa)
     area = (xx < 655) & (yy > 30) & (((xx > 530) & (yy < cy + 2)) | ((xx > 492) & (yy < cy - 7)))
-    stone = np.median(a[cy:cy + 14, cx - 30:cx + 30, :3].reshape(-1, 3), axis=0)
+    if forge:
+        area = (xx > 158) & (xx < 218) & (yy < cy + 5)
+    stone = np.median(a[cy:cy + 14, cx - (16 if forge else 30):cx + (16 if forge else 30), :3].reshape(-1, 3), axis=0)
     a[area & (inside < 0.5), 3] = 0
     white = area & (inside >= 0.5)
     a[white, :3] = stone
@@ -72,8 +79,13 @@ def wipe_baked_smoke(a):
     im = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
     k = 4
     big = Image.new("RGBA", (W * k, H * k))
-    ImageDraw.Draw(big).line([((x + 0.5) * k, (y + 0.5) * k) for x, y in [(cx - w, cy), (cx, cy - h), (cx + w, cy)]], fill=INK + (255,), width=4 * k, joint="curve")
-    im.alpha_composite(big.resize((W, H), Image.LANCZOS))
+    ImageDraw.Draw(big).line([((x + 0.5) * k, (y + 0.5) * k) for x, y in [(cx - w, cy), (cx, cy - h), (cx + w, cy)]], fill=INK + (255,), width=(2 if forge else 4) * k, joint="curve")
+    line = big.resize((W, H), Image.LANCZOS)
+    if forge:  # 연기에 가렸던 쪽만 외곽선을 새로 잇는다
+        keep = Image.new("L", (W, H), 0)
+        keep.paste(line.getchannel("A").crop((158, 0, 219, H)), (158, 0))
+        line.putalpha(keep)
+    im.alpha_composite(line)
     return np.asarray(im, np.float32).copy()
 
 
@@ -102,8 +114,8 @@ def main():
         path = os.path.join(ART, name + "_1.png")
         a = np.asarray(Image.open(path).convert("RGBA"), np.float32).copy()
         todo = a[caps[0][1], caps[0][0], :3].max() >= 70
-        if name == "V01_iso/roof" and todo:
-            a = wipe_baked_smoke(a)
+        if name in ("V01_iso/roof", "V06_iso/forge") and todo:
+            a = wipe_baked_smoke(a, name)
         done = [open_cap(a, c) for c in caps]
         if any(done):
             Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA").save(path, optimize=True)

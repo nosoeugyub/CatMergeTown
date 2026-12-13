@@ -28,9 +28,6 @@ MonoBehaviour:
   - evt: 4
     clipKey: sfx_restore
     volume: 1
-  - evt: 5
-    clipKey: sfx_augment
-    volume: 1
   buttonSfxYieldsToEventSfx: 1
   buttonScanIntervalSec: 0.5
   lobbyBgmKey: bgm_lobby

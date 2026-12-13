@@ -96,9 +96,6 @@ MonoBehaviour:
     - default
     - ui
     - fx
-    - augment
-    - augment_icon
-    - augment_card
     - lobby
     - item
     - generator

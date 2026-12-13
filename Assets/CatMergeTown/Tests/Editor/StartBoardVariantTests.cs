@@ -21,7 +21,7 @@ namespace CatMergeTown.Tests
     /// </summary>
     public class StartBoardVariantTests
     {
-        private static readonly string[] Drafts = { "V06", "V07", "V08", "V09", "V10" };
+        private static readonly string[] Drafts = { "V07", "V08", "V09", "V10" };
         private const int Seeds = 3;
         private GameConfig _config;
         private TimeScaleConfig _time;
@@ -50,7 +50,7 @@ namespace CatMergeTown.Tests
             _config = Object.Instantiate(shipped);
             _time = ScriptableObject.CreateInstance<TimeScaleConfig>();
             _db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
-                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+                Merged("orders.csv"), Table("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, Merged("homes.csv"));
             _db.NpcOrders = NpcOrderTable.FromCsv(_db, Merged("npc_pool.csv"), Merged("npc_lines.csv"));
             _db.Recipes = RecipeTable.FromCsv(_db, Merged("recipes.csv"));
@@ -362,7 +362,7 @@ namespace CatMergeTown.Tests
             var md = new System.Text.StringBuilder();
             md.AppendLine("# 가십하버식 시작 보드 실험 2차 (12-10, 주문 재료가 아닌 아이템)");
             md.AppendLine();
-            md.AppendLine($"데이터 표는 그대로, 봇이 첫 마을에 들어갈 때 시작 보드만 바꿔 끼웠다. 증강·광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균, 끝까지 앉아 기다림(접속 세션 없음). 실제 표 + Drafts V03~V10.");
+            md.AppendLine($"데이터 표는 그대로, 봇이 첫 마을에 들어갈 때 시작 보드만 바꿔 끼웠다. 광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균, 끝까지 앉아 기다림(접속 세션 없음). 실제 표 + Drafts V03~V10.");
             md.AppendLine();
             md.AppendLine("| 판 | 설명 | 시작 빈칸 | 시작 잠긴 칸 | 숨긴 아이템 |");
             md.AppendLine("|---|---|---|---|---|");

@@ -10,7 +10,7 @@ namespace CatMergeTown.UI
     /// | 종류 | 함수 | 설정 |
     /// |---|---|---|
     /// | 버튼·패널·팝업·카드·슬롯·HUD 바 (9-slice 틀) | <see cref="CreateSlicedImage"/> / <see cref="ApplySliced"/> | Border 가 있으면 Sliced. Border 없는 단독 그림(닫기 버튼 등)은 Simple + Preserve Aspect |
-    /// | 아이템·생산기·증강 아이콘, 증강 카드 틀, 스탠딩, 배지 | <see cref="CreateIconImage"/> / <see cref="ApplyIcon"/> | Simple + Preserve Aspect. 그림이 없고 대체 색도 투명이면 Image 를 끈다 |
+    /// | 아이템·생산기 아이콘, 스탠딩, 배지 | <see cref="CreateIconImage"/> / <see cref="ApplyIcon"/> | Simple + Preserve Aspect. 그림이 없고 대체 색도 투명이면 Image 를 끈다 |
     /// | 화면 배경 (타이틀 등) | <see cref="CreateBackgroundImage"/> / <see cref="ApplyBackground"/> | Simple, 비율 유지 안 함 (늘려서 채움) |
     /// | 의도적인 단색 덮개 (어둡게 깔기·탭 막기·막대 채움 등) | <see cref="CreateSolidImage"/> | sprite 없음. 테스트의 예외 목록에 이름을 올린다 |
     /// </summary>
@@ -62,7 +62,7 @@ namespace CatMergeTown.UI
 
         // ───────── 아이콘 (Simple + Preserve Aspect) ─────────
 
-        /// <summary>아이템·생산기·증강 아이콘 등. 그림이 없으면 대체 색 (투명이면 Image 를 끈다).</summary>
+        /// <summary>아이템·생산기 아이콘 등. 그림이 없으면 대체 색 (투명이면 Image 를 끈다).</summary>
         public static Image CreateIconImage(GameObject go, Sprite sprite, Color fallback)
         {
             var img = GetOrAdd(go);

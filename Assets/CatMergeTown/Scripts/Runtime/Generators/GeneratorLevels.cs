@@ -4,7 +4,7 @@ namespace CatMergeTown.Generators
     /// 생산기 머지 업그레이드 (4차, 12-08 확정). 같은 생산기 사본 = 공통 생산기 조각(재료 보관함)으로 레벨을 올린다.
     /// - 레벨 1~5. 다음 레벨에 필요한 조각 = 그 레벨 사본 값 (1→2: 1개, 2→3: 2개, 3→4: 4개, 4→5: 8개).
     /// - 효과: 충전 +2/레벨 (10·12·14·16·18), Lv3 부터 10% 확률로 2단계, Lv4 부터 쿨타임 -10%, Lv5(왕관) 20% 확률로 2단계.
-    /// - 쿨타임 감소·확률 출력은 증강과 합쳐 GameConfig 상한(cap_cooldown_down·cap_bonus_output)에서 자른다.
+    /// - 쿨타임 감소·확률 출력은 GameConfig 상한(cap_cooldown_down·cap_bonus_output)에서 자른다.
     /// 레벨은 게임 전체 생산기 상태에 저장돼 마을이 바뀌어도 그대로 이어진다.
     /// </summary>
     public static class GeneratorLevels

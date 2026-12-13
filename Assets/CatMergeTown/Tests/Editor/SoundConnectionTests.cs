@@ -53,7 +53,7 @@ namespace CatMergeTown.Tests
 
     /// <summary>
     /// T-046 완료 기준: 사운드 ID → 클립 연결표에 빈 칸 없음 · 이벤트마다 재생 요청 1번 · 로비/마을 BGM 교체(겹침 없음) · 소리 끄기.
-    /// 이벤트별(머지·생산·납품·복구 단계·증강 선택·버튼) 실제 흐름 검사는 AudioFxTests 가 같은 가짜 재생기로 한다.
+    /// 이벤트별(머지·생산·납품·복구 단계·버튼) 실제 흐름 검사는 AudioFxTests 가 같은 가짜 재생기로 한다.
     /// </summary>
     public class SoundConnectionTests
     {

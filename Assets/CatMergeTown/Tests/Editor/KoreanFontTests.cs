@@ -20,7 +20,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-051 완료 기준: 한글 TMP 폰트 에셋 생성과 전 화면 적용.
-    ///   - 대사·주문·증강·UI 문구 데이터의 모든 글자가 폰트 에셋에 있다 (빠진 글자 0개)
+    ///   - 대사·주문·UI 문구 데이터의 모든 글자가 폰트 에셋에 있다 (빠진 글자 0개)
     ///   - 씬과 UI 프리팹(+ 런타임에 만드는 화면)의 모든 TMP_Text 가 새 폰트 에셋(또는 그 머티리얼 변형)을 쓴다
     ///   - 기존 기본 폰트(LiberationSans·LegacyRuntime 등)를 쓰는 텍스트가 없다
     /// 폰트 에셋이 없으면 메뉴 CatMergeTown/Setup/Korean TMP Font (All Steps) 를 먼저 실행할 것.
@@ -114,9 +114,9 @@ namespace CatMergeTown.Tests
             var found = CatMergeTownFontCharset.GameTextCodePoints();
             Assert.Greater(found.Count, 100, "게임 문구 글자를 충분히 모은다");
 
-            // 데이터 테이블: 대사·주문·증강·주민·아이템 CSV 의 모든 글자
+            // 데이터 테이블: 대사·주문·주민·아이템 CSV 의 모든 글자
             string tables = System.IO.Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables");
-            foreach (var file in new[] { "order_dialogues.csv", "orders.csv", "augments.csv", "npcs.csv", "items.csv", "villages.csv", "generators.csv" })
+            foreach (var file in new[] { "order_dialogues.csv", "orders.csv", "npcs.csv", "items.csv", "villages.csv", "generators.csv" })
             {
                 var set = new HashSet<int>();
                 CatMergeTownFontCharset.CollectDisplayable(File.ReadAllText(System.IO.Path.Combine(tables, file)), set);
@@ -170,7 +170,7 @@ namespace CatMergeTown.Tests
             var used = CatMergeTownFontCharset.GameTextCodePoints();
             var missing = MissingIn(font, used.Keys.OrderBy(cp => cp));
             Assert.IsEmpty(missing,
-                $"대사·주문·증강·UI 문구에 쓰였는데 폰트 에셋에 없는 글자 {missing.Count}개 (문구를 바꿨으면 폰트를 다시 만들 것: {SetupHint}):\n" +
+                $"대사·주문·UI 문구에 쓰였는데 폰트 에셋에 없는 글자 {missing.Count}개 (문구를 바꿨으면 폰트를 다시 만들 것: {SetupHint}):\n" +
                 Report(missing, used));
         }
 
@@ -251,15 +251,6 @@ namespace CatMergeTown.Tests
             {
                 if (scene.IsValid() && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
             }
-        }
-
-        [Test]
-        public void UiPrefabs_AllTexts_UseKoreanFont()
-        {
-            var font = LoadFont();
-            var paths = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/CatMergeTown" }).Select(AssetDatabase.GUIDToAssetPath).ToList();
-            Assert.IsNotEmpty(paths, "UI 프리팹 (증강 선택 화면 등)");
-            foreach (var path in paths) AssertTexts(AssetDatabase.LoadAssetAtPath<GameObject>(path), font, path);
         }
 
         [Test]

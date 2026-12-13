@@ -54,11 +54,11 @@ namespace CatMergeTown.Hud
                 {
                     OrderNo = order.OrderNo,
                     NpcId = order.NpcId,
-                    Gold = orders.GetRewardGold(order), // 증강 gold_up 반영 (받을 골드)
+                    Gold = orders.GetRewardGold(order), // 받을 골드
                     Energy = order.Energy,
                     CanDeliver = orders.CanDeliver(order.OrderNo),
                 };
-                // 같은 아이템 합산 + 증강 order_discount 반영 (납품 판정과 같은 값)
+                // 같은 아이템 합산 (납품 판정과 같은 값)
                 foreach (var r in orders.GetRequirements(order))
                     card.Reqs.Add(new OrderReqView(r.Item, r.Count, orders.CountOnBoard(r.Item)));
                 cards.Add(card);

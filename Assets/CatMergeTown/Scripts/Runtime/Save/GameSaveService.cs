@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Economy;
@@ -18,10 +17,10 @@ namespace CatMergeTown.Save
 {
     /// <summary>
     /// 기기 로컬 저장 (메커닉 §저장, §4 저장 값). 저장 파일 1개(SaveData)를 메모리에 들고,
-    /// 각 시스템의 저장소 인터페이스(에너지·마을 진행·광고·생산기·증강·주문)를 이 파일의 칸으로 연결한다.
+    /// 각 시스템의 저장소 인터페이스(에너지·마을 진행·광고·생산기·주문)를 이 파일의 칸으로 연결한다.
     /// 보드·골드·마을 인벤토리는 Bind* 로 연결하면 바뀔 때마다 칸을 갱신한다.
     ///
-    /// 저장 시점: 상태가 바뀌면(생산·머지·이동·납품·증강 선택·리롤·광고 보상·마을 완료 등) 칸을 갱신하고 IsDirty 를 켠다.
+    /// 저장 시점: 상태가 바뀌면(생산·머지·이동·납품·광고 보상·마을 완료 등) 칸을 갱신하고 IsDirty 를 켠다.
     /// 실제 파일 쓰기는 Flush — GameSaveBootstrap 이 매 프레임 끝(LateUpdate)·앱 일시정지·종료 때 부른다.
     /// 한 번의 조작(예: 마지막 납품 → 주문 보상·스테이지 보상·완료 기록·다음 마을 해금)이 같은 프레임에 끝나므로
     /// 그 결과가 파일 1번 쓰기로 "한 번에" 저장된다 (M6 처리 순서 1).
@@ -48,7 +47,6 @@ namespace CatMergeTown.Save
         public IVillageProgressStore ProgressStore { get; }
         public IAdDailyStore AdStore { get; }
         public IGeneratorStateStore GeneratorStore { get; }
-        public IAugmentStateStore AugmentStore { get; }
         public IOrderProgressStore OrderStore { get; }
 
         /// <summary>튜토리얼 진행 단계 (T-025) — SaveData.tutorialStep 칸.</summary>
@@ -64,7 +62,6 @@ namespace CatMergeTown.Save
             ProgressStore = new ProgressAdapter(this);
             AdStore = new AdAdapter(this);
             GeneratorStore = new GeneratorAdapter(this);
-            AugmentStore = new AugmentAdapter(this);
             OrderStore = new OrderAdapter(this);
             TutorialStore = new TutorialAdapter(this);
             IslandTutorialStore = new IslandTutorialAdapter(this);
@@ -169,14 +166,13 @@ namespace CatMergeTown.Save
             if (v.generators == null) v.generators = new List<GeneratorState>();
             if (v.completedOrders == null) v.completedOrders = new List<int>();
             if (v.openOrders == null) v.openOrders = new List<int>();
-            if (v.augments == null) v.augments = new VillageAugmentState();
             if (v.inventory == null) v.inventory = new List<ItemSave>();
         }
 
         // ───────── 마을 칸 ─────────
 
         /// <summary>
-        /// 이 마을의 상태 칸. 다른 마을 칸이면 마을 것(주문·증강)만 새로 하고
+        /// 이 마을의 상태 칸. 다른 마을 칸이면 마을 것(주문)만 새로 하고
         /// 보드·잠긴 칸·생산기·인벤토리는 그대로 이어 간다 (12-06: 보드는 게임 전체 1개).
         /// </summary>
         public VillageSaveData EnsureVillage(string villageId)
@@ -214,7 +210,7 @@ namespace CatMergeTown.Save
             !string.IsNullOrEmpty(villageId) && Data.village.villageId == villageId ? Data.village : null;
 
         /// <summary>
-        /// 마을 데이터 삭제 (M6 처리 순서 4): 주문·복구율·증강·리롤·후보.
+        /// 마을 데이터 삭제 (M6 처리 순서 4): 주문·복구율.
         /// 12-06: 보드·잠긴 칸·생산기·인벤토리는 게임 전체 것이라 지우지 않는다 (다음 마을로 이어진다).
         /// </summary>
         public void ClearVillage(string villageId)
@@ -648,59 +644,6 @@ namespace CatMergeTown.Save
                 if (v == null) return;
                 v.hasGenerators = false;
                 v.generators = new List<GeneratorState>();
-                _s.IsDirty = true;
-            }
-        }
-
-        private sealed class AugmentAdapter : IAugmentStateStore
-        {
-            private readonly GameSaveService _s;
-            public AugmentAdapter(GameSaveService s) => _s = s;
-
-            public bool TryLoad(string villageId, out VillageAugmentState state)
-            {
-                state = null;
-                if (villageId == AugmentService.CollectionKey)
-                {
-                    if (!_s.Data.hasAugmentCollection || _s.Data.augmentCollection == null) return false;
-                    state = _s.Data.augmentCollection.Clone();
-                    return true;
-                }
-                var v = _s.GetVillage(villageId);
-                if (v == null || !v.hasAugments) return false;
-                state = v.augments.Clone();
-                return true;
-            }
-
-            public void Save(VillageAugmentState state)
-            {
-                if (state == null || string.IsNullOrEmpty(state.villageId)) return;
-                if (state.villageId == AugmentService.CollectionKey)
-                {
-                    _s.Data.hasAugmentCollection = true;
-                    _s.Data.augmentCollection = state.Clone();
-                    _s.IsDirty = true;
-                    return;
-                }
-                var v = _s.EnsureVillage(state.villageId);
-                v.hasAugments = true;
-                v.augments = state.Clone();
-                _s.IsDirty = true;
-            }
-
-            public void Clear(string villageId)
-            {
-                if (villageId == AugmentService.CollectionKey)
-                {
-                    _s.Data.hasAugmentCollection = false;
-                    _s.Data.augmentCollection = new VillageAugmentState();
-                    _s.IsDirty = true;
-                    return;
-                }
-                var v = _s.GetVillage(villageId);
-                if (v == null) return;
-                v.hasAugments = false;
-                v.augments = new VillageAugmentState();
                 _s.IsDirty = true;
             }
         }

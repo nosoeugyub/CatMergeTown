@@ -88,13 +88,6 @@ def sfx_restore():  # 복구: 반짝이며 올라가는 아르페지오
     return mix(*parts, (shimmer, 0))
 
 
-def sfx_augment():  # 증강: 글리산도 + 종
-    x = t(0.6)
-    f = note(60) * 2 ** (2 * x / 0.6)
-    sweep = np.sin(2 * math.pi * np.cumsum(f) / SR) * env(len(x), 0.05, 0.4) * 0.5
-    return mix((sweep, 0), (bell(note(84), 1.4, 0.7), at(0.45)), (bell(note(91), 1.4, 0.7) * 0.6, at(0.5)))
-
-
 def sfx_click():
     return mallet(note(88), 0.08, 0.025, 0.1)
 
@@ -137,7 +130,7 @@ VILLAGE_MEL = [(0, 77, 0.5), (0.5, 79, 0.5), (1, 81, 1), (2, 84, 1), (3, 81, 1),
                (24, 79, 1), (25, 81, 1), (26, 77, 1), (27, 76, 1), (28, 77, 3)]
 
 for name, fn in (("sfx_merge", sfx_merge), ("sfx_produce", sfx_produce), ("sfx_deliver", sfx_deliver),
-                 ("sfx_restore", sfx_restore), ("sfx_augment", sfx_augment), ("sfx_click", sfx_click),
+                 ("sfx_restore", sfx_restore), ("sfx_click", sfx_click),
                  ("sfx_coin", sfx_coin), ("sfx_error", sfx_error)):
     save(name, fn())
 save("bgm_lobby", bgm(LOBBY_CHORDS, LOBBY_MEL, 84, 2, bell), 0.6)

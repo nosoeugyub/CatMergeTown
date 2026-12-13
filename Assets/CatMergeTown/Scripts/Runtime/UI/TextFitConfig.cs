@@ -124,9 +124,6 @@ namespace CatMergeTown.UI
         {
             // 굵은 글씨 칸(카드 이름·손님 이름·보상)은 안쪽 여백 BoldInkPadding: 자동 크기는 글자 자리 폭으로 맞추는데
             // 굵은 글자 그림은 그보다 1~2 넓어, 칸에 꽉 차면 칸 밖으로 나간다 (TextOverflowTests textBounds 검사).
-            new TextFitRule(TextSlots.AugmentCardName, 18f, 26f, BoldInkPadding),
-            new TextFitRule(TextSlots.AugmentCardDesc, 20f, 28f),
-            new TextFitRule(TextSlots.AugmentGuide, 20f, 30f),
             new TextFitRule(TextSlots.OrderNpcName, 18f, 32f, BoldInkPadding),
             new TextFitRule(TextSlots.OrderReward, 18f, 32f, BoldInkPadding),
             new TextFitRule(TextSlots.OrderReqName, 18f, 26f),
@@ -144,9 +141,6 @@ namespace CatMergeTown.UI
     /// <summary>칸별 자동 크기 규칙 이름 (TextFitConfig.rules 의 slot).</summary>
     public static class TextSlots
     {
-        public const string AugmentCardName = "augment.card_name";
-        public const string AugmentCardDesc = "augment.card_desc";
-        public const string AugmentGuide = "augment.guide";
         public const string OrderNpcName = "order.npc_name";
         public const string OrderReward = "order.reward";
         public const string OrderReqName = "order.req_name";

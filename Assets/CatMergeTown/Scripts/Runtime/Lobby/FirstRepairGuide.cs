@@ -1,6 +1,5 @@
 using System.Linq;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Data;
 using CatMergeTown.Inventory;
 using CatMergeTown.Tutorial;
@@ -28,7 +27,7 @@ namespace CatMergeTown.Lobby
     }
 
     /// <summary>
-    /// 12-06 튜토리얼 연장: 마을 1 보드 튜토리얼(첫 증강)이 끝난 뒤, 첫 건물(가장 싼 복구 과제)을 고칠 골드가 모이면
+    /// 12-06 튜토리얼 연장: 마을 1 보드 튜토리얼이 끝난 뒤, 첫 건물(가장 싼 복구 과제)을 고칠 골드가 모이면
     /// [홈] → 섬 홈 복구 말풍선 → 사연 창 [고쳐 주기] 까지 손가락으로 안내한다. 첫 복구가 끝나면 다시 나오지 않는다.
     /// 보드·섬 홈 단계는 화면을 어둡게 덮고 누를 곳만 덮개 위로 올린다 (섬 홈 [머지] 안내와 같은 방식).
     /// </summary>
@@ -52,7 +51,6 @@ namespace CatMergeTown.Lobby
         private VillageInventoryPanel _panel;
         private TutorialGuideView _guide;
         private IslandHomeTutorialView _island;
-        private AugmentSelectionView _augment;
 
         private RectTransform _root, _finger, _box;
         private Image _blocker;
@@ -80,7 +78,7 @@ namespace CatMergeTown.Lobby
 
         /// <summary>
         /// 단계 판정 (순수 → 테스트). boardTutorialDone = 마을 1 보드 튜토리얼 끝, repairedAny = 첫 마을에서 이미 고친 곳이 있다,
-        /// busy = 다른 안내·대사·증강 화면이 떠 있다.
+        /// busy = 다른 안내·대사 화면이 떠 있다.
         /// </summary>
         public static FirstRepairPhase Decide(bool boardTutorialDone, bool repairedAny, bool firstVillage, int gold, int cost,
             bool lobbyShown, bool islandTutorialRunning, bool storyOpen, bool storyPlaying, bool busy)
@@ -124,7 +122,6 @@ namespace CatMergeTown.Lobby
             }
             if (_guide == null) _guide = FindObjectOfType<TutorialGuideView>(true);
             if (_island == null) _island = _lobby.GetComponent<IslandHomeTutorialView>();
-            if (_augment == null) _augment = FindObjectOfType<AugmentSelectionView>(true);
 
             var task = FirstTask(out string vid);
             bool boardDone = _guide == null || _guide.Flow == null || _guide.Flow.Step == TutorialStep.Done;
@@ -133,7 +130,6 @@ namespace CatMergeTown.Lobby
             bool lobbyShown = _lobby.IsShown;
             bool busy = (!lobbyShown && _guide != null && _guide.IsOverlayVisible)
                         || (!lobbyShown && screen.Dialogue != null && screen.Dialogue.IsShowing)
-                        || (_augment != null && _augment.IsOpen)
                         || (!lobbyShown && _panel != null && _panel.IsOpen);
             bool firstVillage = vid != null && (lobbyShown ? _lobby.CurrentVillageId == vid : screen.Board.VillageId == vid);
             var phase = Decide(boardDone, LobbyQuestLayer.DoneCount(vid) > 0, firstVillage, screen.Gold.Amount, task != null ? task.cost : 0,

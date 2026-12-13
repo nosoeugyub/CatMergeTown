@@ -12,8 +12,8 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// T-002 완료 기준:
-    /// 1) 테스트 데이터 1세트 → 5종 테이블 모든 행 로드, 행 수 = 원본
-    /// 2) orders.req·unlock_gen / augments.target·valid_orders 가 없는 ID 를 가리키면 행 번호와 함께 오류 출력
+    /// 1) 테스트 데이터 1세트 → 4종 테이블 모든 행 로드, 행 수 = 원본
+    /// 2) orders.req·unlock_gen 가 없는 ID 를 가리키면 행 번호와 함께 오류 출력
     /// 3) 설정 데이터 값을 바꾸면 코드 수정 없이 런타임 값이 바뀐다 (보드 크기)
     /// </summary>
     public class DataTableTests
@@ -42,14 +42,14 @@ namespace CatMergeTown.Tests
         }
 
         private GameDatabase LoadTestSet(string items = null, string generators = null, string villages = null,
-            string orders = null, string augments = null)
+            string orders = null)
         {
             return GameDatabase.FromCsv(_config,
                 items ?? ReadTable("items.csv"),
                 generators ?? ReadTable("generators.csv"),
                 villages ?? ReadTable("villages.csv"),
                 orders ?? ReadTable("orders.csv"),
-                augments ?? ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("start_board.csv"));
         }
 
         /// <summary>CSV 의 n번째 줄(1부터)에서 old 를 new 로 바꾼다.</summary>
@@ -72,14 +72,12 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(SourceRowCount(ReadTable("generators.csv")), db.Generators.Count, "generators");
             Assert.AreEqual(SourceRowCount(ReadTable("villages.csv")), db.Villages.Count, "villages");
             Assert.AreEqual(SourceRowCount(ReadTable("orders.csv")), db.Orders.Count, "orders");
-            Assert.AreEqual(SourceRowCount(ReadTable("augments.csv")), db.Augments.Count, "augments");
 
-            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 6×8, 생산기 6, 마을 5 (12-13), 이야기 주문 20 (12-06: 마을당 4 + 랜덤 주문), 증강 45
+            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 6×8, 생산기 6, 마을 6 (12-13), 이야기 주문 24 (12-06: 마을당 4 + 랜덤 주문)
             Assert.AreEqual(48, db.Items.Count);
             Assert.AreEqual(6, db.Generators.Count);
-            Assert.AreEqual(5, db.Villages.Count);
-            Assert.AreEqual(20, db.Orders.Count);
-            Assert.AreEqual(45, db.Augments.Count);
+            Assert.AreEqual(6, db.Villages.Count);
+            Assert.AreEqual(24, db.Orders.Count);
 
             var issues = DataValidator.Validate(db);
             Assert.IsEmpty(issues, string.Join("\n", issues));
@@ -104,22 +102,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("wheat_basket", db.StartBoard.BoardLayout.Single().GenId);
             Assert.AreEqual(new ItemRef("A", 1), db.StartBoard.StartItems.Single().Item);
             Assert.AreEqual(2, db.StartBoard.StartItems.Single().Count);
-            Assert.AreEqual(AugmentTriggerKind.AfterOrder, v1.AugmentThresholds[0].Kind);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, v1.AugmentThresholds[1].Kind);
-            Assert.AreEqual(1, v1.AugmentThresholds[1].Value);
-            Assert.AreEqual(AugmentTriggerKind.SpecialRepair, db.GetVillage("V02").AugmentThresholds[0].Kind); // 12-06: 입장 증강 삭제
-
-            var a1 = db.GetAugment("A1");
-            Assert.AreEqual(20f, a1.Value, "12-06 5단계: 25 → 20");
-            Assert.AreEqual(AugmentBranch.Efficiency, a1.Branch);
-            Assert.IsTrue(a1.AllOrdersValid, "12-06: 증강은 주문 번호가 아니라 체인 기준");
-            Assert.AreEqual(AugmentBranch.Speed, db.GetAugment("A6").Branch);
-            Assert.AreEqual(AugmentBranch.Profit, db.GetAugment("A8").Branch);
-            Assert.IsTrue(db.GetAugment("A8").AllOrdersValid);
-            Assert.AreEqual(8, db.GetVillageAugments("V01").Count);
-            Assert.AreEqual(8, db.GetVillageAugments("V02").Count);
-            Assert.AreEqual(5, db.GetFallbackAugments().Count);
-
             Assert.AreEqual(8, db.GetMaxTier("A"));
             Assert.AreEqual("밀가루", db.Items.First(i => i.ChainId == "A" && i.Tier == 2).Name);
         }
@@ -133,51 +115,29 @@ namespace CatMergeTown.Tests
             orders = ReplaceOnLine(orders, 2, "A:2x1", "Z:9x1");         // V01-1 req → 없는 아이템
             orders = ReplaceOnLine(orders, 4, "A:4x1,15,3,", "A:4x1,15,3,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
 
-            string augments = ReadTable("augments.csv");
-            augments = ReplaceOnLine(augments, 2, "wheat_basket", "no_such_gen"); // A1 target → 없는 생산기
-            augments = ReplaceOnLine(augments, 4, ",*,", ",99,");                 // A3 valid_orders → 없는 주문
-
-            var db = LoadTestSet(orders: orders, augments: augments);
+            var db = LoadTestSet(orders: orders);
             var issues = DataValidator.Validate(db);
 
             AssertIssue(issues, GameDatabase.OrdersTable, 2, "req", "Z:9");
             AssertIssue(issues, GameDatabase.OrdersTable, 4, "unlock_gen", "ghost_gen");
-            AssertIssue(issues, GameDatabase.AugmentsTable, 2, "target", "no_such_gen");
-            AssertIssue(issues, GameDatabase.AugmentsTable, 4, "valid_orders", "99");
 
             // 콘솔 출력에도 행 번호가 나온다.
             LogAssert.ignoreFailingMessages = true;
             LogAssert.Expect(LogType.Error, new Regex(@"orders\.csv 2행 \[req\].*Z:9"));
             LogAssert.Expect(LogType.Error, new Regex(@"orders\.csv 4행 \[unlock_gen\].*ghost_gen"));
-            LogAssert.Expect(LogType.Error, new Regex(@"augments\.csv 2행 \[target\].*no_such_gen"));
-            LogAssert.Expect(LogType.Error, new Regex(@"augments\.csv 4행 \[valid_orders\].*99"));
             int errors = DataValidator.ValidateAndLog(db);
-            Assert.GreaterOrEqual(errors, 4);
-        }
-
-        [Test]
-        public void Validator_ExtraRecipeTargetAndPool_Checked()
-        {
-            string augments = ReadTable("augments.csv");
-            augments = ReplaceOnLine(augments, 3, "tool_box>A", "tool_box>Q"); // A2 → 없는 체인
-            augments = ReplaceOnLine(augments, 10, "B1,V02", "B1,V99");        // B1 pool → 없는 마을
-
-            var issues = DataValidator.Validate(LoadTestSet(augments: augments));
-            AssertIssue(issues, GameDatabase.AugmentsTable, 3, "target", "Q");
-            AssertIssue(issues, GameDatabase.AugmentsTable, 10, "pool", "V99");
+            Assert.GreaterOrEqual(errors, 2);
         }
 
         [Test]
         public void Validator_DuplicateIds_Reported()
         {
             string generators = ReadTable("generators.csv").TrimEnd() + "\ntool_box,B,10,180,공구 상자 2\n";
-            string augments = ReadTable("augments.csv").TrimEnd() + "\nA1,V01,gold_up,*,10,gold_up,*,복제,복제\n";
             string orders = ReadTable("orders.csv").TrimEnd() + "\nV02,4,N08,C:1x1,0,0,0,\n";
 
-            var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders, augments: augments));
+            var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders));
             AssertIssue(issues, GameDatabase.GeneratorsTable, 8, "gen_id", "tool_box");
-            AssertIssue(issues, GameDatabase.AugmentsTable, 47, "aug_id", "A1");
-            AssertIssue(issues, GameDatabase.OrdersTable, 22, "village_id,order_no", "V02-4");
+            AssertIssue(issues, GameDatabase.OrdersTable, 26, "village_id,order_no", "V02-4");
         }
 
         [Test]
@@ -185,7 +145,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
-            Assert.AreEqual(20, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
+            Assert.AreEqual(24, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
         }
 
@@ -247,12 +207,10 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(source, "GameDataSource.asset");
             Assert.IsNotNull(source.config, "GameConfig 연결");
             Assert.IsNotNull(source.items, "items.csv 연결");
-            Assert.IsNotNull(source.augments, "augments.csv 연결");
 
             var db = GameDatabase.Load(source);
             Assert.IsEmpty(DataValidator.Validate(db), "프로젝트 데이터에 오류가 없어야 한다");
             Assert.AreEqual(48, db.Items.Count);
-            Assert.AreEqual(45, db.Augments.Count);
 
             // 에셋 값을 바꾸면 런타임 값이 바뀐다 (저장하지 않고 원래 값으로 되돌림).
             var config = source.config;

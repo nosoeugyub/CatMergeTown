@@ -48,6 +48,7 @@ namespace CatMergeTown.Editor
             ("V03", "Restore/V03_iso", new Vector2(0.75597f, 0.21598f), 0.24975f), // 12-13 (village03_iso.py → join_village_map.py)
             ("V04", "Restore/V04_iso", new Vector2(0.46492f, 0.25568f), 0.28241f), // 12-13 (village04_iso.py → join_village_map.py)
             ("V05", "Restore/V05_iso", new Vector2(0.15706f, 0.40452f), 0.29874f), // 12-13 (village05_iso.py → join_village_map.py)
+            ("V06", "Restore/V06_iso", new Vector2(0.42745f, 0.4205f), 0.26512f), // 12-13 (village06_iso.py → join_village_map.py)
         };
 
         [Serializable] private sealed class IsoLayout { public int[] size; public float[] mapCenter; public float mapWidth; public float charWidthFrac; public IsoObject[] objects; public IsoResident[] residents; }
@@ -339,7 +340,7 @@ namespace CatMergeTown.Editor
         public const string HomesCsvPath = "Assets/CatMergeTown/Data/Tables/homes.csv";
 
         /// <summary>
-        /// 12-04: 섬 홈 과제의 비용·선행 과제·역할을 homes.csv 에서 옮긴다 (스페셜 = role augment, 해금 건물 = role unlock).
+        /// 12-04: 섬 홈 과제의 비용·선행 과제·역할을 homes.csv 에서 옮긴다 (스페셜 = role chest, 해금 건물 = role unlock).
         /// 12-03 의 SpecialTasks 상수를 대신한다. 표에 없는 과제는 그대로 둔다.
         /// </summary>
         public static HomeTable LoadHomeTable()
@@ -350,7 +351,7 @@ namespace CatMergeTown.Editor
 
         public static void ApplyHomeTable(LobbyLayout layout) => ApplyHomeTable(layout, LoadHomeTable());
 
-        /// <summary>homes.csv(비용·증강 건물·해금·선행)를 LobbyLayout.asset 에 다시 넣는다. 배치: -executeMethod CatMergeTown.Editor.CatMergeTownLobbySceneSetup.ApplyHomeTableToAsset</summary>
+        /// <summary>homes.csv(비용·스페셜·해금·선행)를 LobbyLayout.asset 에 다시 넣는다. 배치: -executeMethod CatMergeTown.Editor.CatMergeTownLobbySceneSetup.ApplyHomeTableToAsset</summary>
         [MenuItem("CatMergeTown/Data/Apply homes.csv to LobbyLayout")]
         public static void ApplyHomeTableToAsset()
         {
@@ -373,7 +374,7 @@ namespace CatMergeTown.Editor
                     var row = t != null ? table.Get(home.villageId, t.taskId) : null;
                     if (row == null) continue;
                     t.cost = row.Cost;
-                    t.special = row.Role == HomeTaskRole.Augment;
+                    t.special = row.Role == HomeTaskRole.Chest;
                     t.unlockNext = row.Role == HomeTaskRole.Unlock;
                     t.requires = new List<string>(row.Requires);
                 }

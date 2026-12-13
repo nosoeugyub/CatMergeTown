@@ -111,7 +111,7 @@ namespace CatMergeTown.Data
     /// <summary>
     /// 레벨 부가 테이블 3종(missions·bubbles·temp_generators, 12-03) — 등장 타이밍을 레벨 단위로 정한다.
     /// 아직 보드 동작은 없고, 데이터와 레벨 규칙 검증만 있다 (기획서 §레벨 부가 요소).
-    /// 레벨 규칙: 모두 마을 필수 주문이 minOrdersAfterLastAugment(2) 개 이상 남은 시점까지만 새로 등장하고,
+    /// 레벨 규칙: 모두 마을 필수 주문이 2개 이상 남은 시점까지만 새로 등장하고,
     /// 대상 체인은 그 시점에 이미 만들 수 있어야 한다 (board_layout 또는 그 주문까지의 unlock_gen).
     /// </summary>
     public sealed class LevelExtras

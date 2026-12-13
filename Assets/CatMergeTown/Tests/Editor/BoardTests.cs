@@ -34,7 +34,7 @@ namespace CatMergeTown.Tests
 
         private GameDatabase Load(string startBoard = null) =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), startBoard ?? ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), startBoard ?? ReadTable("start_board.csv"));
 
         private BoardModel StartVillage1(out List<DataIssue> issues)
         {

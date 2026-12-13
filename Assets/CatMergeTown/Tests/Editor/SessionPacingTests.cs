@@ -19,7 +19,7 @@ namespace CatMergeTown.Tests
     /// </summary>
     public class SessionPacingTests
     {
-        private static readonly string[] Drafts = { "V06", "V07", "V08", "V09", "V10" };
+        private static readonly string[] Drafts = { "V07", "V08", "V09", "V10" };
         private const int Seeds = 3;
         private GameConfig _config;
         private TimeScaleConfig _time;
@@ -48,7 +48,7 @@ namespace CatMergeTown.Tests
             _config = Object.Instantiate(shipped);
             _time = ScriptableObject.CreateInstance<TimeScaleConfig>();
             _db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
-                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+                Merged("orders.csv"), Table("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, Merged("homes.csv"));
             _db.NpcOrders = NpcOrderTable.FromCsv(_db, Merged("npc_pool.csv"), Merged("npc_lines.csv"));
             _db.Recipes = RecipeTable.FromCsv(_db, Merged("recipes.csv"));
@@ -159,7 +159,7 @@ namespace CatMergeTown.Tests
             var md = new System.Text.StringBuilder();
             md.AppendLine("# 접속 세션 시나리오 — 소프트 런칭 10마을은 며칠인가 (12-10)");
             md.AppendLine();
-            md.AppendLine($"봇이 한 번 앉아서 정한 분만큼 하고 나간다. 에너지가 0 이면 기다리지 않고 바로 나간다. 다시 들어오기까지 4시간 (에너지·쿨타임이 다 찬다). 증강·광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균. 실제 표 + Drafts V03~V10.");
+            md.AppendLine($"봇이 한 번 앉아서 정한 분만큼 하고 나간다. 에너지가 0 이면 기다리지 않고 바로 나간다. 다시 들어오기까지 4시간 (에너지·쿨타임이 다 찬다). 광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균. 실제 표 + Drafts V03~V10.");
             md.AppendLine();
 
             foreach (var sc in scenarios)

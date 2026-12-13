@@ -29,7 +29,7 @@
 | 폴더 | 원본 배율 | PPU | Mesh Type | Filter | Mipmap | 압축 | 최대 크기 |
 |---|---|---|---|---|---|---|---|
 | `Art/UI` | @2x (화면 크기의 2배로 그림) | **200** | **Full Rect** | Bilinear | 끔 | High Quality | 2048 |
-| `Art/Items` · `Art/Augments` | 512 정사각 | **100** | Tight | Bilinear | **켬** | High | 2048 |
+| `Art/Items` | 512 정사각 | **100** | Tight | Bilinear | **켬** | High | 2048 |
 | `Art/Characters` | 512 정사각 | 100 | Tight | Bilinear | **켬** | High | 2048 |
 | `Art/Effects` | 256 정사각 | 100 | Tight | Bilinear | 끔 | High | 2048 |
 | `Art/Effects/fx_water_flow.png` (바다 물결 타일, 12-11) | 512 정사각, 이음새 없음 | 100 | **Full Rect** | Bilinear | 끔 | High | 2048 · Wrap **Repeat** (UV 를 흘려 반복) |
@@ -38,7 +38,7 @@
 | `Art/Lobby/lobby_world.jpg` (섬 지도) | 8192 정사각 | 200 | Tight | Bilinear | 끔 | 기본 | **8192**(화면 너비 약 10배로 확대해 보므로 줄이면 깨짐) |
 | `Art/Loading` (시작 화면) | 1080 x 2400 | 100 | Tight | Bilinear | 끔 | 기본 | **4096** |
 
-화질 (12-02): 화면에서 원본의 1/3~1/5 로 작게 그리는 그림(아이템·증강·캐릭터·`Art/Restore`)은 **밉맵을 켠다** (Kaiser, bias -0.6). 끄면 테두리가 지글거린다.
+화질 (12-02): 화면에서 원본의 1/3~1/5 로 작게 그리는 그림(아이템·캐릭터·`Art/Restore`)은 **밉맵을 켠다** (Kaiser, bias -0.6). 끄면 테두리가 지글거린다.
 압축은 섬 지도(`lobby_world.jpg`, 용량 때문에 기본)만 빼고 모두 High Quality. 왼쪽에 아이콘이 있는 HUD 막대는 `SliceFitHeight` 를 붙인다.
 
 공통 설정: Texture Type Sprite (2D and UI), Sprite Mode Single, Alpha Is Transparency 켬, 피벗 Center (0.5, 0.5), Wrap Clamp.
@@ -53,18 +53,16 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 |---|---|---|---|---|---|
 | 버튼 | `ui_btn_primary` · `ui_btn_secondary` · `ui_btn_disabled` | 256 x 128 | **56, 56, 56, 48** | **Sliced** | 글자칸을 그림에 넣지 않는다(글자는 TMP). 아래 두께 16px는 B 안에 있다. 최소 화면 높이 64 |
 | 닫기 버튼 | `ui_btn_close` | 128 x 128 | 0 | Simple + **Preserve Aspect** | 원형 단독 아이콘. 화면 크기 64~80 |
-| 패널 | `ui_panel` | 256 x 256 | **64, 64, 64, 64** | **Sliced** | 대화 상자·튜토리얼 상자·증강 화면 바탕 |
+| 패널 | `ui_panel` | 256 x 256 | **64, 64, 64, 64** | **Sliced** | 대화 상자·튜토리얼 상자 바탕 |
 | 팝업 | `ui_popup` | 256 x 256 | **64, 64, 64, 96** | **Sliced** | 위쪽 분홍 머리띠는 T(96) 안에 있다. 가로로만 늘어난다 |
 | 카드(주문) | `ui_order_card` | 256 x 192 | **56, 56, 56, 56** | **Sliced** | 안의 칸·버튼은 그림에 넣지 않는다(코드가 ui_slot·버튼을 얹음) |
-| 슬롯 | `ui_slot` | 160 x 160 | **48, 48, 48, 48** | **Sliced** | 주문 재료 칸·증강 슬롯 |
+| 슬롯 | `ui_slot` | 160 x 160 | **48, 48, 48, 48** | **Sliced** | 주문 재료 칸 |
 | HUD 바 | `ui_hud_gold` · `ui_hud_energy` · `ui_hud_restore` | 320 x 96 | **104, 40, 48, 40** | **Sliced** | 왼쪽 원형 아이콘은 L(104) 안에 있다. 채움 막대는 그림에 넣지 않는다(값은 글자) |
 | 배지 | `ui_badge_timer` | 128 x 128 | 0 | Simple + **Preserve Aspect** | |
 | 보드 칸 배지 (12-11) | `ui_badge_lock` · `ui_badge_hammer` · `ui_badge_puzzle` | 256 x 256 | 0 | Simple + **Preserve Aspect** | 코드가 Addressables 라벨 badge 로 불러옴, 없으면 코드 그림 |
 | 복구 말풍선 (12-11) | `ui_bubble_task` | 192 x 160 | **48, 48, 48, 48** | **Sliced** | 꼬리 없는 몸통. 꼬리는 `ui_bubble_task_tail` (64 x 48, Simple) 을 따로 붙인다 |
 | 편지지 (12-11) | `ui_letter` | 256 x 256 | **64, 64, 64, 64** | **Sliced** | 빈 종이 (글자는 TMP). 도장은 `ui_letter_seal` (96 x 96, Simple) 따로 |
-| 증강 카드 틀 | `card_효율` · `card_속도` · `card_수익` | 336 x 480 (7:10) | 0 | Simple + **Preserve Aspect** | 고리 장식이 가운데에 있어 9-slice를 쓰지 않는다. 비율 고정 |
 | 아이템·생산기 아이콘 | `item_*` · `gen_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |
-| 증강 아이콘 | `aug_*` | 512 x 512 | 0 | Simple + **Preserve Aspect** | §4 |
 | 보드 배경 | `bg_board_village01` (모든 마을 같은 배경) | 1080 x 2400 | 0 | Simple, 화면 꽉 채움(Envelope) | §5 |
 
 **9-slice 그리기 규칙** (새 틀을 만들 때)
@@ -82,7 +80,7 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 | 정렬 | 가운데 (가로·세로) |
 | 그림자 | 그림 안에 넣지 않는다 (필요하면 UI에서 따로) |
 | 외곽선 | 원본 기준 6~8px, 색 `#a2867c` |
-| 화면 크기 단계 | 보드 칸 **128**(칸 140 − 안쪽 여백) · 주문 재료 **72** · 증강 카드 **160** · 인벤토리 **96** |
+| 화면 크기 단계 | 보드 칸 **128**(칸 140 − 안쪽 여백) · 주문 재료 **72** · 인벤토리 **96** |
 
 같은 패딩이면 보드 칸 안에서 아이콘 크기가 들쭉날쭉하지 않다. 긴 변 기준이라 납작한 그림(판자 등)은 세로가 작게 보이는데, 이건 의도한 것이다.
 
@@ -131,12 +129,6 @@ Border는 Unity Sprite Editor 순서(L, B, R, T)이고 단위는 **원본 px**�
 
 ### Art/Items — 36개 모두 **다시 내보내기** (T-071에서 완료)
 512 캔버스는 맞았지만 그림 긴 변이 313~420px로 제각각이었다(예: `item_D7_텐트` 313, `item_A3_반죽` 334, `gen_B_공구상자` 420). 모두 긴 변 416px, 가운데 정렬로 맞췄다.
-
-### Art/Augments — 12개
-| 파일 | 조치 |
-|---|---|
-| aug_* 9개 | **다시 내보내기** (T-071 완료). 긴 변 416px |
-| card_효율 / 속도 / 수익 | **다시 내보내기** (T-071 완료). 바깥 여백을 자르고 336x480 |
 
 ### 그 밖의 폴더 (이번 버전은 건드리지 않음)
 | 폴더 | 분류 |

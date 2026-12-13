@@ -1,4 +1,3 @@
-using CatMergeTown.Augments;
 using CatMergeTown.Hud;
 using CatMergeTown.Tutorial;
 using UnityEditor;
@@ -11,7 +10,7 @@ namespace CatMergeTown.Editor
     /// <summary>
     /// 마을 1 튜토리얼·입장 안내 (T-025) 를 메인 씬에 넣고, 문구 에셋(TutorialScript)을 만든다.
     /// 메뉴: CatMergeTown/Setup/Add Tutorial To Main Scene
-    /// - 캔버스 바로 아래 전체 화면 오브젝트 TutorialGuide(TutorialGuideView). 보드 화면(SafeAreaRoot) 위, 증강 화면 아래에 둔다.
+    /// - 캔버스 바로 아래 전체 화면 오브젝트 TutorialGuide(TutorialGuideView). 보드 화면(SafeAreaRoot) 바로 위에 둔다.
     /// - TutorialScript: 레벨 §5 문구 기본값 + 안내 상자 그림(ui_panel).
     /// 에디터를 열 때 한 번 자동으로 확인한다 (오프닝 셋업 다음).
     /// </summary>
@@ -92,7 +91,6 @@ namespace CatMergeTown.Editor
                 AssetDatabase.CreateAsset(asset, ScriptPath);
                 reset = true;
             }
-            if (reset || asset.entryHints == null || asset.entryHints.Count == 0) asset.entryHints = TutorialScript.DefaultEntryHints();
             if (reset || asset.boxSprite == null) asset.boxSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PanelSpritePath);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
@@ -103,11 +101,9 @@ namespace CatMergeTown.Editor
         public static TutorialGuideView AddToScene(Scene scene, TutorialScript script)
         {
             BoardScreenController screen = null;
-            AugmentSelectionView augment = null;
             foreach (var go in scene.GetRootGameObjects())
             {
                 if (screen == null) screen = go.GetComponentInChildren<BoardScreenController>(true);
-                if (augment == null) augment = go.GetComponentInChildren<AugmentSelectionView>(true);
             }
             if (screen == null)
             {
@@ -131,21 +127,11 @@ namespace CatMergeTown.Editor
             var view = obj.GetComponent<TutorialGuideView>();
             if (view == null) view = obj.AddComponent<TutorialGuideView>();
             view.Controller = screen;
-            view.AugmentView = augment;
             view.Script = script;
             EditorUtility.SetDirty(view);
 
-            // 보드 화면 위, 증강 화면 아래 (증강 화면이 열리면 안내는 숨는다).
-            if (augment != null && augment.transform.parent == canvas)
-            {
-                int augIndex = augment.transform.GetSiblingIndex();
-                int myIndex = rt.GetSiblingIndex();
-                rt.SetSiblingIndex(myIndex < augIndex ? augIndex - 1 : augIndex);
-            }
-            else if (safeRoot.parent == canvas)
-            {
-                rt.SetSiblingIndex(safeRoot.GetSiblingIndex() + 1);
-            }
+            // 보드 화면 바로 위
+            if (safeRoot.parent == canvas) rt.SetSiblingIndex(safeRoot.GetSiblingIndex() + 1);
             return view;
         }
     }

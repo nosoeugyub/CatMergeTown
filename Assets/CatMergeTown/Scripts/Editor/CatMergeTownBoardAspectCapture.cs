@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
 using CatMergeTown.Hud;
@@ -24,7 +23,7 @@ namespace CatMergeTown.Editor
     /// 배치 실행: Unity.exe -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownBoardAspectCapture.RunBatch
     ///   (-nographics 없이. 끝나면 스스로 종료한다)
     ///
-    /// 방법: 메인 씬을 플레이 → 보드 화면을 가리는 화면(타이틀·로비·오프닝·튜토리얼·증강·마을 완료)을 끈다 →
+    /// 방법: 메인 씬을 플레이 → 보드 화면을 가리는 화면(타이틀·로비·오프닝·튜토리얼·마을 완료)을 끈다 →
     ///   해상도마다 RenderTexture 카메라로 모든 Overlay 캔버스를 Screen Space - Camera 로 바꿔 Game 뷰와 같은 배치로 그린다.
     ///   SafeAreaFitter 는 끄고 안전 영역 = 화면 전체로 맞춘다 (Game 뷰 해상도 변경과 같은 결과).
     /// 결과: Assets/CatMergeTown/QA/Screenshots/T-048_board_{W}x{H}.png
@@ -181,7 +180,6 @@ namespace CatMergeTown.Editor
             HideAll<LobbyScreenView>();
             HideAll<OpeningView>();
             HideAll<TutorialGuideView>();
-            HideAll<AugmentSelectionView>();
             HideAll<VillageCompleteScreenView>();
 
             var board = UnityEngine.Object.FindObjectOfType<BoardView>(true);
@@ -242,6 +240,16 @@ namespace CatMergeTown.Editor
                 if (popups != null) popups.OpenEnergyShortage();
             }
 
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_POPUP") == "daily") // 출석 창: 3일째를 받을 차례
+            {
+                var popups = UnityEngine.Object.FindObjectOfType<CatMergeTown.Ads.AdPopupController>(true);
+                var store = new CatMergeTown.Economy.MemoryDailyRewardStore();
+                store.Save(new CatMergeTown.Economy.DailyRewardState { nextDay = 2, lastClaimDate = "2000-01-01", totalClaims = 2 });
+                var daily = popups.GetComponent<CatMergeTown.Economy.DailyRewardView>();
+                if (daily == null) daily = popups.gameObject.AddComponent<CatMergeTown.Economy.DailyRewardView>();
+                daily.Service = new CatMergeTown.Economy.DailyRewardService(() => DateTime.Now, store);
+                daily.Open();
+            }
             if (Environment.GetEnvironmentVariable("CMT_CAPTURE_POPUP") == "shop")
             {
                 var shop = UnityEngine.Object.FindObjectOfType<CatMergeTown.Economy.ShopView>(true);
@@ -300,7 +308,6 @@ namespace CatMergeTown.Editor
             HideAll<TitleScreenView>();
             HideAll<OpeningView>();
             HideAll<TutorialGuideView>();
-            HideAll<AugmentSelectionView>();
             HideAll<VillageCompleteScreenView>();
             var lobby = UnityEngine.Object.FindObjectOfType<LobbyScreenView>(true);
             if (lobby == null) throw new InvalidOperationException("LobbyScreenView 가 씬에 없다");

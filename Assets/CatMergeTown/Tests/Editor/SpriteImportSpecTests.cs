@@ -21,7 +21,6 @@ namespace CatMergeTown.Tests
         {
             ("UI", 200f, SpriteMeshType.FullRect, 2048),
             ("Items", 100f, SpriteMeshType.Tight, 2048),
-            ("Augments", 100f, SpriteMeshType.Tight, 2048),
             ("Backgrounds", 100f, SpriteMeshType.Tight, 4096),
         };
 
@@ -33,17 +32,11 @@ namespace CatMergeTown.Tests
             "UI/ui_hud_gold", "UI/ui_hud_energy", "UI/ui_hud_restore",
         };
 
-        // 규격표 §3 — 정사각 아이콘이 아닌, 비율 고정 카드 틀 (336x480)
-        private static readonly string[] NonSquareInIconFolders =
-        {
-            "Augments/card_효율", "Augments/card_속도", "Augments/card_수익",
-        };
-
         // 규격표 §3 — UI 폴더의 단독 아이콘 (128x128)
         private static readonly string[] UiSingleIcons = { "UI/ui_btn_close", "UI/ui_badge_timer" };
 
         // 규격표 §6 — 새 파일의 아이콘 접두사 (앞으로 들어올 파일도 잡는다)
-        private static readonly string[] IconPrefixes = { "icon_", "item_", "ui_icon_", "gen_", "aug_" };
+        private static readonly string[] IconPrefixes = { "icon_", "item_", "ui_icon_", "gen_" };
 
         private static string[] PngsIn(string folder) =>
             Directory.GetFiles(Art + folder, "*.png").Select(f => f.Replace('\\', '/')).OrderBy(f => f).ToArray();
@@ -77,7 +70,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void UiItemsAugmentsBackgrounds_AreSprite_WithSpecPpu()
+        public void UiItemsBackgrounds_AreSprite_WithSpecPpu()
         {
             int n = 0;
             foreach (var (folder, ppu, mesh, _) in FolderSpec)
@@ -90,7 +83,7 @@ namespace CatMergeTown.Tests
                     Assert.AreEqual(ppu, ti.spritePixelsPerUnit, path + " PPU");
                     var st = Settings(ti);
                     Assert.AreEqual(mesh, st.spriteMeshType, path + " Mesh Type");
-                    Assert.AreEqual(folder == "Items" || folder == "Augments", st.mipmapEnabled, path + " Mipmap (작게 줄여 그리는 아이콘만 켬)");
+                    Assert.AreEqual(folder == "Items", st.mipmapEnabled, path + " Mipmap (작게 줄여 그리는 아이콘만 켬)");
                     Assert.AreEqual(FilterMode.Bilinear, st.filterMode, path + " Filter");
                     var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                     Assert.IsNotNull(s, path + " 스프라이트로 불러오지 못했다");
@@ -98,7 +91,7 @@ namespace CatMergeTown.Tests
                     n++;
                 }
             }
-            Assert.Greater(n, 60, "검사한 파일 수 (UI 12 + Items 36 + Augments 12 + Backgrounds 2)");
+            Assert.Greater(n, 60, "검사한 파일 수 (UI 12 + Items 48 + Backgrounds 2)");
         }
 
         [Test]
@@ -133,7 +126,6 @@ namespace CatMergeTown.Tests
         {
             var icons = new HashSet<string>();
             icons.UnionWith(PngsIn("Items"));
-            icons.UnionWith(PngsIn("Augments").Where(p => !NonSquareInIconFolders.Any(c => p == Art + c + ".png")));
             icons.UnionWith(UiSingleIcons.Select(f => Art + f + ".png"));
             icons.UnionWith(SpriteImportPolicy.AllTexturePaths()
                 .Where(p => IconPrefixes.Any(pre => Path.GetFileName(p).StartsWith(pre, System.StringComparison.Ordinal))));

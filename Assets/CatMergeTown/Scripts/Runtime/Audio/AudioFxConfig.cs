@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CatMergeTown.Audio
 {
-    /// <summary>효과음을 내는 이벤트 (콘텐츠 §4 SFX: 머지, 생산, 납품, 복구 단계, 증강 선택, 버튼).</summary>
+    /// <summary>효과음을 내는 이벤트 (콘텐츠 §4 SFX: 머지, 생산, 납품, 복구 단계, 버튼).</summary>
     public enum SfxEvent
     {
         Button = 0,
@@ -13,7 +13,6 @@ namespace CatMergeTown.Audio
         Produce = 2,
         Deliver = 3,
         RestoreStage = 4,
-        AugmentSelect = 5,
     }
 
     /// <summary>배경음 (콘텐츠 §4 BGM: 로비, 마을 공용). None = 지금 곡 유지.</summary>
@@ -94,7 +93,7 @@ namespace CatMergeTown.Audio
         [Header("효과음 (SFX)")]
         public List<SfxEntry> sfx = new List<SfxEntry>();
 
-        [Tooltip("같은 프레임에 다른 효과음(납품·증강 선택 등)이 나면 버튼 효과음은 생략한다 (탭 1회 = 효과음 1회)")]
+        [Tooltip("같은 프레임에 다른 효과음(납품·머지 등)이 나면 버튼 효과음은 생략한다 (탭 1회 = 효과음 1회)")]
         public bool buttonSfxYieldsToEventSfx = true;
 
         [Tooltip("새로 생긴 버튼에 효과음을 붙이려고 화면을 다시 훑는 간격 (초)")]

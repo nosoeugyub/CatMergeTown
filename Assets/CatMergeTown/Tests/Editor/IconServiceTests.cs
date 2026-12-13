@@ -147,7 +147,7 @@ namespace CatMergeTown.Tests
         public void UiCode_HasNoHardcodedIconPaths()
         {
             var root = Path.Combine(Application.dataPath, "CatMergeTown", "Scripts", "Runtime");
-            var uiDirs = new[] { "Board", "Hud", "Inventory", "Augments" };
+            var uiDirs = new[] { "Board", "Hud", "Inventory" };
             var forbidden = new Regex(@"Art/Items|Resources\.Load<Sprite>|""(item|gen)_[A-Z]|\.png""");
             var hits = new List<string>();
             foreach (var dir in uiDirs)

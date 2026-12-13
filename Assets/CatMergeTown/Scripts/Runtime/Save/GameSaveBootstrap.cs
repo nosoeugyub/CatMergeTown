@@ -16,9 +16,9 @@ namespace CatMergeTown.Save
     /// 앱 시작 시 기기 저장본을 읽어 화면에 연결하고(복원), 상태가 바뀌면 저장한다 (T-019, 메커닉 §저장).
     /// 다른 컴포넌트의 Start 보다 먼저 실행돼(DefaultExecutionOrder) BoardView 가 새 마을을 만들기 전에 보드를 연결한다.
     ///
-    /// 연결하는 것: 에너지·생산기·증강·주문·마을 진행·광고 일일 횟수 저장소, 골드 지갑, 보드 칸, 마을 인벤토리.
+    /// 연결하는 것: 에너지·생산기·주문·마을 진행·광고 일일 횟수 저장소, 골드 지갑, 보드 칸, 마을 인벤토리.
     /// 저장 시점: 상태가 바뀐 프레임의 끝(LateUpdate)에 한 번 파일에 쓴다 + 앱 일시정지·종료 때.
-    ///   → 생산·머지·납품·증강 선택·리롤·광고 보상·마을 완료가 모두 그 프레임 안에서 저장된다.
+    ///   → 생산·머지·납품·광고 보상·마을 완료가 모두 그 프레임 안에서 저장된다.
     /// 시작 위치: SaveStartup.Prepare 규칙. 로비 화면이 아직 없어서 LobbyRequested 를 받는 쪽이 없으면
     ///   (startNextVillageWithoutLobby) 다음 마을을 바로 시작한다.
     /// </summary>
@@ -135,7 +135,6 @@ namespace CatMergeTown.Save
             {
                 screen.Energy = Energy;
                 screen.VillageProgress = Progress;
-                screen.AugmentStore = save.AugmentStore;
                 screen.OrderStore = save.OrderStore;
                 screen.GeneratorStore = save.GeneratorStore;
                 screen.TutorialStore = save.TutorialStore;
@@ -293,12 +292,7 @@ namespace CatMergeTown.Save
         {
             if (!IsBooted || !Progress.CanEnter(villageId)) return false;
             // T-089 (로비 → 마을): 지금 열려 있는 마을이면 보드를 그대로 둔다 (로비만 닫으면 됨)
-            if (board.Model != null && board.VillageId == villageId)
-            {
-                // 12-06: 섬 홈에서 증강 건물을 고치고 돌아왔으면 그 증강 3택1 을 연다
-                if (screen != null && screen.AugmentTriggers != null) screen.AugmentTriggers.CatchUpSpecialRepairs();
-                return true;
-            }
+            if (board.Model != null && board.VillageId == villageId) return true;
             OpenBoard(villageId);
             return true;
         }

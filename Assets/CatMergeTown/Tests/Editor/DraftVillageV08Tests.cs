@@ -19,7 +19,7 @@ namespace CatMergeTown.Tests
     public class DraftVillageV08Tests
     {
         private const string Village = "V08";
-        private static readonly string[] Drafts = { "V06", "V07", "V08" };
+        private static readonly string[] Drafts = { "V07", "V08" };
         private const int Seeds = 5;
         private GameConfig _config;
         private TimeScaleConfig _time;
@@ -55,7 +55,7 @@ namespace CatMergeTown.Tests
             _config = Object.Instantiate(shipped);
             _time = ScriptableObject.CreateInstance<TimeScaleConfig>();
             _db = GameDatabase.FromCsv(_config, Merged("items.csv"), Merged("generators.csv"), Merged("villages.csv"),
-                Merged("orders.csv"), Merged("augments.csv"), Table("start_board.csv"));
+                Merged("orders.csv"), Table("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, Merged("homes.csv"));
             _db.NpcOrders = NpcOrderTable.FromCsv(_db, Merged("npc_pool.csv"), Merged("npc_lines.csv"));
             _db.Recipes = RecipeTable.FromCsv(_db, Merged("recipes.csv"));
@@ -101,7 +101,7 @@ namespace CatMergeTown.Tests
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
             Assert.AreEqual(226, unlock.Cost, "12-13 마을 골드 크기(gold_pct)로 다시 맞춘 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
-            Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
+            Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Chest), "스페셜 건물 2개");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
             Assert.IsTrue(extras.Missions.Any(m => m.VillageId == Village && m.Goal == MissionGoal.Make && m.Target.StartsWith("R:")), "미션 '첫 조합 만들기'");
 

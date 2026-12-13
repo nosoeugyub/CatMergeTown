@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using CatMergeTown.Ads;
 using CatMergeTown.Audio;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -33,7 +32,6 @@ namespace CatMergeTown.Tests
     /// T-052 완료 기준: 글자 넘침 수정.
     ///   - 각 텍스트 칸에 그 칸에 들어갈 수 있는 가장 긴 데이터 문구(실제로는 그 칸에 들어갈 수 있는 문구 전부)를 넣으면
     ///     TMP isTextOverflowing 이 false 이고, 글자 영역(textBounds)이 칸 밖으로 나가지 않는다.
-    ///   - 증강 카드 21종 이름·효과 문구가 카드 칸에 모두 들어간다.
     ///   - 자동 크기로 줄어든 글자가 정한 최소 크기(칸 최소, TextFitConfig.readableMinSize)보다 작지 않다.
     /// 화면은 T-049 레이아웃 테스트와 같은 LayoutStage(16:9 ~ 20:9, 노치·홈 바 안전 영역)에 실제로 만들어 본다.
     /// 세로가 가장 짧은 16:9 가 가장 빡빡하다. 문구는 데이터 테이블·대본 에셋·씬 설정에서 읽는다.
@@ -79,7 +77,7 @@ namespace CatMergeTown.Tests
         private static GameDatabase LoadDb(GameConfig config)
         {
             var db = GameDatabase.FromCsv(config, Table("items.csv"), Table("generators.csv"), Table("villages.csv"), Table("orders.csv"),
-                Table("augments.csv"), Table("start_board.csv"));
+                Table("start_board.csv"));
             CollectionAssert.IsEmpty(db.LoadIssues, string.Join("\n", db.LoadIssues));
             return db;
         }
@@ -126,7 +124,7 @@ namespace CatMergeTown.Tests
                 if (!p.gameObject.activeSelf) p.gameObject.SetActive(true);
         }
 
-        /// <summary>AspectRatioFitter(증강 카드 틀 등)를 지금 부모 크기로 다시 맞춘다 (에디터 테스트에는 프레임 갱신이 없다).</summary>
+        /// <summary>AspectRatioFitter를 지금 부모 크기로 다시 맞춘다 (에디터 테스트에는 프레임 갱신이 없다).</summary>
         private static void RefreshFitters(Transform root)
         {
             foreach (var f in root.GetComponentsInChildren<AspectRatioFitter>(false))
@@ -233,7 +231,7 @@ namespace CatMergeTown.Tests
                 if (r.max > 0f) Assert.LessOrEqual(r.min, r.max, $"{r.slot}: 최소 > 최대");
             }
             // 굵은 글씨 칸은 안쪽 여백이 있어야 글자 그림이 칸 밖으로 삐져나오지 않는다
-            foreach (var bold in new[] { TextSlots.AugmentCardName, TextSlots.OrderNpcName, TextSlots.OrderReward })
+            foreach (var bold in new[] { TextSlots.OrderNpcName, TextSlots.OrderReward })
             {
                 Assert.IsTrue(config.TryGetRule(bold, out var rule));
                 Assert.Greater(rule.padding, 0f, $"{bold}: 굵은 글씨 칸 안쪽 여백");
@@ -288,90 +286,6 @@ namespace CatMergeTown.Tests
             Assert.IsEmpty(hits, "자동 크기 최소값은 CmtText.Fit(칸 이름) + TextFitConfig 로:\n" + string.Join("\n", hits));
         }
 
-        // ───────── 증강 선택 (카드 21종) ─────────
-
-        private AugmentSelectionView OpenEntryAugment(RectTransform root, GameConfig config, GameDatabase db, string village)
-        {
-            var board = new BoardModel(config.BoardSize);
-            double now = 1_800_000_000d;
-            var energy = new EnergyService(config, () => now, new MemoryEnergyStateStore());
-            var augments = new AugmentService(db, village, new MemoryAugmentStateStore());
-            var orders = new OrderService(db, village, board, energy, new GoldWallet())
-            {
-                RewardModifiers = augments,
-                RequirementModifiers = augments,
-                ReturnModifiers = augments,
-            };
-            orders.StartVillage();
-            var triggers = new AugmentTriggerService(db, orders, augments);
-            var view = root.gameObject.AddComponent<AugmentSelectionView>();
-            view.Bind(db, orders, augments, triggers, new SeededRandom(7));
-            triggers.RequestOpened += view.HandleRequest;
-            // 12-06: 입장 증강 삭제 → 마을 2 증강 화면은 증강 건물(재봉소) 1개를 고친 상태로 연다
-            var prevCounter = AugmentTriggerService.SpecialRepairCounter;
-            AugmentTriggerService.SpecialRepairCounter = _ => 1;
-            triggers.EnterVillage();
-            AugmentTriggerService.SpecialRepairCounter = prevCounter;
-            Assert.IsTrue(view.IsOpen, "입장 증강 화면이 열린다");
-            return view;
-        }
-
-        [TestCaseSource(nameof(Ratios))]
-        public void AugmentCards_All45NamesAndEffects_FitCard(LayoutRatio ratio)
-        {
-            var s = Stage(ratio);
-            var config = NewConfig();
-            var db = LoadDb(config);
-            Assert.AreEqual(45, db.Augments.Count, "증강 45종 (마을 전용 40 + 대체 5)");
-
-            var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
-            var view = OpenEntryAugment(root, config, db, "V02");
-            // 12-06: 입장 미리보기 삭제 — 안내 문구를 켠 상태가 카드가 가장 작은 경우
-            // 안내 문구까지 켜면 카드 칸이 가장 작아진다 (T-025 입장 안내·첫 증강 안내)
-            var script = ShippedTutorialScript(_cleanup);
-            var guides = new List<string> { script.GetEntryHint("V02"), script.FormatAugmentIntro(config.rerollPerVillage) };
-            view.SetGuide(guides.Where(g => !string.IsNullOrEmpty(g)).OrderByDescending(g => g.Length).First());
-            RefreshFitters(root);
-
-            var problems = new List<string>();
-            var cards = view.CardViews.Where(c => c.Root.gameObject.activeSelf).ToList();
-            Assert.AreEqual(3, cards.Count, "카드 3장");
-            var genNames = db.Generators.Select(g => g.Name).ToList();
-            foreach (var card in cards)
-            {
-                string label = $"증강 카드 {card.Root.name}";
-                foreach (var aug in db.Augments)
-                {
-                    CheckText(card.Name, aug.Name, $"{label} 이름 ({aug.AugId})", problems);
-                    CheckText(card.Desc, aug.Desc, $"{label} 효과 ({aug.AugId})", problems);
-                    CheckText(card.Orders, AugmentScreenModel.FormatOrders(aug.AllOrdersValid, aug.ValidOrders), $"{label} 주문 ({aug.AugId})", problems);
-                }
-                CheckSamples(card.LockNote, genNames.Select(g => $"{g} 해금 후 적용"), $"{label} 해금 안내", problems);
-            }
-
-            // 안내 문구 칸
-            CheckSamples(view.GuideText, guides, "증강 안내 문구", problems);
-
-            // 입장 미리보기: 생산기 이름·잠김 문구, 대표 주문
-            foreach (var (_, name, lockText) in view.PreviewGeneratorViews)
-            {
-                CheckSamples(name, genNames, "미리보기 생산기 이름", problems);
-                int maxOrder = db.Orders.Max(o => o.OrderNo);
-                CheckSamples(lockText, Enumerable.Range(1, maxOrder).Select(n => $"잠김 · 주문 {n} 후 해금"), "미리보기 잠김 문구", problems);
-            }
-            var orderTexts = db.Villages.SelectMany(v => db.GetOrders(v.VillageId))
-                .Select(o => $"주문 {o.OrderNo}\n{AugmentScreenModel.FormatItems(db, o.Req)}").ToList();
-            foreach (var t in view.PreviewOrderViews) CheckSamples(t, orderTexts, "미리보기 대표 주문", problems);
-
-            // 획득 연출 "{이름}\n획득!"
-            var fxName = FindText(view.AcquireFx, "Name");
-            CheckSamples(fxName, db.Augments.Select(a => $"{a.Name}\n획득!"), "증강 획득 연출", problems);
-            fxName.transform.parent.gameObject.SetActive(false);
-
-            CheckWholeScreen(root, "증강 선택", problems);
-            AssertNoProblems(ratio, "증강 선택", problems);
-        }
-
         // ───────── 주문 카드 ─────────
 
         [TestCaseSource(nameof(Ratios))]
@@ -400,12 +314,11 @@ namespace CatMergeTown.Tests
             view.Bind(orders, board, db, dialogues.GetDisplayName);
             Assert.Greater(view.Cards.Count, 0, "주문 카드");
 
-            // 보상: 골드 증강 상한(capGoldUpPct)까지 오른 골드 + 에너지
-            float goldCap = 1f + config.capGoldUpPct / 100f;
+            // 보상: 골드 2배까지 여유 있게 (마을이 오르면 골드도 오른다) + 에너지
             var rewards = db.Orders.SelectMany(o => new[]
             {
                 HudFormat.OrderReward(o.Gold, o.Energy),
-                HudFormat.OrderReward(Mathf.CeilToInt(o.Gold * goldCap), o.Energy),
+                HudFormat.OrderReward(o.Gold * 2, o.Energy),
             }).ToList();
             int maxReq = db.Orders.SelectMany(o => o.Req).Max(r => r.Count);
             var counts = Enumerable.Range(0, maxReq + 1).Select(n => HudFormat.ReqCount(n, maxReq)).ToList();
@@ -432,7 +345,7 @@ namespace CatMergeTown.Tests
         {
             var s = Stage(ratio);
             var dialogues = LoadDialogues();
-            Assert.AreEqual(20, dialogues.Dialogues.Count, "이야기 주문 대사 20줄 (12-06: 마을마다 4개)");
+            Assert.AreEqual(24, dialogues.Dialogues.Count, "이야기 주문 대사 24줄 (12-06: 마을마다 4개)");
 
             var root = s.AddScreenRoot("Dialogue");
             var view = root.gameObject.AddComponent<NpcDialogueView>();
@@ -671,7 +584,7 @@ namespace CatMergeTown.Tests
             var badgeLabel = CmtText.Add(badgeLabelRt.gameObject, "", 28, Color.white);
             badgeLabel.fontStyle = FontStyles.Bold;
             CmtText.Fit(badgeLabel, TextSlots.GeneratorBadge);
-            int maxCapacity = config.genCapacity + config.capCapacityUp;
+            int maxCapacity = config.genCapacity + 8;
             var badgeTexts = new[] { HudFormat.Time(config.genCooldownSec), HudFormat.Time(599), maxCapacity.ToString() };
             CheckSamples(badgeLabel, badgeTexts, "생산기 띠 (시계 옆)", problems);
             AssertNoProblems(ratio, "보드 조각", problems);

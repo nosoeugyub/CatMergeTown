@@ -86,8 +86,6 @@ namespace CatMergeTown.Editor
             ("보드 화면 HUD", CatMergeTownBoardScreenSetup.AddToMainSceneFromMenu),
             ("마을 인벤토리", CatMergeTownInventorySceneSetup.AddToMainSceneFromMenu),
             ("광고·에너지 바", CatMergeTownAdSceneSetup.AddToMainSceneFromMenu),
-            ("증강 화면 프리팹", CatMergeTownAugmentScreenSetup.CreatePrefabFromMenu),
-            ("증강 화면", CatMergeTownAugmentScreenSetup.AddToMainSceneFromMenu),
             ("복구 장면", CatMergeTownRestoreSceneSetup.AddToMainSceneFromMenu),
             ("기기 저장", CatMergeTownSaveSetup.AddToMainSceneFromMenu),
             ("타이틀·로비", CatMergeTownLobbySceneSetup.AddToMainSceneFromMenu),

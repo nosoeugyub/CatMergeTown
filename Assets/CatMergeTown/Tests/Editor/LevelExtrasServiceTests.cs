@@ -51,7 +51,7 @@ namespace CatMergeTown.Tests
         private GameDatabase Load(string bubbles = null, string temps = null, string missions = null)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             db.Extras = LevelExtras.FromCsv(db, missions ?? ReadTable(LevelExtras.MissionsTable),
                 bubbles ?? ReadTable(LevelExtras.BubblesTable), temps ?? ReadTable(LevelExtras.TempGeneratorsTable));
             CollectionAssert.IsEmpty(db.Extras.Issues, string.Join("\n", db.Extras.Issues));
@@ -334,7 +334,7 @@ namespace CatMergeTown.Tests
         public void NoExtrasTables_ServiceDoesNothing()
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             var board = TestBoards.Ready(db);
             board.MergeRules = new MergeRules(db);
             var x = new LevelExtrasService(db, "V01", board, null, new GoldWallet(), null, () => _now) { Random = new FixedRandom() };

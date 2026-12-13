@@ -22,7 +22,6 @@ namespace CatMergeTown.Data
             ValidateVillages(db, issues);
             ValidateStartBoard(db, issues);
             ValidateOrders(db, issues);
-            ValidateAugments(db, issues);
             ValidateLevels(db, issues);
             if (db.Recipes != null) issues.AddRange(db.Recipes.Issues); // 이종머지 레시피 (12-09)
             ValidateConfig(db.Config, issues);
@@ -177,14 +176,6 @@ namespace CatMergeTown.Data
                 else if (seen.TryGetValue(v.VillageId, out int first))
                     Err(issues, T, v.Line, "village_id", $"중복 ID '{v.VillageId}' ({first}행과 같음)");
                 else seen.Add(v.VillageId, v.Line);
-
-                foreach (var th in v.AugmentThresholds)
-                {
-                    if (th.Kind == AugmentTriggerKind.AfterOrder && db.GetOrder(v.VillageId, th.Value) == null)
-                        Err(issues, T, v.Line, "augment_thresholds", $"없는 주문 번호 after_order:{th.Value}");
-                    if (th.Kind == AugmentTriggerKind.SpecialRepair && th.Value < 1)
-                        Err(issues, T, v.Line, "augment_thresholds", $"스페셜 수리 기준은 1 이상이어야 한다 (special:{th.Value})");
-                }
             }
         }
 
@@ -221,131 +212,13 @@ namespace CatMergeTown.Data
             }
         }
 
-        // ───────── augments ─────────
-
-        private static void ValidateAugments(GameDatabase db, List<DataIssue> issues)
-        {
-            const string T = GameDatabase.AugmentsTable;
-            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var a in db.Augments)
-            {
-                if (string.IsNullOrEmpty(a.AugId)) Err(issues, T, a.Line, "aug_id", "값이 비어 있다");
-                else if (seen.TryGetValue(a.AugId, out int first))
-                    Err(issues, T, a.Line, "aug_id", $"중복 ID '{a.AugId}' ({first}행과 같음)");
-                else seen.Add(a.AugId, a.Line);
-
-                bool poolOk = a.IsFallback || db.GetVillage(a.Pool) != null;
-                if (!poolOk) Err(issues, T, a.Line, "pool", $"없는 마을 ID '{a.Pool}' (village_id 또는 fallback)");
-
-                if (!EffectTypes.IsKnown(a.EffectType))
-                    Err(issues, T, a.Line, "effect_type", $"알 수 없는 effect_type '{a.EffectType}'");
-                else
-                    CheckAugmentTarget(db, issues, a);
-
-                if (!string.IsNullOrEmpty(a.RequiresGen) && db.GetGenerator(a.RequiresGen) == null)
-                    Err(issues, T, a.Line, "requires_gen", $"없는 생산기 ID '{a.RequiresGen}'");
-
-                if (!string.IsNullOrEmpty(a.CapGroup) && (db.Config == null || !db.Config.TryGetCap(a.CapGroup, out _)))
-                    Err(issues, T, a.Line, "cap_group", $"알 수 없는 cap_group '{a.CapGroup}'");
-
-                // valid_orders: 마을 전용은 그 마을의 주문 번호를 가리켜야 한다. 대체 증강은 검사하지 않는다 (M7) → '*' 만 허용.
-                if (a.IsFallback)
-                {
-                    if (!a.AllOrdersValid)
-                        Err(issues, T, a.Line, "valid_orders", "대체 증강은 '*' (전부) 여야 한다");
-                }
-                else if (poolOk)
-                {
-                    if (!a.AllOrdersValid && a.ValidOrders.Count == 0)
-                        Err(issues, T, a.Line, "valid_orders", "값이 비어 있다 (효과 있는 주문 번호 또는 '*')");
-                    foreach (int no in a.ValidOrders.Distinct())
-                    {
-                        if (db.GetOrder(a.Pool, no) == null)
-                            Err(issues, T, a.Line, "valid_orders", $"없는 주문 번호 {a.Pool}-{no}");
-                    }
-                }
-            }
-        }
-
-        private static void CheckAugmentTarget(GameDatabase db, List<DataIssue> issues, AugmentRow a)
-        {
-            const string T = GameDatabase.AugmentsTable;
-            string target = a.Target ?? "";
-            bool wildcard = target == AugmentRow.Wildcard;
-
-            switch (a.EffectType)
-            {
-                case EffectTypes.BonusOutput:
-                case EffectTypes.CooldownDown:
-                case EffectTypes.CapacityUp:
-                    if (!wildcard && db.GetGenerator(target) == null)
-                        Err(issues, T, a.Line, "target", $"없는 생산기 ID '{target}'");
-                    break;
-
-                case EffectTypes.ExtraRecipe:
-                {
-                    int gt = target.IndexOf('>');
-                    if (gt <= 0 || gt == target.Length - 1)
-                    {
-                        Err(issues, T, a.Line, "target", $"'{target}' 는 gen_id>chain_id 형식이 아니다");
-                        break;
-                    }
-                    string gen = target.Substring(0, gt).Trim();
-                    string chain = target.Substring(gt + 1).Trim();
-                    if (db.GetGenerator(gen) == null)
-                        Err(issues, T, a.Line, "target", $"없는 생산기 ID '{gen}'");
-                    if (!db.HasItem(new ItemRef(chain, 1)))
-                        Err(issues, T, a.Line, "target", $"없는 체인 ID '{chain}'");
-                    break;
-                }
-
-                case EffectTypes.MergeLuck:
-                    if (!wildcard && !db.HasChain(target))
-                        Err(issues, T, a.Line, "target", $"없는 체인 ID '{target}'");
-                    break;
-
-                case EffectTypes.ReturnOnDeliver:
-                    if (!wildcard && target != "most_used" && !db.HasItem(new ItemRef(target, 1)))
-                        Err(issues, T, a.Line, "target", $"없는 체인 ID '{target}'");
-                    break;
-
-                case EffectTypes.OrderDiscount:
-                {
-                    if (!ItemRef.TryParse(target, out var item))
-                    {
-                        Err(issues, T, a.Line, "target", $"'{target}' 는 체인:단계 형식이 아니다");
-                        break;
-                    }
-                    if (!db.HasItem(item))
-                    {
-                        Err(issues, T, a.Line, "target", $"없는 아이템 ID '{item}'");
-                        break;
-                    }
-                    // 대상 아이템이 효과 주문의 요구 아이템에 있어야 한다.
-                    var orders = a.AllOrdersValid
-                        ? db.Orders.Where(o => a.IsFallback || o.VillageId == a.Pool)
-                        : a.ValidOrders.Select(no => db.GetOrder(a.Pool, no)).Where(o => o != null);
-                    if (!orders.Any(o => o.Req.Any(r => r.Item.Equals(item))))
-                        Err(issues, T, a.Line, "target", $"아이템 '{item}' 를 요구하는 주문이 valid_orders 에 없다");
-                    break;
-                }
-
-                case EffectTypes.GoldUp:
-                case EffectTypes.StageGoldUp:
-                    if (target.Length > 0 && !wildcard)
-                        Err(issues, T, a.Line, "target", $"골드 증강의 target 은 '*' 또는 빈칸이어야 한다 ('{target}')");
-                    break;
-            }
-        }
-
         // ───────── 레벨 규칙 (마을 단위) ─────────
 
         /// <summary>
         /// 마을별 레벨 규칙:
         /// - 필수 주문 복구 기여 합 = 100 (M6), 주문 번호 1부터 연속
-        /// - 요구 아이템 체인의 생산기가 그 주문 전에 있다 (시작 배치 또는 앞 주문의 unlock_gen) → 증강 없이 완료 가능 (레벨 §6)
+        /// - 요구 아이템 체인의 생산기가 그 주문 전에 있다 (시작 배치 또는 앞 주문의 unlock_gen) → 막히지 않고 완료 가능 (레벨 §6)
         /// - unlock_gen 이 시작 배치와 겹치거나 두 번 해금되지 않는다
-        /// - 마지막 복구율 증강 기준을 넘는 순간, 어떤 순서로 주문을 끝내도 필수 주문이 N개 이상 남는다 (컨셉 §2, 레벨 §6)
         /// </summary>
         private static void ValidateLevels(GameDatabase db, List<DataIssue> issues)
         {

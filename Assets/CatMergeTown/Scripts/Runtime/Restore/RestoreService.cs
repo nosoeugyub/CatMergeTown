@@ -46,12 +46,6 @@ namespace CatMergeTown.Restore
         }
     }
 
-    /// <summary>마을 완료 골드 보정 (M7 수익 증강 stage_gold_up). 증강 서비스가 구현한다. 에너지 보정은 없다.</summary>
-    public interface IStageRewardModifiers
-    {
-        int ModifyStageGold(string villageId, int baseGold);
-    }
-
     /// <summary>
     /// 마을 완료 (12-04 T-105: 복구율 삭제). 마을 완료 = 섬 홈의 해금 건물(homes.csv role unlock, 마을에서 가장 비싼 건물)을 고쳤다.
     /// 주민 주문은 끝나지 않으므로 주문으로는 끝나지 않는다. 로비가 해금 건물을 고치면 <see cref="CompleteVillage"/> 를 부르고,
@@ -71,20 +65,8 @@ namespace CatMergeTown.Restore
         /// <summary>마을 완료 이벤트를 이미 보냈다.</summary>
         public bool CompletionRaised { get; private set; }
 
-        /// <summary>증강 완료 골드 보정 (M7). null 이면 villages.csv stage_gold 그대로.</summary>
-        public IStageRewardModifiers StageRewardModifiers { get; set; }
-
-        /// <summary>마을 완료 시 받을 골드 (증강 stage_gold_up 반영).</summary>
-        public int StageGold
-        {
-            get
-            {
-                int baseGold = _village != null ? Math.Max(0, _village.StageGold) : 0;
-                return StageRewardModifiers != null
-                    ? Math.Max(0, StageRewardModifiers.ModifyStageGold(VillageId, baseGold))
-                    : baseGold;
-            }
-        }
+        /// <summary>마을 완료 시 받을 골드 (villages.csv stage_gold).</summary>
+        public int StageGold => _village != null ? Math.Max(0, _village.StageGold) : 0;
 
         public event Action<VillageCompletedEvent> VillageCompleted;
 

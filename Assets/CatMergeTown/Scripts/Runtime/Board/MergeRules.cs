@@ -32,13 +32,6 @@ namespace CatMergeTown.Board
         Special,
     }
 
-    /// <summary>머지 결과 보정 (M7 효율 증강 merge_luck). 증강 서비스가 구현한다.</summary>
-    public interface IMergeModifiers
-    {
-        /// <summary>이 체인 머지가 한 단계 더 올라갈 확률(%) — 상한 적용 후.</summary>
-        float GetMergeLuckPct(string chainId);
-    }
-
     /// <summary>
     /// 머지 판정 (M2). 같은 체인·같은 단계 아이템 2개 → 다음 단계 1개 (2 → 1).
     /// 체인 최고 단계는 items.csv 에서 읽는다 (GameDatabase.GetMaxTier) — 하드코딩하지 않는다.
@@ -74,25 +67,6 @@ namespace CatMergeTown.Board
 
         public int MaxTier(string chainId) => _maxTier(chainId);
 
-        /// <summary>머지 행운 보정 (M7 merge_luck). null 이면 항상 다음 단계.</summary>
-        public IMergeModifiers Modifiers { get; set; }
-
-        /// <summary>확률 판정 난수. 테스트에서는 시드를 고정한 SeededRandom 을 넣는다.</summary>
-        public IRandomSource Random { get; set; } = new SeededRandom();
-
-        /// <summary>
-        /// 실제 머지 결과를 정한다 (BoardModel.Drop 이 머지할 때 1번 부른다).
-        /// merge_luck 확률로 한 단계 더 올라간다 (next+1). 체인 최고 단계는 넘지 않는다.
-        /// 행운 확률이 0 이면 난수를 쓰지 않는다.
-        /// </summary>
-        public ItemRef RollResult(ItemRef next)
-        {
-            if (RecipeTable.IsSpecial(next)) return next; // 이종머지 결과물에는 머지 행운을 쓰지 않는다 (기획 초안)
-            if (Modifiers == null || next.Tier >= _maxTier(next.ChainId)) return next;
-            float pct = Modifiers.GetMergeLuckPct(next.ChainId);
-            return Random.RollPercent(pct) ? new ItemRef(next.ChainId, next.Tier + 1) : next;
-        }
-
         /// <summary>dragged 를 target 위에 놓았을 때 머지되는지. 되면 result = 다음 단계 아이템.</summary>
         public bool CanMerge(BoardPiece dragged, BoardPiece target, out ItemRef result) =>
             Check(dragged, target, out result) == MergeBlockReason.None;
@@ -126,7 +100,7 @@ namespace CatMergeTown.Board
     }
 
     /// <summary>
-    /// 머지 성공 정보. BoardModel.Merged 로 전달된다 (연출·로그·증강 효과 연결용).
+    /// 머지 성공 정보. BoardModel.Merged 로 전달된다 (연출·로그 연결용).
     /// </summary>
     public readonly struct MergeEvent
     {
@@ -162,9 +136,6 @@ namespace CatMergeTown.Board
 
         /// <summary>이종머지 (서로 다른 체인 2개 → 특제품, 12-09).</summary>
         public bool IsCross => Target != null && Target.IsItem && !string.Equals(Dragged.Item.ChainId, Target.Item.ChainId, StringComparison.Ordinal);
-
-        /// <summary>머지 행운(M7 merge_luck)으로 한 단계 더 올라갔다.</summary>
-        public bool Lucky => !IsCross && !IsAssembly && Result.Item.Tier > Source.Tier + 1;
 
         public override string ToString() => IsAssembly ? $"assemble {Result.GenId} @({Cell.x},{Cell.y})" : IsCross
             ? $"cross {Source}+{Target.Item} @({Cell.x},{Cell.y}) → {Result.Item}"

@@ -42,7 +42,7 @@ namespace CatMergeTown.Tests
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _cleanup.Add(_config);
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _board = TestBoards.Ready(_db);
             _energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore()); // 첫 마을 20
         }

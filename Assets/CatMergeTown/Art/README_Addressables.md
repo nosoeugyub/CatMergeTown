@@ -14,7 +14,6 @@
 |---|---|---|---|
 | `CMT_CommonUI` (공용 UI) | `UI` | `ui_` | ui |
 | | `Effects` | `fx_` | ui, fx |
-| | `Augments` | `aug_` / `card_` | ui, augment, augment_icon / augment_card |
 | | `Lobby` | `lobby_`, `pin_` | ui, lobby |
 | `CMT_ItemsGenerators` (아이템·생산기) | `Items` | `item_` / `gen_` | item / generator |
 | `CMT_Characters` (캐릭터) | `Characters` | `PC##_` / `N##_` | character, player / character, npc |
@@ -41,7 +40,7 @@
   - 메인 씬을 바로 플레이하면 처음 요청 때 동기로 미리 불러온다. 플레이 전 에디터·EditMode 테스트는 AssetDatabase 로 같은 주소를 채운다.
 - 데이터 에셋은 그림·소리 대신 **주소(= 파일 이름에서 확장자 뺀 것)** 만 든다:
   `items.csv`/`generators.csv` sprite 칸, `AudioFxConfig`(clipKey·lobbyBgmKey·villageBgmKey), `BoardBackgroundSet`(backgroundKey),
-  `RestoreArtSet`(backgroundKey·stageLayerKeys), 증강 화면 `acquireSfxKey`. `IconCatalog.sprites` 는 비워 둔다.
+  `RestoreArtSet`(backgroundKey·stageLayerKeys). `IconCatalog.sprites` 는 비워 둔다.
 - 이 세 그룹의 에셋을 씬·프리팹·데이터 에셋이 직접 참조하면 안 된다 (번들과 중복 포함).
   - 씬을 저장할 때 Image·AudioSource 에 남은 직접 참조는 자동으로 지운다 (실행 중에 다시 채움).
 

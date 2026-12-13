@@ -70,13 +70,13 @@ namespace CatMergeTown.Tests
         {
             var leaves = new List<V02CheckRecorder.Leaf>
             {
-                new V02CheckRecorder.Leaf("TextOverflowTests", "AugmentCards_Fit", "Failed", "넘침 | 카드"),
+                new V02CheckRecorder.Leaf("TextOverflowTests", "OrderCards_Fit", "Failed", "넘침 | 카드"),
                 new V02CheckRecorder.Leaf("BoardBackgroundTests", "X", "Passed", ""),
                 new V02CheckRecorder.Leaf("UnknownTests", "Y", "Failed", "?"),
             };
             string s = V02CheckRecorder.BuildSummary(leaves, "stamp");
             StringAssert.Contains("**실패 2개**", s);
-            StringAssert.Contains("| `TextOverflowTests.AugmentCards_Fit` | 폰트 | T-052 | 넘침 \\| 카드 |", s);
+            StringAssert.Contains("| `TextOverflowTests.OrderCards_Fit` | 폰트 | T-052 | 넘침 \\| 카드 |", s);
             StringAssert.Contains("| `UnknownTests.Y` | 그 밖 (게임 시스템·화면) | 미지정 |", s);
         }
 

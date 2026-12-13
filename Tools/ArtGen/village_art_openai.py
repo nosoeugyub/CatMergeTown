@@ -111,6 +111,19 @@ VILLAGES = {
             ("gen_G_모래체", "a round wooden hand sieve with a fine mesh tilted over a small wooden bucket, golden sand pouring through, a few tiny aqua-green glass beads sparkling in the sand"),
         ],
     },
+    "V06": {
+        "chars": [
+            ("N42", "곡괭이", "a big sturdy dark-brown BEAR mine foreman with a cream muzzle, amber-yellow miner helmet with a small round headlamp, rust-brown work vest over a cream rolled-sleeve shirt, resting a small wooden-handled pickaxe on the shoulder"),
+            ("N43", "반지", "a slender elegant WEASEL lantern craftswoman with sleek honey-brown fur and a cream belly, plum-purple work apron with gold trim, a jeweler loupe on a cord around the neck, holding a small glowing brass lantern"),
+            ("N44", "등잔", "a plump friendly RACCOON inn keeper with a dark eye mask and a striped tail, pine-green dress with a white frilly apron, holding a wooden tray with one steaming cream mug"),
+            ("N45", "광산촌장", "a dignified white MOUNTAIN GOAT village chief with curved brown horns and a long white beard, deep wine-red long coat with gold buttons, leaning on a wooden staff topped with a pink crystal"),
+            ("N46", "자갈", "a small round ARMADILLO mine-cart driver with sandy-brown banded armor plates on the back and long ears, striped engineer cap, teal-green overalls, a red neckerchief, holding a small brass signal lantern"),
+            ("N47", "수정", "a stylish CHAMELEON glass-bead shop keeper with mint-green skin fading to pink on a big curled tail, large round eyes, lavender shawl, a necklace of colorful glass beads, holding a small glass jar full of beads"),
+            ("N48", "굴뚝", "a burly WILD BOAR blacksmith with bristly dark-brown fur, two small tusks and a pink snout, thick brown leather apron, rolled charcoal sleeves, holding a small iron hammer"),
+            ("N49", "별빛", "a slim curious MEERKAT cave explorer with sandy-tan fur and dark eye patches, olive explorer hat and vest, a coil of rope across the chest, a small backpack, holding a glowing cyan crystal"),
+        ],
+        "icons": [],  # 유리(G)·나무(B) 체인을 다시 쓴다
+    },
 }
 
 

@@ -68,8 +68,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Icons_Square512_ContentLongSide416()
         {
-            var files = Directory.GetFiles(Art + "Items", "*.png")
-                .Concat(Directory.GetFiles(Art + "Augments", "aug_*.png")).ToArray();
+            var files = Directory.GetFiles(Art + "Items", "*.png");
             Assert.Greater(files.Length, 40, "아이콘 파일 수");
             foreach (var f in files)
             {
@@ -93,16 +92,6 @@ namespace CatMergeTown.Tests
                 Object.DestroyImmediate(tex);
                 int longSide = Mathf.Max(maxX - minX + 1, maxY - minY + 1);
                 Assert.That(longSide, Is.InRange(410, 418), path + " 그림 긴 변");
-            }
-        }
-
-        [Test]
-        public void AugmentCards_336x480()
-        {
-            foreach (var f in Directory.GetFiles(Art + "Augments", "card_*.png"))
-            {
-                var s = LoadSprite(f.Replace('\\', '/'));
-                Assert.AreEqual(new Vector2(336, 480), new Vector2(s.texture.width, s.texture.height), f);
             }
         }
     }

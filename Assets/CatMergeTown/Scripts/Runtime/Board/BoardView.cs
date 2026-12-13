@@ -204,7 +204,7 @@ namespace CatMergeTown.Board
         /// <summary>조각을 탭했다 (드래그 아님). 생산기 탭(M3)은 BoardGeneratorController 가 처리한다.</summary>
         public event System.Action<BoardPiece> PieceTapped;
 
-        /// <summary>머지 성공 (M2). 연출(머지 팝·효과음)·증강 효과가 여기에 연결한다.</summary>
+        /// <summary>머지 성공 (M2). 연출(머지 팝·효과음)이 여기에 연결한다.</summary>
         public event System.Action<MergeEvent> Merged;
 
         [Tooltip("머지 성공을 콘솔에 기록한다")]
@@ -261,7 +261,7 @@ namespace CatMergeTown.Board
 
         /// <summary>
         /// 마을에 들어간다 (12-06: 보드는 게임 전체 1개). 이미 보드가 있으면 그대로 이어 쓰고 마을만 바꾼다
-        /// (주문·증강 등 마을 화면은 ModelBound 로 다시 연결된다). 보드가 없으면 처음 시작 보드를 만든다.
+        /// (주문 등 마을 화면은 ModelBound 로 다시 연결된다). 보드가 없으면 처음 시작 보드를 만든다.
         /// </summary>
         public void StartVillage(GameDatabase db, string village)
         {

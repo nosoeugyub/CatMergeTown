@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CatMergeTown.Data
 {
     /// <summary>
-    /// 데이터 테이블 5종(CSV)과 설정 에셋을 묶는 에셋 (Assets/CatMergeTown/Data/GameDataSource.asset).
+    /// 데이터 테이블(CSV)과 설정 에셋을 묶는 에셋 (Assets/CatMergeTown/Data/GameDataSource.asset).
     /// 게임 코드는 이것을 GameDatabase.Load 에 넘겨 데이터를 읽는다.
     /// CSV 원본은 Drive `04_데이터` 에서 내려받아 Assets/CatMergeTown/Data/Tables/ 에 덮어쓴다 (메커닉 §4).
     /// </summary>
@@ -15,14 +15,13 @@ namespace CatMergeTown.Data
         public TextAsset generators;
         public TextAsset villages;
         public TextAsset orders;
-        public TextAsset augments;
 
         [Header("레벨 부가 테이블 (12-03, 비우면 미션·버블·소멸형 생산기 없음)")]
         public TextAsset missions;
         public TextAsset bubbles;
         public TextAsset tempGenerators;
 
-        [Tooltip("섬 홈 복구 과제 표 homes.csv (12-04: 비용·선행 과제·증강/해금 건물·주민·생산기). 비우면 주민·생산기 제한 없음")]
+        [Tooltip("섬 홈 복구 과제 표 homes.csv (12-04: 비용·선행 과제·스페셜/해금 건물·주민·생산기). 비우면 주민·생산기 제한 없음")]
         public TextAsset homes;
 
         [Tooltip("게임 처음 시작 보드 start_board.csv (12-06: 보드는 게임 전체 1개 — 생산기·시작 아이템·잠긴 칸)")]

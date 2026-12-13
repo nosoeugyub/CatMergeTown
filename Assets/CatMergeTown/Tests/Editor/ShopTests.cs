@@ -90,7 +90,7 @@ namespace CatMergeTown.Tests
         private static GameDatabase FeatureDb(GameConfig config)
         {
             string T(string f) => System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", f));
-            var db = GameDatabase.FromCsv(config, T("items.csv"), T("generators.csv"), T("villages.csv"), T("orders.csv"), T("augments.csv"), T("start_board.csv"));
+            var db = GameDatabase.FromCsv(config, T("items.csv"), T("generators.csv"), T("villages.csv"), T("orders.csv"), T("start_board.csv"));
             db.Features = FeatureTable.FromCsv(T("features.csv"));
             return db;
         }

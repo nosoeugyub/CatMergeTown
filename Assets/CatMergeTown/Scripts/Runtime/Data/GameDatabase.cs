@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CatMergeTown.Data
 {
     /// <summary>
-    /// 데이터 테이블 5종(items·generators·villages·orders·augments, 메커닉 §4)을 읽어 둔 결과.
+    /// 데이터 테이블 4종(items·generators·villages·orders, 메커닉 §4)을 읽어 둔 결과.
     /// 형식 오류(숫자 아님, 필수 열 없음 등)는 LoadIssues 에 줄 번호와 함께 쌓인다.
     /// 참조 ID 누락·중복은 DataValidator.Validate 로 검사한다.
     /// </summary>
@@ -17,16 +17,14 @@ namespace CatMergeTown.Data
         public const string GeneratorsTable = "generators.csv";
         public const string VillagesTable = "villages.csv";
         public const string OrdersTable = "orders.csv";
-        public const string AugmentsTable = "augments.csv";
         public const string StartBoardTable = "start_board.csv";
 
         // 메커닉 §4 열 정의 (필수). 그 밖의 열(name, desc 등)은 있으면 읽는다.
         public static readonly string[] ItemColumns = { "chain_id", "tier", "name", "sprite" };
         public static readonly string[] GeneratorColumns = { "gen_id", "chain_id", "capacity", "cooldown_sec" };
-        public static readonly string[] VillageColumns = { "village_id", "augment_thresholds" };
+        public static readonly string[] VillageColumns = { "village_id" };
         public static readonly string[] StartBoardColumns = { "board_layout", "start_items" };
         public static readonly string[] OrderColumns = { "village_id", "order_no", "npc_id", "req", "gold", "energy", "unlock_gen" };
-        public static readonly string[] AugmentColumns = { "aug_id", "pool", "effect_type", "target", "value", "cap_group", "valid_orders" };
 
         public GameConfig Config { get; }
 
@@ -34,7 +32,6 @@ namespace CatMergeTown.Data
         public readonly List<GeneratorRow> Generators = new List<GeneratorRow>();
         public readonly List<VillageRow> Villages = new List<VillageRow>();
         public readonly List<OrderRow> Orders = new List<OrderRow>();
-        public readonly List<AugmentRow> Augments = new List<AugmentRow>();
 
         /// <summary>게임 처음 시작 보드 (12-06 start_board.csv). 표가 없으면 빈 보드.</summary>
         public StartBoardRow StartBoard { get; private set; } = new StartBoardRow();
@@ -77,7 +74,6 @@ namespace CatMergeTown.Data
         private readonly Dictionary<ItemRef, ItemRow> _items = new Dictionary<ItemRef, ItemRow>();
         private readonly Dictionary<string, GeneratorRow> _generators = new Dictionary<string, GeneratorRow>(StringComparer.Ordinal);
         private readonly Dictionary<string, VillageRow> _villages = new Dictionary<string, VillageRow>(StringComparer.Ordinal);
-        private readonly Dictionary<string, AugmentRow> _augments = new Dictionary<string, AugmentRow>(StringComparer.Ordinal);
 
         private GameDatabase(GameConfig config)
         {
@@ -94,7 +90,6 @@ namespace CatMergeTown.Data
                 source.generators != null ? source.generators.text : null,
                 source.villages != null ? source.villages.text : null,
                 source.orders != null ? source.orders.text : null,
-                source.augments != null ? source.augments.text : null,
                 source.startBoard != null ? source.startBoard.text : null);
             if (source.config == null)
                 db.LoadIssues.Add(new DataIssue(IssueSeverity.Error, "GameDataSource", 0, "config", "GameConfig 가 연결되지 않았다"));
@@ -132,14 +127,13 @@ namespace CatMergeTown.Data
         }
 
         public static GameDatabase FromCsv(GameConfig config, string itemsCsv, string generatorsCsv,
-            string villagesCsv, string ordersCsv, string augmentsCsv, string startBoardCsv = null)
+            string villagesCsv, string ordersCsv, string startBoardCsv = null)
         {
             var db = new GameDatabase(config);
             db.LoadItems(Open(db, ItemsTable, itemsCsv, ItemColumns));
             db.LoadGenerators(Open(db, GeneratorsTable, generatorsCsv, GeneratorColumns));
             db.LoadVillages(Open(db, VillagesTable, villagesCsv, VillageColumns));
             db.LoadOrders(Open(db, OrdersTable, ordersCsv, OrderColumns));
-            db.LoadAugments(Open(db, AugmentsTable, augmentsCsv, AugmentColumns));
             if (startBoardCsv != null) db.LoadStartBoard(Open(db, StartBoardTable, startBoardCsv, StartBoardColumns));
             db.BuildLookups();
             return db;
@@ -227,11 +221,6 @@ namespace CatMergeTown.Data
                         v.RandomTierMax = hi;
                     }
                     else AddFormatIssue(t, r, "random_tiers", $"'{tiers}' 는 최소-최대 단계(예: 2-4) 형식이 아니다");
-                }
-                foreach (var token in SplitList(r.Get("augment_thresholds")))
-                {
-                    if (AugmentThreshold.TryParse(token, out var th)) v.AugmentThresholds.Add(th);
-                    else AddFormatIssue(t, r, "augment_thresholds", $"'{token}' 는 after_order:n / special:n 형식이 아니다");
                 }
                 Villages.Add(v);
             }
@@ -340,39 +329,6 @@ namespace CatMergeTown.Data
             }
         }
 
-        private void LoadAugments(CsvTable t)
-        {
-            if (t == null) return;
-            foreach (var r in t.Rows)
-            {
-                var a = new AugmentRow
-                {
-                    Line = r.Line,
-                    AugId = r.Get("aug_id"),
-                    Pool = r.Get("pool"),
-                    EffectType = r.Get("effect_type"),
-                    Target = r.Get("target"),
-                    Value = ReadFloat(t, r, "value"),
-                    CapGroup = r.Get("cap_group"),
-                    Name = r.Get("name"),
-                    Desc = r.Get("desc"),
-                    RequiresGen = r.Get("requires_gen"),
-                };
-
-                string valid = r.Get("valid_orders");
-                if (valid == AugmentRow.Wildcard) a.AllOrdersValid = true;
-                else
-                {
-                    foreach (var token in SplitList(valid))
-                    {
-                        if (!TryParseOrderRange(token, a.ValidOrders))
-                            AddFormatIssue(t, r, "valid_orders", $"'{token}' 는 주문 번호(4), 범위(1-6), 전부(*) 형식이 아니다");
-                    }
-                }
-                Augments.Add(a);
-            }
-        }
-
         private void BuildLookups()
         {
             foreach (var i in Items)
@@ -381,8 +337,6 @@ namespace CatMergeTown.Data
                 if (!string.IsNullOrEmpty(g.GenId) && !_generators.ContainsKey(g.GenId)) _generators.Add(g.GenId, g);
             foreach (var v in Villages)
                 if (!string.IsNullOrEmpty(v.VillageId) && !_villages.ContainsKey(v.VillageId)) _villages.Add(v.VillageId, v);
-            foreach (var a in Augments)
-                if (!string.IsNullOrEmpty(a.AugId) && !_augments.ContainsKey(a.AugId)) _augments.Add(a.AugId, a);
         }
 
         // ───────── 조회 ─────────
@@ -406,23 +360,12 @@ namespace CatMergeTown.Data
         public VillageRow GetVillage(string villageId) =>
             villageId != null && _villages.TryGetValue(villageId, out var v) ? v : null;
 
-        public AugmentRow GetAugment(string augId) =>
-            augId != null && _augments.TryGetValue(augId, out var a) ? a : null;
-
         /// <summary>마을의 주문을 order_no 순으로.</summary>
         public List<OrderRow> GetOrders(string villageId) =>
             Orders.Where(o => o.VillageId == villageId).OrderBy(o => o.OrderNo).ToList();
 
         public OrderRow GetOrder(string villageId, int orderNo) =>
             Orders.FirstOrDefault(o => o.VillageId == villageId && o.OrderNo == orderNo);
-
-        /// <summary>마을 전용 풀.</summary>
-        public List<AugmentRow> GetVillageAugments(string villageId) =>
-            Augments.Where(a => a.Pool == villageId).ToList();
-
-        /// <summary>대체 풀.</summary>
-        public List<AugmentRow> GetFallbackAugments() =>
-            Augments.Where(a => a.IsFallback).ToList();
 
         /// <summary>생산기 생산량. CSV 칸이 비었으면 GameConfig.genCapacity (설정을 매번 읽는다).</summary>
         public int GetCapacity(GeneratorRow gen) =>
@@ -434,7 +377,7 @@ namespace CatMergeTown.Data
 
         // ───────── 레벨 계산 (메커닉 §3 공식) ─────────
 
-        /// <summary>필요 생산 횟수 = 2^(단계-1) × 수량 (증강·확률 없음, M2).</summary>
+        /// <summary>필요 생산 횟수 = 2^(단계-1) × 수량 (확률 없음, M2).</summary>
         public static int RequiredProductions(ItemCount ic) =>
             ic.Item.Tier < 1 ? 0 : (1 << (ic.Item.Tier - 1)) * ic.Count;
 

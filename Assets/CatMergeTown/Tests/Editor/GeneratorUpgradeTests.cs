@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace CatMergeTown.Tests
 {
-    /// <summary>4차 생산기 머지 업그레이드: 조각 1/2/4/8, 레벨별 충전·쿨타임·확률 출력, 증강 상한, 저장 유지.</summary>
+    /// <summary>4차 생산기 머지 업그레이드: 조각 1/2/4/8, 레벨별 충전·쿨타임·확률 출력, 저장 유지.</summary>
     public class GeneratorUpgradeTests
     {
         private const string Village1 = "V01";
@@ -29,23 +29,13 @@ namespace CatMergeTown.Tests
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
 
-        private sealed class FakeModifiers : IGeneratorModifiers, IGeneratorOutputModifiers
-        {
-            public float CooldownPct;
-            public float BonusPct;
-            public int ModifyCapacity(string genId, int baseCapacity) => baseCapacity;
-            public double ModifyCooldownSec(string genId, double baseSec) => baseSec * (100d - CooldownPct) / 100d;
-            public float GetBonusOutputPct(string genId) => BonusPct;
-            public System.Collections.Generic.IReadOnlyList<string> GetExtraRecipeChains(string genId) => null;
-        }
-
         [SetUp]
         public void SetUp()
         {
             Materials.ResetForTests();
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
             _board = BoardSetup.CreateStartBoard(_db);
             _energy = new EnergyService(_config, () => _now, new MemoryEnergyStateStore());
@@ -61,8 +51,8 @@ namespace CatMergeTown.Tests
             Object.DestroyImmediate(_config);
         }
 
-        private GeneratorService NewService(IGeneratorModifiers mods = null) =>
-            new GeneratorService(_db, _board, _energy, () => _now, Village1, _store, mods);
+        private GeneratorService NewService() =>
+            new GeneratorService(_db, _board, _energy, () => _now, Village1, _store);
 
         [Test]
         public void PiecesPerLevel_Are_1_2_4_8_AndMaxIsFive()
@@ -108,24 +98,6 @@ namespace CatMergeTown.Tests
 
             Assert.AreEqual(18, _gen.GetCapacity(WheatBasket));
             Assert.AreEqual(135d, _gen.GetCooldownSec(WheatBasket), 1e-6); // 150 -10%
-            Assert.AreEqual(20f, _gen.GetBonusOutputPct(WheatBasket), 1e-4);
-        }
-
-        [Test]
-        public void LevelEffects_CombineWithAugments_UnderCaps()
-        {
-            _gen.Dispose();
-            var mods = new FakeModifiers { CooldownPct = 40f, BonusPct = 45f };
-            _gen = NewService(mods);
-            Materials.Add(Piece, 15);
-            for (int i = 0; i < 4; i++) Assert.IsTrue(_gen.TryUpgrade(WheatBasket));
-
-            Assert.AreEqual(150d * 0.6d, _gen.GetCooldownSec(WheatBasket), 1e-6, "합쳐 40% 상한");
-            Assert.AreEqual(_config.capBonusOutputPct, _gen.GetBonusOutputPct(WheatBasket), 1e-4, "합쳐 50% 상한");
-
-            mods.CooldownPct = 10f;
-            mods.BonusPct = 0f;
-            Assert.AreEqual(150d * 0.9d * 0.9d, _gen.GetCooldownSec(WheatBasket), 1e-6);
             Assert.AreEqual(20f, _gen.GetBonusOutputPct(WheatBasket), 1e-4);
         }
 

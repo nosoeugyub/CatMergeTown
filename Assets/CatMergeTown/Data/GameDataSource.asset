@@ -17,7 +17,6 @@ MonoBehaviour:
   generators: {fileID: 4900000, guid: 0632ecb60f020d24b900cc948fb9ad41, type: 3}
   villages: {fileID: 4900000, guid: 78d303ec47341a94288c2fbfa399c97e, type: 3}
   orders: {fileID: 4900000, guid: 8b82a9d50ae820741973cc5bd72f60bb, type: 3}
-  augments: {fileID: 4900000, guid: 4fa547b9ef5868149975bef4a4b816e3, type: 3}
   missions: {fileID: 4900000, guid: df447348f9f902b47bded7b6c6a707fd, type: 3}
   bubbles: {fileID: 4900000, guid: c0963f52ef59b144dbdfd4f1188a87d5, type: 3}
   tempGenerators: {fileID: 4900000, guid: 35580ff1b12bd0044a8524b5b3245804, type: 3}

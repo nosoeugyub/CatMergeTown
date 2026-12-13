@@ -12,8 +12,8 @@ namespace CatMergeTown.Data
         /// <summary>일반 복구.</summary>
         None,
 
-        /// <summary>증강 건물: 고치면 랜덤 증강 3택1 (villages.csv special:n).</summary>
-        Augment,
+        /// <summary>스페셜 건물: 고치면 나무 보물상자를 준다.</summary>
+        Chest,
 
         /// <summary>해금 건물 (마을에서 가장 비싼 건물): 고치면 마을 완료 → 다음 마을 해금 (T-105).</summary>
         Unlock,
@@ -130,7 +130,7 @@ namespace CatMergeTown.Data
                     if (!string.IsNullOrWhiteSpace(q)) row.Requires.Add(q.Trim());
                 string role = r.Get("role").Trim();
                 if (role.Length == 0) row.Role = HomeTaskRole.None;
-                else if (!Enum.TryParse(role, true, out row.Role)) t.Err(r.Line, "role", $"모르는 역할 '{role}' (augment/unlock/빈칸)");
+                else if (!Enum.TryParse(role, true, out row.Role)) t.Err(r.Line, "role", $"모르는 역할 '{role}' (chest/unlock/빈칸)");
                 t.Rows.Add(row);
             }
             if (db != null) t.Validate(db);
@@ -167,9 +167,6 @@ namespace CatMergeTown.Data
                 if (unlock.Count != 1) Err(g.First().Line, "role", $"{g.Key} 해금 건물(unlock)은 정확히 1개 ({unlock.Count}개)");
                 else if (g.Any(r => r != unlock[0] && r.Cost >= unlock[0].Cost))
                     Err(unlock[0].Line, "cost", $"{g.Key} 해금 건물이 마을에서 가장 비싸야 한다");
-                int specials = v.AugmentThresholds.Count(th => th.Kind == AugmentTriggerKind.SpecialRepair);
-                int augments = g.Count(r => r.Role == HomeTaskRole.Augment);
-                if (augments != specials) Err(g.First().Line, "role", $"{g.Key} 증강 건물 {augments}개 ≠ villages.csv special 기준 {specials}개");
                 if (HasCycle(g.ToList())) Err(g.First().Line, "requires", $"{g.Key} 선행 과제가 돌고 돈다");
                 // 시작 주민 = 집이 없는 주민. 없으면 첫 골드를 벌 수 없다.
                 var houses = new HashSet<string>(g.Where(r => r.IsHouse).Select(r => r.Resident));

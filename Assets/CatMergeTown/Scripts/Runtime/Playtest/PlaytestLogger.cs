@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using CatMergeTown.Augments;
 using CatMergeTown.Data;
 using CatMergeTown.Energy;
 using CatMergeTown.Generators;
@@ -13,13 +12,12 @@ using UnityEngine;
 namespace CatMergeTown.Playtest
 {
     /// <summary>
-    /// 테스트 로그 기록기 (볼륨 §2 "테스트 로그", 레벨 §6 "효율 증강 2개 → 필요 생산 횟수 10% 이상 감소" 확인용).
+    /// 테스트 로그 기록기 (볼륨 §2 "테스트 로그").
     /// 마을 1번 플레이마다 다음을 기기에 남긴다:
     /// - 생산기별 생산 성공 횟수 (GeneratorService.Produced).
     /// - 에너지 0 상태 지속 시간: 에너지가 0 이 된 순간 ~ 0 보다 커진 순간. 자연 회복으로 벗어나면 회복 시각(0 이 된 순간의
     ///   "다음 회복까지 남은 시간"으로 계산)에 끝난 것으로 본다 — 화면이 값을 늦게 읽어도 길어지지 않는다.
     /// - 쿨타임 대기 시간: 생산량을 다 써서 쿨타임에 들어간 순간 ~ 다시 충전(쿨타임 종료 시각, 광고면 광고 시각).
-    /// - 증강 화면마다 제시 후보 ID·리롤 여부(리롤 후보)·선택 ID.
     /// 시간은 게임 초(GameTime)다. 앱을 꺼도 열린 구간은 저장되고 다시 켜면 이어서 잰다.
     /// 출시 빌드는 기록하지 않는다 (Shared = null).
     /// </summary>
@@ -31,7 +29,6 @@ namespace CatMergeTown.Playtest
 
         private GeneratorService _generators;
         private EnergyService _energy;
-        private AugmentTriggerService _augments;
         private RestoreService _restore;
         private bool _evaluatingEnergy;
 
@@ -107,7 +104,6 @@ namespace CatMergeTown.Playtest
         {
             AttachGenerators(null);
             AttachEnergy(null);
-            AttachAugments(null);
             AttachRestore(null);
         }
 
@@ -138,12 +134,10 @@ namespace CatMergeTown.Playtest
             }
             var gen = _generators;
             var energy = _energy;
-            var aug = _augments;
             var restore = _restore;
             BeginVillage(village);
             AttachGenerators(gen);
             AttachEnergy(energy);
-            AttachAugments(aug);
             AttachRestore(restore);
         }
 
@@ -209,20 +203,6 @@ namespace CatMergeTown.Playtest
             if (energy == null || Current == null) return;
             energy.Changed += OnEnergyChanged;
             EvaluateEnergy();
-        }
-
-        public void AttachAugments(AugmentTriggerService triggers)
-        {
-            if (ReferenceEquals(triggers, _augments)) return;
-            if (_augments != null)
-            {
-                _augments.CandidatesPresented -= OnCandidatesPresented;
-                _augments.RequestResolved -= OnAugmentResolved;
-            }
-            _augments = triggers;
-            if (triggers == null || Current == null) return;
-            triggers.CandidatesPresented += OnCandidatesPresented;
-            triggers.RequestResolved += OnAugmentResolved;
         }
 
         public void AttachRestore(RestoreService restore)
@@ -328,81 +308,6 @@ namespace CatMergeTown.Playtest
             run.energyZeroCount++;
             run.energyZeroOpenSince = -1d;
             run.energyZeroOpenRegenAt = -1d;
-        }
-
-        // ───────── 증강 ─────────
-
-        private void OnCandidatesPresented(AugmentRequest request, IReadOnlyList<string> ids, bool isReroll)
-        {
-            var run = Current;
-            if (run == null || run.completed) return;
-            var list = ids?.ToList() ?? new List<string>();
-            var screen = FindOpenScreen(run, request.Sequence);
-            if (screen == null)
-            {
-                run.augmentScreens.Add(new AugmentScreenLog
-                {
-                    sequence = request.Sequence,
-                    trigger = FormatTrigger(request.Threshold),
-                    isEntry = request.IsEntry,
-                    openedGameSec = _now(),
-                    candidateIds = list,
-                    rerolled = isReroll,
-                    rerollCount = isReroll ? 1 : 0,
-                });
-            }
-            else if (isReroll)
-            {
-                screen.rerolled = true;
-                screen.rerollCount++;
-                screen.rerolls.Add(new AugmentCandidateSet { candidateIds = list });
-            }
-            else if (!screen.FinalCandidateIds.SequenceEqual(list))
-            {
-                // 저장된 후보와 다른 후보로 다시 열렸다 (드묾) — 보인 그대로 남긴다.
-                screen.rerolls.Add(new AugmentCandidateSet { candidateIds = list });
-            }
-            else
-            {
-                return; // 같은 화면 다시 열기 (앱 재시작 복원)
-            }
-            Save();
-        }
-
-        private void OnAugmentResolved(AugmentRequest request, string augId)
-        {
-            var run = Current;
-            if (run == null || run.completed) return;
-            var screen = FindOpenScreen(run, request.Sequence);
-            if (screen == null)
-            {
-                screen = new AugmentScreenLog
-                {
-                    sequence = request.Sequence,
-                    trigger = FormatTrigger(request.Threshold),
-                    isEntry = request.IsEntry,
-                    openedGameSec = _now(),
-                };
-                run.augmentScreens.Add(screen);
-            }
-            screen.selectedId = augId ?? "";
-            screen.resolved = true;
-            screen.resolvedGameSec = _now();
-            Save();
-        }
-
-        private static AugmentScreenLog FindOpenScreen(VillageRunLog run, int sequence) =>
-            run.augmentScreens.LastOrDefault(s => s.sequence == sequence && !s.resolved);
-
-        public static string FormatTrigger(AugmentThreshold t)
-        {
-            switch (t.Kind)
-            {
-                case AugmentTriggerKind.Entry: return "entry";
-                case AugmentTriggerKind.AfterOrder: return "after_order:" + t.Value;
-                case AugmentTriggerKind.SpecialRepair: return "special:" + t.Value;
-                default: return t.Value + "%";
-            }
         }
 
         // ───────── 마을 완료 ─────────

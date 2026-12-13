@@ -53,7 +53,6 @@ namespace CatMergeTown.Editor
             new FolderRule("Effects/fx_water_flow.png", 100f, SpriteMeshType.FullRect, 2048, false, TextureImporterCompression.CompressedHQ, TextureWrapMode.Repeat),
             new FolderRule("UI", 200f, SpriteMeshType.FullRect, 2048),
             new FolderRule("Items", 100f, SpriteMeshType.Tight, 2048, true),
-            new FolderRule("Augments", 100f, SpriteMeshType.Tight, 2048, true),
             new FolderRule("Characters", 100f, SpriteMeshType.Tight, 2048, true),
             new FolderRule("Effects", 100f, SpriteMeshType.Tight, 2048),
             new FolderRule("Backgrounds", 100f, SpriteMeshType.Tight, 4096),

@@ -297,7 +297,7 @@ class FactoryBot(discord.Client):
 
         @tree.command(name="기획수정", description="요청을 적으면 AI 가 Drive 기획서를 고친 수정안을 보여주고, [반영]을 누르면 새 버전으로 저장합니다")
         @app_commands.describe(
-            요청="고칠 내용 (예: 골드는 하우징 장식 구매에 쓴다, 어려운 마을은 증강 3개로 확정)",
+            요청="고칠 내용 (예: 골드는 하우징 장식 구매에 쓴다, 어려운 마을은 주문 12개로 확정)",
             문서="문서 이름 (예: CatMergeTown_컨셉). 그 문서의 검토 스레드 안에서 실행하면 비워도 됩니다",
             재검토="반영한 뒤 바뀐 부분만 GPT·Claude 로 검토 (비용 추가)",
         )

@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -81,7 +80,7 @@ namespace CatMergeTown.Tests
             _cleanup.Add(_source);
             GameTime.SetService(new GameTimeService(_timeConfig, false, new FakeClock(), new MemoryTimeStateStore()));
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
             _dir = Path.Combine(Path.GetTempPath(), "CatMergeTownSaveTests_" + Guid.NewGuid().ToString("N"));
         }
@@ -182,14 +181,13 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, orders.TryDeliver(orderNo), $"주문 {orderNo} 납품");
         }
 
-        /// <summary>마을 1 튜토리얼: 시작 아이템 A:1 두 개를 머지(A:2) → 주문 1 납품 → 증강 요청이 열린다.</summary>
+        /// <summary>마을 1 튜토리얼: 시작 아이템 A:1 두 개를 머지(A:2) → 주문 1 납품.</summary>
         private static void MergeAndDeliverTutorial(Session s)
         {
             var a1 = CellsOf(s.Board, new ItemRef("A", 1));
             Assert.AreEqual(2, a1.Count, "시작 아이템 A:1 ×2");
             Assert.AreEqual(BoardMoveResult.Merged, s.Board.Drop(a1[0], a1[1]), "머지");
             Assert.AreEqual(DeliverResult.Delivered, s.Screen.Orders.TryDeliver(1), "주문 1 납품");
-            Assert.IsTrue(s.Screen.AugmentTriggers.HasPendingRequest, "주문 1 완료 → 증강 요청");
         }
 
         /// <summary>재실행 후 같아야 하는 값.</summary>
@@ -198,8 +196,6 @@ namespace CatMergeTown.Tests
             public List<BoardCellSave> Cells;
             public List<int> Completed, Open;
             public List<GeneratorState> Generators;
-            public List<string> Augments, Pending;
-            public int Rerolls;
             public int Energy, Gold;
             public List<string> Inventory;
         }
@@ -210,18 +206,15 @@ namespace CatMergeTown.Tests
             Completed = s.Screen.Orders.Progress.CompletedOrderNos,
             Open = s.Screen.Orders.Progress.OpenOrderNos,
             Generators = s.Gens.Service.GeneratorIds.Select(id => s.Gens.Service.GetState(id)).ToList(),
-            Augments = s.Screen.Augments.SelectedIds.ToList(),
-            Pending = s.Screen.Augments.PendingCandidateIds.ToList(),
-            Rerolls = s.Screen.Augments.RerollsLeft,
             Energy = s.Screen.Energy.Current,
             Gold = s.Screen.Gold.Amount,
             Inventory = s.Panel.Inventory.Items.Select(p => p.Item.ToString()).ToList(),
         };
 
-        // ───────── 완료 기준 1: 보드·주문·생산기·복구율·증강·리롤·에너지·골드 ─────────
+        // ───────── 완료 기준 1: 보드·주문·생산기·복구율·에너지·골드 ─────────
 
         [Test]
-        public void Restart_RestoresBoardOrdersGeneratorsRestoreAugmentsRerollsEnergyGold()
+        public void Restart_RestoresBoardOrdersGeneratorsRestoreEnergyGold()
         {
             var storage = new AtomicFileSaveStorage(SavePath);
             var s = Launch(storage);
@@ -229,14 +222,10 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(s.Boot.Plan.RestoreSavedVillage, "처음 실행 = 마을 1 새로 시작");
             Assert.AreEqual(Village1, s.View.VillageId);
 
-            // 머지 + 납품 + 증강 선택
+            // 머지 + 납품
             MergeAndDeliverTutorial(s);
-            var candidates = s.Screen.AugmentTriggers.OpenCurrent(new SeededRandom(11));
-            Assert.Greater(candidates.Count, 0);
-            Assert.AreEqual(AugmentSelectResult.Selected, s.Screen.AugmentTriggers.Choose(candidates[0].AugId));
 
             // 생산: 충전량을 다 써서 쿨타임에 들어간다
-            // (capacity_up 증강은 다음 충전부터 적용되므로 지금 남은 생산량만큼 누른다)
             TestBoards.MakeRoom(s.Board); // 12-10 밀 바구니는 조각 2개, 보드는 거의 꽉 찬 채로 시작
             int capacity = s.Gens.Service.GetRemaining(WheatBasket);
             Assert.Greater(capacity, 0);
@@ -252,7 +241,6 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(TransferResult.Moved, InventoryTransfer.BoardToInventory(s.Board, toStore, s.Panel.Inventory));
 
             var before = Take(s);
-            Assert.AreEqual(1, before.Augments.Count);
             Assert.AreEqual(1, before.Inventory.Count);
             Assert.AreEqual(_db.GetOrder(Village1, 1).Gold, before.Gold);
             Assert.AreEqual(_config.energyStartFirst + _db.GetOrder(Village1, 1).Energy - capacity, before.Energy);
@@ -278,40 +266,10 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(before.Generators[i].cooldownEndGameSeconds, after.Generators[i].cooldownEndGameSeconds, "쿨타임 종료 시각");
                 Assert.AreEqual(before.Generators[i].unlocked, after.Generators[i].unlocked, "해금");
             }
-            CollectionAssert.AreEqual(before.Augments, after.Augments, "증강 목록");
-            Assert.AreEqual(before.Rerolls, after.Rerolls, "남은 리롤");
             Assert.AreEqual(before.Energy, after.Energy, "에너지");
             Assert.AreEqual(before.Gold, after.Gold, "골드");
             CollectionAssert.AreEqual(before.Inventory, after.Inventory, "마을 인벤토리 내용물");
-            Assert.IsFalse(r.Screen.AugmentTriggers.HasPendingRequest, "고른 증강 화면은 다시 열리지 않는다");
             Assert.AreEqual(ProduceResult.Cooldown, r.Gens.Service.Tap(WheatBasket), "쿨타임 그대로");
-        }
-
-        // ───────── 완료 기준 2: 증강 화면이 열린 상태 ─────────
-
-        [Test]
-        public void Restart_WithAugmentScreenOpen_ShowsSameThreeCandidatesInOrder_AndSameRerolls()
-        {
-            var storage = new MemorySaveStorage();
-            var s = Launch(storage);
-            MergeAndDeliverTutorial(s);
-            var first = s.Screen.AugmentTriggers.OpenCurrent(new SeededRandom(3)).Select(a => a.AugId).ToList();
-            Assert.AreEqual(_config.augmentCandidateCount, first.Count, "후보 3장");
-            Assert.IsTrue(s.Screen.AugmentTriggers.TryReroll(new SeededRandom(5), out var rerolled), "리롤");
-            var shown = rerolled.Select(a => a.AugId).ToList();
-            Assert.AreEqual(3, shown.Count);
-            int rerollsLeft = s.Screen.Augments.RerollsLeft;
-            Assert.AreEqual(_config.rerollPerVillage - 1, rerollsLeft);
-            Quit(s);
-
-            var r = Launch(storage);
-            Assert.IsTrue(r.Screen.AugmentTriggers.HasPendingRequest, "증강 화면 요청이 그대로 대기 중");
-            CollectionAssert.AreEqual(shown, r.Screen.Augments.PendingCandidateIds.ToList(), "저장된 후보·순서");
-            Assert.AreEqual(rerollsLeft, r.Screen.Augments.RerollsLeft, "남은 리롤");
-            // 다른 난수를 줘도 다시 뽑지 않는다
-            var reopened = r.Screen.AugmentTriggers.OpenCurrent(new SeededRandom(999)).Select(a => a.AugId).ToList();
-            CollectionAssert.AreEqual(shown, reopened, "같은 후보 3장이 같은 순서로");
-            Assert.IsFalse(r.Screen.AugmentTriggers.TryReroll(new SeededRandom(1), out _), "리롤을 다 썼으면 다시 할 수 없다");
         }
 
         // ───────── 완료 기준 3: 마지막 납품 직후 종료 → 로비, 보상 1회 ─────────

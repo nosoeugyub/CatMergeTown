@@ -46,7 +46,7 @@ namespace CatMergeTown.Tests
 
         private GameDatabase LoadDb() =>
             GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
 
         private RectTransform NewUi(string name, Transform parent = null)
         {

@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 _CONFIG_KEYS = (
     ("boardWidth", "보드 가로"), ("boardHeight", "보드 세로"), ("energyMax", "에너지 상한"), ("energyRegenSec", "에너지 1 회복(초)"),
     ("energyStartFirst", "첫 시작 에너지"), ("genCapacity", "생산기 충전"), ("genCooldownSec", "생산기 쿨타임(초)"),
-    ("villageInventoryBase", "인벤토리 칸"), ("openOrdersMax", "동시 주문"), ("augmentsEnabled", "증강 켜짐(1/0)"), ("adDailyLimit", "하루 광고"),
+    ("villageInventoryBase", "인벤토리 칸"), ("openOrdersMax", "동시 주문"), ("adDailyLimit", "하루 광고"),
 )
 
 

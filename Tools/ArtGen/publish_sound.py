@@ -41,7 +41,7 @@ async def main():
     post(s.discord_token,
          "## 🔊 사운드 (T-042) — 효과음 8종 + BGM 2종 (프로토타입용 합성음)\n"
          "콘텐츠 §5 톤: 경쾌하고 잔잔함 · 44.1kHz 모노 WAV · 📁 Drive: `CatMergeTown/05_자료/사운드_v1/`\n"
-         "효과음: merge(머지 뽁) · produce(생산 퐁) · deliver(납품 종) · restore(복구 반짝) · augment(증강) · click · coin · error\n"
+         "효과음: merge(머지 뽁) · produce(생산 퐁) · deliver(납품 종) · restore(복구 반짝) · click · coin · error\n"
          "⚠️ 합성으로 만든 임시 사운드입니다 (직접 들어보지 못함). 출시 전 에셋 교체 권장.", sfx)
     post(s.discord_token, "BGM: lobby(오르골 · 84BPM · 45초 루프) / village(마림바 · 104BPM · 37초 루프)", bgm)
     print("ok", len(files))

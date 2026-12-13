@@ -25,8 +25,8 @@ namespace CatMergeTown.Lobby
     {
         public const string LifeLayerName = "VillageLife";
         public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden", FieldTask = "field";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집, V05: 모래 창고·등대지기 오두막·소금 창고). 자리는 VillageWalkways.Chimneys.</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln", "sand", "hut", "salt" };
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집, V05: 모래 창고·등대지기 오두막·소금 창고, V06: 등불 공방·대장간·광부 여관·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln", "sand", "hut", "salt", "workshop", "forge", "inn" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec
@@ -362,6 +362,10 @@ namespace CatMergeTown.Lobby
             {
                 ["sand"] = new Vector2(0.707f, 0.454f), ["hut"] = new Vector2(0.723f, 0.446f), ["salt"] = new Vector2(0.566f, 0.483f),
                 ["light"] = new Vector2(0.499f, 0.744f), // 등대 렌즈 불빛
+            },
+            ["V06"] = new Dictionary<string, Vector2>
+            {
+                ["workshop"] = new Vector2(0.51f, 0.313f), ["forge"] = new Vector2(0.666f, 0.414f), ["inn"] = new Vector2(0.72f, 0.44f), ["chief"] = new Vector2(0.723f, 0.30f),
             },
         };
         internal const float WindowLightSize = 0.01526f; // 지도 너비 비율 (창문 약 2.4배). 마을 그림 너비가 달라도 집 크기는 같다

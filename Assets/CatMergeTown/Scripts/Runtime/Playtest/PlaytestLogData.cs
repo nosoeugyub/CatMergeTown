@@ -63,11 +63,6 @@ namespace CatMergeTown.Playtest
         /// <summary>생산기별 쿨타임 대기 (쿨타임 시작 ~ 다시 충전).</summary>
         public List<CooldownWaitLog> cooldowns = new List<CooldownWaitLog>();
 
-        // ───────── 증강 ─────────
-
-        /// <summary>증강 화면마다 1개 (선택 순서).</summary>
-        public List<AugmentScreenLog> augmentScreens = new List<AugmentScreenLog>();
-
         public int TotalProductions => productions.Sum(p => p.count);
 
         public double TotalCooldownWaitSec => cooldowns.Sum(c => c.totalSec);
@@ -95,10 +90,6 @@ namespace CatMergeTown.Playtest
         }
 
         public CooldownWaitLog GetCooldown(string genId) => cooldowns.FirstOrDefault(x => x.genId == genId);
-
-        /// <summary>선택한 증강 ID (화면 순서, 건너뛴 화면 제외).</summary>
-        public List<string> SelectedAugmentIds =>
-            augmentScreens.Where(s => !string.IsNullOrEmpty(s.selectedId)).Select(s => s.selectedId).ToList();
     }
 
     [Serializable]
@@ -107,7 +98,7 @@ namespace CatMergeTown.Playtest
         public string genId;
         public int count;
 
-        /// <summary>그중 1단계보다 높은 아이템이 나온 횟수 (bonus_output).</summary>
+        /// <summary>그중 1단계보다 높은 아이템이 나온 횟수 (생산기 레벨).</summary>
         public int upperTierCount;
     }
 
@@ -132,46 +123,5 @@ namespace CatMergeTown.Playtest
         public double openEndsAt = -1d;
 
         public bool IsOpen => openSince >= 0d;
-    }
-
-    /// <summary>증강 화면 1번.</summary>
-    [Serializable]
-    public sealed class AugmentScreenLog
-    {
-        /// <summary>이 마을에서 몇 번째 증강 선택인가 (1부터).</summary>
-        public int sequence;
-
-        /// <summary>등장 기준 (entry / after_order:n / n%).</summary>
-        public string trigger;
-
-        public bool isEntry;
-
-        public double openedGameSec;
-
-        /// <summary>처음 제시된 후보 aug_id (표시 순서).</summary>
-        public List<string> candidateIds = new List<string>();
-
-        public bool rerolled;
-
-        /// <summary>이 화면에서 쓴 리롤 횟수.</summary>
-        public int rerollCount;
-
-        /// <summary>리롤로 새로 제시된 후보 (리롤마다 1개).</summary>
-        public List<AugmentCandidateSet> rerolls = new List<AugmentCandidateSet>();
-
-        /// <summary>선택한 aug_id. 아직 고르지 않았거나 후보가 없어 건너뛰었으면 빈 값.</summary>
-        public string selectedId = "";
-
-        public bool resolved;
-        public double resolvedGameSec;
-
-        /// <summary>선택 시점에 화면에 있던 후보 (리롤이 없으면 candidateIds 와 같다).</summary>
-        public List<string> FinalCandidateIds => rerolls.Count > 0 ? rerolls[rerolls.Count - 1].candidateIds : candidateIds;
-    }
-
-    [Serializable]
-    public sealed class AugmentCandidateSet
-    {
-        public List<string> candidateIds = new List<string>();
     }
 }

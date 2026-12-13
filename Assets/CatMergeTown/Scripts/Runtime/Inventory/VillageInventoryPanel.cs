@@ -544,7 +544,7 @@ namespace CatMergeTown.Inventory
             dimButton.transition = Selectable.Transition.None;
             dimButton.onClick.AddListener(Close);
             _shelfPopup = dim.gameObject;
-            // 튜토리얼 안내·생산기 토스트 위에 뜨도록 자기 캔버스 순서를 둔다 (증강 60 · 팝업 70 과 같은 층)
+            // 튜토리얼 안내·생산기 토스트 위에 뜨도록 자기 캔버스 순서를 둔다 (팝업 70 과 같은 층)
             var popupCanvas = dim.gameObject.AddComponent<Canvas>();
             popupCanvas.overrideSorting = true;
             popupCanvas.sortingOrder = ShelfSortingOrder;

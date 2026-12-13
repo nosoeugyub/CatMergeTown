@@ -14,7 +14,7 @@ import shutil
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -178,7 +178,7 @@ def main():
             solid = Image.fromarray(np.maximum(np.asarray(solid), np.asarray(e)))
         out_bg.putalpha(solid)
     clean = world.copy()  # 건물이 없는 지도 = 이웃 배경에 넣을 그림
-    part = bg.resize((round(mw), round(mw * h / w)), Image.LANCZOS)
+    part = Image.merge("RGBA", (*out_bg.convert("RGB").split(), bg.getchannel("A"))).resize((round(mw), round(mw * h / w)), Image.LANCZOS)  # 손질한 나무까지 든 배경
     clean.paste(part.convert("RGB"), (round(x0 + bx), round(y0 + by)), part.getchannel("A"))
 
     # 이웃 마을 배경: 새 그림이 들어간 자리만 새 지도로 바꾼다 (가장자리 투명은 그대로)
@@ -192,7 +192,7 @@ def main():
         ow = o["mapWidth"] * W
         ox, oy = o["mapCenter"][0] * W - ow / 2 - x0, (1 - o["mapCenter"][1]) * W - ow * nh / nw / 2 - y0
         full = Image.new("L", (math.ceil(ow), math.ceil(ow * nh / nw)), 0)  # 이웃 마을 칸으로 옮긴 경계
-        full.paste(mask, (-round(ox), -round(oy)))
+        full.paste(ImageChops.lighter(mask, touched), (-round(ox), -round(oy)))
         m_n = np.asarray(full.resize((nw, nh), Image.BILINEAR), float) / 255
         if m_n.max() < 0.5:
             continue

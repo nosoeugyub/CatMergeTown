@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using CatMergeTown.Ads;
-using CatMergeTown.Augments;
 using CatMergeTown.Generators;
 using CatMergeTown.Orders;
 using CatMergeTown.Villages;
@@ -13,8 +12,7 @@ namespace CatMergeTown.Save
     /// JSON(JsonUtility) 으로 쓴다. JsonUtility 는 null 객체를 쓰지 못하므로 "있음" 은 has* 플래그로 표시한다.
     ///
     /// 마을 밖에서도 남는 값: 에너지·회복 타이머 기준 시각, 골드, 레드다이아, 구매 슬롯 수, 마을 진행(현재 마을·해금·완료), 광고 일일 횟수와 날짜.
-    /// 마을 데이터(떠나면 삭제): village — 보드 칸별 아이템, 생산기별 남은 생산량·쿨타임 종료 시각, 주문 진행, 복구율,
-    /// 증강 목록, 남은 리롤, 대기 중 증강 화면 후보, 마을 인벤토리 내용물.
+    /// 마을 데이터(떠나면 삭제): village — 보드 칸별 아이템, 생산기별 남은 생산량·쿨타임 종료 시각, 주문 진행, 복구율, 마을 인벤토리 내용물.
     /// </summary>
     [Serializable]
     public sealed class SaveData
@@ -61,10 +59,6 @@ namespace CatMergeTown.Save
 
         /// <summary>섬 홈 튜토리얼 진행 단계 (T-097, IslandHomeStep 값, 0 = 시작 전, 100 = 끝).</summary>
         public int islandTutorialStep;
-
-        // ───────── 증강 보유·장착 (12-06: 게임 전체, 마을을 떠나도 남는다) ─────────
-        public bool hasAugmentCollection;
-        public VillageAugmentState augmentCollection = new VillageAugmentState();
 
         // ───────── 마을 상태 (진행 중인 마을 1개) ─────────
         public VillageSaveData village = new VillageSaveData();
@@ -127,10 +121,6 @@ namespace CatMergeTown.Save
 
         /// <summary>옛 저장본의 복구율 (12-04 복구율 삭제 — 더 쓰지 않는다, 읽기 호환용).</summary>
         public int restorePct;
-
-        // 증강 (M7): 증강 목록·남은 리롤·대기 중 증강 화면 후보(순서)·등장 기준 진행
-        public bool hasAugments;
-        public VillageAugmentState augments = new VillageAugmentState();
 
         // 마을 인벤토리 내용물 (M9)
         public bool hasInventory;

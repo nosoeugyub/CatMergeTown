@@ -1,4 +1,4 @@
-"""아트 세트를 Drive 05_자료/<폴더> 에 올리고 #아트-리소스 에 게시. argv: 세트이름 (증강 | 복구장면)."""
+"""아트 세트를 Drive 05_자료/<폴더> 에 올리고 #아트-리소스 에 게시. argv: 세트이름 (로비 | 복구장면 | …)."""
 import asyncio
 import json
 import sys
@@ -14,13 +14,6 @@ from factory_bot.settings import load_settings
 CH = 1576148389559672913
 ROOT = Path(r"C:/Users/성엽/Downloads/CatMergeTown_아트")
 SETS = {
-    "증강": {
-        "folder": "증강_v1",
-        "head": "## 🎴 증강 아이콘 9종 + 카드 틀 3종 (T-040)\n"
-                "effect_type 별 아이콘: 확률 출력 · 보조 레시피 · 머지 행운 · 요구량 감소 · 납품 반환 · 쿨타임 감소 · 충전량 증가 · 골드 증가 · 완료 골드 증가\n"
-                "카드 틀: 🟩 효율 · 🟦 속도 · 🟨 수익 (메커닉 M7 갈래 색) · 512px 투명 PNG\n📁 Drive: `CatMergeTown/05_자료/증강_v1/`",
-        "groups": [("아이콘 9종", "aug_"), ("카드 틀 3종", "card_")],
-    },
     "로비": {
         "folder": "로비_v1",
         "head": "## 🗺️ 로비 지도 + 마을 핀 (T-037)\n"

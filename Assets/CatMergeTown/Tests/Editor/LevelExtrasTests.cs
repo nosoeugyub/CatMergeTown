@@ -23,7 +23,7 @@ namespace CatMergeTown.Tests
         {
             _config = ScriptableObject.CreateInstance<GameConfig>();
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), ReadTable("start_board.csv"));
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 마을별 집 생산기
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
@@ -43,12 +43,12 @@ namespace CatMergeTown.Tests
         {
             var x = Load();
             CollectionAssert.IsEmpty(x.Issues, string.Join("\n", x.Issues));
-            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05" })
+            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05", "V06" })
             {
                 Assert.AreEqual(3, x.GetMissions(v).Count, $"{v} 미션 3개");
                 int steps = v == "V04" ? 3 : 2; // 버블이 처음 열리는 마을 4 는 3번에 나눠 늘린다
                 Assert.AreEqual(steps, x.Bubbles.Count(b => b.VillageId == v), $"{v} 버블 단계 {steps}개");
-                Assert.AreEqual(2, x.GetTempGenerators(v).Count, $"{v} 소멸형 생산기 2종");
+                Assert.AreEqual(v == "V06" ? 0 : 2, x.GetTempGenerators(v).Count, $"{v} 소멸형 생산기 (마을 6 은 쉬는 마을이라 없음)");
             }
         }
 

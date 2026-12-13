@@ -125,6 +125,23 @@ namespace CatMergeTown.Lobby
                     ["salt"] = new[] { Cap(152, 45, 19, 316, 290) },
                 },
             },
+            ["V06"] = new Village
+            {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N42"] = new[] { P(0.555f, 0.525f), P(0.575f, 0.50f), P(0.565f, 0.465f) },   // 동굴 아래 풀밭 (선로와 대장간 사이)
+                    ["N43"] = new[] { P(0.24f, 0.335f), P(0.265f, 0.33f), P(0.285f, 0.33f) },     // 공방 앞길 → 광장
+                    ["N45"] = new[] { P(0.81f, 0.365f), P(0.79f, 0.35f), P(0.76f, 0.34f) },       // 촌장 집 앞 → 동쪽 길
+                    ["N46"] = new[] { P(0.3535f, 0.385f), P(0.3525f, 0.36f), P(0.35f, 0.30f) },      // 선로 아래 → 광장 왼쪽
+                },
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["workshop"] = new[] { Cap(194, 100, 20, 323, 325) },
+                    ["forge"] = new[] { Cap(175, 35, 38, 314, 304) },
+                    ["inn"] = new[] { Cap(168, 51, 21, 290, 300) },
+                    ["chief"] = new[] { Cap(217, 187, 20, 361, 444) },
+                },
+            },
         };
     }
 }

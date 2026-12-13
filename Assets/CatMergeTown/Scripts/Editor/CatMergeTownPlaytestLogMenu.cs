@@ -22,7 +22,7 @@ namespace CatMergeTown.EditorTools
                 return;
             }
             var result = PlaytestLogExporter.Export(data, null, DateTime.UtcNow);
-            Debug.Log($"[CatMergeTown] 테스트 로그 내보냄: {result.JsonPath}\n{result.RunsCsvPath}\n{result.AugmentsCsvPath}");
+            Debug.Log($"[CatMergeTown] 테스트 로그 내보냄: {result.JsonPath}\n{result.RunsCsvPath}");
             EditorUtility.RevealInFinder(result.RunsCsvPath);
         }
 

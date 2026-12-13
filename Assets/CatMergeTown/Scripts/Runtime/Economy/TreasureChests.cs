@@ -50,7 +50,7 @@ namespace CatMergeTown.Economy
     /// <summary>
     /// 보물상자 (4차, 12-08 확정 기획). 받으면 바로 열리고 보드에 놓지 않는다. 생산기 조각은 재료 보관함(Materials)에 쌓인다.
     /// 등급: 나무(조각 1) · 은(조각 2~3, 다이아 1) · 금(조각 4~6, 다이아 2).
-    /// 받는 곳: 이야기 주문 마지막(나무), 증강 건물 수리(나무), 마을 완료(은), 랜덤 주문 5번마다(나무) — 마을당 조각 5~6개.
+    /// 받는 곳: 이야기 주문 마지막(나무), 스페셜 건물 수리(나무), 마을 완료(은), 랜덤 주문 5번마다(나무) — 마을당 조각 5~6개.
     /// 12-08 봇 측정: 마지막 주문 은·마을 완료 금이면 마을당 조각 10개라 마을 1에서 Lv4 가 되고 마을 3 이 15.3 → 11.5분으로 빨라져 한 단계씩 낮췄다.
     /// 금 상자는 출석 7일째·이벤트용으로 아낀다. 일일 보상·광고 상자는 다음 단계.
     /// </summary>
@@ -62,7 +62,7 @@ namespace CatMergeTown.Economy
         public const int RandomOrdersPerChest = 5;
 
         public const string SourceStoryEnd = "story_end";
-        public const string SourceAugmentHome = "augment_home";
+        public const string SourceChestHome = "chest_home";
         public const string SourceVillageComplete = "village_complete";
         public const string SourceRandomOrders = "random_orders";
 

@@ -47,7 +47,7 @@ namespace CatMergeTown.Tests
         private GameDatabase LoadDb(string startBoard, string homes = null)
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
-                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("augments.csv"), startBoard);
+                ReadTable("villages.csv"), ReadTable("orders.csv"), startBoard);
             db.Homes = HomeTable.FromCsv(db, homes ?? ReadTable("homes.csv"));
             return db;
         }

@@ -3,7 +3,7 @@ using System;
 namespace CatMergeTown.Common
 {
     /// <summary>
-    /// 확률 판정용 난수 (M7 효율 증강 bonus_output·extra_recipe·merge_luck).
+    /// 확률 판정용 난수 (생산기 레벨 2단계 출력·랜덤 주문·상자).
     /// 자동 테스트·재현을 위해 시드를 고정할 수 있다 (SeededRandom).
     /// </summary>
     public interface IRandomSource

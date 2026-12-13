@@ -34,13 +34,12 @@ namespace CatMergeTown.Editor
             { SfxEvent.Produce, "sfx_produce" },
             { SfxEvent.Deliver, "sfx_deliver" },
             { SfxEvent.RestoreStage, "sfx_restore" },
-            { SfxEvent.AugmentSelect, "sfx_augment" },
         };
 
         public const string LobbyBgmFile = "bgm_lobby";
         public const string VillageBgmFile = "bgm_village";
 
-        // 다른 화면 자동 추가(보드 HUD·증강 화면·로비 등) 다음에 실행한다.
+        // 다른 화면 자동 추가(보드 HUD·로비 등) 다음에 실행한다.
         static CatMergeTownAudioSetup()
         {
             EditorApplication.delayCall += () =>

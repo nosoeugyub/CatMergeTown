@@ -35,7 +35,7 @@ namespace CatMergeTown.Data
         [Tooltip("gen_cooldown_sec — 생산기 쿨타임(초)")]
         [Range(60, 600)] public int genCooldownSec = 180;
 
-        [Header("M9 인벤토리 / M5 주문 / M7 리롤")]
+        [Header("M9 인벤토리 / M5 주문")]
         [Tooltip("village_inventory_base — 마을 인벤토리 기본 칸")]
         [Range(2, 8)] public int villageInventoryBase = 4;
 
@@ -79,40 +79,12 @@ namespace CatMergeTown.Data
         [Tooltip("마을 시작 시 열리는 필수 주문 수 (레벨 §2: 마을 1은 주문 1만 열리고 주문 2부터 동시 2개). open_orders_max 를 넘지 않는다")]
         [Range(1, 3)] public int openOrdersAtVillageStart = 1;
 
-        [Tooltip("reroll_per_village — 마을당 리롤 (컨셉 고정)")]
-        [Min(0)] public int rerollPerVillage = 1;
-
-        [Tooltip("행운 카드(증강) 켜기. 12-10 30명 테스트에서 재미없다는 의견이 나와 끔 — 코드·데이터는 지우지 않았다. 다시 켜려면 true")]
-        public bool augmentsEnabled = true;
-
-        [Tooltip("증강 후보 수 (M7: 후보 3장 중 1장, 컨셉 고정)")]
-        [Min(1)] public int augmentCandidateCount = 3;
-
-        [Tooltip("증강 장착 칸 (12-06: 증강은 게임 전체에서 영구 보유, 장착한 것만 효과 — 후반 생산·머지 속도 인플레이션 방지)")]
-        [Range(1, 6)] public int augmentEquipSlots = 3;
-
-        [Header("M7 증강 상한 (cap_group)")]
-        [Tooltip("cap_extra_recipe — 생산기 1개당 보조 레시피 수")]
-        [Range(1, 3)] public int capExtraRecipe = 2;
-
-        [Tooltip("cap_bonus_output — 생산기 1개당 확률 출력 합(%)")]
+        [Header("생산기 레벨 상한")]
+        [Tooltip("cap_bonus_output — 생산기 1개당 2단계 출력 확률 상한(%)")]
         [Range(30f, 75f)] public float capBonusOutputPct = 50f;
 
-        [Tooltip("cap_merge_luck — 머지 행운 합(%)")]
-        [Range(10f, 50f)] public float capMergeLuckPct = 30f;
-
-        [Tooltip("cap_cooldown_down — 쿨타임 감소 합(%), 생산기별")]
+        [Tooltip("cap_cooldown_down — 쿨타임 감소 상한(%), 생산기별")]
         [Range(20f, 70f)] public float capCooldownDownPct = 40f;
-
-        [Tooltip("cap_capacity_up — 충전량 증가 합(회), 생산기별")]
-        [Range(4, 20)] public int capCapacityUp = 10;
-
-        [Tooltip("cap_gold_up — 골드 증가 합(%)")]
-        [Range(50f, 200f)] public float capGoldUpPct = 100f;
-
-        [Header("레벨 규칙 (레벨 §2)")]
-        [Tooltip("N — 마지막 복구율 증강 기준을 넘은 뒤 남아야 하는 필수 주문 수 (컨셉 §2 완료 직전 증강 방지, 레벨 §2 N=2)")]
-        [Min(0)] public int minOrdersAfterLastAugment = 2;
 
         [Header("M6 복구 연출 (콘텐츠 §2-5)")]
         [Tooltip("복구 단계 전환 연출 길이(초) — 중간 단계(40%) 전환. 콘텐츠 §2-5 = 2초")]
@@ -140,10 +112,6 @@ namespace CatMergeTown.Data
 
         [Tooltip("오프닝을 스킵할 수 있는가. 콘텐츠 §2-5 = 가능")]
         public bool openingSkippable = true;
-
-        [Header("M7 증강 화면 (콘텐츠 §2-5)")]
-        [Tooltip("증강 획득 연출 길이(초) — 카드를 고른 직후. 12-08 피드백 '너무 순식간에 꺼짐' → 2.5초, 0.6초 뒤부터 탭하면 닫힌다")]
-        [Min(0f)] public float augmentAcquireSec = 2.5f;
 
         [Header("M8 광고")]
         [Tooltip("ad_daily_limit — 광고 종류별 하루 횟수")]
@@ -177,10 +145,7 @@ namespace CatMergeTown.Data
         [Tooltip("방울을 바로 꺼내는 다이아 — 5단계 이상")]
         [Min(1)] public int bubbleDiamondTier5 = 8;
 
-        [Header("다이아 소모처 (12-08 로드맵 3차: 에너지 충전·쿨타임 스킵·증강 리롤)")]
-        [Tooltip("무료 리롤을 다 쓴 뒤 증강 리롤 1번 다이아")]
-        [Min(1)] public int diamondRerollCost = 2;
-
+        [Header("다이아 소모처 (12-08 로드맵 3차: 에너지 충전·쿨타임 스킵)")]
         [Tooltip("쿨타임 중인 생산기를 바로 가득 채우는 다이아")]
         [Min(1)] public int diamondCooldownSkip = 3;
 
@@ -199,20 +164,5 @@ namespace CatMergeTown.Data
 
         /// <summary>실제로 적용할 시간 배율. 출시(비 Debug) 빌드는 항상 1.</summary>
         public float EffectiveTimeScale => Debug.isDebugBuild ? devTimeScale : 1f;
-
-        /// <summary>augments.csv cap_group 값 → 상한. cap_group 이름은 effect_type 과 같다.</summary>
-        public bool TryGetCap(string capGroup, out float cap)
-        {
-            switch (capGroup)
-            {
-                case EffectTypes.ExtraRecipe: cap = capExtraRecipe; return true;
-                case EffectTypes.BonusOutput: cap = capBonusOutputPct; return true;
-                case EffectTypes.MergeLuck: cap = capMergeLuckPct; return true;
-                case EffectTypes.CooldownDown: cap = capCooldownDownPct; return true;
-                case EffectTypes.CapacityUp: cap = capCapacityUp; return true;
-                case EffectTypes.GoldUp: cap = capGoldUpPct; return true;
-                default: cap = 0f; return false;
-            }
-        }
     }
 }
