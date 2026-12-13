@@ -19,14 +19,14 @@ namespace CatMergeTown.Economy
             Diamonds = diamonds;
         }
 
-        /// <summary>"골드 30 · 에너지 10" 처럼 보여 줄 문구.</summary>
+        /// <summary>"[코인]30" 처럼 아이콘+숫자 (UI 규칙 1). 둘 이상이면 줄을 나눈다.</summary>
         public string Label
         {
             get
             {
                 var parts = new List<string>();
-                if (Gold > 0) parts.Add($"골드 {Gold}");
-                if (Energy > 0) parts.Add($"에너지 {Energy}");
+                if (Gold > 0) parts.Add(CatMergeTown.Hud.CurrencyIcons.CoinAmount(Gold));
+                if (Energy > 0) parts.Add(CatMergeTown.Hud.CurrencyIcons.EnergyAmount(Energy));
                 if (Diamonds > 0) parts.Add(CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Diamonds)); // 12-11 A33 아이콘+숫자
                 return string.Join("\n", parts);
             }
