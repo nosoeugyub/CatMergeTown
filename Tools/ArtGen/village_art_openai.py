@@ -88,6 +88,29 @@ VILLAGES = {
         ],
         "icons": [],
     },
+    "V05": {
+        "chars": [
+            ("N34", "반짝", "a chic MAGPIE glassblower with black-and-white feathers and a short tail, a round magnifying monocle pushed up on the head, warm coral leather apron over a cream shirt, holding a small shiny aqua-green glass bottle"),
+            ("N35", "등대지기", "a dignified stout old PENGUIN lighthouse keeper with charcoal-gray and white plumage, thick brown captain coat with brass buttons, a mustard knitted scarf, a small captain cap, holding a glowing brass hand lantern"),
+            ("N36", "파도", "a cheerful gray SEAL ferryman with whiskers, red-and-white striped sailor shirt, a straw hat hanging on the back, rolled beige trousers, holding a wooden boat oar"),
+            ("N37", "항구장", "a hearty white PELICAN harbor master with a big orange-yellow beak, dark teal-green harbor uniform jacket with gold buttons, a white captain hat with a golden anchor badge, holding a small brass spyglass"),
+            ("N38", "몽돌", "a tiny energetic red-orange CRAB beach kid with big round eyes on short stalks and two cute chubby claws, yellow sun hat, mint-green shorts with suspenders, standing upright on two short legs, one claw holding a small toy sand bucket"),
+            ("N39", "갈매", "a chatty plump white-and-gray SEAGULL shell stall seller, turquoise-green striped apron, a coral bandana on the head, holding a wicker basket of pink scallop shells"),
+            ("N40", "소금", "a relaxed chubby dark-brown SEA OTTER salt keeper with a pale cream face, off-white linen work smock with a sage-green waist sash, holding a small wooden scoop heaped with white salt"),
+            ("N41", "노을", "an elegant slim pink FLAMINGO painter, plum-purple beret, cream painter smock with sunset-colored paint stains, holding a wooden paint palette and a brush"),
+        ],
+        "icons": [
+            ("item_G1_모래", "a small neat mound of golden beach sand with sparkling grains and one tiny white seashell on it"),
+            ("item_G2_유리구슬", "two shiny round glass marbles, one aqua-green with a yellow swirl inside and one amber-orange with a white swirl inside"),
+            ("item_G3_유리병", "a cute round aqua-green glass bottle with a cork stopper and a small cream ribbon around the neck"),
+            ("item_G4_등잔", "a small brass oil lamp with a round clear glass chimney and a warm yellow flame inside"),
+            ("item_G5_유리등불", "a hexagonal hanging glass lantern with a brass frame and ring handle, colorful coral, yellow and mint-green glass panes, warm light glowing inside"),
+            ("item_G6_샹들리에", "a small elegant golden chandelier with six candle lights and hanging clear crystal glass drops"),
+            ("item_G7_유리온실", "a round glass dome palace with a golden frame and an arched door, palm plants and warm lights inside, pale mint-green glass"),
+            ("item_G8_등대렌즈", "a big majestic lighthouse Fresnel lens: stacked concentric ribbed glass rings in a golden brass frame on a brass pedestal, a brilliant warm yellow light glowing in the center"),
+            ("gen_G_모래체", "a round wooden hand sieve with a fine mesh tilted over a small wooden bucket, golden sand pouring through, a few tiny aqua-green glass beads sparkling in the sand"),
+        ],
+    },
 }
 
 

@@ -43,7 +43,7 @@ namespace CatMergeTown.Tests
         {
             var x = Load();
             CollectionAssert.IsEmpty(x.Issues, string.Join("\n", x.Issues));
-            foreach (var v in new[] { "V01", "V02", "V03", "V04" })
+            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05" })
             {
                 Assert.AreEqual(3, x.GetMissions(v).Count, $"{v} 미션 3개");
                 int steps = v == "V04" ? 3 : 2; // 버블이 처음 열리는 마을 4 는 3번에 나눠 늘린다

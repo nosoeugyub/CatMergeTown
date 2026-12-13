@@ -114,6 +114,30 @@ MonoBehaviour:
   - npcId: N33
     normal: {fileID: 21300000, guid: 181aa8f9c0d00374bb4a87e774b87709, type: 3}
     smile: {fileID: 21300000, guid: 45f07cb34a1da2c4681f87344fdc9bf7, type: 3}
+  - npcId: N34
+    normal: {fileID: 21300000, guid: d562a0ba25a4cb84cb3c974ae6c92d6b, type: 3}
+    smile: {fileID: 21300000, guid: 261fe36a5fb1b814f9e339f26ada697d, type: 3}
+  - npcId: N35
+    normal: {fileID: 21300000, guid: 9c5038d138876dc47b424be5033c53ca, type: 3}
+    smile: {fileID: 21300000, guid: 795a90558267af94587281e644ab8740, type: 3}
+  - npcId: N36
+    normal: {fileID: 21300000, guid: b0ecfcd99c833814596d00d5c84e706f, type: 3}
+    smile: {fileID: 21300000, guid: 9506420802a20d347ba027069bfe27e7, type: 3}
+  - npcId: N37
+    normal: {fileID: 21300000, guid: e066b5b976043d34daabaa78cbc67e59, type: 3}
+    smile: {fileID: 21300000, guid: 3a03d53c92c1d8643bb88808d42d7a69, type: 3}
+  - npcId: N38
+    normal: {fileID: 21300000, guid: f19c51b8ea795e7459d7bd9fbcbd9f84, type: 3}
+    smile: {fileID: 21300000, guid: 45e33f70eb0f7fd45a055d30cdfbfd7c, type: 3}
+  - npcId: N39
+    normal: {fileID: 21300000, guid: 20d7b840be71aff4bbe440bf2e2d159f, type: 3}
+    smile: {fileID: 21300000, guid: 66ca919cc15f8b944a74a280f0f3534f, type: 3}
+  - npcId: N40
+    normal: {fileID: 21300000, guid: 61f0564465b155943a3de0c1164efd5d, type: 3}
+    smile: {fileID: 21300000, guid: b7a26a364e3b2a9488f1b306c4234308, type: 3}
+  - npcId: N41
+    normal: {fileID: 21300000, guid: ac7ee3b215a5f8541a81c8a12620cd2f, type: 3}
+    smile: {fileID: 21300000, guid: 333eb479ecab2d54e8518d019d13b872, type: 3}
   requestExpression: 0
   thanksExpression: 1
   charsPerSecond: 30

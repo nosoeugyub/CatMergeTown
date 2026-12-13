@@ -46,11 +46,11 @@ namespace CatMergeTown.Tests
         public void RowCounts_MatchVolume()
         {
             var db = Load();
-            Assert.AreEqual(40, db.Items.Count, "items");
-            Assert.AreEqual(5, db.Generators.Count, "generators");
-            Assert.AreEqual(4, db.Villages.Count, "villages");
-            Assert.AreEqual(16, db.Orders.Count, "orders");
-            Assert.AreEqual(37, db.Augments.Count, "augments");
+            Assert.AreEqual(48, db.Items.Count, "items");
+            Assert.AreEqual(6, db.Generators.Count, "generators");
+            Assert.AreEqual(5, db.Villages.Count, "villages");
+            Assert.AreEqual(20, db.Orders.Count, "orders");
+            Assert.AreEqual(45, db.Augments.Count, "augments");
             foreach (var v in Villages) Assert.AreEqual(4, db.GetOrders(v).Count, $"{v} 이야기 주문 수 (12-06: 나머지는 랜덤 주문)");
         }
 
@@ -64,6 +64,7 @@ namespace CatMergeTown.Tests
                 { "C", new[] { "사과", "사과 주스", "사과 잼", "사과 파이", "과일 타르트", "과일 케이크", "과일 탑", "과일 마차" } },
                 { "D", new[] { "실", "천 조각", "리본", "쿠션", "이불", "커튼", "텐트", "열기구" } },
                 { "E", new[] { "씨앗", "새싹", "들꽃", "꽃다발", "꽃바구니", "화분 정원", "꽃 아치", "온실" } },
+                { "G", new[] { "모래", "유리 구슬", "유리병", "등잔", "유리 등불", "샹들리에", "유리 온실", "등대 렌즈" } },
             };
             var gens = new Dictionary<string, (string id, string name)>
             {
@@ -72,6 +73,7 @@ namespace CatMergeTown.Tests
                 { "C", ("fruit_basket", "과일 바구니") },
                 { "D", ("yarn", "실타래") },
                 { "E", ("seed_pouch", "씨앗 주머니") },
+                { "G", ("sand_sieve", "모래 체") },
             };
 
             var db = Load();
@@ -261,6 +263,14 @@ namespace CatMergeTown.Tests
             ("D6", "V04", "cooldown_down", "seed_pouch", 20, "*"),
             ("D7", "V04", "capacity_up", "seed_pouch", 2, "*"),
             ("D8", "V04", "gold_up", "*", 20, "*"),
+            ("E1", "V05", "bonus_output", "sand_sieve", 20, "*"), // 12-13 마을 5
+            ("E2", "V05", "extra_recipe", "seed_pouch>G", 1, "*"),
+            ("E3", "V05", "order_discount", "G:2", 1, "*"),
+            ("E4", "V05", "return_on_deliver", "G", 2, "*"),
+            ("E5", "V05", "merge_luck", "G", 10, "*"),
+            ("E6", "V05", "cooldown_down", "sand_sieve", 20, "*"),
+            ("E7", "V05", "capacity_up", "sand_sieve", 2, "*"),
+            ("E8", "V05", "gold_up", "*", 20, "*"),
         };
 
         private static List<int> ExpandOrders(string valid)

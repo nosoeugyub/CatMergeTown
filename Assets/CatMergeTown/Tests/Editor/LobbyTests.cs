@@ -289,8 +289,9 @@ namespace CatMergeTown.Tests
         [Test]
         public void LastVillageComplete_ShowsNextVillageComingSoon()
         {
-            const string village3 = "V03", last = "V04"; // 12-13 마을 4 가 마지막
+            const string village3 = "V03", village4 = "V04", last = "V05"; // 12-13 마을 5 가 마지막
             _layout.pins.Add(new LobbyLayout.VillagePin { villageId = village3, mapPosition = new Vector2(0.7f, 0.4f) });
+            _layout.pins.Add(new LobbyLayout.VillagePin { villageId = village4, mapPosition = new Vector2(0.5f, 0.5f) });
             _layout.pins.Add(new LobbyLayout.VillagePin { villageId = last, mapPosition = new Vector2(0.4f, 0.6f) });
             var s = Launch(new MemorySaveStorage());
             CompleteVillage(s, Village1);
@@ -305,23 +306,28 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Lobby.TapPin(village3));
 
             CompleteVillage(s, village3);
-            Assert.AreEqual(last, s.Lobby.TargetVillageId, "마을 3 완료 → 마을 4");
+            Assert.AreEqual(village4, s.Lobby.TargetVillageId, "마을 3 완료 → 마을 4");
+            s.Lobby.TapSkip();
+            Assert.IsTrue(s.Lobby.TapPin(village4));
+
+            CompleteVillage(s, village4);
+            Assert.AreEqual(last, s.Lobby.TargetVillageId, "마을 4 완료 → 마을 5");
             s.Lobby.TapSkip();
             Assert.IsTrue(s.Lobby.TapPin(last));
 
             CompleteVillage(s, last);
 
-            Assert.IsTrue(s.Lobby.IsShown, "마을 4 완료 → 로비");
+            Assert.IsTrue(s.Lobby.IsShown, "마을 5 완료 → 로비");
             Assert.IsNull(s.Lobby.TargetVillageId, "들어갈 마을 없음");
             Assert.IsTrue(s.Lobby.IsComingSoonShown);
             Assert.AreEqual("다음 마을 준비 중", s.Lobby.ComingSoonMessage);
             Assert.IsFalse(s.Lobby.IsCameraMoving, "옮겨 갈 마을이 없으면 카메라 이동 없음");
-            AssertNear(new Vector2(0.4f, 0.6f), s.Lobby.CameraPosition, "완료한 마을 4 를 비춘다");
+            AssertNear(new Vector2(0.4f, 0.6f), s.Lobby.CameraPosition, "완료한 마을 5 를 비춘다");
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(Village1));
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(Village2));
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(village3));
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(last));
-            Assert.IsFalse(s.Lobby.TapPin(last), "완료한 마을 4 재입장 불가");
+            Assert.IsFalse(s.Lobby.TapPin(last), "완료한 마을 5 재입장 불가");
         }
 
         // ───────── 앱 재시작: 로비에서 시작 (T-019 LobbyRequested) ─────────

@@ -287,6 +287,60 @@ MonoBehaviour:
     m_SerializedLabels:
     - generator
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2d1a9fa62344de544867a09bda3d9381
+    m_Address: "item_G1_\uBAA8\uB798"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8624a7aa9ae19f4479e8b58db5c43403
+    m_Address: "item_G2_\uC720\uB9AC\uAD6C\uC2AC"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90036264867d305459b0826f2aaa9c1e
+    m_Address: "item_G3_\uC720\uB9AC\uBCD1"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eeda0e311f11b3e48842327fe339d00f
+    m_Address: "item_G4_\uB4F1\uC794"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: afd7ac84e2ee7fa438c71a4462c54804
+    m_Address: "item_G5_\uC720\uB9AC\uB4F1\uBD88"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9650fc3d7e3c3b54fa608534d6aff8cb
+    m_Address: "item_G6_\uC0F9\uB4E4\uB9AC\uC5D0"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e21d8249a74f99a40b58d5b8368a355e
+    m_Address: "item_G7_\uC720\uB9AC\uC628\uC2E4"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89e02cd7478564545b700e4624704e69
+    m_Address: "item_G8_\uB4F1\uB300\uB80C\uC988"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - item
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6617d668c07d7b849a8e9a159ebece88
+    m_Address: "gen_G_\uBAA8\uB798\uCCB4"
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - generator
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 465f49e2bd19b7d48afa3d6103493852, type: 2}
   m_SchemaSet:

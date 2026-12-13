@@ -168,6 +168,15 @@ def main():
     others = others.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3))
     others = np.maximum(np.asarray(others), np.asarray(m_bg))  # 이웃 자리라도 새 그림이 들어간 곳은 덮는다 (지도에 찍힌 부서진 모습이 비치지 않게)
     out_bg.putalpha(Image.fromarray(np.minimum(np.asarray(bg.getchannel("A")), others)))
+    if os.path.exists(fix_file):  # ["solid", u0, v0, u1, v1] 배경 그림 비율(왼쪽 위 0,0): 가장자리 투명을 없앤다 (지도에 찍힌 부서진 배가 고친 배 밑에 비치지 않게)
+        solid = out_bg.getchannel("A")
+        for _, u0, v0, u1, v1 in [o for o in ops if o[0] == "solid"]:
+            e = Image.new("L", (w, h), 0)
+            ImageDraw.Draw(e).rectangle((u0 * w, (v0 - 0.02) * h, (u1 + 0.01) * w, (v1 + 0.02) * h), fill=255)
+            e = e.filter(ImageFilter.GaussianBlur(10))
+            ImageDraw.Draw(e).rectangle((u0 * w, v0 * h, u1 * w, v1 * h), fill=255)
+            solid = Image.fromarray(np.maximum(np.asarray(solid), np.asarray(e)))
+        out_bg.putalpha(solid)
     clean = world.copy()  # 건물이 없는 지도 = 이웃 배경에 넣을 그림
     part = bg.resize((round(mw), round(mw * h / w)), Image.LANCZOS)
     clean.paste(part.convert("RGB"), (round(x0 + bx), round(y0 + by)), part.getchannel("A"))

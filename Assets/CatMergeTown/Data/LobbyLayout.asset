@@ -16,7 +16,7 @@ MonoBehaviour:
   pinOpen: {fileID: 21300000, guid: eda2464caf4e91d48842be3604df234b, type: 3}
   pinCompleted: {fileID: 21300000, guid: 6725f86baf6d7244d93aec9847092032, type: 3}
   pinLocked: {fileID: 21300000, guid: 99fec0719551f954eacda405e50d9970, type: 3}
-  mapZoom: 10.346696
+  mapZoom: 10.34565
   pinSize: {x: 160, y: 160}
   backgroundColor: {r: 0.98, g: 0.94, b: 0.82, a: 1}
   pins:
@@ -29,7 +29,7 @@ MonoBehaviour:
   - villageId: V04
     mapPosition: {x: 0.46492, y: 0.25568}
   - villageId: V05
-    mapPosition: {x: 0.2027, y: 0.3982}
+    mapPosition: {x: 0.15706, y: 0.40452}
   - villageId: V06
     mapPosition: {x: 0.4044, y: 0.388}
   - villageId: V07
@@ -352,7 +352,79 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 385d3fdf8a0bc63478dfb1bfe057319c, type: 3}
     - {fileID: 21300000, guid: d91b0a4ff9c779f468efbc9ed751a46a, type: 3}
     - {fileID: 21300000, guid: 436d8ecbb7ab22b4bb362091b2336669, type: 3}
-  standeeHeight: 0.012177801
+  - npcId: N34
+    sprite: {fileID: 21300000, guid: d562a0ba25a4cb84cb3c974ae6c92d6b, type: 3}
+    villageId: V05
+    mapPosition: {x: 0.23087865, y: 0.40436798}
+    wander: 0
+    frames:
+    - {fileID: 21300000, guid: 8cdc1ec1a175120498229b7824de0a9c, type: 3}
+    - {fileID: 21300000, guid: 656d70d3d486e5049bd4a797d5a6586e, type: 3}
+    - {fileID: 21300000, guid: ad8f52f41a9f4404697c335d74da8c35, type: 3}
+    - {fileID: 21300000, guid: 0f4fb11e52c77f544bd9d407eb599c5d, type: 3}
+    - {fileID: 21300000, guid: bc91a77a6374a9742857277a77e1aa7f, type: 3}
+    - {fileID: 21300000, guid: 08547034d932fe24ab89830b1ad74e72, type: 3}
+    - {fileID: 21300000, guid: a7f2234743905a04990cc0442e55d0d2, type: 3}
+    - {fileID: 21300000, guid: 20e42cadd9adedb468fcc38611ce7776, type: 3}
+    - {fileID: 21300000, guid: 752ea02f727276747b4e4d59db2c4097, type: 3}
+    - {fileID: 21300000, guid: df368e283672a704895496fc758ca275, type: 3}
+    - {fileID: 21300000, guid: 8c5208ffd4ddc7245ab1cafb4053d37a, type: 3}
+    - {fileID: 21300000, guid: ef536d6c43fc5f84aba93c4535638713, type: 3}
+  - npcId: N35
+    sprite: {fileID: 21300000, guid: 9c5038d138876dc47b424be5033c53ca, type: 3}
+    villageId: V05
+    mapPosition: {x: 0.15939017, y: 0.41166517}
+    wander: 0
+    frames:
+    - {fileID: 21300000, guid: ba806286a10d6864c8dbb4358a8e825d, type: 3}
+    - {fileID: 21300000, guid: 982c8c9726567c8479b0680e44ec5380, type: 3}
+    - {fileID: 21300000, guid: 9b533fd77fda3924087ec728dd1ad561, type: 3}
+    - {fileID: 21300000, guid: 18575fa0e222fba40bcd55279491a2ee, type: 3}
+    - {fileID: 21300000, guid: 655557367530b7b4399296230693f97b, type: 3}
+    - {fileID: 21300000, guid: 0c6b045fa9546124a8391ecac994da28, type: 3}
+    - {fileID: 21300000, guid: 8261a611ecbe936469ab7759e23687c3, type: 3}
+    - {fileID: 21300000, guid: abd17a2304e51b5479fc065f72a270f9, type: 3}
+    - {fileID: 21300000, guid: cd441c37137651c4694d475bb4679bb3, type: 3}
+    - {fileID: 21300000, guid: a56446e848bbcac48b607b9dd3df7cff, type: 3}
+    - {fileID: 21300000, guid: 38cf4bc1cb109d5478277cebd322d3ea, type: 3}
+    - {fileID: 21300000, guid: 2864cdfc33b130d49982edd71dc3b2d7, type: 3}
+  - npcId: N37
+    sprite: {fileID: 21300000, guid: e066b5b976043d34daabaa78cbc67e59, type: 3}
+    villageId: V05
+    mapPosition: {x: 0.065735176, y: 0.41984072}
+    wander: 0
+    frames:
+    - {fileID: 21300000, guid: 7e06e13957ee27645918fbf326842c5b, type: 3}
+    - {fileID: 21300000, guid: 84925dd79e19cbe4a8cb1d031dcfaefb, type: 3}
+    - {fileID: 21300000, guid: 2c03bae3783fdca4f9fb834267d1bfa0, type: 3}
+    - {fileID: 21300000, guid: 28c5d3c4850cc2640abff88abbfb7ded, type: 3}
+    - {fileID: 21300000, guid: 23e2f02dbbc31594c8cc2ef4706542f9, type: 3}
+    - {fileID: 21300000, guid: f8ac15581f286234a9b102627a2f95c4, type: 3}
+    - {fileID: 21300000, guid: 750d4d51d408c644aa6df3144109299b, type: 3}
+    - {fileID: 21300000, guid: 80df7f2538f655b4db4c6053bbd8408e, type: 3}
+    - {fileID: 21300000, guid: 607719fcc3e9a834fa43424a9fc98a36, type: 3}
+    - {fileID: 21300000, guid: c6b3061a2fe9fde40ae6910f40287927, type: 3}
+    - {fileID: 21300000, guid: 88d3e381c20791348a50cfdeb1e05f49, type: 3}
+    - {fileID: 21300000, guid: 41a4a0e35d4da48459715dfa1aa73c1e, type: 3}
+  - npcId: N38
+    sprite: {fileID: 21300000, guid: f19c51b8ea795e7459d7bd9fbcbd9f84, type: 3}
+    villageId: V05
+    mapPosition: {x: 0.10761853, y: 0.3511255}
+    wander: 0
+    frames:
+    - {fileID: 21300000, guid: 9bb6d3183c59b0e48a8076f20c3bd447, type: 3}
+    - {fileID: 21300000, guid: b12891f5f72b5364c8c8a0b0e0f3e9ef, type: 3}
+    - {fileID: 21300000, guid: 09a5fa277d5e0354586fc192b0407bab, type: 3}
+    - {fileID: 21300000, guid: e8a6b9b2778762a4f8ed35712b7ba37d, type: 3}
+    - {fileID: 21300000, guid: 793d6fd76dadba1409fbfd9c94d6a9fc, type: 3}
+    - {fileID: 21300000, guid: e4a60c522729a6f439de2c31358fc3e5, type: 3}
+    - {fileID: 21300000, guid: 5c0d64a5ab07a5645af4cadd5852d068, type: 3}
+    - {fileID: 21300000, guid: 3881e5e94ab6ed042950fcef2747af21, type: 3}
+    - {fileID: 21300000, guid: 5195eecccc1703040bc12043ef5ef378, type: 3}
+    - {fileID: 21300000, guid: 79d73610055aeed4da665528ec740259, type: 3}
+    - {fileID: 21300000, guid: fc22ab8992292a94b9c9812dbf6a1e26, type: 3}
+    - {fileID: 21300000, guid: 08a8d2f8bcc9bf04691da1dbb27c8f8c, type: 3}
+  standeeHeight: 0.012179032
   residentDisplayScale: 3
   residentSizeFactor: 0.62
   residentDepthScale: 0.3
@@ -760,6 +832,103 @@ MonoBehaviour:
         y: 0.7206
         width: 0.2216
         height: 0.2213
+  - villageId: V05
+    stages:
+    - {fileID: 21300000, guid: 6bfebc4ec177a0c489809eb153c9fade, type: 3}
+    mapPosition: {x: 0.15706, y: 0.40452}
+    width: 0.29874
+    aspect: 0.5654297
+    objects:
+    - taskId: sand
+      broken: {fileID: 21300000, guid: 8a5e4bccfca8dff48a50a442e40503c6, type: 3}
+      repaired: {fileID: 21300000, guid: 6d1f2e95179c25b4aa64544eab8d6edc, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.7446
+        y: 0.5579
+        width: 0.14850003
+        height: 0.24519998
+    - taskId: dune
+      broken: {fileID: 21300000, guid: 698571580a10553429613df72c8f86da, type: 3}
+      repaired: {fileID: 21300000, guid: f72146d808c51b54fa203facb5cbe6d4, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.3213
+        y: 0.3558
+        width: 0.20259997
+        height: 0.13119999
+    - taskId: stall
+      broken: {fileID: 21300000, guid: dcfe7d0f8f2fab84188cd0efd60ff2ef, type: 3}
+      repaired: {fileID: 21300000, guid: f03c3fb3fd7f5384c9b0025ac94c6b63, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.2759
+        y: 0.2306
+        width: 0.1318
+        height: 0.18560001
+    - taskId: hut
+      broken: {fileID: 21300000, guid: 52077cf2d85f7ed49a0137f50a94f21a, type: 3}
+      repaired: {fileID: 21300000, guid: 97d696abb7140e54f9d0c426961159dc, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.4336
+        y: 0.5656
+        width: 0.109399974
+        height: 0.2306
+    - taskId: salt
+      broken: {fileID: 21300000, guid: bc542a53f7bad7640a5f3b97ffeb638e, type: 3}
+      repaired: {fileID: 21300000, guid: 887d065f0aeb136488d2ea0a407ce18d, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.6226
+        y: 0.1131
+        width: 0.15429997
+        height: 0.2505
+    - taskId: dock
+      broken: {fileID: 21300000, guid: 08cff47483655aa4183e92e2d009830e, type: 3}
+      repaired: {fileID: 21300000, guid: 25baa8fd71d2c684c8cac9155111b3f0, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.0464
+        y: 0.3368
+        width: 0.20800002
+        height: 0.20549998
+    - taskId: cliff
+      broken: {fileID: 21300000, guid: c96af9c45673544439c07de3e24c4b3b, type: 3}
+      repaired: {fileID: 21300000, guid: 2ec79f8a8afcaa345aba4b45e21f1197, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.1108
+        y: 0.038
+        width: 0.1812
+        height: 0.2565
+    - taskId: boat
+      broken: {fileID: 21300000, guid: 88711ad2784f4494482eaadb898d275c, type: 3}
+      repaired: {fileID: 21300000, guid: 0915c74029e14e542bd7849c15ad9548, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.0068
+        y: 0.2055
+        width: 0.1138
+        height: 0.16409999
+    - taskId: lamp
+      broken: {fileID: 21300000, guid: 324416c7b1a3ba84182340ee72f3f467, type: 3}
+      repaired: {fileID: 21300000, guid: 63bb748f294316a4d8596243c163ae2b, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.7988
+        y: 0.3748
+        width: 0.19239998
+        height: 0.21760002
+    - taskId: light
+      broken: {fileID: 21300000, guid: c2d7115aa65f32740a86cd5329edbff7, type: 3}
+      repaired: {fileID: 21300000, guid: ccaec1daa9c8a7b46acba803da6fb593, type: 3}
+      rect:
+        serializedVersion: 2
+        x: 0.2036
+        y: 0.4594
+        width: 0.2066
+        height: 0.5156
   maxQuestBubbles: 3
   fxPoof: {fileID: 21300000, guid: 5cc70d52696d07447b7b89eedc81a9f6, type: 3}
   fxSparkle: {fileID: 21300000, guid: 24125ed2f4e08fd4fbaa8ec19ac3a4c0, type: 3}
@@ -1364,6 +1533,154 @@ MonoBehaviour:
       - post
       - pavilion
       - bridge
+      unlockNext: 1
+    residents: []
+  - villageId: V05
+    stages: []
+    tasks:
+    - taskId: sand
+      title: "\uBAA8\uB798 \uCC3D\uACE0 \uACE0\uCE58\uAE30"
+      cost: 72
+      npcId: N34
+      story: "\uBAA8\uB798\uBC14\uB78C\uC774 \uACF5\uBC29\uC744 \uD1B5\uC9F8\uB85C
+        \uC0BC\uCF30\uC5B4. \uBC18\uC9DD\uC774\uB294 \uAC74 \uB0B4 \uAE43\uD138\uBFD0\uC774\uC57C."
+      thanks: "\uD654\uB85C\uC5D0 \uBD88\uC774 \uBD99\uC5C8\uC5B4! \uC774 \uBAA8\uB798\uAC00
+        \uC804\uBD80 \uC720\uB9AC\uAC00 \uB41C\uB2E4\uB2C8\uAE4C."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.25456873, y: 0.45460373}
+      special: 0
+      requires: []
+      unlockNext: 0
+    - taskId: dune
+      title: "\uBAA8\uB798 \uC5B8\uB355 \uAE38 \uB193\uAE30"
+      cost: 52
+      npcId: N38
+      story: "\uAE38\uC774 \uBAA8\uB798\uC5D0 \uD30C\uBB3B\uD614\uC5B4! \uB098\uB294
+        \uC606\uC73C\uB85C \uAC00\uBA74 \uB418\uB294\uB370 \uB2E4\uB4E4 \uD479\uD479
+        \uBE60\uC838."
+      thanks: "\uB110\uD310 \uAE38\uC774\uB2E4! \uC606\uAC78\uC74C\uC73C\uB85C \uB2EC\uB9AC\uBA74
+        \uB0B4\uAC00 \uC77C\uB4F1\uC774\uC57C."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.13256332, y: 0.39933428}
+      special: 0
+      requires:
+      - sand
+      unlockNext: 0
+    - taskId: stall
+      title: "\uC870\uAC1C \uB178\uC810 \uC138\uC6B0\uAE30"
+      cost: 29
+      npcId: N38
+      story: "\uAC08\uB9E4 \uD615 \uB178\uC810\uC774 \uD3ED\uC0AD \uC8FC\uC800\uC549\uC558\uC5B4.
+        \uC608\uC05C \uC870\uAC1C\uB294 \uB0B4\uAC00 \uB2E4 \uC8FC\uC6CC \uB1A8\uC5B4!"
+      thanks: "\uC870\uAC1C\uAC00 \uBC18\uC9DD\uBC18\uC9DD! \uC81C\uC77C \uD070 \uAC74
+        \uBAA8\uCE74 \uAC70\uC57C."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.11048643, y: 0.38803375}
+      special: 0
+      requires:
+      - sand
+      unlockNext: 0
+    - taskId: hut
+      title: "\uB4F1\uB300\uC9C0\uAE30 \uC624\uB450\uB9C9 \uACE0\uCE58\uAE30"
+      cost: 131
+      npcId: N35
+      story: "\uD3ED\uD48D\uC774 \uC9C0\uBD95\uC744 \uAC77\uC5B4 \uAC04 \uBC24\uBD80\uD130
+        \uB4F1\uB300 \uACC1\uC5D0\uC11C \uCABD\uC7A0\uC744 \uC7A4\uC18C."
+      thanks: "\uB09C\uB85C\uAC00 \uB530\uB73B\uD558\uAD6C\uB824. \uB9DD\uC6D0\uACBD\uB3C4
+        \uC81C\uC790\uB9AC\uC5D0 \uB193\uC558\uC18C."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.15467007, y: 0.45217136}
+      special: 1
+      requires:
+      - dune
+      - stall
+      unlockNext: 0
+    - taskId: salt
+      title: "\uC18C\uAE08 \uCC3D\uACE0 \uACE0\uCE58\uAE30"
+      cost: 72
+      npcId: GUIDE
+      story: "\uD558\uC580 \uC18C\uAE08\uC774 \uC313\uC5EC \uC788\uB358 \uACF3\uC774\uB798.
+        \uC9C0\uAE08\uC740 \uBAA8\uB798\uB791 \uB4A4\uC11E\uC5EC \uBC84\uB838\uC5B4!"
+      thanks: "\uC18C\uAE08\uC774 \uB208\uCC98\uB7FC \uC313\uC600\uB2E4! \uC0B4\uC9DD
+        \uCC0D\uC5B4 \uBA39\uC5B4 \uBCFC\uAE4C?"
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.21420896, y: 0.3788616}
+      special: 0
+      requires:
+      - dune
+      unlockNext: 0
+    - taskId: dock
+      title: "\uB0A1\uC740 \uBD80\uB450 \uC787\uAE30"
+      cost: 143
+      npcId: N37
+      story: "\uB110\uD310\uC774 \uC808\uBC18\uC740 \uB5A0\uB0B4\uB824\uAC14\uC5B4.
+        \uBC30\uAC00 \uC640\uB3C4 \uBB36\uC5B4 \uB458 \uB370\uAC00 \uC5C6\uC9C0."
+      thanks: "\uD2BC\uD2BC\uD558\uAD70! \uC774\uC81C \uBC30\uB97C \uB9DE\uC744 \uC218
+        \uC788\uACA0\uC5B4."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.048527755, y: 0.39870927}
+      special: 1
+      requires:
+      - salt
+      - cliff
+      unlockNext: 0
+    - taskId: cliff
+      title: "\uB178\uC744 \uC808\uBCBD \uC190\uBCF4\uAE30"
+      cost: 66
+      npcId: GUIDE
+      story: "\uC5EC\uAE30 \uB178\uC744\uC774 \uC12C\uC5D0\uC11C \uC81C\uC77C \uC608\uC058\uB300.
+        \uACC4\uB2E8\uC774 \uBB34\uB108\uC838\uC11C \uC544\uBB34\uB3C4 \uBABB \uC62C\uB77C\uAC00!"
+      thanks: "\uC640, \uD558\uB298\uC774 \uC628\uD1B5 \uC8FC\uD669\uC0C9\uC774\uC57C!
+        \uADF8\uB9BC\uC774\uB791 \uB611\uAC19\uC544."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.06851346, y: 0.36482462}
+      special: 0
+      requires:
+      - hut
+      unlockNext: 0
+    - taskId: boat
+      title: "\uACE0\uAE43\uBC30 \uB744\uC6B0\uAE30"
+      cost: 49
+      npcId: N37
+      story: "\uBC18\uCBE4 \uAC00\uB77C\uC549\uC740 \uC800 \uBC30, \uB0B4\uAC00 \uCC98\uC74C
+        \uBAB0\uB358 \uBC30\uC57C. \uC544\uC9C1 \uD3EC\uAE30 \uBABB \uD588\uC5B4."
+      thanks: "\uB5B4\uB2E4, \uB5B4\uC5B4! \uAE43\uBC1C \uB2E4\uB294 \uAC74 \uC790\uB124\uD55C\uD14C
+        \uB9E1\uAE30\uC9C0."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.025823519, y: 0.38272977}
+      special: 0
+      requires:
+      - salt
+      unlockNext: 0
+    - taskId: lamp
+      title: "\uB4F1\uBD88 \uAC70\uB9AC \uBC1D\uD788\uAE30"
+      cost: 92
+      npcId: N34
+      story: "\uC720\uB9AC \uB4F1\uC774 \uB2E4 \uAE68\uC838\uC11C \uBC24\uC774\uBA74
+        \uCF54\uC55E\uB3C4 \uC548 \uBCF4\uC5EC. \uC0C8\uB85C \uBD88\uC5B4 \uC904\uAC8C!"
+      thanks: "\uD558\uB098, \uB458, \uCF1C\uC9C4\uB2E4! \uBC24\uAE38\uC774 \uBCC4\uAE38\uC774
+        \uB410\uC5B4."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.2733296, y: 0.413878}
+      special: 0
+      requires:
+      - cliff
+      unlockNext: 0
+    - taskId: light
+      title: "\uC5B8\uB355 \uB4F1\uB300 \uACE0\uCE58\uAE30"
+      cost: 159
+      npcId: N35
+      story: "\uBD88\uC774 \uAEBC\uC9C4 \uB4A4\uB85C \uBC30\uAC00 \uD55C \uCC99\uB3C4
+        \uC624\uC9C0 \uC54A\uC558\uC18C. \uADF8\uB798\uB3C4 \uB9E4\uC77C \uBC24 \uAE30\uB2E4\uB838\uB2E4\uC624."
+      thanks: "\uBD88\uC774 \uCF1C\uC84C\uC18C! \uC800 \uBA40\uB9AC \uB3DB\uC774
+        \uBCF4\uC774\uB294\uAD6C\uB824."
+      scenePosition: {x: 0.5, y: 0.5}
+      mapPosition: {x: 0.09943305, y: 0.46673194}
+      special: 0
+      requires:
+      - dock
+      - lamp
+      - boat
       unlockNext: 1
     residents: []
   panelSprite: {fileID: 21300000, guid: 7d8d02b34754779409d6a39c78a0bdc3, type: 3}

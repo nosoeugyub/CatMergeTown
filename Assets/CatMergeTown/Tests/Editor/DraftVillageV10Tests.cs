@@ -19,7 +19,7 @@ namespace CatMergeTown.Tests
     public class DraftVillageV10Tests
     {
         private const string Village = "V10";
-        private static readonly string[] Drafts = { "V05", "V06", "V07", "V08", "V09", "V10" };
+        private static readonly string[] Drafts = { "V06", "V07", "V08", "V09", "V10" };
         private const int Seeds = 5;
         private GameConfig _config;
         private TimeScaleConfig _time;

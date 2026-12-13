@@ -25,8 +25,8 @@ namespace CatMergeTown.Lobby
     {
         public const string LifeLayerName = "VillageLife";
         public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden", FieldTask = "field";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln" };
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집, V05: 모래 창고·등대지기 오두막·소금 창고). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln", "sand", "hut", "salt" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec
@@ -358,6 +358,11 @@ namespace CatMergeTown.Lobby
                 ["tea"] = new Vector2(0.603f, 0.422f), ["post"] = new Vector2(0.598f, 0.458f), ["chief"] = new Vector2(0.57f, 0.351f), ["mill"] = new Vector2(0.42f, 0.438f),
                 ["kiln"] = new Vector2(0.431f, 0.258f), // 아궁이 불빛
             },
+            ["V05"] = new Dictionary<string, Vector2>
+            {
+                ["sand"] = new Vector2(0.707f, 0.454f), ["hut"] = new Vector2(0.723f, 0.446f), ["salt"] = new Vector2(0.566f, 0.483f),
+                ["light"] = new Vector2(0.499f, 0.744f), // 등대 렌즈 불빛
+            },
         };
         internal const float WindowLightSize = 0.01526f; // 지도 너비 비율 (창문 약 2.4배). 마을 그림 너비가 달라도 집 크기는 같다
         internal const string WindowLightName = "WindowLight";
@@ -539,13 +544,16 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        /// <summary>배가 나가는 쪽 (마을 그림 비율). 기본 = 오른쪽 아래 바다, 마을 5 는 바다가 왼쪽이다.</summary>
+        internal static Vector2 BoatOut(string villageId) => villageId == "V05" ? new Vector2(-0.16f, -0.07f) : new Vector2(0.34f, -0.18f);
+
         private void TickBoat(VillageLife life, float dt)
         {
             var boat = life.Boat;
             if (boat == null) return;
             life.PhaseAge += dt;
             var rt = boat.rectTransform;
-            var outVec = Vector2.Scale(new Vector2(0.34f, -0.18f), life.ArtSize); // 오른쪽 아래 바다로
+            var outVec = Vector2.Scale(BoatOut(life.Art.villageId), life.ArtSize);
             var px = Vector2.Scale(outVec, _mapContent.sizeDelta);
             float k = 0f, alpha = 1f;
             switch (life.Phase)

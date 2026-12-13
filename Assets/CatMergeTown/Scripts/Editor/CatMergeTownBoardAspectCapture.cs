@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using CatMergeTown.Augments;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
@@ -202,7 +203,22 @@ namespace CatMergeTown.Editor
             // 12-12: CMT_CAPTURE_VILLAGE=V02 면 그 마을 보드로 찍는다 (마을이 바뀌어도 보드가 같은지 확인용)
             var boardVillage = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
             if (!string.IsNullOrEmpty(boardVillage) && board.DataSource != null)
-                board.StartVillage(GameDatabase.Load(board.DataSource), boardVillage);
+            {
+                var villageDb = GameDatabase.Load(board.DataSource);
+                // 12-13: CMT_CAPTURE_ORDER=4 면 그 마을 4번 이야기 주문부터 열고 생산기·아이템을 보드에 놓는다 (주문 카드 칸 수·새 아이템 그림 확인용)
+                if (int.TryParse(Environment.GetEnvironmentVariable("CMT_CAPTURE_ORDER"), out int orderNo) && board.Model != null)
+                {
+                    MarkCaptureDone();
+                    var gens = villageDb.Orders.Where(o => o.VillageId == boardVillage).SelectMany(o => o.Req).Select(r => r.Item.ChainId).Distinct().ToList();
+                    villageDb.Orders.RemoveAll(o => o.VillageId == boardVillage && o.OrderNo < orderNo);
+                    var put = villageDb.Generators.Where(g => gens.Contains(g.ChainId)).Select(g => BoardPiece.CreateGenerator(g.GenId))
+                        .Concat(villageDb.Items.Where(i => i.ChainId == gens.Last()).Select(i => BoardPiece.CreateItem(i.Ref))).ToList();
+                    for (int y = 0; y < board.Model.Height && put.Count > 0; y++)
+                        for (int x = 0; x < board.Model.Width && put.Count > 0; x++)
+                            if (board.Model.TryPlace(put[0], new Vector2Int(x, y))) put.RemoveAt(0);
+                }
+                board.StartVillage(villageDb, boardVillage);
+            }
 
             MarkCaptureDone(); // 12-12 A27: 고친 과제에 따라 보드 배경이 바뀌는지 확인용
 
@@ -265,7 +281,10 @@ namespace CatMergeTown.Editor
             CatMergeTown.Data.HomeProgress.Store = new CatMergeTown.Data.MemoryHomeProgressStore();
             var cv = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
             foreach (var id in doneEnv.Split(','))
-                CatMergeTown.Data.HomeProgress.MarkDone(string.IsNullOrEmpty(cv) ? "V01" : cv, id.Trim());
+            {
+                var at = id.Trim().Split(':'); // V03:seed 처럼 적으면 다른 마을 과제
+                CatMergeTown.Data.HomeProgress.MarkDone(at.Length > 1 ? at[0] : string.IsNullOrEmpty(cv) ? "V01" : cv, at[at.Length - 1]);
+            }
         }
 
         /// <summary>12-13: 찍을 마을이 잠겨 있으면 주민·연기가 숨는다 → 그 마을까지 열린 것으로 본다 (메모리만 바꾸고 기기에 저장하지 않는다).</summary>
