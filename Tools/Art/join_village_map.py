@@ -38,7 +38,8 @@ def seam_mask(old, new, keep, avoid):
     px = np.clip((cx + np.outer(lim * dx, t)).round().astype(int), 0, w - 1)
     py = np.clip((cy + np.outer(lim * dy, t)).round().astype(int), 0, h - 1)
     cost = 2.0 + cost_img[py, px] ** 2 / 8
-    cost[np.maximum.accumulate(avoid[py, px], axis=1)] = 1e6
+    inside = np.maximum.accumulate(avoid[py, px], axis=1)
+    cost[inside] = 1e6 + 3e4 * np.cumsum(inside, axis=1)[inside]  # 어쩔 수 없이 들어가도 얕게
     k = keep[py, px]
     last = np.where(k.any(1), NR - 1 - np.argmax(k[:, ::-1], axis=1), 0)  # 각도마다 새 그림이어야 하는 가장 먼 칸
     for a in range(NT):
@@ -108,6 +109,7 @@ def main():
         for poly in json.load(open(keep_file)):
             d.polygon([(bx + u * w * k, by + v * h * k) for u, v in poly], fill=255)
     avoid = np.zeros((patch.height, patch.width), bool)
+    others = Image.new("L", (w, h), 255)  # 다른 마을 그림 자리는 배경을 비운다 (고친 건물을 덮지 않게)
     for name in os.listdir(os.path.join(ART, "Restore")):
         f = os.path.join(ART, "Restore", name, "layout.json")
         if not os.path.exists(f) or name == f"{vid}_iso":
@@ -117,6 +119,8 @@ def main():
         a0, a1 = (o["mapCenter"][0] - hw) * W - x0 - 8, (o["mapCenter"][0] + hw) * W - x0 + 8
         b0, b1 = (1 - o["mapCenter"][1] - hh) * W - y0 - 8, (1 - o["mapCenter"][1] + hh) * W - y0 + 8
         avoid[max(0, int(b0)):max(0, int(b1)), max(0, int(a0)):max(0, int(a1))] = True
+        ImageDraw.Draw(others).rectangle(((a0 - bx) / k, (b0 - by) / k, (a1 - bx) / k, (b1 - by) / k), fill=0)
+    avoid &= ~(np.asarray(keep) > 0)  # 꼭 새 그림이어야 하는 곳은 이웃 마을 자리라도 바꾼다 (이웃 배경은 아래에서 같이 갈아 끼운다)
     mask, pts = seam_mask(np.asarray(old), np.asarray(patch), np.asarray(keep) > 0, avoid)
     print("다른 마을 자리 침범 칸:", sum(bool(avoid[y, x]) for x, y in pts))
 
@@ -161,7 +165,35 @@ def main():
     t_bg = touched.resize((w, h), Image.BILINEAR, box=box)  # 손질한 자리도 지도 그림을 쓴다
     m_bg = Image.fromarray(np.minimum(np.asarray(m_bg), 255 - np.asarray(t_bg)))
     out_bg = Image.composite(bg.convert("RGB"), old_bg, m_bg).convert("RGBA")
-    out_bg.putalpha(bg.getchannel("A"))
+    others = others.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3))
+    others = np.maximum(np.asarray(others), np.asarray(m_bg))  # 이웃 자리라도 새 그림이 들어간 곳은 덮는다 (지도에 찍힌 부서진 모습이 비치지 않게)
+    out_bg.putalpha(Image.fromarray(np.minimum(np.asarray(bg.getchannel("A")), others)))
+    clean = world.copy()  # 건물이 없는 지도 = 이웃 배경에 넣을 그림
+    part = bg.resize((round(mw), round(mw * h / w)), Image.LANCZOS)
+    clean.paste(part.convert("RGB"), (round(x0 + bx), round(y0 + by)), part.getchannel("A"))
+
+    # 이웃 마을 배경: 새 그림이 들어간 자리만 새 지도로 바꾼다 (가장자리 투명은 그대로)
+    neighbors = {}
+    for name in os.listdir(os.path.join(ART, "Restore")):
+        f = os.path.join(ART, "Restore", name, "layout.json")
+        if not os.path.exists(f) or name == f"{vid}_iso":
+            continue
+        o = json.load(open(f))
+        nw, nh = o["size"]
+        ow = o["mapWidth"] * W
+        ox, oy = o["mapCenter"][0] * W - ow / 2 - x0, (1 - o["mapCenter"][1]) * W - ow * nh / nw / 2 - y0
+        full = Image.new("L", (math.ceil(ow), math.ceil(ow * nh / nw)), 0)  # 이웃 마을 칸으로 옮긴 경계
+        full.paste(mask, (-round(ox), -round(oy)))
+        m_n = np.asarray(full.resize((nw, nh), Image.BILINEAR), float) / 255
+        if m_n.max() < 0.5:
+            continue
+        path = os.path.join(ART, "Restore", name, "bg.png")
+        nb = np.asarray(Image.open(path).convert("RGBA"), float).copy()
+        new = np.asarray(clean.resize((nw, nh), Image.LANCZOS, box=(x0 + ox, y0 + oy, x0 + ox + ow, y0 + oy + ow * nh / nw)), float)
+        nb[..., :3] += (new - nb[..., :3]) * m_n[..., None]
+        neighbors[path] = Image.fromarray(nb.round().clip(0, 255).astype(np.uint8), "RGBA")
+        neighbors[path].save(os.path.join(ROOT, "Logs", f"join_neighbor_{name}.png"))
+        print(f"이웃 배경 손질: {name} {100 * (m_n > 0.5).mean():.2f}%")
 
     pv = world.crop((x0 - 420, y0 - 300, min(W, x0 + patch.width + 260), y0 + patch.height + 200))
     pv.resize((1500, round(1500 * pv.height / pv.width)), Image.LANCZOS).save(os.path.join(ROOT, "Logs", "join_preview.png"))
@@ -174,6 +206,8 @@ def main():
         print("미리보기만: Logs/join_preview.png, join_seam.png, join_bg.png")
         return
     world.save(MAP, quality=92, subsampling=0)
+    for path, im in neighbors.items():
+        im.save(path, optimize=True)
     dst = os.path.join(ART, "Restore", f"{vid}_iso")
     os.makedirs(dst, exist_ok=True)
     for o in lay["objects"]:

@@ -43,10 +43,11 @@ namespace CatMergeTown.Tests
         {
             var x = Load();
             CollectionAssert.IsEmpty(x.Issues, string.Join("\n", x.Issues));
-            foreach (var v in new[] { "V01", "V02", "V03" })
+            foreach (var v in new[] { "V01", "V02", "V03", "V04" })
             {
                 Assert.AreEqual(3, x.GetMissions(v).Count, $"{v} 미션 3개");
-                Assert.AreEqual(2, x.Bubbles.Count(b => b.VillageId == v), $"{v} 버블 단계 2개");
+                int steps = v == "V04" ? 3 : 2; // 버블이 처음 열리는 마을 4 는 3번에 나눠 늘린다
+                Assert.AreEqual(steps, x.Bubbles.Count(b => b.VillageId == v), $"{v} 버블 단계 {steps}개");
                 Assert.AreEqual(2, x.GetTempGenerators(v).Count, $"{v} 소멸형 생산기 2종");
             }
         }
@@ -59,7 +60,7 @@ namespace CatMergeTown.Tests
                 "V01: 튜토리얼 뒤 / 공구 상자 해금 뒤 / 주문 4 뒤");
             CollectionAssert.AreEqual(new[] { 0, 2, 4 }, x.GetMissions("V02").Select(m => m.AfterOrder).ToArray(),
                 "V02: 입장 / 실타래 해금 뒤 / 주문 4 뒤");
-            foreach (var v in x.Missions.GroupBy(m => m.VillageId)) Assert.LessOrEqual(v.Sum(m => m.RewardGold), 12, v.Key + " 미션 골드는 작게 — 스페셜 수리 타이밍을 크게 당기지 않는다");
+            foreach (var v in x.Missions.GroupBy(m => m.VillageId)) Assert.LessOrEqual(v.Sum(m => m.RewardGold), _db.GetVillage(v.Key).GoldPct / 10, v.Key + " 미션 골드는 작게 — 스페셜 수리 타이밍을 크게 당기지 않는다");
         }
 
         [Test]

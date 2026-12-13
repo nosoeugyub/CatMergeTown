@@ -317,12 +317,12 @@ namespace CatMergeTown.Tests
         }
 
         [TestCaseSource(nameof(Ratios))]
-        public void AugmentCards_All29NamesAndEffects_FitCard(LayoutRatio ratio)
+        public void AugmentCards_All37NamesAndEffects_FitCard(LayoutRatio ratio)
         {
             var s = Stage(ratio);
             var config = NewConfig();
             var db = LoadDb(config);
-            Assert.AreEqual(29, db.Augments.Count, "증강 29종 (마을 전용 24 + 대체 5)");
+            Assert.AreEqual(37, db.Augments.Count, "증강 37종 (마을 전용 32 + 대체 5)");
 
             var root = s.AddScreenRoot(CatMergeTownAugmentScreenSetup.ObjectName);
             var view = OpenEntryAugment(root, config, db, "V02");
@@ -432,7 +432,7 @@ namespace CatMergeTown.Tests
         {
             var s = Stage(ratio);
             var dialogues = LoadDialogues();
-            Assert.AreEqual(12, dialogues.Dialogues.Count, "이야기 주문 대사 12줄 (12-06: 마을마다 4개)");
+            Assert.AreEqual(16, dialogues.Dialogues.Count, "이야기 주문 대사 16줄 (12-06: 마을마다 4개)");
 
             var root = s.AddScreenRoot("Dialogue");
             var view = root.gameObject.AddComponent<NpcDialogueView>();

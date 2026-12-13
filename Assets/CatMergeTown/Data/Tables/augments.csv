@@ -28,3 +28,11 @@ C5,V03,merge_luck,E,10,merge_luck,*,초록 손,꽃 체인 머지 10% 확률 +1�
 C6,V03,cooldown_down,seed_pouch,20,cooldown_down,*,큰 씨앗 주머니,씨앗 주머니 쿨타임 -20%,seed_pouch
 C7,V03,capacity_up,seed_pouch,2,capacity_up,*,넉넉한 주머니,씨앗 주머니 충전량 +2,seed_pouch
 C8,V03,gold_up,*,20,gold_up,*,축제 손님,주문 골드 +20%,
+D1,V04,bonus_output,seed_pouch,20,bonus_output,*,햇새싹,씨앗 주머니 20% 확률로 새싹,seed_pouch
+D2,V04,extra_recipe,fruit_basket>E,1,extra_recipe,*,과일 꽃씨,과일 바구니가 씨앗도 낸다,fruit_basket
+D3,V04,order_discount,E:3,1,,*,덤 한 송이,모든 주문의 들꽃 요구 -1 (최소 1),seed_pouch
+D4,V04,return_on_deliver,E,2,,*,꽃 나눔,꽃이 들어간 주문 납품 시 씨앗 2개,seed_pouch
+D5,V04,merge_luck,E,10,merge_luck,*,꽃차 명인,꽃 체인 머지 10% 확률 +1단계,seed_pouch
+D6,V04,cooldown_down,seed_pouch,20,cooldown_down,*,큰 씨앗 주머니,씨앗 주머니 쿨타임 -20%,seed_pouch
+D7,V04,capacity_up,seed_pouch,2,capacity_up,*,넉넉한 씨앗,씨앗 주머니 충전량 +2,seed_pouch
+D8,V04,gold_up,*,20,gold_up,*,다과회 손님,주문 골드 +20%,

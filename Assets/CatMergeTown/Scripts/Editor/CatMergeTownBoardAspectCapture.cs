@@ -305,7 +305,12 @@ namespace CatMergeTown.Editor
             var village = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
             if (string.IsNullOrEmpty(village)) village = "V01";
             var art = lobby.Layout != null && lobby.Layout.villageArts != null ? lobby.Layout.villageArts.Find(a => a != null && a.villageId == village) : null;
-            lobby.FocusCamera(art != null ? art.mapPosition : lobby.GetPinPosition(village));
+            var focus = art != null ? art.mapPosition : lobby.GetPinPosition(village);
+            // 12-13: CMT_CAPTURE_FOCUS=0.41,0.28 이면 그 지도 자리를 본다 (마을이 커서 한 화면에 다 안 들어온다)
+            var at = (Environment.GetEnvironmentVariable("CMT_CAPTURE_FOCUS") ?? "").Split(',');
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (at.Length == 2 && float.TryParse(at[0], System.Globalization.NumberStyles.Float, inv, out float fx) && float.TryParse(at[1], System.Globalization.NumberStyles.Float, inv, out float fy)) focus = new Vector2(fx, fy);
+            lobby.FocusCamera(focus);
             if (!string.IsNullOrEmpty(doneEnv))
             {
                 lobby.RefreshVillageArts();

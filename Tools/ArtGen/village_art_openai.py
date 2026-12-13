@@ -75,6 +75,19 @@ VILLAGES = {
             ("gen_E_씨앗주머니", "a plump open burlap seed pouch tied with a green ribbon, with seeds spilling at the top and one tiny green sprout peeking out"),
         ],
     },
+    "V04": {
+        "chars": [
+            ("N26", "다향", "a calm chubby PANDA teahouse owner, jade-green wrap robe with cream trim and a dark green sash, a small tea leaf tucked behind one ear, holding a small celadon teapot with both paws"),
+            ("N27", "차돌", "a shy stocky brown MOLE potter with a pink nose and tiny round glasses, terracotta-orange apron dusted with clay over a cream shirt, rolled sleeves, holding a freshly made celadon tea bowl"),
+            ("N28", "방울", "a lively young reddish-brown SQUIRREL tea picker girl with a big curly tail, small straw hat with a tiny golden bell, yellow-green vest, carrying a small wicker basket full of fresh tea leaves"),
+            ("N29", "안개촌장", "a wise old TURTLE village chief with a long wispy white beard and bushy eyebrows, plum-purple robe with gold trim, mossy green-brown shell on the back, leaning on a wooden staff with a small round coral paper lantern"),
+            ("N30", "솔솔", "a neat light-gray RABBIT stair keeper with long upright ears, coral short jacket and dark trousers, holding a straw broom"),
+            ("N31", "찰랑", "a cheerful brown OTTER watermill keeper with a cream belly, mustard-yellow rain vest, rolled-up trousers and rubber boots, holding a wooden water scoop"),
+            ("N32", "콕콕", "a tiny round brown-and-cream SPARROW mail carrier with a white aviator scarf, small flight goggles on the head, a red-brown leather mail bag across the body, one wing holding a cream letter"),
+            ("N33", "단비", "a gentle HEDGEHOG herbalist with soft brown spines, lavender shawl, sage-green skirt, a small pink lotus flower on the head, holding a bundle of green herbs"),
+        ],
+        "icons": [],
+    },
 }
 
 

@@ -81,7 +81,7 @@ namespace CatMergeTown.Tests
         {
             var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
 
-            Assert.AreEqual(3, campaign.Villages.Count, "마을 3개 (12-13 들꽃 골짜기)");
+            Assert.AreEqual(4, campaign.Villages.Count, "마을 4개 (12-13 안개 찻잎 마을)");
             foreach (var v in campaign.Villages)
             {
                 Report($"{v.VillageId}: 완료={v.Completed} 순서={string.Join("→", v.CompletionOrder)} " +
@@ -110,7 +110,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V02", v1.NextVillageId, "마을 1 완료 → 마을 2 해금");
             Assert.AreEqual(v1.EndEnergy, v2.StartEnergy, "마을 2 시작 에너지 = 마을 1 남은 에너지 + 스테이지 보상 (유지)");
             Assert.AreEqual("V03", v2.NextVillageId, "마을 2 완료 → 마을 3 해금");
-            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[2].NextVillageId), "마을 3 완료 → 다음 마을 준비 중");
+            Assert.AreEqual("V04", campaign.Villages[2].NextVillageId, "마을 3 완료 → 마을 4 해금");
+            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[3].NextVillageId), "마을 4 완료 → 다음 마을 준비 중");
             // 12-05: 봉인 아이템 칸(머지하면 한 단계 위 아이템)·손님 3명으로 에너지 여유가 생겨 에너지 대기 대신 생산기 쿨타임 대기가 생긴다
             Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec + v1.CooldownWaitGameSec + v2.CooldownWaitGameSec, 0d, "기다림(에너지 또는 쿨타임)이 생긴다 (레벨 §3)");
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
@@ -187,7 +188,7 @@ namespace CatMergeTown.Tests
                     // 12-09 예외: 초보 V02 는 증강 없이 에너지를 4~17분 기다리는데 증강이 있으면 0분이 돼 49% 줄어든다 — 원인 조사 중 (V08 README)
                     bool knownBeginnerV02 = skill == QaSkill.Beginner && vid == "V02";
                     if (cut > 30d && !knownBeginnerV02) problems.Add($"{names[skill]} {vid}: 증강이 {cut:0}% 줄였다 (최대 30%)");
-                    if (vid == "V03") // 12-13 결정: 첫날은 마을 2까지, 마을 3부터 보통 봇 30분 안팎 (25~35)
+                    if (vid == "V03" || vid == "V04") // 12-13 결정: 첫날은 마을 2까지, 마을 3부터 보통 봇 30분 안팎 (25~35)
                     {
                         if (skill == QaSkill.Normal && (plain[vid] < 25d || plain[vid] > 35d)) problems.Add($"보통 {vid} {plain[vid]:0.0}분 (목표 25~35)");
                         if (skill == QaSkill.Beginner && plain[vid] > 45d) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (45분 넘음)");
@@ -465,7 +466,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
                 lines++;
             }
-            Assert.AreEqual(12, lines, "대사 데이터 12줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
+            Assert.AreEqual(16, lines, "대사 데이터 16줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
         }
 
         [Test]

@@ -73,7 +73,7 @@ namespace CatMergeTown.Tests
         {
             CollectionAssert.IsEmpty(_dialogue.Issues.Select(i => i.ToString()));
             CollectionAssert.IsEmpty(_dialogue.ValidateAgainst(_game).Select(i => i.ToString()));
-            Assert.AreEqual(12, _dialogue.Dialogues.Count, "대사 12세트 (12-06: 이야기 주문 마을당 4개)");
+            Assert.AreEqual(16, _dialogue.Dialogues.Count, "대사 16세트 (12-06: 이야기 주문 마을당 4개)");
         }
 
         [Test]

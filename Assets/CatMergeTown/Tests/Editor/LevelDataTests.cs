@@ -48,9 +48,9 @@ namespace CatMergeTown.Tests
             var db = Load();
             Assert.AreEqual(40, db.Items.Count, "items");
             Assert.AreEqual(5, db.Generators.Count, "generators");
-            Assert.AreEqual(3, db.Villages.Count, "villages");
-            Assert.AreEqual(12, db.Orders.Count, "orders");
-            Assert.AreEqual(29, db.Augments.Count, "augments");
+            Assert.AreEqual(4, db.Villages.Count, "villages");
+            Assert.AreEqual(16, db.Orders.Count, "orders");
+            Assert.AreEqual(37, db.Augments.Count, "augments");
             foreach (var v in Villages) Assert.AreEqual(4, db.GetOrders(v).Count, $"{v} 이야기 주문 수 (12-06: 나머지는 랜덤 주문)");
         }
 
@@ -253,6 +253,14 @@ namespace CatMergeTown.Tests
             ("C6", "V03", "cooldown_down", "seed_pouch", 20, "*"),
             ("C7", "V03", "capacity_up", "seed_pouch", 2, "*"),
             ("C8", "V03", "gold_up", "*", 20, "*"),
+            ("D1", "V04", "bonus_output", "seed_pouch", 20, "*"), // 12-13 마을 4
+            ("D2", "V04", "extra_recipe", "fruit_basket>E", 1, "*"),
+            ("D3", "V04", "order_discount", "E:3", 1, "*"),
+            ("D4", "V04", "return_on_deliver", "E", 2, "*"),
+            ("D5", "V04", "merge_luck", "E", 10, "*"),
+            ("D6", "V04", "cooldown_down", "seed_pouch", 20, "*"),
+            ("D7", "V04", "capacity_up", "seed_pouch", 2, "*"),
+            ("D8", "V04", "gold_up", "*", 20, "*"),
         };
 
         private static List<int> ExpandOrders(string valid)

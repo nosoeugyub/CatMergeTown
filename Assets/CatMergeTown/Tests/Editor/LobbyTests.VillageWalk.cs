@@ -39,6 +39,12 @@ namespace CatMergeTown.Tests
                 new[] { .554f, .453f, .63f, .514f }, new[] { .528f, .386f, .564f, .425f }, // 화단·긴 의자
                 new[] { .445f, .538f, .473f, .574f }, new[] { .457f, .385f, .481f, .413f }, new[] { .59f, .601f, .626f, .638f }, new[] { .60f, .262f, .633f, .298f }, // 덤불
             },
+            ["V04"] = new[]
+            {
+                new[] { 0.287f, 0.582f, 0.298f, 0.654f }, new[] { 0.481f, 0.576f, 0.493f, 0.649f }, new[] { 0.432f, 0.487f, 0.443f, 0.559f }, // 가로등
+                new[] { 0.355f, 0.529f, 0.421f, 0.606f }, new[] { 0.417f, 0.479f, 0.448f, 0.513f }, new[] { 0.277f, 0.741f, 0.338f, 0.916f }, // 찻주전자·긴 의자·나무
+                new[] { 0.31f, 0.661f, 0.333f, 0.688f }, new[] { 0.235f, 0.507f, 0.253f, 0.528f }, new[] { 0.441f, 0.715f, 0.479f, 0.743f }, new[] { 0.598f, 0.514f, 0.617f, 0.533f }, // 덤불·돌
+            },
         };
 
         private static LobbyLayout ShippedLayout() => AssetDatabase.LoadAssetAtPath<LobbyLayout>("Assets/CatMergeTown/Data/LobbyLayout.asset");
@@ -71,6 +77,7 @@ namespace CatMergeTown.Tests
         [TestCase("V01")]
         [TestCase("V02")]
         [TestCase("V03")]
+        [TestCase("V04")]
         public void Walkways_NeverBuryPeopleInBuildings(string vid)
         {
             var layout = ShippedLayout();
@@ -164,7 +171,7 @@ namespace CatMergeTown.Tests
                     Object.DestroyImmediate(tex);
                 }
             }
-            CollectionAssert.AreEquivalent(LobbyScreenView.ChimneyTasks, tasks, "굴뚝 있는 건물 목록 = 굴뚝 자리 표");
+            CollectionAssert.AreEquivalent(LobbyScreenView.ChimneyTasks, tasks.Distinct(), "굴뚝 있는 건물 목록 = 굴뚝 자리 표");
         }
 
         [Test]

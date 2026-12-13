@@ -74,12 +74,12 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(SourceRowCount(ReadTable("orders.csv")), db.Orders.Count, "orders");
             Assert.AreEqual(SourceRowCount(ReadTable("augments.csv")), db.Augments.Count, "augments");
 
-            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 5×8, 생산기 5, 마을 3 (12-13), 이야기 주문 12 (12-06: 마을당 4 + 랜덤 주문), 증강 29
+            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 5×8, 생산기 5, 마을 4 (12-13), 이야기 주문 16 (12-06: 마을당 4 + 랜덤 주문), 증강 37
             Assert.AreEqual(40, db.Items.Count);
             Assert.AreEqual(5, db.Generators.Count);
-            Assert.AreEqual(3, db.Villages.Count);
-            Assert.AreEqual(12, db.Orders.Count);
-            Assert.AreEqual(29, db.Augments.Count);
+            Assert.AreEqual(4, db.Villages.Count);
+            Assert.AreEqual(16, db.Orders.Count);
+            Assert.AreEqual(37, db.Augments.Count);
 
             var issues = DataValidator.Validate(db);
             Assert.IsEmpty(issues, string.Join("\n", issues));
@@ -176,8 +176,8 @@ namespace CatMergeTown.Tests
 
             var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders, augments: augments));
             AssertIssue(issues, GameDatabase.GeneratorsTable, 7, "gen_id", "tool_box");
-            AssertIssue(issues, GameDatabase.AugmentsTable, 31, "aug_id", "A1");
-            AssertIssue(issues, GameDatabase.OrdersTable, 14, "village_id,order_no", "V02-4");
+            AssertIssue(issues, GameDatabase.AugmentsTable, 39, "aug_id", "A1");
+            AssertIssue(issues, GameDatabase.OrdersTable, 18, "village_id,order_no", "V02-4");
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
-            Assert.AreEqual(12, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
+            Assert.AreEqual(16, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
         }
 
@@ -252,7 +252,7 @@ namespace CatMergeTown.Tests
             var db = GameDatabase.Load(source);
             Assert.IsEmpty(DataValidator.Validate(db), "프로젝트 데이터에 오류가 없어야 한다");
             Assert.AreEqual(40, db.Items.Count);
-            Assert.AreEqual(29, db.Augments.Count);
+            Assert.AreEqual(37, db.Augments.Count);
 
             // 에셋 값을 바꾸면 런타임 값이 바뀐다 (저장하지 않고 원래 값으로 되돌림).
             var config = source.config;

@@ -25,8 +25,8 @@ namespace CatMergeTown.Lobby
     {
         public const string LifeLayerName = "VillageLife";
         public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden", FieldTask = "field";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집). 자리는 VillageWalkways.Chimneys.</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor" };
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec
@@ -350,6 +350,15 @@ namespace CatMergeTown.Lobby
             { "apple", new Vector2(0.72f, 0.39f) }, { "sew", new Vector2(0.68f, 0.40f) }, { "post", new Vector2(0.717f, 0.368f) }, { "chief", new Vector2(0.716f, 0.327f) },
             { "seed", new Vector2(0.74f, 0.40f) }, { "press", new Vector2(0.683f, 0.40f) }, { "mayor", new Vector2(0.76f, 0.365f) }, { "mill", new Vector2(0.546f, 0.387f) },
         }; // 완성 집 캡처(1080x2400)에서 잰 창문 자리
+        /// <summary>과제 이름이 앞 마을과 같은 집이 있는 마을은 여기 값만 쓴다 (12-13 마을 4: 우체국·촌장 집·물레방아 이름이 겹친다).</summary>
+        internal static readonly Dictionary<string, Dictionary<string, Vector2>> VillageWindowLightAt = new Dictionary<string, Dictionary<string, Vector2>>
+        {
+            ["V04"] = new Dictionary<string, Vector2>
+            {
+                ["tea"] = new Vector2(0.603f, 0.422f), ["post"] = new Vector2(0.598f, 0.458f), ["chief"] = new Vector2(0.57f, 0.351f), ["mill"] = new Vector2(0.42f, 0.438f),
+                ["kiln"] = new Vector2(0.431f, 0.258f), // 아궁이 불빛
+            },
+        };
         internal const float WindowLightSize = 0.01526f; // 지도 너비 비율 (창문 약 2.4배). 마을 그림 너비가 달라도 집 크기는 같다
         internal const string WindowLightName = "WindowLight";
 
@@ -359,7 +368,7 @@ namespace CatMergeTown.Lobby
             life.Lights.Clear();
             var sp = FxSprite("fx_window_light");
             if (sp == null) return;
-            foreach (var kv in WindowLightAt)
+            foreach (var kv in VillageWindowLightAt.TryGetValue(life.Art.villageId ?? "", out var own) ? own : WindowLightAt)
             {
                 if (!done.Contains(kv.Key)) continue;
                 var r = TaskRect(life, kv.Key);

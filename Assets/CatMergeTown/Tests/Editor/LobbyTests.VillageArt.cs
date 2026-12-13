@@ -27,6 +27,7 @@ namespace CatMergeTown.Tests
         [TestCase("V01")]
         [TestCase("V02")]
         [TestCase("V03")]
+        [TestCase("V04")]
         public void LobbySetup_LinksIsoVillageObjects(string vid)
         {
             var layout = CatMergeTownLobbySceneSetup.EnsureLayout(false);
