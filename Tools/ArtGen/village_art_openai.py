@@ -124,6 +124,19 @@ VILLAGES = {
         ],
         "icons": [],  # 유리(G)·나무(B) 체인을 다시 쓴다
     },
+    "V07": {
+        "chars": [
+            ("N50", "방울", "a gentle plump DAIRY COW ranch keeper with cream-white fur and chestnut-brown patches, small rounded horns and a pink muzzle, a golden cowbell on a red ribbon around the neck, forest-green dungarees over a cream knitted sweater, holding a shiny tin milk can"),
+            ("N51", "치즈", "a tiny clever MOUSE cheese maker with soft gray-brown fur and big round pink ears, tall cream baker hat, mustard-yellow apron over a white shirt, holding a triangular wedge of yellow cheese with holes"),
+            ("N52", "눈꽃", "an elegant ARCTIC FOX ice cream parlor owner with fluffy pure-white fur and a big bushy tail, strawberry-pink dress with a cream frilly apron, a small mint-green bow on one ear, holding a waffle cone with two scoops of strawberry and vanilla ice cream"),
+            ("N53", "목장촌장", "a dignified old REINDEER village chief with large branching brown antlers and a cream chest ruff, long burgundy wool coat with golden buttons, thick cream knitted scarf, leaning on a wooden staff topped with a small golden bell"),
+            ("N54", "털실", "a round fluffy SHEEP snow-path sweeper with big curly cream wool and a dark-brown face, chunky coral-red knitted scarf and mittens, brown boots, holding a wooden snow shovel"),
+            ("N55", "크림", "a cheerful small RABBIT milk stall seller with warm beige fur and long ears, red-and-cream striped apron over a cream blouse, a coral bandana between the ears, holding a glass bottle of white milk"),
+            ("N56", "말뚝", "a sturdy brown GOAT fence carpenter with short curved horns and a small beard, olive-green work overalls, plaid red shirt, leather tool belt, holding a wooden mallet"),
+            ("N57", "솜털", "a tall dreamy ALPACA pasture keeper with a long neck and fluffy caramel-colored wool with a big puffy fringe, lavender knitted poncho with little flower patterns, holding a small bunch of purple crocus flowers"),
+        ],
+        "icons": [],  # 유리(G)·빵(A) 체인을 다시 쓴다
+    },
 }
 
 

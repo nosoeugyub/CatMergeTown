@@ -48,8 +48,8 @@ namespace CatMergeTown.Tests
             var db = Load();
             Assert.AreEqual(48, db.Items.Count, "items");
             Assert.AreEqual(6, db.Generators.Count, "generators");
-            Assert.AreEqual(6, db.Villages.Count, "villages");
-            Assert.AreEqual(24, db.Orders.Count, "orders");
+            Assert.AreEqual(7, db.Villages.Count, "villages");
+            Assert.AreEqual(28, db.Orders.Count, "orders");
             foreach (var v in Villages) Assert.AreEqual(4, db.GetOrders(v).Count, $"{v} 이야기 주문 수 (12-06: 나머지는 랜덤 주문)");
         }
 

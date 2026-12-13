@@ -345,7 +345,7 @@ namespace CatMergeTown.Tests
         {
             var s = Stage(ratio);
             var dialogues = LoadDialogues();
-            Assert.AreEqual(24, dialogues.Dialogues.Count, "이야기 주문 대사 24줄 (12-06: 마을마다 4개)");
+            Assert.AreEqual(28, dialogues.Dialogues.Count, "이야기 주문 대사 28줄 (12-06: 마을마다 4개)");
 
             var root = s.AddScreenRoot("Dialogue");
             var view = root.gameObject.AddComponent<NpcDialogueView>();

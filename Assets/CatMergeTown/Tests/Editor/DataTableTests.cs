@@ -73,11 +73,11 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(SourceRowCount(ReadTable("villages.csv")), db.Villages.Count, "villages");
             Assert.AreEqual(SourceRowCount(ReadTable("orders.csv")), db.Orders.Count, "orders");
 
-            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 6×8, 생산기 6, 마을 6 (12-13), 이야기 주문 24 (12-06: 마을당 4 + 랜덤 주문)
+            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 6×8, 생산기 6, 마을 7 (12-13), 이야기 주문 28 (12-06: 마을당 4 + 랜덤 주문)
             Assert.AreEqual(48, db.Items.Count);
             Assert.AreEqual(6, db.Generators.Count);
-            Assert.AreEqual(6, db.Villages.Count);
-            Assert.AreEqual(24, db.Orders.Count);
+            Assert.AreEqual(7, db.Villages.Count);
+            Assert.AreEqual(28, db.Orders.Count);
 
             var issues = DataValidator.Validate(db);
             Assert.IsEmpty(issues, string.Join("\n", issues));
@@ -137,7 +137,7 @@ namespace CatMergeTown.Tests
 
             var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders));
             AssertIssue(issues, GameDatabase.GeneratorsTable, 8, "gen_id", "tool_box");
-            AssertIssue(issues, GameDatabase.OrdersTable, 26, "village_id,order_no", "V02-4");
+            AssertIssue(issues, GameDatabase.OrdersTable, 30, "village_id,order_no", "V02-4");
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
-            Assert.AreEqual(24, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
+            Assert.AreEqual(28, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
         }
 

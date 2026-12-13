@@ -57,6 +57,13 @@ namespace CatMergeTown.Tests
                 new[] { 0.378f, 0.258f, 0.448f, 0.395f }, new[] { 0.35f, 0.16f, 0.384f, 0.215f }, new[] { 0.18f, 0.045f, 0.238f, 0.17f }, // 수정 돌상·긴 의자·나무
                 new[] { 0.295f, 0.385f, 0.322f, 0.425f }, new[] { 0.762f, 0.40f, 0.787f, 0.445f }, new[] { 0.765f, 0.28f, 0.79f, 0.32f }, // 작은 수정·덤불
             },
+            ["V07"] = new[] // 가로등·눈꽃 돌상·긴 의자·눈 소나무·덤불
+            {
+                new[] { 0.243f, 0.548f, 0.257f, 0.648f }, new[] { 0.443f, 0.548f, 0.457f, 0.65f }, new[] { 0.44f, 0.406f, 0.454f, 0.506f }, new[] { 0.31f, 0.49f, 0.394f, 0.64f },
+                new[] { 0.265f, 0.378f, 0.29f, 0.43f }, new[] { 0.056f, 0.53f, 0.12f, 0.665f }, new[] { 0.4f, 0.72f, 0.47f, 0.86f }, new[] { 0.447f, 0.636f, 0.49f, 0.74f },
+                new[] { 0.895f, 0.507f, 0.965f, 0.643f }, new[] { 0.057f, 0.214f, 0.116f, 0.35f }, new[] { 0.526f, 0.27f, 0.58f, 0.38f }, new[] { 0.583f, 0.203f, 0.645f, 0.325f },
+                new[] { 0.9f, 0.195f, 0.974f, 0.365f }, new[] { 0.297f, 0.024f, 0.353f, 0.14f }, new[] { 0.846f, 0.493f, 0.878f, 0.538f }, new[] { 0.656f, 0.172f, 0.691f, 0.214f },
+            },
         };
 
         private static LobbyLayout ShippedLayout() => AssetDatabase.LoadAssetAtPath<LobbyLayout>("Assets/CatMergeTown/Data/LobbyLayout.asset");
@@ -92,6 +99,7 @@ namespace CatMergeTown.Tests
         [TestCase("V04")]
         [TestCase("V05")]
         [TestCase("V06")]
+        [TestCase("V07")]
         public void Walkways_NeverBuryPeopleInBuildings(string vid)
         {
             var layout = ShippedLayout();

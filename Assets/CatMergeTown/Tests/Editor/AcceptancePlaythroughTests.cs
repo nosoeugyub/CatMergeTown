@@ -80,7 +80,7 @@ namespace CatMergeTown.Tests
         {
             var campaign = QaAcceptanceScenarios.NoAds(_db, _time);
 
-            Assert.AreEqual(6, campaign.Villages.Count, "마을 6개 (12-13 반짝 광산 마을)");
+            Assert.AreEqual(7, campaign.Villages.Count, "마을 7개 (12-13 눈송이 목장 마을)");
             foreach (var v in campaign.Villages)
             {
                 Report($"{v.VillageId}: 완료={v.Completed} 순서={string.Join("→", v.CompletionOrder)} " +
@@ -111,7 +111,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V04", campaign.Villages[2].NextVillageId, "마을 3 완료 → 마을 4 해금");
             Assert.AreEqual("V05", campaign.Villages[3].NextVillageId, "마을 4 완료 → 마을 5 해금");
             Assert.AreEqual("V06", campaign.Villages[4].NextVillageId, "마을 5 완료 → 마을 6 해금");
-            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[5].NextVillageId), "마을 6 완료 → 다음 마을 준비 중");
+            Assert.AreEqual("V07", campaign.Villages[5].NextVillageId, "마을 6 완료 → 마을 7 해금");
+            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[6].NextVillageId), "마을 7 완료 → 다음 마을 준비 중");
             // 12-05: 봉인 아이템 칸(머지하면 한 단계 위 아이템)·손님 3명으로 에너지 여유가 생겨 에너지 대기 대신 생산기 쿨타임 대기가 생긴다
             Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec + v1.CooldownWaitGameSec + v2.CooldownWaitGameSec, 0d, "기다림(에너지 또는 쿨타임)이 생긴다 (레벨 §3)");
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
@@ -193,6 +194,7 @@ namespace CatMergeTown.Tests
             var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
             var total = new Dictionary<QaSkill, double>();
             var taps = new Dictionary<QaSkill, double>();
+            var wasted = new Dictionary<QaSkill, double>();
             var md = new System.Text.StringBuilder();
             md.AppendLine("# 실력별 봇 시뮬레이션 (광고 없음, 시드 " + seeds + "개 평균)");
             md.AppendLine();
@@ -216,12 +218,16 @@ namespace CatMergeTown.Tests
                 }
                 total[skill] = runs.Average(r => r.Villages.Sum(v => v.TotalGameSec));
                 taps[skill] = runs.Average(r => r.Villages.Sum(v => v.SuccessfulTaps));
+                wasted[skill] = runs.Average(r => r.Villages.Sum(v => v.WastedTaps));
             }
             string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "skill_bots.md"), md.ToString());
 
-            Assert.Greater(taps[QaSkill.Beginner], taps[QaSkill.Normal], "초보는 낭비 탭이 있어 탭이 더 많다");
+            // 12-13 마을 7: 보통 봇은 번호 낮은 주문만 고집해 뒤 마을에서 초보(아무 주문)보다 탭이 많을 수 있다 (20판 평균 689 > 675) → 낭비 탭과 고수 비교로 본다
+            Assert.Greater(wasted[QaSkill.Beginner], 0d, "초보는 낭비 탭이 있다");
+            Assert.AreEqual(0d, wasted[QaSkill.Normal] + wasted[QaSkill.Expert], "보통·고수는 낭비 탭이 없다");
+            Assert.Greater(taps[QaSkill.Beginner], taps[QaSkill.Expert], "초보는 고수보다 탭이 많다");
             Assert.LessOrEqual(taps[QaSkill.Expert], taps[QaSkill.Normal], "고수는 탭이 가장 적다");
             Assert.Greater(total[QaSkill.Beginner], total[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
@@ -349,7 +355,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
                 lines++;
             }
-            Assert.AreEqual(24, lines, "대사 데이터 24줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
+            Assert.AreEqual(28, lines, "대사 데이터 28줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
         }
 
         [Test]

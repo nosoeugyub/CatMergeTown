@@ -40,9 +40,9 @@
 3. **마을 10 초안** (새 체인 L, 최고 6단계, 기믹 "새 잠긴 칸 = 두 번 머지해야 열림", 25분, 해금 95, 소프트 런칭 끝 마을). 잠긴 칸도 코드 작업이 필요하다.
 
 초안 만드는 법 (마을 4~7과 같음):
-- `Assets/CatMergeTown/Data/Drafts/V07` 폴더를 틀로 복사한다. CSV 13개 + README. 머리줄은 실제 표(`Data/Tables`)와 같다.
+- `Assets/CatMergeTown/Data/Drafts/V08` 폴더를 틀로 복사한다. CSV 13개 + README. 머리줄은 실제 표(`Data/Tables`)와 같다.
 - 체인은 "새 체인 1개 + 앞 마을 체인 1개 재사용". 해금 건물이 가장 비싸야 한다.
-- 테스트: `Tests/Editor/DraftVillageV07Tests.cs`를 복사해 마을 번호·체인·해금·목표 분만 바꾼다. `Drafts` 배열에 앞 마을 초안을 모두 넣는다.
+- 테스트: `Tests/Editor/DraftVillageV08Tests.cs`를 복사해 마을 번호·체인·해금·목표 분만 바꾼다. `Drafts` 배열에 앞 마을 초안을 모두 넣는다.
   `V02TestOwnership.cs`에 소유자 줄 추가 (다음 번호 **T-131** = 마을 8, T-132 = 마을 9, T-133 = 마을 10).
 - 봇 보통 평균이 목표 ±5분 안에 들 때까지 `homes.csv` 비용을 조정한다. 시드마다 차이가 크니 몇 번 재 본다.
 - 파일은 LF로 저장한다. `.meta`는 직접 만든다 (csv/md는 TextScriptImporter, 폴더는 folderAsset, cs는 MonoImporter, guid는 uuid4 hex).

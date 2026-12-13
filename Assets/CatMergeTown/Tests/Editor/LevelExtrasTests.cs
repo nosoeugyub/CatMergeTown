@@ -43,12 +43,12 @@ namespace CatMergeTown.Tests
         {
             var x = Load();
             CollectionAssert.IsEmpty(x.Issues, string.Join("\n", x.Issues));
-            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05", "V06" })
+            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05", "V06", "V07" })
             {
                 Assert.AreEqual(3, x.GetMissions(v).Count, $"{v} 미션 3개");
                 int steps = v == "V04" ? 3 : 2; // 버블이 처음 열리는 마을 4 는 3번에 나눠 늘린다
                 Assert.AreEqual(steps, x.Bubbles.Count(b => b.VillageId == v), $"{v} 버블 단계 {steps}개");
-                Assert.AreEqual(v == "V06" ? 0 : 2, x.GetTempGenerators(v).Count, $"{v} 소멸형 생산기 (마을 6 은 쉬는 마을이라 없음)");
+                Assert.AreEqual(v == "V06" ? 0 : v == "V07" ? 3 : 2, x.GetTempGenerators(v).Count, $"{v} 소멸형 생산기 (마을 6 은 쉬는 마을이라 없음, 마을 7 은 처음 나오는 마을이라 3개)");
             }
         }
 
