@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers
-V04,special:1;special:2,안개 찻잎 마을,55,4,2-4
+village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers,gold_pct
+V04,special:1;special:2,안개 찻잎 마을,77,4,2-4,140

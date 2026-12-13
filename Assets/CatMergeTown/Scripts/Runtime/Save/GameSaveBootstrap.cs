@@ -144,6 +144,7 @@ namespace CatMergeTown.Save
             }
             if (adPopups != null) adPopups.DailyStore = save.AdStore;
             if (adPopups != null && screen != null) adPopups.Gold = screen.Gold; // 에너지 0 팝업의 [골드로 충전]
+            if (adPopups != null) adPopups.CurrentVillage = () => board != null && board.Database != null ? board.Database.GetVillage(board.VillageId) : null; // 충전 가격도 마을 골드 크기대로
 
             board.ModelBound += OnBoardModelBound;
             SetupDailyReward();

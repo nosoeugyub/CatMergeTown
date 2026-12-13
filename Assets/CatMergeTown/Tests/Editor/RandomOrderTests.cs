@@ -158,6 +158,27 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void Make_GoldFollowsVillageGoldPct_EnergyStays()
+        {
+            var v = _db.GetVillage("V01");
+            int old = v.GoldPct;
+            Assert.AreEqual(100, old, "첫 마을은 100%");
+            try
+            {
+                var a = Maker("V01", 3); var b = Maker("V01", 3);
+                for (int i = 0; i < 20; i++)
+                {
+                    v.GoldPct = 100; var x = a.Make(100 + i, i, null, new HashSet<string>());
+                    v.GoldPct = 330; var y = b.Make(100 + i, i, null, new HashSet<string>());
+                    CollectionAssert.AreEqual(x.Req.Select(r => r.ToString()), y.Req.Select(r => r.ToString()), "같은 시드면 같은 주문");
+                    Assert.AreEqual((int)System.Math.Round(x.Gold * 3.3, System.MidpointRounding.AwayFromZero), y.Gold);
+                    Assert.AreEqual(x.Energy, y.Energy, "에너지는 그대로");
+                }
+            }
+            finally { v.GoldPct = old; }
+        }
+
+        [Test]
         public void Make_NeverSameNpcTwiceInARow_NorNpcAlreadyOnScreen()
         {
             RepairAll("V01");

@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers
-V07,special:1;special:2,눈송이 목장 마을,70,4,2-5
+village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers,gold_pct
+V07,special:1;special:2,눈송이 목장 마을,147,4,2-5,210

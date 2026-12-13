@@ -13,7 +13,7 @@ namespace CatMergeTown.Orders
     /// - 같은 주민이 연달아 주문하지 않고, 이미 주문이 열려 있는 주민은 되도록 빼고 고른다.
     /// - 체인: 주민이 좋아하는 체인 중 지금 만들 수 있는 것 (없으면 만들 수 있는 아무 체인).
     /// - 단계: villages.csv random_tiers 범위. 랜덤 주문을 많이 할수록 높은 단계가 섞인다.
-    /// - 보상: 필요한 탭 수 기준 (GameConfig randomOrderGold* · randomOrderEnergy*).
+    /// - 보상: 필요한 탭 수 기준 (GameConfig randomOrderGold* · randomOrderEnergy*). 골드는 마을 gold_pct 를 곱한다.
     /// </summary>
     public sealed class RandomOrderMaker
     {
@@ -78,6 +78,7 @@ namespace CatMergeTown.Orders
             }
 
             Reward(cfg, req, out int gold, out int energy);
+            if (village != null) gold = village.ScaleGold(gold); // 뒤 마을일수록 골드가 커진다 (건물 비용도 같이)
 
             var order = new OrderRow
             {

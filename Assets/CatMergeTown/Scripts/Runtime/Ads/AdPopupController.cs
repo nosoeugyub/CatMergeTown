@@ -58,7 +58,9 @@ namespace CatMergeTown.Ads
 
         /// <summary>골드 지갑 (GameSaveBootstrap 이 넣는다). 없으면 [골드로 충전] 버튼은 꺼진다.</summary>
         public CatMergeTown.Economy.GoldWallet Gold { get; set; }
-        public int GoldRefillPrice => goldRefillPrice;
+        /// <summary>지금 마을 (GameSaveBootstrap 이 넣는다). 충전 가격도 마을 골드 크기를 따라간다 — 안 그러면 뒤 마을에서 충전이 버는 골드보다 싸져 무한 반복이 된다.</summary>
+        public Func<CatMergeTown.Data.VillageRow> CurrentVillage { get; set; }
+        public int GoldRefillPrice => CurrentVillage?.Invoke()?.ScaleGold(goldRefillPrice) ?? goldRefillPrice;
         public int GoldRefillEnergy => goldRefillEnergy;
         private Button _shortageGold;
         public Button ShortageGoldButton => _shortageGold;
@@ -252,11 +254,11 @@ namespace CatMergeTown.Ads
 
         private void OnShortageWait() => CloseAll(); // 기다리기: 팝업만 닫는다 (자연 회복)
 
-        /// <summary>[골드로 충전]: goldRefillPrice 골드로 goldRefillEnergy 에너지. 골드가 모자라면 아무 일도 없다.</summary>
+        /// <summary>[골드로 충전]: GoldRefillPrice 골드로 goldRefillEnergy 에너지. 골드가 모자라면 아무 일도 없다.</summary>
         public bool BuyEnergyWithGold()
         {
             var energy = Energy;
-            if (energy == null || Gold == null || !Gold.TrySpend(goldRefillPrice)) return false;
+            if (energy == null || Gold == null || !Gold.TrySpend(GoldRefillPrice)) return false;
             energy.Grant(goldRefillEnergy);
             CloseAll();
             return true;
@@ -359,9 +361,9 @@ namespace CatMergeTown.Ads
                 AdUi.SetEnabled(_shortageAd, hasRewards && Rewards.CanWatch(AdType.EnergyRefill) && energy != null,
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
-                bool canBuy = Gold != null && energy != null && Gold.Amount >= goldRefillPrice;
+                bool canBuy = Gold != null && energy != null && Gold.Amount >= GoldRefillPrice;
                 AdUi.SetEnabled(_shortageGold, canBuy, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                SetLabel(_shortageGold, $"{CatMergeTown.Hud.CurrencyIcons.CoinAmount(goldRefillPrice)} → +{goldRefillEnergy}");
+                SetLabel(_shortageGold, $"{CatMergeTown.Hud.CurrencyIcons.CoinAmount(GoldRefillPrice)} → +{goldRefillEnergy}");
                 AdUi.SetEnabled(_shortageDiamond, energy != null && CatMergeTown.Economy.Diamonds.CanAfford(DiamondEnergyCost),
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageDiamond, $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(DiamondEnergyCost)} → +{DiamondEnergyAmount}");

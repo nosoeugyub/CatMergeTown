@@ -175,6 +175,13 @@ namespace CatMergeTown.Data
         public int RandomTierMin = 2;
         public int RandomTierMax = 4;
 
+        /// <summary>
+        /// 골드 크기 % (12-13, villages.csv gold_pct). 비면 100. 뒤 마을일수록 커져서 버는 골드와 건물 비용이 같이 자란다.
+        /// 랜덤 주문 보상과 [골드로 충전] 가격에 곱한다. 이야기 주문·미션·마을 완료 골드는 표에 이미 곱한 값을 적는다.
+        /// </summary>
+        public int GoldPct = 100;
+
+        public int ScaleGold(int gold) => (int)Math.Round(gold * GoldPct / 100d, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>

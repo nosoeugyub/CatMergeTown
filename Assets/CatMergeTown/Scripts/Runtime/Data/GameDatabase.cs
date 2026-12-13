@@ -211,6 +211,12 @@ namespace CatMergeTown.Data
                     StageGold = ReadInt(t, r, "stage_gold", required: false),
                     StageEnergy = ReadInt(t, r, "stage_energy", required: false),
                 };
+                string goldPct = r.Get("gold_pct")?.Trim();
+                if (!string.IsNullOrEmpty(goldPct))
+                {
+                    if (int.TryParse(goldPct, out int pct) && pct >= 1) v.GoldPct = pct;
+                    else AddFormatIssue(t, r, "gold_pct", $"'{goldPct}' 는 1 이상의 정수(%)가 아니다");
+                }
                 string tiers = r.Get("random_tiers")?.Trim();
                 if (!string.IsNullOrEmpty(tiers))
                 {

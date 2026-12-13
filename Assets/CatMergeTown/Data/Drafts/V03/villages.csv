@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers
-V03,special:1;special:2,들꽃 골짜기 마을,50,4,2-4
+village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers,gold_pct
+V03,special:1;special:2,들꽃 골짜기 마을,60,4,2-4,120

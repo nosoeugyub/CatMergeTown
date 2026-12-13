@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V06,mine,광산 입구,40,,,,,,12-13 새 생산기 없음 (앞에서 얻은 모래 체·공구 상자를 다시 쓴다)
-V06,rails,광차 선로,34,mine,,N46,,,
-V06,stall,유리알 가게,27,mine,,N47,,,
-V06,workshop,등불 공방,54,rails;stall,augment,N43,,,등불 공방 = 증강 건물 (중반·선행 2개) + 세공사 N43 이사
-V06,forge,대장간,39,rails,,N48,,,
-V06,inn,광부 여관,58,forge;cave,augment,N44,,,광부 여관 = 증강 건물 (후반·선행 2개) + 여관 주인 N44 이사
-V06,cave,수정 동굴,36,workshop,,N49,,,
-V06,lift,승강기,30,forge,,,,,
-V06,tunnel,등불 갱도,44,cave,,,,,
-V06,chief,광산 촌장 집,100,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금
+V06,mine,광산 입구,71,,,,,,12-13 새 생산기 없음 (앞에서 얻은 모래 체·공구 상자를 다시 쓴다)
+V06,rails,광차 선로,60,mine,,N46,,,
+V06,stall,유리알 가게,48,mine,,N47,,,
+V06,workshop,등불 공방,95,rails;stall,augment,N43,,,등불 공방 = 증강 건물 (중반·선행 2개) + 세공사 N43 이사
+V06,forge,대장간,69,rails,,N48,,,
+V06,inn,광부 여관,102,forge;cave,augment,N44,,,광부 여관 = 증강 건물 (후반·선행 2개) + 여관 주인 N44 이사
+V06,cave,수정 동굴,64,workshop,,N49,,,
+V06,lift,승강기,53,forge,,,,,
+V06,tunnel,등불 갱도,77,cave,,,,,
+V06,chief,광산 촌장 집,176,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금

@@ -299,6 +299,21 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void GoldRefillPrice_FollowsVillageGoldPct()
+        {
+            // 12-13: 뒤 마을은 탭당 골드가 크다. 충전 가격이 그대로면 에너지 10 으로 가격보다 많이 벌어 무한 반복이 된다.
+            var popups = NewPopups();
+            int basePrice = popups.GoldRefillPrice;
+            popups.CurrentVillage = () => new VillageRow { GoldPct = 330 };
+            Assert.AreEqual((int)Math.Round(basePrice * 3.3), popups.GoldRefillPrice);
+            DrainEnergy();
+            popups.Gold = new GoldWallet(basePrice);
+            popups.OpenEnergyShortage();
+            Assert.IsFalse(popups.ShortageGoldButton.interactable, "옛 가격으로는 못 산다");
+            Assert.IsFalse(popups.BuyEnergyWithGold());
+        }
+
+        [Test]
         public void ShortagePopup_DiamondButton_SpendsDiamondsForEnergy()
         {
             var store = new CatMergeTown.Economy.MemoryDiamondStore();

@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers
-V08,special:1;special:2,달콤 숲 마을,80,4,2-5
+village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers,gold_pct
+V08,special:1;special:2,달콤 숲 마을,192,4,2-5,240

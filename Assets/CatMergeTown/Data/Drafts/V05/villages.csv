@@ -1,2 +1,2 @@
-village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers
-V05,special:1;special:2,등대 언덕 마을,60,4,2-5
+village_id,augment_thresholds,name,stage_gold,stage_energy,random_tiers,gold_pct
+V05,special:1;special:2,등대 언덕 마을,96,4,2-5,160

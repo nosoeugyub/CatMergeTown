@@ -84,6 +84,8 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(village);
             Assert.AreEqual("V10", _db.Villages.Last().VillageId, "마을 9 다음");
 
+            for (int i = 1; i < _db.Villages.Count; i++)
+                Assert.GreaterOrEqual(_db.Villages[i].GoldPct, _db.Villages[i - 1].GoldPct, $"{_db.Villages[i].VillageId}: 골드 크기는 뒤로 갈수록 커진다 (gold_pct)");
             Assert.LessOrEqual(_db.Generators.Count, 7, "12-13 소프트 런칭 10마을 생산기는 7종까지 (보드에 계속 남는다)");
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
             Assert.AreEqual(6, orders.SelectMany(o => o.Req).Where(r => r.Item.ChainId != "R").Max(r => r.Item.Tier), "12-13 결말 마을은 6단계까지 (특제품 R 의 단계는 번호라 빼고 센다)");
@@ -100,7 +102,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(122, unlock.Cost, "12-13 생산기 7종으로 다시 짠 해금 건물 비용");
+            Assert.AreEqual(395, unlock.Cost, "12-13 마을 골드 크기(gold_pct)로 다시 맞춘 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
