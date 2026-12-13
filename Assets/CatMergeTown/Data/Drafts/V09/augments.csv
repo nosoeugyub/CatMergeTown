@@ -1,6 +1,6 @@
 aug_id,pool,effect_type,target,value,cap_group,valid_orders,name,desc,requires_gen
 I1,V09,bonus_output,cacao_basket,20,bonus_output,*,벌이 키운 카카오,카카오 바구니 20% 확률로 카카오 콩,cacao_basket
-I2,V09,extra_recipe,mine_cart>J,1,extra_recipe,*,꽃밭 광차,광차가 카카오 열매도 낸다,mine_cart
+I2,V09,extra_recipe,seed_pouch>J,1,extra_recipe,*,꽃밭 카카오,씨앗 주머니가 카카오 열매도 낸다,seed_pouch
 I3,V09,order_discount,J:2,1,,*,덤 카카오,모든 주문의 카카오 콩 요구 -1 (최소 1),cacao_basket
 I4,V09,return_on_deliver,J,2,,*,꽃 축제 나눔,카카오가 들어간 주문 납품 시 카카오 열매 2개,cacao_basket
 I5,V09,merge_luck,J,10,merge_luck,*,꿀벌 쇼콜라티에,카카오 체인 머지 10% 확률 +1단계,cacao_basket

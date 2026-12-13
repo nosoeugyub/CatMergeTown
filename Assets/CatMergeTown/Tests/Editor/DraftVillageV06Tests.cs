@@ -13,7 +13,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-08 로드맵 4차: 마을 6 레벨 시트 초안 (Data/Drafts/V06). 실제 테이블 뒤에 마을 3~5 초안, 그 뒤에 마을 6 초안을 붙여
-    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V06: 새 체인 H, 최고 단계 6, 새 기믹 없음 (12-11 결정: 소멸형 생산기는 V07로 — 쉬는 마을), 보통 봇 13분, 해금 65골드.
+    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V06: 새 체인 없음 (12-13 생산기 9 → 7종: 유리 G + 목재 B 재사용), 최고 단계 5, 새 기믹 없음 (12-11 결정: 소멸형 생산기는 V07로 — 쉬는 마을), 보통 봇 13분, 해금 65골드.
     /// 초안을 Data/Tables 로 옮기면 이 테스트는 지운다.
     /// </summary>
     public class DraftVillageV06Tests
@@ -81,14 +81,14 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V06", _db.Villages.Last().VillageId, "마을 5 다음");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 6");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "H"), "새 체인 H 주문");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "H" || r.Item.ChainId == "G"),
-                "보드에 있는 체인(G·H)만 요구한다");
+            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 5");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "B"), "12-13 쉬는 마을: 앞 생산기(공구 상자)를 다시 쓴다");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "B" || r.Item.ChainId == "G"),
+                "보드에 있는 체인(B·G)만 요구한다");
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(99, unlock.Cost, "12-13 생산기가 보드에 다 남는 상태로 다시 맞춘 해금 건물 비용");
+            Assert.AreEqual(100, unlock.Cost, "12-13 생산기 7종으로 다시 짠 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");

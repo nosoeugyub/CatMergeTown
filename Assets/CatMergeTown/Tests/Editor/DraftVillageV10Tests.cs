@@ -13,7 +13,7 @@ namespace CatMergeTown.Tests
 {
     /// <summary>
     /// 12-09 로드맵 4차: 마을 10 레벨 시트 초안 (Data/Drafts/V10). 실제 테이블 뒤에 마을 3~9 초안, 그 뒤에 마을 10 초안을 붙여
-    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V10: 새 체인 L, 최고 단계 6 (12-09 이야기 주문 가볍게 → 5), 새 레시피 2개 (K·L), 새 기믹 짙은 안개 칸 (옆 머지 두 번에 열림), 보통 봇 25분, 해금 95골드. 소프트 런칭 마지막 마을.
+    /// 검증하고 봇으로 시간을 잰다 (생산기 업그레이드 포함). 곡선 표 V10: 새 체인 없음 (카카오 J + 천 D, 12-13), 최고 단계 6, 새 레시피 2개 (D·J), 보통 봇 25분, 해금 95골드. 소프트 런칭 마지막 마을.
     /// 초안을 Data/Tables 로 옮기면 이 테스트는 지운다.
     /// </summary>
     public class DraftVillageV10Tests
@@ -84,26 +84,27 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(village);
             Assert.AreEqual("V10", _db.Villages.Last().VillageId, "마을 9 다음");
 
+            Assert.LessOrEqual(_db.Generators.Count, 7, "12-13 소프트 런칭 10마을 생산기는 7종까지 (보드에 계속 남는다)");
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(5, orders.SelectMany(o => o.Req).Where(r => r.Item.ChainId != "R").Max(r => r.Item.Tier), "12-09 이야기 주문 가볍게 (곡선 표 6 → 5): 요구 최고 단계 (특제품 R 의 단계는 번호라 빼고 센다)");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "L"), "새 체인 L + 앞 체인 J + 특제품 (12-11 K 뺌)");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "J" || r.Item.ChainId == "L" || r.Item.ChainId == "R"),
-                "보드에 있는 체인(J·L·R)만 요구한다");
-            // 이종머지 세 번째 마을 — 새 레시피 2개 (K·L), 미션 "꿀 빙수 만들기", 마지막 이야기 주문에서 한 번 더
+            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Where(r => r.Item.ChainId != "R").Max(r => r.Item.Tier), "12-13 결말 마을은 6단계까지 (특제품 R 의 단계는 번호라 빼고 센다)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "D"), "12-13 앞 생산기(실타래)를 다시 쓴다 + 카카오 J + 특제품");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "D" || r.Item.ChainId == "J" || r.Item.ChainId == "R"),
+                "보드에 있는 체인(D·J·R)만 요구한다");
+            // 이종머지 세 번째 마을 — 새 레시피 2개 (D·J), 미션 "카카오 선물 주머니 만들기", 마지막 이야기 주문에서 한 번 더
             var recipes = _db.Recipes.GetVillageRecipes(Village);
             Assert.AreEqual(2, recipes.Count, "마을당 레시피 2개 (기획 초안)");
-            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "J", "L" })), "마을 두 체인으로 만든다");
+            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "D", "J" })), "마을 두 체인으로 만든다");
             var finaleOrder = orders.OrderBy(o => o.OrderNo).Last();
             Assert.IsTrue(finaleOrder.Req.Any(r => r.Item.ChainId == "R"), "마지막 이야기 주문에서 특제품을 한 번 더 쓴다");
             Assert.AreEqual(2, orders.SelectMany(o => o.Req).Count(r => r.Item.ChainId == "R"), "이종 주문 2개");
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(140, unlock.Cost, "12-13 생산기가 보드에 다 남는 상태로 다시 맞춘 해금 건물 비용");
+            Assert.AreEqual(122, unlock.Cost, "12-13 생산기 7종으로 다시 짠 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
-            Assert.IsTrue(extras.Missions.Any(m => m.VillageId == Village && m.Goal == MissionGoal.Make && m.Target.StartsWith("R:")), "미션 '꿀 빙수 만들기'");
+            Assert.IsTrue(extras.Missions.Any(m => m.VillageId == Village && m.Goal == MissionGoal.Make && m.Target.StartsWith("R:")), "미션 '카카오 선물 주머니 만들기'");
 
             var dialogues = File.ReadAllLines(DraftPath(Village, "order_dialogues.csv")).Skip(1).Where(l => l.Length > 0).ToList();
             Assert.AreEqual(orders.Count, dialogues.Count, "이야기 주문마다 대사");

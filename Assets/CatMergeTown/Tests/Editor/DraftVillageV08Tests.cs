@@ -85,21 +85,21 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V08", _db.Villages.Last().VillageId, "마을 7 다음");
 
             var orders = _db.Orders.Where(o => o.VillageId == Village).ToList();
-            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "새 체인 J + 앞 체인 H + 특제품 (12-11 마지막 주문 6단계)");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "J"), "새 체인 J + 앞 체인 H + 특제품 (12-11 마지막 주문 6단계)");
-            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "H" || r.Item.ChainId == "J" || r.Item.ChainId == "R"),
-                "보드에 있는 체인(H·J·R)만 요구한다");
-            // 곡선 표 기믹: 이종머지 첫 도입 — 레시피 2개 (I·J), 미션 "첫 조합 만들기", 마지막 이야기 주문에서 한 번 더
+            Assert.AreEqual(6, orders.SelectMany(o => o.Req).Max(r => r.Item.Tier), "새 체인 J + 앞 체인 C (사과) + 특제품 (12-11 마지막 주문 6단계)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).Any(r => r.Item.ChainId == "J"), "새 체인 J + 앞 체인 C (사과) + 특제품 (12-11 마지막 주문 6단계)");
+            Assert.IsTrue(orders.SelectMany(o => o.Req).All(r => r.Item.ChainId == "C" || r.Item.ChainId == "J" || r.Item.ChainId == "R"),
+                "보드에 있는 체인(C·J·R)만 요구한다");
+            // 곡선 표 기믹: 이종머지 첫 도입 — 레시피 2개 (C·J), 미션 "첫 조합 만들기", 마지막 이야기 주문에서 한 번 더
             var recipes = _db.Recipes.GetVillageRecipes(Village);
             Assert.AreEqual(2, recipes.Count, "마을당 레시피 2개 (기획 초안)");
-            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "H", "J" })), "마을 두 체인으로 만든다");
+            Assert.IsTrue(recipes.All(r => new[] { r.InA.ChainId, r.InB.ChainId }.OrderBy(c => c).SequenceEqual(new[] { "C", "J" })), "마을 두 체인으로 만든다");
             var finaleOrder = orders.OrderBy(o => o.OrderNo).Last();
             Assert.IsTrue(finaleOrder.Req.Any(r => r.Item.ChainId == "R"), "마지막 이야기 주문에서 특제품을 한 번 더 쓴다");
             Assert.AreEqual(2, orders.SelectMany(o => o.Req).Count(r => r.Item.ChainId == "R"), "이종 주문 2개");
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(108, unlock.Cost, "12-13 생산기가 보드에 다 남는 상태로 다시 맞춘 해금 건물 비용");
+            Assert.AreEqual(98, unlock.Cost, "12-13 생산기 7종으로 다시 짠 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Augment), "증강 건물 2개 (special:1;special:2)");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
