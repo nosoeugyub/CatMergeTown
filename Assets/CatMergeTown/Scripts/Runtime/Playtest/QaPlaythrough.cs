@@ -85,6 +85,15 @@ namespace CatMergeTown.Playtest
         /// <summary>12-10 실험: 첫 마을에 들어갈 때 쓸 시작 보드를 만든다 (null 이면 start_board.csv 그대로). 가십하버식 시작 보드 비교용.</summary>
         public Func<GameDatabase, BoardModel> StartBoardFactory;
 
+        /// <summary>
+        /// 12-14 공짜 에너지 쓰는 유저: 에너지가 0 이면 나가기 전에 광고(하루 한도)·모은 다이아로 채워 이어 하고, 매일 출석 보상을 받는다.
+        /// 다이아는 실제 게임처럼 시작·출석·미션·마을 완료에서 모인다. 현금 결제와 골드 충전은 쓰지 않는다. 기본 꺼짐.
+        /// </summary>
+        public bool UseFreeEnergy;
+
+        /// <summary>하루 접속 횟수 (출석·광고 한도가 하루 단위라 필요하다).</summary>
+        public int SessionsPerDay = 3;
+
         /// <summary>광고 사용 여부. 이 자동 플레이는 광고를 쓰지 않는다 (막히면 기다린다) — 기록용.</summary>
         public bool UseAds => false;
     }
@@ -101,6 +110,9 @@ namespace CatMergeTown.Playtest
 
         /// <summary>섬 홈에서 고친 과제 순서 (12-04: 골드로 고치고, 해금 건물을 고치면 마을 완료).</summary>
         public readonly List<string> HomeRepairs = new List<string>();
+
+        /// <summary>12-14: 낸 복구 단계 수 (건물 × 3).</summary>
+        public int RepairStepsPaid;
 
         public int StartEnergy;
         public int EndEnergy;
@@ -234,6 +246,9 @@ namespace CatMergeTown.Playtest
         /// <summary>마을별로 이 자동 플레이가 고친 집 (12-09: 앞 마을 집 생산기를 다음 마을 보드에서도 쓴다).</summary>
         public Dictionary<string, HashSet<string>> HomeDoneByVillage { get; } = new Dictionary<string, HashSet<string>>();
 
+        /// <summary>12-14: 나눠 고치는 중인 건물의 끝낸 단계 ("V01/roof" → 1~2).</summary>
+        public Dictionary<string, int> HomeSteps { get; } = new Dictionary<string, int>();
+
         /// <summary>4차: 다음 나무 상자까지 센 랜덤 주문 수.</summary>
         public int RandomOrdersSinceChest;
 
@@ -297,6 +312,59 @@ namespace CatMergeTown.Playtest
             WaitGameSeconds(gapGameSec);
             SessionIndex++;
             SessionElapsedGameSec = 0d;
+        }
+
+        // 12-14 공짜 에너지 (UseFreeEnergy)
+        private int _freeDay = -1, _adsToday, _diamonds;
+
+        /// <summary>광고·다이아·출석으로 채운 에너지 합.</summary>
+        public int FreeEnergyGained { get; private set; }
+
+        private void GrantFree(int energy) { Energy.Grant(energy); FreeEnergyGained += energy; }
+
+        /// <summary>에너지가 0 일 때 광고 → 다이아 순서로 채운다. 채웠으면 true.</summary>
+        private bool TryFreeEnergy(QaPlaySettings s)
+        {
+            if (!s.UseFreeEnergy) return false;
+            StartFreeDay(s);
+            if (Energy.Current > 0) return true;
+            if (_adsToday < _db.Config.adDailyLimit)
+            {
+                _adsToday++;
+                GrantFree(_db.Config.adEnergyReward);
+                return true;
+            }
+            foreach (var p in ShopService.DefaultProducts.Where(p => p.PriceType == ShopPrice.Diamonds && p.GiveEnergy > 0).OrderByDescending(p => p.GiveEnergy))
+            {
+                if (_diamonds < p.Price) continue;
+                _diamonds -= p.Price;
+                GrantFree(p.GiveEnergy);
+                return true;
+            }
+            return false;
+        }
+
+        private void StartFreeDay(QaPlaySettings s)
+        {
+            int day = (SessionIndex - 1) / Math.Max(1, s.SessionsPerDay);
+            if (_freeDay < 0) _diamonds = _db.Config.diamondStart;
+            while (_freeDay < day)
+            {
+                var gift = DailyRewardService.DefaultDays[++_freeDay % DailyRewardService.DefaultDays.Length];
+                _adsToday = 0;
+                _diamonds += gift.Diamonds;
+                if (gift.Gold > 0) Gold.Add(gift.Gold);
+                if (gift.Energy > 0) GrantFree(gift.Energy);
+            }
+        }
+
+        /// <summary>마을 하나를 끝낼 때까지 모이는 다이아·에너지 (마을 완료 + 미션 3개).</summary>
+        private void VillageFreeRewards(QaPlaySettings s)
+        {
+            if (!s.UseFreeEnergy) return;
+            StartFreeDay(s);
+            _diamonds += _db.Config.diamondPerVillage + 3 * _db.Config.diamondPerMission;
+            GrantFree(8); // missions.csv: 마을마다 3 + 2 + 3
         }
 
         /// <summary>게임 시간 dt 초를 기다린다 (실제 시계를 dt ÷ 배율만큼 움직인다).</summary>
@@ -458,7 +526,11 @@ namespace CatMergeTown.Playtest
                 }
                 if (!_result.Completed && _result.FailReason == null) _result.FailReason = "단계 한도 초과";
                 // 로비로 나가며 마을 데이터를 지운 것으로 표시 (이 자동 플레이는 서비스를 통째로 버린다).
-                if (_result.Completed) _owner.Progress.MarkCleanupDone(_villageId);
+                if (_result.Completed)
+                {
+                    _owner.Progress.MarkCleanupDone(_villageId);
+                    _owner.VillageFreeRewards(_settings);
+                }
 
                 _result.EndEnergy = _owner.Energy.Current;
                 _result.SessionAtEnd = _owner.SessionIndex;
@@ -541,7 +613,13 @@ namespace CatMergeTown.Playtest
                     .Where(r => !_homeDone.Contains(r.TaskId) && _db.Homes.IsAvailable(r, _homeDone))
                     .OrderBy(r => r.Cost).ThenBy(r => r.Line)
                     .FirstOrDefault();
-                if (row == null || !_owner.Gold.TrySpend(row.Cost)) return false;
+                if (row == null) return false;
+                string stepKey = _villageId + "/" + row.TaskId; // 12-14: 치우기 → 고치기 → 꾸미기
+                _owner.HomeSteps.TryGetValue(stepKey, out int step);
+                if (!_owner.Gold.TrySpend(RepairSteps.Cost(row.Cost, step))) return false;
+                _result.RepairStepsPaid++;
+                _owner.HomeSteps[stepKey] = step + 1;
+                if (step + 1 < RepairSteps.Count) return true;
                 _homeDone.Add(row.TaskId);
                 _result.HomeRepairs.Add(row.TaskId);
                 if (!string.IsNullOrEmpty(row.GenId)) _gen.Unlock(row.GenId);
@@ -808,6 +886,7 @@ namespace CatMergeTown.Playtest
                     }
                     case ProduceResult.NoEnergy:
                     {
+                        if (_owner.TryFreeEnergy(_settings)) return true;
                         // 12-10 접속 세션: 에너지가 0 이면 기다리지 않고 나간다 (방금 들어온 참이면 기다린다 — 들락날락 방지).
                         if (_settings.SessionPlayGameSec > 0d && _owner.SessionElapsedGameSec >= 60d)
                         {

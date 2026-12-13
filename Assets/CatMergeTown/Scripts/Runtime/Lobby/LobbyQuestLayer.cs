@@ -135,26 +135,35 @@ namespace CatMergeTown.Lobby
 
         private static HashSet<string> Done(string vid) => HomeProgress.Done(vid);
 
-        /// <summary>복구 (골드 차감). 성공하면 true.</summary>
+        /// <summary>지금 단계(치우기·고치기·꾸미기)에 낼 골드. 다 고쳤으면 0.</summary>
+        public static int StepCost(string vid, LobbyLayout.HomeTask task)
+        {
+            int step = task != null ? HomeProgress.StepsDone(vid, task.taskId) : RepairSteps.Count;
+            return step >= RepairSteps.Count ? 0 : RepairSteps.Cost(task.cost, step);
+        }
+
+        /// <summary>한 단계 복구 (골드 차감). 성공하면 true.</summary>
         public bool TryRestore(string vid, LobbyLayout.HomeTask task)
         {
-            if (!Pay(vid, task)) return false;
+            if (!Pay(vid, task, out bool complete)) return false;
             Haptics.Heavy();
             _builtFor = null;
             Rebuild();
             _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
             _lobby.PlayRestoreCelebration(vid, task.taskId); // 12-11 마을 활기: 반짝 + 주민 폴짝
-            AfterRestore(vid, task);
+            if (complete) AfterRestore(vid, task);
             return true;
         }
 
-        /// <summary>골드를 쓰고 완료를 기록한다 (화면은 바꾸지 않는다).</summary>
-        private bool Pay(string vid, LobbyLayout.HomeTask task)
+        /// <summary>골드를 쓰고 한 단계를 기록한다 (화면은 바꾸지 않는다). complete = 이번에 다 고쳤다.</summary>
+        private bool Pay(string vid, LobbyLayout.HomeTask task, out bool complete)
         {
+            complete = false;
             if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중·복구 연출 중
             var done = Done(vid);
-            if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(task.cost)) return false;
-            HomeProgress.MarkDone(vid, task.taskId);
+            if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(StepCost(vid, task))) return false;
+            complete = HomeProgress.MarkStep(vid, task.taskId);
+            if (!complete) return true; // 주민·생산기·상자는 다 고친 뒤에
             // 집 건물: 보드에 주민 주문·생산기 (보드는 로비 뒤에 열려 있다)
             if (_lobby != null && _lobby.Screen != null) _lobby.Screen.OnHomeTaskRestored(vid, task.taskId);
             return true;
@@ -172,15 +181,17 @@ namespace CatMergeTown.Lobby
         {
             if (_story == null || task == null || (_lobby != null && _lobby.IsInputLocked)) return;
             var portrait = PortraitOf(task.npcId, out var npcName);
-            _story.Open(task, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
+            int step = HomeProgress.StepsDone(vid, task.taskId);
+            if (step >= RepairSteps.Count) return;
+            _story.Open(task, step, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
             {
-                if (!Pay(vid, task)) return;
+                if (!Pay(vid, task, out bool complete)) return;
                 HideBubbles();
-                _story.PlayRestore(vid, task, Ui("ui_panel"), portrait, npcName, _lobby.RefreshVillageArts, () =>
+                _story.PlayRestore(vid, task, step, Ui("ui_panel"), portrait, npcName, _lobby.RefreshVillageArts, () =>
                 {
                     _builtFor = null;
                     Rebuild();
-                    AfterRestore(vid, task);
+                    if (complete) AfterRestore(vid, task);
                 });
                 ApplyInputLock();
             });
@@ -232,7 +243,7 @@ namespace CatMergeTown.Lobby
         public static bool CanRestoreAny(LobbyLayout layout, string vid, int gold)
         {
             var home = layout != null && !string.IsNullOrEmpty(vid) ? layout.GetHome(vid) : null;
-            return home != null && OpenTasks(home, Done(vid), layout.maxQuestBubbles).Exists(t => t.cost <= gold);
+            return home != null && OpenTasks(home, Done(vid), layout.maxQuestBubbles).Exists(t => StepCost(vid, t) <= gold);
         }
 
         /// <summary>
@@ -290,7 +301,7 @@ namespace CatMergeTown.Lobby
                 cardImg.raycastTarget = true; // 카드 어디를 눌러도 사연이 열린다 (부모 버튼으로 전달)
                 btn.targetGraphic = cardImg;
 
-                var title = AdUi.Text(AdUi.Stretch("Text", AdUi.Rect("Title", card, new Vector2(0f, 0f), new Vector2(1f, 0f))), OnCream(t.DisplayTitle), 26, new Color(0.3f, 0.2f, 0.12f));
+                var title = AdUi.Text(AdUi.Stretch("Text", AdUi.Rect("Title", card, new Vector2(0f, 0f), new Vector2(1f, 0f))), OnCream(t.DisplayTitle) + StepTag(vid, t), 26, new Color(0.3f, 0.2f, 0.12f));
                 title.fontStyle = FontStyles.Bold;
                 title.raycastTarget = false;
                 title.enableWordWrapping = false;
@@ -322,9 +333,11 @@ namespace CatMergeTown.Lobby
                 var coin = AdUi.Rect("Coin", pillRt, new Vector2(0.04f, 0.1f), new Vector2(0.3f, 0.9f));
                 CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
                 _coins.Add(coin);
-                var label = AdUi.Text(AdUi.Rect("Cost", pillRt, new Vector2(0.3f, 0.05f), new Vector2(0.96f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
+                var label = AdUi.Text(AdUi.Rect("Cost", pillRt, new Vector2(0.28f, 0.05f), new Vector2(0.98f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
                 label.fontStyle = FontStyles.Bold;
                 label.raycastTarget = false;
+                label.enableWordWrapping = false;
+                CmtText.Fit(label, TextSlots.HomeCost); // 12-14: 뒤 마을은 "1234/2345" 처럼 길다
                 _titles.Add((card, cardW * 0.5f));
                 _taskVillage[t] = vid;
                 // 12-06: 고칠 수 있으면 카드 오른쪽 위 빨간 점 (rt 바로 아래 — RedDotName 으로 찾는다)
@@ -336,6 +349,10 @@ namespace CatMergeTown.Lobby
                 _bubbles.Add((rt, bg, label, t));
             }
         }
+
+        /// <summary>말풍선 제목 뒤 단계 표시 " 1/3".</summary>
+        private static string StepTag(string vid, LobbyLayout.HomeTask task) =>
+            $" <size=22><color=#B87800>{HomeProgress.StepsDone(vid, task.taskId) + 1}/{RepairSteps.Count}</color></size>";
 
         private bool HasRepairedArt(string vid, string taskId)
         {
@@ -349,9 +366,10 @@ namespace CatMergeTown.Lobby
             foreach (var b in _bubbles)
             {
                 if (b.label == null) continue;
-                bool can = have >= b.task.cost;
+                int cost = _taskVillage.TryGetValue(b.task, out var costVid) ? StepCost(costVid, b.task) : b.task.cost;
+                bool can = have >= cost;
                 // 12-11 아트 A10: 같은 자리 글자가 "복구하기" ↔ "5/10" 으로 바뀌었다 → 글자 없이 색으로 (초록 알약 = 고칠 수 있음, 비용만)
-                b.label.text = can ? b.task.cost.ToString() : $"{have}/{b.task.cost}";
+                b.label.text = can ? cost.ToString() : $"{have}/{cost}";
                 b.bg.color = can ? CanRepairPill : new Color(1f, 0.98f, 0.92f, 0.97f);
                 if (_taskVillage.TryGetValue(b.task, out var tv)) _lobby.SetRepairHighlight(tv, b.task.taskId, can); // 12-11 3-3 건물 밝기 펄스
                 var dot = DotOf(b.rt);

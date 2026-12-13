@@ -129,6 +129,7 @@ namespace CatMergeTown.UI
             new TextFitRule(TextSlots.OrderReqName, 18f, 26f),
             new TextFitRule(TextSlots.BoardPieceLabel, 18f, 32f),
             new TextFitRule(TextSlots.HudEnergy, 22f, 0f), // 12-11 "35/35": 최대 0 = 원래 크기(44) 그대로, 칸이 좁으면 22 까지
+            new TextFitRule(TextSlots.HomeCost, 18f, 28f),
             new TextFitRule(TextSlots.GeneratorBadge, 18f, 30f),
             new TextFitRule(TextSlots.InventoryText, 18f, 32f),
             new TextFitRule(TextSlots.InventoryBarLabel, 18f, 30f),
@@ -146,6 +147,7 @@ namespace CatMergeTown.UI
         public const string OrderReqName = "order.req_name";
         public const string BoardPieceLabel = "board.piece_label";
         public const string HudEnergy = "hud.energy"; // 12-11 상단 에너지 "현재/상한" (규칙이 없으면 기본 최소 크기)
+        public const string HomeCost = "home.cost"; // 12-14 섬 홈 복구 말풍선 "가진 골드/비용"
         public const string GeneratorBadge = "generator.badge";
         public const string InventoryText = "inventory.text";
         public const string InventoryBarLabel = "inventory.bar_label";

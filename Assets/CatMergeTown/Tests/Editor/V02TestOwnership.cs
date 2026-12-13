@@ -125,6 +125,7 @@ namespace CatMergeTown.Tests
             ["FogItemTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 안개 칸 속 아이템 (가십하버 시작보드 비교)
             ["GossipHarborOpeningTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 가십하버식 초반 (꽉 찬 보드·조각 조립·손님 칸 1→2→3)
             ["StartBoardVariantTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 시작보드 실험 (측정용)
+            ["RepairStepsTests"] = new Owner(V02Area.게임시스템, "T-105"), // 12-14 건물 한 채를 3번에 나눠 고치기
             ["SessionPacingTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 접속 세션 측정 (측정용)
         };
 

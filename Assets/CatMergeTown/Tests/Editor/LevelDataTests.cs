@@ -261,7 +261,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void HomeTable_UnlockNotMostExpensive_Reported()
         {
-            var csv = ReadTable("homes.csv").Replace("V01,capt,선장집,40,", "V01,capt,선장집,5,");
+            var csv = ReadTable("homes.csv").Replace("V01,capt,선장집,410,", "V01,capt,선장집,5,");
             var table = HomeTable.FromCsv(Load(), csv);
             Assert.IsTrue(table.Issues.Any(i => i.Message.Contains("V01")), "해금 건물은 가장 비싸야 한다");
         }

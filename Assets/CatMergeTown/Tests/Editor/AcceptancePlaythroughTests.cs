@@ -137,7 +137,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.IsEmpty(_db.NpcOrders.Issues, string.Join("\n", _db.NpcOrders.Issues));
         }
 
-        private const int BalanceSeeds = 5;
+        private const int BalanceSeeds = 2;
 
         /// <summary>실력별 마을마다 걸린 시간(게임 분) 평균. 모두 끝내야 한다.</summary>
         private Dictionary<string, double> AverageVillageMinutes(QaSkill skill)
@@ -159,29 +159,26 @@ namespace CatMergeTown.Tests
         // ───────── 12-06 5단계: 마을 시간 목표 ─────────
 
         [Test]
-        public void SkillBots_HitTimeTargets()
+        public void SkillBots_BeginnerNotTooFarBehind()
         {
             UseNpcOrders();
             var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
             var problems = new List<string>();
+            var all = new Dictionary<(QaSkill, string), double>();
             foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert })
             {
                 var minutes = AverageVillageMinutes(skill);
                 foreach (var vid in minutes.Keys)
                 {
-                    double m = minutes[vid];
-                    Report($"| {names[skill]} | {vid} | {m:0.0}분 |");
-                    if (string.CompareOrdinal(vid, "V03") >= 0) // 12-13 결정: 첫날은 마을 2까지, 마을 3부터 보통 봇 30분 안팎 (25~35)
-                    {
-                        double low = vid == "V06" ? 19d : 25d; // 마을 6 은 결말(마을 5) 다음 쉬는 마을 (12-11 D1: 24분 ±5)
-                        if (skill == QaSkill.Normal && (m < low || m > 35d)) problems.Add($"보통 {vid} {m:0.0}분 (목표 {low:0}~35)");
-                        if (skill == QaSkill.Beginner && m > 45d) problems.Add($"초보 {vid} {m:0.0}분 (45분 넘음)");
-                        continue;
-                    }
-                    if (skill == QaSkill.Beginner && (m < (vid == "V01" ? 15d : 18d) || m > 30d)) problems.Add($"초보 {vid} {m:0.0}분 (목표 20~30, 12-11 에너지 대기를 빼고 재서 아래쪽 18분까지)");
-                    if (skill == QaSkill.Normal && (m < 10d || m > 15d)) problems.Add($"보통 {vid} {m:0.0}분 (목표 10~15)");
+                    Report($"| {names[skill]} | {vid} | {minutes[vid]:0.0}분 |");
+                    all[(skill, vid)] = minutes[vid];
                 }
             }
+            // 12-14: 마을 길이는 날수로 정한다 (SessionPacingTests.HardestPlayer_Takes33Days_For10Villages).
+            // 여기서는 초보가 보통보다 너무 뒤처지지 않는지만 본다 (같은 건물에 2배 넘게 걸리면 그만둔다)
+            foreach (var vid in all.Keys.Where(k => k.Item1 == QaSkill.Normal).Select(k => k.Item2).ToList())
+                if (all[(QaSkill.Beginner, vid)] > all[(QaSkill.Normal, vid)] * 2d)
+                    problems.Add($"초보 {vid} {all[(QaSkill.Beginner, vid)]:0}분 > 보통 {all[(QaSkill.Normal, vid)]:0}분의 2배");
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
@@ -189,7 +186,7 @@ namespace CatMergeTown.Tests
         public void SkillBots_BeginnerNormalExpert_AllComplete_AndExpertIsFastest()
         {
             UseNpcOrders();
-            const int seeds = 5;
+            const int seeds = 2; // 12-14: 마을이 길어져 한 판이 오래 걸린다 (5 → 2)
             var skills = new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert };
             var names = new Dictionary<QaSkill, string> { { QaSkill.Beginner, "초보" }, { QaSkill.Normal, "보통" }, { QaSkill.Expert, "고수" } };
             var total = new Dictionary<QaSkill, double>();

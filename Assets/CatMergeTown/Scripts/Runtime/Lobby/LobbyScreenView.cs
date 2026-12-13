@@ -628,18 +628,26 @@ namespace CatMergeTown.Lobby
                 if (on)
                 {
                     float v = RepairPulse(t);
-                    img.color = new Color(v, v, v, 1f);
+                    var tint = StepTint(HomeProgress.StepsDone(vid, o.taskId));
+                    img.color = new Color(tint.r * v, tint.g * v, tint.b * v, 1f);
                     float sc = 1f + (1f - v) * 0.12f; // 어두워질 때 살짝 커진다 (눌러 보라는 신호)
                     img.rectTransform.localScale = new Vector3(sc, sc, 1f);
                     _pulsing.Add(img);
                 }
                 else if (_pulsing.Remove(img))
                 {
-                    img.color = Color.white;
+                    img.color = StepTint(HomeProgress.StepsDone(vid, o.taskId));
                     img.rectTransform.localScale = Vector3.one;
                 }
             }
         }
+
+        /// <summary>
+        /// 12-14 나눠 고치기: 끝낸 단계별 밝기. 0 = 먼지 앉은 폐허, 1 = 치운 폐허(밝음), 2 = 고친 건물(아직 꾸미기 전이라 조금 흐림), 3 = 다 고침.
+        /// 그림은 2단계(고치기)를 끝냈을 때 새 건물로 바뀐다.
+        /// </summary>
+        public static Color StepTint(int stepsDone) =>
+            stepsDone <= 0 ? new Color(0.8f, 0.78f, 0.76f) : stepsDone == 2 ? new Color(0.86f, 0.84f, 0.82f) : Color.white;
 
         /// <summary>LobbyLayout.villageArts: 지도에서 비워 둔 마을 자리에 손그림 디오라마를 얹는다 (복구 단계별 그림).</summary>
         private void BuildVillageArts()
@@ -697,8 +705,10 @@ namespace CatMergeTown.Lobby
                 if (img == null) continue;
                 // 마을을 완료해도 안 고친 집은 낡은 채로 남는다 (12-03 성엽님: 나중에 와서 고친다)
                 bool done = LobbyQuestLayer.IsDone(vid, o.taskId);
-                var sprite = done && o.repaired != null ? o.repaired : o.broken != null ? o.broken : o.repaired;
+                int steps = HomeProgress.StepsDone(vid, o.taskId);
+                var sprite = steps >= 2 && o.repaired != null ? o.repaired : o.broken != null ? o.broken : o.repaired;
                 if (sprite != null) img.sprite = sprite;
+                img.color = StepTint(steps);
                 img.raycastTarget = done; // 12-11 고친 건물만 터치 반응
             }
             RefreshLife(); // 12-11 복구 수에 맞춰 마을 활기

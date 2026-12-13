@@ -86,6 +86,7 @@ namespace CatMergeTown.Hud
         /// <summary>섬 홈에서 배경 마을의 과제를 고쳤다 → 고친 모습 배경으로 (A27).</summary>
         private void OnHomeTaskDone(string villageId, string taskId)
         {
+            if (this == null) { HomeProgress.TaskDone -= OnHomeTaskDone; return; } // 화면이 먼저 사라졌다
             if (backgrounds != null && villageId == backgrounds.BaseVillageId) Show(ShownVillageId);
         }
 

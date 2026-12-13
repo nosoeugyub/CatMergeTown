@@ -139,6 +139,137 @@ namespace CatMergeTown.Tests
             File.WriteAllText(Path.Combine(dir, "energy_gate_sweep.md"), md.ToString());
         }
 
+        private (double sessions, double min, int stuck, List<(string id, double end, double min, double taps, double orders)> per, double free) RunDays(
+            int seeds, int perDay, bool free, double sessionMin = 20d)
+        {
+            var runs = Enumerable.Range(1, seeds).Select(seed =>
+            {
+                var s = QaPlaySettings.ForSkill(QaSkill.Normal, seed);
+                s.SessionPlayGameSec = sessionMin * 60d;
+                s.SessionsPerDay = perDay;
+                s.SessionGapGameSec = 12d / perDay * 3600d; // 깨어 있는 12시간을 나눠 접속 (하루 3번 = 4시간)
+                s.UseFreeEnergy = free;
+                var play = new QaPlaythrough(_db, _time);
+                return (c: play.PlayAllVillages(s), free: play.FreeEnergyGained);
+            }).ToList();
+            var ids = runs[0].c.Villages.Select(v => v.VillageId).ToList();
+            var per = ids.Select(id =>
+            {
+                var vs = runs.Select(r => r.c.Villages.FirstOrDefault(v => v.VillageId == id)).Where(v => v != null).ToList();
+                return (id, vs.Average(v => (double)v.SessionAtEnd) / perDay, vs.Average(v => v.TotalGameSec) / 60d, vs.Average(v => (double)v.SuccessfulTaps), vs.Average(v => (double)v.CompletionOrder.Count));
+            }).ToList();
+            foreach (var r in runs) foreach (var v in r.c.Villages) if (!v.Completed) TestContext.WriteLine($"막힘 {v.VillageId}: {v.FailReason}");
+            return (runs.Average(r => (double)r.c.Villages.Last().SessionAtEnd), runs.Average(r => r.c.Villages.Sum(v => v.TotalGameSec)) / 60d,
+                runs.Count(r => !r.c.AllCompleted || r.c.Villages.Last().VillageId != "V10"), per, runs.Average(r => (double)r.free));
+        }
+
+        private static readonly (string name, int perDay, bool free)[] Players =
+        {
+            ("하루 2번 · 공짜 에너지 안 씀", 2, false),
+            ("하루 3번 · 공짜 에너지 안 씀", 3, false),
+            ("하루 3번 · 광고·다이아 씀", 3, true),
+            ("하루 6번 · 공짜 에너지 안 씀", 6, false),
+            ("하루 6번 · 광고·다이아 씀", 6, true),
+        };
+
+        private void PlayersTable(System.Text.StringBuilder md, int seeds)
+        {
+            md.AppendLine("| 유저 | 마을별 끝낸 날 (V01 → V10) | 플레이 분 | 받은 공짜 에너지 | 10마을 |");
+            md.AppendLine("|---|---|---|---|---|");
+            foreach (var (name, perDay, free) in Players)
+            {
+                var r = RunDays(seeds, perDay, free);
+                md.AppendLine($"| {name} | {string.Join(" · ", r.per.Select(p => p.end.ToString("0.0")))} | {r.min:0} | {r.free:0} | **{r.sessions / perDay:0.0}일**{(r.stuck > 0 ? $" ⚠{r.stuck}" : "")} |");
+            }
+        }
+
+        /// <summary>보기 좋은 값으로: 100 미만 5 단위, 그 위는 10 단위.</summary>
+        private static int RoundCost(double v) => v < 100 ? (int)System.Math.Round(v / 5) * 5 : (int)System.Math.Round(v / 10) * 10;
+
+        private static void WriteReport(string file, string text)
+        {
+            string dir = Path.Combine(Application.dataPath, "..", "Logs", "BalanceSim");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, file), text);
+            TestContext.WriteLine(text);
+        }
+
+        /// <summary>
+        /// 12-14 성엽님 결정: 가장 열심히 하는 유저(하루 6번 20분 + 광고·다이아 다 씀)가 마을 1~10 을 33일에 끝낸다.
+        /// 마을 길이는 짧고 긴 마을이 섞인다 (1·2·4·3·5·2·4·4·3·5일). 비용·단계를 바꾸면 Measure_33Days_Search 로 다시 맞춘다.
+        /// </summary>
+        [Test]
+        public void HardestPlayer_Takes33Days_For10Villages()
+        {
+            var want = new[] { 1d, 2d, 4d, 3d, 5d, 2d, 4d, 4d, 3d, 5d };
+            var r = RunDays(2, 6, true);
+            Assert.AreEqual(0, r.stuck, "막힌 판 없음");
+            Assert.AreEqual(10, r.per.Count);
+            Assert.That(r.sessions / 6d, Is.InRange(31d, 35d), "10마을 33일 (±2일)");
+            double prev = 0;
+            for (int i = 0; i < want.Length; i++)
+            {
+                double len = r.per[i].end - prev;
+                prev = r.per[i].end;
+                TestContext.WriteLine($"{r.per[i].id}: {len:0.0}일 (목표 {want[i]:0}), 납품 {r.per[i].orders:0}");
+                Assert.That(len, Is.InRange(want[i] - 0.8, want[i] + 0.8), $"{r.per[i].id} 길이(일)");
+            }
+        }
+
+        [Test, Explicit("측정용 (12-14 유저 종류별 날수: 광고·다이아·자주 접속)")]
+        public void Measure_PlayerTypes_Now()
+        {
+            var md = new System.Text.StringBuilder("# 유저 종류별 10마을 날수 — 지금 표 (12-14)\n\n");
+            PlayersTable(md, Seeds);
+            WriteReport("player_types_now.md", md.ToString());
+        }
+
+        [Test, Explicit("측정용 (12-14 목표: 10마을 33일)")]
+        public void Measure_33Days_Search()
+        {
+            // 마을별 목표 길이(일): 짧고 긴 마을을 섞고 구간 결말(V05·V10)을 가장 길게
+            var target = new Dictionary<string, double> { ["V01"] = 1, ["V02"] = 2, ["V03"] = 4, ["V04"] = 3, ["V05"] = 5, ["V06"] = 2, ["V07"] = 4, ["V08"] = 4, ["V09"] = 3, ["V10"] = 5 };
+            // 랜덤 주문 단계: 깊어질수록 같은 시간에 납품 수가 줄어 덜 반복된다
+            var tiers = new Dictionary<string, (int, int)> { ["V03"] = (2, 5), ["V04"] = (2, 5), ["V05"] = (3, 6), ["V06"] = (2, 5), ["V07"] = (3, 6), ["V08"] = (3, 6), ["V09"] = (3, 6), ["V10"] = (4, 7) };
+            var md = new System.Text.StringBuilder("# 10마을 33일 찾기 (12-14, 가장 열심히 하는 유저 = 하루 6번 20분 + 광고·다이아 다 씀, 건물 한 채 3단계)\n");
+            var baseCost = _db.Homes.Rows.ToDictionary(r => r, r => r.Cost);
+            foreach (bool deep in new[] { true })
+            {
+                if (deep) foreach (var v in _db.Villages) if (tiers.TryGetValue(v.VillageId, out var t)) { v.RandomTierMin = t.Item1; v.RandomTierMax = t.Item2; }
+                var mul = new Dictionary<string, double> { ["V01"] = 6, ["V02"] = 12, ["V03"] = 13, ["V04"] = 12, ["V05"] = 14, ["V06"] = 8, ["V07"] = 12, ["V08"] = 13, ["V09"] = 9, ["V10"] = 13 };
+                List<(string id, double end, double min, double taps, double orders)> per = null;
+                double total = 0; int stuck = 0;
+                for (int it = 0; it < 6; it++)
+                {
+                    foreach (var kv in baseCost) kv.Key.Cost = kv.Key.TaskId == "roof" ? 80 : RoundCost(kv.Value * mul[kv.Key.VillageId]); // 빵집 첫 단계 = 20 골드 (첫 복구 안내)
+                    var r = RunDays(2, 6, true);
+                    per = r.per; total = r.sessions / 6d; stuck = r.stuck;
+                    TestContext.WriteLine($"deep={deep} it={it} {total:0.0}일 막힘 {stuck} " + string.Join(" ", per.Select(p => $"{p.id}:{p.end:0.0}(x{mul[p.id]:0.0})")));
+                    if (stuck > 0 || it == 5) break;
+                    double prev = 0;
+                    foreach (var p in per)
+                    {
+                        double len = System.Math.Max(0.2, p.end - prev); prev = p.end;
+                        mul[p.id] *= System.Math.Max(0.4, System.Math.Min(2.5, target[p.id] / len));
+                    }
+                }
+                md.AppendLine($"\n## 랜덤 주문 단계 {(deep ? "깊게 (V03~ 5, V05·V07~ 6, V10 7)" : "지금 그대로")}\n");
+                md.AppendLine($"**{total:0.0}일**{(stuck > 0 ? " ⚠막힘" : "")}\n\n| 마을 | 목표 길이 | 잰 길이 | 비용 배수 | 비용 합 | 탭 | 납품 | 건물당 납품 |\n|---|---|---|---|---|---|---|---|");
+                double before = 0;
+                foreach (var p in per)
+                {
+                    var rows = baseCost.Keys.Where(k => k.VillageId == p.id).ToList();
+                    md.AppendLine($"| {p.id} | {target[p.id]} | {p.end - before:0.0} | ×{mul[p.id]:0.0} | {rows.Sum(k => k.Cost)} | {p.taps:0} | {p.orders:0} | {p.orders / rows.Count:0.0} |");
+                    before = p.end;
+                }
+                md.AppendLine("\n유저 종류별:\n");
+                if (stuck == 0) PlayersTable(md, 2);
+            }
+            WriteReport("days33_search.md", md.ToString());
+            // 표에 옮길 값
+            WriteReport("days33_costs.csv", string.Join("\n", baseCost.Keys.Select(k => $"{k.VillageId},{k.TaskId},{k.Cost}")));
+        }
+
         [Test, Explicit("측정용 (12-10 접속 세션 시나리오)")]
         public void Measure_SoftLaunch10Villages_DaysBySessionScenario()
         {

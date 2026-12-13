@@ -19,7 +19,7 @@ namespace CatMergeTown.Lobby
         /// <summary>사연·고맙다는 말 글자 크기 (12-04 T-111: 30 → 38).</summary>
         public const int StoryFontSize = 38;
 
-        private const float CameraSec = 0.45f, HammerSec = 1.1f, ThanksSec = 2.6f;
+        private const float CameraSec = 0.45f, HammerSec = 1.1f, ThanksSec = 2.6f, StepThanksSec = 1.4f;
 
         private LobbyScreenView _lobby;
         private RectTransform _root, _portrait;
@@ -49,19 +49,26 @@ namespace CatMergeTown.Lobby
         /// <summary>수리 버튼의 비용 글자 (코인 그림 옆): "×20".</summary>
         public static string CostLabel(int cost) => "×" + cost;
 
+        // 12-14 한 채를 3번에 나눠 고치기: 1단계는 과제마다 다른 사연, 2·3단계와 중간 한마디는 공통
+        internal static readonly string[] StepButtons = { "치워 주기", "고쳐 주기", "꾸며 주기" };
+        internal static readonly string[] StepStories = { "깨끗이 치웠으니 이제 튼튼하게 고칠 차례야!", "거의 다 됐어! 마지막으로 예쁘게 꾸며 볼까?" };
+        internal static readonly string[] StepThanks = { "치우기만 했는데도 벌써 달라 보여!", "우아, 다시 제 모습을 찾았어!" };
+
         /// <summary>수리 버튼 비용 글자 (테스트용).</summary>
         public string CostText => _costText != null ? _costText.text : "";
 
-        public void Open(LobbyLayout.HomeTask task, int gold, Sprite panel, Sprite button, Sprite portrait, string npcName, Action onFix)
+        public void Open(LobbyLayout.HomeTask task, int step, int gold, Sprite panel, Sprite button, Sprite portrait, string npcName, Action onFix)
         {
             Build(panel, button);
-            bool can = gold >= task.cost;
+            int cost = CatMergeTown.Data.RepairSteps.Cost(task.cost, step);
+            bool can = gold >= cost;
             _onFix = onFix;
-            _title.text = task.DisplayTitle;
-            _story.text = string.IsNullOrEmpty(task.story) ? "이곳을 고쳐 볼까?" : (string.IsNullOrEmpty(npcName) ? task.story : npcName + "\n" + task.story);
+            _title.text = $"{task.DisplayTitle} <color=#8A6A4A>{step + 1}/{CatMergeTown.Data.RepairSteps.Count}</color>";
+            string line = step > 0 ? StepStories[Mathf.Min(step, StepStories.Length) - 1] : string.IsNullOrEmpty(task.story) ? "이곳을 고쳐 볼까?" : task.story;
+            _story.text = string.IsNullOrEmpty(npcName) || (step == 0 && string.IsNullOrEmpty(task.story)) ? line : npcName + "\n" + line;
             // 12-08 피드백: "(코인20)" 글자 대신 코인 그림 + ×20
-            _buttonText.text = can ? "고쳐 주기" : "코인이 모자라요";
-            _costText.text = can ? CostLabel(task.cost) : $"{gold}/{task.cost}";
+            _buttonText.text = can ? StepButtons[Mathf.Clamp(step, 0, StepButtons.Length - 1)] : "코인이 모자라요";
+            _costText.text = can ? CostLabel(cost) : $"{gold}/{cost}";
             CmtImage.ApplyIcon(_costIcon, CatMergeTown.Hud.TopHudView.CoinSprite());
             _fix.interactable = can;
             _fix.targetGraphic.color = can ? Color.white : new Color(0.75f, 0.75f, 0.75f);
@@ -136,13 +143,13 @@ namespace CatMergeTown.Lobby
         // ───────── 복구 연출 ─────────
 
         /// <summary>복구 연출을 재생한다. swap = 그림을 새것으로 바꾸는 순간, done = 끝.</summary>
-        public void PlayRestore(string villageId, LobbyLayout.HomeTask task, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
+        public void PlayRestore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
         {
             if (!isActiveAndEnabled) { swap?.Invoke(); done?.Invoke(); return; }
-            StartCoroutine(Restore(villageId, task, panel, portrait, npcName, swap, done));
+            StartCoroutine(Restore(villageId, task, step, panel, portrait, npcName, swap, done));
         }
 
-        private IEnumerator Restore(string villageId, LobbyLayout.HomeTask task, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
+        private IEnumerator Restore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
         {
             IsPlaying = true;
             var obj = _lobby.GetVillageObject(villageId, task.taskId);
@@ -185,7 +192,9 @@ namespace CatMergeTown.Lobby
             yield return new WaitForSecondsRealtime(0.7f);
 
             // 4) 고맙다는 한마디
-            if (!string.IsNullOrEmpty(task.thanks))
+            bool last = step >= CatMergeTown.Data.RepairSteps.Count - 1;
+            string words = last ? task.thanks : StepThanks[Mathf.Clamp(step, 0, StepThanks.Length - 1)];
+            if (!string.IsNullOrEmpty(words))
             {
                 var say = AdUi.Rect("Thanks", _lobby.RootRect, new Vector2(0.06f, 0.16f), new Vector2(0.72f, 0.25f));
                 var clip = AdUi.Rect("PortraitClip", say, new Vector2(0.2f, 1f), new Vector2(0.2f, 1f));
@@ -199,12 +208,12 @@ namespace CatMergeTown.Lobby
                 CmtImage.CreateIconImage(body, portrait, Color.clear).raycastTarget = false;
                 var frame = AdUi.Stretch("Frame", say);
                 LetterFrame(frame, panel).raycastTarget = false;
-                var thanks = AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), task.thanks, StoryFontSize, new Color(0.3f, 0.18f, 0.1f));
+                var thanks = AdUi.Text(AdUi.Rect("Text", frame, new Vector2(0.06f, 0.1f), new Vector2(0.94f, 0.9f)), words, StoryFontSize, new Color(0.3f, 0.18f, 0.1f));
                 CmtText.Fit(thanks, TextSlots.DialogueLine);
                 DialogueStyle.Body(thanks);
                 thanks.fontSizeMax = StoryFontSize;
                 UiTween.ScaleFromTo(say, 0.7f, 1f, 0.25f, UiTween.OutBack);
-                for (float t = 0f; t < ThanksSec; t += Time.unscaledDeltaTime) yield return null;
+                for (float t = 0f; t < (last ? ThanksSec : StepThanksSec); t += Time.unscaledDeltaTime) yield return null;
                 Destroy(say.gameObject);
             }
             IsPlaying = false;

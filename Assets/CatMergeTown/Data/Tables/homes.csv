@@ -1,71 +1,71 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V01,roof,빵집,20,,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
-V01,crates,빵 상자,8,roof,,N12,,,
-V01,plaza,광장,10,roof,,,,,
-V01,carp,목공소,16,crates,,N03,tool_box,,목공소 = 목수 N03 이사 + 공구 상자
-V01,garden,꽃밭,10,plaza,,N11,,,
-V01,hall,마을 회관,30,garden;carp,chest,N04,,,마을 회관 = 스페셜 건물(나무 상자) (후반·선행 2개·일반 건물의 약 2배) + 촌장 N04 이사
-V01,boat,돛단배,14,carp,,N13,,,
-V01,moka,모카네,14,garden,,,,,
-V01,pier,부두,14,boat,,N10,,Z1,
-V01,capt,선장집,40,pier;hall;moka,unlock,,,,선장집 = 가장 비싼 건물 → 마을 2 해금
-V02,apple,사과 할멈 집,38,,,,fruit_basket,,사과 할멈 집 = 과일 바구니 (12-06: 마을 2 생산기는 마을 2 건물을 고쳐야 보드에 생긴다)
-V02,well,광장 우물,20,apple,,N14,,,
-V02,cart,주스 수레,15,apple,,N15,,,
-V02,sew,재봉소,46,cart;well,chest,N06,yarn,,재봉소 = 스페셜 건물(나무 상자) (중반·선행 2개) + 재봉사 N06 이사 + 실타래
-V02,tree,그네 나무,26,well,,N16,,,
-V02,post,우체국,55,tree;scare,chest,N07,,,우체국 = 스페셜 건물(나무 상자) (후반·선행 2개) + 집배원 N07 이사
-V02,scare,허수아비 밭,23,sew,,N17,,,
-V02,rock,막힌 길,20,tree,,,,,
-V02,barn,헛간,30,scare,,,,Z2,
-V02,chief,언덕 촌장 집,60,post;barn;rock,unlock,,,,촌장 집 = 가장 비싼 건물 → 다음 마을 해금
-V03,seed,씨앗 가게,53,,,,seed_pouch,,씨앗 가게 = 씨앗 주머니 (마을 3 생산기는 마을 3 건물을 고쳐야 보드에 생긴다)
-V03,path,들꽃 길,38,seed,,N22,,,
-V03,bench,꽃 벤치,20,seed,,N23,,,
-V03,press,꽃잎 공방,82,bench;path,chest,N19,,,꽃잎 공방 = 스페셜 건물(나무 상자) (중반·선행 2개) + 공방장 N19 이사
-V03,bee,벌통,53,path,,N24,,,
-V03,fair,축제 무대,88,bee;field,chest,N20,,,축제 무대 = 스페셜 건물(나무 상자) (후반·선행 2개) + 축제 단장 N20 이사
-V03,field,꽃밭 언덕,45,press,,N25,,,
-V03,bridge,무너진 다리,29,bee,,,,,
-V03,mill,풍차,60,field,,,,,
-V03,mayor,골짜기 시장 집,118,fair;mill;bridge,unlock,,,,시장 집 = 가장 비싼 건물 (곡선 표 V03 해금 45) → 다음 마을 해금
-V04,tea,찻잎 창고,53,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
-V04,steps,안개 돌계단,36,tea,,N30,,,
-V04,field,찻잎 밭,21,tea,,N28,,,
-V04,kiln,도자기 가마,87,steps;field,chest,N27,,,도자기 가마 = 스페셜 건물(나무 상자) (중반·선행 2개) + 도공 N27 이사
-V04,mill,물레방아,53,steps,,N31,,,
-V04,post,구름 우체국,98,mill;pond,chest,N32,,,구름 우체국 = 스페셜 건물(나무 상자) (후반·선행 2개) + 우편 참새 N32 이사
-V04,pond,연꽃 연못,45,kiln,,N33,,,
-V04,bridge,흔들 다리,34,mill,,,,,
-V04,pavilion,다도 정자,63,pond,,,,,
-V04,chief,안개 촌장 집,120,post;pavilion;bridge,unlock,,,,촌장 집 = 가장 비싼 건물 (곡선 표 V04 해금 50) → 다음 마을 해금
-V05,sand,모래 창고,72,,,,sand_sieve,,모래 창고 = 모래 체 (마을 5 생산기는 마을 5 건물을 고쳐야 보드에 생긴다)
-V05,dune,모래 언덕 길,52,sand,,N38,,,
-V05,stall,조개 노점,29,sand,,N39,,,
-V05,hut,등대지기 오두막,131,dune;stall,chest,N35,,,등대지기 오두막 = 스페셜 건물(나무 상자) (중반·선행 2개) + 등대지기 N35 이사
-V05,salt,소금 창고,72,dune,,N40,,,
-V05,dock,낡은 부두,143,salt;cliff,chest,N36,,,낡은 부두 = 스페셜 건물(나무 상자) (후반·선행 2개) + 뱃사공 N36 이사
-V05,cliff,노을 절벽,66,hut,,N41,,,
-V05,boat,고깃배,49,salt,,,,,
-V05,lamp,등불 거리,92,cliff,,,,,
-V05,light,언덕 등대,159,dock;lamp;boat,unlock,,,,언덕 등대 = 가장 비싼 건물 (곡선 표 V05 해금 55) → 1구간 결말, 다음 마을 해금
-V06,mine,광산 입구,71,,,,,,12-13 새 생산기 없음 (앞에서 얻은 모래 체·공구 상자를 다시 쓴다)
-V06,rails,광차 선로,60,mine,,N46,,,
-V06,stall,유리알 가게,48,mine,,N47,,,
-V06,workshop,등불 공방,95,rails;stall,chest,N43,,,세공사 N43 이사 (선행 2개)
-V06,forge,대장간,69,rails,,N48,,,
-V06,inn,광부 여관,102,forge;cave,chest,N44,,,여관 주인 N44 이사 (선행 2개)
-V06,cave,수정 동굴,64,workshop,,N49,,,
-V06,lift,승강기,53,forge,,,,,
-V06,tunnel,등불 갱도,77,cave,,,,,
-V06,chief,광산 촌장 집,176,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금
-V07,barn,외양간,90,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (마을 1 빵 체인을 6단계까지)
-V07,path,눈길,71,barn,,N54,,,
-V07,stall,우유 가판,53,barn,,N55,,,
-V07,dairy,치즈 공방,133,path;stall,chest,N51,,,치즈 공방 = 스페셜 건물(나무 상자) (중반·선행 2개) + 치즈 장인 N51 이사
-V07,fence,목장 울타리,86,path,,N56,,,
-V07,parlor,아이스크림 가게,141,fence;pasture,chest,N52,,,아이스크림 가게 = 스페셜 건물(나무 상자) (후반·선행 2개) + 가게 주인 N52 이사
-V07,pasture,눈 덮인 목초지,81,dairy,,N57,,,
-V07,windmill,작은 풍차,64,fence,,,,,
-V07,sled,썰매 창고,105,pasture,,,,,
-V07,chief,목장 촌장 집,211,parlor;sled;windmill,unlock,,,,목장 촌장 집 = 가장 비싼 건물 (곡선 표 V07 해금 70) → 다음 마을 해금
+V01,roof,빵집,80,,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
+V01,crates,빵 상자,80,roof,,N12,,,
+V01,plaza,광장,100,roof,,,,,
+V01,carp,목공소,160,crates,,N03,tool_box,,목공소 = 목수 N03 이사 + 공구 상자
+V01,garden,꽃밭,100,plaza,,N11,,,
+V01,hall,마을 회관,310,garden;carp,chest,N04,,,마을 회관 = 스페셜 건물(나무 상자) (후반·선행 2개·일반 건물의 약 2배) + 촌장 N04 이사
+V01,boat,돛단배,140,carp,,N13,,,
+V01,moka,모카네,140,garden,,,,,
+V01,pier,부두,140,boat,,N10,,Z1,
+V01,capt,선장집,410,pier;hall;moka,unlock,,,,선장집 = 가장 비싼 건물 → 마을 2 해금
+V02,apple,사과 할멈 집,390,,,,fruit_basket,,사과 할멈 집 = 과일 바구니 (12-06: 마을 2 생산기는 마을 2 건물을 고쳐야 보드에 생긴다)
+V02,well,광장 우물,210,apple,,N14,,,
+V02,cart,주스 수레,160,apple,,N15,,,
+V02,sew,재봉소,480,cart;well,chest,N06,yarn,,재봉소 = 스페셜 건물(나무 상자) (중반·선행 2개) + 재봉사 N06 이사 + 실타래
+V02,tree,그네 나무,270,well,,N16,,,
+V02,post,우체국,570,tree;scare,chest,N07,,,우체국 = 스페셜 건물(나무 상자) (후반·선행 2개) + 집배원 N07 이사
+V02,scare,허수아비 밭,240,sew,,N17,,,
+V02,rock,막힌 길,210,tree,,,,,
+V02,barn,헛간,310,scare,,,,Z2,
+V02,chief,언덕 촌장 집,620,post;barn;rock,unlock,,,,촌장 집 = 가장 비싼 건물 → 다음 마을 해금
+V03,seed,씨앗 가게,740,,,,seed_pouch,,씨앗 가게 = 씨앗 주머니 (마을 3 생산기는 마을 3 건물을 고쳐야 보드에 생긴다)
+V03,path,들꽃 길,530,seed,,N22,,,
+V03,bench,꽃 벤치,280,seed,,N23,,,
+V03,press,꽃잎 공방,1150,bench;path,chest,N19,,,꽃잎 공방 = 스페셜 건물(나무 상자) (중반·선행 2개) + 공방장 N19 이사
+V03,bee,벌통,740,path,,N24,,,
+V03,fair,축제 무대,1230,bee;field,chest,N20,,,축제 무대 = 스페셜 건물(나무 상자) (후반·선행 2개) + 축제 단장 N20 이사
+V03,field,꽃밭 언덕,630,press,,N25,,,
+V03,bridge,무너진 다리,410,bee,,,,,
+V03,mill,풍차,840,field,,,,,
+V03,mayor,골짜기 시장 집,1650,fair;mill;bridge,unlock,,,,시장 집 = 가장 비싼 건물 (곡선 표 V03 해금 45) → 다음 마을 해금
+V04,tea,찻잎 창고,600,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
+V04,steps,안개 돌계단,410,tea,,N30,,,
+V04,field,찻잎 밭,240,tea,,N28,,,
+V04,kiln,도자기 가마,990,steps;field,chest,N27,,,도자기 가마 = 스페셜 건물(나무 상자) (중반·선행 2개) + 도공 N27 이사
+V04,mill,물레방아,600,steps,,N31,,,
+V04,post,구름 우체국,1120,mill;pond,chest,N32,,,구름 우체국 = 스페셜 건물(나무 상자) (후반·선행 2개) + 우편 참새 N32 이사
+V04,pond,연꽃 연못,510,kiln,,N33,,,
+V04,bridge,흔들 다리,390,mill,,,,,
+V04,pavilion,다도 정자,720,pond,,,,,
+V04,chief,안개 촌장 집,1370,post;pavilion;bridge,unlock,,,,촌장 집 = 가장 비싼 건물 (곡선 표 V04 해금 50) → 다음 마을 해금
+V05,sand,모래 창고,1060,,,,sand_sieve,,모래 창고 = 모래 체 (마을 5 생산기는 마을 5 건물을 고쳐야 보드에 생긴다)
+V05,dune,모래 언덕 길,770,sand,,N38,,,
+V05,stall,조개 노점,430,sand,,N39,,,
+V05,hut,등대지기 오두막,1930,dune;stall,chest,N35,,,등대지기 오두막 = 스페셜 건물(나무 상자) (중반·선행 2개) + 등대지기 N35 이사
+V05,salt,소금 창고,1060,dune,,N40,,,
+V05,dock,낡은 부두,2110,salt;cliff,chest,N36,,,낡은 부두 = 스페셜 건물(나무 상자) (후반·선행 2개) + 뱃사공 N36 이사
+V05,cliff,노을 절벽,970,hut,,N41,,,
+V05,boat,고깃배,720,salt,,,,,
+V05,lamp,등불 거리,1360,cliff,,,,,
+V05,light,언덕 등대,2340,dock;lamp;boat,unlock,,,,언덕 등대 = 가장 비싼 건물 (곡선 표 V05 해금 55) → 1구간 결말, 다음 마을 해금
+V06,mine,광산 입구,530,,,,,,12-13 새 생산기 없음 (앞에서 얻은 모래 체·공구 상자를 다시 쓴다)
+V06,rails,광차 선로,450,mine,,N46,,,
+V06,stall,유리알 가게,360,mine,,N47,,,
+V06,workshop,등불 공방,710,rails;stall,chest,N43,,,세공사 N43 이사 (선행 2개)
+V06,forge,대장간,510,rails,,N48,,,
+V06,inn,광부 여관,760,forge;cave,chest,N44,,,여관 주인 N44 이사 (선행 2개)
+V06,cave,수정 동굴,480,workshop,,N49,,,
+V06,lift,승강기,390,forge,,,,,
+V06,tunnel,등불 갱도,570,cave,,,,,
+V06,chief,광산 촌장 집,1310,inn;tunnel;lift,unlock,,,,광산 촌장 집 = 가장 비싼 건물 (곡선 표 V06 해금 65) → 다음 마을 해금
+V07,barn,외양간,1150,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (마을 1 빵 체인을 6단계까지)
+V07,path,눈길,910,barn,,N54,,,
+V07,stall,우유 가판,680,barn,,N55,,,
+V07,dairy,치즈 공방,1700,path;stall,chest,N51,,,치즈 공방 = 스페셜 건물(나무 상자) (중반·선행 2개) + 치즈 장인 N51 이사
+V07,fence,목장 울타리,1100,path,,N56,,,
+V07,parlor,아이스크림 가게,1810,fence;pasture,chest,N52,,,아이스크림 가게 = 스페셜 건물(나무 상자) (후반·선행 2개) + 가게 주인 N52 이사
+V07,pasture,눈 덮인 목초지,1040,dairy,,N57,,,
+V07,windmill,작은 풍차,820,fence,,,,,
+V07,sled,썰매 창고,1340,pasture,,,,,
+V07,chief,목장 촌장 집,2700,parlor;sled;windmill,unlock,,,,목장 촌장 집 = 가장 비싼 건물 (곡선 표 V07 해금 70) → 다음 마을 해금

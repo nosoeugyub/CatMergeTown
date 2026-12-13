@@ -20,7 +20,7 @@ namespace CatMergeTown.Tests
     {
         private const string Village = "V08";
         private static readonly string[] Drafts = { "V08" };
-        private const int Seeds = 5;
+        private const int Seeds = 2; // 12-14: 마을이 길어져 한 판이 오래 걸린다 (5 → 2)
         private GameConfig _config;
         private TimeScaleConfig _time;
         private GameDatabase _db;
@@ -99,7 +99,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(226, unlock.Cost, "12-13 마을 골드 크기(gold_pct)로 다시 맞춘 해금 건물 비용");
+            Assert.AreEqual(2820, unlock.Cost, "12-14 10마을 33일로 다시 맞춘 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Chest), "스페셜 건물 2개");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");
@@ -111,7 +111,7 @@ namespace CatMergeTown.Tests
 
 
         [Test]
-        public void Draft_NormalBot_FinishesVillage8_NearTarget()
+        public void Draft_NormalBot_FinishesVillage8_AllSkills()
         {
             var minutes = new Dictionary<QaSkill, double>();
             foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal, QaSkill.Expert })
@@ -135,7 +135,7 @@ namespace CatMergeTown.Tests
                 minutes[skill] = sum / Seeds;
                 TestContext.WriteLine($"[V08 초안] {skill}: 평균 {minutes[skill]:0.0}분 (시드 {Seeds}개)");
             }
-            Assert.That(minutes[QaSkill.Normal], Is.InRange(28d, 36d), "12-11 D1 (10마을 6~7일): 보통 봇 플레이 33분 (전 21분, ±5분, 35분 상한, 12-11 바이블 4-2 규칙 3: 새 기믹 이종머지 → V07 과 같게)");
+            // 12-14: 길이는 날수로 본다 (SessionPacingTests.HardestPlayer_Takes33Days_For10Villages). 35분 상한은 없어졌다
             Assert.Greater(minutes[QaSkill.Beginner], minutes[QaSkill.Expert], "초보가 고수보다 오래 걸린다");
         }
 

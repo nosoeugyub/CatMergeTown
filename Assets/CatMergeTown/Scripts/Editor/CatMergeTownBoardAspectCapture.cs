@@ -291,7 +291,10 @@ namespace CatMergeTown.Editor
             foreach (var id in doneEnv.Split(','))
             {
                 var at = id.Trim().Split(':'); // V03:seed 처럼 적으면 다른 마을 과제
-                CatMergeTown.Data.HomeProgress.MarkDone(at.Length > 1 ? at[0] : string.IsNullOrEmpty(cv) ? "V01" : cv, at[at.Length - 1]);
+                string inVillage = at.Length > 1 ? at[0] : string.IsNullOrEmpty(cv) ? "V01" : cv;
+                var step = at[at.Length - 1].Split('#'); // roof#1 = 1단계(치우기)까지만 (12-14)
+                if (step.Length < 2) { CatMergeTown.Data.HomeProgress.MarkDone(inVillage, step[0]); continue; }
+                for (int s = 0; s < int.Parse(step[1]); s++) CatMergeTown.Data.HomeProgress.MarkStep(inVillage, step[0]);
             }
         }
 

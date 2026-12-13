@@ -91,12 +91,12 @@ namespace CatMergeTown.Tests
             {
                 PlayerPrefs.DeleteKey("cmt.home." + vid);
                 var home = new LobbyLayout.VillageHome { villageId = vid };
-                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "a", cost = 20 });
-                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "b", cost = 8 });
+                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "a", cost = 80 });
+                home.tasks.Add(new LobbyLayout.HomeTask { taskId = "b", cost = 32 });
                 layout.homes.Add(home);
                 layout.maxQuestBubbles = 1;
                 Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, vid, 10), "아직 안 뜬 싼 과제는 세지 않는다");
-                Assert.IsTrue(LobbyQuestLayer.CanRestoreAny(layout, vid, 20));
+                Assert.IsTrue(LobbyQuestLayer.CanRestoreAny(layout, vid, 20), "첫 단계(치우기) = 80 의 25%");
                 PlayerPrefs.SetString("cmt.home." + vid, "a,b");
                 Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, vid, 999), "다 고쳤으면 알리지 않는다");
                 Assert.IsFalse(LobbyQuestLayer.CanRestoreAny(layout, "V99", 999), "과제 없는 마을");

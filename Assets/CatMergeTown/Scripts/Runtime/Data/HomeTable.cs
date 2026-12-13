@@ -196,7 +196,26 @@ namespace CatMergeTown.Data
             Issues.Add(new DataIssue(IssueSeverity.Error, Table, line, column, message));
     }
 
-    /// <summary>섬 홈 과제 완료 기록 저장소.</summary>
+    /// <summary>
+    /// 건물 한 채를 나눠 고치는 단계 (12-14 성엽님: 치우기 → 고치기 → 꾸미기, 가십하버 과업 수에 맞춤).
+    /// homes.csv cost = 한 채의 총비용. 단계마다 25·35·40% 를 낸다. 주민·생산기·구역·상자·마을 완료는 마지막 단계를 끝내야 나온다.
+    /// </summary>
+    public static class RepairSteps
+    {
+        public const int Count = 3;
+        private static readonly float[] UpTo = { 0f, 0.25f, 0.6f, 1f };
+
+        /// <summary>step(0~2) 번째 단계 비용. 세 단계를 더하면 꼭 총비용.</summary>
+        public static int Cost(int total, int step)
+        {
+            step = Mathf.Clamp(step, 0, Count - 1);
+            return Mathf.Max(1, Sum(total, step + 1) - Sum(total, step));
+        }
+
+        private static int Sum(int total, int steps) => (int)Math.Round(total * (double)UpTo[steps], MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>섬 홈 과제 완료 기록 저장소 (다 고친 과제 = "roof", 고치는 중 = "roof#1" = 1단계까지 끝).</summary>
     public interface IHomeProgressStore
     {
         HashSet<string> Load(string villageId);
@@ -304,8 +323,61 @@ namespace CatMergeTown.Data
             return db.Generators.Where(g => gens.Contains(g.GenId)).Select(g => g.ChainId).Distinct().ToList();
         }
 
-        public static HashSet<string> Done(string villageId) =>
-            string.IsNullOrEmpty(villageId) ? new HashSet<string>() : Store.Load(villageId);
+        private const char StepMark = '#';
+
+        /// <summary>다 고친 과제만 (고치는 중인 것은 <see cref="StepsDone"/>).</summary>
+        public static HashSet<string> Done(string villageId)
+        {
+            if (string.IsNullOrEmpty(villageId)) return new HashSet<string>();
+            var set = Store.Load(villageId);
+            set.RemoveWhere(id => id.IndexOf(StepMark) >= 0);
+            return set;
+        }
+
+        /// <summary>이 과제에서 끝낸 단계 수 (0~3, 3 = 다 고침).</summary>
+        public static int StepsDone(string villageId, string taskId)
+        {
+            if (string.IsNullOrEmpty(villageId) || string.IsNullOrEmpty(taskId)) return 0;
+            return StepsIn(Store.Load(villageId), taskId);
+        }
+
+        private static int StepsIn(HashSet<string> saved, string taskId)
+        {
+            if (saved.Contains(taskId)) return RepairSteps.Count;
+            for (int s = RepairSteps.Count - 1; s > 0; s--)
+                if (saved.Contains(taskId + StepMark + s)) return s;
+            return 0;
+        }
+
+        /// <summary>이 마을에서 한 단계라도 고쳤는가.</summary>
+        public static bool AnyProgress(string villageId) => !string.IsNullOrEmpty(villageId) && Store.Load(villageId).Count > 0;
+
+        /// <summary>마을의 끝낸 단계 수 합 (화면을 다시 그릴지 판단용).</summary>
+        public static int StepCount(string villageId)
+        {
+            if (string.IsNullOrEmpty(villageId)) return 0;
+            int n = 0;
+            foreach (var id in Store.Load(villageId))
+            {
+                int at = id.IndexOf(StepMark);
+                n += at < 0 ? RepairSteps.Count : int.TryParse(id.Substring(at + 1), out int s) ? s : 0;
+            }
+            return n;
+        }
+
+        /// <summary>한 단계를 기록한다. 마지막 단계였으면(= 다 고침) true.</summary>
+        public static bool MarkStep(string villageId, string taskId)
+        {
+            if (string.IsNullOrEmpty(villageId) || string.IsNullOrEmpty(taskId)) return false;
+            var saved = Store.Load(villageId);
+            int next = StepsIn(saved, taskId) + 1;
+            if (next > RepairSteps.Count) return false;
+            if (next == RepairSteps.Count) return MarkDone(villageId, taskId);
+            saved.RemoveWhere(id => id.StartsWith(taskId + StepMark, StringComparison.Ordinal));
+            saved.Add(taskId + StepMark + next);
+            Store.Save(villageId, saved);
+            return false;
+        }
 
         public static bool IsDone(string villageId, string taskId) =>
             !string.IsNullOrEmpty(taskId) && Done(villageId).Contains(taskId);
@@ -314,8 +386,9 @@ namespace CatMergeTown.Data
         public static bool MarkDone(string villageId, string taskId)
         {
             if (string.IsNullOrEmpty(villageId) || string.IsNullOrEmpty(taskId)) return false;
-            var done = Done(villageId);
+            var done = Store.Load(villageId);
             if (!done.Add(taskId)) return false;
+            done.RemoveWhere(id => id.StartsWith(taskId + StepMark, StringComparison.Ordinal));
             Store.Save(villageId, done);
             TaskDone?.Invoke(villageId, taskId);
             return true;

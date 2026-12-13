@@ -400,6 +400,7 @@ namespace CatMergeTown.Editor
             string vid = Lobby.CurrentVillageId;
             var task = Lobby.Layout.GetHome(vid).tasks.First(t => t.taskId == "roof");
             int goldBefore = ctl.Gold.Amount;
+            int firstCost = LobbyQuestLayer.StepCost(vid, task); // 12-14: 한 채를 3번에 나눠 고친다 — 첫 단계(치우기)
             // 쓴 골드만 센다 (연출 중 방울이 시간이 다 돼 사라지면 expire_gold 를 받는다 — 12-05)
             int goldSpent = 0, goldLast = goldBefore;
             System.Action<int> onGold = g => { if (g < goldLast) goldSpent += goldLast - g; goldLast = g; };
@@ -426,8 +427,8 @@ namespace CatMergeTown.Editor
             yield return Wait(0.3f); // 버튼 색이 돌아오는 시간
             Check("TC-08", Lobby.MergeButton.interactable, "연출 뒤 [머지] 가 다시 눌린다");
             ctl.Gold.Changed -= onGold;
-            Check("TC-08", LobbyQuestLayer.IsDone(vid, "roof") && goldSpent == task.cost, $"복구: 골드 {goldBefore} → {ctl.Gold.Amount} (쓴 골드 {goldSpent}, 비용 {task.cost})");
-            Check("TC-08", ButtonNamed("Quest_roof") == null, "복구한 말풍선이 사라진다");
+            Check("TC-08", HomeProgress.StepsDone(vid, "roof") == 1 && goldSpent == firstCost, $"1단계 치우기: 골드 {goldBefore} → {ctl.Gold.Amount} (쓴 골드 {goldSpent}, 비용 {firstCost})");
+            Check("TC-08", ButtonNamed("Quest_roof") != null, "다 고치기 전엔 말풍선이 남는다 (2/3)");
             Snap("섬홈_지붕복구");
             frg.Refresh();
             Check("TC-18", frg.Phase == FirstRepairPhase.None && !frg.IsVisible, "첫 복구 뒤 안내 끝");
@@ -452,7 +453,10 @@ namespace CatMergeTown.Editor
             {
                 var next = LobbyQuestLayer.OpenTasks(home1, HomeProgress.Done(vid), Lobby.Layout.maxQuestBubbles).OrderBy(t => t.cost).FirstOrDefault();
                 if (next == null) break;
-                while (ctl.Gold.Amount < next.cost && Time.realtimeSinceStartup < end10)
+                // 12-14: 마을 1 이 하루 분량이라 끝까지 벌면 너무 오래 걸린다 → 3단계 고치고 랜덤 주문까지 본 뒤에는 모자란 골드를 채워 준다 (QA 전용)
+                int need = LobbyQuestLayer.StepCost(vid, next) - ctl.Gold.Amount;
+                if (repairs >= 3 && randomDelivered > 0 && need > 0) ctl.Gold.Add(need);
+                while (ctl.Gold.Amount < LobbyQuestLayer.StepCost(vid, next) && Time.realtimeSinceStartup < end10)
                 {
                     // TC-17 랜덤 주문 (12-06): 이야기 주문 4개 뒤 주민 랜덤 주문. 납품 뒤 주문 대사는 없어야 한다 (대사가 나오면 찍어 둔다)
                     for (int i = 0; !randomShot && i < 10 && ctl.Orders != null && ctl.Dialogue != null && ctl.Dialogue.IsShowing; i++)
@@ -481,16 +485,16 @@ namespace CatMergeTown.Editor
                     yield return WaitUntil(() => Lobby.IsShown, 3f);
                     yield return Wait(0.5f);
                 }
-                if (!quest.TryRestore(vid, next)) { Check("TC-10", false, $"섬 홈 {next.taskId} 수리 (골드 {ctl.Gold.Amount}/{next.cost})"); break; }
+                if (!quest.TryRestore(vid, next)) { Check("TC-10", false, $"섬 홈 {next.taskId} 수리 (골드 {ctl.Gold.Amount}/{LobbyQuestLayer.StepCost(vid, next)})"); break; }
                 repairs++;
-                if (next.unlockNext) { yield return Wait(0.5f); Snap("해금건물_수리"); break; }
+                if (next.unlockNext && HomeProgress.IsDone(vid, next.taskId)) { yield return Wait(0.5f); Snap("해금건물_수리"); break; }
                 yield return Wait(0.3f);
                 Click(Lobby.MergeButton.gameObject);
                 yield return WaitUntil(() => !Lobby.IsShown, 3f);
                 yield return Wait(0.5f);
             }
             Check("TC-17", randomDelivered > 0 && !randomShot, $"이야기 주문 뒤 랜덤 주문 납품 {randomDelivered}번, 납품 뒤 주문 대사 없음 {!randomShot} (12-06)");
-            Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 과제 {repairs}개를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
+            Check("TC-10", LobbyQuestLayer.IsDone(vid, "capt"), $"섬 홈 복구 {repairs}단계를 고쳐 해금 건물(선장집)까지 (주문 {(ctl.Orders != null ? ctl.Orders.Progress.DeliveredCount : -1)}번 납품)");
             yield return Wait(1f);
             Snap("복구완료연출");
             var complete = Find<VillageCompleteScreenView>();
@@ -512,6 +516,10 @@ namespace CatMergeTown.Editor
             var apple = home2.tasks.First(t => t.taskId == "apple");
             int gold2 = Ctl.Gold.Amount;
             var bubble2 = ButtonNamed("Quest_apple");
+            // 과일 바구니(사과 할멈 집)를 다 고치게 골드를 채워 준다 (값이 커서 한 번에 못 모은다, QA 전용)
+            int appleLeft = apple.cost - gold2;
+            if (appleLeft > 0) { Ctl.Gold.Add(appleLeft); gold2 = Ctl.Gold.Amount; }
+            int apple1 = LobbyQuestLayer.StepCost("V02", apple);
             if (Check("TC-14", bubble2 != null && gold2 >= apple.cost, $"사과 할멈 집을 고칠 수 있다 (골드 {gold2})"))
             {
                 Click(bubble2.gameObject);
@@ -523,7 +531,13 @@ namespace CatMergeTown.Editor
                 Snap("마을2_복구연출");
                 yield return WaitUntil(() => !quest2.Story.IsPlaying, 8f);
                 yield return Wait(0.3f);
-                Check("TC-14", LobbyQuestLayer.IsDone("V02", "apple") && Ctl.Gold.Amount == gold2 - apple.cost, $"복구: 골드 {gold2} → {Ctl.Gold.Amount}");
+                Check("TC-14", HomeProgress.StepsDone("V02", "apple") == 1 && Ctl.Gold.Amount == gold2 - apple1, $"1단계: 골드 {gold2} → {Ctl.Gold.Amount}");
+                Snap("마을2_치운뒤");
+                Check("TC-14", quest2.TryRestore("V02", apple) && !LobbyQuestLayer.IsDone("V02", "apple"), "2단계 고치기");
+                yield return Wait(0.5f);
+                Snap("마을2_고친뒤");
+                Check("TC-14", quest2.TryRestore("V02", apple) && LobbyQuestLayer.IsDone("V02", "apple") && Ctl.Gold.Amount == gold2 - apple.cost, $"3단계 꾸미기 → 다 고침 (골드 {Ctl.Gold.Amount})");
+                yield return Wait(0.5f);
                 Snap("마을2_복구후");
             }
             Click(Lobby.MergeButton.gameObject);
