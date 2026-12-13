@@ -181,6 +181,7 @@ namespace CatMergeTown.Save
         private void SetupShop()
         {
             Shop = new CatMergeTown.Economy.ShopService(Energy);
+            Shop.Daily = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards.Limits : null; // 팝업 충전과 같은 하루 횟수
             // 12-11 5-8 스타터 번들: 해금 마을(features.csv starter_bundle)에 처음 들어간 때부터 48시간
             Shop.Starter = new CatMergeTown.Economy.StarterBundle(Application.isPlaying
                 ? new CatMergeTown.Economy.PlayerPrefsStarterBundleStore()

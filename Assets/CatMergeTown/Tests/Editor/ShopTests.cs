@@ -57,7 +57,7 @@ namespace CatMergeTown.Tests
             Diamonds.Add(7);
             Assert.IsTrue(shop.TryBuy("energy_s"));
             Assert.AreEqual(2, Diamonds.Amount);
-            Assert.AreEqual(before + 15, _energy.Current);
+            Assert.AreEqual(before + 35, _energy.Current);
             Assert.IsFalse(shop.TryBuy("없는상품"));
         }
 
@@ -83,6 +83,37 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(view.IsOpen);
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        // ───────── 12-14 에너지 값: 하루 안에서 살수록 두 배 ─────────
+
+        [Test]
+        public void 작은_에너지는_살수록_두배_큰_상자는_하루_한번_다음날_처음_값()
+        {
+            var today = new System.DateTime(2026, 12, 14, 10, 0, 0);
+            var limits = new CatMergeTown.Ads.AdDailyLimits(_config, () => today, new CatMergeTown.Ads.MemoryAdDailyStore());
+            var shop = new ShopService(_energy) { Daily = () => limits };
+            var small = System.Array.Find(ShopService.DefaultProducts, p => p.Id == "energy_s");
+            var chest = System.Array.Find(ShopService.DefaultProducts, p => p.Id == "energy_l");
+            Assert.AreEqual(_config.diamondEnergyCost, small.Price, "팝업과 같은 첫 값");
+            Assert.AreEqual(_config.diamondEnergyAmount, small.GiveEnergy, "팝업과 같은 양");
+
+            Diamonds.Add(5 + 10 + 12 + 19);
+            Assert.IsTrue(shop.TryBuy("energy_s"));
+            Assert.AreEqual(10, shop.PriceOf(small));
+            Assert.IsTrue(shop.TryBuy("energy_s"));
+            Assert.AreEqual(20, shop.PriceOf(small));
+            Assert.AreEqual(12, shop.PriceOf(chest), "상자는 값이 안 오른다");
+            Assert.IsTrue(shop.TryBuy("energy_l"));
+            Assert.AreEqual(19, Diamonds.Amount);
+            Assert.IsFalse(shop.TryBuy("energy_s"), "20 이 모자라다");
+            Assert.IsFalse(shop.TryBuy("energy_l"), "상자는 하루 1번");
+            Assert.AreEqual(19, Diamonds.Amount, "못 사면 다이아가 안 나간다");
+            StringAssert.Contains("내일", shop.PriceLabelOf(chest));
+
+            today = today.AddDays(1);
+            Assert.AreEqual(5, shop.PriceOf(small), "다음 날 처음 값");
+            Assert.IsTrue(shop.CanBuy(chest));
         }
 
         // ───────── 12-11 5-8 스타터 번들 ─────────
@@ -119,7 +150,7 @@ namespace CatMergeTown.Tests
             int energy = _energy.Current;
             Assert.IsTrue(shop.TryBuy("starter"));
             Assert.AreEqual(100, Diamonds.Amount);
-            Assert.AreEqual(energy + 100, _energy.Current);
+            Assert.AreEqual(energy + 120, _energy.Current);
             Assert.IsFalse(starter.IsActive, "한 번 사면 끝");
             Assert.IsFalse(shop.TryBuy("starter"));
 

@@ -102,7 +102,7 @@ namespace CatMergeTown.Tests
 
             var homes = _db.Homes.Rows.Where(h => h.VillageId == Village).ToList();
             var unlock = homes.Single(h => h.Role == HomeTaskRole.Unlock);
-            Assert.AreEqual(5140, unlock.Cost, "12-14 10마을 33일로 다시 맞춘 해금 건물 비용");
+            Assert.AreEqual(5390, unlock.Cost, "12-14 10마을 33일로 다시 맞춘 해금 건물 비용");
             Assert.AreEqual(homes.Max(h => h.Cost), unlock.Cost, "해금 건물이 가장 비싸다");
             Assert.AreEqual(2, homes.Count(h => h.Role == HomeTaskRole.Chest), "스페셜 건물 2개");
             Assert.AreEqual(3, extras.Missions.Count(m => m.VillageId == Village), "미션 3개 (마을 3부터 마을마다)");

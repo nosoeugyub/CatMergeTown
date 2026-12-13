@@ -50,17 +50,23 @@ namespace CatMergeTown.Ads
 
         private EnergyService _energy;
 
+        public const int DefaultGoldRefillPrice = 50, DefaultGoldRefillEnergy = 10;
+
         // ───────── 골드로 에너지 충전 (플레이테스트 2026-12-01: 골드가 쌓이기만 하고 쓸 곳이 없었다) ─────────
-        [Tooltip("에너지 0 팝업 [골드로 충전] 가격")]
-        [Min(1)] [SerializeField] private int goldRefillPrice = 50;
+        [Tooltip("에너지 0 팝업 [골드로 충전] 의 오늘 첫 가격 (하루 안에서 살수록 두 배)")]
+        [Min(1)] [SerializeField] private int goldRefillPrice = DefaultGoldRefillPrice;
         [Tooltip("[골드로 충전] 으로 받는 에너지")]
-        [Min(1)] [SerializeField] private int goldRefillEnergy = 10;
+        [Min(1)] [SerializeField] private int goldRefillEnergy = DefaultGoldRefillEnergy;
 
         /// <summary>골드 지갑 (GameSaveBootstrap 이 넣는다). 없으면 [골드로 충전] 버튼은 꺼진다.</summary>
         public CatMergeTown.Economy.GoldWallet Gold { get; set; }
         /// <summary>지금 마을 (GameSaveBootstrap 이 넣는다). 충전 가격도 마을 골드 크기를 따라간다 — 안 그러면 뒤 마을에서 충전이 버는 골드보다 싸져 무한 반복이 된다.</summary>
         public Func<CatMergeTown.Data.VillageRow> CurrentVillage { get; set; }
-        public int GoldRefillPrice => CurrentVillage?.Invoke()?.ScaleGold(goldRefillPrice) ?? goldRefillPrice;
+        /// <summary>지금 가격. 12-14: 하루 안에서 살수록 두 배 (늘 같은 값이면 골드로 끝없이 사서 10마을이 33일 → 27일로 줄었다).</summary>
+        public int GoldRefillPrice => AdDailyLimits.DoubledPrice(
+            CurrentVillage?.Invoke()?.ScaleGold(goldRefillPrice) ?? goldRefillPrice, BoughtToday(DailyPurchase.GoldEnergy));
+
+        private int BoughtToday(DailyPurchase p) => EnsureRewards() ? Rewards.Limits.GetBought(p) : 0;
         public int GoldRefillEnergy => goldRefillEnergy;
         private Button _shortageGold;
         public Button ShortageGoldButton => _shortageGold;
@@ -70,8 +76,9 @@ namespace CatMergeTown.Ads
         private Button _confirmDiamond;
         public Button ShortageDiamondButton => _shortageDiamond;
         public Button ConfirmDiamondButton => _confirmDiamond;
-        public int DiamondEnergyCost => Config != null ? Config.diamondEnergyCost : 5;
-        public int DiamondEnergyAmount => Config != null ? Config.diamondEnergyAmount : 15;
+        /// <summary>지금 다이아 가격 (하루 안에서 살수록 두 배, 상점의 작은 에너지와 횟수를 같이 센다).</summary>
+        public int DiamondEnergyCost => AdDailyLimits.DoubledPrice(Config != null ? Config.diamondEnergyCost : 5, BoughtToday(DailyPurchase.DiamondEnergy));
+        public int DiamondEnergyAmount => Config != null ? Config.diamondEnergyAmount : 35;
         public int DiamondCooldownSkipCost => Config != null ? Config.diamondCooldownSkip : 3;
         private GeneratorService _generators;
         private bool _connected;
@@ -259,6 +266,7 @@ namespace CatMergeTown.Ads
         {
             var energy = Energy;
             if (energy == null || Gold == null || !Gold.TrySpend(GoldRefillPrice)) return false;
+            Rewards?.Limits.RecordBought(DailyPurchase.GoldEnergy);
             energy.Grant(goldRefillEnergy);
             CloseAll();
             return true;
@@ -271,6 +279,7 @@ namespace CatMergeTown.Ads
         {
             var energy = Energy;
             if (energy == null || !CatMergeTown.Economy.Diamonds.TrySpend(DiamondEnergyCost)) return false;
+            Rewards?.Limits.RecordBought(DailyPurchase.DiamondEnergy);
             energy.Grant(DiamondEnergyAmount);
             CloseAll();
             return true;
@@ -357,7 +366,7 @@ namespace CatMergeTown.Ads
                 _shortageTimer.text = energy == null ? "" :
                     energy.IsRegenPaused ? "에너지가 가득 찼어요" : "다음 에너지까지 " + AdUi.FormatTime(energy.SecondsUntilNextRegen);
                 int remain = hasRewards ? Rewards.GetRemaining(AdType.EnergyRefill) : 0;
-                _shortageRemaining.text = $"오늘 남은 광고 {remain}/{limit}";
+                _shortageRemaining.text = $"오늘 남은 광고 {remain}/{limit}" + (BoughtToday(DailyPurchase.GoldEnergy) + BoughtToday(DailyPurchase.DiamondEnergy) > 0 ? " · 충전 값은 내일 다시 싸져요" : "");
                 AdUi.SetEnabled(_shortageAd, hasRewards && Rewards.CanWatch(AdType.EnergyRefill) && energy != null,
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");

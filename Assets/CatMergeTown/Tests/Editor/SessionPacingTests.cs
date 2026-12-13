@@ -140,7 +140,7 @@ namespace CatMergeTown.Tests
         }
 
         private (double sessions, double min, int stuck, List<(string id, double end, double min, double taps, double orders)> per, double free) RunDays(
-            int seeds, int perDay, bool free, double sessionMin = 20d)
+            int seeds, int perDay, bool free, double sessionMin = 20d, System.Action<QaPlaySettings> extra = null)
         {
             var runs = Enumerable.Range(1, seeds).Select(seed =>
             {
@@ -149,6 +149,8 @@ namespace CatMergeTown.Tests
                 s.SessionsPerDay = perDay;
                 s.SessionGapGameSec = 12d / perDay * 3600d; // 깨어 있는 12시간을 나눠 접속 (하루 3번 = 4시간)
                 s.UseFreeEnergy = free;
+                if (free) s.GoldRefillsPerDay = 1; // 값이 두 배가 되면 버는 것보다 비싸 첫 번째만 이득
+                extra?.Invoke(s);
                 var play = new QaPlaythrough(_db, _time);
                 return (c: play.PlayAllVillages(s), free: play.FreeEnergyGained);
             }).ToList();
@@ -163,22 +165,26 @@ namespace CatMergeTown.Tests
                 runs.Count(r => !r.c.AllCompleted || r.c.Villages.Last().VillageId != "V10"), per, runs.Average(r => (double)r.free));
         }
 
-        private static readonly (string name, int perDay, bool free)[] Players =
+        /// <summary>가장 열심히 하는 유저는 에너지를 다 쓸 때까지 한다 (실제로는 에너지가 먼저 떨어져 하루 1시간 반쯤).</summary>
+        private const double HardestSessionMin = 60d;
+
+        private static readonly (string name, int perDay, bool free, double min)[] Players =
         {
-            ("하루 2번 · 공짜 에너지 안 씀", 2, false),
-            ("하루 3번 · 공짜 에너지 안 씀", 3, false),
-            ("하루 3번 · 광고·다이아 씀", 3, true),
-            ("하루 6번 · 공짜 에너지 안 씀", 6, false),
-            ("하루 6번 · 광고·다이아 씀", 6, true),
+            ("하루 2번 · 20분 · 공짜 에너지 안 씀", 2, false, 20d),
+            ("하루 3번 · 20분 · 공짜 에너지 안 씀", 3, false, 20d),
+            ("하루 3번 · 20분 · 광고·다이아·골드 충전", 3, true, 20d),
+            ("하루 6번 · 20분 · 공짜 에너지 안 씀", 6, false, 20d),
+            ("하루 6번 · 20분 · 광고·다이아·골드 충전", 6, true, 20d),
+            ("하루 6번 · 에너지 다 쓸 때까지 · 광고·다이아·골드 충전", 6, true, HardestSessionMin),
         };
 
         private void PlayersTable(System.Text.StringBuilder md, int seeds)
         {
             md.AppendLine("| 유저 | 마을별 끝낸 날 (V01 → V10) | 플레이 분 | 받은 공짜 에너지 | 10마을 |");
             md.AppendLine("|---|---|---|---|---|");
-            foreach (var (name, perDay, free) in Players)
+            foreach (var (name, perDay, free, min) in Players)
             {
-                var r = RunDays(seeds, perDay, free);
+                var r = RunDays(seeds, perDay, free, min);
                 md.AppendLine($"| {name} | {string.Join(" · ", r.per.Select(p => p.end.ToString("0.0")))} | {r.min:0} | {r.free:0} | **{r.sessions / perDay:0.0}일**{(r.stuck > 0 ? $" ⚠{r.stuck}" : "")} |");
             }
         }
@@ -195,14 +201,14 @@ namespace CatMergeTown.Tests
         }
 
         /// <summary>
-        /// 12-14 성엽님 결정: 가장 열심히 하는 유저(하루 6번 20분 + 광고·다이아 다 씀)가 마을 1~10 을 33일에 끝낸다.
+        /// 12-14 성엽님 결정: 돈을 안 쓰는 유저 중 가장 열심히 하는 유저(하루 6번, 에너지를 다 쓸 때까지 + 광고·다이아·골드 충전)가 마을 1~10 을 33일에 끝낸다.
         /// 마을 길이는 짧고 긴 마을이 섞인다 (1·2·4·3·5·2·4·4·3·5일). 비용·단계를 바꾸면 Measure_33Days_Search 로 다시 맞춘다.
         /// </summary>
         [Test]
         public void HardestPlayer_Takes33Days_For10Villages()
         {
             var want = new[] { 1d, 2d, 4d, 3d, 5d, 2d, 4d, 4d, 3d, 5d };
-            var r = RunDays(2, 6, true);
+            var r = RunDays(2, 6, true, HardestSessionMin);
             Assert.AreEqual(0, r.stuck, "막힌 판 없음");
             Assert.AreEqual(10, r.per.Count);
             Assert.That(r.sessions / 6d, Is.InRange(31d, 35d), "10마을 33일 (±2일)");
@@ -214,6 +220,66 @@ namespace CatMergeTown.Tests
                 TestContext.WriteLine($"{r.per[i].id}: {len:0.0}일 (목표 {want[i]:0}), 납품 {r.per[i].orders:0}");
                 Assert.That(len, Is.InRange(want[i] - 0.8, want[i] + 0.8), $"{r.per[i].id} 길이(일)");
             }
+        }
+
+        // ───────── 12-14 돈 쓰는 유저 (가십하버 비율) ─────────
+        // 가십하버에서 같은 돈으로 늘어나는 "하루치 에너지" 비율을 우리 게임에 옮긴다. 계산은 QA/BM밸런스_결제와진행날짜.md
+        private static readonly (string name, int won, double dia, double energy, int refills)[] Payers =
+        {
+            // (이름, 한 달 원, 하루 다이아, 하루 묶음·패스 에너지, 하루 다이아 충전 최대)
+            ("돈 안 씀", 0, 0, 0, 1),
+            ("적게 씀", 12000, 20 / 30d, (85 + 400) / 30d, 1),
+            ("보통 씀", 57900, 240 / 30d, (85 + 10 * 400) / 30d, 2),
+            ("많이 씀", 243900, 2400 / 30d, (85 + 30 * 400) / 30d, 4),
+        };
+
+        /// <summary>돈을 쓰면 빨라지되 가십하버 비율(적게 ×1.07 · 보통 ×1.6 · 많이 ×3.1 이하)을 넘지 않는다.</summary>
+        [Test]
+        public void Payers_SpeedUp_LikeGossipHarborRatio()
+        {
+            var want = new[] { (0.97, 1.03), (1.02, 1.15), (1.4, 1.8), (2.3, 3.2) };
+            double baseDays = 0;
+            for (int i = 0; i < Payers.Length; i++)
+            {
+                var p = Payers[i];
+                var r = RunDays(1, 6, true, HardestSessionMin, s => { s.PaidDiamondsPerDay = p.dia; s.PaidEnergyPerDay = p.energy; s.DiamondRefillsPerDay = p.refills; });
+                Assert.AreEqual(0, r.stuck, $"{p.name} 막힘");
+                if (i == 0) baseDays = r.sessions;
+                TestContext.WriteLine($"{p.name}: {r.sessions / 6d:0.0}일 ×{baseDays / r.sessions:0.00}");
+                Assert.That(baseDays / r.sessions, Is.InRange(want[i].Item1, want[i].Item2), p.name);
+            }
+        }
+
+        [Test, Explicit("측정용 (12-14 돈 쓰는 유저별 10마을 날수)")]
+        public void Measure_Payers()
+        {
+            var md = new System.Text.StringBuilder("# 돈 쓰는 유저별 10마을 (12-14, 하루 6번 + 광고 + 골드 충전 1번)\n\n| 한 번 | 유저 | 한 달 | 10마을 | 안 쓴 유저 대비 | 플레이 분/일 | 탭/일 | 채운 에너지/일 | 마을별 | 막힘 |\n|---|---|---|---|---|---|---|---|---|---|\n");
+            foreach (double min in new[] { 20d, 60d })
+            {
+                double baseDays = 0;
+                foreach (var p in Payers)
+                {
+                    var r = RunDays(2, 6, true, min, s => { s.PaidDiamondsPerDay = p.dia; s.PaidEnergyPerDay = p.energy; s.DiamondRefillsPerDay = p.refills; });
+                    double days = r.sessions / 6d;
+                    if (p.won == 0) baseDays = days;
+                    md.AppendLine($"| {min:0}분 | {p.name} | {p.won:N0}원 | {days:0.0}일 | ×{baseDays / days:0.00} | {r.min / days:0} | {r.per.Sum(v => v.taps) / days:0} | {r.free / days:0} | {string.Join(" · ", r.per.Select(v => v.end.ToString("0.0")))} | {r.stuck} |");
+                }
+            }
+            WriteReport("payers.md", md.ToString());
+        }
+
+        [Test, Explicit("측정용 (12-14 살수록 두 배: 하루 몇 번 사는 게 가장 빠른가)")]
+        public void Measure_RefillLadder()
+        {
+            var md = new System.Text.StringBuilder("# 살수록 두 배 (12-14, 하루 6번 + 광고·다이아)\n\n| 한 번 | 골드 충전/일 | 다이아 충전/일 | 10마을 | 플레이 분/일 | 탭/일 | 공짜 에너지/일 | 막힘 |\n|---|---|---|---|---|---|---|---|\n");
+            foreach (double min in new[] { 20d, 60d })
+                foreach (var (g, d) in new[] { (0, 1), (1, 1), (2, 1), (3, 1), (1, 2), (99, 99) })
+                {
+                    var r = RunDays(1, 6, true, min, s => { s.GoldRefillsPerDay = g; s.DiamondRefillsPerDay = d; });
+                    double days = r.sessions / 6d;
+                    md.AppendLine($"| {min:0}분 | {g} | {d} | {days:0.0}일 | {r.min / days:0} | {r.per.Sum(p => p.taps) / days:0} | {r.free / days:0} | {r.stuck} |");
+                }
+            WriteReport("refill_ladder.md", md.ToString());
         }
 
         [Test, Explicit("측정용 (12-14 유저 종류별 날수: 광고·다이아·자주 접속)")]
@@ -231,18 +297,18 @@ namespace CatMergeTown.Tests
             var target = new Dictionary<string, double> { ["V01"] = 1, ["V02"] = 2, ["V03"] = 4, ["V04"] = 3, ["V05"] = 5, ["V06"] = 2, ["V07"] = 4, ["V08"] = 4, ["V09"] = 3, ["V10"] = 5 };
             // 랜덤 주문 단계: 깊어질수록 같은 시간에 납품 수가 줄어 덜 반복된다
             var tiers = new Dictionary<string, (int, int)> { ["V03"] = (2, 5), ["V04"] = (2, 5), ["V05"] = (3, 6), ["V06"] = (2, 5), ["V07"] = (3, 6), ["V08"] = (3, 6), ["V09"] = (3, 6), ["V10"] = (4, 7) };
-            var md = new System.Text.StringBuilder("# 10마을 33일 찾기 (12-14, 가장 열심히 하는 유저 = 하루 6번 20분 + 광고·다이아 다 씀, 건물 한 채 3단계)\n");
+            var md = new System.Text.StringBuilder("# 10마을 33일 찾기 (12-14, 가장 열심히 하는 유저 = 하루 6번, 에너지 다 쓸 때까지 + 광고·다이아·골드 충전, 건물 한 채 3단계)\n");
             var baseCost = _db.Homes.Rows.ToDictionary(r => r, r => r.Cost);
             foreach (bool deep in new[] { true })
             {
                 if (deep) foreach (var v in _db.Villages) if (tiers.TryGetValue(v.VillageId, out var t)) { v.RandomTierMin = t.Item1; v.RandomTierMax = t.Item2; }
-                var mul = new Dictionary<string, double> { ["V01"] = 6, ["V02"] = 12, ["V03"] = 13, ["V04"] = 12, ["V05"] = 14, ["V06"] = 8, ["V07"] = 12, ["V08"] = 13, ["V09"] = 9, ["V10"] = 13 };
+                var mul = target.Keys.ToDictionary(k => k, k => 1d); // 지금 표에서 시작
                 List<(string id, double end, double min, double taps, double orders)> per = null;
                 double total = 0; int stuck = 0;
                 for (int it = 0; it < 6; it++)
                 {
                     foreach (var kv in baseCost) kv.Key.Cost = kv.Key.TaskId == "roof" ? 80 : RoundCost(kv.Value * mul[kv.Key.VillageId]); // 빵집 첫 단계 = 20 골드 (첫 복구 안내)
-                    var r = RunDays(2, 6, true);
+                    var r = RunDays(2, 6, true, HardestSessionMin);
                     per = r.per; total = r.sessions / 6d; stuck = r.stuck;
                     TestContext.WriteLine($"deep={deep} it={it} {total:0.0}일 막힘 {stuck} " + string.Join(" ", per.Select(p => $"{p.id}:{p.end:0.0}(x{mul[p.id]:0.0})")));
                     if (stuck > 0 || it == 5) break;

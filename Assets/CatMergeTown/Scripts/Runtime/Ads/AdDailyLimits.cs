@@ -17,6 +17,26 @@ namespace CatMergeTown.Ads
         public int doubleReward;
         public int bubbleUnlock;
 
+        // 12-14: 오늘 산 에너지 충전 횟수 (값이 하루 안에서 살수록 두 배, 날짜가 바뀌면 처음 값)
+        public int goldEnergy;
+        public int diamondEnergy;
+        public int energyChest;
+
+        public AdDailyState Clone() => (AdDailyState)MemberwiseClone();
+
+        public int Get(DailyPurchase p) =>
+            p == DailyPurchase.GoldEnergy ? goldEnergy : p == DailyPurchase.DiamondEnergy ? diamondEnergy : energyChest;
+
+        public void Add(DailyPurchase p)
+        {
+            switch (p)
+            {
+                case DailyPurchase.GoldEnergy: goldEnergy++; break;
+                case DailyPurchase.DiamondEnergy: diamondEnergy++; break;
+                default: energyChest++; break;
+            }
+        }
+
         public int Get(AdType type)
         {
             switch (type)
@@ -39,6 +59,19 @@ namespace CatMergeTown.Ads
                 case AdType.BubbleUnlock: bubbleUnlock = value; break;
             }
         }
+    }
+
+    /// <summary>하루 횟수를 세는 에너지 구매 (12-14, 가십하버 보석 충전 구조).</summary>
+    public enum DailyPurchase
+    {
+        /// <summary>에너지 0 팝업 [골드로 충전] — 살수록 두 배.</summary>
+        GoldEnergy,
+
+        /// <summary>팝업 [다이아로 충전] 과 상점의 작은 에너지 — 같은 횟수를 나눠 쓰고 살수록 두 배.</summary>
+        DiamondEnergy,
+
+        /// <summary>상점의 큰 에너지 상자 — 하루 1번.</summary>
+        EnergyChest,
     }
 
     public interface IAdDailyStore
@@ -155,6 +188,25 @@ namespace CatMergeTown.Ads
             _store.Save(_state);
             Changed?.Invoke();
         }
+
+        /// <summary>오늘 이 구매를 한 횟수.</summary>
+        public int GetBought(DailyPurchase p)
+        {
+            Roll();
+            return _state.Get(p);
+        }
+
+        /// <summary>구매 1번을 기록한다.</summary>
+        public void RecordBought(DailyPurchase p)
+        {
+            Roll();
+            _state.Add(p);
+            _store.Save(_state);
+            Changed?.Invoke();
+        }
+
+        /// <summary>하루 안에서 살수록 두 배: 처음 값 × 2^산 횟수 (너무 커지지 않게 2^12 까지).</summary>
+        public static int DoubledPrice(int basePrice, int bought) => basePrice << Math.Min(Math.Max(0, bought), 12);
 
         private void Roll()
         {

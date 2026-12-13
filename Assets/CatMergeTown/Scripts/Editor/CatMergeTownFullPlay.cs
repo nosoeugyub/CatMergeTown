@@ -358,11 +358,24 @@ namespace CatMergeTown.Editor
             {
                 Snap("에너지부족");
                 int gold = ctl.Gold.Amount;
-                bool can = gold >= ads.GoldRefillPrice;
+                int price = ads.GoldRefillPrice; // 12-14: 사고 나면 두 배
+                bool can = gold >= price;
                 if (can) Click(ads.ShortageGoldButton.gameObject);
                 else ads.CloseAll();
                 yield return null;
-                Check("TC-06", !can || (ctl.Energy.Current >= ads.GoldRefillEnergy && ctl.Gold.Amount == gold - ads.GoldRefillPrice), can ? "골드로 충전 (골드 차감·에너지 증가)" : $"골드 {gold} < {ads.GoldRefillPrice} 라 버튼을 누르지 않음");
+                Check("TC-06", !can || (ctl.Energy.Current >= ads.GoldRefillEnergy && ctl.Gold.Amount == gold - price && ads.GoldRefillPrice == price * 2), can ? "골드로 충전 (골드 차감·에너지 증가·다음 값 두 배)" : $"골드 {gold} < {price} 라 버튼을 누르지 않음");
+                ads.OpenEnergyShortage();
+                yield return null;
+                Snap("에너지부족_두번째값");
+                ads.CloseAll();
+                var shop = Find<CatMergeTown.Economy.ShopView>();
+                if (shop != null)
+                {
+                    shop.Open();
+                    yield return null;
+                    Snap("상점");
+                    shop.Close();
+                }
             }
             ctl.Energy.Grant(Mathf.Max(0, had - ctl.Energy.Current)); // 시험하려고 비운 만큼 되돌린다
 

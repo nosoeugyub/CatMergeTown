@@ -55,7 +55,7 @@ namespace CatMergeTown.Economy
     /// <summary>
     /// 스타터 번들 (12-11 남은 작업 5-8). 기능 해금 표 starter_bundle 마을(V05)에 처음 들어가면 48시간 동안 상점 맨 위에 뜬다.
     /// 한 번만 살 수 있다. 가십하버의 "레벨 3에 열리는 48시간 번들" 구조만 참고 (값·구성은 우리 상점 기준:
-    /// 다이아 주머니 5,900원 = 110개보다 싸게 4,900원에 다이아 100 + 에너지 100).
+    /// 다이아 주머니 5,900원 = 110개보다 싸게 4,900원에 다이아 100 + 에너지 120, 12-14 가십하버 묶음의 하루치 비율).
     /// 시간은 실제 시각(UTC)이라 게임을 꺼 두어도 흐른다.
     /// </summary>
     public sealed class StarterBundle
@@ -64,7 +64,7 @@ namespace CatMergeTown.Economy
 
         public static readonly ShopProduct Product = new ShopProduct
         {
-            Id = "starter", Name = "스타터 번들", PriceType = ShopPrice.Money, Price = 4900, GiveDiamonds = 100, GiveEnergy = 100,
+            Id = "starter", Name = "스타터 번들", PriceType = ShopPrice.Money, Price = 4900, GiveDiamonds = 100, GiveEnergy = 120,
         };
 
         private readonly IStarterBundleStore _store;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatMergeTown.Ads;
 using CatMergeTown.Energy;
 
 namespace CatMergeTown.Economy
@@ -27,7 +28,12 @@ namespace CatMergeTown.Economy
         public int GiveDiamonds;
         public int GiveEnergy;
 
-        public string PriceLabel => PriceType == ShopPrice.Money ? $"{Price:N0}원" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Price); // 12-11 A33 아이콘+숫자, 12-12 게임 글꼴에 원화 기호가 없어 □ 로 깨져 "원" 으로
+        /// <summary>하루 횟수를 세는 상품이면 그 종류 (12-14). DiamondEnergy = 살수록 두 배, EnergyChest = 하루 1번.</summary>
+        public DailyPurchase? Daily;
+
+        public string PriceLabel => LabelFor(Price);
+
+        public string LabelFor(int price) => PriceType == ShopPrice.Money ? $"{price:N0}원" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(price); // 12-11 A33 아이콘+숫자, 12-12 게임 글꼴에 원화 기호가 없어 □ 로 깨져 "원" 으로
     }
 
     /// <summary>
@@ -42,8 +48,8 @@ namespace CatMergeTown.Economy
             new ShopProduct { Id = "dia_s", Name = "다이아 한 줌", PriceType = ShopPrice.Money, Price = 1200, GiveDiamonds = 20 },
             new ShopProduct { Id = "dia_m", Name = "다이아 주머니", PriceType = ShopPrice.Money, Price = 5900, GiveDiamonds = 110 },
             new ShopProduct { Id = "dia_l", Name = "다이아 상자", PriceType = ShopPrice.Money, Price = 12000, GiveDiamonds = 240 },
-            new ShopProduct { Id = "energy_s", Name = "에너지 15", PriceType = ShopPrice.Diamonds, Price = 5, GiveEnergy = 15 },
-            new ShopProduct { Id = "energy_l", Name = "에너지 40", PriceType = ShopPrice.Diamonds, Price = 12, GiveEnergy = 40 },
+            new ShopProduct { Id = "energy_s", Name = "에너지 35", PriceType = ShopPrice.Diamonds, Price = 5, GiveEnergy = 35, Daily = DailyPurchase.DiamondEnergy },
+            new ShopProduct { Id = "energy_l", Name = "에너지 상자 60 (하루 1번)", PriceType = ShopPrice.Diamonds, Price = 12, GiveEnergy = 60, Daily = DailyPurchase.EnergyChest },
         };
 
         private readonly Dictionary<string, int> _bought = new Dictionary<string, int>();
@@ -53,6 +59,20 @@ namespace CatMergeTown.Economy
 
         /// <summary>현금 상품을 가짜 결제로 바로 지급한다 (실결제 연동 전). false 면 Money 상품은 사지 못한다.</summary>
         public bool FakePayments { get; set; } = true;
+
+        /// <summary>오늘 산 횟수 (에너지 팝업의 광고·충전 횟수와 같은 것). 없으면 처음 값 그대로.</summary>
+        public Func<AdDailyLimits> Daily { get; set; }
+
+        private int BoughtToday(ShopProduct p) => p.Daily.HasValue ? Daily?.Invoke()?.GetBought(p.Daily.Value) ?? 0 : 0;
+
+        /// <summary>지금 가격 (다이아로 사는 작은 에너지는 하루 안에서 살수록 두 배).</summary>
+        public int PriceOf(ShopProduct p) =>
+            p.Daily == DailyPurchase.DiamondEnergy ? AdDailyLimits.DoubledPrice(p.Price, BoughtToday(p)) : p.Price;
+
+        /// <summary>오늘은 다 샀다 (하루 1번 상품).</summary>
+        public bool SoldOutToday(ShopProduct p) => p.Daily == DailyPurchase.EnergyChest && BoughtToday(p) > 0;
+
+        public string PriceLabelOf(ShopProduct p) => SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
 
         public event Action<ShopProduct> Purchased;
 
@@ -82,14 +102,15 @@ namespace CatMergeTown.Economy
             if (p == null) return false;
             if (p.GiveEnergy > 0 && Energy == null) return false;
             if (ReferenceEquals(p, StarterBundle.Product) && (Starter == null || !Starter.IsActive)) return false;
-            return p.PriceType == ShopPrice.Money ? FakePayments : Diamonds.CanAfford(p.Price);
+            if (SoldOutToday(p)) return false;
+            return p.PriceType == ShopPrice.Money ? FakePayments : Diamonds.CanAfford(PriceOf(p));
         }
 
         /// <summary>산다. 다이아 상품은 다이아를 쓰고, 현금 상품은 (가짜) 결제 뒤 지급한다.</summary>
         public bool TryBuy(ShopProduct p)
         {
             if (!CanBuy(p)) return false;
-            if (p.PriceType == ShopPrice.Diamonds && !Diamonds.TrySpend(p.Price)) return false;
+            if (p.PriceType == ShopPrice.Diamonds && !Diamonds.TrySpend(PriceOf(p))) return false;
             Grant(p);
             return true;
         }
@@ -105,6 +126,7 @@ namespace CatMergeTown.Economy
         {
             if (p.GiveDiamonds > 0) Diamonds.Add(p.GiveDiamonds);
             if (p.GiveEnergy > 0) Energy?.Grant(p.GiveEnergy);
+            if (p.Daily.HasValue) Daily?.Invoke()?.RecordBought(p.Daily.Value);
             _bought[p.Id] = BoughtCount(p.Id) + 1;
             if (ReferenceEquals(p, StarterBundle.Product)) Starter?.MarkBought(); // 한 번만
             Purchased?.Invoke(p);

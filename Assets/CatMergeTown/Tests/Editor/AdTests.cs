@@ -299,6 +299,28 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void EnergyRefillPrice_DoublesWithinDay_AndResetsNextDay()
+        {
+            var popups = NewPopups();
+            int gold = popups.GoldRefillPrice, dia = popups.DiamondEnergyCost;
+            popups.Gold = new GoldWallet(gold * 3);
+            Assert.IsTrue(popups.BuyEnergyWithGold());
+            Assert.AreEqual(gold * 2, popups.GoldRefillPrice);
+            Assert.AreEqual(dia, popups.DiamondEnergyCost, "다이아 값은 따로 센다");
+            Assert.IsTrue(popups.BuyEnergyWithGold());
+            Assert.AreEqual(gold * 4, popups.GoldRefillPrice);
+            Assert.IsFalse(popups.BuyEnergyWithGold(), "골드 0");
+            Assert.AreEqual(gold * 4, popups.GoldRefillPrice, "못 사면 값이 안 오른다");
+
+            _limits.RecordBought(DailyPurchase.DiamondEnergy); // 상점에서 산 것도 같이 센다
+            Assert.AreEqual(dia * 2, popups.DiamondEnergyCost);
+
+            _today = _today.AddDays(1).Date;
+            Assert.AreEqual(gold, popups.GoldRefillPrice, "다음 날 처음 값");
+            Assert.AreEqual(dia, popups.DiamondEnergyCost);
+        }
+
+        [Test]
         public void GoldRefillPrice_FollowsVillageGoldPct()
         {
             // 12-13: 뒤 마을은 탭당 골드가 크다. 충전 가격이 그대로면 에너지 10 으로 가격보다 많이 벌어 무한 반복이 된다.

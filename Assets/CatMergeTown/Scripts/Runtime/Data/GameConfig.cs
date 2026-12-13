@@ -149,11 +149,11 @@ namespace CatMergeTown.Data
         [Tooltip("쿨타임 중인 생산기를 바로 가득 채우는 다이아")]
         [Min(1)] public int diamondCooldownSkip = 3;
 
-        [Tooltip("에너지 0 팝업 [다이아로 충전] 가격")]
+        [Tooltip("에너지 0 팝업 [다이아로 충전] 의 오늘 첫 가격 (하루 안에서 살수록 두 배, 상점 energy_s 와 같은 값)")]
         [Min(1)] public int diamondEnergyCost = 5;
 
-        [Tooltip("[다이아로 충전] 으로 받는 에너지")]
-        [Min(1)] public int diamondEnergyAmount = 15;
+        [Tooltip("[다이아로 충전] 으로 받는 에너지 (에너지 한 통 = energyMax)")]
+        [Min(1)] public int diamondEnergyAmount = 35;
 
         [Header("개발·QA 빌드")]
         [Tooltip("time_scale — 에너지 회복·쿨타임 시간 배율. 개발·QA(Debug) 빌드에서만 적용, 출시 빌드는 1 고정")]

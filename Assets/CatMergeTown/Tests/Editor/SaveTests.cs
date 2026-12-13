@@ -411,6 +411,11 @@ namespace CatMergeTown.Tests
             limits.Record(AdType.EnergyRefill);
             limits.Record(AdType.CooldownReset);
             for (int i = 0; i < 3; i++) limits.Record(AdType.DoubleReward);
+            limits.Record(AdType.BubbleUnlock); // 12-14: 저장 때 빠져서 다시 켜면 0 으로 돌아가던 칸
+            limits.RecordBought(DailyPurchase.GoldEnergy);
+            limits.RecordBought(DailyPurchase.GoldEnergy);
+            limits.RecordBought(DailyPurchase.DiamondEnergy);
+            limits.RecordBought(DailyPurchase.EnergyChest);
             Assert.IsTrue(save.Flush());
 
             var save2 = new GameSaveService(storage);
@@ -418,6 +423,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(2, limits2.GetCount(AdType.EnergyRefill));
             Assert.AreEqual(1, limits2.GetCount(AdType.CooldownReset));
             Assert.AreEqual(3, limits2.GetCount(AdType.DoubleReward));
+            Assert.AreEqual(1, limits2.GetCount(AdType.BubbleUnlock));
+            Assert.AreEqual(2, limits2.GetBought(DailyPurchase.GoldEnergy), "껐다 켜도 두 배 값이 이어진다");
+            Assert.AreEqual(1, limits2.GetBought(DailyPurchase.DiamondEnergy));
+            Assert.AreEqual(1, limits2.GetBought(DailyPurchase.EnergyChest));
             Assert.AreEqual(_config.adDailyLimit - 2, limits2.GetRemaining(AdType.EnergyRefill));
             Assert.AreEqual("2026-11-29", limits2.Date);
 
@@ -425,6 +434,7 @@ namespace CatMergeTown.Tests
             var save3 = new GameSaveService(storage);
             var nextDay = new AdDailyLimits(_config, () => today.AddDays(1), save3.AdStore);
             Assert.AreEqual(0, nextDay.GetCount(AdType.EnergyRefill));
+            Assert.AreEqual(0, nextDay.GetBought(DailyPurchase.GoldEnergy));
         }
 
         [Test]

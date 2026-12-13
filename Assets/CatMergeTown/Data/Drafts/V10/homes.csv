@@ -1,11 +1,11 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V10,yard,눈 마당,1980,,,,,,12-13 새 생산기 없음 (앞에서 얻은 실타래·카카오 바구니를 다시 쓴다)
-V10,bridge,얼음 다리,1850,yard,,N78,,,
-V10,stall,군고구마 가판,1520,yard,,N79,,,
-V10,cafe,코코아 카페,2820,bridge;stall,chest,N75,,,코코아 카페 = 스페셜 건물(나무 상자) (중반·선행 2개) + 카페 주인 N75 이사
-V10,workshop,썰매 공방,1940,bridge,,N80,,,
-V10,lodge,벽난로 산장,2860,workshop;cabin,chest,N76,,,벽난로 산장 = 스페셜 건물(나무 상자) (후반·선행 2개) + 산장지기 N76 이사
-V10,cabin,눈꽃 오두막,1860,cafe,,N81,,,
-V10,tower,종탑,1630,workshop,,,,,
-V10,rink,얼음 호수,2280,cabin,,,,,
-V10,chief,오로라 전망대,5140,lodge;rink;tower,unlock,,,,오로라 전망대 = 가장 비싼 건물 (곡선 표 V10 해금 95) → 소프트 런칭 마지막 마을
+V10,yard,눈 마당,2080,,,,,,12-13 새 생산기 없음 (앞에서 얻은 실타래·카카오 바구니를 다시 쓴다)
+V10,bridge,얼음 다리,1940,yard,,N78,,,
+V10,stall,군고구마 가판,1590,yard,,N79,,,
+V10,cafe,코코아 카페,2960,bridge;stall,chest,N75,,,코코아 카페 = 스페셜 건물(나무 상자) (중반·선행 2개) + 카페 주인 N75 이사
+V10,workshop,썰매 공방,2040,bridge,,N80,,,
+V10,lodge,벽난로 산장,3000,workshop;cabin,chest,N76,,,벽난로 산장 = 스페셜 건물(나무 상자) (후반·선행 2개) + 산장지기 N76 이사
+V10,cabin,눈꽃 오두막,1950,cafe,,N81,,,
+V10,tower,종탑,1710,workshop,,,,,
+V10,rink,얼음 호수,2390,cabin,,,,,
+V10,chief,오로라 전망대,5390,lodge;rink;tower,unlock,,,,오로라 전망대 = 가장 비싼 건물 (곡선 표 V10 해금 95) → 소프트 런칭 마지막 마을

@@ -526,8 +526,10 @@ namespace CatMergeTown.Tests
             var problems = new List<string>();
             CheckSamples(FindText(shortage, "Timer"),
                 new[] { "에너지가 가득 찼어요", "다음 에너지까지 " + HudFormat.Time(config.energyRegenSec) }, "에너지 부족 타이머", problems);
-            CheckSamples(FindText(shortage, "Remaining"), new[] { $"오늘 남은 광고 {limit}/{limit}" }, "에너지 부족 남은 횟수", problems);
+            CheckSamples(FindText(shortage, "Remaining"), new[] { $"오늘 남은 광고 {limit}/{limit}", $"오늘 남은 광고 {limit}/{limit} · 충전 값은 내일 다시 싸져요" }, "에너지 부족 남은 횟수", problems);
             CheckSamples(FindText(shortage, "AdButton/Label"), new[] { $"광고 보기 (+{config.adEnergyReward})", "광고 보기" }, "에너지 부족 광고 버튼", problems);
+            CheckSamples(FindText(shortage, "GoldButton/Label"), new[] { $"{CurrencyIcons.CoinAmount(165 * 16)} → +10" }, "에너지 부족 골드 버튼", problems);
+            CheckSamples(FindText(shortage, "DiamondButton/Label"), new[] { $"{CurrencyIcons.DiamondAmount(config.diamondEnergyCost * 64)} → +{config.diamondEnergyAmount}" }, "에너지 부족 다이아 버튼", problems);
             CheckSamples(FindText(confirm, "Body"), new[]
             {
                 $"광고를 끝까지 보면\n에너지 +{config.adEnergyReward}",

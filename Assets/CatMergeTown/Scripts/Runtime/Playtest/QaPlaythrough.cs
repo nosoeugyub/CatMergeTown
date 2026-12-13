@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
@@ -87,9 +88,18 @@ namespace CatMergeTown.Playtest
 
         /// <summary>
         /// 12-14 공짜 에너지 쓰는 유저: 에너지가 0 이면 나가기 전에 광고(하루 한도)·모은 다이아로 채워 이어 하고, 매일 출석 보상을 받는다.
-        /// 다이아는 실제 게임처럼 시작·출석·미션·마을 완료에서 모인다. 현금 결제와 골드 충전은 쓰지 않는다. 기본 꺼짐.
+        /// 다이아는 실제 게임처럼 시작·출석·미션·마을 완료에서 모인다. 기본 꺼짐.
         /// </summary>
         public bool UseFreeEnergy;
+
+        /// <summary>하루에 [골드로 충전] 을 누르는 최대 횟수 (UseFreeEnergy 와 함께, 값은 살수록 두 배).</summary>
+        public int GoldRefillsPerDay;
+
+        /// <summary>하루에 [다이아로 충전] 을 누르는 최대 횟수 (값은 살수록 두 배). 상점의 에너지 상자(하루 1번)는 따로.</summary>
+        public int DiamondRefillsPerDay = 1;
+
+        /// <summary>12-14 돈 쓰는 유저: 현금으로 하루 평균 사는 다이아, 묶음·패스로 하루 평균 받는 에너지.</summary>
+        public double PaidDiamondsPerDay, PaidEnergyPerDay;
 
         /// <summary>하루 접속 횟수 (출석·광고 한도가 하루 단위라 필요하다).</summary>
         public int SessionsPerDay = 3;
@@ -315,15 +325,19 @@ namespace CatMergeTown.Playtest
         }
 
         // 12-14 공짜 에너지 (UseFreeEnergy)
-        private int _freeDay = -1, _adsToday, _diamonds;
+        private int _freeDay = -1, _adsToday, _diamonds, _goldRefillsToday, _diamondRefillsToday, _chestsToday;
+        private double _paidDiamonds, _paidEnergy;
+
+        /// <summary>그중 돈으로 산 에너지 (묶음·패스. 다이아로 바꾼 것은 FreeEnergyGained 에만).</summary>
+        public int PaidEnergyUsed { get; private set; }
 
         /// <summary>광고·다이아·출석으로 채운 에너지 합.</summary>
         public int FreeEnergyGained { get; private set; }
 
         private void GrantFree(int energy) { Energy.Grant(energy); FreeEnergyGained += energy; }
 
-        /// <summary>에너지가 0 일 때 광고 → 다이아 순서로 채운다. 채웠으면 true.</summary>
-        private bool TryFreeEnergy(QaPlaySettings s)
+        /// <summary>에너지가 0 일 때 광고 → 묶음 에너지 → 에너지 상자 → 다이아 충전 → 골드 충전 순서로 채운다. 채웠으면 true.</summary>
+        private bool TryFreeEnergy(QaPlaySettings s, VillageRow village)
         {
             if (!s.UseFreeEnergy) return false;
             StartFreeDay(s);
@@ -334,11 +348,30 @@ namespace CatMergeTown.Playtest
                 GrantFree(_db.Config.adEnergyReward);
                 return true;
             }
-            foreach (var p in ShopService.DefaultProducts.Where(p => p.PriceType == ShopPrice.Diamonds && p.GiveEnergy > 0).OrderByDescending(p => p.GiveEnergy))
+            if (_paidEnergy >= 1d)
             {
-                if (_diamonds < p.Price) continue;
-                _diamonds -= p.Price;
+                int n = Math.Min((int)_paidEnergy, _db.Config.energyMax);
+                _paidEnergy -= n;
+                PaidEnergyUsed += n;
+                GrantFree(n);
+                return true;
+            }
+            foreach (var p in ShopService.DefaultProducts.Where(p => p.Daily.HasValue).OrderByDescending(p => p.GiveEnergy))
+            {
+                bool chest = p.Daily == DailyPurchase.EnergyChest;
+                if (chest ? _chestsToday > 0 : _diamondRefillsToday >= s.DiamondRefillsPerDay) continue;
+                int price = chest ? p.Price : AdDailyLimits.DoubledPrice(p.Price, _diamondRefillsToday);
+                if (_diamonds < price) continue;
+                _diamonds -= price;
+                if (chest) _chestsToday++; else _diamondRefillsToday++;
                 GrantFree(p.GiveEnergy);
+                return true;
+            }
+            if (village != null && _goldRefillsToday < s.GoldRefillsPerDay &&
+                Gold.TrySpend(AdDailyLimits.DoubledPrice(village.ScaleGold(AdPopupController.DefaultGoldRefillPrice), _goldRefillsToday)))
+            {
+                _goldRefillsToday++;
+                GrantFree(AdPopupController.DefaultGoldRefillEnergy);
                 return true;
             }
             return false;
@@ -351,7 +384,12 @@ namespace CatMergeTown.Playtest
             while (_freeDay < day)
             {
                 var gift = DailyRewardService.DefaultDays[++_freeDay % DailyRewardService.DefaultDays.Length];
-                _adsToday = 0;
+                _adsToday = _goldRefillsToday = _diamondRefillsToday = _chestsToday = 0;
+                _paidDiamonds += s.PaidDiamondsPerDay;
+                int bought = (int)_paidDiamonds;
+                _paidDiamonds -= bought;
+                _diamonds += bought;
+                _paidEnergy += s.PaidEnergyPerDay;
                 _diamonds += gift.Diamonds;
                 if (gift.Gold > 0) Gold.Add(gift.Gold);
                 if (gift.Energy > 0) GrantFree(gift.Energy);
@@ -886,7 +924,7 @@ namespace CatMergeTown.Playtest
                     }
                     case ProduceResult.NoEnergy:
                     {
-                        if (_owner.TryFreeEnergy(_settings)) return true;
+                        if (_owner.TryFreeEnergy(_settings, _db.GetVillage(_villageId))) return true;
                         // 12-10 접속 세션: 에너지가 0 이면 기다리지 않고 나간다 (방금 들어온 참이면 기다린다 — 들락날락 방지).
                         if (_settings.SessionPlayGameSec > 0d && _owner.SessionElapsedGameSec >= 60d)
                         {

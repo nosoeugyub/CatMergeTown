@@ -583,14 +583,8 @@ namespace CatMergeTown.Save
             {
                 state = null;
                 if (!_s.Data.hasAds) return false;
-                var a = _s.Data.ads;
-                state = new AdDailyState
-                {
-                    date = a.date ?? "",
-                    energyRefill = a.energyRefill,
-                    cooldownReset = a.cooldownReset,
-                    doubleReward = a.doubleReward,
-                };
+                state = _s.Data.ads.Clone(); // 칸마다 옮기면 새 칸(방울·에너지 구매)이 빠진다
+                state.date = state.date ?? "";
                 return true;
             }
 
@@ -598,13 +592,7 @@ namespace CatMergeTown.Save
             {
                 if (state == null) return;
                 _s.Data.hasAds = true;
-                _s.Data.ads = new AdDailyState
-                {
-                    date = state.date ?? "",
-                    energyRefill = state.energyRefill,
-                    cooldownReset = state.cooldownReset,
-                    doubleReward = state.doubleReward,
-                };
+                _s.Data.ads = state.Clone();
                 _s.IsDirty = true;
             }
 
