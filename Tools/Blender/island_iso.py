@@ -8,6 +8,7 @@
 # 실행:
 #   blender -b --factory-startup --python Tools/Blender/island_iso.py -- <out_dir> [preview|full]
 #   preview: 섬 전체 2048 한 장 + V01 확대 1장 (빠른 확인)
+#   v03prev: 마을 3 파손·복구 미리보기 2장 / v03: 마을 3 그림 + 지도에서 마을 3 둘레 조각 (지도 원본에 덧붙인다)
 #   full   : 지도 4x4 타일(2048, 이어 붙이면 8192) + V01 배경/오브젝트 + V02 3단계 + map.json
 import bpy
 import bmesh
@@ -30,6 +31,7 @@ sys.path.insert(0, TOOLS)
 import village01_iso as vi  # noqa: E402  (island_crayon → island_b → village01_bakery_harbor 를 함께 불러온다)
 
 import village02_iso as v2  # noqa: E402  (마을 2 과수원 언덕 복구 오브젝트)
+import village03_iso as v3  # noqa: E402  (마을 3 들꽃 골짜기: 섬을 다 만든 뒤 그 자리만 갈아 끼운다)
 
 ic, ib, v1 = vi.ic, vi.ib, vi.v1
 C = v1.C
@@ -549,6 +551,7 @@ SITES = {
 REGION_OF = {f"V{i:02d}": (i - 1) // 4 for i in range(1, 21)}
 RIVER_B = [-27.0, 0.0, 26.0, 51.0]  # 지역 경계 강 (평면 b, 물결 침)
 VR = 7.0  # 마을 반지름 (평면)
+V03_SITE = None  # 마을 3 자리 (village03_iso.rebuild 결과)
 V01_JUNCTION = None  # V01 서쪽 출구 (평면)
 
 
@@ -845,7 +848,7 @@ def mst_edges(nodes):
     edges = []
     while len(done) < len(keys):
         best = None
-        for a in done:
+        for a in sorted(done):  # 집합 순서는 켤 때마다 달라진다
             for b in keys:
                 if b in done:
                     continue
@@ -1074,6 +1077,8 @@ def build_world():
     for name, col in PROTO.items():
         bpy.context.scene.collection.children.unlink(col)
     ic.soften_greenery(random.Random(11))
+    global V03_SITE
+    V03_SITE = v3.rebuild(sys.modules[__name__], SITES["V03"])
     ic.crayonize()
 
 
@@ -1184,8 +1189,8 @@ def render(path, transparent=False):
 
 
 def state_set(st):
-    """두 마을의 복구 오브젝트를 모두 파손(0) 또는 복구(1) 상태로."""
-    return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS}
+    """세 마을의 복구 오브젝트를 모두 파손(0) 또는 복구(1) 상태로."""
+    return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS} | {f"OBJ3_{k}_{st}" for k in v3.OBJECTS}
 
 
 def nudged(rid, xy, nudge=None):
@@ -1289,6 +1294,34 @@ def main():
     v02_pts = [P2V(v02.c[0] + math.cos(t) * 9.5 * v2.SPREAD, v02.c[1] + math.sin(t) * 9.5 * v2.SPREAD, z) for t in [math.tau * i / 16 for i in range(16)] for z in (0.0, 4.0)]
     v02_cam, v02_res, v02_uv, v02_w = crop_camera(map_cam, v02_pts, "V02Cam", res_long=2048)
 
+    v03_cam, v03_res, v03_uv, v03_w = crop_camera(map_cam, v3.camera_points(V03_SITE, P2V), "V03Cam", res_long=2048)
+    print("V03", v03_res, v03_uv, v03_w, flush=True)
+
+    def v03_render():
+        render_village(os.path.join(OUT_DIR, "V03_iso"), v03_cam, v03_res, v03_uv, v03_w, "OBJ3_", v3.OBJECTS,
+                       lambda k: v3.quest_point(V03_SITE, k, P2V), v3.resident_points(V03_SITE, P2V))
+
+    if MODE == "v03prev":
+        for st in (0, 1):
+            show_only(state_set(st), False)
+            scene_setup(v03_cam, v03_res[0] * 3 // 4, v03_res[1] * 3 // 4)
+            render(os.path.join(OUT_DIR, f"v03_prev_{st}.png"))
+        print("PREVIEW DONE", round(time.time() - t0, 1), flush=True)
+        return
+    if MODE == "v03":
+        v03_render()
+        show_only(state_set(0), False)  # 지도 조각: 마을 그림보다 조금 넓게
+        scene_setup(map_cam, 8192, 8192)
+        hw, hh = v03_w / 2 + 0.02, v03_w * v03_res[1] / v03_res[0] / 2 + 0.02
+        area = (max(0, v03_uv[0] - hw), min(1, v03_uv[0] + hw), max(0, v03_uv[1] - hh), min(1, v03_uv[1] + hh))
+        sc.render.use_border = sc.render.use_crop_to_border = True
+        sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = area
+        render(os.path.join(OUT_DIR, "v03_map_patch.png"))
+        with open(os.path.join(OUT_DIR, "v03_map_patch.json"), "w") as f:
+            json.dump(area, f)
+        print("ALL DONE", round(time.time() - t0, 1), flush=True)
+        return
+
     if MODE == "preview":
         show_only(state_set(0), False)
         scene_setup(map_cam, 2048, 2048)
@@ -1323,12 +1356,14 @@ def main():
     render_village(os.path.join(OUT_DIR, "V02_iso"), v02_cam, v02_res, v02_uv, v02_w, "OBJ2_", v2.OBJECTS,
                    lambda k: P2V(*v2.plan_of(v02, k), v2.QUEST_Z[k]), {rid: P2V(*v02.doors[i]) for rid, i in v2.RESIDENT_OF.items()})
 
+    v03_render()
+
     # 4) map.json: 마을 핀(광장 중심, V01·V02 는 확대 그림 중심) + V02 주민(문 앞)
     scene_setup(map_cam, 8192, 8192)
     pins = {}
     for vid, c in SITES.items():
         pins[vid] = uv_of(map_cam, P2V(*c, 0), (8192, 8192))
-    pins["V01"], pins["V02"] = list(v01_uv), list(v02_uv)
+    pins["V01"], pins["V02"], pins["V03"] = list(v01_uv), list(v02_uv), list(v03_uv)
     spots = {}
     for i, d in enumerate(v02.doors[:4]):
         spots[f"N0{5 + i}"] = uv_of(map_cam, P2V(*d), (8192, 8192))

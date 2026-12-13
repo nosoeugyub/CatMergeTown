@@ -112,6 +112,8 @@ namespace CatMergeTown.Tests
             var db = LoadDb();
             foreach (var v in db.Villages)
             {
+                // 12-13: 마을 3부터는 마을별 보드 배경·옛 복구 그림을 만들지 않는다 (보드는 1개, 복구는 섬 지도) → 그림이 있는 마을만 그룹이 있다
+                if (!full.Any(p => p.Group == CatMergeTownAddressablesSetup.GroupVillagePrefix + v.VillageId)) continue;
                 var group = s.FindGroup(CatMergeTownAddressablesSetup.GroupVillagePrefix + v.VillageId);
                 Assert.IsNotNull(group, $"마을 {v.VillageId} 배경 그룹 없음");
                 Assert.AreEqual(v.VillageId == "V01", group.entries.Any(e => e.labels.Contains("board_bg")), $"{v.VillageId}: 보드 배경·덮개는 첫 마을 것 1벌만 (12-12)");

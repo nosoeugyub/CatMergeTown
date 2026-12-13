@@ -287,8 +287,10 @@ namespace CatMergeTown.Tests
         // ───────── 완료 기준 4: 마을 2 완료 → "다음 마을 준비 중" ─────────
 
         [Test]
-        public void Village2Complete_ShowsNextVillageComingSoon()
+        public void Village3Complete_ShowsNextVillageComingSoon()
         {
+            const string village3 = "V03"; // 12-13 마을 3 이 마지막
+            _layout.pins.Add(new LobbyLayout.VillagePin { villageId = village3, mapPosition = new Vector2(0.7f, 0.4f) });
             var s = Launch(new MemorySaveStorage());
             CompleteVillage(s, Village1);
             s.Lobby.TapSkip();
@@ -296,16 +298,23 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(s.Lobby.TapPin(Village2));
 
             CompleteVillage(s, Village2);
+            Assert.AreEqual(village3, s.Lobby.TargetVillageId, "마을 2 완료 → 마을 3");
+            s.Lobby.TapSkip();
+            Assert.IsFalse(s.Lobby.IsComingSoonShown, "마을 2 완료 뒤에도 준비 중 문구 없음");
+            Assert.IsTrue(s.Lobby.TapPin(village3));
 
-            Assert.IsTrue(s.Lobby.IsShown, "마을 2 완료 → 로비");
+            CompleteVillage(s, village3);
+
+            Assert.IsTrue(s.Lobby.IsShown, "마을 3 완료 → 로비");
             Assert.IsNull(s.Lobby.TargetVillageId, "들어갈 마을 없음");
             Assert.IsTrue(s.Lobby.IsComingSoonShown);
             Assert.AreEqual("다음 마을 준비 중", s.Lobby.ComingSoonMessage);
             Assert.IsFalse(s.Lobby.IsCameraMoving, "옮겨 갈 마을이 없으면 카메라 이동 없음");
-            AssertNear(Pin2, s.Lobby.CameraPosition, "완료한 마을 2 를 비춘다");
+            AssertNear(new Vector2(0.7f, 0.4f), s.Lobby.CameraPosition, "완료한 마을 3 을 비춘다");
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(Village1));
             Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(Village2));
-            Assert.IsFalse(s.Lobby.TapPin(Village2), "완료한 마을 2 재입장 불가");
+            Assert.AreEqual(LobbyPinState.Completed, s.Lobby.GetPinState(village3));
+            Assert.IsFalse(s.Lobby.TapPin(village3), "완료한 마을 3 재입장 불가");
         }
 
         // ───────── 앱 재시작: 로비에서 시작 (T-019 LobbyRequested) ─────────

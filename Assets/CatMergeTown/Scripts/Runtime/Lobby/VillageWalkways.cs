@@ -76,6 +76,22 @@ namespace CatMergeTown.Lobby
                     ["chief"] = new[] { Cap(149, 103, 22, 264, 331) },
                 },
             },
+            ["V03"] = new Village
+            {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N18"] = new[] { P(0.395f, 0.562f), P(0.425f, 0.53f), P(0.465f, 0.505f), P(0.50f, 0.50f) },   // 씨앗 가게 앞 → 광장
+                    ["N19"] = new[] { P(0.66f, 0.165f), P(0.605f, 0.155f), P(0.715f, 0.17f) },  // 꽃잎 공방 아래 모래밭
+                    ["N20"] = new[] { P(0.515f, 0.1436f), P(0.46f, 0.135f), P(0.565f, 0.15f) }, // 축제 무대 앞
+                    ["N21"] = new[] { P(0.655f, 0.645f), P(0.655f, 0.59f), P(0.65f, 0.54f) },   // 시장 집 앞길
+                },
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["seed"] = new[] { Cap(176, 54, 22, 292, 291) },
+                    ["press"] = new[] { Cap(167, 83, 22, 300, 335) },
+                    ["mayor"] = new[] { Cap(228, 126, 22, 358, 419) },
+                },
+            },
         };
     }
 }

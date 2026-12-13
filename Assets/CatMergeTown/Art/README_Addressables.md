@@ -18,7 +18,7 @@
 | | `Lobby` | `lobby_`, `pin_` | ui, lobby |
 | `CMT_ItemsGenerators` (아이템·생산기) | `Items` | `item_` / `gen_` | item / generator |
 | `CMT_Characters` (캐릭터) | `Characters` | `PC##_` / `N##_` | character, player / character, npc |
-| `CMT_Village_V01`, `CMT_Village_V02` … (마을별 배경) | `Backgrounds` | `bg_board_village##` | background, board_bg, V## |
+| `CMT_Village_V01`, `CMT_Village_V02` (마을별 배경, 12-13 마을 3부터는 만들지 않음) | `Backgrounds` | `bg_board_village##` | background, board_bg, V## |
 | | `Restore` | `ch#_` | background, restore, V## |
 | `CMT_Sound` (사운드) | `Audio` | `bgm_` / `sfx_` | sound, bgm / sound, sfx |
 | `CMT_Opening` (오프닝) | `Opening` | `opening_` | opening |

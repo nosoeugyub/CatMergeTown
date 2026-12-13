@@ -63,9 +63,9 @@ namespace CatMergeTown.Tests
         {
             // 12-11 5-5: 구역 칸 속 다음 아이템 — 덮개 위에 반투명하게 보이고, 건물을 고쳐 구역이 열리면 나온다
             Assert.AreEqual(6, _db.StartBoard.ZoneItems.Count);
-            Assert.AreEqual(3, _db.StartBoard.ZoneItems.Count(z => z.Item.ChainId == "E"), "Z2 = 다음 마을(V03) 체인 예고 — 표가 아직 없으면 건너뜀");
+            Assert.AreEqual(3, _db.StartBoard.ZoneItems.Count(z => z.Item.ChainId == "E"), "Z2 = 다음 마을(V03) 체인 예고");
             var zoneItems = _db.StartBoard.ZoneItems.Where(z => _db.HasItem(z.Item)).ToList();
-            Assert.AreEqual(3, zoneItems.Count, "Z1 = V02 사과·실 1단계");
+            Assert.AreEqual(6, zoneItems.Count, "Z1 = V02 사과·실, Z2 = V03 꽃 (12-13 마을 3 이 열려 진짜로 나온다)");
             var board = BoardSetup.CreateStartBoard(_db);
             foreach (var z in zoneItems)
             {

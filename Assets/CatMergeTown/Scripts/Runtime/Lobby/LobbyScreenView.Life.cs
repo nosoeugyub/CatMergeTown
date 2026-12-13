@@ -24,9 +24,9 @@ namespace CatMergeTown.Lobby
     public partial class LobbyScreenView
     {
         public const string LifeLayerName = "VillageLife";
-        public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief" };
+        public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden", FieldTask = "field";
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec
@@ -51,7 +51,7 @@ namespace CatMergeTown.Lobby
             s.VisitorsMax = s.BoatSails ? Mathf.Min(3, 1 + n / 4) : 0;
             s.FishJump = done.Contains(PierTask);
             s.GullSits = s.FishJump;
-            s.Butterflies = done.Contains(GardenTask) ? (n >= 8 ? 3 : 2) : 0;
+            s.Butterflies = done.Contains(GardenTask) || done.Contains(FieldTask) ? (n >= 8 ? 3 : 2) : 0;
             foreach (var c in ChimneyTasks) if (done.Contains(c)) s.Smokes++;
             s.ResidentWander = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(n / (float)Mathf.Max(1, total)));
             return s;
@@ -348,6 +348,7 @@ namespace CatMergeTown.Lobby
             { "roof", new Vector2(0.602f, 0.357f) }, { "hall", new Vector2(0.763f, 0.332f) }, { "carp", new Vector2(0.365f, 0.368f) },
             { "moka", new Vector2(0.737f, 0.420f) }, { "capt", new Vector2(0.705f, 0.334f) },
             { "apple", new Vector2(0.72f, 0.39f) }, { "sew", new Vector2(0.68f, 0.40f) }, { "post", new Vector2(0.717f, 0.368f) }, { "chief", new Vector2(0.716f, 0.327f) },
+            { "seed", new Vector2(0.74f, 0.40f) }, { "press", new Vector2(0.683f, 0.40f) }, { "mayor", new Vector2(0.76f, 0.365f) }, { "mill", new Vector2(0.546f, 0.387f) },
         }; // 완성 집 캡처(1080x2400)에서 잰 창문 자리
         internal const float WindowLightSize = 0.01526f; // 지도 너비 비율 (창문 약 2.4배). 마을 그림 너비가 달라도 집 크기는 같다
         internal const string WindowLightName = "WindowLight";
@@ -426,7 +427,7 @@ namespace CatMergeTown.Lobby
         private Butterfly NewButterfly(VillageLife life)
         {
             var frames = FxFrames("fx_butterfly", 4);
-            if (frames == null || TaskRect(life, GardenTask) == null) return null;
+            if (frames == null || (TaskRect(life, GardenTask) ?? TaskRect(life, FieldTask)) == null) return null;
             var rt = AdUi.Rect("Butterfly", _lifeLayer, life.ArtPoint(0.5f, 0.5f), life.ArtPoint(0.5f, 0.5f));
             var img = CmtImage.CreateIconImage(rt, frames[0], Color.clear); // 꽃밭 나비 (Art/Effects/fx_butterfly)
             img.raycastTarget = true;
@@ -921,7 +922,7 @@ namespace CatMergeTown.Lobby
         {
             if (life.Butterflies.Count == 0) return;
             var frames = FxFrames("fx_butterfly", 4);
-            var garden = TaskRect(life, GardenTask);
+            var garden = TaskRect(life, GardenTask) ?? TaskRect(life, FieldTask); // 마을 1 꽃밭, 마을 3 꽃밭 언덕
             if (frames == null || garden == null) return;
             var gr = garden.Value;
             for (int i = 0; i < life.Butterflies.Count; i++)

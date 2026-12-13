@@ -83,6 +83,10 @@ namespace CatMergeTown.Editor
             R("Characters/Anim/N06", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"),
             R("Characters/Anim/N07", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"),
             R("Characters/Anim/N08", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"),
+            R("Characters/Anim/N18", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 3 주민 걷기
+            R("Characters/Anim/N19", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 3 주민 걷기
+            R("Characters/Anim/N20", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 3 주민 걷기
+            R("Characters/Anim/N21", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 3 주민 걷기
             R("Characters", "^PC\\d+_", GroupCharacters, "character", "player"),
             R("Characters", "^N\\d+_", GroupCharacters, "character", "npc"),
             // 마을별 배경 (보드 배경·복구 장면)

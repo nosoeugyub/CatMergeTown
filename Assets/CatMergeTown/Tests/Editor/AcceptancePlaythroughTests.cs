@@ -81,7 +81,7 @@ namespace CatMergeTown.Tests
         {
             var campaign = QaAcceptanceScenarios.NoAugmentNoAd(_db, _time);
 
-            Assert.AreEqual(2, campaign.Villages.Count, "프로토타입 마을 2개 (볼륨 §5)");
+            Assert.AreEqual(3, campaign.Villages.Count, "마을 3개 (12-13 들꽃 골짜기)");
             foreach (var v in campaign.Villages)
             {
                 Report($"{v.VillageId}: 완료={v.Completed} 순서={string.Join("→", v.CompletionOrder)} " +
@@ -99,8 +99,8 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(_db.Homes.GetVillage(v.VillageId).Count, v.HomeRepairs.Count, "섬 홈 과제를 모두 고쳤다");
                 Assert.Contains(1, v.CompletionOrder);
                 Assert.AreEqual(v.SuccessfulTaps, v.LoggedProductions, "로그 생산 횟수 = 실제 탭 성공");
-                Assert.AreEqual(50, v.StageGoldGranted);
-                Assert.AreEqual(10, v.StageEnergyGranted);
+                Assert.AreEqual(_db.GetVillage(v.VillageId).StageGold, v.StageGoldGranted);
+                Assert.AreEqual(_db.GetVillage(v.VillageId).StageEnergy, v.StageEnergyGranted);
             }
 
             var v1 = campaign.Villages[0];
@@ -109,7 +109,8 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(_config.energyStartFirst, v1.StartEnergy, "첫 마을 시작 에너지 20");
             Assert.AreEqual("V02", v1.NextVillageId, "마을 1 완료 → 마을 2 해금");
             Assert.AreEqual(v1.EndEnergy, v2.StartEnergy, "마을 2 시작 에너지 = 마을 1 남은 에너지 + 스테이지 보상 (유지)");
-            Assert.IsTrue(string.IsNullOrEmpty(v2.NextVillageId), "마을 2 완료 → 다음 마을 준비 중");
+            Assert.AreEqual("V03", v2.NextVillageId, "마을 2 완료 → 마을 3 해금");
+            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[2].NextVillageId), "마을 3 완료 → 다음 마을 준비 중");
             // 12-05: 봉인 아이템 칸(머지하면 한 단계 위 아이템)·손님 3명으로 에너지 여유가 생겨 에너지 대기 대신 생산기 쿨타임 대기가 생긴다
             Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec + v1.CooldownWaitGameSec + v2.CooldownWaitGameSec, 0d, "기다림(에너지 또는 쿨타임)이 생긴다 (레벨 §3)");
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
@@ -186,6 +187,12 @@ namespace CatMergeTown.Tests
                     // 12-09 예외: 초보 V02 는 증강 없이 에너지를 4~17분 기다리는데 증강이 있으면 0분이 돼 49% 줄어든다 — 원인 조사 중 (V08 README)
                     bool knownBeginnerV02 = skill == QaSkill.Beginner && vid == "V02";
                     if (cut > 30d && !knownBeginnerV02) problems.Add($"{names[skill]} {vid}: 증강이 {cut:0}% 줄였다 (최대 30%)");
+                    if (vid == "V03") // 12-13 결정: 첫날은 마을 2까지, 마을 3부터 보통 봇 30분 안팎 (25~35)
+                    {
+                        if (skill == QaSkill.Normal && (plain[vid] < 25d || plain[vid] > 35d)) problems.Add($"보통 {vid} {plain[vid]:0.0}분 (목표 25~35)");
+                        if (skill == QaSkill.Beginner && plain[vid] > 45d) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (45분 넘음)");
+                        continue;
+                    }
                     if (skill == QaSkill.Beginner && (plain[vid] < (vid == "V01" ? 15d : 18d) || plain[vid] > 30d)) problems.Add($"초보 {vid} {plain[vid]:0.0}분 (목표 20~30, 12-11 에너지 대기를 빼고 재서 아래쪽 18분까지)");
                     if (skill == QaSkill.Normal && (plain[vid] < 10d || plain[vid] > 15d)) problems.Add($"보통 {vid} {plain[vid]:0.0}분 (목표 10~15)");
                 }
@@ -458,7 +465,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
                 lines++;
             }
-            Assert.AreEqual(8, lines, "대사 데이터 8줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
+            Assert.AreEqual(12, lines, "대사 데이터 12줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
         }
 
         [Test]

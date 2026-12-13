@@ -1,0 +1,196 @@
+"""마을 3~10 유료 그림 (주민 기본·웃음, 아이템·생산기 아이콘) — OpenAI gpt-image-2.
+
+- 주민: 지금 주민 그림 2장을 참고로 넣어 화풍을 맞춘다 (품질 medium). 웃음은 그 주민의 기본 그림에서 표정만 바꾼다.
+- 아이콘: 지금 아이콘 2장을 참고로 넣는다 (T-092 S4 광택+크레용, 품질 high).
+- 한 장 그릴 때마다 응답의 실제 토큰으로 비용을 계산해 Logs/ArtGen/ledger.jsonl 에 적는다.
+  마을 합계가 --cap (달러) 을 넘을 것 같으면 그 자리에서 멈춘다.
+
+    python Tools/ArtGen/village_art_openai.py V03                       # 미리보기 (호출 0)
+    python Tools/ArtGen/village_art_openai.py V03 --run --cap 5 N18     # 실제 호출 (비용 발생, 성엽님 승인 뒤에만)
+    python Tools/ArtGen/village_art_openai.py V03 --run --cap 5 --redo item_E4_꽃다발
+
+이미 있는 그림은 건너뛴다 (다시 그리려면 --redo). 키는 환경 변수 OPENAI_API_KEY 에서 읽는다.
+"""
+import argparse
+import base64
+import io
+import json
+import os
+import sys
+import time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ART = os.path.join(ROOT, "Assets", "CatMergeTown", "Art")
+CHARS, ITEMS = os.path.join(ART, "Characters"), os.path.join(ART, "Items")
+LOG = os.path.join(ROOT, "Logs", "ArtGen")
+LEDGER = os.path.join(LOG, "ledger.jsonl")
+MODEL = "gpt-image-2"
+PRICE = {"image_in": 8.0, "text_in": 5.0, "out": 30.0}  # 1M 토큰당 달러 (OpenAI 공식 가격표, 2026-12-13 확인)
+MAX_ONE = {"medium": 0.10, "high": 0.26}                 # 한 장 어림 상한 (cap 확인용)
+
+# 배경은 파랑으로 받아서 뺀다: 이 게임 그림은 초록 잎·분홍 꽃이 많아 초록·자홍 배경은 그림까지 지워진다
+BG = "The background is one perfectly flat solid pure blue color (#0000FF) with nothing else. "
+
+CHAR_STYLE = (
+    "Full-body standing character for a cozy mobile merge game, same art style as the reference images: "
+    "cute anthropomorphic animal, about 3 heads tall, warm crayon outlines, soft colored-pencil shading, "
+    "muted warm palette, simple dot eyes, a thin cream paper-cut border around the silhouette. " + BG +
+    "Character centered, facing 3/4 front, whole body visible with feet, no text, no letters, no frame, no ground shadow. "
+    "No pure blue on the character. Do not copy the reference characters, only their style and proportions. Character: "
+)
+SMILE = (
+    "Same character as the reference image, identical design, outfit, colors, pose, size and paper border. "
+    "Only change the expression to a big happy smile with closed curved happy eyes and rosy cheeks. " + BG
+)
+ICON_STYLE = (
+    "Single game item icon for a cute cozy mobile merge-2 game, centered, the object fills about 85% of the canvas, 3/4 top-down view, "
+    "chunky readable silhouette that stays clear at 60 pixels. Draw it in EXACTLY the same art style as the two reference icons: "
+    "highly saturated warm colors, soft 3D volume shading, glossy highlights on the top-left, dark brown hand-drawn crayon outline with slight grain, "
+    "a thin cream-colored paper sticker border around the whole shape. " + BG +
+    "No text, no letters, no frame, no ground plane, no shadow, no pure blue on the object. "
+    "The references show only the rendering style: do not draw a wheat basket or a cake. Object: "
+)
+
+VILLAGES = {
+    "V03": {
+        "chars": [
+            ("N18", "씨앗이", "a chubby golden HAMSTER seed-shop keeper with round full cheeks, leaf-green apron with a small sunflower pin, rolled cream sleeves, holding a small paper seed packet"),
+            ("N19", "꽃잎", "a gentle young DEER perfumer with small antlers decorated with tiny flowers, white-spotted fawn fur, dusty-rose dress with a lavender apron, holding a small glass perfume bottle"),
+            ("N20", "나팔", "a proud PEACOCK festival director with a teal-green neck, folded colorful tail feathers behind, burgundy vest with gold buttons and a bow tie, holding a small brass trumpet"),
+            ("N21", "들국시장", "a dignified round brown OWL mayor with big round glasses, olive-green waistcoat with a golden chain and a white daisy on the chest, holding a rolled paper scroll"),
+            ("N22", "몽실", "a fluffy cream-white SHEEP stroller with a soft woolly body, dark face, coral knitted scarf, straw bonnet with flowers, carrying a small wicker basket"),
+            ("N23", "콩콩", "an old kindly green FROG grandfather with bushy white eyebrows, checkered flat cap, mustard cardigan, leaning on a wooden cane"),
+            ("N24", "꿀단지", "a sturdy BADGER beekeeper with black-and-white striped face, pale yellow beekeeper jacket, straw beekeeper hat with the veil lifted up, holding a round honey jar"),
+            ("N25", "바람", "a slim red FOX flower farmer with a white-tipped bushy tail, straw hat, patched brown overalls, holding a small metal watering can"),
+        ],
+        "icons": [
+            ("item_E1_씨앗", "three plump striped brown seeds (like sunflower seeds) in a small cluster"),
+            ("item_E2_새싹", "a cute fresh green sprout with two round leaves growing from a small mound of brown soil"),
+            ("item_E3_들꽃", "a single cheerful wildflower with pink petals and a yellow center on a short green stem with two leaves"),
+            ("item_E4_꽃다발", "a bouquet of pink, yellow and white flowers wrapped in cream paper, tied with a coral ribbon"),
+            ("item_E5_꽃바구니", "a small woven wicker hand basket with a handle, filled to the brim with colorful flowers"),
+            ("item_E6_화분정원", "a wide wooden planter box garden with three terracotta pots of different blooming flowers"),
+            ("item_E7_꽃아치", "a white wooden garden arch completely covered with climbing pink and white roses and green leaves"),
+            ("item_E8_온실", "a charming small glass greenhouse with a white frame and peaked glass roof, full of blooming flowers inside"),
+            ("gen_E_씨앗주머니", "a plump open burlap seed pouch tied with a green ribbon, with seeds spilling at the top and one tiny green sprout peeking out"),
+        ],
+    },
+}
+
+
+def spent(village):
+    if not os.path.exists(LEDGER):
+        return 0.0
+    with open(LEDGER, encoding="utf-8") as f:
+        return sum(r["usd"] for r in map(json.loads, f) if r["village"] == village)
+
+
+def cost_of(usage):
+    d = getattr(usage, "input_tokens_details", None)
+    img = getattr(d, "image_tokens", 0) or 0
+    txt = getattr(d, "text_tokens", None)
+    txt = (usage.input_tokens - img) if txt is None else txt
+    return (img * PRICE["image_in"] + txt * PRICE["text_in"] + usage.output_tokens * PRICE["out"]) / 1e6, img, txt, usage.output_tokens
+
+
+def key_blue(im):
+    """파란 배경을 투명으로, 가장자리 파란 번짐은 줄인다. 가장 큰 덩어리 둘레만 남긴다."""
+    from PIL import Image, ImageChops
+    r, g, b = im.convert("RGB").split()
+    blue = ImageChops.subtract(b, ImageChops.lighter(r, g))
+    alpha = blue.point(lambda v: 255 - max(0, min(255, int((v - 40) * 255 / 110))))
+    b = ImageChops.subtract(b, blue)  # 파랑이 다른 색보다 튀는 만큼 뺀다
+    out = Image.merge("RGBA", (r, g, b, alpha))
+    out.putalpha(out.getchannel("A").point(lambda v: 0 if v < 24 else v))
+    return out
+
+
+def fit(im, box, canvas, bottom=None):
+    from PIL import Image
+    im = im.crop(im.getchannel("A").getbbox())
+    k = min(box[0] / im.width, box[1] / im.height)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", canvas, (0, 0, 0, 0))
+    y = (canvas[1] - im.height) // 2 if bottom is None else bottom - im.height
+    out.alpha_composite(im, ((canvas[0] - im.width) // 2, y))
+    return out
+
+
+def jobs_of(village):
+    v = VILLAGES[village]
+    out = []
+    for nid, name, desc in v["chars"]:
+        base = os.path.join(CHARS, f"{nid}_{name}_기본.png")
+        refs = [os.path.join(CHARS, "N05_사과할멈_기본.png"), os.path.join(CHARS, "N01_보리_기본.png")]
+        out.append(dict(id=f"{nid}_기본", group=nid, path=base, refs=refs, prompt=CHAR_STYLE + desc + ".", quality="medium", kind="char"))
+        out.append(dict(id=f"{nid}_웃음", group=nid, path=base.replace("_기본", "_웃음"), refs=[os.path.join(LOG, f"{nid}_기본_raw.png")], prompt=SMILE, quality="medium", kind="char"))
+    for key, desc in v["icons"]:
+        refs = [os.path.join(ITEMS, "gen_A_밀바구니.png"), os.path.join(ITEMS, "item_A6_케이크.png")]
+        out.append(dict(id=key, group=key, path=os.path.join(ITEMS, key + ".png"), refs=refs, prompt=ICON_STYLE + desc + ".", quality="high", kind="icon"))
+    return out
+
+
+def export(job, raw):
+    from PIL import Image
+    im = key_blue(Image.open(raw))
+    im = fit(im, (440, 454), (512, 512), bottom=487) if job["kind"] == "char" else fit(im, (416, 416), (512, 512))
+    im.save(job["path"], optimize=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("village")
+    ap.add_argument("only", nargs="*")
+    ap.add_argument("--run", action="store_true")
+    ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--export", action="store_true", help="이미 받은 원본으로 다시 자르기만 (호출 0)")
+    ap.add_argument("--cap", type=float, default=0.0)
+    a = ap.parse_args()
+    os.makedirs(LOG, exist_ok=True)
+    jobs = [j for j in jobs_of(a.village) if not a.only or j["group"] in a.only or j["id"] in a.only]
+    if a.export:
+        for j in jobs:
+            raw = os.path.join(LOG, j["id"] + "_raw.png")
+            if os.path.exists(raw):
+                export(j, raw)
+                print("자르기", j["id"])
+        return 0
+    jobs = [j for j in jobs if a.redo or not os.path.exists(j["path"])]
+    print(f"{a.village}: 그릴 그림 {len(jobs)}장, 지금까지 ${spent(a.village):.3f}")
+    for j in jobs:
+        print("  ", j["id"], j["quality"])
+    if not a.run:
+        print("미리보기만 했습니다 (호출 0).")
+        return 0
+    if not os.environ.get("OPENAI_API_KEY"):
+        print("환경 변수 OPENAI_API_KEY 가 없습니다.")
+        return 1
+    from openai import OpenAI
+    client = OpenAI()
+    for j in jobs:
+        used = spent(a.village)
+        if used + MAX_ONE[j["quality"]] > a.cap:
+            print(f"멈춤: ${used:.3f} 사용, 다음 장이 상한 ${a.cap} 을 넘을 수 있습니다.")
+            return 2
+        t0 = time.time()
+        files = [open(p, "rb") for p in j["refs"]]
+        try:
+            r = client.images.edit(model=MODEL, image=files, prompt=j["prompt"], size="1024x1024", quality=j["quality"])
+        finally:
+            for f in files:
+                f.close()
+        usd, img, txt, out = cost_of(r.usage)
+        with open(LEDGER, "a", encoding="utf-8") as f:
+            f.write(json.dumps(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), village=a.village, id=j["id"], quality=j["quality"], image_in=img, text_in=txt, out=out,
+                                    usd=round(usd, 5), sec=round(time.time() - t0, 1)), ensure_ascii=False) + "\n")
+        raw = os.path.join(LOG, j["id"] + "_raw.png")
+        with open(raw, "wb") as f:
+            f.write(base64.b64decode(r.data[0].b64_json))  # 원본 보관 (자르기를 고쳐도 다시 돈 쓰지 않게)
+        export(j, raw)
+        print(f"  {j['id']}: ${usd:.4f} ({time.time() - t0:.0f}초)", flush=True)
+    print(f"끝. {a.village} 합계 ${spent(a.village):.3f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

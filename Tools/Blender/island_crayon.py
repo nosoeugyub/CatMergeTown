@@ -12,6 +12,7 @@ import math
 import os
 import random
 import sys
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -297,7 +298,7 @@ def cozy_house(name, loc, size=1.0, colors=("wall", "roof"), rot=0.0, door_side=
 
     base = 0.15 + 0.12 * s
     top = base + h
-    rnd = random.Random(hash(name) & 0xFFFF)
+    rnd = random.Random(zlib.crc32(name.encode()) & 0xFFFF)  # hash() 는 켤 때마다 값이 달라 그림이 매번 바뀌었다
     box(f"{name}Found", P(0, 0, 0.15 + 0.06 * s), (w + 0.12 * s, d + 0.12 * s, 0.12 * s), "stone", rot=(0, 0, rot), outline=0.012, bevel=0.03 * s)
     box(f"{name}Wall", P(0, 0, base + h / 2), (w, d, h), wall, rot=(0, 0, rot), outline=0.02, bevel=0.03 * s)
     # 반목조: 모서리 기둥 + 윗보

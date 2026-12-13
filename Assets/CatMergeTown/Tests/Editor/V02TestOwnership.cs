@@ -117,7 +117,6 @@ namespace CatMergeTown.Tests
             ["V02IntegrationCheckTests"] = new Owner(V02Area.게임시스템, "T-077"),
             ["DailyRewardTests"] = new Owner(V02Area.게임시스템, "T-109"),
             ["ShopTests"] = new Owner(V02Area.게임시스템, "T-123"),
-            ["DraftVillageV03Tests"] = new Owner(V02Area.게임시스템, "T-124"),
             ["GeneratorUpgradeTests"] = new Owner(V02Area.게임시스템, "T-125"),
             ["TreasureChestTests"] = new Owner(V02Area.게임시스템, "T-126"),
             ["DraftVillageV04Tests"] = new Owner(V02Area.게임시스템, "T-127"),

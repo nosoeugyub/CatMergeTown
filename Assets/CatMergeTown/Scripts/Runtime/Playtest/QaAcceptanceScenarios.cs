@@ -207,7 +207,7 @@ namespace CatMergeTown.Playtest
         public int AdUses => Campaign.Villages.Sum(v => v.Log?.cooldowns.Sum(c => c.adSkipCount) ?? 0);
 
         public bool PassNoAugmentNoAd =>
-            Campaign.Villages.Count == 2 && Campaign.AllCompleted && AdUses == 0 &&
+            Campaign.Villages.Count >= 2 && Campaign.AllCompleted && AdUses == 0 &&
             Campaign.Villages.All(v => v.SelectedAugments.Count == 0);
 
         public bool OrderSequencesDiffer => !OrderLowestFirst.CompletionOrder.SequenceEqual(OrderHighestFirst.CompletionOrder);

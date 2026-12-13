@@ -66,10 +66,10 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void Generators_All4_FindSprite()
+        public void Generators_All5_FindSprite()
         {
             var db = LoadProjectDatabase();
-            var expected = new[] { "wheat_basket", "tool_box", "fruit_basket", "yarn" };
+            var expected = new[] { "wheat_basket", "tool_box", "fruit_basket", "yarn", "seed_pouch" };
             CollectionAssert.AreEquivalent(expected, db.Generators.Select(g => g.GenId).ToArray());
 
             foreach (var gen in db.Generators)

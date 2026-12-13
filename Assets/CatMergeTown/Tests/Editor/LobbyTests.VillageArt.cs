@@ -26,6 +26,7 @@ namespace CatMergeTown.Tests
         /// <summary>12-02 3차: 가십하버식 아이소 마을 (V02 는 12-03) — 배경 1장 + 홈 과제마다 파손/복구 오브젝트 그림.</summary>
         [TestCase("V01")]
         [TestCase("V02")]
+        [TestCase("V03")]
         public void LobbySetup_LinksIsoVillageObjects(string vid)
         {
             var layout = CatMergeTownLobbySceneSetup.EnsureLayout(false);
