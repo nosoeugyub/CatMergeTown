@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 
+from .. import knowledge
 from ..errors import NotConfiguredError
 from ..settings import Settings
 from .base import AIClient, AIResult
@@ -64,6 +65,9 @@ class AIRouter:
         system = self.settings.prompt_text(role) + (f"\n\n{system_extra}" if system_extra else "")
         for k, v in (system_vars or {}).items():
             system = system.replace("{" + k + "}", v)
+        extra_knowledge = knowledge.for_role(self.settings, role, user)  # 기획 지식 (ai.yaml roles.<역할>.knowledge)
+        if extra_knowledge:
+            system += "\n\n" + extra_knowledge
         client = self.client_for(cfg.get("provider", ""))
         log.info("AI 호출 role=%s provider=%s model=%s", role, client.provider, client.model)
         result = await client.complete(

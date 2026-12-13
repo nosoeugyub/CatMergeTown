@@ -4,6 +4,7 @@
 - 요청: {request}
 - 마감: {due}
 - 기획서 통합본(지금까지 확정된 기획): `{spec_path}` — 요청이 기존 기획과 충돌하면 open_questions 에 적는다.
+- 기획 지식: `{knowledge_dir}` 의 `planning_core.md` (이미 정한 것·레벨 규칙·가십하버 수치)를 먼저 읽는다. 마을·밸런스 요청이면 `level_design_bible.md`, `gossip_harbor_data.md` 도 읽는다. 이미 정한 것과 충돌하는 요청은 open_questions 에 적는다.
 - 이미 있는 작업 (중복으로 만들지 말고, 필요하면 depends_on 에 기존 ID 를 쓴다):
 {tasks}
 

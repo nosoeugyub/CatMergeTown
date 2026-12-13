@@ -134,8 +134,9 @@ async def plan_work(store: Store, cfg: devpipe.DevConfig, spec_path: Path, reque
     prompt = _fill(
         (CONFIG_DIR / "prompts" / "work_planner.md").read_text(encoding="utf-8"),
         request=request, due=due or "미지정", spec_path=str(spec_path), tasks=task_lines(store),
+        knowledge_dir=str(CONFIG_DIR / "knowledge"),
     )
-    res = await devpipe.run_agent_waiting(cfg, cfg.repo, prompt, notify, add_dirs=[spec_path.parent], readonly=True)
+    res = await devpipe.run_agent_waiting(cfg, cfg.repo, prompt, notify, add_dirs=[spec_path.parent, CONFIG_DIR / "knowledge"], readonly=True)
     return parse_json_object(res.text, "일감 분해 AI")
 
 

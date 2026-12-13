@@ -58,16 +58,19 @@ roles:
   reviewer:               # 1차 기획 검토
     provider: openai
     prompt: prompts/reviewer.md
+    knowledge: [knowledge/planning_core.md]
     web_search: true
 
   critic:                 # 비판적 재검토 (1차 검토와 다른 모델 권장)
     provider: claude
     prompt: prompts/critic.md
+    knowledge: [knowledge/planning_core.md]
     web_search: true
 
   task_planner:           # 확정 문서 → 개발/아트 작업 분해 (JSON)
     provider: claude
     prompt: prompts/task_planner.md
+    knowledge: [knowledge/planning_core.md]
     web_search: false
     json: true
 
@@ -80,6 +83,12 @@ roles:
     provider: openai
     prompt: prompts/task_checker.md
     web_search: false
+
+# 기획 지식: roles 의 knowledge 목록(문서)과 지금 게임 데이터 요약을 시스템 프롬프트 뒤에 붙인다.
+# 호출마다 입력 토큰이 늘어난다 (비용은 /사용량 으로 확인). 빼려면 역할의 knowledge 줄을 지운다.
+knowledge:
+  applies_to: [CatMergeTown, 캣머지타운]   # 이 낱말이 있는 문서에만 붙인다
+  game_facts: true                        # Data/Tables·Drafts·GameConfig 를 읽어 지금 수치 표를 붙인다
 
 pipeline:
   research:
