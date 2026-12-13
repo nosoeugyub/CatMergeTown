@@ -17,14 +17,16 @@ namespace CatMergeTown.Lobby
     /// - 주민은 복구가 늘수록 더 많이 거닌다
     /// 터치: 주민·방문객 = 폴짝 + 한마디, 고친 건물 = 통통 + 반짝, 배 = 통통 + 바로 출항, 갈매기 = 놀라 날아감, 물고기 = 반짝.
     /// 그림: 갈매기·물고기·연기·먼지·물빛은 Art/Effects (Addressables 라벨 fx), 반짝·별·펑은 LobbyLayout.fx*.
+    /// 12-13 디테일 점검: 연기는 그림 속 굴뚝 구멍(VillageWalkways.Chimneys)에서만 나고, 주민·방문객은 건물에 묻히지 않는 길(VillageWalkways)로
+    /// 가는 쪽을 보며 걷는다. 걷는 그림은 걸은 거리에 맞춰 넘겨 발이 미끄러지지 않는다. 그냥 옆으로 미는 거닐기는 없앴다.
     /// 12-11 2차: 방문객 걷기 8장(walk_Nxx)·배 물살(fx_wake)·꽃밭 나비(fx_butterfly)·부두 앉은 갈매기(fx_gull_sit)·말풍선(ui_bubble_speech).
     /// </summary>
     public partial class LobbyScreenView
     {
         public const string LifeLayerName = "VillageLife";
         public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집).</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt" };
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec
@@ -34,7 +36,7 @@ namespace CatMergeTown.Lobby
             public int VisitorsMax;    // 배가 데려오는 방문객 동시 최대
             public bool FishJump;      // 부두 옆 물고기·물빛
             public int Smokes;         // 연기 나는 굴뚝 수
-            public float ResidentWander; // 주민 거닐기 폭 (지도 너비 비율)
+            public float ResidentWander; // 주민이 산책을 나가는 잦기 (0 = 제자리, 1 = 자주)
             public int Butterflies;    // 고친 꽃밭 위 나비 수
             public bool GullSits;      // 고친 부두 끝에 갈매기가 앉아 쉰다
         }
@@ -51,7 +53,7 @@ namespace CatMergeTown.Lobby
             s.GullSits = s.FishJump;
             s.Butterflies = done.Contains(GardenTask) ? (n >= 8 ? 3 : 2) : 0;
             foreach (var c in ChimneyTasks) if (done.Contains(c)) s.Smokes++;
-            s.ResidentWander = Mathf.Lerp(0.003f, 0.009f, Mathf.Clamp01(n / (float)Mathf.Max(1, total)));
+            s.ResidentWander = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(n / (float)Mathf.Max(1, total)));
             return s;
         }
 
@@ -74,6 +76,7 @@ namespace CatMergeTown.Lobby
             public Sprite[] Frames;
             public bool FlipX;
             public float Fps = 6f;
+            public float FadeIn;           // 처음 이만큼(0~1)은 서서히 나타난다
             public float Rot;              // 도 (물살 V 를 배가 온 쪽으로 연다)
         }
 
@@ -103,7 +106,15 @@ namespace CatMergeTown.Lobby
             public int Leg;
             public float Wait;
             public bool Returning, Gone;
-            public float DustTimer;
+        }
+
+        /// <summary>섬 주민 산책: 자기 길(VillageWalkways)을 오가다 서서 쉰다.</summary>
+        private sealed class Stroller
+        {
+            public Standee St;
+            public Vector2[] Path;         // 지도 좌표. 0 = 서 있는 자리
+            public int At, Goal;
+            public float Wait;
         }
 
         private enum SeaKind { Flow, Glint, Bottle, Light }
@@ -114,7 +125,7 @@ namespace CatMergeTown.Lobby
             public SeaKind Kind;
             public Vector2 At;
             public float Phase;
-            public float Size; // Light: 마을 그림 너비 비율
+            public float Size; // Light: 지도 너비 비율
         }
 
         private sealed class VillageLife
@@ -128,6 +139,8 @@ namespace CatMergeTown.Lobby
             public readonly List<Gull> Gulls = new List<Gull>();
             public readonly List<Visitor> Visitors = new List<Visitor>();
             public float FishTimer = 1.2f, SmokeTimer, WakeTimer;
+            public int SmokeTurn;
+            public readonly List<Stroller> Strollers = new List<Stroller>();
             public readonly List<Image> Glints = new List<Image>();
             public readonly List<SeaBit> Sea = new List<SeaBit>(); // A13: 처음부터 보이는 아래 바다 (물결·반짝임·병)
             public readonly List<SeaBit> Lights = new List<SeaBit>(); // A32: 고친 집 창문 불빛
@@ -236,12 +249,23 @@ namespace CatMergeTown.Lobby
                 if (!life.Spec.GullSits && life.SitGull != null) { Kill(life.SitGull); life.SitGull = null; }
             }
 
-            // 주민 거닐기: 복구가 늘수록 넓게 (원래 거니는 폭보다 좁아지지는 않는다)
+            EnsureStrollers();
+        }
+
+        /// <summary>주민 산책: 주민마다 자기 길을 오간다. 활기(RefreshLife)가 주민보다 먼저 만들어지므로 주민을 세운 뒤(BuildResidents)에도 부른다.</summary>
+        private void EnsureStrollers()
+        {
             foreach (var st in _standees)
             {
-                if (st.VillageId == null || st.LifeDriven) continue;
+                if (st.VillageId == null || st.NpcId == null) continue;
                 var life = _lives.Find(l => l.Art.villageId == st.VillageId);
-                if (life != null) st.Wander = Mathf.Max(st.BaseWander, life.Spec.ResidentWander);
+                if (life == null || life.Strollers.Exists(x => x.St == st)) continue;
+                var way = VillageWalkways.Get(st.VillageId);
+                if (way == null || !way.Residents.TryGetValue(st.NpcId, out var uv) || uv.Length < 2) continue;
+                var path = new Vector2[uv.Length];
+                for (int i = 0; i < uv.Length; i++) path[i] = life.ArtPoint(uv[i].x, uv[i].y);
+                st.LifeDriven = true;
+                life.Strollers.Add(new Stroller { St = st, Path = path, Wait = 1.5f + 1.7f * life.Strollers.Count });
             }
         }
 
@@ -323,8 +347,9 @@ namespace CatMergeTown.Lobby
         {
             { "roof", new Vector2(0.602f, 0.357f) }, { "hall", new Vector2(0.763f, 0.332f) }, { "carp", new Vector2(0.365f, 0.368f) },
             { "moka", new Vector2(0.737f, 0.420f) }, { "capt", new Vector2(0.705f, 0.334f) },
+            { "apple", new Vector2(0.72f, 0.39f) }, { "sew", new Vector2(0.68f, 0.40f) }, { "post", new Vector2(0.717f, 0.368f) }, { "chief", new Vector2(0.716f, 0.327f) },
         }; // 완성 집 캡처(1080x2400)에서 잰 창문 자리
-        internal const float WindowLightSize = 0.1f; // 마을 그림 너비 비율 (창문 약 2.4배)
+        internal const float WindowLightSize = 0.01526f; // 지도 너비 비율 (창문 약 2.4배). 마을 그림 너비가 달라도 집 크기는 같다
         internal const string WindowLightName = "WindowLight";
 
         private void BuildWindowLights(VillageLife life, HashSet<string> done)
@@ -352,7 +377,7 @@ namespace CatMergeTown.Lobby
             foreach (var b in life.Lights)
             {
                 if (b.Img == null) continue;
-                float w = b.Size * life.ArtSize.x * _mapContent.sizeDelta.x;
+                float w = b.Size * _mapContent.sizeDelta.x;
                 b.Img.rectTransform.sizeDelta = new Vector2(w, w);
                 b.Img.color = new Color(1f, 1f, 1f, 0.55f + 0.15f * Mathf.Sin(_lifeTime * 2.1f + b.Phase) * Mathf.Sin(_lifeTime * 0.7f + b.Phase));
             }
@@ -416,7 +441,7 @@ namespace CatMergeTown.Lobby
             var pier = TaskRect(life, PierTask);
             if (sp == null || pier == null) return;
             var p = pier.Value;
-            life.SitGullAt = life.ArtPoint(p.center.x + p.width * 0.12f, p.yMin + p.height * 0.22f); // 부두 바다 쪽 끝
+            life.SitGullAt = life.ArtPoint(p.center.x - p.width * 0.32f, p.yMin + p.height * 0.12f); // 부두 바다 쪽 왼쪽 끝 (방문객 길 밖)
             var rt = AdUi.Rect("GullSit", EnsureStandeeLayer(), life.SitGullAt, life.SitGullAt);
             rt.pivot = new Vector2(0.5f, 0.15f);
             life.SitGull = CmtImage.CreateIconImage(rt, sp, Color.clear); // 앉은 갈매기 (Art/Effects/fx_gull_sit)
@@ -441,6 +466,7 @@ namespace CatMergeTown.Lobby
                 TickSea(life, h);
                 TickBoat(life, dt);
                 TickVisitors(life, dt);
+                TickStrollers(life, dt);
                 TickSmoke(life, dt);
                 TickFish(life, dt);
                 TickButterflies(life, dt, h);
@@ -458,10 +484,10 @@ namespace CatMergeTown.Lobby
             TickBounce();
             TickSpeech(h);
             _sortTimer -= dt;
-            if (_sortTimer <= 0f && VisitorCount > 0)
+            if (_sortTimer <= 0f && _standees.Exists(st => st.LifeDriven && st.Moving))
             {
                 _sortTimer = 0.25f;
-                SortDepth(); // 방문객이 걸으면 앞뒤가 바뀐다
+                SortDepth(); // 걸으면 앞뒤가 바뀐다
             }
         }
 
@@ -551,10 +577,15 @@ namespace CatMergeTown.Lobby
                 if (wake != null)
                 {
                     life.WakeTimer = 0.35f;
-                    // 그림의 V 는 아래로 열린다 → 나갈 때(오른쪽 아래로 감) 왼쪽 위로, 돌아올 때 오른쪽 아래로 열리게 돌린다
-                    var p = AddPuff(null, wake, foot, Vector2.zero, 1.2f, 0.9f, 1.15f, new Color(1f, 1f, 1f, 0.9f));
-                    p.Fps = 4f / 1.2f;
-                    p.Rot = life.Phase == BoatPhase.Leaving ? -135f : 45f;
+                    // 그림의 V 는 꼭짓점이 위(가운데에서 0.35칸)이고 아래로 열린다 → 꼭짓점을 배 밑에 두고 가는 쪽 반대로 열리게 돌린다. 배보다 아래층에 그린다
+                    var map = _mapContent.sizeDelta;
+                    var dir = (life.Phase == BoatPhase.Leaving ? px : -px).normalized;
+                    var back = new Vector2(-dir.x / map.x, -dir.y / map.y) * (WakeTip * StandH);
+                    var hull = foot + new Vector2(0f, (rt.anchorMax.y - rt.anchorMin.y) * 0.25f);
+                    var p = AddPuff(null, wake, hull + back * WakeSize0, back * ((WakeSize1 - WakeSize0) / WakeSec), WakeSec, WakeSize0, WakeSize1, new Color(1f, 1f, 1f, 0.9f));
+                    p.Fps = 4f / WakeSec;
+                    p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                    if (p.Rt != null) p.Rt.SetParent(EnsureWakeLayer(), false);
                 }
                 else
                 {
@@ -564,13 +595,25 @@ namespace CatMergeTown.Lobby
             }
         }
 
+        private const float WakeSec = 1.2f, WakeSize0 = 0.9f, WakeSize1 = 1.15f, WakeTip = 0.35f;
+        private RectTransform _wakeLayer;
+
+        /// <summary>배 물살 층: 건물·배·주민 층 바로 아래 (물살이 돛을 덮지 않게).</summary>
+        private RectTransform EnsureWakeLayer()
+        {
+            if (_wakeLayer != null) return _wakeLayer;
+            _wakeLayer = AdUi.Stretch("WakeLayer", _mapContent);
+            if (_standeeLayer != null) _wakeLayer.SetSiblingIndex(_standeeLayer.GetSiblingIndex());
+            return _wakeLayer;
+        }
+
         private static void NextBoatPhase(VillageLife life, BoatPhase p)
         {
             life.Phase = p;
             life.PhaseAge = 0f;
         }
 
-        /// <summary>배가 손님(다른 마을 동물)을 내려 준다: 부두 → 광장 → 고친 건물 앞 → 잠시 구경 → 되돌아가 배에 탄다.</summary>
+        /// <summary>배가 손님(다른 마을 동물)을 내려 준다: 부두 → 광장 → 구경 자리 → 잠시 구경 → 되돌아가 배에 탄다.</summary>
         private void SpawnVisitor(VillageLife life)
         {
             int alive = 0;
@@ -590,9 +633,8 @@ namespace CatMergeTown.Lobby
             rt.pivot = new Vector2(0.5f, layout.residentFootFrac);
             var img = CmtImage.CreateIconImage(rt, g.frames[0], Color.clear); // 방문객 (다른 마을 주민 동작 프레임)
             img.raycastTarget = true;
-            var walk = FxFrames("walk_" + g.npcId, 8); // 12-11 걷기 8장 (없으면 동작 프레임 + 깡충)
-            var st = new Standee { Rt = rt, VillageId = null, Img = img, Frames = g.frames, WalkFrames = walk != null ? new List<Sprite>(walk) : null,
-                                   Phase = Random.value * 3f, LifeDriven = true, Face = 1f };
+            var st = new Standee { Rt = rt, VillageId = null, NpcId = g.npcId, Img = img, Frames = g.frames,
+                                   Phase = Random.value * 3f, LifeDriven = true, JumpStart = _lifeTime }; // 배에서 폴짝
             _standees.Add(st);
             var visitor = new Visitor { St = st, Path = path };
             life.Visitors.Add(visitor);
@@ -601,41 +643,86 @@ namespace CatMergeTown.Lobby
             SortDepth();
         }
 
+        /// <summary>방문객 길 (VillageWalkways). 지금 다른 손님이 가지 않는 구경 자리를 고른다. 길이 없는 마을이면 빈 목록.</summary>
         private List<Vector2> VisitorPath(VillageLife life)
         {
             var path = new List<Vector2>();
-            Rect? boat = null, pier = null, plaza = null;
-            var targets = new List<Rect>();
-            foreach (var (vid, o, img) in _villageObjects)
+            var way = VillageWalkways.Get(life.Art.villageId);
+            if (way == null || way.VisitorTrunk.Length == 0 || way.VisitorSpots.Length == 0) return path;
+            var free = new List<(int from, Vector2[] path)>();
+            foreach (var s in way.VisitorSpots)
             {
-                if (vid != life.Art.villageId || o == null) continue;
-                if (o.taskId == BoatTask) boat = o.rect;
-                else if (o.taskId == PierTask) pier = o.rect;
-                else if (o.taskId == "plaza") plaza = o.rect;
-                else if (LobbyQuestLayer.IsDone(vid, o.taskId)) targets.Add(o.rect);
+                var end = s.path[s.path.Length - 1];
+                var at = life.ArtPoint(end.x, end.y);
+                if (!life.Visitors.Exists(v => !v.Gone && (v.Path[v.Path.Count - 1] - at).sqrMagnitude < 1e-8f)) free.Add(s);
             }
-            if (boat == null) return path;
-            var b = boat.Value;
-            path.Add(life.ArtPoint(b.xMin + b.width * 0.1f, b.yMin + b.height * 0.35f)); // 배 왼쪽 (부두 쪽)
-            if (pier != null) path.Add(life.ArtPoint(pier.Value.center.x, pier.Value.yMax - pier.Value.height * 0.05f)); // 부두 위 끝 (뭍)
-            if (plaza != null) path.Add(life.ArtPoint(plaza.Value.center.x, plaza.Value.yMin + plaza.Value.height * 0.2f));
-            if (targets.Count > 0)
-            {
-                var t = targets[Random.Range(0, targets.Count)];
-                path.Add(life.ArtPoint(t.center.x + Random.Range(-0.15f, 0.15f) * t.width, t.yMin + 0.01f)); // 건물 앞 땅
-            }
+            if (free.Count == 0) return path;
+            var spot = free[Random.Range(0, free.Count)];
+            for (int i = 0; i <= spot.from; i++) path.Add(life.ArtPoint(way.VisitorTrunk[i].x, way.VisitorTrunk[i].y));
+            foreach (var p in spot.path) path.Add(life.ArtPoint(p.x, p.y));
             return path;
+        }
+
+        /// <summary>걷기 8장 한 바퀴(두 걸음)에 나아가는 거리 ÷ 주민 키 — walk_2d.py 의 보폭에서 잰 값. 이만큼 가면 그림이 한 바퀴 돈다 → 발이 미끄러지지 않는다.</summary>
+        public const float WalkCycleHeights = 0.17f;
+        public const float StrollCyclesPerSec = 1.15f, VisitorCyclesPerSec = 1.5f;
+
+        /// <summary>목표 쪽으로 한 프레임 걷는다: 가는 쪽을 보고, 걸은 거리만큼 걷기 그림을 넘기고, 먼지를 낸다. 닿으면 true.</summary>
+        private bool WalkToward(VillageLife life, Standee st, Vector2 target, float cyclesPerSec, float dt)
+        {
+            var size = _mapContent.sizeDelta;
+            var pos = st.Rt.anchorMin;
+            var d = Vector2.Scale(target - pos, size); // 화면에서 같은 빠르기로 보이게 px 로 잰다
+            float h = StandH * st.Depth;
+            float step = h * WalkCycleHeights * cyclesPerSec * dt;
+            st.Moving = true;
+            if (Mathf.Abs(d.x) > h * 0.02f) st.Face = d.x > 0f ? 1f : -1f;
+            bool there = d.magnitude <= step;
+            pos = there ? target : pos + Vector2.Scale(d.normalized * step, new Vector2(1f / Mathf.Max(1f, size.x), 1f / Mathf.Max(1f, size.y)));
+            st.WalkCycle += Mathf.Min(step, d.magnitude) / Mathf.Max(1f, h * WalkCycleHeights);
+            st.Rt.anchorMin = st.Rt.anchorMax = pos;
+            st.DustTimer -= dt;
+            if (st.DustTimer <= 0f)
+            {
+                st.DustTimer = 0.5f / cyclesPerSec; // 발을 디딜 때마다
+                var dust = FxFrames("fx_dust", 4);
+                if (dust != null) AddPuff(null, dust, pos, Vector2.zero, 0.45f, 0.2f, 0.32f, new Color(1f, 1f, 1f, 0.6f));
+            }
+            return there;
+        }
+
+        private void TickStrollers(VillageLife life, float dt)
+        {
+            if (life.Spec.ResidentWander <= 0f) return;
+            foreach (var s in life.Strollers)
+            {
+                var st = s.St;
+                if (st.Rt == null || !st.Rt.gameObject.activeSelf) continue;
+                bool talking = _speech.Exists(x => x.follow == st);
+                if (s.Wait > 0f || talking)
+                {
+                    s.Wait -= dt;
+                    st.Moving = false;
+                    if (s.Wait > 0f || talking) continue;
+                    if (s.At == s.Goal) s.Goal = (s.At + 1 + Random.Range(0, s.Path.Length - 1)) % s.Path.Length;
+                }
+                // 길의 점을 차례로 지난다 (0 ↔ 1 ↔ 2)
+                int next = s.Goal > s.At ? s.At + 1 : s.At - 1;
+                if (!WalkToward(life, st, s.Path[next], StrollCyclesPerSec, dt)) continue;
+                s.At = next;
+                if (s.At != s.Goal) continue;
+                st.Moving = false;
+                s.Wait = Random.Range(4f, 8f) / Mathf.Max(0.3f, life.Spec.ResidentWander);
+            }
         }
 
         private void TickVisitors(VillageLife life, float dt)
         {
-            float speed = life.ArtSize.x * 0.07f; // 지도 좌표/초
             for (int i = life.Visitors.Count - 1; i >= 0; i--)
             {
                 var v = life.Visitors[i];
                 if (v.Gone) { life.Visitors.RemoveAt(i); continue; }
                 var st = v.St;
-                var pos = st.Rt.anchorMin;
                 if (v.Wait > 0f)
                 {
                     v.Wait -= dt;
@@ -647,28 +734,14 @@ namespace CatMergeTown.Lobby
                 {
                     if (!v.Returning) { v.Returning = true; v.Wait = Random.Range(4f, 7f); continue; } // 구경
                     // 배로 돌아왔다 → 사라진다 (배가 다음에 데려간다)
-                    AddPuff(layout != null ? layout.fxPoof : null, null, pos, Vector2.up * life.ArtSize.y * 0.02f, 0.7f, 0.6f, 0.9f, new Color(1f, 0.97f, 0.9f, 0.9f));
+                    AddPuff(layout != null ? layout.fxPoof : null, null, st.Rt.anchorMin, Vector2.up * life.ArtSize.y * 0.02f, 0.7f, 0.6f, 0.9f, new Color(1f, 0.97f, 0.9f, 0.9f));
                     _standees.Remove(st);
                     Kill(st.Shadow);
                     Kill(st.Rt);
                     v.Gone = true;
                     continue;
                 }
-                var target = v.Path[next];
-                var d = target - pos;
-                float step = speed * dt;
-                st.Moving = true;
-                if (Mathf.Abs(d.x) > 1e-5f) st.Face = d.x >= 0f ? 1f : -1f;
-                if (d.magnitude <= step) { pos = target; v.Leg = next; if (!v.Returning && v.Leg == 1) v.Wait = 0.4f; }
-                else pos += d.normalized * step;
-                st.Rt.anchorMin = st.Rt.anchorMax = pos;
-                v.DustTimer -= dt;
-                if (v.DustTimer <= 0f)
-                {
-                    v.DustTimer = 0.45f;
-                    var dust = FxFrames("fx_dust", 4);
-                    if (dust != null) AddPuff(null, dust, pos, Vector2.zero, 0.5f, 0.35f, 0.5f, new Color(1f, 1f, 1f, 0.8f));
-                }
+                if (WalkToward(life, st, v.Path[next], VisitorCyclesPerSec, dt)) v.Leg = next;
             }
         }
 
@@ -677,15 +750,25 @@ namespace CatMergeTown.Lobby
             if (life.Spec.Smokes == 0) return;
             life.SmokeTimer -= dt;
             if (life.SmokeTimer > 0f) return;
-            life.SmokeTimer = 1.1f;
+            life.SmokeTimer = 0.55f;
+            life.SmokeTurn++;
             var smoke = FxSprite("fx_smoke");
-            if (smoke == null) return;
+            var way = VillageWalkways.Get(life.Art.villageId);
+            if (smoke == null || way == null) return;
+            float h = StandH;
+            int k = 0;
             foreach (var (vid, o, img) in _villageObjects)
             {
-                if (vid != life.Art.villageId || o == null || System.Array.IndexOf(ChimneyTasks, o.taskId) < 0 || !LobbyQuestLayer.IsDone(vid, o.taskId)) continue;
-                var r = o.rect;
-                var at = life.ArtPoint(r.center.x - r.width * 0.12f, r.yMax - r.height * 0.16f); // 지붕 위 (굴뚝 자리 근사)
-                AddPuff(smoke, null, at, new Vector2(life.ArtSize.x * 0.004f, life.ArtSize.y * 0.018f), 3.2f, 0.35f, 0.9f, new Color(1f, 1f, 1f, 0.75f));
+                if (vid != life.Art.villageId || o == null || !way.Chimneys.TryGetValue(o.taskId, out var caps) || !LobbyQuestLayer.IsDone(vid, o.taskId)) continue;
+                foreach (var cap in caps)
+                {
+                    if ((k++ + life.SmokeTurn) % 2 != 0) continue; // 굴뚝마다 번갈아 — 한꺼번에 뿜지 않게
+                    var at = life.ArtPoint(o.rect.xMin + o.rect.width * cap.x, o.rect.yMin + o.rect.height * cap.y);
+                    // 연기 그림의 구름은 칸의 약 48% → 첫 크기가 굴뚝 구멍 너비가 되게
+                    float s0 = cap.z * o.rect.width * life.ArtSize.x * _mapContent.sizeDelta.x / 0.48f / Mathf.Max(1f, h);
+                    var p = AddPuff(smoke, null, at, new Vector2(life.ArtSize.x * Random.Range(0.003f, 0.007f), life.ArtSize.y * 0.018f), 3.2f, s0 * 0.8f, s0 * 2.1f, new Color(1f, 1f, 1f, 0.8f));
+                    p.FadeIn = 0.12f;
+                }
             }
         }
 
@@ -755,7 +838,7 @@ namespace CatMergeTown.Lobby
                     if (p.Img.sprite != f) CmtImage.ApplyIcon(p.Img, f);
                     p.Img.color = p.Color;
                 }
-                else p.Img.color = new Color(p.Color.r, p.Color.g, p.Color.b, p.Color.a * (1f - k * k));
+                else p.Img.color = new Color(p.Color.r, p.Color.g, p.Color.b, p.Color.a * (1f - k * k) * (p.FadeIn > 0f ? Mathf.Clamp01(k / p.FadeIn) : 1f));
             }
         }
 
@@ -1026,6 +1109,23 @@ namespace CatMergeTown.Lobby
                 if (e.dragging) return;
                 OnTap?.Invoke();
             }
+        }
+
+        /// <summary>걷는 중인 주민·방문객 (테스트용): 이름, 발 자리(지도 비율), 보는 쪽(+1 오른쪽), 그림 좌우(-1 이면 뒤집힘), 보이는 그림 이름.</summary>
+        public List<(string name, Vector2 foot, bool moving, float face, float scaleX, string sprite)> WalkersForTest()
+        {
+            var list = new List<(string, Vector2, bool, float, float, string)>();
+            foreach (var st in _standees)
+                if (st.LifeDriven && st.Rt != null) list.Add((st.Rt.name, st.Rt.anchorMin, st.Moving, st.Face, st.Rt.localScale.x, st.Img != null && st.Img.sprite != null ? st.Img.sprite.name : ""));
+            return list;
+        }
+
+        /// <summary>지금 떠 있는 연기의 처음 자리 확인용 (테스트): 갓 나온 연기의 지도 자리.</summary>
+        public List<Vector2> FreshSmokeForTest()
+        {
+            var list = new List<Vector2>();
+            foreach (var p in _puffs) if (p.FadeIn > 0f) list.Add(p.Pos - p.Vel * p.Age);
+            return list;
         }
 
         /// <summary>터치 (테스트용): 이름으로 찾은 섬 위 오브젝트·주민의 터치 동작을 부른다. 없으면 false.</summary>

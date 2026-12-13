@@ -60,7 +60,7 @@ namespace CatMergeTown.Lobby
         {
             public RectTransform Rt;
             public string VillageId;   // null = 항상 보임 (나비)
-            public float Wander;       // 지도 너비 비율
+            public string NpcId;       // 주민 번호 (걷기 그림·산책길 찾기)
             public float Phase;
             public float HeightScale = 1f;
             public Image Img;
@@ -68,10 +68,12 @@ namespace CatMergeTown.Lobby
             public List<Sprite> WalkFrames; // 12-11 활기: 걷는 동안 쓰는 걷기 8장 (Art/Characters/Anim/Nxx/walk_Nxx_*). 없으면 Frames + 깡충
             public float Depth = 1f;    // 12-11 원근 배율 (마을 그림 아래쪽일수록 크다)
             public RectTransform Shadow; // 12-11 발밑 그림자 (주민 바로 뒤 형제)
-            public float BaseWander;     // 12-11 활기: 레이아웃이 정한 원래 거닐기 폭
-            public bool LifeDriven;      // 12-11 활기: 방문객처럼 길을 따라 걷는다 (위치는 LobbyScreenView.Life 가 정한다)
+            public bool LifeDriven;      // 12-11 활기: 방문객·산책하는 주민처럼 길을 따라 걷는다 (위치는 LobbyScreenView.Life 가 정한다)
             public bool Moving;
-            public float Face = 1f;
+            public float Face = -1f;     // 보는 쪽 (+1 오른쪽). 주민 원화·걷기 그림은 모두 왼쪽을 본다
+            public float Turn = -1f;     // 지금 그림이 돌아 있는 정도 (Face 로 부드럽게 간다)
+            public float WalkCycle;      // 걸은 거리 ÷ 걷기 한 바퀴 거리 (걷기 그림 번호)
+            public float DustTimer;
             public float JumpStart = -100f; // 12-11 터치: 폴짝 시작 시각 (_lifeTime)
         }
         private readonly List<Standee> _standees = new List<Standee>();
@@ -544,36 +546,48 @@ namespace CatMergeTown.Lobby
             TickLife(Time.unscaledDeltaTime); // 12-11 마을 활기
         }
 
-        /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 좌우로 천천히 거닐며 걷는 방향을 바라본다.</summary>
+        private const float TurnPerSec = 20f; // 좌우(2)를 도는 데 0.1초
+        private float _standeeTime;
+
+        /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 산책길(LobbyScreenView.Life)을 걸을 때는 가는 쪽을 보며 걷기 그림을 넘긴다.</summary>
         public void AnimateStandees(float t)
         {
             if (_mapContent == null || !IsShown) return;
             float mapW = _mapContent.sizeDelta.x;
+            float dt = Mathf.Max(0f, t - _standeeTime); // 돌아서는 빠르기도 받은 시간으로 (연속 캡처·테스트에서도 실제와 같게)
+            _standeeTime = t;
             foreach (var st in _standees)
             {
                 if (!st.Rt.gameObject.activeSelf) continue;
                 float h = st.Rt.sizeDelta.y;
-                bool walking = st.LifeDriven ? st.Moving : st.Wander > 0f;
-                float x = !st.LifeDriven && st.Wander > 0f ? Mathf.Sin(t * 0.35f + st.Phase) * st.Wander * mapW : 0f;
+                bool walking = st.LifeDriven && st.Moving;
+                if (walking && st.WalkFrames == null && st.NpcId != null)
+                {
+                    var loaded = FxFrames("walk_" + st.NpcId, 8); // 미리 불러오기가 끝난 뒤에 찾는다
+                    if (loaded != null) st.WalkFrames = new List<Sprite>(loaded);
+                }
                 bool walkAnim = walking && st.WalkFrames != null && st.WalkFrames.Count > 1;
                 float hop = walking && !walkAnim ? Mathf.Abs(Mathf.Sin(t * 5f + st.Phase)) * h * 0.035f : 0f; // 걸음
                 hop += JumpHeight(_lifeTime - st.JumpStart) * h; // 12-11 터치·복구 축하 폴짝
-                st.Rt.anchoredPosition = new Vector2(x, hop);
+                st.Rt.anchoredPosition = new Vector2(0f, hop);
                 var frames = walkAnim ? st.WalkFrames : st.Frames; // 걷기 그림이 몸을 올렸다 내린다
                 bool animated = frames != null && frames.Count > 1;
                 if (animated && st.Img != null)
                 {
-                    var frame = frames[FrameIndex(t, st.Phase, layout != null ? layout.residentFps : 10f, frames.Count)];
+                    int fi = walkAnim ? Mathf.FloorToInt(Mathf.Repeat(st.WalkCycle, 1f) * frames.Count) % frames.Count // 걸은 거리만큼 넘긴다
+                        : FrameIndex(t, st.Phase, layout != null ? layout.residentFps : 10f, frames.Count);
+                    var frame = frames[fi];
                     if (frame != null && st.Img.sprite != frame) st.Img.sprite = frame;
                 }
                 float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다
-                float face = st.LifeDriven ? st.Face : st.Wander > 0f && Mathf.Cos(t * 0.35f + st.Phase) < 0f ? -1f : 1f;
-                st.Rt.localScale = new Vector3(face * (2f - breathe), breathe, 1f);
+                st.Turn = Mathf.MoveTowards(st.Turn, st.Face, dt * TurnPerSec); // 종이 인형처럼 휙 돌아선다
+                float flip = Mathf.Abs(st.Turn) < 0.15f ? 0.15f * Mathf.Sign(st.Face) : st.Turn;
+                st.Rt.localScale = new Vector3(-flip * (2f - breathe), breathe, 1f); // 그림이 왼쪽을 보므로 오른쪽으로 갈 때 뒤집는다
                 if (st.Shadow != null)
                 {
                     if (st.Shadow.gameObject.activeSelf != st.Rt.gameObject.activeSelf) st.Shadow.gameObject.SetActive(st.Rt.gameObject.activeSelf);
                     if (st.LifeDriven && st.Shadow.anchorMin != st.Rt.anchorMin) { st.Shadow.anchorMin = st.Rt.anchorMin; st.Shadow.anchorMax = st.Rt.anchorMax; } // 걷는 방문객
-                    var sp = new Vector2(x, 0f);
+                    var sp = Vector2.zero;
                     if (st.Shadow.anchoredPosition != sp) st.Shadow.anchoredPosition = sp;
                     float k = 1f - hop / Mathf.Max(1f, h) * 4f; // 폴짝 뛰면 그림자가 살짝 작아진다
                     st.Shadow.localScale = new Vector3(k, k, 1f);
@@ -716,6 +730,7 @@ namespace CatMergeTown.Lobby
             {
                 if (img == null) continue;
                 var r = img.rectTransform;
+                if (o.taskId == PierTask) { items.Add((float.MaxValue, r, null)); continue; } // 부두는 밟고 걷는 바닥 → 맨 뒤 (사람이 널빤지 밑으로 들어가지 않게)
                 items.Add((r.anchorMin.y, r, null));
                 objRects.Add(Rect.MinMaxRect(r.anchorMin.x, r.anchorMin.y, r.anchorMax.x, r.anchorMax.y));
             }
@@ -732,6 +747,8 @@ namespace CatMergeTown.Lobby
                 }
                 items.Add((y, st.Rt, st.Shadow));
             }
+            foreach (var l in _lives) // 부두에 앉은 갈매기
+                if (l.SitGull != null) items.Add((l.SitGullAt.y, l.SitGull.rectTransform, null));
             items.Sort((p, q) => q.y.CompareTo(p.y)); // 위쪽(먼 곳) 먼저
             int i = 0;
             foreach (var it in items)
@@ -843,10 +860,11 @@ namespace CatMergeTown.Lobby
                 rt.pivot = new Vector2(0.5f, animated ? layout.residentFootFrac : 0f); // 발끝이 자리
                 var img = CmtImage.CreateIconImage(rt, animated ? r.frames[0] : r.sprite, new Color(0f, 0f, 0f, 0f)); // 섬 위 주민 그림
                 img.raycastTarget = true; // 12-11 터치하면 폴짝 + 한마디
-                var st = new Standee { Rt = rt, VillageId = r.villageId, Wander = r.wander, BaseWander = r.wander, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null };
+                var st = new Standee { Rt = rt, VillageId = r.villageId, NpcId = r.npcId, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null };
                 _standees.Add(st);
                 LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, ResidentLines));
             }
+            EnsureStrollers(); // 주민이 서야 산책을 시작한다
         }
 
         // 캔버스 크기가 정해진 뒤(첫 프레임)에도 맞도록 매 프레임 지도 위치를 다시 맞춘다.
@@ -1184,7 +1202,7 @@ namespace CatMergeTown.Lobby
             {
                 guide = AdUi.Rect("Guide", EnsureStandeeLayer(), layout.guideMapPosition, layout.guideMapPosition);
                 guide.pivot = new Vector2(0.5f, 0f); // 발 위치
-                _standees.Add(new Standee { Rt = guide, VillageId = null, Wander = 0f, Phase = 0.7f, HeightScale = 1f }); // 12-02: 마을 건물과 비율을 맞춰 주민과 같은 키
+                _standees.Add(new Standee { Rt = guide, VillageId = null, Phase = 0.7f, HeightScale = 1f }); // 12-02: 마을 건물과 비율을 맞춰 주민과 같은 키
             }
             else guide = AdUi.Rect("Guide", _root, new Vector2(0.02f, 0.02f), new Vector2(0.40f, 0.30f));
             bool guideAnimated = guideOnMap && layout.guideFrames != null && layout.guideFrames.Count > 0 && layout.guideFrames[0] != null;

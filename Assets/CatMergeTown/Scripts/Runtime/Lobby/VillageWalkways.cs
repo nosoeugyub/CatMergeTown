@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CatMergeTown.Lobby
+{
+    /// <summary>
+    /// 12-13 디테일 점검: 섬 홈 마을마다 주민이 걷는 길과 굴뚝 자리. 그림에서 잰 값이다 (눈대중 금지).
+    /// - 길: 마을 그림 비율(0~1, 왼쪽 아래 0,0)의 발 위치. 부서진 그림·고친 그림 둘 다에서 건물 위를 밟거나 건물에 묻히지 않는 땅만 쓴다.
+    ///   LobbyTests.VillageWalk 가 그림 픽셀로 확인한다 — 건물 그림·길을 바꾸면 그 테스트를 돌린다.
+    /// - 굴뚝: 과제 그림(고친 그림) 안 비율 자리와 구멍 너비. Tools/ArtSpec/open_chimneys_1213.py 의 CAPS 와 같은 자리.
+    /// </summary>
+    public static class VillageWalkways
+    {
+        public sealed class Village
+        {
+            /// <summary>주민별 산책길. 첫 점 = 서 있는 자리 (LobbyLayout 자리도 이걸로 맞춘다), 나머지를 오간다.</summary>
+            public Dictionary<string, Vector2[]> Residents = new Dictionary<string, Vector2[]>();
+            /// <summary>방문객이 배에서 내려 광장까지 가는 길 (첫 점 = 배에 가까운 부두 위).</summary>
+            public Vector2[] VisitorTrunk = new Vector2[0];
+            /// <summary>방문객이 구경하는 자리로 가는 길 (VisitorTrunk 의 from 번째 점에서 갈라진다).</summary>
+            public (int from, Vector2[] path)[] VisitorSpots = new (int, Vector2[])[0];
+            /// <summary>과제별 굴뚝: x, y = 그림 안 비율(왼쪽 아래 0,0), z = 구멍 너비 ÷ 그림 너비.</summary>
+            public Dictionary<string, Vector3[]> Chimneys = new Dictionary<string, Vector3[]>();
+        }
+
+        public const string GuideId = "GUIDE";
+
+        public static Village Get(string villageId) => villageId != null && All.TryGetValue(villageId, out var v) ? v : null;
+
+        private static Vector2 P(float x, float y) => new Vector2(x, y);
+
+        /// <summary>그림 픽셀(왼쪽 위 0,0)로 잰 굴뚝 윗면 → 그림 비율.</summary>
+        private static Vector3 Cap(float cx, float cy, float halfW, float w, float h) => new Vector3(cx / w, 1f - cy / h, halfW * 2f * 0.62f / w);
+
+        public static readonly Dictionary<string, Village> All = new Dictionary<string, Village>
+        {
+            ["V01"] = new Village
+            {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N01"] = new[] { P(0.625f, 0.612f), P(0.60f, 0.585f), P(0.57f, 0.58f) },   // 빵집 오른쪽 풀밭
+                    ["N02"] = new[] { P(0.745f, 0.238f), P(0.705f, 0.232f), P(0.765f, 0.238f) }, // 선장 집 아래 모래밭
+                    ["N03"] = new[] { P(0.585f, 0.45f), P(0.54f, 0.475f), P(0.62f, 0.437f) },   // 광장 오른쪽 (목공소 가는 길)
+                    ["N04"] = new[] { P(0.235f, 0.475f), P(0.265f, 0.495f), P(0.25f, 0.465f) }, // 회관 앞길
+                    [GuideId] = new[] { P(0.425f, 0.35f) },                                       // 분수 앞
+                },
+                VisitorTrunk = new[] { P(0.505f, 0.15f), P(0.465f, 0.18f), P(0.457f, 0.27f), P(0.46f, 0.335f) },
+                VisitorSpots = new[]
+                {
+                    (3, new[] { P(0.36f, 0.325f) }), (3, new[] { P(0.60f, 0.327f) }), (3, new[] { P(0.51f, 0.355f) }),
+                    (2, new[] { P(0.457f, 0.24f), P(0.30f, 0.235f) }),
+                },
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["roof"] = new[] { Cap(569, 119, 72, 1068, 644), Cap(196, 87, 31, 1068, 644), Cap(908, 74, 31, 1068, 644) },
+                    ["hall"] = new[] { Cap(350, 180, 42, 576, 613) },
+                    ["carp"] = new[] { Cap(274, 98, 43, 574, 558) },
+                    ["moka"] = new[] { Cap(255, 86, 37, 446, 463) },
+                    ["capt"] = new[] { Cap(273, 167, 39, 470, 565) },
+                },
+            },
+            ["V02"] = new Village
+            {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N05"] = new[] { P(0.27f, 0.465f), P(0.245f, 0.47f), P(0.295f, 0.42f) },  // 사과 가게 앞길
+                    ["N06"] = new[] { P(0.69f, 0.235f), P(0.64f, 0.30f), P(0.67f, 0.20f) },   // 바느질 가게 앞
+                    ["N07"] = new[] { P(0.27f, 0.165f), P(0.20f, 0.165f), P(0.31f, 0.165f) }, // 우체국 아래 모래길
+                    ["N08"] = new[] { P(0.465f, 0.21f), P(0.46f, 0.31f), P(0.53f, 0.355f) },  // 촌장 집 옆 → 광장
+                },
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["apple"] = new[] { Cap(153, 52, 22, 269, 280) },
+                    ["sew"] = new[] { Cap(166, 51, 22, 303, 276) },
+                    ["post"] = new[] { Cap(142, 69, 22, 258, 296) },
+                    ["chief"] = new[] { Cap(149, 103, 22, 264, 331) },
+                },
+            },
+        };
+    }
+}

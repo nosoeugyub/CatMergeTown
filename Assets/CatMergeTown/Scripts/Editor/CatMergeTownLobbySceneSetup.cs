@@ -131,6 +131,17 @@ namespace CatMergeTown.Editor
                         if (r != null && r.npcId == sp.id && r.villageId == villageId) r.mapPosition = pos;
                 }
             }
+            // 12-13: 서 있는 자리는 그림 픽셀로 확인한 산책길의 첫 점이 이긴다 (렌더가 준 자리는 건물·우물에 겹치는 곳이 있었다)
+            var way = VillageWalkways.Get(villageId);
+            if (way != null)
+                foreach (var kv in way.Residents)
+                {
+                    var pos = va.ArtToMap(kv.Value[0]);
+                    if (kv.Key == VillageWalkways.GuideId) { layout.guideMapPosition = pos; continue; }
+                    if (layout.residents == null) continue;
+                    foreach (var r in layout.residents)
+                        if (r != null && r.npcId == kv.Key && r.villageId == villageId) r.mapPosition = pos;
+                }
             return true;
         }
 

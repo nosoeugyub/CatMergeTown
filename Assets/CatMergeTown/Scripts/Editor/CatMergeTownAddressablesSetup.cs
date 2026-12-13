@@ -74,6 +74,11 @@ namespace CatMergeTown.Editor
             R("Items", "^item_", GroupItems, "item"),
             R("Items", "^gen_", GroupItems, "generator"),
             // 캐릭터
+            R("Characters/Anim/N01", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 주민 걷기 8장 (Tools/Art/walk_2d.py)
+            R("Characters/Anim/N02", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 주민 걷기 8장 (Tools/Art/walk_2d.py)
+            R("Characters/Anim/N03", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 주민 걷기 8장 (Tools/Art/walk_2d.py)
+            R("Characters/Anim/N04", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 주민 걷기 8장 (Tools/Art/walk_2d.py)
+            R("Characters/Anim/N09", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 주민 걷기 8장 (Tools/Art/walk_2d.py)
             R("Characters/Anim/N05", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-11 방문객 걷기 8장 (활기 연출이 미리 불러 쓴다, 하위 폴더는 폴더마다 규칙)
             R("Characters/Anim/N06", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"),
             R("Characters/Anim/N07", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"),

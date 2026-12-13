@@ -1,0 +1,183 @@
+"""
+섬 주민 걷기 8장 만들기 (12-13). 원화(Art/Characters/Nxx_이름_기본.png)에서 두 다리를 떼어 번갈아 내딛게 하고,
+몸은 걸음마다 오르내리며 팔·머리·꼬리를 같이 흔든다. 이미지 생성 없이 원화만 움직인다.
+
+- 원화는 모두 왼쪽을 본다 → 걷기도 왼쪽으로 걷는 그림이다. 오른쪽으로 갈 때는 게임에서 좌우로 뒤집는다.
+- 0·4번 장 = 다리가 가장 벌어진 순간(몸이 가장 낮다), 2·6번 장 = 다리가 교차하는 순간(몸이 가장 높다).
+- 다리 조각: hem(옷단 선) 아래, 정해진 x 범위. 옷단 위로는 다리 맨 윗줄 색을 늘려 넣어 몸이 올라가도 틈이 안 보인다.
+
+실행 (numpy·Pillow): python Tools/Art/walk_2d.py <out_dir> [N01 …] [--sheet]
+결과: <out_dir>/Nxx/walk_Nxx_00.png … 07 (512x512, 발끝 y=487)
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from animate_2d import SIZE, FOOT_Y, TAU, Handle, load_src, sample  # noqa: E402
+
+FRAMES = 8
+
+
+def sw(amp, phase=0.0):
+    """한 걸음 바퀴에 한 번 앞뒤로."""
+    return lambda t: {"angle": amp * math.cos(TAU * (t + phase))}
+
+
+# hem: 옷단 선 [(x, y)…], legs: (x 시작, x 끝, 회전 중심 x, 회전 중심 y) 왼쪽·오른쪽, stride: 발이 앞뒤로 가는 px, lift: 드는 높이, turn: 다리 회전(도)
+# parts: 몸에 붙어 흔들리는 부위 (Handle)
+WALK = {
+    "N01": dict(hem=[(150, 398), (185, 412), (250, 420), (320, 416), (350, 400)], legs=[(165, 250, 215, 395), (250, 350, 295, 395)], stride=20, lift=13, turn=5, bob=7, parts=[
+        Handle((176, 215), (168, 345), 18, 10, (182, 205), sw(-5)), Handle((334, 215), (340, 345), 20, 12, (328, 205), sw(5)),
+        Handle((255, 70), (255, 40), 50, 20, (255, 90), sw(4, 0.1))]),
+    "N02": dict(hem=[(160, 378), (340, 378)], legs=[(165, 239, 222, 372), (239, 293, 264, 372)], stride=12, lift=14, turn=13, bob=7, parts=[
+        Handle((235, 120), (240, 185), 62, 26, (240, 190), sw(5, 0.05)), Handle((322, 245), (352, 370), 34, 16, (318, 225), sw(9))]),
+    "N03": dict(hem=[(140, 388), (215, 382), (330, 386)], legs=[(130, 232, 205, 370), (232, 301, 268, 370)], stride=15, lift=13, turn=8, bob=7, parts=[
+        Handle((255, 130), (255, 175), 72, 26, (255, 195), sw(3)), Handle((330, 370), (365, 420), 40, 16, (320, 365), sw(8, 0.15)),
+        Handle((158, 235), (160, 290), 24, 14, (175, 215), sw(-8))]),
+    "N04": dict(hem=[(180, 388), (262, 396), (330, 380)], legs=[(182, 250, 222, 372), (266, 320, 285, 372)], stride=13, lift=10, turn=8, bob=5, parts=[
+        Handle((215, 110), (215, 160), 70, 26, (215, 175), sw(3)), Handle((170, 300), (145, 465), 24, 12, (165, 290), sw(7))]),
+    "N05": dict(hem=[(150, 408), (200, 428), (255, 434), (310, 430), (360, 410)], legs=[(170, 248, 225, 420), (248, 325, 290, 420)], stride=20, lift=12, turn=4, bob=6, parts=[
+        Handle((235, 120), (235, 175), 68, 26, (240, 190), sw(3)), Handle((215, 245), (162, 232), 30, 14, (225, 245), sw(-6)),
+        Handle((255, 380), (255, 430), 110, 30, (255, 280), sw(2))]),
+    "N06": dict(hem=[(170, 398), (215, 413), (255, 418), (290, 413), (335, 395)], legs=[(200, 250, 230, 405), (250, 305, 275, 405)], stride=14, lift=13, turn=9, bob=8, parts=[
+        Handle((255, 130), (255, 170), 50, 22, (255, 185), sw(3)), Handle((235, 50), (238, 105), 18, 10, (238, 110), sw(-7, 0.1)),
+        Handle((300, 50), (288, 105), 18, 10, (285, 110), sw(-7, 0.2)), Handle((250, 370), (250, 410), 80, 30, (250, 280), sw(3))]),
+    "N07": dict(hem=[(170, 372), (238, 366), (245, 388), (300, 392), (345, 372)], legs=[(165, 237, 215, 345), (237, 320, 272, 350)], stride=10, lift=13, turn=12, bob=9, parts=[
+        Handle((215, 120), (215, 170), 68, 26, (225, 190), sw(3)), Handle((165, 215), (115, 180), 46, 20, (180, 235), sw(8)),
+        Handle((350, 200), (385, 300), 60, 24, (330, 340), sw(7, 0.15)), Handle((300, 320), (310, 370), 45, 16, (280, 260), sw(-6))]),
+    "N08": dict(hem=[(205, 362), (270, 366), (340, 350)], legs=[(212, 268, 245, 345), (268, 318, 290, 345)], stride=9, lift=12, turn=10, bob=6, parts=[
+        Handle((262, 90), (262, 160), 55, 24, (265, 175), sw(3)), Handle((183, 230), (197, 470), 20, 10, (186, 215), sw(6)),
+        Handle((335, 320), (350, 335), 22, 10, (325, 315), sw(14, 0.2))]),
+    "N09": dict(hem=[(150, 405), (200, 416), (250, 419), (310, 412), (330, 400)], legs=[(160, 237, 212, 400), (237, 302, 278, 400)], stride=17, lift=13, turn=6, bob=7, parts=[
+        Handle((255, 100), (255, 160), 70, 26, (255, 180), sw(3)), Handle((345, 300), (360, 340), 40, 18, (330, 345), sw(10, 0.2)),
+        Handle((250, 360), (250, 410), 90, 30, (250, 270), sw(2.5))]),
+}
+
+
+def peel(src):
+    """흰 스티커 테두리를 벗긴다: 바깥(투명)에서 밝은 크림색으로만 이어진 픽셀 (외곽선에서 멈춘다). → (테두리 없는 그림, 테두리 색)."""
+    a = src[..., 3]
+    rgb = src[..., :3] / np.maximum(a, 1e-3)[..., None]
+    light = (rgb.min(-1) > 0.72) | (a < 0.6)
+    out = a < 0.05
+    for _ in range(16):
+        g = out.copy()
+        g[1:] |= out[:-1]; g[:-1] |= out[1:]; g[:, 1:] |= out[:, :-1]; g[:, :-1] |= out[:, 1:]
+        out = g & light | out
+    rim = out & (a > 0.95)
+    color = np.median(rgb[rim], axis=0) if rim.any() else np.array([1.0, 0.97, 0.91])
+    return np.where(out[..., None], 0, src), color
+
+
+def rim(im, color, width=9):
+    """움직인 그림 둘레에 흰 테두리를 새로 두른다."""
+    a = im[..., 3].copy()
+    solid = Image.fromarray(((a > 0.35) * 255).astype(np.uint8))
+    # 떨어져 나온 작은 부스러기는 버린다
+    core = np.asarray(solid.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(7))) > 0
+    im = np.where(core[..., None], im, 0)
+    m = Image.fromarray(((im[..., 3] > 0.35) * 255).astype(np.uint8)).resize((SIZE * 2, SIZE * 2), Image.BILINEAR)
+    m = m.filter(ImageFilter.GaussianBlur(width * 0.9)).point(lambda v: 255 if v > 14 else 0).resize((SIZE, SIZE), Image.LANCZOS)
+    ra = np.asarray(m, np.float32)[..., None] / 255.0
+    return over(im, np.concatenate([np.ones_like(im[..., :3]) * color * ra, ra], -1))
+
+
+def split(src, cfg):
+    """원화 → 몸(다리 뺌), 왼쪽 다리, 오른쪽 다리 (프리멀티플)."""
+    xs = np.arange(SIZE)
+    hem = np.interp(xs, [p[0] for p in cfg["hem"]], [p[1] for p in cfg["hem"]])
+    yy = np.arange(SIZE)[:, None]
+    below = yy > hem[None, :]
+    body = src.copy()
+    lo, hi = cfg["legs"][0][1], cfg["legs"][1][0]
+    body[below & (xs >= lo)[None, :] & (xs < hi)[None, :]] = 0  # 두 다리 사이
+    legs = []
+    for x0, x1, _, _ in cfg["legs"]:
+        m = below & (xs >= x0)[None, :] & (xs < x1)[None, :]
+        leg = np.where(m[..., None], src, 0)
+        body[m] = 0
+        # 옷단 위 26px 은 다리 맨 윗줄을 늘려 채운다 (몸 그림 뒤에 숨는다)
+        for x in range(x0, min(x1, SIZE)):
+            top = int(hem[x]) + 5
+            leg[max(0, top - 30):top + 8, x] = src[min(top + 8, SIZE - 1), x]
+        legs.append(leg)
+    return body, legs
+
+
+def over(a, b):
+    """b 위에 a."""
+    return a + b * (1 - a[..., 3:4])
+
+
+def leg_frame(leg, cfg, k, t):
+    _, _, cx, cy = cfg["legs"][k]
+    phi = TAU * (t + 0.5 * k)          # 0 = 앞(왼쪽)에 디딤, π = 뒤에서 뗀다
+    dx = -cfg["stride"] * math.cos(phi)
+    lift = cfg["lift"] * max(0.0, -math.sin(phi))
+    ang = math.radians(cfg["turn"] * math.cos(phi))   # 앞으로 뻗을 때 발이 왼쪽으로
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    ux, uy = xx - cx - dx * 0.45, yy - cy + lift
+    c, s = math.cos(-ang), math.sin(-ang)
+    x, y = c * ux - s * uy + cx, s * ux + c * uy + cy
+    # 발로 갈수록 stride 를 다 받는다 (다리 윗부분은 몸에 붙어 있다)
+    x = x - dx * 0.55 * np.clip((y - cy) / max(1.0, FOOT_Y - cy), 0, 1)
+    return sample(leg, x, y)
+
+
+def body_frame(body, cfg, t):
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    up = cfg["bob"] * (0.5 - 0.5 * math.cos(2 * TAU * t))   # 다리가 교차할 때 가장 높다
+    lean = math.radians(-1.5 + 1.2 * math.cos(TAU * t))     # 앞(왼쪽)으로 살짝 숙이고 좌우로 실룩
+    cx, cy = 250.0, 430.0
+    ux, uy = xx - cx, yy - cy + up
+    c, s = math.cos(-lean), math.sin(-lean)
+    x, y = c * ux - s * uy + cx, s * ux + c * uy + cy
+    for h in cfg["parts"]:
+        w = h.weight(x, y)
+        ix, iy = h.inverse(x, y, t)
+        x, y = x + w * (ix - x), y + w * (iy - y)
+    return sample(body, x, y)
+
+
+def frames(cid):
+    cfg = WALK[cid]
+    src, color = peel(load_src(cid))
+    body, legs = split(src, cfg)
+    out = []
+    for i in range(FRAMES):
+        t = i / FRAMES
+        im = over(body_frame(body, cfg, t), over(leg_frame(legs[1], cfg, 1, t), leg_frame(legs[0], cfg, 0, t)))
+        im = rim(im, color)
+        a = im[..., 3:4]
+        rgb = np.where(a > 1e-4, im[..., :3] / np.maximum(a, 1e-4), 0)
+        out.append(Image.fromarray((np.concatenate([rgb, a], -1).clip(0, 1) * 255).astype(np.uint8), "RGBA"))
+    return out
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    out = os.path.abspath(args[0]) if args else os.path.abspath("walk2d")
+    rows = []
+    for cid in args[1:] or list(WALK):
+        fs = frames(cid)
+        d = os.path.join(out, cid)
+        os.makedirs(d, exist_ok=True)
+        for i, im in enumerate(fs):
+            im.save(os.path.join(d, f"walk_{cid}_{i:02d}.png"), optimize=True)
+        rows.append(fs)
+        print("MADE", cid, flush=True)
+    if "--sheet" in sys.argv:
+        w = 300 if len(rows) < 6 else 230
+        sheet = Image.new("RGBA", (w * FRAMES, w * len(rows)), (120, 160, 100, 255))
+        for r, fs in enumerate(rows):
+            for c, im in enumerate(fs):
+                sheet.alpha_composite(im.resize((w, w), Image.LANCZOS), (c * w, r * w))
+        sheet.convert("RGB").save(os.path.join(out, "walk2d_sheet.jpg"), quality=88)
+
+
+if __name__ == "__main__":
+    main()

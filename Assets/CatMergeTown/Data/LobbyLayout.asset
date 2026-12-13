@@ -62,12 +62,12 @@ MonoBehaviour:
     mapPosition: {x: 0.7598, y: 0.7698}
   guideSprite: {fileID: 21300000, guid: 6c612f578ea30744e947b85aba214dcb, type: 3}
   guideName: "\uB098\uBE44"
-  guideMapPosition: {x: 0.49403894, y: 0.13978146}
+  guideMapPosition: {x: 0.54068875, y: 0.15160066}
   residents:
   - npcId: N01
     sprite: {fileID: 21300000, guid: d91f90b8ea1e8e7488ce70e8d86a1c29, type: 3}
     villageId: V01
-    mapPosition: {x: 0.5720225, y: 0.195035}
+    mapPosition: {x: 0.57119876, y: 0.19407843}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 977833d9807a36c46a2d442ddadb7e68, type: 3}
@@ -85,7 +85,7 @@ MonoBehaviour:
   - npcId: N02
     sprite: {fileID: 21300000, guid: 30a81f7c424adf4439486f1bc2971512, type: 3}
     villageId: V01
-    mapPosition: {x: 0.58858943, y: 0.13443121}
+    mapPosition: {x: 0.5895047, y: 0.13344222}
     wander: 0
     frames:
     - {fileID: 21300000, guid: ba892e424712dbd45b0484b599f4519a, type: 3}
@@ -103,7 +103,7 @@ MonoBehaviour:
   - npcId: N03
     sprite: {fileID: 21300000, guid: e1d3953fc2c80264a99a91e004526d05, type: 3}
     villageId: V01
-    mapPosition: {x: 0.5812213, y: 0.17702247}
+    mapPosition: {x: 0.56509674, y: 0.16781354}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 38cc5d479edeca84db35bd0171fb0167, type: 3}
@@ -121,7 +121,7 @@ MonoBehaviour:
   - npcId: N04
     sprite: {fileID: 21300000, guid: f993c9b9bfe2dc14eb78e80a7d754d5d, type: 3}
     villageId: V01
-    mapPosition: {x: 0.48674706, y: 0.17666578}
+    mapPosition: {x: 0.5117042, y: 0.17186677}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 0e9720537847c3640a47be36628dcec8, type: 3}
@@ -139,7 +139,7 @@ MonoBehaviour:
   - npcId: N05
     sprite: {fileID: 21300000, guid: 47e9ceb409003294bab3d47c5f6b7eb1, type: 3}
     villageId: V02
-    mapPosition: {x: 0.19205013, y: 0.21789834}
+    mapPosition: {x: 0.20608142, y: 0.21033782}
     wander: 0
     frames:
     - {fileID: 21300000, guid: b7923fd07f691a147a4c2f42f28e8b27, type: 3}
@@ -157,7 +157,7 @@ MonoBehaviour:
   - npcId: N06
     sprite: {fileID: 21300000, guid: f3caacbb0ca1a8948969db8296bee4b4, type: 3}
     villageId: V02
-    mapPosition: {x: 0.31054968, y: 0.1773875}
+    mapPosition: {x: 0.3051258, y: 0.17326064}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 215500450e9638d418d72b023d8a9a64, type: 3}
@@ -175,7 +175,7 @@ MonoBehaviour:
   - npcId: N07
     sprite: {fileID: 21300000, guid: ee043914eaa17b540aa2a096134acdba, type: 3}
     villageId: V02
-    mapPosition: {x: 0.19462055, y: 0.16940784}
+    mapPosition: {x: 0.20608142, y: 0.1619763}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 46647eaa99ac19149a9d1f730b81347a, type: 3}
@@ -193,7 +193,7 @@ MonoBehaviour:
   - npcId: N08
     sprite: {fileID: 21300000, guid: 235dbba98199e8242a9fdf30229703ae, type: 3}
     villageId: V02
-    mapPosition: {x: 0.2623009, y: 0.15752703}
+    mapPosition: {x: 0.2520663, y: 0.16923052}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 6d7698e438f47c74b9155b8dce1ccc4e, type: 3}
@@ -209,6 +209,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 9bc0dfa51f579d64f86fe99b3ee2b037, type: 3}
     - {fileID: 21300000, guid: 47b68dc7bd2b89e4da65b79b68dd29c5, type: 3}
   standeeHeight: 0.012179866
+  residentDisplayScale: 3
+  residentSizeFactor: 0.62
+  residentDepthScale: 0.3
   guideFrames:
   - {fileID: 21300000, guid: ae2e245ecb6c67c42a6fb14b0ca7c419, type: 3}
   - {fileID: 21300000, guid: 851a10d94de5078458bbba5ee6383357, type: 3}
@@ -587,7 +590,7 @@ MonoBehaviour:
     tasks:
     - taskId: apple
       title: "\uC0AC\uACFC \uD560\uBA48 \uC9D1 \uACE0\uCE58\uAE30"
-      cost: 25
+      cost: 38
       npcId: N05
       story: "\uC0B0\uC774 \uBB34\uB108\uC9C0\uB358 \uBC24, \uC0AC\uACFC \uD55C \uC54C
         \uC950\uACE0 \uB6F0\uCCD0\uB098\uC654\uB2E8\uB2E4. \uC7BC \uC1A5\uC740 \uC544\uC9C1
@@ -601,7 +604,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: well
       title: "\uAD11\uC7A5 \uC6B0\uBB3C \uACE0\uCE58\uAE30"
-      cost: 13
+      cost: 20
       npcId: N08
       story: "\uC774 \uC6B0\uBB3C\uBB3C\uB85C \uC628 \uB9C8\uC744\uC774 \uC0AC\uACFC\uB97C
         \uC53B\uC5C8\uC9C0. \uC9C0\uAE08\uC740 \uD759\uD0D5\uBB3C\uBFD0\uC774\uC57C."
@@ -615,7 +618,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: cart
       title: "\uC8FC\uC2A4 \uC218\uB808 \uC138\uC6B0\uAE30"
-      cost: 10
+      cost: 15
       npcId: N05
       story: "\uC7A5\uB0A0\uB9C8\uB2E4 \uB04C\uACE0 \uB098\uAC00\uB358 \uC8FC\uC2A4
         \uC218\uB808\uB780\uB2E4. \uBC14\uD034\uAC00 \uB2E4 \uBE60\uC84C\uC9C0 \uBB50\uB2C8."
@@ -628,7 +631,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: tree
       title: "\uADF8\uB124 \uB098\uBB34 \uC0B4\uB9AC\uAE30"
-      cost: 18
+      cost: 26
       npcId: GUIDE
       story: "\uB2E4\uB4E4 \uC774 \uB098\uBB34 \uADF8\uB124\uB97C \uD0C0\uACE0 \uC790\uB790\uB300.
         \uBFCC\uB9AC\uB294 \uC544\uC9C1 \uC0B4\uC544 \uC788\uC5B4!"
@@ -642,7 +645,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: post
       title: "\uC6B0\uCCB4\uAD6D \uACE0\uCE58\uAE30"
-      cost: 37
+      cost: 55
       npcId: N07
       story: "\uBABB \uBCF4\uB0B8 \uD3B8\uC9C0\uAC00 \uC800\uB807\uAC8C \uC313\uC600\uC5B4\uC694.
         \uAE30\uB2E4\uB9AC\uB294 \uBD84\uB4E4\uC774 \uC788\uC744 \uD150\uB370\u2026"
@@ -657,7 +660,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: sew
       title: "\uC7AC\uBD09\uC18C \uACE0\uCE58\uAE30"
-      cost: 31
+      cost: 46
       npcId: N06
       story: "\uBCBD\uC774 \uB72F\uACA8\uC11C \uCC9C\uC774 \uB2E4 \uC816\uC5C8\uC5B4.
         \uD560\uBA38\uB2C8\uAC00 \uC8FC\uC2E0 \uBCA0\uD2C0\uB9CC\uC740 \uC9C0\uCF30\uB294\uB370."
@@ -672,7 +675,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: scare
       title: "\uD5C8\uC218\uC544\uBE44 \uBC2D \uAC00\uAFB8\uAE30"
-      cost: 15
+      cost: 23
       npcId: N06
       story: "\uC800 \uD5C8\uC218\uC544\uBE44 \uC637, \uB0B4\uAC00 \uCC98\uC74C\uC73C\uB85C
         \uC9C0\uC740 \uC637\uC774\uC57C. \uC6C3\uC9C0 \uB9C8."
@@ -686,7 +689,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: rock
       title: "\uB9C9\uD78C \uAE38 \uC5F4\uAE30"
-      cost: 13
+      cost: 20
       npcId: N07
       story: "\uBC14\uC704\uAC00 \uAE38\uC744 \uB9C9\uC544\uC11C \uBE75\uC9D1 \uB9C8\uC744\uC5D0
         \uC18C\uC2DD\uB3C4 \uBABB \uC804\uD588\uC5B4\uC694."
@@ -700,7 +703,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: barn
       title: "\uD5DB\uAC04 \uB2E4\uC2DC \uC9D3\uAE30"
-      cost: 20
+      cost: 30
       npcId: N08
       story: "\uAC00\uC744 \uC0AC\uACFC\uB97C \uB458 \uACF3\uC774 \uC5C6\uC73C\uB2C8,
         \uAC70\uB46C\uB3C4 \uAC71\uC815\uC774\uB77C\uB124."
@@ -713,7 +716,7 @@ MonoBehaviour:
       unlockNext: 0
     - taskId: chief
       title: "\uC5B8\uB355 \uCD0C\uC7A5 \uC9D1 \uACE0\uCE58\uAE30"
-      cost: 40
+      cost: 60
       npcId: N08
       story: "\uC9D1\uCC44\uB9CC \uD55C \uBC14\uC704\uAC00 \uB5A8\uC5B4\uC84C\uC9C0.
         \uB2E4\uB4E4 \uBA3C\uC800 \uACE0\uCE58\uB77C\uACE0 \uBBF8\uB904 \uB480\uB2E4\uB124."

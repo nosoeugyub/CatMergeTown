@@ -155,6 +155,7 @@ namespace CatMergeTown.Editor
 
                 if (IsTutorialCapture) ShowTutorialPreview(); // 해상도마다 강조·딤 구멍을 다시 맞춘다
                 Written.Add(Capture(res));
+                if (IsLobbyCapture && _index == Resolutions.Length - 1) CaptureFilm(res);
                 _index++;
                 _settle = 0;
             }
@@ -198,7 +199,7 @@ namespace CatMergeTown.Editor
                 board.Bind(freshDb, BoardSetup.CreateStartBoard(freshDb));
             }
 
-            // 12-12: CMT_CAPTURE_VILLAGE=V02 면 그 마을 보드로 찍는다 (마을별 보드 배경 확인용)
+            // 12-12: CMT_CAPTURE_VILLAGE=V02 면 그 마을 보드로 찍는다 (마을이 바뀌어도 보드가 같은지 확인용)
             var boardVillage = Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE");
             if (!string.IsNullOrEmpty(boardVillage) && board.DataSource != null)
                 board.StartVillage(GameDatabase.Load(board.DataSource), boardVillage);
@@ -267,6 +268,14 @@ namespace CatMergeTown.Editor
                 CatMergeTown.Data.HomeProgress.MarkDone(string.IsNullOrEmpty(cv) ? "V01" : cv, id.Trim());
         }
 
+        /// <summary>12-13: 찍을 마을이 잠겨 있으면 주민·연기가 숨는다 → 그 마을까지 열린 것으로 본다 (메모리만 바꾸고 기기에 저장하지 않는다).</summary>
+        private static void OpenVillageForCapture(string villageId)
+        {
+            var progress = UnityEngine.Object.FindObjectOfType<CatMergeTown.Hud.BoardScreenController>(true)?.VillageProgress;
+            if (string.IsNullOrEmpty(villageId) || !(progress?.UnlockedVillageIds is List<string> open) || open.Contains(villageId)) return;
+            open.Add(villageId);
+        }
+
         private static void PrepareLobby()
         {
             HideAll<TitleScreenView>();
@@ -280,6 +289,7 @@ namespace CatMergeTown.Editor
             // 12-11: CMT_CAPTURE_DONE=roof,hall,boat… 면 그 과제를 고친 상태로 찍는다 (마을 활기 확인용, 메모리 기록이라 저장은 그대로)
             var doneEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_DONE");
             MarkCaptureDone();
+            OpenVillageForCapture(Environment.GetEnvironmentVariable("CMT_CAPTURE_VILLAGE"));
             lobby.ShowOnStart();
             // 섬 홈 튜토리얼은 로비와 같은 오브젝트에 붙어 있다 → 컴포넌트만 끄고 안내 층만 숨긴다 (오브젝트를 끄면 로비도 꺼진다)
             foreach (var t in UnityEngine.Object.FindObjectsOfType<IslandHomeTutorialView>(true))
@@ -382,6 +392,31 @@ namespace CatMergeTown.Editor
             UnityEngine.Object.Destroy(tex);
             Debug.Log($"[CatMergeTown] T-048 캡처: {path}");
             return path;
+        }
+
+        /// <summary>12-13: CMT_CAPTURE_FILM=120 이면 0.1초씩 흘리며 그만큼 이어 찍는다 → Logs/Film/####.png (걷기·연기는 멈춘 그림 한 장으로 확인할 수 없다).</summary>
+        private static void CaptureFilm(Vector2Int res)
+        {
+            if (!int.TryParse(Environment.GetEnvironmentVariable("CMT_CAPTURE_FILM"), out int count) || count <= 0) return;
+            var lobby = UnityEngine.Object.FindObjectOfType<LobbyScreenView>();
+            if (lobby == null) return;
+            const string dir = "Logs/Film";
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            var tex = new Texture2D(res.x, res.y, TextureFormat.RGB24, false);
+            var prev = RenderTexture.active;
+            for (int i = 0; i < count; i++)
+            {
+                lobby.TickLifeForTest(0.1f);
+                lobby.AnimateStandees(Time.unscaledTime + i * 0.1f);
+                Canvas.ForceUpdateCanvases();
+                _cam.Render();
+                RenderTexture.active = _rt;
+                tex.ReadPixels(new Rect(0, 0, res.x, res.y), 0, 0);
+                File.WriteAllBytes($"{dir}/{i:0000}.png", tex.EncodeToPNG());
+            }
+            RenderTexture.active = prev;
+            UnityEngine.Object.Destroy(tex);
         }
 
         private static void Stop()
