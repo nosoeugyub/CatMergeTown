@@ -101,6 +101,7 @@ namespace CatMergeTown.Lobby
                 map = EnsureBubbleLayer(map);
                 _builtFor = key;
                 foreach (var v in villages) BuildBubbles(map, v, Layout.GetHome(v));
+                SpreadBubbles(map);
             }
             RefreshBubbles();
         }
@@ -330,14 +331,15 @@ namespace CatMergeTown.Lobby
                 pillRt.anchoredPosition = new Vector2(left + CardBadge + 8f + pillW * 0.5f, rowY);
                 var bg = CmtImage.CreateSlicedImage(pillRt, Ui("ui_panel"), new Color(1f, 0.98f, 0.92f, 0.97f));
                 bg.raycastTarget = false;
-                var coin = AdUi.Rect("Coin", pillRt, new Vector2(0.04f, 0.1f), new Vector2(0.3f, 0.9f));
+                var coin = AdUi.Rect("Coin", pillRt, new Vector2(0.03f, 0.12f), new Vector2(0.26f, 0.88f));
                 CmtImage.CreateIconImage(coin, CatMergeTown.Hud.TopHudView.CoinSprite(), Color.clear).raycastTarget = false;
                 _coins.Add(coin);
-                var label = AdUi.Text(AdUi.Rect("Cost", pillRt, new Vector2(0.28f, 0.05f), new Vector2(0.98f, 0.95f)), "", 28, new Color(0.3f, 0.2f, 0.12f));
+                var label = AdUi.Text(AdUi.Rect("Cost", pillRt, new Vector2(0.28f, 0.08f), new Vector2(0.93f, 0.92f)), "", 28, new Color(0.3f, 0.2f, 0.12f)); // 12-14: 코인과 겹치지 않고 알약 오른쪽 끝 안쪽에서 끝난다
                 label.fontStyle = FontStyles.Bold;
                 label.raycastTarget = false;
                 label.enableWordWrapping = false;
                 CmtText.Fit(label, TextSlots.HomeCost); // 12-14: 뒤 마을은 "1234/2345" 처럼 길다
+                label.overflowMode = TextOverflowModes.Truncate; // 가장 작게 줄여도 넘치면 칸 안에서 자른다 (밖으로 삐져나가지 않게)
                 _titles.Add((card, cardW * 0.5f));
                 _taskVillage[t] = vid;
                 // 12-06: 고칠 수 있으면 카드 오른쪽 위 빨간 점 (rt 바로 아래 — RedDotName 으로 찾는다)
@@ -348,6 +350,61 @@ namespace CatMergeTown.Lobby
                 dot.gameObject.SetActive(false);
                 _bubbles.Add((rt, bg, label, t));
             }
+        }
+
+        /// <summary>12-14 성엽님: 가까운 과제 말풍선 카드가 서로 겹친다 → 지도 단위로 벌려 둔다 (마을 사이도).</summary>
+        private void SpreadBubbles(RectTransform map)
+        {
+            var size = map.rect.size;
+            if (size.x <= 0f || size.y <= 0f || _bubbles.Count < 2) return;
+            var rects = new List<Rect>();
+            foreach (var b in _bubbles)
+            {
+                var a = b.rt.anchorMin;
+                var sz = b.rt.sizeDelta;
+                rects.Add(new Rect(a.x * size.x - sz.x * 0.5f, a.y * size.y, sz.x, sz.y)); // pivot = 아래 가운데
+            }
+            var offs = Spread(rects, BubbleGap);
+            for (int i = 0; i < _bubbles.Count; i++) _bubbles[i].rt.anchoredPosition += offs[i];
+        }
+
+        /// <summary>말풍선 카드 사이 최소 간격 (지도 단위).</summary>
+        public const float BubbleGap = 14f;
+
+        /// <summary>
+        /// 겹치는 칸들을 서로 밀어 겹치지 않게 하는 이동량 (12-14). 덜 겹친 쪽(가로·세로)으로 반씩 민다.
+        /// 가로로 밀 때는 원래 왼쪽에 있던 칸이 계속 왼쪽, 세로는 아래 칸이 아래 (꼬리 순서가 뒤집히지 않게).
+        /// </summary>
+        public static Vector2[] Spread(IList<Rect> rects, float gap, int iterations = 60)
+        {
+            int n = rects.Count;
+            var off = new Vector2[n];
+            for (int it = 0; it < iterations; it++)
+            {
+                bool moved = false;
+                for (int i = 0; i < n; i++)
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        var a = rects[i]; a.position += off[i];
+                        var b = rects[j]; b.position += off[j];
+                        float ox = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) + gap;
+                        float oy = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) + gap;
+                        if (ox <= 0f || oy <= 0f) continue;
+                        moved = true;
+                        if (ox <= oy * 1.4f)
+                        {
+                            float d = (rects[i].center.x <= rects[j].center.x ? 1f : -1f) * (ox * 0.5f + 0.01f);
+                            off[i].x -= d; off[j].x += d;
+                        }
+                        else
+                        {
+                            float d = (rects[i].yMin <= rects[j].yMin ? 1f : -1f) * (oy * 0.5f + 0.01f);
+                            off[i].y -= d; off[j].y += d;
+                        }
+                    }
+                if (!moved) break;
+            }
+            return off;
         }
 
         /// <summary>말풍선 제목 뒤 단계 표시 " 1/3".</summary>
@@ -411,7 +468,7 @@ namespace CatMergeTown.Lobby
         public static readonly Color CanRepairPill = new Color(0.66f, 0.9f, 0.5f, 1f);
 
         // 12-11 아트 A09 말풍선 카드 치수 (캔버스 단위)
-        public const float CardHeight = 140f, CardLift = 28f, CardPad = 16f, CardBadge = 68f, CardRowWidth = 220f, CardMaxTitleWidth = 300f;
+        public const float CardHeight = 140f, CardLift = 28f, CardPad = 16f, CardBadge = 68f, CardRowWidth = 252f, CardMaxTitleWidth = 300f;
 
         /// <summary>복구 퀘스트 말풍선이 지금 눌리는가 (테스트·튜토리얼 확인용).</summary>
         public bool AnyQuestInteractable
