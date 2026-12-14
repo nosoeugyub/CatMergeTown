@@ -50,6 +50,9 @@ namespace CatMergeTown.Editor
             ("V05", "Restore/V05_iso", new Vector2(0.15706f, 0.40452f), 0.29874f), // 12-13 (village05_iso.py → join_village_map.py)
             ("V06", "Restore/V06_iso", new Vector2(0.42745f, 0.4205f), 0.26512f), // 12-13 (village06_iso.py → join_village_map.py)
             ("V07", "Restore/V07_iso", new Vector2(0.64838f, 0.40717f), 0.21901f), // 12-13 (village07_iso.py → join_village_map.py)
+            ("V08", "Restore/V08_iso", new Vector2(0.8184f, 0.40421f), 0.14793f), // 12-14 (village08_iso.py → join_village_map.py)
+            ("V09", "Restore/V09_iso", new Vector2(0.18251f, 0.54246f), 0.18635f), // 12-14 (village09_iso.py → join_village_map.py)
+            ("V10", "Restore/V10_iso", new Vector2(0.38807f, 0.54644f), 0.2094f), // 12-14 (village10_iso.py → join_village_map.py)
         };
 
         [Serializable] private sealed class IsoLayout { public int[] size; public float[] mapCenter; public float mapWidth; public float charWidthFrac; public IsoObject[] objects; public IsoResident[] residents; }

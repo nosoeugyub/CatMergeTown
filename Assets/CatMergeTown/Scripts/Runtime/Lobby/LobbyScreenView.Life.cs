@@ -25,8 +25,8 @@ namespace CatMergeTown.Lobby
     {
         public const string LifeLayerName = "VillageLife";
         public const string BoatTask = "boat", PierTask = "pier", GardenTask = "garden", FieldTask = "field";
-        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집, V05: 모래 창고·등대지기 오두막·소금 창고, V06: 등불 공방·대장간·광부 여관·촌장 집, V07: 치즈 공방·아이스크림 가게·촌장 집). 자리는 VillageWalkways.Chimneys.</summary>
-        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln", "sand", "hut", "salt", "workshop", "forge", "inn", "dairy", "parlor" };
+        /// <summary>굴뚝 연기가 나는 건물 과제 (V01: 빵집 지붕·회관·목공소·모카 집·선장 집, V02: 사과 가게·바느질 가게·우체국·촌장 집, V03: 씨앗 가게·꽃잎 공방·시장 집, V04: 찻잎 창고·도자기 가마·우체국·촌장 집, V05: 모래 창고·등대지기 오두막·소금 창고, V06: 등불 공방·대장간·광부 여관·촌장 집, V07: 치즈 공방·아이스크림 가게·촌장 집, V08: 로스팅 공방·초콜릿 가게·카페, V09: 꽃잎 오두막·꿀빵집·찻집, V10: 눈꽃 오두막·썰매 공방). 자리는 VillageWalkways.Chimneys.</summary>
+        public static readonly string[] ChimneyTasks = { "roof", "hall", "carp", "moka", "capt", "apple", "sew", "post", "chief", "seed", "press", "mayor", "tea", "kiln", "sand", "hut", "salt", "workshop", "forge", "inn", "dairy", "parlor", "roastery", "chocolatier", "cafe", "cottage", "bakery", "teahouse", "cabin" };
 
         /// <summary>복구 상태로 정한 마을 활기 (테스트 가능한 순수 계산).</summary>
         public struct LifeSpec

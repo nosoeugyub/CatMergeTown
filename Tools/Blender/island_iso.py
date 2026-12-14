@@ -37,6 +37,9 @@ import village04_iso as v4  # noqa: E402  (마을 4 안개 찻잎 마을)
 import village05_iso as v5  # noqa: E402  (마을 5 등대 언덕 마을)
 import village06_iso as v6  # noqa: E402  (마을 6 반짝 광산 마을)
 import village07_iso as v7  # noqa: E402  (마을 7 눈송이 목장 마을)
+import village08_iso as v8  # noqa: E402  (마을 8 달콤 숲 마을)
+import village09_iso as v9  # noqa: E402  (마을 9 윙윙 꿀벌 마을)
+import village10_iso as v10  # noqa: E402  (마을 10 소복 눈꽃 마을)
 
 ic, ib, v1 = vi.ic, vi.ib, vi.v1
 C = v1.C
@@ -556,7 +559,7 @@ SITES = {
 REGION_OF = {f"V{i:02d}": (i - 1) // 4 for i in range(1, 21)}
 RIVER_B = [-27.0, 0.0, 26.0, 51.0]  # 지역 경계 강 (평면 b, 물결 침)
 VR = 7.0  # 마을 반지름 (평면)
-V03_SITE = V04_SITE = V05_SITE = V06_SITE = V07_SITE = None  # 마을 3·4·5·6·7 자리 (rebuild 결과)
+V03_SITE = V04_SITE = V05_SITE = V06_SITE = V07_SITE = V08_SITE = V09_SITE = V10_SITE = None  # 마을 3~10 자리 (rebuild 결과)
 V01_JUNCTION = None  # V01 서쪽 출구 (평면)
 
 
@@ -1082,12 +1085,15 @@ def build_world():
     for name, col in PROTO.items():
         bpy.context.scene.collection.children.unlink(col)
     ic.soften_greenery(random.Random(11))
-    global V03_SITE, V04_SITE, V05_SITE, V06_SITE, V07_SITE
+    global V03_SITE, V04_SITE, V05_SITE, V06_SITE, V07_SITE, V08_SITE, V09_SITE, V10_SITE
     V03_SITE = v3.rebuild(sys.modules[__name__], SITES["V03"])
     V04_SITE = v4.rebuild(sys.modules[__name__], SITES["V04"])
     V05_SITE = v5.rebuild(sys.modules[__name__], SITES["V05"])
     V06_SITE = v6.rebuild(sys.modules[__name__], SITES["V06"])
     V07_SITE = v7.rebuild(sys.modules[__name__], SITES["V07"])
+    V08_SITE = v8.rebuild(sys.modules[__name__], SITES["V08"])
+    V09_SITE = v9.rebuild(sys.modules[__name__], SITES["V09"])
+    V10_SITE = v10.rebuild(sys.modules[__name__], SITES["V10"])
     ic.crayonize()
 
 
@@ -1199,7 +1205,7 @@ def render(path, transparent=False):
 
 def state_set(st):
     """일곱 마을의 복구 오브젝트를 모두 파손(0) 또는 복구(1) 상태로."""
-    return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS} | {f"OBJ3_{k}_{st}" for k in v3.OBJECTS} | {f"OBJ4_{k}_{st}" for k in v4.OBJECTS} | {f"OBJ5_{k}_{st}" for k in v5.OBJECTS} | {f"OBJ6_{k}_{st}" for k in v6.OBJECTS} | {f"OBJ7_{k}_{st}" for k in v7.OBJECTS}
+    return {f"OBJ_{k}_{st}" for k in vi.OBJECTS} | {f"OBJ2_{k}_{st}" for k in v2.OBJECTS} | {f"OBJ3_{k}_{st}" for k in v3.OBJECTS} | {f"OBJ4_{k}_{st}" for k in v4.OBJECTS} | {f"OBJ5_{k}_{st}" for k in v5.OBJECTS} | {f"OBJ6_{k}_{st}" for k in v6.OBJECTS} | {f"OBJ7_{k}_{st}" for k in v7.OBJECTS} | {f"OBJ8_{k}_{st}" for k in v8.OBJECTS} | {f"OBJ9_{k}_{st}" for k in v9.OBJECTS} | {f"OBJ10_{k}_{st}" for k in v10.OBJECTS}
 
 
 def nudged(rid, xy, nudge=None):
@@ -1317,23 +1323,33 @@ def main():
     print("V06", v06_res, v06_uv, v06_w, flush=True)
     v07_cam, v07_res, v07_uv, v07_w = crop_camera(map_cam, v7.camera_points(V07_SITE, P2V), "V07Cam", res_long=2048)
     print("V07", v07_res, v07_uv, v07_w, flush=True)
+    v08_cam, v08_res, v08_uv, v08_w = crop_camera(map_cam, v8.camera_points(V08_SITE, P2V), "V08Cam", res_long=2048)
+    print("V08", v08_res, v08_uv, v08_w, flush=True)
+    v09_cam, v09_res, v09_uv, v09_w = crop_camera(map_cam, v9.camera_points(V09_SITE, P2V), "V09Cam", res_long=2048)
+    print("V09", v09_res, v09_uv, v09_w, flush=True)
+    v10_cam, v10_res, v10_uv, v10_w = crop_camera(map_cam, v10.camera_points(V10_SITE, P2V), "V10Cam", res_long=2048)
+    print("V10", v10_res, v10_uv, v10_w, flush=True)
     new_villages = {"v03": (v3, V03_SITE, v03_cam, v03_res, v03_uv, v03_w, "OBJ3_"), "v04": (v4, V04_SITE, v04_cam, v04_res, v04_uv, v04_w, "OBJ4_"),
                     "v05": (v5, V05_SITE, v05_cam, v05_res, v05_uv, v05_w, "OBJ5_"),
                     "v06": (v6, V06_SITE, v06_cam, v06_res, v06_uv, v06_w, "OBJ6_"),
-                    "v07": (v7, V07_SITE, v07_cam, v07_res, v07_uv, v07_w, "OBJ7_")}
+                    "v07": (v7, V07_SITE, v07_cam, v07_res, v07_uv, v07_w, "OBJ7_"),
+                    "v08": (v8, V08_SITE, v08_cam, v08_res, v08_uv, v08_w, "OBJ8_"),
+                    "v09": (v9, V09_SITE, v09_cam, v09_res, v09_uv, v09_w, "OBJ9_"),
+                    "v10": (v10, V10_SITE, v10_cam, v10_res, v10_uv, v10_w, "OBJ10_")}
 
     def new_render(vid):
         m, site, cam, res, uv, w, prefix = new_villages[vid]
         render_village(os.path.join(OUT_DIR, vid.upper() + "_iso"), cam, res, uv, w, prefix, m.OBJECTS,
                        lambda k: m.quest_point(site, k, P2V), m.resident_points(site, P2V))
 
-    if MODE in ("v03prev", "v04prev", "v05prev", "v06prev", "v07prev"):
-        vid = MODE[:3]
-        cam, res = new_villages[vid][2:4]
-        for st in (0, 1):
-            show_only(state_set(st), False)
-            scene_setup(cam, res[0] * 3 // 4, res[1] * 3 // 4)
-            render(os.path.join(OUT_DIR, f"{vid}_prev_{st}.png"))
+    if MODE.endswith("prev") and all(MODE[i:i + 3] in new_villages for i in range(0, len(MODE) - 4, 3)):  # v08prev, v08v09prev 처럼 여러 마을
+        for i in range(0, len(MODE) - 4, 3):
+            vid = MODE[i:i + 3]
+            cam, res = new_villages[vid][2:4]
+            for st in (0, 1):
+                show_only(state_set(st), False)
+                scene_setup(cam, res[0] * 3 // 4, res[1] * 3 // 4)
+                render(os.path.join(OUT_DIR, f"{vid}_prev_{st}.png"))
         print("PREVIEW DONE", round(time.time() - t0, 1), flush=True)
         return
     if MODE in new_villages:
@@ -1392,13 +1408,16 @@ def main():
     new_render("v05")
     new_render("v06")
     new_render("v07")
+    new_render("v08")
+    new_render("v09")
+    new_render("v10")
 
     # 4) map.json: 마을 핀(광장 중심, V01·V02 는 확대 그림 중심) + V02 주민(문 앞)
     scene_setup(map_cam, 8192, 8192)
     pins = {}
     for vid, c in SITES.items():
         pins[vid] = uv_of(map_cam, P2V(*c, 0), (8192, 8192))
-    pins["V01"], pins["V02"], pins["V03"], pins["V04"], pins["V05"], pins["V06"], pins["V07"] = list(v01_uv), list(v02_uv), list(v03_uv), list(v04_uv), list(v05_uv), list(v06_uv), list(v07_uv)
+    pins["V01"], pins["V02"], pins["V03"], pins["V04"], pins["V05"], pins["V06"], pins["V07"], pins["V08"], pins["V09"], pins["V10"] = list(v01_uv), list(v02_uv), list(v03_uv), list(v04_uv), list(v05_uv), list(v06_uv), list(v07_uv), list(v08_uv), list(v09_uv), list(v10_uv)
     spots = {}
     for i, d in enumerate(v02.doors[:4]):
         spots[f"N0{5 + i}"] = uv_of(map_cam, P2V(*d), (8192, 8192))

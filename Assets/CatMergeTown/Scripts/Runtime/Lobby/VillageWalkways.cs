@@ -158,6 +158,33 @@ namespace CatMergeTown.Lobby
                     ["chief"] = new[] { Cap(234, 157, 24, 427, 488) },
                 },
             },
+            // 12-14 마을 8~10: 걷는 주민은 지피티 초상화가 온 뒤 넣는다 (아트요청_12-14_마을8~10.md). 굴뚝 = open_chimneys_1213.py CAPS 와 같은 자리
+            ["V08"] = new Village
+            {
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["roastery"] = new[] { Cap(352, 17, 33, 530, 486) },
+                    ["chocolatier"] = new[] { Cap(250, 92, 35, 472, 511) },
+                    ["cafe"] = new[] { Cap(254, 118, 36, 468, 527) },
+                },
+            },
+            ["V09"] = new Village
+            {
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["cottage"] = new[] { Cap(243, 9, 13, 342, 314) },
+                    ["bakery"] = new[] { Cap(207, 74, 25, 366, 406) },
+                    ["teahouse"] = new[] { Cap(263, 75, 25, 437, 415) },
+                },
+            },
+            ["V10"] = new Village
+            {
+                Chimneys = new Dictionary<string, Vector3[]>
+                {
+                    ["cabin"] = new[] { Cap(188, 68, 23, 342, 327) },
+                    ["workshop"] = new[] { Cap(341, 20, 20, 500, 376) },
+                },
+            },
         };
     }
 }
