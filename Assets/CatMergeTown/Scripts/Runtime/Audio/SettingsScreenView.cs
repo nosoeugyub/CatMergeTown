@@ -62,6 +62,7 @@ namespace CatMergeTown.Audio
         private TMP_Text _authNoticeLabel;
         private TMP_Text _authUserIdLabel;
         private RectTransform _authRow;
+        private RectTransform _box, _title;
         private AuthService _auth;
         private AuthService _authSubscribed;
         private readonly List<Button> _signInButtons = new List<Button>();
@@ -91,6 +92,9 @@ namespace CatMergeTown.Audio
                 if (_root != null) RebuildAuthButtons();
             }
         }
+
+        /// <summary>로그인 칸을 보일까: 로그인 기능이 켜졌거나, 로그인 서비스를 직접 넣었을 때(테스트).</summary>
+        public bool ShowsLogin => AuthService.LoginEnabled || _auth != null;
 
         public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
         public Button OpenButton { get; private set; }
@@ -137,7 +141,7 @@ namespace CatMergeTown.Audio
         {
             if (!IsOpen) return;
             _panel.gameObject.SetActive(false);
-            Auth?.ClearNotice();
+            if (ShowsLogin) Auth?.ClearNotice();
             Opened?.Invoke(false);
         }
 
@@ -175,10 +179,10 @@ namespace CatMergeTown.Audio
             var dim = CmtImage.CreateSolidImage(_panel, new Color(0f, 0f, 0f, 0.5f)); // 뒤 화면 터치 막기
             dim.raycastTarget = true;
             // T-056: 로그인 영역이 들어가 상자를 세로로 키웠다 (소리 · 로그인 상태·안내·버튼 · 닫기)
-            var box = AdUi.Rect("Box", _panel, new Vector2(0.10f, 0.28f), new Vector2(0.90f, 0.72f));
+            var box = _box = AdUi.Rect("Box", _panel, new Vector2(0.10f, 0.28f), new Vector2(0.90f, 0.72f));
             AdUi.Image(box, panelSprite, new Color(1f, 0.96f, 0.88f));
             var textColor = new Color(0.35f, 0.25f, 0.2f);
-            AdUi.Text(AdUi.Rect("Title", box, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.97f)),
+            AdUi.Text(_title = AdUi.Rect("Title", box, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.97f)),
                 titleLabel, 56, textColor);
             SoundButton = AdUi.Button("SoundButton", box, new Vector2(0.15f, 0.71f), new Vector2(0.85f, 0.83f), buttonSprite,
                 new Color(1f, 0.8f, 0.35f), soundOnLabel, 44, () => ToggleSound(), out _soundLabel);
@@ -205,12 +209,13 @@ namespace CatMergeTown.Audio
         /// <summary>로그인 서비스의 제공자 수만큼 로그인 버튼을 가로로 나눠 만든다.</summary>
         private void RebuildAuthButtons()
         {
+            ApplyLoginLayout();
             foreach (var b in _signInButtons)
                 if (b != null) DestroySafe(b.gameObject);
             _signInButtons.Clear();
             _signInKinds.Clear();
 
-            var auth = Auth;
+            var auth = ShowsLogin ? Auth : null;
             if (!ReferenceEquals(_authSubscribed, auth))
             {
                 if (_authSubscribed != null) _authSubscribed.Changed -= OnAuthChanged;
@@ -235,6 +240,26 @@ namespace CatMergeTown.Audio
                 }
             }
             RefreshAuth();
+        }
+
+        /// <summary>로그인을 숨기면 그 칸을 끄고 상자를 소리·닫기만 들어가게 줄인다.</summary>
+        private void ApplyLoginLayout()
+        {
+            bool login = ShowsLogin;
+            _authStatusLabel.gameObject.SetActive(login);
+            _authNoticeLabel.gameObject.SetActive(login);
+            _authUserIdLabel.gameObject.SetActive(login);
+            _authRow.gameObject.SetActive(login);
+            Place(_box, 0.10f, login ? 0.28f : 0.37f, 0.90f, login ? 0.72f : 0.63f);
+            Place(_title, 0.05f, login ? 0.86f : 0.76f, 0.95f, login ? 0.97f : 0.94f);
+            Place((RectTransform)SoundButton.transform, 0.15f, login ? 0.71f : 0.45f, 0.85f, login ? 0.83f : 0.66f);
+            Place((RectTransform)CloseButton.transform, 0.30f, login ? 0.06f : 0.12f, 0.70f, login ? 0.19f : 0.33f);
+        }
+
+        private static void Place(RectTransform r, float x0, float y0, float x1, float y1)
+        {
+            r.anchorMin = new Vector2(x0, y0);
+            r.anchorMax = new Vector2(x1, y1);
         }
 
         private static void DestroySafe(GameObject go)
@@ -272,6 +297,7 @@ namespace CatMergeTown.Audio
 
         private void RefreshAuth()
         {
+            if (!ShowsLogin) return;
             var auth = Auth;
             if (_authStatusLabel == null || auth == null) return;
             switch (auth.State)

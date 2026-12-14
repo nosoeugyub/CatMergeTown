@@ -376,6 +376,15 @@ namespace CatMergeTown.Editor
                     Snap("상점");
                     shop.Close();
                 }
+                var settings = Find<CatMergeTown.Audio.SettingsScreenView>();
+                if (settings != null)
+                {
+                    settings.Open();
+                    yield return null;
+                    Snap("설정");
+                    Check("TC-06", settings.ShowsLogin == CatMergeTown.Auth.AuthService.LoginEnabled, "설정 창 로그인 칸 = 로그인 기능 켜짐 여부");
+                    settings.Close();
+                }
             }
             ctl.Energy.Grant(Mathf.Max(0, had - ctl.Energy.Current)); // 시험하려고 비운 만큼 되돌린다
 
@@ -623,7 +632,9 @@ namespace CatMergeTown.Editor
             {
                 if (!card.Root.activeSelf || !card.DeliverButton.gameObject.activeInHierarchy || !card.DeliverButton.interactable) continue;
                 if (Find<TutorialGuideView>().IsOrderPanelBlocked) continue;
-                if (hasNew && progress.CompletedOrderNos.Contains(card.OrderNo)) continue; // 새 주문 재료를 아낀다
+                // 새 주문 재료를 아낀다 (12-14: 손님이 10명이면 같은 체인을 쓰는 다른 손님이 재료를 다 가져간다)
+                if (hasNew && card.OrderNo != preferred.OrderNo &&
+                    progress.GetOrder(card.OrderNo)?.Req.Any(r => preferred.Req.Any(q => q.Item.ChainId == r.Item.ChainId)) != false) continue;
                 if (!SnapOnce.Contains("납품가능")) { SnapOnce.Add("납품가능"); yield return Wait(0.5f); Snap("납품가능"); }
                 Click(card.DeliverButton.gameObject);
                 yield return Wait(0.5f);

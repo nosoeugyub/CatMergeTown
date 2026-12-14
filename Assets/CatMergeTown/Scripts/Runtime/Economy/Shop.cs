@@ -72,7 +72,10 @@ namespace CatMergeTown.Economy
         /// <summary>오늘은 다 샀다 (하루 1번 상품).</summary>
         public bool SoldOutToday(ShopProduct p) => p.Daily == DailyPurchase.EnergyChest && BoughtToday(p) > 0;
 
-        public string PriceLabelOf(ShopProduct p) => Offers != null && Offers.Owns(p) ? Offers.Price(p) : SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
+        /// <summary>현금 상품인데 아직 결제가 없다 (출시 설정 빌드, 실결제 연동 전).</summary>
+        public bool PaymentNotReady(ShopProduct p) => p != null && p.PriceType == ShopPrice.Money && !FakePayments;
+
+        public string PriceLabelOf(ShopProduct p) => PaymentNotReady(p) ? "준비 중" : Offers != null && Offers.Owns(p) ? Offers.Price(p) : SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
 
         public event Action<ShopProduct> Purchased;
 

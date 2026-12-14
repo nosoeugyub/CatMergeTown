@@ -43,6 +43,8 @@ namespace CatMergeTown.Tests
 
             shop.FakePayments = false;
             Assert.IsFalse(shop.TryBuy("dia_m"), "실결제 연동 전에는 가짜 결제를 끄면 살 수 없다");
+            foreach (var p in shop.Products)
+                Assert.AreEqual(p.PriceType == ShopPrice.Money, shop.PriceLabelOf(p) == "준비 중", p.Id + ": 출시판에서 현금 상품만 준비 중");
             Assert.AreEqual(20, Diamonds.Amount);
         }
 

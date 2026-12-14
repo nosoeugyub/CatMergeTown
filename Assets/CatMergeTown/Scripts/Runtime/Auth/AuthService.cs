@@ -15,6 +15,13 @@ namespace CatMergeTown.Auth
     {
         private static AuthService _current;
 
+        /// <summary>
+        /// 로그인을 유저에게 보일까 (12-14 성엽님: 첫 테스트판에서 숨김 — 로그인해도 저장에 쓰이지 않는다).
+        /// 끄면 설정 창의 로그인 칸과 앱 시작 자동 로그인이 빠진다. 서버 저장을 붙일 때 켠다.
+        /// 켜기 전에 개인정보 처리방침·스토어 데이터 보안 설문도 고친다 (Docs/스토어).
+        /// </summary>
+        public static bool LoginEnabled => false;
+
         /// <summary>앱 전체가 쓰는 로그인 서비스 (처음 쓸 때 현재 플랫폼 제공자로 만든다). 테스트는 새 인스턴스를 넣는다.</summary>
         public static AuthService Current
         {
@@ -168,6 +175,9 @@ namespace CatMergeTown.Auth
         private static void ResetStatics() => AuthService.Current = null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void AutoSignIn() => AuthService.Current.TryAutoSignIn();
+        private static void AutoSignIn()
+        {
+            if (AuthService.LoginEnabled) AuthService.Current.TryAutoSignIn();
+        }
     }
 }

@@ -269,6 +269,21 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(view.SignInButtonFor(AuthProviderKind.Google));
         }
 
+        [Test]
+        public void Settings_HidesLogin_UntilLoginIsEnabled()
+        {
+            Assert.IsFalse(AuthService.LoginEnabled, "서버 저장을 붙일 때 켠다 (개인정보 처리방침·스토어 설문도 같이)");
+            var view = NewSettings(null);
+            view.Open();
+            Assert.IsFalse(view.ShowsLogin);
+            Assert.AreEqual(0, view.SignInButtons.Count);
+            foreach (var label in view.GetComponentsInChildren<TMPro.TMP_Text>(false))
+                StringAssert.DoesNotContain("로그인", label.text);
+            Assert.IsTrue(view.SoundButton.gameObject.activeInHierarchy);
+            view.Close();
+            Assert.IsFalse(view.IsOpen);
+        }
+
         private SettingsScreenView NewSettings(AuthService auth)
         {
             var go = new GameObject("Settings", typeof(RectTransform));
