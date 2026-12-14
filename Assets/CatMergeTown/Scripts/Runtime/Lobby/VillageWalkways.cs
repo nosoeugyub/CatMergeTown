@@ -161,6 +161,13 @@ namespace CatMergeTown.Lobby
             // 12-14 마을 8~10: 걷는 주민은 지피티 초상화가 온 뒤 넣는다 (아트요청_12-14_마을8~10.md). 굴뚝 = open_chimneys_1213.py CAPS 와 같은 자리
             ["V08"] = new Village
             {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N58"] = new[] { P(0.3800f, 0.4250f), P(0.4050f, 0.4100f), P(0.4300f, 0.4150f) }, // 광장 서쪽
+                    ["N59"] = new[] { P(0.4300f, 0.3700f), P(0.4600f, 0.3600f), P(0.4850f, 0.3750f) }, // 광장 남쪽, 과일 가판 뒤
+                    ["N61"] = new[] { P(0.4400f, 0.4400f), P(0.4600f, 0.4350f), P(0.4750f, 0.4300f) }, // 호박 돌상 앞
+                    ["N62"] = new[] { P(0.3600f, 0.3950f), P(0.3850f, 0.3750f), P(0.4000f, 0.3600f) }, // 광장 남서쪽, 카페 옆
+                },
                 Chimneys = new Dictionary<string, Vector3[]>
                 {
                     ["roastery"] = new[] { Cap(352, 17, 33, 530, 486) },
@@ -170,6 +177,13 @@ namespace CatMergeTown.Lobby
             },
             ["V09"] = new Village
             {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N66"] = new[] { P(0.4300f, 0.4400f), P(0.4800f, 0.4200f), P(0.5300f, 0.4200f) }, // 꿀 광장 앞
+                    ["N67"] = new[] { P(0.2800f, 0.5300f), P(0.3100f, 0.5200f), P(0.3400f, 0.5050f) }, // 다리 위 길 → 광장
+                    ["N69"] = new[] { P(0.7700f, 0.4200f), P(0.8300f, 0.4100f), P(0.8900f, 0.4000f) }, // 양봉장 앞 동쪽 길
+                    ["N70"] = new[] { P(0.5200f, 0.5300f), P(0.5600f, 0.5600f), P(0.5800f, 0.6000f) }, // 광장 → 꽃밭 길
+                },
                 Chimneys = new Dictionary<string, Vector3[]>
                 {
                     ["cottage"] = new[] { Cap(243, 9, 13, 342, 314) },
@@ -179,6 +193,13 @@ namespace CatMergeTown.Lobby
             },
             ["V10"] = new Village
             {
+                Residents = new Dictionary<string, Vector2[]>
+                {
+                    ["N76"] = new[] { P(0.3800f, 0.3600f), P(0.4300f, 0.3400f), P(0.4800f, 0.3300f) }, // 눈 광장 남쪽
+                    ["N77"] = new[] { P(0.5900f, 0.5500f), P(0.6100f, 0.5550f), P(0.6300f, 0.5600f) }, // 전망대 가는 길
+                    ["N78"] = new[] { P(0.3000f, 0.4200f), P(0.3300f, 0.4100f), P(0.3550f, 0.4000f) }, // 통나무집 앞 → 광장
+                    ["N80"] = new[] { P(0.4900f, 0.3750f), P(0.5150f, 0.3700f), P(0.5350f, 0.3750f) }, // 트리 앞
+                },
                 Chimneys = new Dictionary<string, Vector3[]>
                 {
                     ["cabin"] = new[] { Cap(188, 68, 23, 342, 327) },

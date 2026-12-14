@@ -101,6 +101,18 @@ namespace CatMergeTown.Editor
             R("Characters/Anim/N51", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 7 주민 걷기
             R("Characters/Anim/N53", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 7 주민 걷기
             R("Characters/Anim/N56", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-13 마을 7 주민 걷기
+            R("Characters/Anim/N58", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 8 주민 걷기
+            R("Characters/Anim/N59", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 8 주민 걷기
+            R("Characters/Anim/N61", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 8 주민 걷기
+            R("Characters/Anim/N62", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 8 주민 걷기
+            R("Characters/Anim/N66", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 9 주민 걷기
+            R("Characters/Anim/N67", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 9 주민 걷기
+            R("Characters/Anim/N69", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 9 주민 걷기
+            R("Characters/Anim/N70", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 9 주민 걷기
+            R("Characters/Anim/N76", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 10 주민 걷기
+            R("Characters/Anim/N77", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 10 주민 걷기
+            R("Characters/Anim/N78", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 10 주민 걷기
+            R("Characters/Anim/N80", "^walk_N\\d+_\\d+$", GroupCommonUI, "ui", "fx"), // 12-14 마을 10 주민 걷기
             R("Characters", "^PC\\d+_", GroupCharacters, "character", "player"),
             R("Characters", "^N\\d+_", GroupCharacters, "character", "npc"),
             // 마을별 배경 (보드 배경·복구 장면)
