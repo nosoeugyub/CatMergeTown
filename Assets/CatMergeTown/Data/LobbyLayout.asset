@@ -589,7 +589,7 @@ MonoBehaviour:
   - npcId: N59
     sprite: {fileID: 21300000, guid: 6d018cf5585fde64ba7a760a874778e6, type: 3}
     villageId: V08
-    mapPosition: {x: 0.8080449, y: 0.3836542}
+    mapPosition: {x: 0.7947312, y: 0.38207301}
     wander: 0
     frames:
     - {fileID: 21300000, guid: da465e4787192da41a1883353a77ae1e, type: 3}
@@ -607,7 +607,7 @@ MonoBehaviour:
   - npcId: N61
     sprite: {fileID: 21300000, guid: 2dc4ab8259c55a844a8e038ccee7c23b, type: 3}
     villageId: V08
-    mapPosition: {x: 0.80952424, y: 0.39472273}
+    mapPosition: {x: 0.8213586, y: 0.42318457}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 9e062c76ba320a34483a93b943fe48d6, type: 3}
@@ -625,7 +625,7 @@ MonoBehaviour:
   - npcId: N62
     sprite: {fileID: 21300000, guid: 83b69d5bdd4c72f48913faaf6d73eca7, type: 3}
     villageId: V08
-    mapPosition: {x: 0.79768986, y: 0.38760725}
+    mapPosition: {x: 0.86129975, y: 0.39709455}
     wander: 0
     frames:
     - {fileID: 21300000, guid: 44126d8c683a5af41a9c2702ceff0a58, type: 3}
