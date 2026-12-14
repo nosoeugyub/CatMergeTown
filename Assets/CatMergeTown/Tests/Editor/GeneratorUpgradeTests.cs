@@ -146,6 +146,37 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void Popup_CompareActualSecondsAndMaxState()
+        {
+            var go = new GameObject("preview",typeof(RectTransform));
+            try
+            {
+                var popup = go.AddComponent<CatMergeTown.Hud.GeneratorUpgradePopup>();
+                Materials.Add(Piece,15);
+                Assert.IsTrue(_gen.TryUpgrade(WheatBasket));
+                Assert.IsTrue(_gen.TryUpgrade(WheatBasket));
+                popup.Open(_gen,WheatBasket);
+                var panel = go.transform.Find("GeneratorUpgradePopup/Panel");
+                string Label(string key) => panel.Find(key).GetComponent<TMPro.TMP_Text>().text;
+                Assert.AreEqual("14",Label("Before0"));
+                Assert.AreEqual("16",Label("After0"));
+                Assert.AreEqual("150초",Label("Before1"));
+                Assert.AreEqual("135초",Label("After1"));
+                Assert.AreEqual("10%",Label("After2"));
+                Assert.AreEqual(12, Materials.Count(Piece));
+                Assert.IsTrue(popup.Upgrade());
+                Assert.AreEqual("20%",Label("After2"));
+                Assert.AreEqual(8, Materials.Count(Piece));
+                Assert.IsTrue(popup.Upgrade());
+                Assert.IsFalse(panel.Find("Materials").gameObject.activeSelf);
+                Assert.IsTrue(panel.Find("Confirm").gameObject.activeSelf);
+                Assert.IsFalse(popup.UpgradeButton.interactable);
+                Assert.AreEqual(0, Materials.Count(Piece));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void Popup_ShowsPieces_AndUpgrades()
         {
             var go = new GameObject("popups", typeof(RectTransform));
@@ -155,13 +186,13 @@ namespace CatMergeTown.Tests
                 Materials.Add(Piece, 1);
                 popup.Open(_gen, WheatBasket);
                 Assert.IsTrue(popup.IsOpen);
-                Assert.AreEqual("생산기 조각 1 / 1", popup.PiecesText);
+                Assert.AreEqual("강화 조각 1 / 1", popup.PiecesText);
                 Assert.IsTrue(popup.UpgradeButton.interactable);
                 Assert.IsTrue(popup.Upgrade());
-                Assert.AreEqual("생산기 조각 0 / 2", popup.PiecesText);
+                Assert.AreEqual("강화 조각 0 / 2", popup.PiecesText);
                 Assert.IsFalse(popup.UpgradeButton.interactable);
                 Assert.IsFalse(popup.Upgrade());
-                Assert.AreEqual("생산기 조각이 모자라요", popup.Notice);
+                Assert.AreEqual("강화 조각이 모자라요", popup.Notice);
                 popup.Close();
                 Assert.IsFalse(popup.IsOpen);
             }

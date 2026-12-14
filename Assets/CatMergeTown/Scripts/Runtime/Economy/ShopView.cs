@@ -31,6 +31,23 @@ namespace CatMergeTown.Economy
         private readonly List<Button> _buyButtons = new List<Button>();
         private readonly List<TMP_Text> _priceTexts = new List<TMP_Text>();
         private int _builtCount;
+        private readonly List<ShopProduct> _rendered = new List<ShopProduct>();
+        private readonly List<TMP_Text> _names = new List<TMP_Text>();
+        private string _recommended;
+        private ShopProduct _pending;
+        private float _nextRefresh;
+        private bool Changed(IReadOnlyList<ShopProduct> rows)
+        {
+            if (rows.Count != _builtCount) return true;
+            for(int i=0;i<rows.Count;i++) if(rows[i]!=_rendered[i]) return true;
+            return false;
+        }
+        private void Update()
+        {
+            if(!IsOpen || Service?.Offers==null || Time.unscaledTime<_nextRefresh) return;
+            _nextRefresh=Time.unscaledTime+1f;
+            if(Changed(Service.VisibleProducts)) Open(); else Refresh();
+        }
         private TMP_Text _starterName;
         private static readonly Color StarterColor = new Color(1f, 0.86f, 0.55f);
 
@@ -41,14 +58,18 @@ namespace CatMergeTown.Economy
         public void Open()
         {
             if (Service == null) return;
-            if (_root != null && _builtCount != Service.VisibleProducts.Count) // 12-11 스타터 번들이 열리거나 끝나면 다시 만든다
+            _pending = null;
+            _recommended = Service.Offers?.Recommend();
+            if (_root != null && Changed(Service.VisibleProducts)) // 12-11 스타터 번들이 열리거나 끝나면 다시 만든다
             {
                 if (Application.isPlaying) Destroy(_root.gameObject); else DestroyImmediate(_root.gameObject);
                 _root = null;
+                _names.Clear(); _rendered.Clear();
                 _buyButtons.Clear();
                 _priceTexts.Clear();
             }
             Build();
+            foreach(var item in _rendered) Service.Offers?.Log("offer_view",item.Id,item.Id==_recommended ? "highlight" : "normal");
             _notice.text = Service.FakePayments ? "테스트 결제: 실제로 돈이 나가지 않아요" : "";
             Refresh();
             _root.gameObject.SetActive(true);
@@ -67,6 +88,18 @@ namespace CatMergeTown.Economy
             var products = Service?.VisibleProducts;
             if (products == null || index < 0 || index >= products.Count) return false;
             var p = products[index];
+            if (IsOpen && Changed(products)) { Open(); return false; }
+            Service.Offers?.Log("offer_click",p.Id);
+            if (Service.Offers != null && Service.Offers.Owns(p) && _pending != p && Service.CanBuy(p))
+            {
+                _pending=p;
+                _notice.text = p.Id=="season_30" ? "유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매" :
+                    p.Id=="skip_30" ? "에너지·생산기·방울·마을 보상 시청 생략 · 한 번 더 누르면 테스트 구매" :
+                    "한 번 더 누르면 테스트 구매합니다";
+                Refresh();
+                return false;
+            }
+            _pending=null;
             bool soldOut = Service.SoldOutToday(p);
             bool ok = Service.TryBuy(p);
             if (_notice != null)
@@ -83,7 +116,13 @@ namespace CatMergeTown.Economy
             for (int i = 0; i < _buyButtons.Count && i < products.Count; i++)
             {
                 _buyButtons[i].interactable = Service.CanBuy(products[i]);
-                _priceTexts[i].text = Service.PriceLabelOf(products[i]);
+                var p = products[i];
+                _priceTexts[i].text = _pending == p ? "구매 확인" : Service.PriceLabelOf(p);
+                if (Service.Offers != null && Service.Offers.Owns(p))
+                {
+                    _names[i].text = Service.Offers.Description(p);
+                    _names[i].color = _recommended==p.Id && Service.CanBuy(p) ? new Color32(24,113,55,255) : new Color32(88,49,28,255);
+                }
             }
             if (_starterName != null && Service.Starter != null) _starterName.text = Service.Starter.RowLabel();
         }
@@ -124,6 +163,17 @@ namespace CatMergeTown.Economy
                 else CmtImage.CreateSolidImage(row, RowColor);
                 var nameText = AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
                 if (ReferenceEquals(p, StarterBundle.Product)) { _starterName = nameText; var bg = row.GetComponent<UnityEngine.UI.Image>(); if (bg != null) bg.color = StarterColor; }
+                _rendered.Add(p);
+                _names.Add(nameText);
+                if (Service.Offers != null && Service.Offers.Owns(p))
+                {
+                    var artIcon = Resources.Load<Sprite>("CatMergeTown/BM/"+p.Id);
+                    CmtImage.CreateIconImage(AdUi.Rect("Icon",row,new Vector2(.015f,.05f),new Vector2(.12f,.95f)),artIcon,Color.clear).raycastTarget=false;
+                    nameText.rectTransform.anchorMin = new Vector2(.13f,0);
+                    nameText.fontStyle = FontStyles.Bold;
+                    nameText.fontSizeMin = 18;
+                    nameText.fontSizeMax = 29;
+                }
                 int index = i;
                 _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), buyArt, BuyColor,
                     Service.PriceLabelOf(p), 34, () => Buy(index), out var priceText));

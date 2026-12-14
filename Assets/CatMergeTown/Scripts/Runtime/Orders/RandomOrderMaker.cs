@@ -43,7 +43,7 @@ namespace CatMergeTown.Orders
         /// <param name="randomIndex">이 마을에서 몇 번째 랜덤 주문인가 (0부터) — 단계가 조금씩 오른다.</param>
         /// <param name="lastNpc">바로 앞에 열린 주문의 주민 (연속 금지).</param>
         /// <param name="busyNpcs">지금 주문이 열려 있는 주민.</param>
-        public OrderRow Make(int orderNo, int randomIndex, string lastNpc, ICollection<string> busyNpcs)
+        public OrderRow Make(int orderNo, int randomIndex, string lastNpc, ICollection<string> busyNpcs, IReadOnlyList<OrderRow> open = null)
         {
             var table = _db.NpcOrders;
             if (table == null) return null;
@@ -62,22 +62,46 @@ namespace CatMergeTown.Orders
             if (liked.Count == 0) liked = chains;
             string chain = liked[Random.Next(liked.Count)];
             int span = Math.Max(0, Math.Min(max - min, randomIndex / 2));
-            int tier = ClampTier(chain, min + Random.Next(span + 1));
+            // V01: 쉬운 주문을 사이에 두고 4단계와 5단계를 소개한다.
+            bool intro = VillageId == "V01" && min == 2 && max >= 4 && (chain == "A" || chain == "B");
+            int tier = ClampTier(chain, min + Random.Next((intro ? Math.Min(span, 1) : span) + 1));
+            if (intro && randomIndex >= 4 && (randomIndex - 4) % 3 == 0)
+            {
+                int high = 0;
+                bool hasFive = false;
+                if (open != null)
+                    foreach (var current in open)
+                    {
+                        if (current.Req.Any(r => r.Item.Tier >= 4)) high++;
+                        if (current.Req.Any(r => r.Item.Tier >= 5)) hasFive = true;
+                    }
+                // 전체 대기열의 고단계 주문을 최대 두 건으로 제한한다.
+                if (high < 2)
+                {
+                    int slot = (randomIndex - 4) / 3;
+                    bool both = chains.Contains("A") && chains.Contains("B");
+                    string preferred = (slot + slot / 4) % 2 == 0 ? "A" : "B";
+                    if (liked.Contains(preferred)) chain = preferred;
+                    tier = ClampTier(chain, max >= 5 && both && slot % 4 == 3 && !hasFive ? 5 : 4);
+                }
+            }
             int count = tier <= min + 1 && Random.Next(2) == 1 ? 2 : 1;
             var req = new List<ItemCount> { new ItemCount(new ItemRef(chain, tier), count) };
 
             var cfg = _db.Config;
             float twoLinePct = cfg != null ? cfg.randomOrderTwoLinePct : 35f;
             var others = chains.Where(c => c != chain).ToList();
-            if (randomIndex >= 2 && others.Count > 0 && Random.RollPercent(twoLinePct))
+            if (randomIndex >= 2 && others.Count > 0 && Random.RollPercent(twoLinePct) && (!intro || tier < 5))
             {
                 var otherLiked = others.Where(npc.Likes.Contains).ToList();
                 var pool = otherLiked.Count > 0 ? otherLiked : others;
                 string chain2 = pool[Random.Next(pool.Count)];
-                req.Add(new ItemCount(new ItemRef(chain2, ClampTier(chain2, min + Random.Next(2))), 1));
+                req.Add(new ItemCount(new ItemRef(chain2, ClampTier(chain2, intro && tier >= 4 ? 2 : min + Random.Next(2))), 1));
             }
 
             Reward(cfg, req, out int gold, out int energy);
+            // 고단계 단일 8/16탭, 혼합 10탭. 기본 에너지 환급에 1을 추가한다.
+            if (intro && tier >= 4) energy++;
             if (village != null) gold = village.ScaleGold(gold); // 뒤 마을일수록 골드가 커진다 (건물 비용도 같이)
 
             var order = new OrderRow

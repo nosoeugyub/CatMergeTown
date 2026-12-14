@@ -36,7 +36,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string tapGeneratorText = "밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.";
 
         [Tooltip("2단계 앞 (12-10 가십하버식): 밀 바구니 조각 2개를 겹쳐 조립 — 임시 문구")]
-        [TextArea(1, 3)] public string assembleText = "조각 2개를 겹쳐서 밀 바구니를 만들어요.";
+        [TextArea(1, 3)] public string assembleText = "부품 2개를 겹쳐서 밀 바구니를 만들어요.";
 
         [Tooltip("3단계: 밀 2개를 겹친다 — 임시 문구")]
         [TextArea(1, 3)] public string mergeText = "밀 2개를 겹쳐서 밀가루를 만들어요.";
@@ -86,6 +86,7 @@ namespace CatMergeTown.Tutorial
 
         [Tooltip("선택: 손가락 그림. 비우면 ▼ 표시")]
         public Sprite fingerSprite;
+        public Sprite boardFocusSprite;
 
         [Tooltip("선택: 안내 상자 그림 (T-039 ui_panel)")]
         public Sprite boxSprite;

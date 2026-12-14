@@ -218,7 +218,7 @@ namespace CatMergeTown.Extras
             bool canAd = ads != null && ads.CanWatch(AdType.BubbleUnlock);
             int left = ads != null && ads.Rewards != null ? ads.Rewards.GetRemaining(AdType.BubbleUnlock) : 0;
             _adButton.interactable = canAd;
-            _adLabel.text = $"광고 보기  (오늘 {left}번)";
+            _adLabel.text = $"{CatMergeTown.Economy.DevOffers.AdLabel}  (오늘 {left}번)";
             ((Image)_adButton.targetGraphic).color = canAd ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.7f, 0.7f);
         }
 

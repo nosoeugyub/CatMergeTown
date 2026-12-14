@@ -263,8 +263,9 @@ namespace CatMergeTown.Orders
             {
                 while (_open.Count < target)
                 {
-                    var busy = new HashSet<string>(OpenOrders.Select(o => o.NpcId));
-                    var made = RandomOrders.Make(NextRandomNo, RandomDelivered + _random.Count, LastNpcId, busy);
+                    var open = OpenOrders;
+                    var busy = new HashSet<string>(open.Select(o => o.NpcId));
+                    var made = RandomOrders.Make(NextRandomNo, RandomDelivered + _random.Count, LastNpcId, busy, open);
                     if (made == null) break;
                     NextRandomNo = made.OrderNo + 1;
                     _random.Add(made);

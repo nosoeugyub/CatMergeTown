@@ -216,6 +216,7 @@ namespace CatMergeTown.Ads
         // 상점(같은 오브젝트)이 같은 틀·버튼 그림을 쓴다 (12-12 A30)
         public Sprite PopupSprite => popupSprite;
         public Sprite PrimaryButtonSprite => primaryButtonSprite;
+        public Sprite DisabledButtonSprite => disabledButtonSprite;
         public Sprite SecondaryButtonSprite => secondaryButtonSprite;
 
         public GameObject EnergyShortagePopup => _shortage;
@@ -369,7 +370,7 @@ namespace CatMergeTown.Ads
                 _shortageRemaining.text = $"오늘 남은 광고 {remain}/{limit}" + (BoughtToday(DailyPurchase.GoldEnergy) + BoughtToday(DailyPurchase.DiamondEnergy) > 0 ? " · 충전 값은 내일 다시 싸져요" : "");
                 AdUi.SetEnabled(_shortageAd, hasRewards && Rewards.CanWatch(AdType.EnergyRefill) && energy != null,
                     primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
-                SetLabel(_shortageAd, hasRewards ? $"광고 보기 (+{Rewards.EnergyReward})" : "광고 보기");
+                SetLabel(_shortageAd, hasRewards ? $"{CatMergeTown.Economy.DevOffers.AdLabel} (+{Rewards.EnergyReward})" : "광고 보기");
                 bool canBuy = Gold != null && energy != null && Gold.Amount >= GoldRefillPrice;
                 AdUi.SetEnabled(_shortageGold, canBuy, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
                 SetLabel(_shortageGold, $"{CatMergeTown.Hud.CurrencyIcons.CoinAmount(GoldRefillPrice)} → +{goldRefillEnergy}");
@@ -380,7 +381,9 @@ namespace CatMergeTown.Ads
 
             if (_confirm.activeSelf)
             {
-                _confirmBody.text = ConfirmBody();
+                SetLabel(_confirmWatch, CatMergeTown.Economy.DevOffers.AdLabel);
+                _confirmTitle.text = CatMergeTown.Economy.DevOffers.AdLabel;
+                _confirmBody.text = ConfirmBody().Replace("광고를 끝까지 보면",CatMergeTown.Economy.DevOffers.Skip ? "광고 없이 바로" : "광고를 끝까지 보면");
                 int remain = hasRewards ? Rewards.GetRemaining(_confirmType) : 0;
                 _confirmRemaining.text = $"오늘 남은 횟수 {remain}/{limit}";
                 bool targetOk = _confirmType != AdType.CooldownReset ||

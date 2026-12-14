@@ -190,13 +190,15 @@ namespace CatMergeTown.Generators
         /// 쿨타임 길이(게임 초, 업그레이드 레벨 반영). 모르는 생산기면 0.
         /// 레벨 감소는 cap_cooldown_down(GameConfig, 기본 40%)을 넘지 않는다.
         /// </summary>
-        public double GetCooldownSec(string genId)
+        public double GetCooldownSec(string genId) => CooldownAtLevel(genId, GetLevel(genId));
+
+        public double CooldownAtLevel(string genId, int level)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0d;
             double baseSec = Math.Max(0, _db.GetCooldownSec(row));
             double sec = baseSec;
-            float levelPct = GeneratorLevels.CooldownDownPct(GetLevel(genId));
+            float levelPct = GeneratorLevels.CooldownDownPct(level);
             if (levelPct <= 0f) return sec;
             sec *= (100d - levelPct) / 100d;
             double floor = _db.Config != null ? baseSec * (100d - _db.Config.capCooldownDownPct) / 100d : 0d;
@@ -354,7 +356,12 @@ namespace CatMergeTown.Generators
         /// <summary>2단계가 나올 확률(%) = 업그레이드 레벨, cap_bonus_output(기본 50%)에서 자름.</summary>
         public float GetBonusOutputPct(string genId)
         {
-            float level = GeneratorLevels.BonusOutputPct(GetLevel(genId));
+            return BonusAtLevel(GetLevel(genId));
+        }
+
+        public float BonusAtLevel(int targetLevel)
+        {
+            float level = GeneratorLevels.BonusOutputPct(targetLevel);
             return _db.Config != null ? Math.Min(level, _db.Config.capBonusOutputPct) : level;
         }
 

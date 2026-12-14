@@ -241,6 +241,81 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void V01_HighOrders_RespectBudgetAvailabilityAndOpenQueue()
+        {
+            RepairAll("V01");
+            var maker = Maker("V01", 37);
+            maker.AvailableChains = () => new[] { "A", "B" };
+            var seen = new HashSet<string>();
+            var high = new List<OrderRow>();
+            for (int i = 0; i < 240; ++i)
+            {
+                var order = maker.Make(i + 100, i, null, null);
+                var first = order.Req[0].Item;
+                if (i < 4) Assert.Less(first.Tier, 4);
+                if (first.Tier < 4) continue;
+                seen.Add(first.ChainId + first.Tier);
+                if (high.Count < 2) high.Add(order);
+                int cost = RandomOrderMaker.TapsFor(order.Req);
+                Assert.LessOrEqual(cost, first.Tier == 5 ? 16 : 10);
+                if (first.Tier == 5) Assert.AreEqual(1, order.Req.Count);
+                RandomOrderMaker.Reward(_db.Config, order.Req, out _, out int baseEnergy);
+                Assert.AreEqual(baseEnergy + 1, order.Energy);
+            }
+            CollectionAssert.AreEquivalent(new[] { "A4", "A5", "B4", "B5" }, seen);
+            for (int i = 0; i < 30; i++)
+                Assert.Less(maker.Make(500+i, 13+i, null, null, high).Req[0].Item.Tier, 4);
+        }
+
+        [Test]
+        public void V01_CompareSixtyOrdersAcrossTwentySeeds()
+        {
+            RepairAll("V01");
+            var v = _db.GetVillage("V01");
+            int original = v.RandomTierMax;
+            try
+            {
+                foreach (int cap in new[] { 3, original })
+                {
+                    v.RandomTierMax = cap;
+                    int taps = 0, refund = 0, gold = 0, pairs = 0;
+                    var counts = new Dictionary<string,int>();
+                    var variants = new HashSet<string>();
+                    for (int seed = 1; seed <= 20; seed++)
+                    {
+                        var maker = Maker("V01", seed);
+                        var queue = new List<OrderRow>();
+                        string last = null;
+                        for (int i = 0; i < 60; i++)
+                        {
+                            if (queue.Count == 6) queue.RemoveAt(0);
+                            var o = maker.Make(100+i,i,last,queue.Select(x=>x.NpcId).ToList(),queue);
+                            Assert.IsNotNull(o);
+                            queue.Add(o);
+                            last = o.NpcId;
+                            Assert.LessOrEqual(queue.Count(x => x.Req[0].Item.Tier >= 4),2);
+                            Assert.LessOrEqual(queue.Count(x => x.Req[0].Item.Tier == 5),1);
+                            taps += RandomOrderMaker.TapsFor(o.Req);
+                            refund += o.Energy;
+                            gold += o.Gold;
+                            if (o.Req.Count > 1) pairs++;
+                            variants.Add(string.Join(";",o.Req.Select(x => x.Item.ChainId + x.Item.Tier + "x" + x.Count).OrderBy(x=>x)));
+                            string key = o.Req[0].Item.ChainId + o.Req[0].Item.Tier;
+                            counts.TryGetValue(key,out int n);
+                            counts[key] = n + 1;
+                        }
+                    }
+                    TestContext.WriteLine($"cap={cap} orders=1200 taps={taps} refund={refund} gold={gold} pairs={pairs} variants={variants.Count} " +
+                        string.Join(" ",counts.OrderBy(k=>k.Key).Select(k=>k.Key+"="+k.Value)));
+                    if (cap == 5)
+                        foreach (string key in new[] { "A4","A5","B4","B5" })
+                            Assert.IsTrue(counts.ContainsKey(key),key);
+                }
+            }
+            finally { v.RandomTierMax = original; }
+        }
+
+        [Test]
         public void Make_TiersRiseWithRandomCount()
         {
             RepairAll("V01");

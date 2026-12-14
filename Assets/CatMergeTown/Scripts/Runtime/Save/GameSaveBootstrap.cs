@@ -180,7 +180,11 @@ namespace CatMergeTown.Save
 
         private void SetupShop()
         {
+            Shop?.Offers?.Stop();
             Shop = new CatMergeTown.Economy.ShopService(Energy);
+            Shop.FakePayments = CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
+            if (Application.isPlaying && Shop.FakePayments)
+                Shop.Offers = CatMergeTown.Economy.DevOffers.Start(Energy, () => board != null ? board.VillageId : null);
             Shop.Daily = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards.Limits : null; // 팝업 충전과 같은 하루 횟수
             // 12-11 5-8 스타터 번들: 해금 마을(features.csv starter_bundle)에 처음 들어간 때부터 48시간
             Shop.Starter = new CatMergeTown.Economy.StarterBundle(Application.isPlaying
@@ -226,6 +230,7 @@ namespace CatMergeTown.Save
             {
                 UpgradePopup = adPopups.GetComponent<CatMergeTown.Hud.GeneratorUpgradePopup>();
                 if (UpgradePopup == null) UpgradePopup = adPopups.gameObject.AddComponent<CatMergeTown.Hud.GeneratorUpgradePopup>();
+                UpgradePopup.IconOf = id => board != null ? board.Database?.Icons?.GetGeneratorIcon(id) : null;
                 UpgradePopup.NameOf = id => board != null && board.Database != null ? board.Database.GetGenerator(id)?.Name : null;
             }
             _upgradeOverlay = board != null ? board.GetComponent<CatMergeTown.Hud.GeneratorStatusOverlay>() : null;
@@ -357,6 +362,7 @@ namespace CatMergeTown.Save
 
         private void OnDestroy()
         {
+            Shop?.Offers?.Stop();
             FlushNow();
             if (board != null) board.ModelBound -= OnBoardModelBound;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;

@@ -243,7 +243,7 @@ namespace CatMergeTown.Villages
             _remainingText.gameObject.SetActive(!claimed);
             if (!claimed)
             {
-                _doubleLabel.text = $"광고 보고 {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})";
+                _doubleLabel.text = $"{(CatMergeTown.Economy.DevOffers.Skip ? "바로" : "광고 보고")} {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})";
                 _remainingText.text = $"오늘 남은 횟수 {m.RemainingAds}/{m.DailyLimit}";
                 AdUi.SetEnabled(_doubleButton, m.CanWatchDouble, primaryButtonSprite, disabledButtonSprite, PrimaryFallback);
             }

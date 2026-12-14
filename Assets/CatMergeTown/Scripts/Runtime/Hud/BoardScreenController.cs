@@ -431,6 +431,7 @@ namespace CatMergeTown.Hud
         private void OnOrderCompleted(OrderCompletedEvent e)
         {
             SaveOrders();
+            CatMergeTown.Economy.DevOffers.Current?.Delivered(e.Order);
             GrantOrderChest(e);
             if (!e.HasUnlock) return;
             var service = _generators != null ? _generators.Service : null;

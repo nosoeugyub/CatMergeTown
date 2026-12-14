@@ -926,7 +926,7 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>생산기 조각 표시 글자 (12-10). 보드 칸에서는 퍼즐 배지로 보이고, 이름(인벤토리·팝업)에만 쓴다.</summary>
-        public const string FragmentLabel = "조각";
+        public const string FragmentLabel = "부품";
 
         public const string FragmentBadgeName = "FragmentBadge";
 

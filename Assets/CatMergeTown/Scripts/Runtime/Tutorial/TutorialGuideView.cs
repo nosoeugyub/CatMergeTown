@@ -42,6 +42,7 @@ namespace CatMergeTown.Tutorial
         private TMP_Text _speaker;
         private TMP_Text _text;
         private RectTransform _highlight;
+        private Image _boardFocus;
         private RectTransform _finger;
         private Image _tapImage;
         private TMP_Text _advanceMark;
@@ -244,7 +245,7 @@ namespace CatMergeTown.Tutorial
             ApplyTyping(tapStep);
 
             HighlightTarget = FindTarget(step);
-            PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx);
+            PlaceHighlight(HighlightTarget, step != TutorialStep.RestoreFx, step);
             PlaceDim();
             PlaceBox(step);
         }
@@ -268,7 +269,7 @@ namespace CatMergeTown.Tutorial
             _dimOn = step != TutorialStep.RestoreFx;
             ApplyTyping(tapStep);
             HighlightTarget = target;
-            PlaceHighlight(target, step != TutorialStep.RestoreFx);
+            PlaceHighlight(target, step != TutorialStep.RestoreFx, step);
             PlaceDim();
             PlaceBox(step);
         }
@@ -350,7 +351,7 @@ namespace CatMergeTown.Tutorial
             return best;
         }
 
-        private void PlaceHighlight(RectTransform target, bool showFinger)
+        private void PlaceHighlight(RectTransform target, bool showFinger, TutorialStep step)
         {
             bool on = target != null;
             _highlight.gameObject.SetActive(on);
@@ -364,12 +365,40 @@ namespace CatMergeTown.Tutorial
             float pulse = 1f + TutorialBoxLayout.HighlightPulse * Mathf.Sin(_time * 6f);
             Vector2 center = (min + max) * 0.5f;
             Vector2 size = (max - min) * pulse + TutorialBoxLayout.HighlightPadding;
+            bool cell = (step == TutorialStep.TapGenerator || step == TutorialStep.Merge) && _boardFocus != null;
+            if (_boardFocus != null)
+            {
+                _boardFocus.gameObject.SetActive(cell);
+                for (int i=0; i<4; ++i) _highlight.GetChild(i).gameObject.SetActive(!cell);
+            }
+            if (cell)
+            {
+                var board = controller != null ? controller.Board : null;
+                if (board != null && board.Model != null)
+                {
+                    float side = Mathf.Max(1,board.Layout.CellSize - BoardView.CellGap);
+                    Vector3 origin = _root.InverseTransformPoint(board.BoardRect.TransformPoint(Vector3.zero));
+                    float width = (_root.InverseTransformPoint(board.BoardRect.TransformPoint(Vector3.right * side))-origin).magnitude;
+                    size = Vector2.one * width;
+                }
+                else size = max - min;
+            }
             _highlight.anchorMin = _highlight.anchorMax = new Vector2(0.5f, 0.5f);
             _highlight.anchoredPosition = center - RootCenterOffset();
             _highlight.sizeDelta = size;
 
             float bob = TutorialBoxLayout.FingerBob * Mathf.Sin(_time * 5f);
             _finger.anchorMin = _finger.anchorMax = new Vector2(0.5f, 0.5f);
+            _finger.sizeDelta = cell ? size * .47f : TutorialBoxLayout.FingerSize;
+            _finger.localRotation = Quaternion.identity;
+            if (cell)
+            {
+                float offset = size.y*(.78f + .02f*Mathf.Sin(_time*6f));
+                bool below = center.y + offset + _finger.sizeDelta.y*.5f > _root.rect.yMax;
+                if (below) _finger.localRotation = Quaternion.Euler(0,0,180);
+                _finger.anchoredPosition = center + Vector2.up * (below ? -offset : offset) - RootCenterOffset();
+                return;
+            }
             _finger.anchoredPosition = new Vector2(center.x, max.y + TutorialBoxLayout.FingerGap + bob) - RootCenterOffset();
         }
 
@@ -509,6 +538,11 @@ namespace CatMergeTown.Tutorial
             Bar("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(t, 0f), s.highlightColor);
             Bar("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-t, 0f), Vector2.zero, s.highlightColor);
 
+            if (s.boardFocusSprite != null)
+            {
+                _boardFocus = CmtImage.CreateIconImage(AdUi.Stretch("BoardFocus",_highlight),s.boardFocusSprite,Color.white);
+                _boardFocus.raycastTarget = false;
+            }
             _finger = AdUi.Rect("Finger", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _finger.sizeDelta = TutorialBoxLayout.FingerSize;
             if (s.fingerSprite != null)

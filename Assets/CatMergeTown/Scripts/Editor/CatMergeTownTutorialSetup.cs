@@ -92,6 +92,10 @@ namespace CatMergeTown.Editor
                 reset = true;
             }
             if (reset || asset.boxSprite == null) asset.boxSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PanelSpritePath);
+            if (reset || asset.fingerSprite == null)
+                asset.fingerSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CatMergeTown/Art/UI/ui_tutorial_pointer.png");
+            if (reset || asset.boardFocusSprite == null)
+                asset.boardFocusSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CatMergeTown/Art/UI/ui_tutorial_focus.png");
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             return asset;

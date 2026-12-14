@@ -108,8 +108,15 @@ namespace CatMergeTown.Ads
                 return;
             }
 
-            bool shown = _ads.Show(type, result =>
+            var offers = DevOffers.Current;
+            bool skip = offers != null && offers.CanSkip(type);
+            bool finished = false;
+            void Finish(AdResult result)
             {
+                if (finished) return;
+                finished = true;
+                offers?.Log(skip ? "ad_skipped_by_pass" : result == AdResult.Completed ? "ad_completed" :
+                    result == AdResult.Closed ? "ad_cancelled" : "ad_failed",type.ToString());
                 if (result != AdResult.Completed)
                 {
                     done?.Invoke(AdWatchOutcome.Cancelled);
@@ -121,10 +128,22 @@ namespace CatMergeTown.Ads
                     return;
                 }
                 Limits.Record(type);
+                if (!skip) offers?.AdCompleted();
+                offers?.Log("reward_granted",type.ToString(),skip ? "skip" : "watch");
                 Rewarded?.Invoke(type);
                 done?.Invoke(AdWatchOutcome.Rewarded);
-            });
-            if (!shown) done?.Invoke(AdWatchOutcome.Busy);
+            }
+            if (skip) Finish(AdResult.Completed);
+            else
+            {
+                offers?.Log("ad_request",type.ToString());
+                if (!_ads.Show(type,Finish) && !finished)
+                {
+                    finished=true;
+                    offers?.Log("ad_failed",type.ToString());
+                    done?.Invoke(AdWatchOutcome.Busy);
+                }
+            }
         }
     }
 }

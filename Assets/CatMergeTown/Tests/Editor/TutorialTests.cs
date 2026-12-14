@@ -167,7 +167,7 @@ namespace CatMergeTown.Tests
 
             // 2-0. 12-10 가십하버식: 밀 바구니 조각 2개를 겹친다 — 조각 강조, 탭해도 생산 안 됨
             Assert.AreEqual(TutorialStep.TapGenerator, s.Step);
-            StringAssert.Contains("조각", s.Guide.ShownText);
+            StringAssert.Contains("부품", s.Guide.ShownText);
             var pieceTarget = s.Guide.HighlightTarget?.GetComponent<BoardPieceView>();
             Assert.IsNotNull(pieceTarget, "조각 강조");
             Assert.IsTrue(pieceTarget.Piece.IsFragment);

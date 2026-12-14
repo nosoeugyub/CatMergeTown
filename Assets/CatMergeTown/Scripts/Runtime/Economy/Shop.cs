@@ -72,11 +72,12 @@ namespace CatMergeTown.Economy
         /// <summary>오늘은 다 샀다 (하루 1번 상품).</summary>
         public bool SoldOutToday(ShopProduct p) => p.Daily == DailyPurchase.EnergyChest && BoughtToday(p) > 0;
 
-        public string PriceLabelOf(ShopProduct p) => SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
+        public string PriceLabelOf(ShopProduct p) => Offers != null && Offers.Owns(p) ? Offers.Price(p) : SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
 
         public event Action<ShopProduct> Purchased;
 
         /// <summary>스타터 번들 (12-11 5-8). 있으면 열려 있는 동안 상점 맨 위에 뜬다.</summary>
+        public DevOffers Offers { get; set; }
         public StarterBundle Starter { get; set; }
 
         /// <summary>지금 상점에 보이는 상품 (열린 스타터 번들 + 기본 상품).</summary>
@@ -84,8 +85,11 @@ namespace CatMergeTown.Economy
         {
             get
             {
-                if (Starter == null || !Starter.IsActive) return Products;
-                var list = new List<ShopProduct> { StarterBundle.Product };
+                bool starter = Starter != null && Starter.IsActive;
+                if (!starter && Offers == null) return Products;
+                var list = new List<ShopProduct>();
+                if (starter) list.Add(StarterBundle.Product);
+                if (Offers != null) list.AddRange(Offers.Visible());
                 list.AddRange(Products);
                 return list;
             }
@@ -100,6 +104,7 @@ namespace CatMergeTown.Economy
         public bool CanBuy(ShopProduct p)
         {
             if (p == null) return false;
+            if (Offers != null && Offers.Owns(p) && !Offers.CanBuy(p)) return false;
             if (p.GiveEnergy > 0 && Energy == null) return false;
             if (ReferenceEquals(p, StarterBundle.Product) && (Starter == null || !Starter.IsActive)) return false;
             if (SoldOutToday(p)) return false;
@@ -109,7 +114,8 @@ namespace CatMergeTown.Economy
         /// <summary>산다. 다이아 상품은 다이아를 쓰고, 현금 상품은 (가짜) 결제 뒤 지급한다.</summary>
         public bool TryBuy(ShopProduct p)
         {
-            if (!CanBuy(p)) return false;
+            if (!CanBuy(p)) { Offers?.Log("purchase_failed",p?.Id); return false; }
+            Offers?.Log("purchase_start",p.Id);
             if (p.PriceType == ShopPrice.Diamonds && !Diamonds.TrySpend(PriceOf(p))) return false;
             Grant(p);
             return true;
@@ -124,11 +130,17 @@ namespace CatMergeTown.Economy
         /// <summary>상품 지급 (실결제 성공 콜백에서도 부른다).</summary>
         public void Grant(ShopProduct p)
         {
+            if (Offers != null && Offers.Owns(p))
+            {
+                if (!Offers.CanBuy(p)) return;
+                Offers.Record(p);
+            }
             if (p.GiveDiamonds > 0) Diamonds.Add(p.GiveDiamonds);
             if (p.GiveEnergy > 0) Energy?.Grant(p.GiveEnergy);
             if (p.Daily.HasValue) Daily?.Invoke()?.RecordBought(p.Daily.Value);
             _bought[p.Id] = BoughtCount(p.Id) + 1;
             if (ReferenceEquals(p, StarterBundle.Product)) Starter?.MarkBought(); // 한 번만
+            Offers?.Log("purchase_success",p.Id,p.PriceType+" "+PriceOf(p));
             Purchased?.Invoke(p);
         }
 

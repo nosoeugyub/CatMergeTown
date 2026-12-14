@@ -28,7 +28,6 @@ namespace CatMergeTown.Hud
 
         private static readonly Color LevelChipColor = new Color(0.98f, 0.93f, 0.75f, 0.95f);
         private static readonly Color MaxLevelChipColor = new Color(1f, 0.8f, 0.25f, 0.95f);
-        private static readonly Color DotColor = new Color(0.9f, 0.2f, 0.2f);
 
         [SerializeField] private BoardScreenLayoutConfig layout;
 
@@ -54,6 +53,9 @@ namespace CatMergeTown.Hud
             public Button LevelChip;
             public TMP_Text LevelLabel;
             public Image UpgradeDot;
+            public RectTransform Hint;
+            public bool WasReady;
+            public int DisplayedLevel;
             public string GenId;
         }
 
@@ -140,22 +142,80 @@ namespace CatMergeTown.Hud
             if (badge.LockIcon != null) badge.LockIcon.gameObject.SetActive(status.IsLocked);
         }
 
-        /// <summary>4차: 레벨 칩 "Lv2" (최고 레벨은 금색), 조각으로 올릴 수 있으면 빨간 점. 잠긴 생산기는 숨긴다.</summary>
-        private static void ApplyLevel(Badge badge, GeneratorService service)
+        /// <summary>4차: 레벨 칩 "Lv2" (최고 레벨은 금색), 강화 가능하면 녹색 화살표. 잠긴 생산기는 숨긴다.</summary>
+        private const string SeenKey = "CatMergeTown.UpgradeHintSeen.v1";
+        private bool _seen;
+        private Badge _hint;
+        private float _until;
+        private CatMergeTown.Tutorial.TutorialGuideView _tutorial;
+        private GeneratorUpgradePopup _popup;
+
+        private void Start()
+        {
+            _seen = PlayerPrefs.GetInt(SeenKey,0) == 1;
+            _tutorial = FindObjectOfType<CatMergeTown.Tutorial.TutorialGuideView>(true);
+        }
+
+        private void ApplyLevel(Badge badge, GeneratorService service)
         {
             if (badge.LevelChip == null) return;
             bool show = service != null && service.Has(badge.GenId) && service.IsUnlocked(badge.GenId);
             badge.LevelChip.gameObject.SetActive(show);
-            if (!show) return;
+            if (!show)
+            {
+                if (_hint == badge) _hint = null;
+                badge.WasReady = false;
+                badge.Hint.gameObject.SetActive(false);
+                return;
+            }
             int level = service.GetLevel(badge.GenId);
-            bool round = CatMergeTown.Board.BoardBadgeIcons.Blank() != null && ((Image)badge.LevelChip.targetGraphic).sprite != null;
-            badge.LevelLabel.text = round ? level.ToString() : $"Lv{level}"; // 12-11 아트 A20: 원 배지 안 숫자
-            ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor : round ? Color.white : LevelChipColor;
-            badge.UpgradeDot.gameObject.SetActive(service.CanUpgrade(badge.GenId));
+            bool ready = service.CanUpgrade(badge.GenId);
+            if (ready && !_seen && PlayerPrefs.HasKey("CMT.FirstUpgrade.v1")) _seen = true;
+            if (level != badge.DisplayedLevel)
+            {
+                badge.DisplayedLevel = level;
+                badge.LevelLabel.text = GeneratorLevels.IsMax(level) ? "MAX" : $"Lv.{level}";
+            }
+            ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor :
+                ready ? new Color32(161,255,159,255) : Color.white;
+            badge.UpgradeDot.gameObject.SetActive(ready);
+            if (ready) badge.UpgradeDot.rectTransform.localScale = Vector3.one * (1f + .085f*Mathf.Sin(Time.unscaledTime*5f));
+            if (_hint != null && (_hint.Root == null || Time.unscaledTime >= _until))
+                _hint = null;
+            bool blocked = (_tutorial != null && _tutorial.Flow != null && _tutorial.Flow.IsActive)
+                || (_popup != null && _popup.IsOpen);
+            if (!ready || blocked)
+            {
+                if (_hint == badge) _hint = null;
+                if (!ready) badge.WasReady = false;
+            }
+            else if (!badge.WasReady && _hint == null && Application.isPlaying)
+            {
+                badge.WasReady = true;
+                _hint = badge;
+                _until = Time.unscaledTime + (_seen ? 3f : 6f);
+                var hintLabel = badge.Hint.GetComponentInChildren<TMP_Text>(true);
+                hintLabel.text = _seen ? "강화 가능!" : "Lv 버튼으로 강화해요";
+                bool right = _view.BoardRect.InverseTransformPoint(badge.Root.position).x > _view.BoardRect.rect.center.x;
+                badge.Hint.pivot = new Vector2(right ? 1f : 0f,0f);
+                badge.Hint.anchoredPosition = new Vector2(right ? 18f : -84f,3f);
+            }
+            badge.Hint.gameObject.SetActive(_hint == badge);
         }
 
         /// <summary>레벨 칩 누름 (버튼과 같은 동작, 테스트용 공개).</summary>
-        public void ClickLevelChip(string genId) => LevelChipClicked?.Invoke(genId);
+        public void ClickLevelChip(string genId)
+        {
+            if (Application.isPlaying && Service != null && Service.CanUpgrade(genId) && !_seen && PlayerPrefs.HasKey("CMT.FirstUpgrade.v1"))
+            {
+                _seen = true;
+                PlayerPrefs.SetInt(SeenKey,1);
+            }
+            if (_hint != null && _hint.Hint != null) _hint.Hint.gameObject.SetActive(false);
+            _hint = null;
+            LevelChipClicked?.Invoke(genId);
+            if (_popup == null) _popup = FindObjectOfType<GeneratorUpgradePopup>(true);
+        }
 
         private Badge CreateBadge(RectTransform piece)
         {
@@ -190,8 +250,8 @@ namespace CatMergeTown.Hud
             var blank = CatMergeTown.Board.BoardBadgeIcons.Blank();
             // 12-11 아트 A20: "Lv1" 맨 글자 칩 → 크림 원 배지 + 숫자 (없으면 예전 단색 칩)
             var chip = blank != null
-                ? AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.68f, 0.68f), new Vector2(1.02f, 1.02f))
-                : AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.56f, 0.74f), new Vector2(1f, 1f));
+                ? AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.51f, 0.51f), Vector2.one)
+                : AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.51f, 0.61f), new Vector2(1f, 1f));
             chip.SetAsLastSibling();
             Image chipBg;
             if (blank != null) chipBg = CmtImage.CreateIconImage(chip, blank, Color.white); // Simple + Preserve
@@ -199,12 +259,22 @@ namespace CatMergeTown.Hud
             badge.LevelChip = chip.gameObject.AddComponent<Button>();
             badge.LevelChip.targetGraphic = chipBg;
             badge.LevelChip.onClick.AddListener(() => ClickLevelChip(badge.GenId));
-            badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), blank != null ? "1" : "Lv1", blank != null ? 30 : 24, new Color(0.3f, 0.17f, 0.08f));
+            badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), blank != null ? "1" : "Lv1", 19, new Color(0.3f, 0.17f, 0.08f));
             badge.LevelLabel.fontStyle = FontStyles.Bold;
             badge.LevelLabel.raycastTarget = false;
-            var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(0.82f, 0.62f), new Vector2(1.05f, 1.08f));
-            badge.UpgradeDot = CmtImage.CreateIconImage(dot, CatMergeTown.Lobby.HomeRestoreHint.BadgeCircle(), DotColor); // 12-11 아트 A11: 흰 테두리 빨간 원 (섬 홈 알림과 같은 그림)
+            var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(-.31f,.49f), new Vector2(.21f,1.01f));
+            badge.UpgradeDot = CmtImage.CreateIconImage(dot, CatMergeTown.Lobby.HomeRestoreHint.BadgeCircle(), new Color32(45,165,70,255)); // 12-11 아트 A11: 흰 테두리 빨간 원 (섬 홈 알림과 같은 그림)
             badge.UpgradeDot.raycastTarget = false;
+            var up = AdUi.Text(AdUi.Stretch("Up",dot), "↑", 22, Color.white);
+            up.fontStyle = FontStyles.Bold;
+            up.raycastTarget = false;
+            badge.Hint = AdUi.Rect("UpgradeHint",chip,new Vector2(.5f,1f),new Vector2(.5f,1f));
+            badge.Hint.sizeDelta = new Vector2(242f,49f);
+            CmtImage.CreateSolidImage(badge.Hint,new Color32(43,103,56,248)).raycastTarget = false;
+            var help = AdUi.Text(AdUi.Stretch("HintText",badge.Hint),"",23,Color.white);
+            help.raycastTarget = false;
+            help.fontStyle = FontStyles.Bold;
+            badge.Hint.gameObject.SetActive(false);
             dot.gameObject.SetActive(false);
             chip.gameObject.SetActive(false);
             return badge;
