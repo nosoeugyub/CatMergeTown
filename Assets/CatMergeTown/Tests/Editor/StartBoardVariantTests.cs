@@ -21,7 +21,7 @@ namespace CatMergeTown.Tests
     /// </summary>
     public class StartBoardVariantTests
     {
-        private static readonly string[] Drafts = { "V07", "V08", "V09", "V10" };
+        private static readonly string[] Drafts = { }; // 12-14 마을 8~10 도 실제 표로 옮김 (초안 없음)
         private const int Seeds = 3;
         private GameConfig _config;
         private TimeScaleConfig _time;
@@ -362,7 +362,7 @@ namespace CatMergeTown.Tests
             var md = new System.Text.StringBuilder();
             md.AppendLine("# 가십하버식 시작 보드 실험 2차 (12-10, 주문 재료가 아닌 아이템)");
             md.AppendLine();
-            md.AppendLine($"데이터 표는 그대로, 봇이 첫 마을에 들어갈 때 시작 보드만 바꿔 끼웠다. 광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균, 끝까지 앉아 기다림(접속 세션 없음). 실제 표 + Drafts V03~V10.");
+            md.AppendLine($"데이터 표는 그대로, 봇이 첫 마을에 들어갈 때 시작 보드만 바꿔 끼웠다. 광고 없음, 생산기 업그레이드 있음, 시드 {Seeds}개 평균, 끝까지 앉아 기다림(접속 세션 없음). 실제 표 (마을 1~10, 12-14).");
             md.AppendLine();
             md.AppendLine("| 판 | 설명 | 시작 빈칸 | 시작 잠긴 칸 | 숨긴 아이템 |");
             md.AppendLine("|---|---|---|---|---|");

@@ -69,3 +69,33 @@ V07,pasture,눈 덮인 목초지,1190,dairy,,N57,,,
 V07,windmill,작은 풍차,940,fence,,,,,
 V07,sled,썰매 창고,1530,pasture,,,,,
 V07,chief,목장 촌장 집,3090,parlor;sled;windmill,unlock,,,,목장 촌장 집 = 가장 비싼 건물 (곡선 표 V07 해금 70) → 다음 마을 해금
+V08,grove,카카오 숲,1410,,,,cacao_basket,,카카오 숲 = 카카오 바구니 (마을 8 생산기는 마을 8 건물을 고쳐야 보드에 생긴다)
+V08,path,숲속 오솔길,1180,grove,,N62,,,
+V08,stall,열매 가판,930,grove,,N63,,,
+V08,chocolatier,쇼콜라 공방,1900,path;stall,chest,N59,,,쇼콜라 공방 = 스페셜 건물(나무 상자) (중반·선행 2개) + 쇼콜라티에 N59 이사
+V08,roastery,콩 볶는 집,1410,path,,N64,,,
+V08,cafe,핫초코 카페,1900,roastery;treehouse,chest,N60,,,핫초코 카페 = 스페셜 건물(나무 상자) (후반·선행 2개) + 카페 주인 N60 이사
+V08,treehouse,나무 위 집,1310,chocolatier,,N65,,,
+V08,swing,덩굴 그네,1180,roastery,,,,,
+V08,fountain,초콜릿 샘,1530,treehouse,,,,,
+V08,chief,숲 촌장 집,3060,cafe;fountain;swing,unlock,,,,숲 촌장 집 = 가장 비싼 건물 (곡선 표 V08 해금 80) → 다음 마을 해금
+V09,meadow,꽃 들판,1320,,,,,,12-11 깊어지는 마을: 새 생산기 없음 (앞 체인을 6단계까지)
+V09,bridge,꽃잎 다리,1200,meadow,,N70,,,
+V09,stand,꿀 가판,910,meadow,,N71,,,
+V09,bakery,꿀 과자점,1840,bridge;stand,chest,N67,,,꿀 과자점 = 스페셜 건물(나무 상자) (중반·선행 2개) + 과자 장인 N67 이사
+V09,apiary,양봉장,1300,bridge,,N72,,,
+V09,teahouse,꿀차 찻집,1870,apiary;cottage,chest,N68,,,꿀차 찻집 = 스페셜 건물(나무 상자) (후반·선행 2개) + 찻집 주인 N68 이사
+V09,cottage,꽃잎 오두막,1200,bakery,,N73,,,
+V09,windmill,꽃바람 풍차,1200,apiary,,,,,
+V09,garden,해바라기 정원,1600,cottage,,,,,
+V09,chief,여왕벌 저택,3670,teahouse;garden;windmill,unlock,,,,여왕벌 저택 = 가장 비싼 건물 (곡선 표 V09 해금 85) → 다음 마을 해금
+V10,yard,눈 마당,2080,,,,,,12-13 새 생산기 없음 (앞에서 얻은 실타래·카카오 바구니를 다시 쓴다)
+V10,bridge,얼음 다리,1940,yard,,N78,,,
+V10,stall,군고구마 가판,1590,yard,,N79,,,
+V10,cafe,코코아 카페,2960,bridge;stall,chest,N75,,,코코아 카페 = 스페셜 건물(나무 상자) (중반·선행 2개) + 카페 주인 N75 이사
+V10,workshop,썰매 공방,2040,bridge,,N80,,,
+V10,lodge,벽난로 산장,3000,workshop;cabin,chest,N76,,,벽난로 산장 = 스페셜 건물(나무 상자) (후반·선행 2개) + 산장지기 N76 이사
+V10,cabin,눈꽃 오두막,1950,cafe,,N81,,,
+V10,tower,종탑,1710,workshop,,,,,
+V10,rink,얼음 호수,2390,cabin,,,,,
+V10,chief,오로라 전망대,5390,lodge;rink;tower,unlock,,,,오로라 전망대 = 가장 비싼 건물 (곡선 표 V10 해금 95) → 소프트 런칭 마지막 마을

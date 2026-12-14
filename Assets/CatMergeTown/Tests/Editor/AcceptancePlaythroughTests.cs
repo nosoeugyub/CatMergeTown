@@ -46,6 +46,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
             // 12-04: 섬 홈 과제 표 — 자동 플레이가 골드로 집·스페셜 건물·해금 건물을 고쳐 마을을 끝낸다
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
+            _db.Recipes = RecipeTable.FromCsv(_db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
             CollectionAssert.IsEmpty(_db.Homes.Issues, string.Join("\n", _db.Homes.Issues));
         }
 
@@ -80,7 +81,7 @@ namespace CatMergeTown.Tests
         {
             var campaign = QaAcceptanceScenarios.NoAds(_db, _time);
 
-            Assert.AreEqual(7, campaign.Villages.Count, "마을 7개 (12-13 눈송이 목장 마을)");
+            Assert.AreEqual(10, campaign.Villages.Count, "마을 10개 (12-14 달콤 숲·윙윙 꿀벌·소복 눈꽃 마을)");
             foreach (var v in campaign.Villages)
             {
                 Report($"{v.VillageId}: 완료={v.Completed} 순서={string.Join("→", v.CompletionOrder)} " +
@@ -112,7 +113,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("V05", campaign.Villages[3].NextVillageId, "마을 4 완료 → 마을 5 해금");
             Assert.AreEqual("V06", campaign.Villages[4].NextVillageId, "마을 5 완료 → 마을 6 해금");
             Assert.AreEqual("V07", campaign.Villages[5].NextVillageId, "마을 6 완료 → 마을 7 해금");
-            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[6].NextVillageId), "마을 7 완료 → 다음 마을 준비 중");
+            Assert.AreEqual("V08", campaign.Villages[6].NextVillageId, "마을 7 완료 → 마을 8 해금");
+            Assert.AreEqual("V09", campaign.Villages[7].NextVillageId, "마을 8 완료 → 마을 9 해금");
+            Assert.AreEqual("V10", campaign.Villages[8].NextVillageId, "마을 9 완료 → 마을 10 해금");
+            Assert.IsTrue(string.IsNullOrEmpty(campaign.Villages[9].NextVillageId), "마을 10 완료 → 다음 마을 준비 중 (소프트 런칭 마지막)");
             // 12-05: 봉인 아이템 칸(머지하면 한 단계 위 아이템)·손님 3명으로 에너지 여유가 생겨 에너지 대기 대신 생산기 쿨타임 대기가 생긴다
             Assert.Greater(v1.EnergyWaitGameSec + v2.EnergyWaitGameSec + v1.CooldownWaitGameSec + v2.CooldownWaitGameSec, 0d, "기다림(에너지 또는 쿨타임)이 생긴다 (레벨 §3)");
             Assert.AreEqual((v1.EnergyWaitGameSec + v1.CooldownWaitGameSec) / 10d, v1.WaitRealSec, 1e-6, "10배 빌드 실제 대기");
@@ -133,6 +137,7 @@ namespace CatMergeTown.Tests
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv"));
+            _db.Recipes = RecipeTable.FromCsv(_db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
             _db.NpcOrders = NpcOrderTable.FromCsv(_db, ReadTable("npc_pool.csv"), ReadTable("npc_lines.csv"));
             CollectionAssert.IsEmpty(_db.NpcOrders.Issues, string.Join("\n", _db.NpcOrders.Issues));
         }
@@ -352,7 +357,7 @@ namespace CatMergeTown.Tests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(row.Thanks), $"{v.VillageId}-{no} 감사");
                 lines++;
             }
-            Assert.AreEqual(28, lines, "대사 데이터 28줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
+            Assert.AreEqual(40, lines, "대사 데이터 40줄 (12-06: 이야기 주문 마을당 4개, 나머지는 랜덤 주문 대사 npc_lines.csv)");
         }
 
         [Test]

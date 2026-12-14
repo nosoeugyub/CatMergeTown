@@ -40,9 +40,13 @@ namespace CatMergeTown.Tests
             Object.DestroyImmediate(_config);
         }
 
-        private GameDatabase Load(string villages) =>
-            GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+        private GameDatabase Load(string villages)
+        {
+            var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 villages, ReadTable("orders.csv"), ReadTable("start_board.csv"));
+            db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
+            return db;
+        }
 
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));

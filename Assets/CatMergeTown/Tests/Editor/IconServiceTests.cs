@@ -69,7 +69,7 @@ namespace CatMergeTown.Tests
         public void Generators_All6_FindSprite()
         {
             var db = LoadProjectDatabase();
-            var expected = new[] { "wheat_basket", "tool_box", "fruit_basket", "yarn", "seed_pouch", "sand_sieve" };
+            var expected = new[] { "wheat_basket", "tool_box", "fruit_basket", "yarn", "seed_pouch", "sand_sieve", "cacao_basket" }; // 12-14 마을 8 카카오 바구니
             CollectionAssert.AreEquivalent(expected, db.Generators.Select(g => g.GenId).ToArray());
 
             foreach (var gen in db.Generators)

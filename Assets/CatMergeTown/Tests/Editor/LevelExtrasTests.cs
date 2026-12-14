@@ -25,6 +25,7 @@ namespace CatMergeTown.Tests
             _db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
             _db.Homes = HomeTable.FromCsv(_db, ReadTable("homes.csv")); // 12-04: 마을별 집 생산기
+            _db.Recipes = RecipeTable.FromCsv(_db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
             CollectionAssert.IsEmpty(_db.LoadIssues, string.Join("\n", _db.LoadIssues));
         }
 
@@ -43,7 +44,7 @@ namespace CatMergeTown.Tests
         {
             var x = Load();
             CollectionAssert.IsEmpty(x.Issues, string.Join("\n", x.Issues));
-            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05", "V06", "V07" })
+            foreach (var v in new[] { "V01", "V02", "V03", "V04", "V05", "V06", "V07", "V08", "V09", "V10" })
             {
                 Assert.AreEqual(3, x.GetMissions(v).Count, $"{v} 미션 3개");
                 int steps = v == "V04" ? 3 : 2; // 버블이 처음 열리는 마을 4 는 3번에 나눠 늘린다

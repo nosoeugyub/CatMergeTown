@@ -52,6 +52,7 @@ namespace CatMergeTown.Tests
         {
             var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
+            db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
             db.Extras = LevelExtras.FromCsv(db, missions ?? ReadTable(LevelExtras.MissionsTable),
                 bubbles ?? ReadTable(LevelExtras.BubblesTable), temps ?? ReadTable(LevelExtras.TempGeneratorsTable));
             CollectionAssert.IsEmpty(db.Extras.Issues, string.Join("\n", db.Extras.Issues));

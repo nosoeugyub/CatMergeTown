@@ -44,12 +44,14 @@ namespace CatMergeTown.Tests
         private GameDatabase LoadTestSet(string items = null, string generators = null, string villages = null,
             string orders = null)
         {
-            return GameDatabase.FromCsv(_config,
+            var db = GameDatabase.FromCsv(_config,
                 items ?? ReadTable("items.csv"),
                 generators ?? ReadTable("generators.csv"),
                 villages ?? ReadTable("villages.csv"),
                 orders ?? ReadTable("orders.csv"),
                 ReadTable("start_board.csv"));
+            db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
+            return db;
         }
 
         /// <summary>CSV 의 n번째 줄(1부터)에서 old 를 new 로 바꾼다.</summary>
@@ -73,11 +75,11 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(SourceRowCount(ReadTable("villages.csv")), db.Villages.Count, "villages");
             Assert.AreEqual(SourceRowCount(ReadTable("orders.csv")), db.Orders.Count, "orders");
 
-            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 6×8, 생산기 6, 마을 7 (12-13), 이야기 주문 28 (12-06: 마을당 4 + 랜덤 주문)
-            Assert.AreEqual(48, db.Items.Count);
-            Assert.AreEqual(6, db.Generators.Count);
-            Assert.AreEqual(7, db.Villages.Count);
-            Assert.AreEqual(28, db.Orders.Count);
+            // 볼륨 기획서 §2 / 레벨 §2 수량: 아이템 7×8 + 특제품 6 (12-14), 생산기 7 (카카오 바구니), 마을 10 (12-14), 이야기 주문 40 (12-06: 마을당 4 + 랜덤 주문)
+            Assert.AreEqual(62, db.Items.Count);
+            Assert.AreEqual(7, db.Generators.Count);
+            Assert.AreEqual(10, db.Villages.Count);
+            Assert.AreEqual(40, db.Orders.Count);
 
             var issues = DataValidator.Validate(db);
             Assert.IsEmpty(issues, string.Join("\n", issues));
@@ -136,8 +138,8 @@ namespace CatMergeTown.Tests
             string orders = ReadTable("orders.csv").TrimEnd() + "\nV02,4,N08,C:1x1,0,0,0,\n";
 
             var issues = DataValidator.Validate(LoadTestSet(generators: generators, orders: orders));
-            AssertIssue(issues, GameDatabase.GeneratorsTable, 8, "gen_id", "tool_box");
-            AssertIssue(issues, GameDatabase.OrdersTable, 30, "village_id,order_no", "V02-4");
+            AssertIssue(issues, GameDatabase.GeneratorsTable, 9, "gen_id", "tool_box");
+            AssertIssue(issues, GameDatabase.OrdersTable, 42, "village_id,order_no", "V02-4");
         }
 
         [Test]
@@ -145,7 +147,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
             var db = LoadTestSet(orders: orders);
-            Assert.AreEqual(28, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
+            Assert.AreEqual(40, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
         }
 
@@ -210,7 +212,7 @@ namespace CatMergeTown.Tests
 
             var db = GameDatabase.Load(source);
             Assert.IsEmpty(DataValidator.Validate(db), "프로젝트 데이터에 오류가 없어야 한다");
-            Assert.AreEqual(48, db.Items.Count);
+            Assert.AreEqual(62, db.Items.Count); // 12-14 마을 8~10: 카카오 J1~J8 + 특제품 R1~R6
 
             // 에셋 값을 바꾸면 런타임 값이 바뀐다 (저장하지 않고 원래 값으로 되돌림).
             var config = source.config;

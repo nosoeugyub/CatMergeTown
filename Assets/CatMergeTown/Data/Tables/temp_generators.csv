@@ -12,3 +12,9 @@ tea_bag,V05,E,5,1,E:3,10,2,1,작은 꽃차 봉지
 wheat_bag,V07,A,5,1,A:3,12,1,2,작은 밀 자루
 bread_basket,V07,A,5,2,A:5,15,3,2,작은 빵 바구니
 glass_crate,V07,G,5,1,G:3,10,1,1,작은 유리 상자
+cocoa_pouch,V08,J,5,1,J:3,12,1,2,작은 카카오 주머니
+forest_apple_crate,V08,C,5,1,C:3,10,1,1,숲 사과 상자
+honey_comb,V09,J,5,1,J:3,12,1,2,작은 코코아 통
+cocoa_sack,V09,J,5,1,J:3,10,1,1,작은 카카오 자루
+yarn_ball,V10,D,5,1,D:3,12,1,2,작은 털실 뭉치
+honey_jar,V10,J,5,1,J:3,10,1,1,작은 코코아 단지

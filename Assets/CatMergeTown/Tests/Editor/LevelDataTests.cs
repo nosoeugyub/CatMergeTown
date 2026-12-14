@@ -28,9 +28,13 @@ namespace CatMergeTown.Tests
         private static string ReadTable(string file) =>
             File.ReadAllText(Path.Combine(Application.dataPath, "CatMergeTown", "Data", "Tables", file));
 
-        private GameDatabase Load(string villages = null, string orders = null) =>
-            GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
+        private GameDatabase Load(string villages = null, string orders = null)
+        {
+            var db = GameDatabase.FromCsv(_config, ReadTable("items.csv"), ReadTable("generators.csv"),
                 villages ?? ReadTable("villages.csv"), orders ?? ReadTable("orders.csv"), ReadTable("start_board.csv"));
+            db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv")); // 12-14 마을 8~10 특제품 (이종머지) 레시피
+            return db;
+        }
 
         private static string ReplaceOnLine(string csv, int line, string oldText, string newText)
         {
@@ -46,10 +50,10 @@ namespace CatMergeTown.Tests
         public void RowCounts_MatchVolume()
         {
             var db = Load();
-            Assert.AreEqual(48, db.Items.Count, "items");
-            Assert.AreEqual(6, db.Generators.Count, "generators");
-            Assert.AreEqual(7, db.Villages.Count, "villages");
-            Assert.AreEqual(28, db.Orders.Count, "orders");
+            Assert.AreEqual(62, db.Items.Count, "items (12-14: 카카오 체인 J 8 + 특제품 R 6)");
+            Assert.AreEqual(7, db.Generators.Count, "generators (12-14: 카카오 바구니)");
+            Assert.AreEqual(10, db.Villages.Count, "villages");
+            Assert.AreEqual(40, db.Orders.Count, "orders");
             foreach (var v in Villages) Assert.AreEqual(4, db.GetOrders(v).Count, $"{v} 이야기 주문 수 (12-06: 나머지는 랜덤 주문)");
         }
 
