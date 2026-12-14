@@ -215,6 +215,31 @@ namespace CatMergeTown.Editor
                         for (int x = 0; x < board.Model.Width && put.Count > 0; x++)
                             if (board.Model.TryPlace(put[0], new Vector2Int(x, y))) put.RemoveAt(0);
                 }
+                // 12-14: CMT_CAPTURE_ITEMS=J:1,J:2,gen:cacao_basket 면 보드의 빈칸에 그 아이템·생산기를 놓는다 (새 아이콘 검수용)
+                var itemsEnv = Environment.GetEnvironmentVariable("CMT_CAPTURE_ITEMS");
+                if (!string.IsNullOrEmpty(itemsEnv) && board.Model != null)
+                {
+                    var put = new List<BoardPiece>();
+                    foreach (var s in itemsEnv.Split(','))
+                    {
+                        var id = s.Trim();
+                        if (id.StartsWith("gen:")) put.Add(BoardPiece.CreateGenerator(id.Substring(4)));
+                        else if (ItemRef.TryParse(id, out var r)) put.Add(BoardPiece.CreateItem(r));
+                    }
+                    // 놓을 칸에 생산기가 아닌 아이템이 있으면 치운다 (메모리만 바꾸고 저장하지 않는다). 잠긴 칸은 건너뛴다
+                    for (int y = 0; y < board.Model.Height && put.Count > 0; y++)
+                        for (int x = 0; x < board.Model.Width && put.Count > 0; x++)
+                        {
+                            var cell = new Vector2Int(x, y);
+                            board.Model.Unhide(cell); // 천 덮인 칸도 연다
+                            var old = board.Model.Get(cell);
+                            if (old != null && old.IsGenerator) continue;
+                            if (old != null) board.Model.Remove(cell);
+                            if (board.Model.TryPlace(put[0], cell)) put.RemoveAt(0);
+                            else if (old != null) board.Model.TryPlace(old, cell);
+                        }
+                    if (put.Count > 0) Debug.LogWarning($"[CMT] 빈칸이 모자라 {put.Count}개를 못 놓았다");
+                }
                 board.StartVillage(villageDb, boardVillage);
             }
 
