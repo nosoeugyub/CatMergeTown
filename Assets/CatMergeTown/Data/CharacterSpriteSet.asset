@@ -355,6 +355,150 @@ MonoBehaviour:
     smile: {fileID: 21300000, guid: 7a2d1fa64b2d2574f99d0867739a4e0c, type: 3}
     surprised: {fileID: 0}
     troubled: {fileID: 0}
+  - characterId: N58
+    displayName: "\uCE74\uCE74\uC624"
+    normal: {fileID: 21300000, guid: 658fcb6ee4a93a14488b818e4766fe1b, type: 3}
+    smile: {fileID: 21300000, guid: 93200166b9008ea46979ad73ea2bcfc4, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N59
+    displayName: "\uC1FC\uCF5C\uB77C"
+    normal: {fileID: 21300000, guid: 6d018cf5585fde64ba7a760a874778e6, type: 3}
+    smile: {fileID: 21300000, guid: 3e5b2bec42e9aba4487adf463f1ccd57, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N60
+    displayName: "\uB9C8\uC2DC\uBA5C\uB85C"
+    normal: {fileID: 21300000, guid: 36b06b370c419064eaa7738c21084aaa, type: 3}
+    smile: {fileID: 21300000, guid: e0be9c12bb8329c418c7dd2f386f4f5b, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N61
+    displayName: "\uC232\uCD0C\uC7A5"
+    normal: {fileID: 21300000, guid: 2dc4ab8259c55a844a8e038ccee7c23b, type: 3}
+    smile: {fileID: 21300000, guid: e796d3d2887ef6848a744eddb6fcbc8f, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N62
+    displayName: "\uB3C4\uD1A0\uB9AC"
+    normal: {fileID: 21300000, guid: 83b69d5bdd4c72f48913faaf6d73eca7, type: 3}
+    smile: {fileID: 21300000, guid: 00d0d22c718f8e641b382c6176e69f0f, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N63
+    displayName: "\uC0B4\uAD6C"
+    normal: {fileID: 21300000, guid: 75f4ebe31c815af4884e48e08faee4af, type: 3}
+    smile: {fileID: 21300000, guid: 7d7fdd1d9eb52634994f078da5339315, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N64
+    displayName: "\uBCF6\uC74C"
+    normal: {fileID: 21300000, guid: 402f55f03e4f8a64692eee9ac8511625, type: 3}
+    smile: {fileID: 21300000, guid: 088b9071d86685c4cbc2e3c6118d24b2, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N65
+    displayName: "\uBC29\uC6B8\uAF43"
+    normal: {fileID: 21300000, guid: ffc3b995ecfb61a479c40e72413cf1de, type: 3}
+    smile: {fileID: 21300000, guid: 2a53856d443e0d4489d06976acd04d98, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N66
+    displayName: "\uC719\uC719"
+    normal: {fileID: 21300000, guid: 85603d5283aa81c4c9862d17fa762e97, type: 3}
+    smile: {fileID: 21300000, guid: 4bb657c5a6bf4fd43bf0407c8a532de8, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N67
+    displayName: "\uBC84\uD130\uCEF5"
+    normal: {fileID: 21300000, guid: 16c27e35ff189e34fb5179cebb978975, type: 3}
+    smile: {fileID: 21300000, guid: 0a704925dc7233d45a12e003369e14a1, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N68
+    displayName: "\uB77C\uBCA4\uB354"
+    normal: {fileID: 21300000, guid: 8551f5648c649704498df5c1281c43c2, type: 3}
+    smile: {fileID: 21300000, guid: 7a661b87f4acd0a4797b2f05f4bcd100, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N69
+    displayName: "\uC5EC\uC655\uB2D8"
+    normal: {fileID: 21300000, guid: 2cdcd2e4e67589b4eb580b7d24c59181, type: 3}
+    smile: {fileID: 21300000, guid: afd1644c25de5164c9c4953db71da666, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N70
+    displayName: "\uBBFC\uB4E4\uB808"
+    normal: {fileID: 21300000, guid: 47afab710293ffc4b8254fe252896147, type: 3}
+    smile: {fileID: 21300000, guid: ed9acc42d7bf64a478f9b8807f6e1e49, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N71
+    displayName: "\uD638\uBC15\uAF43"
+    normal: {fileID: 21300000, guid: 2370f3790768a0f42bcb9857526c320b, type: 3}
+    smile: {fileID: 21300000, guid: 934bd462fe22148479223220f6850dcd, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N72
+    displayName: "\uBC00\uB78D"
+    normal: {fileID: 21300000, guid: a612e405146fe5249bb437d4a77a34ba, type: 3}
+    smile: {fileID: 21300000, guid: 281db814442b31444959da2af1521981, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N73
+    displayName: "\uD074\uB85C\uBC84"
+    normal: {fileID: 21300000, guid: 926793c48579e5548ba8f4d82ddcc42f, type: 3}
+    smile: {fileID: 21300000, guid: 2b8cd76f2bade4140a8829469caae1a2, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N74
+    displayName: "\uB208\uAF43\uC774"
+    normal: {fileID: 21300000, guid: 09990635de98de841901fa4bdbbccd79, type: 3}
+    smile: {fileID: 21300000, guid: e9a887af252e06144a4f0cd78a5755cb, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N75
+    displayName: "\uCF54\uCF54"
+    normal: {fileID: 21300000, guid: dcfaa317fdb3e864ba44cad0b9a4f9ba, type: 3}
+    smile: {fileID: 21300000, guid: 86016ebc65e5b2548a8f8999167d7fd6, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N76
+    displayName: "\uC7A5\uC791"
+    normal: {fileID: 21300000, guid: 159217f6064c46d4091d2a9dc316aa40, type: 3}
+    smile: {fileID: 21300000, guid: 5da92fbb843bfc747991bca10c051c82, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N77
+    displayName: "\uC624\uB85C\uB77C"
+    normal: {fileID: 21300000, guid: 97f342c96ccaf8847895ba5e05133b86, type: 3}
+    smile: {fileID: 21300000, guid: 20cb408a7e888364ea38931b998ab1f6, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N78
+    displayName: "\uACE0\uB4DC\uB984"
+    normal: {fileID: 21300000, guid: 046576db5939512439376bd844d9be78, type: 3}
+    smile: {fileID: 21300000, guid: 8b4895f4e970e2b4b8ec35f34da7e460, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N79
+    displayName: "\uAD70\uBC24"
+    normal: {fileID: 21300000, guid: 7c529971be6019a4e8dcbc89ffbf9fe5, type: 3}
+    smile: {fileID: 21300000, guid: d4ea4caba51733a4a82705492c088415, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N80
+    displayName: "\uC370\uB9E4"
+    normal: {fileID: 21300000, guid: c021210b24245a44bace49623ce252b2, type: 3}
+    smile: {fileID: 21300000, guid: 9d0cd88546db8184b9eab9f0bf6e96f4, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
+  - characterId: N81
+    displayName: "\uBAA9\uB3C4\uB9AC"
+    normal: {fileID: 21300000, guid: 9f9fc6dcadfdf9f42969fb9ca26ed1e0, type: 3}
+    smile: {fileID: 21300000, guid: 139e5b38d464119408ebc4332b8d6ce4, type: 3}
+    surprised: {fileID: 0}
+    troubled: {fileID: 0}
   - characterId: PC01
     displayName: "\uBAA8\uCE74"
     normal: {fileID: 21300000, guid: 3bfef6442a076b64989fbb72ec52a4b6, type: 3}
