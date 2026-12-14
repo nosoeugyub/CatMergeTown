@@ -100,6 +100,18 @@ namespace CatMergeTown.Timing
             return true;
         }
 
+        /// <summary>
+        /// 12-14 치트 "시간 건너뛰기": 게임 시각을 seconds 만큼 앞으로 (에너지 회복·생산기 쿨타임·임시 생산기·버블이 같이 흐른다).
+        /// 개발·QA 빌드에서만. 출시 빌드면 false.
+        /// </summary>
+        public bool SkipAhead(double seconds)
+        {
+            if (!IsDevOrQa || seconds <= 0d) return false;
+            _anchorGame += seconds;
+            Persist();
+            return true;
+        }
+
         public bool ResetScaleToDefault()
         {
             return TrySetScale(DefaultScale);

@@ -77,6 +77,33 @@ namespace CatMergeTown.Editor
             Debug.Log("[CatMergeTown] 빌드 설정: 출시 (배율 1 고정, 디버그 메뉴 없음)");
         }
 
+        // ---------- 12-14 치트 드롭다운 빌드 포함 켜기/끄기 ----------
+
+        private const string MenuCheats = "CatMergeTown/Build Settings/Cheats in Build (치트 드롭다운)";
+
+        [MenuItem(MenuCheats, priority = 120)]
+        public static void ToggleCheats() => SetCheatsInBuild(!CheatsInBuild());
+
+        [MenuItem(MenuCheats, true)]
+        private static bool ValidateCheats()
+        {
+            Menu.SetChecked(MenuCheats, CheatsInBuild());
+            return true;
+        }
+
+        /// <summary>지금 설정으로 빌드하면 치트가 들어가는가 (출시 설정이면 항상 빠진다).</summary>
+        public static bool CheatsInBuild() =>
+            !IsReleaseSettings() && !HasDefine(GetDefines(), CatMergeTown.Debugging.Cheats.NoCheatsDefine);
+
+        public static void SetCheatsInBuild(bool on)
+        {
+            string before = GetDefines();
+            string sym = CatMergeTown.Debugging.Cheats.NoCheatsDefine;
+            string after = on ? RemoveDefine(before, sym) : AddDefine(before, sym);
+            if (after != before) PlayerSettings.SetScriptingDefineSymbols(CurrentTarget, after);
+            Debug.Log($"[CatMergeTown] 빌드 치트: {(on ? "켬" : "끔")}");
+        }
+
         [MenuItem(MenuDev, true)]
         private static bool ValidateDev()
         {

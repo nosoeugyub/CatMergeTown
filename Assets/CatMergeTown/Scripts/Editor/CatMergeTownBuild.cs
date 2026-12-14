@@ -15,6 +15,7 @@ namespace CatMergeTown.Editor
     ///     -cmtOutput Builds/Android/CatMergeTown.apk -cmtFlavor dev -cmtBuildNumber 12
     /// -cmtFlavor dev     : Development Build + 시간 배율 10 + 디버그 메뉴 (기본)
     /// -cmtFlavor release : 배율 1 고정, 디버그 메뉴 제외
+    /// -cmtCheats on|off  : 12-14 치트 드롭다운 넣기/빼기 (기본: dev = on, release = 항상 off)
     /// 서명: 환경 변수 CMT_KEYSTORE_PATH / CMT_KEYSTORE_PASS / CMT_KEY_ALIAS / CMT_KEY_PASS 가 있으면 그 키로,
     ///       없으면 Unity 디버그 키로 서명 (테스트 설치용).
     /// 빌드 설정은 이 실행 안에서만 바꾸고 저장소에 커밋하지 않는다 (Jenkins 작업 폴더 전용).
@@ -48,8 +49,12 @@ namespace CatMergeTown.Editor
 
             // 개발·QA / 출시 설정 (CatMergeTownBuildFlavorSettings 와 같은 규칙)
             var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
-                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Where(d => d != BuildFlavor.ReleaseDefine).ToList();
+                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(d => d != BuildFlavor.ReleaseDefine && d != CatMergeTown.Debugging.Cheats.NoCheatsDefine).ToList();
             if (release) defines.Add(BuildFlavor.ReleaseDefine);
+            var cheats = !release && (Arg("-cmtCheats") ?? "on").ToLowerInvariant() != "off";
+            if (!cheats) defines.Add(CatMergeTown.Debugging.Cheats.NoCheatsDefine);
+            Debug.Log($"[CMT-BUILD] 치트: {(cheats ? "켬" : "끔")}");
             PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, string.Join(";", defines));
             CatMergeTownBuildFlavorSettings.EnsureTimeScaleConfig();
 

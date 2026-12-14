@@ -95,6 +95,9 @@ namespace CatMergeTown.Tests
             ["AppleAuthProviderTests"] = new Owner(V02Area.게임시스템, "T-058"),
             ["BoardScreenHudTests"] = new Owner(V02Area.게임시스템, "T-020·T-088"),
             ["LobbyTests"] = new Owner(V02Area.게임시스템, "T-021·T-089"),
+            ["LobbyBubbleSpreadTests"] = new Owner(V02Area.게임시스템, "T-138"),
+            ["ResidentTapLinesTests"] = new Owner(V02Area.게임시스템, "T-139"),
+            ["CheatsTests"] = new Owner(V02Area.게임시스템, "T-140"),
             ["VillageCompleteScreenTests"] = new Owner(V02Area.게임시스템, "T-022"),
             ["OpeningTests"] = new Owner(V02Area.게임시스템, "T-023"),
             ["UiFxTests"] = new Owner(V02Area.스프라이트, "T-087"), // 12-03 UIEffect·UIParticle 연출 (T-087 손맛 후속)
