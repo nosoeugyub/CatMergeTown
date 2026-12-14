@@ -32,6 +32,9 @@ namespace CatMergeTown.Playtest
 
         /// <summary>번호가 큰 열린 주문부터.</summary>
         HighestFirst,
+
+        /// <summary>남은 탭이 가장 적은 주문부터 (12-14: 손님이 10명이면 쉬운 주문만 고르는 유저).</summary>
+        EasiestFirst,
     }
 
     /// <summary>
@@ -684,7 +687,9 @@ namespace CatMergeTown.Playtest
                 }
                 if (_settings.Skill == QaSkill.Expert)
                     return open.Where(CanMake).OrderBy(EstimatedTaps).ThenBy(n => n).FirstOrDefault();
-                IEnumerable<int> ordered = _settings.OrderPolicy == QaOrderPolicy.HighestFirst
+                IEnumerable<int> ordered = _settings.OrderPolicy == QaOrderPolicy.EasiestFirst
+                    ? open.OrderBy(EstimatedTaps).ThenBy(n => n)
+                    : _settings.OrderPolicy == QaOrderPolicy.HighestFirst
                     ? open.OrderByDescending(n => n)
                     : open.OrderBy(n => n);
                 foreach (int no in ordered)

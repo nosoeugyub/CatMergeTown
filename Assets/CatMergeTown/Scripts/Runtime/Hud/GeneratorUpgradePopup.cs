@@ -160,8 +160,7 @@ namespace CatMergeTown.Hud
                 var text = AdUi.Text(Box(key,x,y,w,h),value,font,Ink);
                 text.fontStyle = FontStyles.Bold;
                 text.enableWordWrapping = false;
-                text.enableAutoSizing = true;
-                text.fontSizeMin = 22;
+                CmtText.Fit(text, TextSlots.GeneratorUpgrade);
                 text.fontSizeMax = font;
                 text.raycastTarget = false;
                 return text;

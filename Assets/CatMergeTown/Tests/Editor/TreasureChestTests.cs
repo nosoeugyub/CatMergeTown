@@ -48,7 +48,7 @@ namespace CatMergeTown.Tests
                 Assert.AreEqual(r.Pieces, Materials.Count(Piece));
                 Assert.AreEqual(2, Diamonds.Amount);
                 Assert.IsTrue(opened.HasValue);
-                StringAssert.StartsWith("금 상자: 생산기 조각 +", opened.Value.Message);
+                StringAssert.StartsWith("금 상자: 강화 조각 +", opened.Value.Message);
             }
             finally
             {

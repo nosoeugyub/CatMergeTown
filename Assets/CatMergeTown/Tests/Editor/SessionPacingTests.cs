@@ -268,6 +268,24 @@ namespace CatMergeTown.Tests
             WriteReport("payers.md", md.ToString());
         }
 
+        [Test, Explicit("측정용 (12-14 손님 3명/10명 × 주문 고르는 방식)")]
+        public void Measure_OrderLine()
+        {
+            int shipped = _config.openOrdersMax;
+            var md = new System.Text.StringBuilder("# 손님 줄과 주문 고르기 (12-14, 기준 유저)\n\n| 손님 최대 | 주문 고르기 | 10마을 | 마을별 길이 | 탭 | 납품 | 막힘 |\n|---|---|---|---|---|---|---|\n");
+            foreach (int slots in new[] { 3, shipped })
+                foreach (var (name, policy) in new[] { ("들어온 순서", QaOrderPolicy.LowestFirst), ("쉬운 것부터", QaOrderPolicy.EasiestFirst) })
+                {
+                    _config.openOrdersMax = slots;
+                    var r = RunDays(Seeds, 6, true, HardestSessionMin, s => s.OrderPolicy = policy);
+                    double prev = 0;
+                    var lens = r.per.Select(p => { double l = p.end - prev; prev = p.end; return l.ToString("0.0"); }).ToList();
+                    md.AppendLine($"| {slots} | {name} | {r.sessions / 6d:0.0}일 | {string.Join(" · ", lens)} | {r.per.Sum(p => p.taps):0} | {r.per.Sum(p => p.orders):0} | {r.stuck} |");
+                }
+            _config.openOrdersMax = shipped;
+            WriteReport("order_line.md", md.ToString());
+        }
+
         [Test, Explicit("측정용 (12-14 살수록 두 배: 하루 몇 번 사는 게 가장 빠른가)")]
         public void Measure_RefillLadder()
         {

@@ -171,7 +171,7 @@ namespace CatMergeTown.Economy
                     CmtImage.CreateIconImage(AdUi.Rect("Icon",row,new Vector2(.015f,.05f),new Vector2(.12f,.95f)),artIcon,Color.clear).raycastTarget=false;
                     nameText.rectTransform.anchorMin = new Vector2(.13f,0);
                     nameText.fontStyle = FontStyles.Bold;
-                    nameText.fontSizeMin = 18;
+                    CmtText.Fit(nameText, TextSlots.ShopOffer);
                     nameText.fontSizeMax = 29;
                 }
                 int index = i;

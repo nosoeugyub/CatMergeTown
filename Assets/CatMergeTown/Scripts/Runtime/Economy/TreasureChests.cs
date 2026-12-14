@@ -42,7 +42,7 @@ namespace CatMergeTown.Economy
 
         public string GradeName => Grade == ChestGrade.Gold ? "금 상자" : Grade == ChestGrade.Silver ? "은 상자" : "나무 상자";
 
-        /// <summary>안내 문구 (예: "은 상자: 생산기 조각 +3 · 다이아 +1").</summary>
+        /// <summary>안내 문구 (예: "은 상자: 강화 조각 +3 · 다이아 +1").</summary>
         public string Message =>
             $"{GradeName}: 강화 조각 +{Pieces}" + (Diamonds > 0 ? $" · {CatMergeTown.Hud.CurrencyIcons.DiamondTag}+{Diamonds}" : "") + (EnergyChests.Get(EnergyChestId) is TempGeneratorRow e ? $" · {e.Name}" : "");
     }
