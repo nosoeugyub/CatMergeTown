@@ -245,6 +245,20 @@ namespace CatMergeTown.Editor
 
             MarkCaptureDone(); // 12-12 A27: 고친 과제에 따라 보드 배경이 바뀌는지 확인용
 
+            // 12-14: CMT_CAPTURE_DELIVERED=12 면 치트(첫 주문 바로 납품)로 그만큼 납품해 손님 줄이 늘어난 모습을 찍는다 (메모리만)
+            if (int.TryParse(Environment.GetEnvironmentVariable("CMT_CAPTURE_DELIVERED"), out int deliveredN))
+            {
+                for (int i = 0; i < deliveredN; i++)
+                {
+                    Debug.Log("[CMT] 캡처 납품 " + CatMergeTown.Debugging.Cheats.MakeOrderItems(true));
+                    var model = UnityEngine.Object.FindObjectOfType<CatMergeTown.Hud.BoardScreenController>(true)?.Board?.Model;
+                    if (model != null && model.Pieces().Count(p => p.Value.IsItem) > 30) // 보드가 차지 않게 아이템만 치운다
+                        foreach (var c in model.Pieces().Where(p => p.Value.IsItem).Select(p => p.Key).ToList()) model.Remove(c);
+                }
+            }
+            if (Environment.GetEnvironmentVariable("CMT_CAPTURE_READY") == "1") // 12-14: 첫 주문 재료를 채워 납품 체크를 찍는다
+                Debug.Log("[CMT] 캡처 재료 " + CatMergeTown.Debugging.Cheats.MakeOrderItems(false));
+
             // 12-10: 환경 변수 CMT_CAPTURE_INVENTORY=1 이면 선반형 인벤토리를 열고 아이템 몇 개를 넣은 채 찍는다 (모양 확인용)
             if (Environment.GetEnvironmentVariable("CMT_CAPTURE_INVENTORY") == "1")
             {

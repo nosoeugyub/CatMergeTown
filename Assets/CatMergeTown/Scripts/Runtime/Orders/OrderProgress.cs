@@ -108,14 +108,17 @@ namespace CatMergeTown.Orders
 
         /// <summary>
         /// 12-10 가십하버식 주문 칸 1→2→3: 첫 마을(orderSlotRampVillage)에서는 납품 수에 따라 손님 칸이 늘어난다.
-        /// 다른 마을은 제한 없음.
+        /// 12-14 성엽님 "손님이 계속 밀려오게, 최대 10명": 3칸을 넘으면 orderSlotMoreEvery 번 납품마다 1칸씩 는다.
+        /// 다른 마을은 orderSlotsAtStart 칸에서 시작해 같은 규칙으로 는다.
         /// </summary>
         private int SlotRampCap
         {
             get
             {
-                if (string.IsNullOrEmpty(_config.orderSlotRampVillage) || VillageId != _config.orderSlotRampVillage) return int.MaxValue;
-                if (DeliveredCount >= _config.orderSlot3AfterDeliveries) return 3;
+                int every = Math.Max(1, _config.orderSlotMoreEvery);
+                if (string.IsNullOrEmpty(_config.orderSlotRampVillage) || VillageId != _config.orderSlotRampVillage)
+                    return Math.Max(1, _config.orderSlotsAtStart) + DeliveredCount / every;
+                if (DeliveredCount >= _config.orderSlot3AfterDeliveries) return 3 + (DeliveredCount - _config.orderSlot3AfterDeliveries) / every;
                 return DeliveredCount >= _config.orderSlot2AfterDeliveries ? 2 : 1;
             }
         }

@@ -123,6 +123,9 @@ namespace CatMergeTown.Orders
                          group.Where(p => Free(p) && p.NpcId != lastNpc),
                          everyone.Where(p => Free(p) && p.NpcId != lastNpc),
                          nothingOpen ? everyone : Enumerable.Empty<NpcPoolRow>(),
+                         // 12-14 손님 줄(최대 10명): 주민이 모자라면 이미 줄 선 주민도 또 온다 (가십하버처럼). 바로 앞 주민만 피한다
+                         everyone.Where(p => p.NpcId != lastNpc),
+                         everyone,
                      })
             {
                 var list = candidates.Where(p => table.LinesOf(p.NpcId).Count > 0).ToList();

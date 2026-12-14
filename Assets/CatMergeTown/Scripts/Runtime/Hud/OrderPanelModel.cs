@@ -93,5 +93,23 @@ namespace CatMergeTown.Hud
             foreach (int no in slots) if (no != 0) result.Add(byNo[no]);
             return result;
         }
+
+        /// <summary>
+        /// 12-14 손님 줄 (가십하버식): 납품한 손님이 빠지면 뒤 손님들이 앞으로 당겨지고, 새 손님은 줄 맨 끝에 선다.
+        /// slots 는 앞 화면의 순서 (0 = 빈자리) → 이번 순서로 덮어쓴다.
+        /// </summary>
+        public static List<OrderCardView> QueueSlots(List<OrderCardView> cards, int[] slots)
+        {
+            if (cards == null || slots == null) return cards;
+            var byNo = new Dictionary<int, OrderCardView>();
+            foreach (var c in cards) byNo[c.OrderNo] = c;
+            var order = new List<int>();
+            foreach (int no in slots) if (no != 0 && byNo.ContainsKey(no) && !order.Contains(no)) order.Add(no); // 남은 손님은 원래 순서대로 앞으로
+            foreach (var c in cards) if (!order.Contains(c.OrderNo)) order.Add(c.OrderNo); // 새 손님은 끝에
+            for (int i = 0; i < slots.Length; i++) slots[i] = i < order.Count ? order[i] : 0;
+            var result = new List<OrderCardView>();
+            for (int i = 0; i < order.Count && i < slots.Length; i++) result.Add(byNo[order[i]]);
+            return result;
+        }
     }
 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   genCapacity: 10
   genCooldownSec: 150
   villageInventoryBase: 4
-  openOrdersMax: 3
+  openOrdersMax: 10
   capBonusOutputPct: 50
   capCooldownDownPct: 40
   adDailyLimit: 5

@@ -231,7 +231,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(10, c.genCapacity);
             Assert.AreEqual(150, c.genCooldownSec, "12-06 5단계 실력별 봇");
             Assert.AreEqual(4, c.villageInventoryBase);
-            Assert.AreEqual(3, c.openOrdersMax); // 12-05: 손님 최대 3명
+            Assert.AreEqual(10, c.openOrdersMax); // 12-05: 손님 최대 3명 → 12-14 성엽님: 손님 줄 최대 10명
             Assert.AreEqual(50f, c.capBonusOutputPct);
             Assert.AreEqual(40f, c.capCooldownDownPct, "12-06: 쿨타임 감소 상한 40%");
             Assert.AreEqual(5, c.adDailyLimit);

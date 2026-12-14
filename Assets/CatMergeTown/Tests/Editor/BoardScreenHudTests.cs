@@ -115,6 +115,20 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void OrderQueue_DeliveredLeaves_OthersMoveUp_NewCustomerJoinsAtEnd()
+        {
+            // 12-14 성엽님 손님 줄 (가십하버식): 빠진 자리는 뒤 손님들이 당겨 채우고, 새 손님은 맨 끝
+            List<OrderCardView> Cards(params int[] nos) => nos.Select(n => new OrderCardView { OrderNo = n }).ToList();
+            var slots = new int[5];
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, OrderPanelModel.QueueSlots(Cards(1, 2, 3, 4), slots).Select(c => c.OrderNo));
+            // 2 납품 → 5 열림: 1,3,4 가 앞으로, 5 는 끝
+            CollectionAssert.AreEqual(new[] { 1, 3, 4, 5 }, OrderPanelModel.QueueSlots(Cards(1, 3, 4, 5), slots).Select(c => c.OrderNo));
+            // 번호가 작은 주문이 다시 열려도 줄 끝에 선다
+            CollectionAssert.AreEqual(new[] { 3, 4, 5, 2 }, OrderPanelModel.QueueSlots(Cards(2, 3, 4, 5), slots).Select(c => c.OrderNo));
+            CollectionAssert.AreEqual(new[] { 3, 4, 5, 2, 0 }, slots);
+        }
+
+        [Test]
         public void EnergyTimer_HiddenAtOrAboveMax_ShownBelowMax()
         {
             Assert.GreaterOrEqual(_energy.Current, _energy.Max, "첫 마을 시작 에너지는 상한 이상");
@@ -178,9 +192,14 @@ namespace CatMergeTown.Tests
                 if (_board.Pieces().Count(p => p.Value.IsItem) > 40) // 보드가 차지 않게 정리
                     foreach (var cell in _board.Pieces().Where(p => p.Value.IsItem).Select(p => p.Key).ToList()) _board.Remove(cell);
             }
-            Assert.AreEqual(_config.openOrdersMax, panel.Cards.Count(c => c.Root.activeSelf), "다 끝내도 다시 주문이 나온다");
-            Assert.AreEqual(_config.openOrdersMax - 1, panel.SlotAddedCount, "칸이 늘 때마다 한 번씩만 알린다 (1→2, 2→3)");
-            Assert.AreEqual(_config.openOrdersMax, panel.LastSlotAddedMax);
+            int max = controller.Orders.Progress.OpenOrdersMax; // 12-14 손님 줄: 납품할수록 칸이 는다 (최대 10)
+            Assert.Greater(max, 3, "13번 납품하면 손님이 3명을 넘는다");
+            int active = panel.Cards.Count(c => c.Root.activeSelf);
+            Assert.AreEqual(controller.Orders.OpenOrders.Count, active, "다 끝내도 다시 주문이 나온다 (열린 주문마다 카드 하나)");
+            Assert.LessOrEqual(active, max);
+            Assert.AreEqual(max - 1, panel.SlotAddedCount, "칸이 늘 때마다 한 번씩만 알린다 (1→2, 2→3, …)");
+            Assert.AreEqual(max, panel.LastSlotAddedMax);
+            Assert.IsTrue(panel.Scroll != null && panel.Scroll.enabled && panel.Scroll.horizontal, "3명이 넘으면 손님 줄을 가로로 민다");
             StringAssert.Contains("손님", OrderPanelView.SlotAddedNotice);
         }
 

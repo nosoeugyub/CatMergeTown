@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Data;
@@ -209,8 +210,19 @@ namespace CatMergeTown.Hud
             bool slotAdded = _lastMax > 0 && max > _lastMax; // 12-10 4-7b: 첫 마을 손님 칸 1→2→3
             _lastMax = max;
             EnsureCards(max);
-            if (_slots == null || _slots.Length != max) _slots = new int[max];
-            Shown = OrderPanelModel.KeepSlots(OrderPanelModel.Build(_orders), _slots); // 12-06: 카드 자리 고정
+            if (_slots == null || _slots.Length != max)
+            {
+                var old = _slots;
+                _slots = new int[max];
+                if (old != null) System.Array.Copy(old, _slots, Mathf.Min(old.Length, max)); // 칸이 늘어도 줄 순서는 그대로
+            }
+            var before = new Dictionary<int, int>(); // 주문 번호 → 앞 화면 자리 (밀리는 연출용)
+            for (int i = 0; i < _cards.Count; i++)
+                if (_cards[i].Root != null && _cards[i].Root.activeSelf && _cards[i].OrderNo != 0) before[_cards[i].OrderNo] = i;
+            bool queue = max >= QueueFrom;
+            Shown = queue
+                ? OrderPanelModel.QueueSlots(OrderPanelModel.Build(_orders), _slots) // 12-14 손님 줄: 빠지면 앞으로 당겨지고 새 손님은 끝에
+                : OrderPanelModel.KeepSlots(OrderPanelModel.Build(_orders), _slots); // 12-06: 손님 1~2명일 때는 카드 자리 고정
 
             for (int i = 0; i < _cards.Count; i++)
             {
@@ -239,6 +251,7 @@ namespace CatMergeTown.Hud
                 card.RewardText.text = HudFormat.OrderReward(data.Gold, data.Energy);
                 ApplyPortrait(card, _npcPortrait?.Invoke(data.NpcId, data.CanDeliver));
                 ApplyDeliverPulse(card, data.CanDeliver);
+                if (queue && before.Count > 0) SlideIn(card, i, before.TryGetValue(data.OrderNo, out int was) ? was : -1);
             }
             if (slotAdded) OnSlotAdded(max);
         }
@@ -293,7 +306,7 @@ namespace CatMergeTown.Hud
             // 아이콘이 없거나 대체 아이콘이면 이름 글자를 함께 보여 준다
             slot.NameText.text = sprite == null || icons.IsFallback(sprite) ? name : "";
             slot.CountText.text = HudFormat.ReqCount(req.OnBoard, req.Required); // 12-05: 재료 그림 위 초록 체크는 뺐다 (개수 글자로 충분)
-            // 12-11 아트 A18: 다 모인 칸은 그림을 가리지 않는 오른쪽 아래 작은 체크 배지 + 초록 숫자
+            // 다 모인 칸은 초록 숫자 (12-14: 칸 위 체크 배지 삭제, 체크는 납품 버튼 하나)
             bool full = req.OnBoard >= req.Required;
             slot.CountText.color = full ? ReqDoneColor : ReqCountColor;
             if (slot.DoneBadge != null) slot.DoneBadge.gameObject.SetActive(full);
@@ -382,9 +395,63 @@ namespace CatMergeTown.Hud
 
         // ───────── UI ─────────
 
+        /// <summary>12-14 성엽님: 손님 줄 (가십하버식) — 한 화면에 이만큼 보이고 나머지는 가로로 밀어 본다.</summary>
+        public const float VisibleCards = 3.3f;
+
+        /// <summary>손님이 이만큼 이상이면 줄 모드 (빠지면 앞으로 당겨짐). 그보다 적으면 12-06 자리 고정.</summary>
+        public const int QueueFrom = 3;
+
+        /// <summary>줄이 당겨지는 연출: 뒤에 있던 손님은 원래 자리에서 미끄러져 오고, 새 손님은 오른쪽 밖에서 걸어 들어온다.</summary>
+        private void SlideIn(Card card, int index, int was)
+        {
+            if (was == index || _content == null) return;
+            var rt = (RectTransform)card.Root.transform;
+            float step = _content.rect.width / Mathf.Max(1, _cards.Count(c => c.Root != null && c.Root.activeSelf));
+            int from = was >= 0 ? was : index + 1;
+            UiTween.Kill(rt);
+            rt.anchoredPosition = new Vector2((from - index) * step, 0f);
+            UiTween.MoveAnchored(rt, Vector2.zero, 0.35f, UiTween.OutCubic, was >= 0 ? 0f : 0.15f);
+            if (!UiTween.Live) rt.anchoredPosition = Vector2.zero; // 에디터 테스트에서는 바로 제자리
+        }
+
+        private ScrollRect _scroll;
+        private RectTransform _content;
+        private RectMask2D _mask;
+
+        /// <summary>보기창을 패널 위로 늘리는 높이 (캔버스 단위): 손님 머리·보상 글자가 잘리지 않게.</summary>
+        public const float ViewportExtraTop = 260f;
+
+        /// <summary>손님 줄 스크롤 (테스트·연출용). 카드는 Content 아래에 있다.</summary>
+        public ScrollRect Scroll => _scroll;
+
+        /// <summary>패널 = 가로 스크롤 보기창(Viewport, 넘친 카드 자르기) + 카드들이 놓이는 Content.</summary>
+        private RectTransform EnsureScroll()
+        {
+            if (_content != null) return _content;
+            var root = (RectTransform)transform;
+            var viewport = AdUi.Rect("Viewport", root, Vector2.zero, Vector2.one);
+            viewport.offsetMax = new Vector2(0f, ViewportExtraTop); // 손님 머리·떠오르는 보상이 패널 위로 나와도 잘리지 않게
+            _mask = viewport.gameObject.AddComponent<RectMask2D>();
+            _mask.enabled = false; // 3명 이하면 자를 것이 없다
+            _content = AdUi.Rect("Content", viewport, Vector2.zero, Vector2.one);
+            _content.offsetMax = new Vector2(0f, -ViewportExtraTop);
+            _content.pivot = new Vector2(0f, 0.5f);
+            CmtImage.CreateSolidImage(_content.gameObject, Color.clear); // 카드 사이 빈 곳을 끌어도 스크롤된다 (투명 터치 영역, 패널 안만)
+            _scroll = gameObject.AddComponent<ScrollRect>();
+            _scroll.viewport = viewport;
+            _scroll.content = _content;
+            _scroll.horizontal = true;
+            _scroll.vertical = false;
+            _scroll.movementType = ScrollRect.MovementType.Elastic;
+            _scroll.inertia = true;
+            _scroll.decelerationRate = 0.12f;
+            _scroll.scrollSensitivity = 30f;
+            return _content;
+        }
+
         private void EnsureCards(int count)
         {
-            var root = (RectTransform)transform;
+            var root = EnsureScroll();
             while (_cards.Count < count)
             {
                 int i = _cards.Count;
@@ -442,8 +509,18 @@ namespace CatMergeTown.Hud
                 card.DeliverButton.onClick.AddListener(() => Deliver(captured));
                 _cards.Add(card);
             }
-            // 카드를 가로로 고르게 나눈다
+            // 카드를 가로로 고르게 나눈다. 3명이 넘으면 Content 를 넓혀 한 화면에 VisibleCards 명만 보이게 (나머지는 스크롤)
             int n = Mathf.Max(1, count);
+            float width = n > 3 ? n / VisibleCards : 1f;
+            if (Mathf.Abs(root.anchorMax.x - width) > 1e-4f)
+            {
+                root.anchorMin = Vector2.zero;
+                root.anchorMax = new Vector2(width, 1f);
+                root.offsetMin = Vector2.zero;
+                root.offsetMax = new Vector2(0f, -ViewportExtraTop);
+            }
+            _mask.enabled = n > 3;
+            _scroll.enabled = n > 3;
             for (int i = 0; i < _cards.Count; i++)
             {
                 var rt = (RectTransform)_cards[i].Root.transform;
@@ -489,17 +566,7 @@ namespace CatMergeTown.Hud
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0f), new Vector2(0.95f, 0.28f)), "", 32,
                     ReqCountColor);
                 slot.CountText.fontStyle = FontStyles.Bold;
-                var check = CheckBadge;
-                if (check != null)
-                {
-                    var doneRt = AdUi.Rect("Done", rt, new Vector2(0.68f, 0.22f), new Vector2(1.0f, 0.54f));
-                    var fit = doneRt.gameObject.AddComponent<AspectRatioFitter>();
-                    fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-                    fit.aspectRatio = 1f;
-                    slot.DoneBadge = CmtImage.CreateIconImage(doneRt, check, Color.white);
-                    slot.DoneBadge.raycastTarget = false;
-                    doneRt.gameObject.SetActive(false);
-                }
+                // 12-14 성엽님: 재료 칸 위 체크는 뺀다 — 체크는 오른쪽 납품 버튼 하나만 (다 모인 칸은 초록 숫자로 충분)
                 card.Slots.Add(slot);
             }
         }

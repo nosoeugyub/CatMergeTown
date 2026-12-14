@@ -156,13 +156,22 @@ namespace CatMergeTown.Tests
 
             while (p.DeliveredCount < _config.orderSlot3AfterDeliveries && p.OpenOrderNos.Count > 0) p.Complete(p.OpenOrderNos[0]);
             Assert.AreEqual(3, p.OpenOrdersMax, "몇 번 납품하면 3명");
+
+            // 12-14 손님 줄: 그 뒤 orderSlotMoreEvery 번마다 1명씩, 최대 open_orders_max(10)
+            int guard = 0;
+            while (p.OpenOrdersMax < _config.openOrdersMax && p.OpenOrderNos.Count > 0 && guard++ < 200) p.Complete(p.OpenOrderNos[0]);
+            Assert.AreEqual(_config.openOrdersMax, p.OpenOrdersMax, "계속 납품하면 손님 줄이 최대까지 는다");
+            Assert.AreEqual(10, _config.openOrdersMax, "12-14 성엽님: 최대 손님 10명");
         }
 
         [Test]
-        public void OtherVillages_StartWithAllSlots()
+        public void OtherVillages_StartWithThreeSlots_ThenGrow()
         {
             var p = new OrderProgress(_config, "V02", _db.GetOrders("V02"));
-            Assert.AreEqual(_config.openOrdersMax, p.OpenOrdersMax);
+            Assert.AreEqual(_config.orderSlotsAtStart, p.OpenOrdersMax, "12-14: 다른 마을은 3명부터");
+            p.StartVillage();
+            for (int i = 0; i < _config.orderSlotMoreEvery && p.OpenOrderNos.Count > 0; i++) p.Complete(p.OpenOrderNos[0]);
+            Assert.AreEqual(_config.orderSlotsAtStart + 1, p.OpenOrdersMax);
         }
     }
 }
