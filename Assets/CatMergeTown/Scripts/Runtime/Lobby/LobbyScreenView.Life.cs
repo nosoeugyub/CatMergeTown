@@ -58,8 +58,9 @@ namespace CatMergeTown.Lobby
         }
 
         /// <summary>주민·방문객이 터치되면 하는 말.</summary>
-        public static readonly string[] ResidentLines = { "냥!", "마을이 예뻐졌어!", "고마워, 모카!", "오늘도 힘내자냥", "바닷바람 좋다~", "뭐 만들까?" };
-        public static readonly string[] VisitorLines = { "놀러 왔어요!", "소문 듣고 왔냥!", "여기 참 아늑하다~", "빵 냄새가 나!" };
+        // 12-14: 모든 주민이 "냥" 하던 공통 대사 → 주민별 ResidentTapLines (종 울음소리 + 역할 대사)
+        public static string[] ResidentLines => ResidentTapLines.Fallback;
+        public static string[] VisitorLines => ResidentTapLines.VisitorExtra;
 
         // ───────── 상태 ─────────
 
@@ -664,7 +665,7 @@ namespace CatMergeTown.Lobby
             _standees.Add(st);
             var visitor = new Visitor { St = st, Path = path };
             life.Visitors.Add(visitor);
-            LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, VisitorLines));
+            LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, ResidentTapLines.ForVisitor(st.NpcId)));
             AddPuff(layout.fxSparkle, null, path[0] + new Vector2(0f, life.ArtSize.y * 0.03f), Vector2.up * life.ArtSize.y * 0.02f, 0.6f, 0.5f, 0.8f, Color.white);
             SortDepth();
         }

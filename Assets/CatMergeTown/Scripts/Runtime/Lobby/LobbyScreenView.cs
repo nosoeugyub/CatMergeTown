@@ -869,7 +869,7 @@ namespace CatMergeTown.Lobby
                 img.raycastTarget = true; // 12-11 터치하면 폴짝 + 한마디
                 var st = new Standee { Rt = rt, VillageId = r.villageId, NpcId = r.npcId, Phase = 1.3f * i++, Img = img, Frames = animated ? r.frames : null };
                 _standees.Add(st);
-                LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, ResidentLines));
+                LifeTap.Attach(rt.gameObject, this, () => TapStandee(st, ResidentTapLines.For(st.NpcId))); // 12-14: 동물·역할에 맞는 한마디
             }
             EnsureStrollers(); // 주민이 서야 산책을 시작한다
         }
