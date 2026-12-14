@@ -44,7 +44,7 @@ namespace CatMergeTown.Economy
         }
         private void Update()
         {
-            if(!IsOpen || Service?.Offers==null || Time.unscaledTime<_nextRefresh) return;
+            if(!IsOpen || Service==null || (Service.Offers==null && Service.Payments==null) || Time.unscaledTime<_nextRefresh) return;
             _nextRefresh=Time.unscaledTime+1f;
             if(Changed(Service.VisibleProducts)) Open(); else Refresh();
         }
@@ -100,12 +100,29 @@ namespace CatMergeTown.Economy
                 return false;
             }
             _pending=null;
+            if (Service.StartPayment(p, r => OnPaymentFinished(p, r)))
+            {
+                _notice.text = "결제 창을 여는 중이에요";
+                Refresh();
+                return false; // 지급은 결제가 확인된 뒤
+            }
             bool soldOut = Service.SoldOutToday(p);
             bool ok = Service.TryBuy(p);
             if (_notice != null)
                 _notice.text = ok ? (p.Daily == DailyPurchase.DiamondEnergy ? $"{p.Name} 받았어요. 값은 내일 다시 싸져요" : $"{p.Name} 받았어요") : soldOut ? "오늘은 이미 샀어요" : p.PriceType == ShopPrice.Diamonds ? "다이아가 모자라요" : "지금은 살 수 없어요";
             Refresh();
             return ok;
+        }
+
+        private void OnPaymentFinished(ShopProduct p, PaymentResult r)
+        {
+            if (_root == null) return; // 결제하는 동안 화면이 바뀌었다
+            if (IsOpen && Changed(Service.VisibleProducts)) Open();
+            _notice.text = r == PaymentResult.Paid ? $"{p.Name} 받았어요"
+                : r == PaymentResult.Cancelled ? "결제를 취소했어요"
+                : r == PaymentResult.Pending ? "결제를 확인하고 있어요. 끝나면 자동으로 들어와요"
+                : "결제하지 못했어요. 조금 뒤에 다시 해 주세요";
+            Refresh();
         }
 
         private void Refresh()

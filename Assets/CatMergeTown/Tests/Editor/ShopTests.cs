@@ -205,7 +205,7 @@ namespace CatMergeTown.Tests
                 t.ForceMeshUpdate(true, true);
                 Assert.AreEqual(3, t.textInfo.characterCount, "그림 1 + 숫자 2");
                 Assert.AreEqual(TMPro.TMP_TextElementType.Sprite, t.textInfo.characterInfo[0].elementType);
-                Assert.AreEqual(CurrencyIcons.SpriteAssetName, t.textInfo.characterInfo[0].spriteAsset.name);
+                Assert.AreEqual(CurrencyIcons.SpriteAssetName, t.textInfo.characterInfo[0].textElement.textAsset.name);
             }
             finally { Object.DestroyImmediate(go); }
         }

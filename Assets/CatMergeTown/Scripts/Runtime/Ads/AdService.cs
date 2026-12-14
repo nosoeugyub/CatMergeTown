@@ -18,6 +18,12 @@ namespace CatMergeTown.Ads
         bool Show(AdType type, Action<AdResult> onFinished);
     }
 
+    /// <summary>실제 광고를 만드는 자리. SDK 코드(CatMergeTown.Services)가 기기에서 채운다. 비어 있으면 가짜 광고.</summary>
+    public static class AdServices
+    {
+        public static Func<IAdService> Factory { get; set; }
+    }
+
     /// <summary>
     /// 가짜 광고 (SDK 연동 전 테스트용, M8 "가짜 광고(3초 대기 화면)").
     /// - Show 후 Tick 으로 흐른 시간이 Duration(GameConfig.fakeAdSeconds, 실제 초)에 닿으면 Completed.

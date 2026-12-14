@@ -143,6 +143,7 @@ namespace CatMergeTown.Editor
         {
             if (!Active || !EditorApplication.isPlaying || (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)) return;
             if (msg != null && msg.StartsWith(Tag, StringComparison.Ordinal)) return;
+            if (stack != null && stack.Contains("UnityEditor.Search.SearchDatabase")) return; // 유니티 6 편집기 검색 기능의 오류 (게임과 무관)
             Check("TC-12", false, "콘솔 " + type + ": " + (msg ?? "").Split('\n')[0]);
         }
 

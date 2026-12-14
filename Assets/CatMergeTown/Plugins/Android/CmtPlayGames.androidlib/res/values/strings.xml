@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 플레이 콘솔 > 플레이 게임즈 서비스의 프로젝트 ID(숫자). 비밀 값이 아니다. 0 = 아직 없음 -->
+    <string name="cmt_play_games_app_id" translatable="false">0</string>
+</resources>

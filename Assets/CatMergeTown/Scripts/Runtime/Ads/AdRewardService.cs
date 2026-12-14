@@ -23,6 +23,9 @@ namespace CatMergeTown.Ads
         /// <summary>보상을 줬다 (효과음·저장 연결용).</summary>
         public event Action<AdType> Rewarded;
 
+        /// <summary>볼 광고가 없거나 틀지 못했다 (안내 문구용).</summary>
+        public event Action<AdType> Unavailable;
+
         public AdRewardService(GameConfig config, IAdService ads, AdDailyLimits limits)
         {
             _config = config ? config : throw new ArgumentNullException(nameof(config));
@@ -119,6 +122,7 @@ namespace CatMergeTown.Ads
                     result == AdResult.Closed ? "ad_cancelled" : "ad_failed",type.ToString());
                 if (result != AdResult.Completed)
                 {
+                    if (result == AdResult.Failed) Unavailable?.Invoke(type);
                     done?.Invoke(AdWatchOutcome.Cancelled);
                     return;
                 }

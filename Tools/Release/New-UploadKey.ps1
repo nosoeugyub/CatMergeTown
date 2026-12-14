@@ -3,8 +3,8 @@
 param([string]$KeyPath = "D:\Keys\CatMergeTown\upload.keystore")
 
 $alias = "upload"
-$keytool = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\2022.3.*\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $keytool) { Write-Host "유니티 2022.3 의 keytool 을 찾지 못했습니다. Android 모듈을 확인하세요." -ForegroundColor Red; exit 1 }
+$keytool = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\6000.3.*\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $keytool) { Write-Host "유니티 6000.3 의 keytool 을 찾지 못했습니다. Android 모듈을 확인하세요." -ForegroundColor Red; exit 1 }
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 $KeyPath = [IO.Path]::GetFullPath($KeyPath)
 if ($KeyPath.StartsWith($repo, [StringComparison]::OrdinalIgnoreCase)) { Write-Host "키는 Git 폴더 밖에 만들어야 합니다." -ForegroundColor Red; exit 1 }

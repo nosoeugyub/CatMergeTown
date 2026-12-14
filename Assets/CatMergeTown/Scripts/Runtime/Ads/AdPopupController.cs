@@ -163,11 +163,13 @@ namespace CatMergeTown.Ads
             if (Rewards != null) return true;
             var cfg = Config;
             if (cfg == null) return false;
-            var fake = new FakeAdService(() => cfg.fakeAdSeconds);
             var limits = DailyStore != null
                 ? new AdDailyLimits(cfg, () => DateTime.Now, DailyStore)
                 : AdDailyLimits.CreateDefault(cfg);
-            Initialize(new AdRewardService(cfg, fake, limits), fake);
+            var real = Application.isPlaying ? AdServices.Factory?.Invoke() : null;
+            var fake = real == null ? new FakeAdService(() => cfg.fakeAdSeconds) : null;
+            Initialize(new AdRewardService(cfg, real ?? fake, limits), fake);
+            Rewards.Unavailable += _ => { if (generatorController != null) generatorController.ShowNotice("지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요"); };
             return true;
         }
 

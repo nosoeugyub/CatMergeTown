@@ -5,8 +5,8 @@ param(
     [string]$KeyPath = "D:\Keys\CatMergeTown\upload.keystore"
 )
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
-$unity = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\2022.3.62f*\Editor\Unity.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
-if (-not $unity) { Write-Host "유니티 2022.3.62 를 찾지 못했습니다." -ForegroundColor Red; exit 1 }
+$unity = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\6000.3.*\Editor\Unity.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+if (-not $unity) { Write-Host "유니티 6000.3 을 찾지 못했습니다." -ForegroundColor Red; exit 1 }
 if (-not (Test-Path $KeyPath)) { Write-Host "서명 키가 없습니다. New-UploadKey.ps1 을 먼저 실행하세요: $KeyPath" -ForegroundColor Red; exit 1 }
 if (git -C $repo status --porcelain) { Write-Host "커밋하지 않은 변경이 있습니다. 정리한 뒤 다시 실행하세요." -ForegroundColor Red; exit 1 }
 

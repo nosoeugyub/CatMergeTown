@@ -72,10 +72,42 @@ namespace CatMergeTown.Economy
         /// <summary>오늘은 다 샀다 (하루 1번 상품).</summary>
         public bool SoldOutToday(ShopProduct p) => p.Daily == DailyPurchase.EnergyChest && BoughtToday(p) > 0;
 
-        /// <summary>현금 상품인데 아직 결제가 없다 (출시 설정 빌드, 실결제 연동 전).</summary>
-        public bool PaymentNotReady(ShopProduct p) => p != null && p.PriceType == ShopPrice.Money && !FakePayments;
+        /// <summary>실제 결제 (출시 설정 빌드). 없거나 아직 연결되지 않았으면 현금 상품은 "준비 중".</summary>
+        public IPaymentStore Payments { get; set; }
+        public PurchaseLedger Ledger { get; set; } = new PurchaseLedger();
 
-        public string PriceLabelOf(ShopProduct p) => PaymentNotReady(p) ? "준비 중" : Offers != null && Offers.Owns(p) ? Offers.Price(p) : SoldOutToday(p) ? "내일 또 와요" : p.LabelFor(PriceOf(p));
+        /// <summary>결제한 상품을 지급했다 → 바로 저장하고 서버에 올린다.</summary>
+        public event Action<ShopProduct> PaidDelivered;
+
+        private bool IsRealMoney(ShopProduct p) => p != null && p.PriceType == ShopPrice.Money && !FakePayments;
+
+        /// <summary>현금 상품인데 지금 결제할 수 없다.</summary>
+        public bool PaymentNotReady(ShopProduct p) => IsRealMoney(p) && (Payments == null || !Payments.Ready);
+
+        /// <summary>실제 결제 창을 연다. 지급은 영수증 확인 뒤 DeliverPaid 가 한다.</summary>
+        public bool StartPayment(ShopProduct p, Action<PaymentResult> done)
+        {
+            if (!IsRealMoney(p) || !CanBuy(p)) return false;
+            Payments.Buy(p.Id, done);
+            return true;
+        }
+
+        /// <summary>확인된 결제를 지급한다. true = 지급했음(또는 이미 지급함) → 구글에 완료를 알려도 된다.</summary>
+        public bool DeliverPaid(string productId, string orderId)
+        {
+            if (string.IsNullOrEmpty(orderId)) return false;
+            if (Ledger.Contains(orderId)) return true;
+            ShopProduct p = null;
+            foreach (var x in Products) if (x.Id == productId && x.PriceType == ShopPrice.Money) p = x;
+            if (productId == StarterBundle.Product.Id) p = StarterBundle.Product; // 48시간이 지난 뒤 확정돼도 준다
+            if (p == null || (p.GiveEnergy > 0 && Energy == null)) return false;
+            Ledger.Add(orderId); // 바로 뒤 지급과 같은 저장에 들어간다
+            Grant(p);
+            PaidDelivered?.Invoke(p);
+            return true;
+        }
+
+        public string PriceLabelOf(ShopProduct p) => PaymentNotReady(p) ? "준비 중" : Offers != null && Offers.Owns(p) ? Offers.Price(p) : SoldOutToday(p) ? "내일 또 와요" : (IsRealMoney(p) ? Payments.PriceText(p.Id) : null) ?? p.LabelFor(PriceOf(p));
 
         public event Action<ShopProduct> Purchased;
 
@@ -111,13 +143,13 @@ namespace CatMergeTown.Economy
             if (p.GiveEnergy > 0 && Energy == null) return false;
             if (ReferenceEquals(p, StarterBundle.Product) && (Starter == null || !Starter.IsActive)) return false;
             if (SoldOutToday(p)) return false;
-            return p.PriceType == ShopPrice.Money ? FakePayments : Diamonds.CanAfford(PriceOf(p));
+            return p.PriceType == ShopPrice.Money ? FakePayments || (Payments != null && Payments.Ready && !Payments.Busy) : Diamonds.CanAfford(PriceOf(p));
         }
 
         /// <summary>산다. 다이아 상품은 다이아를 쓰고, 현금 상품은 (가짜) 결제 뒤 지급한다.</summary>
         public bool TryBuy(ShopProduct p)
         {
-            if (!CanBuy(p)) { Offers?.Log("purchase_failed",p?.Id); return false; }
+            if (!CanBuy(p) || IsRealMoney(p)) { Offers?.Log("purchase_failed",p?.Id); return false; } // 실제 결제는 StartPayment
             Offers?.Log("purchase_start",p.Id);
             if (p.PriceType == ShopPrice.Diamonds && !Diamonds.TrySpend(PriceOf(p))) return false;
             Grant(p);

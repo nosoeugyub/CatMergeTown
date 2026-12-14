@@ -55,7 +55,7 @@ description: 캣머지타운 아트 기술 담당(아트 디렉터 + 테크니�
 Unity 에디터가 이 프로젝트를 열고 있지 않을 때 (그래픽 필요, `-nographics` 금지):
 
 ```
-CMT_CAPTURE_LOBBY=1 "C:/Program Files/Unity/Hub/Editor/2022.3.62f2/Editor/Unity.exe" -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownBoardAspectCapture.RunBatch -logFile Logs/capture_lobby.log
+CMT_CAPTURE_LOBBY=1 "C:/Program Files/Unity/Hub/Editor/6000.3.30f1/Editor/Unity.exe" -batchmode -projectPath . -executeMethod CatMergeTown.Editor.CatMergeTownBoardAspectCapture.RunBatch -logFile Logs/capture_lobby.log
 ```
 
 - 결과: `Assets/CatMergeTown/QA/Screenshots/T-048_lobby_{1080x1920,2160,2340,2400}.png` (안내 띠는 숨기고 찍는다). 다른 마을은 `CMT_CAPTURE_VILLAGE=V02`.

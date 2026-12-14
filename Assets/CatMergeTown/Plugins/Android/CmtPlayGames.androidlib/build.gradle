@@ -1,0 +1,32 @@
+// 구글 플레이 게임즈 자동 로그인 (서버 저장용). CmtGoogleSignIn.androidlib 과 같은 방식.
+apply plugin: 'com.android.library'
+
+def unityAndroid = project(':unityLibrary').android // SDK 버전은 Unity 가 만든 것과 똑같이
+
+android {
+    namespace 'com.nosoeugyub.catmergetown.playgames'
+    compileSdkVersion unityAndroid.compileSdkVersion
+    buildToolsVersion unityAndroid.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion 24
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-games-v2:21.0.0'
+}

@@ -104,6 +104,7 @@ namespace CatMergeTown.Save
             foreach (var issue in db.LoadIssues) Debug.LogWarning(issue.ToString());
             Boot(GameSaveService.CreateDefault(), db, () => GameTime.Now);
             Debug.Log($"[CatMergeTown] 저장 연결: {GameSaveService.DefaultPath} ({(Save.LoadedFromStorage ? "저장본 읽음" : "새 저장")}) → {Plan}");
+            CatMergeTown.Cloud.CloudRunner.Attach(Save, adPopups);
         }
 
         /// <summary>
@@ -183,6 +184,11 @@ namespace CatMergeTown.Save
             Shop?.Offers?.Stop();
             Shop = new CatMergeTown.Economy.ShopService(Energy);
             Shop.FakePayments = CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
+            if (Application.isPlaying && !Shop.FakePayments && CatMergeTown.Economy.Payments.Store != null)
+            {
+                Shop.Payments = CatMergeTown.Economy.Payments.Store;
+                Shop.PaidDelivered += _ => { Save.Flush(); CatMergeTown.Cloud.CloudRunner.UploadNow(); };
+            }
             if (Application.isPlaying && Shop.FakePayments)
                 Shop.Offers = CatMergeTown.Economy.DevOffers.Start(Energy, () => board != null ? board.VillageId : null);
             Shop.Daily = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards.Limits : null; // 팝업 충전과 같은 하루 횟수
@@ -196,6 +202,7 @@ namespace CatMergeTown.Save
                 if (ShopView == null) ShopView = adPopups.gameObject.AddComponent<CatMergeTown.Economy.ShopView>();
                 ShopView.Service = Shop;
             }
+            Shop.Payments?.SetDelivery(Shop.DeliverPaid); // 스타터 번들까지 준비된 뒤. 지난번에 못 받은 결제도 이때 들어온다
             _shopHud = FindObjectOfType<CatMergeTown.Hud.TopHudView>();
             if (_shopHud != null) _shopHud.ShopRequested += OpenShop;
         }
@@ -363,6 +370,7 @@ namespace CatMergeTown.Save
         private void OnDestroy()
         {
             Shop?.Offers?.Stop();
+            Shop?.Payments?.SetDelivery(null); // 화면이 없는 동안 온 결제는 다음에 지급
             FlushNow();
             if (board != null) board.ModelBound -= OnBoardModelBound;
             if (screen != null) screen.VillageLeft -= OnVillageLeft;

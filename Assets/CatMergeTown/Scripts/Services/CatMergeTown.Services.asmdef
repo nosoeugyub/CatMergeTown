@@ -1,0 +1,25 @@
+{
+    "name": "CatMergeTown.Services",
+    "rootNamespace": "CatMergeTown.Services",
+    "references": [
+        "CatMergeTown.Runtime",
+        "Unity.Purchasing",
+        "Unity.Purchasing.Stores",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudSave"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor",
+        "iOS"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

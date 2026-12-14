@@ -96,6 +96,46 @@ namespace CatMergeTown.Audio
         /// <summary>로그인 칸을 보일까: 로그인 기능이 켜졌거나, 로그인 서비스를 직접 넣었을 때(테스트).</summary>
         public bool ShowsLogin => AuthService.LoginEnabled || _auth != null;
 
+        /// <summary>서버 기록 단추를 보일까: 서버 저장을 켠 빌드에서만.</summary>
+        public bool ShowsCloud => !ShowsLogin && CatMergeTown.Cloud.CloudBackends.Available;
+
+        private Button _cloudButton, _privacyButton;
+        private TMP_Text _cloudLabel;
+        private bool _cloudConfirm, _cloudBusy;
+
+        /// <summary>두 번 눌러야 지운다. 지운 뒤에는 같은 단추로 다시 켠다.</summary>
+        private async void OnCloudButton()
+        {
+            if (_cloudBusy) return;
+            if (CatMergeTown.Cloud.CloudRunner.TurnedOff)
+            {
+                CatMergeTown.Cloud.CloudRunner.TurnOn();
+                RefreshCloud();
+                return;
+            }
+            if (!_cloudConfirm)
+            {
+                _cloudConfirm = true;
+                _cloudLabel.text = "정말 지울까요? 한 번 더 누르기";
+                return;
+            }
+            _cloudConfirm = false;
+            _cloudBusy = true;
+            _cloudLabel.text = "지우는 중…";
+            bool ok = await CatMergeTown.Cloud.CloudRunner.DeleteAccountAsync();
+            _cloudBusy = false;
+            if (this == null) return;
+            RefreshCloud();
+            if (!ok) _cloudLabel.text = "지우지 못했어요. 인터넷을 확인해 주세요";
+        }
+
+        private void RefreshCloud()
+        {
+            _cloudConfirm = false;
+            if (_cloudLabel != null && !_cloudBusy)
+                _cloudLabel.text = CatMergeTown.Cloud.CloudRunner.TurnedOff ? "서버 저장 다시 켜기" : "서버 기록 지우기";
+        }
+
         public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
         public Button OpenButton { get; private set; }
         public Button SoundButton { get; private set; }
@@ -134,6 +174,7 @@ namespace CatMergeTown.Audio
             _panel.SetAsLastSibling();
             Refresh();
             RefreshAuth();
+            RefreshCloud();
             Opened?.Invoke(true);
         }
 
@@ -200,6 +241,11 @@ namespace CatMergeTown.Audio
 
             CloseButton = AdUi.Button("CloseButton", box, new Vector2(0.30f, 0.06f), new Vector2(0.70f, 0.19f), buttonSprite,
                 new Color(0.85f, 0.85f, 0.85f), closeLabel, 40, Close, out _);
+            _cloudButton = AdUi.Button("CloudButton", box, new Vector2(0.15f, 0.42f), new Vector2(0.85f, 0.56f), buttonSprite,
+                new Color(0.9f, 0.75f, 0.7f), "", 34, OnCloudButton, out _cloudLabel);
+            _privacyButton = AdUi.Button("PrivacyButton", box, new Vector2(0.15f, 0.25f), new Vector2(0.85f, 0.39f), buttonSprite,
+                new Color(0.85f, 0.9f, 1f), "개인정보 처리방침", 34,
+                () => Application.OpenURL(CatMergeTown.Services.ServicesConfig.Current.privacyPolicyUrl), out _);
             _panel.gameObject.SetActive(false);
 
             Subscribe();
@@ -254,6 +300,16 @@ namespace CatMergeTown.Audio
             Place(_title, 0.05f, login ? 0.86f : 0.76f, 0.95f, login ? 0.97f : 0.94f);
             Place((RectTransform)SoundButton.transform, 0.15f, login ? 0.71f : 0.45f, 0.85f, login ? 0.83f : 0.66f);
             Place((RectTransform)CloseButton.transform, 0.30f, login ? 0.06f : 0.12f, 0.70f, login ? 0.19f : 0.33f);
+
+            bool cloud = ShowsCloud;
+            bool privacy = !login && !string.IsNullOrEmpty(CatMergeTown.Services.ServicesConfig.Current.privacyPolicyUrl);
+            _cloudButton.gameObject.SetActive(cloud);
+            _privacyButton.gameObject.SetActive(privacy);
+            if (!cloud && !privacy) return;
+            Place(_box, 0.10f, 0.30f, 0.90f, 0.70f);
+            Place(_title, 0.05f, 0.82f, 0.95f, 0.95f);
+            Place((RectTransform)SoundButton.transform, 0.15f, 0.61f, 0.85f, 0.76f);
+            Place((RectTransform)CloseButton.transform, 0.30f, 0.06f, 0.70f, 0.20f);
         }
 
         private static void Place(RectTransform r, float x0, float y0, float x1, float y1)

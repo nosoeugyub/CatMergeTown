@@ -39,7 +39,7 @@ DEFAULTS: dict[str, Any] = {
     "git_credentials": "",
     "copy_to": "D:/Git/IdleRaising-/Builds/Android",
     "exclude_paths": "Assets/TEST",
-    "unity_exe": "C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe",
+    "unity_exe": "C:/Program Files/Unity/Hub/Editor/6000.3.30f1/Editor/Unity.exe",
     "drive_game": "CatMergeTown",      # Drive 게임 폴더 이름
     "drive_folder": "빌드/AOS",         # 게임 폴더 안 업로드 위치 (비우면 Drive 업로드 안 함)
     "poll_sec": 15,
