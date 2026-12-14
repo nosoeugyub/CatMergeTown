@@ -42,7 +42,6 @@ namespace CatMergeTown.Tutorial
         private TMP_Text _speaker;
         private TMP_Text _text;
         private RectTransform _highlight;
-        private Image _boardFocus;
         private RectTransform _finger;
         private Image _tapImage;
         private TMP_Text _advanceMark;
@@ -254,8 +253,9 @@ namespace CatMergeTown.Tutorial
         /// 레이아웃 테스트용 (T-049): 튜토리얼 진행과 상관없이 step 단계처럼 target 을 강조하고 안내 상자를 배치해 보여 준다.
         /// 플레이 중에는 다음 Refresh 가 실제 진행 상태로 되돌린다.
         /// </summary>
-        public void ShowLayoutPreview(TutorialStep step, string speaker, string text, RectTransform target)
+        public void ShowLayoutPreview(TutorialStep step, string speaker, string text, RectTransform target, float previewTime = 0f)
         {
+            _time = previewTime;
             BuildUi();
             _root.gameObject.SetActive(true);
             _text.text = text ?? "";
@@ -287,7 +287,7 @@ namespace CatMergeTown.Tutorial
             _advanceMark.gameObject.SetActive(mark);
             if (mark)
                 _advanceMark.rectTransform.anchoredPosition =
-                    new Vector2(-12f, 10f + TutorialBoxLayout.FingerBob * 0.5f * Mathf.Abs(Mathf.Sin(_time * 4f)));
+                    new Vector2(-12f, 10f);
         }
 
         private string IntroSpeaker()
@@ -362,15 +362,11 @@ namespace CatMergeTown.Tutorial
             target.GetWorldCorners(corners);
             Vector2 min = _root.InverseTransformPoint(corners[0]);
             Vector2 max = _root.InverseTransformPoint(corners[2]);
-            float pulse = 1f + TutorialBoxLayout.HighlightPulse * Mathf.Sin(_time * 6f);
             Vector2 center = (min + max) * 0.5f;
-            Vector2 size = (max - min) * pulse + TutorialBoxLayout.HighlightPadding;
-            bool cell = (step == TutorialStep.TapGenerator || step == TutorialStep.Merge) && _boardFocus != null;
-            if (_boardFocus != null)
-            {
-                _boardFocus.gameObject.SetActive(cell);
-                for (int i=0; i<4; ++i) _highlight.GetChild(i).gameObject.SetActive(!cell);
-            }
+            Vector2 size = max - min + TutorialBoxLayout.HighlightPadding;
+            bool cell = step == TutorialStep.TapGenerator || step == TutorialStep.Merge;
+            // Keep the dim cutout for the cell without drawing any frame.
+            foreach (Transform edge in _highlight) edge.gameObject.SetActive(!cell);
             if (cell)
             {
                 var board = controller != null ? controller.Board : null;
@@ -393,8 +389,9 @@ namespace CatMergeTown.Tutorial
             _finger.localRotation = Quaternion.identity;
             if (cell)
             {
-                float offset = size.y*(.78f + .02f*Mathf.Sin(_time*6f));
-                bool below = center.y + offset + _finger.sizeDelta.y*.5f > _root.rect.yMax;
+                float offset = size.y * .80f;
+                bool below = center.y + offset + size.y*.045f + _finger.sizeDelta.y*.5f > _root.rect.yMax;
+                offset += size.y * .045f * Mathf.Sin(_time * 5f);
                 if (below) _finger.localRotation = Quaternion.Euler(0,0,180);
                 _finger.anchoredPosition = center + Vector2.up * (below ? -offset : offset) - RootCenterOffset();
                 return;
@@ -538,11 +535,6 @@ namespace CatMergeTown.Tutorial
             Bar("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(t, 0f), s.highlightColor);
             Bar("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-t, 0f), Vector2.zero, s.highlightColor);
 
-            if (s.boardFocusSprite != null)
-            {
-                _boardFocus = CmtImage.CreateIconImage(AdUi.Stretch("BoardFocus",_highlight),s.boardFocusSprite,Color.white);
-                _boardFocus.raycastTarget = false;
-            }
             _finger = AdUi.Rect("Finger", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _finger.sizeDelta = TutorialBoxLayout.FingerSize;
             if (s.fingerSprite != null)

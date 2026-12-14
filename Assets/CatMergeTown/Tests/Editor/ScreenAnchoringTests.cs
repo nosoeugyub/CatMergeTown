@@ -365,24 +365,19 @@ namespace CatMergeTown.Tests
                 var highlightMax = TutorialBoxLayout.HighlightRect(target);
                 var fingerRect = TutorialBoxLayout.FingerRect(target);
 
-                // 강조 테두리는 맥박친다 → 가장 작을 때·클 때 고른 자리 모두 확인한다.
-                foreach (float pulse in new[] { -1f, 1f })
-                {
-                    var size = target.size * (1f + pulse * TutorialBoxLayout.HighlightPulse) + TutorialBoxLayout.HighlightPadding;
-                    float highlightBottom01 = (target.center.y - size.y * 0.5f) / safe.y;
-                    float ordersBottom01 = BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe).yMin / safe.y;
-                    float y = TutorialBoxLayout.ChooseY(script, step, highlightBottom01, ordersBottom01);
+                float highlightBottom01 = highlightMax.yMin / safe.y;
+                float ordersBottom01 = BoardScreenLayout.GetRect(layout, BoardScreenRegion.Orders, safe).yMin / safe.y;
+                float y = TutorialBoxLayout.ChooseY(script, step, highlightBottom01, ordersBottom01);
 
-                    var parts = new List<(string, Rect)> { ("상자", TutorialBoxLayout.BoxRect(script, y, safe)) };
-                    if (namePlate) parts.Add(("이름표", TutorialBoxLayout.NamePlateRect(script, y, safe)));
-                    foreach (var (part, r) in parts)
-                    {
-                        if (!SafeAreaMath.Contains(safeRect, r, Eps)) problems.Add($"{step} {name}: {part} {Describe(r)} 가 안전 영역 밖");
-                        if (SafeAreaMath.Overlaps(r, highlightMax, Eps))
-                            problems.Add($"{step} {name}: {part} {Describe(r)} 가 강조 대상 {Describe(highlightMax)} 을 가린다");
-                        if (finger && SafeAreaMath.Overlaps(r, fingerRect, Eps))
-                            problems.Add($"{step} {name}: {part} {Describe(r)} 가 손가락 {Describe(fingerRect)} 을 가린다");
-                    }
+                var parts = new List<(string, Rect)> { ("상자", TutorialBoxLayout.BoxRect(script, y, safe)) };
+                if (namePlate) parts.Add(("이름표", TutorialBoxLayout.NamePlateRect(script, y, safe)));
+                foreach (var (part, r) in parts)
+                {
+                    if (!SafeAreaMath.Contains(safeRect, r, Eps)) problems.Add($"{step} {name}: {part} {Describe(r)} 가 안전 영역 밖");
+                    if (SafeAreaMath.Overlaps(r, highlightMax, Eps))
+                        problems.Add($"{step} {name}: {part} {Describe(r)} 가 강조 대상 {Describe(highlightMax)} 을 가린다");
+                    if (finger && SafeAreaMath.Overlaps(r, fingerRect, Eps))
+                        problems.Add($"{step} {name}: {part} {Describe(r)} 가 손가락 {Describe(fingerRect)} 을 가린다");
                 }
             }
             Assert.IsEmpty(problems, $"[{ratio.Name}] 튜토리얼 안내 상자:\n" + string.Join("\n", problems));
@@ -454,6 +449,20 @@ namespace CatMergeTown.Tests
             foreach (var (step, speaker, target) in cases)
             {
                 view.ShowLayoutPreview(step, speaker, "안내 문구", target);
+                var originalSize = view.HighlightRect.sizeDelta;
+                var boxAnchor = view.BoxRect.anchorMin;
+                var arrow = view.FingerRect.anchoredPosition;
+                view.ShowLayoutPreview(step, speaker, "안내 문구", target, 0.25f);
+                Assert.AreEqual(originalSize, view.HighlightRect.sizeDelta);
+                Assert.AreEqual(boxAnchor, view.BoxRect.anchorMin);
+                bool isCell = step == TutorialStep.Merge || step == TutorialStep.TapGenerator;
+                foreach (Transform edge in view.HighlightRect)
+                    Assert.AreEqual(!isCell, edge.gameObject.activeSelf);
+                if (view.IsFingerVisible)
+                {
+                    Assert.AreEqual(arrow.x, view.FingerRect.anchoredPosition.x);
+                    Assert.AreNotEqual(arrow.y, view.FingerRect.anchoredPosition.y);
+                }
                 // 강조 테두리는 대상보다 조금 크게 그려져 안전 영역 밖으로 나갈 수 있다 → 상자·이름표만 안전 영역 검사, 강조·손가락과는 겹침 검사.
                 var parts = new List<(string name, RectTransform rt)> { ("Box", view.BoxRect) };
                 if (view.NamePlateRect.gameObject.activeSelf) parts.Add(("NamePlate", view.NamePlateRect));

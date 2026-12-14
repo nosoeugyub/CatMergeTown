@@ -248,14 +248,12 @@ namespace CatMergeTown.Lobby
             }
             _raisedCanvas.overrideSorting = true;
             _raisedCanvas.sortingOrder = order;
-            if (!UiTween.IsLooping(target)) UiTween.PulseLoop(target);
         }
 
         /// <summary>올렸던 대상을 원래대로 (붙였던 Canvas 를 떼어 낸다 — 끄기만 하면 그 아래 그래픽이 안 그려진다).</summary>
         private void Lower()
         {
             if (_raised == null) return;
-            if (UiTween.IsLooping(_raised)) UiTween.StopLoop(_raised);
             if (_raisedRaycaster != null && _addedRaycaster) DestroyComponent(_raisedRaycaster);
             if (_raisedCanvas != null && _addedCanvas) DestroyComponent(_raisedCanvas);
             else if (_raisedCanvas != null) _raisedCanvas.overrideSorting = false;

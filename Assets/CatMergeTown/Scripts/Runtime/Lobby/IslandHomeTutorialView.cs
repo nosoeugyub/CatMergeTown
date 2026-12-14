@@ -341,10 +341,7 @@ namespace CatMergeTown.Lobby
             var size = map.rect.size;
             var local = new Vector2((PinpointMapPosition.x - map.pivot.x) * size.x, (PinpointMapPosition.y - map.pivot.y) * size.y);
             Vector2 p = _root.InverseTransformPoint(map.TransformPoint(local));
-            float bob = TutorialBoxLayout.FingerBob * Mathf.Abs(Mathf.Sin(_time * 4f));
-            _pinpoint.anchoredPosition = p - _root.rect.center + new Vector2(0f, bob);
-            float pulse = 1f + TutorialBoxLayout.HighlightPulse * Mathf.Sin(_time * 6f);
-            _pinpoint.localScale = Vector3.one * pulse;
+            _pinpoint.anchoredPosition = p - _root.rect.center;
         }
 
         private void PlaceBoxAndFinger(bool merge)
@@ -397,13 +394,11 @@ namespace CatMergeTown.Lobby
                 _raisedCanvas.overrideSorting = true;
                 _raisedCanvas.sortingOrder = (rootCanvas != null ? rootCanvas.sortingOrder : 0) + RaiseSortingOffset;
                 _raisedRaycaster.enabled = true;
-                if (!UiTween.IsLooping(btn.transform)) UiTween.PulseLoop(btn.transform);
             }
             else if (_raisedCanvas != null)
             {
                 // 꺼 두기만 하면 안 된다: 버튼에 붙은 Canvas 를 끄면 그 아래 그래픽이 통째로 안 그려져
                 // 안내가 끝난 뒤 [머지] 버튼이 사라진다 (폰에서 보드 → [홈] 복귀 후 재현). 붙였던 컴포넌트를 떼어 낸다.
-                if (UiTween.IsLooping(btn.transform)) UiTween.StopLoop(btn.transform);
                 if (_raisedRaycaster != null) DestroyComponent(_raisedRaycaster); // GraphicRaycaster 는 Canvas 를 요구하므로 먼저
                 DestroyComponent(_raisedCanvas);
                 _raisedRaycaster = null;

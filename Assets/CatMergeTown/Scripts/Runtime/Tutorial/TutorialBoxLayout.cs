@@ -20,8 +20,7 @@ namespace CatMergeTown.Tutorial
         public const float FingerGap = 60f;
         public const float FingerBob = 12f;
 
-        /// <summary>강조 테두리가 대상보다 커지는 폭 (맥박 + 테두리 여백).</summary>
-        public const float HighlightPulse = 0.06f;
+        /// <summary>강조 테두리의 고정 여백.</summary>
         public static readonly Vector2 HighlightPadding = new Vector2(16f, 16f);
 
         /// <summary>이름표 앵커 (안내 상자 기준, 위로 튀어나온다).</summary>
@@ -73,10 +72,10 @@ namespace CatMergeTown.Tutorial
                 Mathf.LerpUnclamped(box.xMin, box.xMax, NamePlateMax.x), Mathf.LerpUnclamped(box.yMin, box.yMax, NamePlateMax.y));
         }
 
-        /// <summary>강조 테두리 가장 클 때 사각형 (대상 + 맥박 + 여백).</summary>
+        /// <summary>고정 강조 영역 (대상 + 여백).</summary>
         public static Rect HighlightRect(Rect target)
         {
-            var size = target.size * (1f + HighlightPulse) + HighlightPadding;
+            var size = target.size + HighlightPadding;
             return new Rect(target.center - size * 0.5f, size);
         }
 
