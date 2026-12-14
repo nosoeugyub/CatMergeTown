@@ -111,3 +111,9 @@ InitTestScene*.unity*
 
 # 개인 임시 폴더
 /tmp/
+
+# 스토어 서명 키 (절대 올리지 않는다)
+*.keystore
+*.jks
+*.p12
+*.pepk
