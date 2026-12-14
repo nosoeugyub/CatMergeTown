@@ -98,6 +98,7 @@ namespace CatMergeTown.Tests
             ["LobbyBubbleSpreadTests"] = new Owner(V02Area.게임시스템, "T-138"),
             ["ResidentTapLinesTests"] = new Owner(V02Area.게임시스템, "T-139"),
             ["CheatsTests"] = new Owner(V02Area.게임시스템, "T-140"),
+            ["DevOffersTests"] = new Owner(V02Area.게임시스템, "T-141"), // 12-14 Codex BM-02 개발용 모의 상품
             ["VillageCompleteScreenTests"] = new Owner(V02Area.게임시스템, "T-022"),
             ["OpeningTests"] = new Owner(V02Area.게임시스템, "T-023"),
             ["UiFxTests"] = new Owner(V02Area.스프라이트, "T-087"), // 12-03 UIEffect·UIParticle 연출 (T-087 손맛 후속)
