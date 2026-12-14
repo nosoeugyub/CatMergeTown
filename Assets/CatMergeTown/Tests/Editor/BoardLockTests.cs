@@ -223,7 +223,7 @@ namespace CatMergeTown.Tests
                 string key = BoardView.CoverKey(sealedCell);
                 Assert.IsTrue(File.Exists(Path.Combine(Application.dataPath, "CatMergeTown", "Art", "Backgrounds", key + ".png")), key + " 그림");
             }
-            foreach (var dir in new[] { "Tables", "Drafts" })
+            foreach (var dir in new[] { "Tables" }) // 12-14 Drafts 폴더 삭제 (마을 8~10 이 실제 표로 옮겨감)
                 foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "CatMergeTown", "Data", dir), "villages.csv", SearchOption.AllDirectories))
                 {
                     string header = File.ReadLines(file).First();
