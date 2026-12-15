@@ -340,6 +340,30 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(cfg.adUnitBubble, cfg.AdUnit(AdType.BubbleUnlock));
         }
 
+        [Test]
+        public void 실제_광고는_출시판_스토어_패키지에서만()
+        {
+            var c = new ServicesConfig { adUnitEnergy = "ca-app-pub-1/2" };
+            const string qa = "com.catmergetown.releaseqa1215";
+            Assert.AreEqual("ca-app-pub-1/2", c.AdUnitForBuild(AdType.EnergyRefill, true, ServicesConfig.StorePackage));
+            Assert.AreEqual(ServicesConfig.TestRewardedAdUnit, c.AdUnitForBuild(AdType.EnergyRefill, false, ServicesConfig.StorePackage), "개발판");
+            Assert.AreEqual(ServicesConfig.TestRewardedAdUnit, c.AdUnitForBuild(AdType.EnergyRefill, true, qa), "QA 별도 패키지");
+            Assert.AreEqual(ServicesConfig.TestRewardedAdUnit, c.AdUnitForBuild(AdType.CooldownReset, true, ServicesConfig.StorePackage), "빈 칸");
+        }
+
+        [Test]
+        public void 저장된_광고_설정은_실제_단위_5개()
+        {
+            var c = ServicesConfig.Parse(UnityEngine.Resources.Load<UnityEngine.TextAsset>(ServicesConfig.ResourcePath).text);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (AdType t in Enum.GetValues(typeof(AdType)))
+            {
+                Assert.IsFalse(c.UsesTestAds(t), t.ToString());
+                StringAssert.IsMatch(@"^ca-app-pub-\d+/\d+$", c.AdUnit(t));
+                Assert.IsTrue(seen.Add(c.AdUnit(t)), "자리마다 다른 단위: " + t);
+            }
+        }
+
         // ───────── 설정 ─────────
 
         [Test]

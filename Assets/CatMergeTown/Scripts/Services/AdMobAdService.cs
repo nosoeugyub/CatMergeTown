@@ -135,7 +135,8 @@ namespace CatMergeTown.Services
             slot.Loading = true;
             slot.Ad?.Destroy();
             slot.Ad = null;
-            RewardedAd.Load(_config.AdUnit(type), new AdRequest(), (ad, error) =>
+            string unit = _config.AdUnitForBuild(type, CatMergeTown.Timing.BuildFlavor.HasReleaseDefine, Application.identifier);
+            RewardedAd.Load(unit, new AdRequest(), (ad, error) =>
             {
                 slot.Loading = false;
                 if (error != null || ad == null)
