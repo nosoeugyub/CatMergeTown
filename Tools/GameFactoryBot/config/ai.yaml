@@ -89,6 +89,10 @@ roles:
 knowledge:
   applies_to: [CatMergeTown, 캣머지타운]   # 이 낱말이 있는 문서에만 붙인다
   game_facts: true                        # Data/Tables·Drafts·GameConfig 를 읽어 지금 수치 표를 붙인다
+  # 신작 참고서 (파이프라인·외부 라이브러리·함정). 아래 낱말이 있는 문서에 knowledge 가 있는 역할이 붙인다
+  new_game:
+    doc: knowledge/new_game_playbook.md
+    applies_to: [신작, 새 게임, 새게임, 새 프로젝트, 신규 프로젝트, 다음 프로젝트]
 
 pipeline:
   research:

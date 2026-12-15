@@ -83,11 +83,12 @@ def for_role(settings: Settings, role: str, user_text: str) -> str:
     if not names:
         return ""
     cfg = settings.ai.get("knowledge") or {}
-    words = [str(w).lower() for w in cfg.get("applies_to") or []]
     low = user_text.lower()
+    playbook = _new_game_playbook(cfg, low)
+    words = [str(w).lower() for w in cfg.get("applies_to") or []]
     if words and not any(w in low for w in words):
-        return ""
-    parts = []
+        return _wrap([playbook]) if playbook else ""
+    parts = [playbook] if playbook else []
     for n in names:
         p = CONFIG_DIR / n
         if p.exists():
@@ -102,6 +103,24 @@ def for_role(settings: Settings, role: str, user_text: str) -> str:
             facts = ""
         if facts:
             parts.append(facts)
+    return _wrap(parts)
+
+
+def _new_game_playbook(cfg: dict, low_text: str) -> str:
+    """신작 참고서: knowledge.new_game.applies_to 낱말이 문서에 있을 때만 (없으면 빈 문자열)."""
+    ng = cfg.get("new_game") or {}
+    words = [str(w).lower() for w in ng.get("applies_to") or []]
+    doc = ng.get("doc")
+    if not doc or not words or not any(w in low_text for w in words):
+        return ""
+    p = CONFIG_DIR / doc
+    if not p.exists():
+        log.warning("신작 참고서 없음: %s", p)
+        return ""
+    return p.read_text(encoding="utf-8").strip()
+
+
+def _wrap(parts: list[str]) -> str:
     if not parts:
         return ""
     return "[참고 지식 — 팀 내부 자료. 검토 대상 문서가 아니다]\n<<<KNOWLEDGE\n" + "\n\n".join(parts) + "\nKNOWLEDGE>>>"
