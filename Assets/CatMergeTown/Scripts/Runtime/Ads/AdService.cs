@@ -18,6 +18,42 @@ namespace CatMergeTown.Ads
         bool Show(AdType type, Action<AdResult> onFinished);
     }
 
+    /// <summary>
+    /// 광고 개인정보 선택 다시 하기 (유럽 등 동의가 필요한 지역, 구글 UMP).
+    /// 게임 코드는 광고 SDK 를 모르므로 SDK 코드(CatMergeTown.Services)가 두 칸을 채운다. 비어 있으면 버튼을 숨긴다.
+    /// </summary>
+    public static class AdPrivacy
+    {
+        /// <summary>이 이용자에게 개인정보 선택 버튼을 보여야 하는가 (동의 지역이면 true).</summary>
+        public static Func<bool> IsRequired { get; set; }
+
+        /// <summary>선택 창을 띄운다. 끝나면 인자로 오류 문구(없으면 null)를 넘긴다.</summary>
+        public static Action<Action<string>> ShowOptions { get; set; }
+
+        public static bool Required
+        {
+            get
+            {
+                try { return IsRequired != null && ShowOptions != null && IsRequired(); }
+                catch { return false; }
+            }
+        }
+
+        /// <summary>창을 띄웠으면 true. done 은 창이 닫힐 때 한 번 불린다.</summary>
+        public static bool TryShow(Action<string> done = null)
+        {
+            if (!Required) return false;
+            ShowOptions(error => done?.Invoke(error));
+            return true;
+        }
+
+        public static void Clear()
+        {
+            IsRequired = null;
+            ShowOptions = null;
+        }
+    }
+
     /// <summary>실제 광고를 만드는 자리. SDK 코드(CatMergeTown.Services)가 기기에서 채운다. 비어 있으면 가짜 광고.</summary>
     public static class AdServices
     {

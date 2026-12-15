@@ -38,6 +38,15 @@ namespace CatMergeTown.Services
         {
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.PG });
+            // 설정 화면의 [광고 개인정보 설정] 버튼 (동의 지역에서만 보인다)
+            AdPrivacy.IsRequired = () =>
+                ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
+            AdPrivacy.ShowOptions = done => ConsentForm.ShowPrivacyOptionsForm(error =>
+            {
+                if (error != null) Debug.LogWarning("[CMT-ADS] 개인정보 선택 창 실패: " + error.Message);
+                StartAds(); // 새로 동의했으면 이제 광고를 받는다
+                done?.Invoke(error?.Message);
+            });
             // 유럽 등 동의가 필요한 지역에서만 동의 창이 뜬다. 한국은 바로 지나간다.
             ConsentInformation.Update(new ConsentRequestParameters(), error =>
             {

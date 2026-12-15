@@ -99,7 +99,10 @@ namespace CatMergeTown.Audio
         /// <summary>서버 기록 단추를 보일까: 서버 저장을 켠 빌드에서만.</summary>
         public bool ShowsCloud => !ShowsLogin && CatMergeTown.Cloud.CloudBackends.Available;
 
-        private Button _cloudButton, _privacyButton, _supportButton;
+        private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton;
+
+        /// <summary>광고 개인정보 설정 단추 (유럽 등 동의 지역에서만 보인다).</summary>
+        public Button AdPrivacyButton => _adPrivacyButton;
         private TMP_Text _cloudLabel;
         private bool _cloudConfirm, _cloudBusy;
 
@@ -172,6 +175,7 @@ namespace CatMergeTown.Audio
             BuildUi();
             _panel.gameObject.SetActive(true);
             _panel.SetAsLastSibling();
+            ApplyLoginLayout(); // 광고 동의 지역 여부는 켠 뒤에 알게 되므로 열 때마다 다시 배치
             Refresh();
             RefreshAuth();
             RefreshCloud();
@@ -246,6 +250,8 @@ namespace CatMergeTown.Audio
             _privacyButton = AdUi.Button("PrivacyButton", box, new Vector2(0.15f, 0.25f), new Vector2(0.85f, 0.39f), buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "개인정보 처리방침", 34,
                 () => OpenContact(false), out _);
+            _adPrivacyButton = AdUi.Button("AdPrivacyButton", box, Vector2.zero, Vector2.one, buttonSprite,
+                new Color(0.85f, 0.9f, 1f), "광고 개인정보 설정", 32, () => AdPrivacy.TryShow(), out _);
             _supportButton = AdUi.Button("SupportButton", box, Vector2.zero, Vector2.one, buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "문의하기", 32, () => OpenContact(true), out _);
             var version = AdUi.Text(AdUi.Rect("AppVersion", box, new Vector2(.1f, .013f), new Vector2(.9f, .096f)),
@@ -310,11 +316,13 @@ namespace CatMergeTown.Audio
             var config = CatMergeTown.Services.ServicesConfig.Current;
             bool privacy = !login && config.HasPrivacyPage;
             bool support = !login && config.HasSupportEmail;
+            bool adPrivacy = !login && AdPrivacy.Required;
             _cloudButton.gameObject.SetActive(cloud);
             _privacyButton.gameObject.SetActive(privacy);
             _supportButton.gameObject.SetActive(support);
-            if (!cloud && !privacy && !support) return;
-            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0);
+            _adPrivacyButton.gameObject.SetActive(adPrivacy);
+            if (!cloud && !privacy && !support && !adPrivacy) return;
+            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0) + (adPrivacy ? 1 : 0);
             float halfHeight = 0.14f + 0.035f * count;
             Place(_box, .10f, .5f - halfHeight, .90f, .5f + halfHeight);
             Place(_title, .05f, .82f, .95f, .95f);
@@ -328,6 +336,7 @@ namespace CatMergeTown.Audio
             AddRow(SoundButton, .15f);
             if (cloud) AddRow(_cloudButton, .15f);
             if (privacy) AddRow(_privacyButton, .15f);
+            if (adPrivacy) AddRow(_adPrivacyButton, .15f);
             if (support) AddRow(_supportButton, .15f);
             AddRow(CloseButton, .30f);
         }
