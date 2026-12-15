@@ -434,6 +434,7 @@ namespace CatMergeTown.Opening
             if (_root != null) _root.gameObject.SetActive(false);
             // T-095: 끝까지 봤든 SKIP 했든 다음 화면 = 로비 (StartFlowRules.AfterOpening)
             bool skipped = Player != null && Player.WasSkipped;
+            Telemetry.GameEvents.Log("opening_done", ("skipped", skipped));
             if (StartFlowRules.AfterOpening(skipped, ExitsToLobby) == StartFlowScreen.Lobby) OpenLobby();
             ExitScreen = ResolveExitScreen();
             Finished?.Invoke(Player != null && Player.WasSkipped);

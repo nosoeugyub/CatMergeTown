@@ -361,6 +361,8 @@ namespace CatMergeTown.Hud
             if (_extrasView == null) _extrasView = gameObject.AddComponent<LevelExtrasView>();
             _extrasView.Bind(Extras, board, _generators);
 
+            Telemetry.GameEvents.SetVillage(board.VillageId);
+            Telemetry.GameEvents.Log("level_start", ("level_name", board.VillageId));
             VillageStarted?.Invoke(this);
 
             // 옛 저장본·연출 중 종료: 해금 건물을 이미 고쳤는데 마을 완료가 안 됐으면 지금 끝낸다.
@@ -463,6 +465,7 @@ namespace CatMergeTown.Hud
             Debug.Log($"[CatMergeTown] 마을 완료: {r.VillageId} (스테이지 골드 {r.StageGoldGranted}, 에너지 {r.StageEnergyGranted}, " +
                       $"다음 마을 {(r.HasNextVillage ? r.NextVillageId : "준비 중")})");
             _completedVillageId = r.VillageId;
+            Telemetry.GameEvents.Log("level_end", ("level_name", r.VillageId), ("success", true));
             VillageCompletionRecorded?.Invoke(r);
             // 복구 완료 연출이 없으면 다음 프레임에 떠난다 (납품 처리 중간 — 반환 아이템 배치 등 — 에 지우지 않도록).
             if (autoLeaveAfterCompletion && restoreView == null) _leaveNextFrame = true;

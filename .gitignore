@@ -117,3 +117,8 @@ InitTestScene*.unity*
 *.jks
 *.p12
 *.pepk
+
+# 파이어베이스 설정 (빌드할 때 Git 밖의 CatMergeTown_Secrets 에서 읽어 만든다)
+google-services.json
+GoogleService-Info.plist
+/Assets/CatMergeTown/Plugins/Android/CmtFirebase.androidlib/res/values/cmt_firebase.xml*

@@ -390,6 +390,7 @@ namespace CatMergeTown.Data
             if (!done.Add(taskId)) return false;
             done.RemoveWhere(id => id.StartsWith(taskId + StepMark, StringComparison.Ordinal));
             Store.Save(villageId, done);
+            Telemetry.GameEvents.Log("home_task", ("task", taskId));
             TaskDone?.Invoke(villageId, taskId);
             return true;
         }

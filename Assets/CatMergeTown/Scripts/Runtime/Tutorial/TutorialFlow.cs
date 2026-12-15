@@ -201,6 +201,7 @@ namespace CatMergeTown.Tutorial
             bool changed = step != Step;
             Step = step;
             if (changed || force) _store.SaveStep((int)step);
+            if (changed) Telemetry.GameEvents.Log(step == TutorialStep.Done ? "tutorial_complete" : "tutorial_step", ("step", step.ToString()));
             if (changed || force) StepChanged?.Invoke(step);
         }
 

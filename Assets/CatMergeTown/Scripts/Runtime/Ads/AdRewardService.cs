@@ -118,6 +118,7 @@ namespace CatMergeTown.Ads
             {
                 if (finished) return;
                 finished = true;
+                Telemetry.GameEvents.Log("ad_watch", ("ad_type", type.ToString()), ("result", skip ? "pass" : result.ToString()));
                 offers?.Log(skip ? "ad_skipped_by_pass" : result == AdResult.Completed ? "ad_completed" :
                     result == AdResult.Closed ? "ad_cancelled" : "ad_failed",type.ToString());
                 if (result != AdResult.Completed)

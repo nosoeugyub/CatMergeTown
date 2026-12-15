@@ -172,6 +172,7 @@ namespace CatMergeTown.Economy
             _state.nextDay = (dayIndex + 1) % Days.Count;
             _state.totalClaims++;
             _store.Save(_state);
+            Telemetry.GameEvents.Log("daily_reward", ("day", dayIndex + 1));
             Claimed?.Invoke(dayIndex, day);
             return true;
         }

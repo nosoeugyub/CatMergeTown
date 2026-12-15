@@ -245,6 +245,7 @@ namespace CatMergeTown.Generators
                 _states[genId] = s;
             }
             Persist();
+            Telemetry.GameEvents.Log("generator_upgrade", ("generator", genId), ("level", s.Level));
             Upgraded?.Invoke(genId, s.Level);
             StateChanged?.Invoke(genId);
             return true;
@@ -312,6 +313,7 @@ namespace CatMergeTown.Generators
 
             if (!_energy.TrySpend(EnergyPerProduction))
             {
+                Telemetry.GameEvents.LogThrottled("energy_empty", 60, ("generator", genId));
                 EnergyShortage?.Invoke(genId);
                 return ProduceResult.NoEnergy;
             }

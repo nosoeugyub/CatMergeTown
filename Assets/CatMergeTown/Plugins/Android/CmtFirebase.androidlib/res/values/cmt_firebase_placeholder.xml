@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 실제 값(cmt_firebase.xml)은 빌드할 때 google-services.json 에서 만들어지고 Git 에 올라가지 않는다. -->
+<resources />

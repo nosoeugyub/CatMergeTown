@@ -143,6 +143,7 @@ namespace CatMergeTown.Tutorial
             if (Step == step) return;
             Step = step;
             _store.SaveStep((int)step);
+            Telemetry.GameEvents.Log("home_tutorial_step", ("step", step.ToString()));
             StepChanged?.Invoke(step);
         }
     }

@@ -103,6 +103,7 @@ namespace CatMergeTown.Economy
             if (p == null || (p.GiveEnergy > 0 && Energy == null)) return false;
             Ledger.Add(orderId); // 바로 뒤 지급과 같은 저장에 들어간다
             Grant(p);
+            Telemetry.GameEvents.Log("paid_delivered", ("product", p.Id));
             PaidDelivered?.Invoke(p);
             return true;
         }
@@ -176,6 +177,7 @@ namespace CatMergeTown.Economy
             _bought[p.Id] = BoughtCount(p.Id) + 1;
             if (ReferenceEquals(p, StarterBundle.Product)) Starter?.MarkBought(); // 한 번만
             Offers?.Log("purchase_success",p.Id,p.PriceType+" "+PriceOf(p));
+            Telemetry.GameEvents.Log("shop_buy", ("product", p.Id), ("price_type", p.PriceType.ToString()), ("price", PriceOf(p)));
             Purchased?.Invoke(p);
         }
 

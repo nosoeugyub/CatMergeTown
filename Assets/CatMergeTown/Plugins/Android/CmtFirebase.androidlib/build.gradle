@@ -1,0 +1,34 @@
+// 파이어베이스 분석 + 크래시리틱스. CmtPlayGames.androidlib 과 같은 방식 (유니티용 SDK 61MB 대신 안드로이드 SDK 를 바로 쓴다).
+apply plugin: 'com.android.library'
+
+def unityAndroid = project(':unityLibrary').android // SDK 버전은 Unity 가 만든 것과 똑같이
+
+android {
+    namespace 'com.nosoeugyub.catmergetown.firebase'
+    compileSdkVersion unityAndroid.compileSdkVersion
+    buildToolsVersion unityAndroid.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion 24
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // Firebase Android BoM 35.2.0 기준 버전
+    implementation 'com.google.firebase:firebase-analytics:24.0.0'
+    implementation 'com.google.firebase:firebase-crashlytics-ndk:21.1.0'
+}

@@ -178,6 +178,7 @@ namespace CatMergeTown.Orders
 
             completed = new OrderCompletedEvent(VillageId, order, gold, Math.Max(0, order.Energy),
                 newly);
+            Telemetry.GameEvents.Log("order_done", ("order_no", orderNo), ("gold", gold));
             OrderCompleted?.Invoke(completed);
             return DeliverResult.Delivered;
         }
