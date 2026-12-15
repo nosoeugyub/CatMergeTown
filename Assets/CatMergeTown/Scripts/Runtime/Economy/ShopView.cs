@@ -9,7 +9,7 @@ namespace CatMergeTown.Economy
 {
     /// <summary>
     /// 상점 팝업 (12-08 로드맵 3차). 상단 HUD 다이아 칸을 누르면 열린다.
-    /// 위: 보유 다이아. 가운데: 상품 줄(이름 · 가격 버튼). 아래: [닫기]. 결제는 가짜 (누르면 바로 지급, "테스트 결제" 표시).
+    /// 상품 카드는 종류별로 나누어 배치하고 구매는 원래 상품 순서로 처리한다.
     /// 틀·버튼은 광고 팝업과 같은 그림 (12-12 A30). 그림이 없으면 단색 상자 (뒤는 딤드).
     /// </summary>
     public class ShopView : MonoBehaviour
@@ -44,7 +44,7 @@ namespace CatMergeTown.Economy
         }
         private void Update()
         {
-            if(!IsOpen || Service==null || (Service.Offers==null && Service.Payments==null) || Time.unscaledTime<_nextRefresh) return;
+            if(!IsOpen || Service==null || (Service.Offers==null && Service.Payments==null && Service.Starter==null) || Time.unscaledTime<_nextRefresh) return;
             _nextRefresh=Time.unscaledTime+1f;
             if(Changed(Service.VisibleProducts)) Open(); else Refresh();
         }
@@ -62,6 +62,7 @@ namespace CatMergeTown.Economy
             _recommended = Service.Offers?.Recommend();
             if (_root != null && Changed(Service.VisibleProducts)) // 12-11 스타터 번들이 열리거나 끝나면 다시 만든다
             {
+                _root.gameObject.SetActive(false);
                 if (Application.isPlaying) Destroy(_root.gameObject); else DestroyImmediate(_root.gameObject);
                 _root = null;
                 _names.Clear(); _rendered.Clear();
@@ -73,6 +74,7 @@ namespace CatMergeTown.Economy
             _notice.text = Service.FakePayments ? "테스트 결제: 실제로 돈이 나가지 않아요" : "";
             Refresh();
             _root.gameObject.SetActive(true);
+            FitPanel();
             _root.SetAsLastSibling();
             if (_root.parent == transform) transform.SetAsLastSibling();
         }
@@ -152,71 +154,162 @@ namespace CatMergeTown.Economy
                     _names[i].color = _recommended==p.Id && Service.CanBuy(p) ? new Color32(24,113,55,255) : new Color32(88,49,28,255);
                 }
             }
-            if (_starterName != null && Service.Starter != null) _starterName.text = Service.Starter.RowLabel();
+            if (_starterName != null && Service.Starter != null) _starterName.text = Service.Starter.RowLabel() + $"\n다이아 {StarterBundle.Product.GiveDiamonds} + 에너지 {StarterBundle.Product.GiveEnergy}";
         }
 
         /// <summary>상품 그림: Resources/CatMergeTown/BM/{상품 ID}.png. 없으면 null (글자만).</summary>
         public static Sprite IconFor(ShopProduct p) => p == null ? null : Resources.Load<Sprite>("CatMergeTown/BM/" + p.Id);
 
+        // 화면 순서와 구매 인덱스를 분리한다. 이벤트와 결제는 항상 서비스의 원래 순서를 따른다.
+        private static int Shelf(string id)
+        {
+            switch (id)
+            {
+                case "free_gift": case "ad_gift": case "energy_l": return 0;
+                case "energy_s": case "energy_pack": return 2;
+                case "dia_s": case "dia_m": case "dia_l": return 3;
+                default: return 1;
+            }
+        }
+
+        private RectTransform _panel;
+        private static readonly Color Ink = new Color32(90, 51, 26, 255);
+        private static readonly Color Pine = new Color32(32, 99, 72, 255);
+        private static readonly string[] Sections = { "오늘의 혜택", "특별 상품", "에너지 충전", "다이아" };
+
+        private void LateUpdate()
+        {
+            if (IsOpen) FitPanel();
+        }
+
+        private void FitPanel()
+        {
+            var size = _root.rect.size;
+            if (size.x <= 0 || size.y <= 0) return;
+            var scale = Mathf.Min(1f, (size.x - 28) / _panel.sizeDelta.x, (size.y - 104) / _panel.sizeDelta.y);
+            _panel.localScale = Vector3.one * Mathf.Max(.01f, scale);
+        }
+
+        private static RectTransform At(string name, Transform parent, float x, float y, float w, float h)
+        {
+            var rt = AdUi.Rect(name, parent, Vector2.up, Vector2.up);
+            rt.sizeDelta = new Vector2(w,h);
+            rt.anchoredPosition = new Vector2(x + w / 2, -y - h / 2);
+            return rt;
+        }
+
+        private static TMP_Text Label(RectTransform rect, string value, int size, Color color, bool bold = true)
+        {
+            var t = AdUi.Text(rect, value, size, color);
+            if (bold) t.fontStyle = FontStyles.Bold;
+            t.raycastTarget = false;
+            CmtText.SetAutoSize(t, 22, size);
+            return t;
+        }
+
+        private static string Caption(ShopProduct p)
+        {
+            switch (p.Id)
+            {
+                case "free_gift": case "energy_s": return $"에너지 {p.GiveEnergy}";
+                case "ad_gift": return $"다이아 {p.GiveDiamonds}";
+                case "energy_l": return $"에너지 {p.GiveEnergy} · 하루 1회";
+                case "dia_s": case "dia_m": case "dia_l": return $"다이아 {p.GiveDiamonds}";
+                default: return p.Name;
+            }
+        }
+
         private void Build()
         {
             if (_root != null) return;
             _root = AdUi.Stretch(RootName, transform);
-            FullBleedRect.Attach(_root);
-            CmtImage.CreateSolidImage(_root, DimColor);
-
-            var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            panel.sizeDelta = new Vector2(900f, 1300f);
-            // 12-12 A30: 단색 상자 → 다른 창과 같은 틀·버튼 (그림은 같은 오브젝트의 광고 팝업이 갖고 있다. 없으면 예전 단색)
-            var art = GetComponent<AdPopupController>();
-            var popupArt = art != null ? art.PopupSprite : null;
-            var buyArt = art != null ? art.PrimaryButtonSprite : null;
-            var closeArt = art != null ? art.SecondaryButtonSprite : null;
-            var rowArt = popupArt != null ? CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(RowSpriteName) : null;
-            if (popupArt != null) CmtImage.CreateSlicedImage(panel, popupArt, PanelColor);
-            else CmtImage.CreateSolidImage(panel, PanelColor);
-            var title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.92f), new Vector2(0.95f, 0.99f)), "상점", 56, Color.black);
-            title.fontStyle = FontStyles.Bold;
-            if (popupArt != null) PopupSkin.RibbonTitle(panel, title, 0.5f);
-            _balance = AdUi.Text(AdUi.Rect("Balance", panel, new Vector2(0.05f, 0.86f), new Vector2(0.95f, 0.92f)), "", 36, new Color(0.2f, 0.35f, 0.7f));
-
+            var dim = AdUi.Stretch("Dim", _root);
+            FullBleedRect.Attach(dim);
+            CmtImage.CreateSolidImage(dim, DimColor);
             var products = Service.VisibleProducts;
-            int n = products.Count;
-            _builtCount = n;
+            _builtCount = products.Count;
             _starterName = null;
-            float top = 0.84f, bottom = 0.2f, h = (top - bottom) / Mathf.Max(1, n);
-            for (int i = 0; i < n; i++)
+            var counts = new int[4];
+            foreach (var p in products) counts[Shelf(p.Id)]++;
+            var tops = new float[4];
+            float y = 122;
+            for (int s = 0; s < counts.Length; ++s)
             {
-                var p = products[i];
-                float y1 = top - i * h, y0 = y1 - h + 0.01f;
-                var row = AdUi.Rect($"Row_{p.Id}", panel, new Vector2(0.05f, y0), new Vector2(0.95f, y1));
-                if (rowArt != null) CmtImage.CreateSlicedImage(row, rowArt, RowColor);
-                else CmtImage.CreateSolidImage(row, RowColor);
-                var nameText = AdUi.Text(AdUi.Rect("Name", row, new Vector2(0.04f, 0f), new Vector2(0.58f, 1f)), p.Name, 36, Color.black, TextAnchor.MiddleLeft);
-                if (ReferenceEquals(p, StarterBundle.Product)) { _starterName = nameText; var bg = row.GetComponent<UnityEngine.UI.Image>(); if (bg != null) bg.color = StarterColor; }
-                _rendered.Add(p);
-                _names.Add(nameText);
-                bool offer = Service.Offers != null && Service.Offers.Owns(p);
-                var artIcon = IconFor(p);
-                if (offer || artIcon != null) // 12-15 모든 상품: 상품 ID 와 같은 이름의 그림이 있으면 칸 왼쪽에 (Docs/아트요청_12-15_상점아이콘.md)
-                {
-                    CmtImage.CreateIconImage(AdUi.Rect("Icon",row,new Vector2(.015f,.05f),new Vector2(.12f,.95f)),artIcon,Color.clear).raycastTarget=false;
-                    nameText.rectTransform.anchorMin = new Vector2(.13f,0);
-                }
-                if (offer)
-                {
-                    nameText.fontStyle = FontStyles.Bold;
-                    CmtText.Fit(nameText, TextSlots.ShopOffer);
-                    nameText.fontSizeMax = 29;
-                }
-                int index = i;
-                _buyButtons.Add(AdUi.Button("BuyButton", row, new Vector2(0.6f, 0.15f), new Vector2(0.97f, 0.85f), buyArt, BuyColor,
-                    Service.PriceLabelOf(p), 34, () => Buy(index), out var priceText));
-                _priceTexts.Add(priceText);
+                if (counts[s] == 0) continue;
+                tops[s] = y;
+                y += 342;
+            }
+            const float width = 980, left = 40, inner = width - left * 2, gap = 10;
+            _panel = AdUi.Rect("Panel", _root, Vector2.one * .5f, Vector2.one * .5f);
+            _panel.sizeDelta = new Vector2(width, y + 107);
+            var art = GetComponent<AdPopupController>();
+            var paper = CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(RowSpriteName);
+            AdUi.Image(_panel, art != null ? art.PopupSprite : null, PanelColor);
+            var title = AdUi.Text(At("Title", _panel, 290, 6, 400, 74), "상점", 54, Ink);
+            title.fontStyle = FontStyles.Bold;
+            PopupSkin.RibbonTitle(_panel, title, .47f);
+            _balance = Label(At("Balance", _panel, 40, 29, 211, 68), "", 32, Ink);
+            var close = AdUi.Button("CloseButton", _panel, Vector2.up, Vector2.up, art != null ? art.SecondaryButtonSprite : null,
+                CloseColor, "닫기", 30, Close, out _);
+            var closeRt = (RectTransform)close.transform;
+            closeRt.sizeDelta = new Vector2(96,96);
+            closeRt.anchoredPosition = new Vector2(width - 62, -56);
+            PopupSkin.CloseBadge(close);
+
+            for (int s = 0; s < counts.Length; ++s)
+            {
+                if (counts[s] == 0) continue;
+                var top = tops[s];
+                var rule = new Color32(201, 150, 94, 150);
+                foreach (float x in new[]{ left + 16, width / 2 + 127 })
+                    CmtImage.CreateSolidImage(At("Divider", _panel, x, top+30, 307, 3), rule).raycastTarget = false;
+                Label(At("Section_"+s, _panel, 365, top, 250, 60), Sections[s], 35, Ink);
             }
 
-            _notice = AdUi.Text(AdUi.Rect("Notice", panel, new Vector2(0.05f, 0.13f), new Vector2(0.95f, 0.19f)), "", 28, new Color(0.35f, 0.35f, 0.35f));
-            AdUi.Button("CloseButton", panel, new Vector2(0.3f, 0.02f), new Vector2(0.7f, 0.11f), closeArt, CloseColor, "닫기", 38, Close, out _);
+            var slots = new int[4];
+            for (int i = 0; i < products.Count; ++i)
+            {
+                var p = products[i];
+                int s = Shelf(p.Id), col = slots[s]++;
+                if (s == 2 && counts[s] == 2) col = p.Id == "energy_s" ? 0 : 1;
+                float w = (inner + gap) / counts[s] - gap;
+                var card = At("Row_"+p.Id, _panel, left + col*(w + gap), tops[s]+58, w, 282);
+                bool starter = p.Id == "starter";
+                bool offer = Service.Offers != null && Service.Offers.Owns(p);
+                bool wide = counts[s] <= 2;
+                var bg = AdUi.Image(card, paper, RowColor);
+                if (starter) bg.color = StarterColor;
+                else if (s == 3) bg.color = new Color32(224,247,255,255);
+                else if (p.Id == "free_gift") bg.color = new Color32(215,255,223,255);
+                var sprite = IconFor(p);
+                float side = starter ? 123 : p.Id == "dia_l" ? 148 : p.Id == "dia_m" ? 134 : offer ? 122 : 116;
+                if (sprite != null)
+                {
+                    var rect = At("Icon", card, (w-side)/2, ((starter || offer ? 131 : 160)-side)/2, side, side);
+                    CmtImage.CreateIconImage(rect, sprite, Color.clear).raycastTarget = false;
+                }
+                bool two = starter || offer;
+                var name = Label(At("Name",card,14,two ? 121 : 138,w-28,two ? 65 : 48), Caption(p), two ? 28 : 32, Ink);
+                if (starter) _starterName = name;
+                _rendered.Add(p);
+                _names.Add(name);
+                float pad = wide ? 45 : 23;
+                bool mint = p.PriceType != ShopPrice.Money;
+                var priceArt = art == null ? null : mint ? art.SecondaryButtonSprite : art.PrimaryButtonSprite;
+                int index = i;
+                var button = AdUi.Button("BuyButton",card,Vector2.up,Vector2.up,priceArt,BuyColor,
+                    Service.PriceLabelOf(p),33,()=>Buy(index),out var price);
+                var br = (RectTransform)button.transform;
+                br.sizeDelta = new Vector2(w - 2*pad, 76);
+                br.anchoredPosition = new Vector2(w/2, -231);
+                price.color = mint ? Pine : Ink;
+                price.fontStyle = FontStyles.Bold;
+                CmtText.SetAutoSize(price, 23, 33);
+                _buyButtons.Add(button);
+                _priceTexts.Add(price);
+            }
+            _notice = Label(At("Notice",_panel,48,y+1,width-96,78),"",28,Ink,false);
+            FitPanel();
             _root.gameObject.SetActive(false);
         }
     }

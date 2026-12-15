@@ -330,5 +330,45 @@ namespace CatMergeTown.Tests
             }
             finally { Object.DestroyImmediate(go); }
         }
+
+        [Test]
+        public void ShopCardsKeepPurchaseIndexAndShowQuantities()
+        {
+            var host = new GameObject("ShopCards", typeof(RectTransform), typeof(Canvas));
+            var now = System.DateTimeOffset.UtcNow;
+            var store = new MemoryStarterBundleStore();
+            store.Save(new StarterBundleState { startedAtUnix = now.ToUnixTimeSeconds() - 60 });
+            var offers = new DevOffers(new DevOffers.State(), _energy, () => "V02", () => now, s => {}, d => {});
+            try
+            {
+                var view = host.AddComponent<ShopView>();
+                view.Service = new ShopService(_energy) { Offers = offers, Starter = new StarterBundle(store, () => now.UtcDateTime) };
+                view.Open();
+                var products = view.Service.VisibleProducts;
+                Assert.AreEqual(10, products.Count);
+                var rects = new System.Collections.Generic.List<Rect>();
+                for (int i = 0; i < products.Count; i++)
+                {
+                    var p = products[i];
+                    var card = (RectTransform)host.transform.Find($"ShopPopup/Panel/Row_{p.Id}");
+                    Assert.AreSame(card, view.BuyButtons[i].transform.parent, p.Id);
+                    Assert.IsNotNull(ShopView.IconFor(p), p.Id);
+                    var bounds = new Rect(card.anchoredPosition - card.sizeDelta / 2, card.sizeDelta);
+                    foreach (var other in rects) Assert.IsFalse(bounds.Overlaps(other), p.Id);
+                    rects.Add(bounds);
+                    var name = card.Find("Name").GetComponent<TMPro.TMP_Text>().text;
+                    if (p.GiveDiamonds > 0) StringAssert.Contains(p.GiveDiamonds.ToString(), name, p.Id);
+                    if (p.GiveEnergy > 0) StringAssert.Contains(p.GiveEnergy.ToString(), name, p.Id);
+                    if (p.Id == "dia_m") view.BuyButtons[i].onClick.Invoke();
+                }
+                Assert.AreEqual(110, Diamonds.Amount);
+                now = now.AddHours(49);
+                view.Open();
+                Assert.AreEqual(9, view.BuyButtons.Count);
+                Assert.IsNull(host.transform.Find("ShopPopup/Panel/Row_starter"));
+            }
+            finally { offers.Stop(); Object.DestroyImmediate(host); }
+        }
+
     }
 }
