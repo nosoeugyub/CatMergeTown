@@ -329,6 +329,7 @@ namespace CatMergeTown.Playtest
 
         // 12-14 공짜 에너지 (UseFreeEnergy)
         private int _freeDay = -1, _adsToday, _diamonds, _goldRefillsToday, _diamondRefillsToday, _chestsToday;
+        private bool _shopGiftToday; // 12-15 상점 하루 선물 (공짜 에너지 + 광고 다이아)
         private double _paidDiamonds, _paidEnergy;
 
         /// <summary>그중 돈으로 산 에너지 (묶음·패스. 다이아로 바꾼 것은 FreeEnergyGained 에만).</summary>
@@ -345,6 +346,13 @@ namespace CatMergeTown.Playtest
             if (!s.UseFreeEnergy) return false;
             StartFreeDay(s);
             if (Energy.Current > 0) return true;
+            if (!_shopGiftToday && village != null && CatMergeTown.Data.FeatureTable.IsUnlocked(_db.Features, CatMergeTown.Data.FeatureTable.Shop, village.VillageId))
+            {
+                _shopGiftToday = true; // 가장 열심히 하는 유저는 매일 상점 선물 두 칸을 받는다
+                _diamonds += ShopService.AdGift.GiveDiamonds;
+                GrantFree(ShopService.FreeGift.GiveEnergy);
+                return true;
+            }
             if (_adsToday < _db.Config.adDailyLimit)
             {
                 _adsToday++;
@@ -359,7 +367,7 @@ namespace CatMergeTown.Playtest
                 GrantFree(n);
                 return true;
             }
-            foreach (var p in ShopService.DefaultProducts.Where(p => p.Daily.HasValue).OrderByDescending(p => p.GiveEnergy))
+            foreach (var p in ShopService.DefaultProducts.Where(p => p.Daily.HasValue && p.PriceType == ShopPrice.Diamonds).OrderByDescending(p => p.GiveEnergy))
             {
                 bool chest = p.Daily == DailyPurchase.EnergyChest;
                 if (chest ? _chestsToday > 0 : _diamondRefillsToday >= s.DiamondRefillsPerDay) continue;
@@ -388,6 +396,7 @@ namespace CatMergeTown.Playtest
             {
                 var gift = DailyRewardService.DefaultDays[++_freeDay % DailyRewardService.DefaultDays.Length];
                 _adsToday = _goldRefillsToday = _diamondRefillsToday = _chestsToday = 0;
+                _shopGiftToday = false;
                 _paidDiamonds += s.PaidDiamondsPerDay;
                 int bought = (int)_paidDiamonds;
                 _paidDiamonds -= bought;
