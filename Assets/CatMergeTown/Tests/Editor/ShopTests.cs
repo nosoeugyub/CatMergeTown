@@ -89,6 +89,41 @@ namespace CatMergeTown.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // ───────── 12-15 상점 칸 아이콘 ─────────
+
+        [Test]
+        public void 상품_그림이_있으면_칸에_아이콘_없으면_글자만()
+        {
+            var go = new GameObject("ShopIconTest", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var view = go.AddComponent<ShopView>();
+                view.Service = new ShopService(_energy);
+                view.Open();
+                foreach (var p in ShopService.DefaultProducts)
+                {
+                    var row = go.transform.Find($"{ShopView.RootName}/Panel/Row_{p.Id}");
+                    Assert.IsNotNull(row, p.Id);
+                    var icon = row.Find("Icon");
+                    if (ShopView.IconFor(p) != null)
+                    {
+                        Assert.IsNotNull(icon, $"{p.Id} 그림이 있으면 아이콘");
+                        Assert.AreSame(ShopView.IconFor(p), icon.GetComponent<UnityEngine.UI.Image>().sprite);
+                    }
+                    else Assert.IsNull(icon, $"{p.Id} 그림이 없으면 빈 아이콘 칸을 만들지 않는다");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void 상점_그림_이름은_상품_ID_와_같다()
+        {
+            Assert.IsNotNull(ShopView.IconFor(new ShopProduct { Id = "energy_pack" }), "있는 그림");
+            Assert.IsNull(ShopView.IconFor(new ShopProduct { Id = "없는상품" }));
+            Assert.IsNull(ShopView.IconFor(null));
+        }
+
         // ───────── 12-15 상점 하루 선물 (공짜 칸·광고 칸) ─────────
 
         [Test]

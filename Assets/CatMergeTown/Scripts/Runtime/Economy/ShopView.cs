@@ -155,6 +155,9 @@ namespace CatMergeTown.Economy
             if (_starterName != null && Service.Starter != null) _starterName.text = Service.Starter.RowLabel();
         }
 
+        /// <summary>상품 그림: Resources/CatMergeTown/BM/{상품 ID}.png. 없으면 null (글자만).</summary>
+        public static Sprite IconFor(ShopProduct p) => p == null ? null : Resources.Load<Sprite>("CatMergeTown/BM/" + p.Id);
+
         private void Build()
         {
             if (_root != null) return;
@@ -193,11 +196,15 @@ namespace CatMergeTown.Economy
                 if (ReferenceEquals(p, StarterBundle.Product)) { _starterName = nameText; var bg = row.GetComponent<UnityEngine.UI.Image>(); if (bg != null) bg.color = StarterColor; }
                 _rendered.Add(p);
                 _names.Add(nameText);
-                if (Service.Offers != null && Service.Offers.Owns(p))
+                bool offer = Service.Offers != null && Service.Offers.Owns(p);
+                var artIcon = IconFor(p);
+                if (offer || artIcon != null) // 12-15 모든 상품: 상품 ID 와 같은 이름의 그림이 있으면 칸 왼쪽에 (Docs/아트요청_12-15_상점아이콘.md)
                 {
-                    var artIcon = Resources.Load<Sprite>("CatMergeTown/BM/"+p.Id);
                     CmtImage.CreateIconImage(AdUi.Rect("Icon",row,new Vector2(.015f,.05f),new Vector2(.12f,.95f)),artIcon,Color.clear).raycastTarget=false;
                     nameText.rectTransform.anchorMin = new Vector2(.13f,0);
+                }
+                if (offer)
+                {
                     nameText.fontStyle = FontStyles.Bold;
                     CmtText.Fit(nameText, TextSlots.ShopOffer);
                     nameText.fontSizeMax = 29;
