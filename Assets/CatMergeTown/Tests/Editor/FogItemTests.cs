@@ -38,6 +38,19 @@ namespace CatMergeTown.Tests
             if (_config != null) Object.DestroyImmediate(_config);
         }
 
+        [TestCase(0, 1)]
+        [TestCase(1, 0)]
+        public void BasketAssemblyDoesNotCompleteFlourOrder(int from, int to)
+        {
+            var board = BoardSetup.CreateStartBoard(_db);
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(V(from, 3), V(to, 3)));
+            Assert.IsFalse(board.Pieces().Any(p => p.Value.IsItem && p.Value.Item.Equals(new ItemRef("A", 2))));
+            var wheat = board.Pieces().Where(p => p.Value.IsItem && p.Value.Item.Equals(new ItemRef("A", 1))
+                && !board.IsLocked(p.Key)).Select(p => p.Key).ToArray();
+            Assert.GreaterOrEqual(wheat.Length, 2);
+            Assert.AreEqual(BoardMoveResult.Merged, board.Drop(wheat[0], wheat[1]));
+        }
+
         [Test]
         public void StartBoard_AllFogCellsHideNonV01OrderItems()
         {

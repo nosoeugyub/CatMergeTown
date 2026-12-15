@@ -1,9 +1,10 @@
-﻿# 구글 플레이 업로드 키 만들기 (처음 한 번만).
+# 구글 플레이 업로드 키 만들기 (처음 한 번만).
 # 비밀번호는 keytool 이 직접 물어본다. 이 스크립트는 비밀번호를 읽거나 저장하지 않는다.
 param([string]$KeyPath = "D:\Keys\CatMergeTown\upload.keystore")
 
 $alias = "upload"
-$keytool = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\6000.3.*\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+$unity = & "$PSScriptRoot/Find-ProjectUnity.ps1"
+$keytool = Get-Item -LiteralPath "$($unity.Directory.FullName)/Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool.exe"
 if (-not $keytool) { Write-Host "유니티 6000.3 의 keytool 을 찾지 못했습니다. Android 모듈을 확인하세요." -ForegroundColor Red; exit 1 }
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 $KeyPath = [IO.Path]::GetFullPath($KeyPath)

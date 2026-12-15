@@ -223,11 +223,15 @@ namespace CatMergeTown.Lobby
             var center = (min + max) * 0.5f;
             float bob = TutorialBoxLayout.FingerBob * Mathf.Sin(_time * 5f);
             // 12-11 아트 A25: 화면 아래 끝 [홈] 위 60px 에 띄우면 세모가 그 위 보드 칸을 가리키는 것처럼 보였다 → 세모 끝이 대상 윗변에 닿게
-            _finger.anchoredPosition = new Vector2(center.x, max.y + FingerGapNear + bob) - _root.rect.center;
+            bool fix = Phase == FirstRepairPhase.PressFix;
+            // 사연 창에서는 대사와 초상화를 피하고 버튼 아래에서 위로 가리킨다.
+            _finger.localRotation = fix ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
+            float arrowY = fix ? min.y - FingerGapNear - bob : max.y + FingerGapNear + bob;
+            _finger.anchoredPosition = new Vector2(center.x, arrowY) - _root.rect.center;
             float h = _root.rect.height;
             float y01 = h > 1f ? (center.y - _root.rect.yMin) / h : 0.5f;
             // 아래쪽 대상([홈])이면 안내 상자는 보드 위(주문 영역 높이)로 — 보드 가운데(빵 바구니)를 가리지 않게
-            float boxY = y01 > 0.5f ? Mathf.Clamp(y01 - 0.22f, 0.12f, 0.8f) : y01 < 0.2f ? BoxYForBottomTarget : Mathf.Clamp(y01 + 0.28f, 0.2f, 0.85f);
+            float boxY = fix ? 0.83f : y01 > 0.5f ? Mathf.Clamp(y01 - 0.22f, 0.12f, 0.8f) : y01 < 0.2f ? BoxYForBottomTarget : Mathf.Clamp(y01 + 0.28f, 0.2f, 0.85f);
             _box.anchorMin = new Vector2(0.06f, boxY);
             _box.anchorMax = new Vector2(0.94f, boxY);
             _box.anchoredPosition = Vector2.zero;

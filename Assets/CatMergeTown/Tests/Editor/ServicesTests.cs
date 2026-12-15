@@ -287,6 +287,59 @@ namespace CatMergeTown.Tests
             }
         }
 
+        [Test]
+        public void PaidOffersUseStorePricesAndSurviveDelayedDelivery()
+        {
+            var now = DateTimeOffset.UtcNow;
+            var village = "V02";
+            var state = new DevOffers.State();
+            var offers = new DevOffers(state, _shop.Energy, () => village, () => now, s => {}, d => {});
+            _shop.Offers = offers;
+            try
+            {
+                var pack = offers.PaidProduct("energy_pack");
+                var pass = offers.PaidProduct("skip_30");
+                Assert.IsNull(offers.PaidProduct("season_30"));
+                Assert.NotNull(pack);
+                Assert.NotNull(pass);
+                Assert.IsFalse(_shop.CanBuy(pack));
+                Assert.AreEqual("준비 중", _shop.PriceLabelOf(pass));
+                _shop.Payments = new FakeStore();
+                Assert.AreEqual("990원", _shop.PriceLabelOf(pack));
+                Assert.IsFalse(_shop.TryBuy(pack));
+                int before = _shop.Energy.Current;
+                village = null;
+                Assert.IsTrue(_shop.DeliverPaid("energy_pack", "qa-pack"));
+                Assert.IsTrue(_shop.DeliverPaid("energy_pack", "qa-pack"));
+                Assert.AreEqual(before + 400, _shop.Energy.Current);
+                Assert.IsTrue(_shop.DeliverPaid("skip_30", "qa-skip"));
+                long expires = state.expires;
+                Assert.IsTrue(_shop.DeliverPaid("skip_30", "qa-skip"));
+                Assert.AreEqual(expires, state.expires);
+                Assert.IsTrue(offers.CanSkip(AdType.ShopGift));
+                Assert.IsFalse(_shop.DeliverPaid("season_30", "qa-hold"));
+                village = "V02";
+                Assert.IsFalse(_shop.CanBuy(pack));
+                now = now.AddDays(1);
+                Assert.IsTrue(_shop.CanBuy(pack));
+                Assert.IsFalse(_shop.CanBuy(pass));
+                now = now.AddDays(30);
+                Assert.IsTrue(_shop.CanBuy(pass));
+                Assert.AreNotEqual(DevOffers.Key, DevOffers.PaidKey);
+            }
+            finally { offers.Stop(); }
+        }
+
+        [Test]
+        public void ShopGiftHasIndependentAdPlacement()
+        {
+            var cfg = new ServicesConfig { adUnitBubble = "ca-app-pub-1/2" };
+            Assert.IsTrue(cfg.UsesTestAds(AdType.ShopGift));
+            cfg.adUnitShopGift = "ca-app-pub-1/3";
+            Assert.AreEqual(cfg.adUnitShopGift, cfg.AdUnit(AdType.ShopGift));
+            Assert.AreEqual(cfg.adUnitBubble, cfg.AdUnit(AdType.BubbleUnlock));
+        }
+
         // ───────── 설정 ─────────
 
         [Test]

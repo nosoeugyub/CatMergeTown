@@ -254,7 +254,7 @@ namespace CatMergeTown.Tests
         [Test, Explicit("측정용 (12-14 돈 쓰는 유저별 10마을 날수)")]
         public void Measure_Payers()
         {
-            var md = new System.Text.StringBuilder("# 돈 쓰는 유저별 10마을 (12-14, 하루 6번 + 광고 + 골드 충전 1번)\n\n| 한 번 | 유저 | 한 달 | 10마을 | 안 쓴 유저 대비 | 플레이 분/일 | 탭/일 | 채운 에너지/일 | 마을별 | 막힘 |\n|---|---|---|---|---|---|---|---|---|---|\n");
+            var md = new System.Text.StringBuilder("# 돈 쓰는 유저별 10마을 (12-15, 시즌 패스 제외 · 하루 6번 + 광고 + 골드 충전 1번)\n\n| 한 번 | 유저 | 한 달 | 10마을 | 안 쓴 유저 대비 | 플레이 분/일 | 탭/일 | 채운 에너지/일 | 마을별 | 막힘 |\n|---|---|---|---|---|---|---|---|---|---|\n");
             foreach (double min in new[] { 20d, 60d })
             {
                 double baseDays = 0;

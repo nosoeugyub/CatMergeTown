@@ -95,8 +95,14 @@ namespace CatMergeTown.Economy
             if (Service.Offers != null && Service.Offers.Owns(p) && _pending != p && Service.CanBuy(p))
             {
                 _pending=p;
+                if (!Service.FakePayments)
+                {
+                    _notice.text = "한 번 더 누르면 Google Play 결제 창이 열려요";
+                    Refresh();
+                    return false;
+                }
                 _notice.text = p.Id=="season_30" ? "유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매" :
-                    p.Id=="skip_30" ? "에너지·생산기·방울·마을 보상 시청 생략 · 한 번 더 누르면 테스트 구매" :
+                    p.Id=="skip_30" ? "보상 광고 5종 시청 생략 · 한 번 더 누르면 테스트 구매" :
                     "한 번 더 누르면 테스트 구매합니다";
                 Refresh();
                 return false;
@@ -203,7 +209,7 @@ namespace CatMergeTown.Economy
             var t = AdUi.Text(rect, value, size, color);
             if (bold) t.fontStyle = FontStyles.Bold;
             t.raycastTarget = false;
-            CmtText.SetAutoSize(t, 22, size);
+            CmtText.Fit(t, TextSlots.ShopOffer);
             return t;
         }
 
@@ -304,7 +310,7 @@ namespace CatMergeTown.Economy
                 br.anchoredPosition = new Vector2(w/2, -231);
                 price.color = mint ? Pine : Ink;
                 price.fontStyle = FontStyles.Bold;
-                CmtText.SetAutoSize(price, 23, 33);
+                CmtText.Fit(price, TextSlots.ShopOffer);
                 _buyButtons.Add(button);
                 _priceTexts.Add(price);
             }

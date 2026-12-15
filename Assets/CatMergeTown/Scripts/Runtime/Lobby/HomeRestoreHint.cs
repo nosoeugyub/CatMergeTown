@@ -112,7 +112,7 @@ namespace CatMergeTown.Lobby
             _bubble = AdUi.Rect(BubbleName, home, Vector2.zero, Vector2.zero);
             _bubble.pivot = new Vector2(1f, 0f);
             _bubble.sizeDelta = new Vector2(500f, 60f);
-            _bubble.anchoredPosition = new Vector2(-14f, -16f); // 미션 칩 아래, [홈] 왼쪽
+            _bubble.anchoredPosition = new Vector2(-14f, 12f); // 미션 칩 아래, [홈] 왼쪽
             var layout = _lobby.Layout;
             CmtImage.CreateSlicedImage(_bubble, layout != null ? layout.panelSprite : null, new Color(1f, 0.97f, 0.88f)).raycastTarget = false;
             // 12-11 아트 A24: 붉은 글자 + 고정 폭(양끝 잘림) → 진갈색 28pt, 글자 폭에 맞춘 크림 알약

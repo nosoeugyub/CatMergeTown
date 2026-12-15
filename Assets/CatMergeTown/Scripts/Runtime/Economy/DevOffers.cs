@@ -8,10 +8,16 @@ using UnityEngine;
 
 namespace CatMergeTown.Economy
 {
-    // 개발 빌드 전용. 실제 영수증 및 계정 권한과 분리한다.
+    // 판매 조건과 혜택 상태를 관리한다. 개발용 지급 기록은 출시용과 분리한다.
     public sealed class DevOffers
     {
         public const string Key = "CMT.DevOffers.v1";
+        public const string PaidKey = "CMT.PaidOffers.v1";
+        public static readonly IReadOnlyList<string> PaidIds = Array.AsReadOnly(new[] { "skip_30", "energy_pack" });
+
+        // 승인 후 늦게 도착한 주문은 마을과 판매창 상태에 관계없이 원래 상품으로 처리한다.
+        public ShopProduct PaidProduct(string id) =>
+            PaidIds.Contains(id) && offers.TryGetValue(id, out var p) ? p : null;
         public static DevOffers Current { get; private set; }
         public static bool Skip => Current != null && Current.SkipActive;
         public static string AdLabel => Skip ? "바로 받기" : "광고 보기";
@@ -44,11 +50,12 @@ namespace CatMergeTown.Economy
         public int CatalogCount { get; }
         public int Orders => state.orders;
         public static string Read(string key) => Resources.Load<TextAsset>("CatMergeTown/BM/"+key).text;
-        public static DevOffers Start(EnergyService energy, Func<string> village)
+        public static DevOffers Start(EnergyService energy, Func<string> village, bool test = true)
         {
-            var state = JsonUtility.FromJson<State>(PlayerPrefs.GetString(Key,"{}")) ?? new State();
+            string storageKey = test ? Key : PaidKey;
+            var state = JsonUtility.FromJson<State>(PlayerPrefs.GetString(storageKey,"{}")) ?? new State();
             var value = new DevOffers(state,energy,village,()=>DateTimeOffset.UtcNow,
-                s=>{PlayerPrefs.SetString(Key,JsonUtility.ToJson(s)); PlayerPrefs.Save();}, Diamonds.Add);
+                s=>{PlayerPrefs.SetString(storageKey,JsonUtility.ToJson(s)); PlayerPrefs.Save();}, Diamonds.Add);
             SetCurrent(value);
             return value;
         }
@@ -160,7 +167,7 @@ namespace CatMergeTown.Economy
         }
         public void Record(ShopProduct p)
         {
-            if(p.Id=="skip_30"){state.expires=Now+days*86400L; state.ads=0;}
+            if(p.Id=="skip_30"){state.expires=Math.Max(Now,state.expires)+days*86400L; state.ads=0;}
             else if(p.Id=="energy_pack") state.packDay=state.day;
             else if(p.Id=="season_30"){state.paid=true; PayTiers();}
             save(state);

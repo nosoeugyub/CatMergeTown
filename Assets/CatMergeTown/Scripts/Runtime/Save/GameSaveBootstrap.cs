@@ -189,8 +189,8 @@ namespace CatMergeTown.Save
                 Shop.Payments = CatMergeTown.Economy.Payments.Store;
                 Shop.PaidDelivered += _ => { Save.Flush(); CatMergeTown.Cloud.CloudRunner.UploadNow(); };
             }
-            if (Application.isPlaying && Shop.FakePayments)
-                Shop.Offers = CatMergeTown.Economy.DevOffers.Start(Energy, () => board != null ? board.VillageId : null);
+            if (Application.isPlaying)
+                Shop.Offers = CatMergeTown.Economy.DevOffers.Start(Energy, () => board != null ? board.VillageId : null, Shop.FakePayments);
             Shop.Daily = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards.Limits : null; // 팝업 충전과 같은 하루 횟수
             Shop.Ads = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards : null; // 12-15 상점 하루 선물의 광고 칸
             // 12-11 5-8 스타터 번들: 해금 마을(features.csv starter_bundle)에 처음 들어간 때부터 48시간

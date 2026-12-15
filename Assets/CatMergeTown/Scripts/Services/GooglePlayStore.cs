@@ -59,7 +59,7 @@ namespace CatMergeTown.Services
 
         private void FetchProducts()
         {
-            var ids = ShopService.DefaultProducts.Where(p => p.PriceType == ShopPrice.Money).Select(p => p.Id).Append(StarterBundle.Product.Id);
+            var ids = ShopService.DefaultProducts.Where(p => p.PriceType == ShopPrice.Money).Select(p => p.Id).Append(StarterBundle.Product.Id).Concat(DevOffers.PaidIds).Distinct();
             _store.FetchProducts(ids.Select(id => new ProductDefinition(id, ProductType.Consumable)).ToList());
         }
 

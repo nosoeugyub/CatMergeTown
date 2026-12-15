@@ -21,6 +21,7 @@ namespace CatMergeTown.Services
         public string adUnitCooldown = "";
         public string adUnitDouble = "";
         public string adUnitBubble = "";
+        public string adUnitShopGift = "";
 
         /// <summary>플레이 콘솔 "수익 창출 설정"의 라이선스 공개 키(Base64 RSA). 영수증 서명 확인에 쓴다.</summary>
         public string playLicenseKey = "";
@@ -68,6 +69,7 @@ namespace CatMergeTown.Services
             string id = type == Ads.AdType.EnergyRefill ? adUnitEnergy
                 : type == Ads.AdType.CooldownReset ? adUnitCooldown
                 : type == Ads.AdType.DoubleReward ? adUnitDouble
+                : type == Ads.AdType.ShopGift ? adUnitShopGift
                 : adUnitBubble;
             return string.IsNullOrWhiteSpace(id) ? TestRewardedAdUnit : id.Trim();
         }

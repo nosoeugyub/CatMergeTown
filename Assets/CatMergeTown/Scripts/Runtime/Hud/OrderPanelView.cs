@@ -538,7 +538,13 @@ namespace CatMergeTown.Hud
                 if (rt.Find("DeliverSlot") is RectTransform slot)
                 {
                     slot.anchorMin = slot.anchorMax = new Vector2(1f - side, 0f);
-                    slot.anchoredPosition = new Vector2(n >= 3 ? 0f : 34f, PlateBottom + 48f);
+                    if (n >= 3)
+                    {
+                        // 체크 배지 전체를 카드 안에 둔다. 마지막 카드도 마스크에 잘리지 않는다.
+                        slot.anchorMin = slot.anchorMax = Vector2.right;
+                        slot.anchoredPosition = new Vector2(-slot.sizeDelta.x / 2f - 6f, PlateBottom + 48f);
+                    }
+                    else slot.anchoredPosition = new Vector2(34f, PlateBottom + 48f);
                 }
                 if (i >= count) _cards[i].Root.SetActive(false);
             }

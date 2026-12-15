@@ -39,6 +39,7 @@ namespace CatMergeTown.Cloud
         {
             (Economy.PlayerPrefsDiamondStore.Key, "i"),
             (Economy.PurchaseLedger.Key, "s"),
+            (Economy.DevOffers.PaidKey, "s"),
             ("cmt.materials", "s"),
             (Economy.PlayerPrefsStarterBundleStore.Key, "s"),
             (Economy.PlayerPrefsDailyRewardStore.Key, "s"),

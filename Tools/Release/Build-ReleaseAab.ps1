@@ -1,11 +1,11 @@
-﻿# 스토어에 올릴 AAB 빌드. 실행할 때마다 빌드 1번.
+# 스토어에 올릴 AAB 빌드. 실행할 때마다 빌드 1번.
 # 비밀번호는 실행할 때 물어보고, 이 창의 빌드에만 쓴 뒤 지운다 (파일·레지스트리에 저장하지 않음).
 param(
     [Parameter(Mandatory)][int]$BuildNumber,   # 스토어에 올릴 때마다 전보다 커야 한다
     [string]$KeyPath = "D:\Keys\CatMergeTown\upload.keystore"
 )
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
-$unity = Get-ChildItem "C:\Program Files\Unity\Hub\Editor\6000.3.*\Editor\Unity.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+$unity = & "$PSScriptRoot/Find-ProjectUnity.ps1"
 if (-not $unity) { Write-Host "유니티 6000.3 을 찾지 못했습니다." -ForegroundColor Red; exit 1 }
 if (-not (Test-Path $KeyPath)) { Write-Host "서명 키가 없습니다. New-UploadKey.ps1 을 먼저 실행하세요: $KeyPath" -ForegroundColor Red; exit 1 }
 if (git -C $repo status --porcelain) { Write-Host "커밋하지 않은 변경이 있습니다. 정리한 뒤 다시 실행하세요." -ForegroundColor Red; exit 1 }
@@ -22,7 +22,7 @@ try {
     & $keytool -list -keystore $KeyPath -alias upload -storepass:env CMT_KEYSTORE_PASS | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Host "비밀번호가 맞지 않습니다." -ForegroundColor Red; exit 1 }
     Write-Host "빌드 중입니다. 20분쯤 걸립니다. 기록: $log"
-    $p = Start-Process $unity.FullName -Wait -PassThru -ArgumentList @("-batchmode", "-nographics", "-projectPath", "`"$repo`"", "-buildTarget", "Android",
+    $p = Start-Process $unity.FullName -WindowStyle Hidden -Wait -PassThru -ArgumentList @("-batchmode", "-nographics", "-projectPath", "`"$repo`"", "-buildTarget", "Android",
         "-executeMethod", "CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid", "-cmtOutput", "`"$out`"", "-cmtFlavor", "release", "-cmtBuildNumber", $BuildNumber, "-logFile", "`"$log`"")
     if ($p.ExitCode -ne 0 -or -not (Test-Path $out)) { Write-Host "빌드 실패. 기록을 확인하세요: $log" -ForegroundColor Red; exit 1 }
     # 업로드 키로 서명됐는지 확인
