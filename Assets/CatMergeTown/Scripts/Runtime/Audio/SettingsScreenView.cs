@@ -99,7 +99,7 @@ namespace CatMergeTown.Audio
         /// <summary>서버 기록 단추를 보일까: 서버 저장을 켠 빌드에서만.</summary>
         public bool ShowsCloud => !ShowsLogin && CatMergeTown.Cloud.CloudBackends.Available;
 
-        private Button _cloudButton, _privacyButton;
+        private Button _cloudButton, _privacyButton, _supportButton;
         private TMP_Text _cloudLabel;
         private bool _cloudConfirm, _cloudBusy;
 
@@ -245,7 +245,12 @@ namespace CatMergeTown.Audio
                 new Color(0.9f, 0.75f, 0.7f), "", 34, OnCloudButton, out _cloudLabel);
             _privacyButton = AdUi.Button("PrivacyButton", box, new Vector2(0.15f, 0.25f), new Vector2(0.85f, 0.39f), buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "개인정보 처리방침", 34,
-                () => Application.OpenURL(CatMergeTown.Services.ServicesConfig.Current.privacyPolicyUrl), out _);
+                () => OpenContact(false), out _);
+            _supportButton = AdUi.Button("SupportButton", box, Vector2.zero, Vector2.one, buttonSprite,
+                new Color(0.85f, 0.9f, 1f), "문의하기", 32, () => OpenContact(true), out _);
+            var version = AdUi.Text(AdUi.Rect("AppVersion", box, new Vector2(.1f, .013f), new Vector2(.9f, .096f)),
+                "v" + Application.version, 22, new Color32(109, 71, 46, 255));
+            version.raycastTarget = false;
             _panel.gameObject.SetActive(false);
 
             Subscribe();
@@ -299,17 +304,39 @@ namespace CatMergeTown.Audio
             Place(_box, 0.10f, login ? 0.28f : 0.37f, 0.90f, login ? 0.72f : 0.63f);
             Place(_title, 0.05f, login ? 0.86f : 0.76f, 0.95f, login ? 0.97f : 0.94f);
             Place((RectTransform)SoundButton.transform, 0.15f, login ? 0.71f : 0.45f, 0.85f, login ? 0.83f : 0.66f);
-            Place((RectTransform)CloseButton.transform, 0.30f, login ? 0.06f : 0.12f, 0.70f, login ? 0.19f : 0.33f);
+            Place((RectTransform)CloseButton.transform, 0.30f, login ? 0.105f : 0.12f, 0.70f, login ? 0.22f : 0.33f);
 
             bool cloud = ShowsCloud;
-            bool privacy = !login && !string.IsNullOrEmpty(CatMergeTown.Services.ServicesConfig.Current.privacyPolicyUrl);
+            var config = CatMergeTown.Services.ServicesConfig.Current;
+            bool privacy = !login && config.HasPrivacyPage;
+            bool support = !login && config.HasSupportEmail;
             _cloudButton.gameObject.SetActive(cloud);
             _privacyButton.gameObject.SetActive(privacy);
-            if (!cloud && !privacy) return;
-            Place(_box, 0.10f, 0.30f, 0.90f, 0.70f);
-            Place(_title, 0.05f, 0.82f, 0.95f, 0.95f);
-            Place((RectTransform)SoundButton.transform, 0.15f, 0.61f, 0.85f, 0.76f);
-            Place((RectTransform)CloseButton.transform, 0.30f, 0.06f, 0.70f, 0.20f);
+            _supportButton.gameObject.SetActive(support);
+            if (!cloud && !privacy && !support) return;
+            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0);
+            float halfHeight = 0.14f + 0.035f * count;
+            Place(_box, .10f, .5f - halfHeight, .90f, .5f + halfHeight);
+            Place(_title, .05f, .82f, .95f, .95f);
+            float row = .69f / (count + 2);
+            float top = .79f;
+            void AddRow(Button button, float inset)
+            {
+                Place((RectTransform)button.transform, inset, top - row * .83f, 1f - inset, top);
+                top -= row;
+            }
+            AddRow(SoundButton, .15f);
+            if (cloud) AddRow(_cloudButton, .15f);
+            if (privacy) AddRow(_privacyButton, .15f);
+            if (support) AddRow(_supportButton, .15f);
+            AddRow(CloseButton, .30f);
+        }
+
+        private static void OpenContact(bool email)
+        {
+            var config = CatMergeTown.Services.ServicesConfig.Current;
+            if (email && config.HasSupportEmail) Application.OpenURL("mailto:" + config.supportEmail);
+            if (!email && config.HasPrivacyPage) Application.OpenURL(config.privacyPolicyUrl);
         }
 
         private static void Place(RectTransform r, float x0, float y0, float x1, float y1)

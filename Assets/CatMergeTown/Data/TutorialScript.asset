@@ -34,7 +34,7 @@ MonoBehaviour:
     text: "\uD0DC\uD48D\uC5D0 \uB2E4 \uBB34\uB108\uC84C\uAD6C\uB098. \uB0B4\uAC00
       \uB2E4\uC2DC \uACE0\uCCD0 \uBCFC\uAC8C!"
   islandMergeSpeaker: "\uB098\uBE44"
-  islandMergeText: "\uC624\uB978\uCABD \uC544\uB798 [\uBA38\uC9C0]\uB97C \uB20C\uB7EC
+  islandMergeText: "\uC624\uB978\uCABD \uC544\uB798 [\uBCF4\uB4DC]\uB97C \uB20C\uB7EC
     \uBCF5\uAD6C\uD560 \uC7AC\uB8CC\uB97C \uB9CC\uB4E4\uB7EC \uAC00\uC790!"
   charsPerSecond: 30
   fingerSprite: {fileID: 21300000, guid: a575d6b55dfe40a7974e4a15e4883253, type: 3}

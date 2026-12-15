@@ -499,6 +499,22 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void SceneSave_DisablesEmptyBoardArtAndKeepsDim()
+        {
+            var go = Track(new GameObject("BoardBackground", typeof(RectTransform)));
+            var bg = go.AddComponent<CatMergeTown.Hud.BoardBackgroundView>();
+            bg.EnsureParts();
+            bg.Art.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CatMergeTown/Art/Backgrounds/bg_board_village01.png");
+            bg.Art.enabled = true;
+            var dim = go.transform.Find("Dim").GetComponent<UnityEngine.UI.Image>();
+            bool wasEnabled = dim.enabled;
+            Assert.AreEqual(1, CatMergeTownAddressablesUsage.StripRuntimeLoadedReferences(new[] { go }));
+            Assert.IsNull(bg.Art.sprite);
+            Assert.IsFalse(bg.Art.enabled);
+            Assert.AreEqual(wasEnabled, dim.enabled);
+        }
+
+        [Test]
         public void SceneSave_StripsRuntimeLoadedSpriteFromImage()
         {
             var go = Track(new GameObject("Img", typeof(RectTransform)));

@@ -210,16 +210,18 @@ namespace CatMergeTown.Extras
 
             int cost = Service.BubbleDiamondCost(_popupBubble);
             bool afford = Diamonds.CanAfford(cost);
-            _diamondButton.interactable = afford;
+            var skin = Ads;
             _diamondLabel.text = $"{CatMergeTown.Hud.CurrencyIcons.DiamondAmount(cost)}  (보유 {CatMergeTown.Hud.CurrencyIcons.DiamondAmount(Diamonds.Amount)})";
-            ((Image)_diamondButton.targetGraphic).color = afford ? new Color(0.45f, 0.75f, 1f) : new Color(0.7f, 0.7f, 0.7f);
+            AdUi.SetEnabled(_diamondButton, afford, skin != null ? skin.PrimaryButtonSprite : null,
+                skin != null ? skin.DisabledButtonSprite : null, new Color(0.45f, 0.75f, 1f));
 
             var ads = Ads;
             bool canAd = ads != null && ads.CanWatch(AdType.BubbleUnlock);
             int left = ads != null && ads.Rewards != null ? ads.Rewards.GetRemaining(AdType.BubbleUnlock) : 0;
-            _adButton.interactable = canAd;
+
             _adLabel.text = $"{CatMergeTown.Economy.DevOffers.AdLabel}  (오늘 {left}번)";
-            ((Image)_adButton.targetGraphic).color = canAd ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.7f, 0.7f);
+            AdUi.SetEnabled(_adButton, canAd, skin != null ? skin.SecondaryButtonSprite : null,
+                skin != null ? skin.DisabledButtonSprite : null, new Color(1f, 0.85f, 0.45f));
         }
 
         private void EnsureBubblePopup()
@@ -228,14 +230,23 @@ namespace CatMergeTown.Extras
             _popup = AdUi.Stretch(BubblePopupName, _board.BoardRect);
             CmtImage.CreateSolidImage(_popup.gameObject, new Color(0f, 0f, 0f, 0.45f)); // 뒤 보드 터치 막기
             var panel = AdUi.Rect("Panel", _popup, new Vector2(0.08f, 0.3f), new Vector2(0.92f, 0.7f));
-            CmtImage.CreateSolidImage(panel.gameObject, new Color(1f, 0.97f, 0.88f)).raycastTarget = true;
-            _popupText = AdUi.Text(AdUi.Rect("Text", panel, new Vector2(0.06f, 0.55f), new Vector2(0.94f, 0.95f)), "", 30, new Color(0.3f, 0.17f, 0.08f));
+            var skin = Ads;
+            CmtImage.CreateSlicedImage(panel, skin != null ? skin.PopupSprite : null, new Color(1f, 0.97f, 0.88f)).raycastTarget = true;
+            if (skin != null && skin.PopupSprite != null)
+            {
+                var title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(.2f, .78f), new Vector2(.8f, .95f)),
+                    "버블 열기", 38, new Color32(92, 53, 26, 255));
+                title.fontStyle = FontStyles.Bold;
+                title.raycastTarget = false;
+                if (!PopupSkin.RibbonTitle(panel, title, .60f)) title.gameObject.SetActive(false);
+            }
+            _popupText = AdUi.Text(AdUi.Rect("Text", panel, new Vector2(0.06f, 0.55f), new Vector2(0.94f, 0.87f)), "", 30, new Color(0.3f, 0.17f, 0.08f));
             _popupText.raycastTarget = false;
             _diamondButton = AdUi.Button("DiamondButton", panel, new Vector2(0.06f, 0.3f), new Vector2(0.94f, 0.5f), null,
                 new Color(0.45f, 0.75f, 1f), "", 28, () => PressBubbleDiamond(), out _diamondLabel);
             _adButton = AdUi.Button("AdButton", panel, new Vector2(0.06f, 0.06f), new Vector2(0.62f, 0.26f), null,
                 new Color(1f, 0.85f, 0.45f), "", 26, PressBubbleAd, out _adLabel);
-            _closeButton = AdUi.Button("CloseButton", panel, new Vector2(0.66f, 0.06f), new Vector2(0.94f, 0.26f), null,
+            _closeButton = AdUi.Button("CloseButton", panel, new Vector2(0.66f, 0.06f), new Vector2(0.94f, 0.26f), skin != null ? skin.SecondaryButtonSprite : null,
                 new Color(0.85f, 0.85f, 0.85f), "닫기", 26, CloseBubblePopup, out _);
         }
 
@@ -399,8 +410,11 @@ namespace CatMergeTown.Extras
             if (_toast == null)
             {
                 var box = AdUi.Rect("ExtrasToast", _board.BoardRect, new Vector2(0.1f, 0.42f), new Vector2(0.9f, 0.58f));
-                CmtImage.CreateSolidImage(box.gameObject, new Color(0f, 0f, 0f, 0.7f)).raycastTarget = false;
-                _toast = AdUi.Text(AdUi.Stretch("Text", box), "", 24, Color.white);
+                var inventory = FindObjectOfType<CatMergeTown.Inventory.VillageInventoryPanel>(true);
+                var frame = inventory != null ? inventory.SlotSprite : null;
+                if (frame == null && Ads != null) frame = Ads.PopupSprite;
+                CmtImage.CreateSlicedImage(box, frame, new Color(1f, .97f, .88f)).raycastTarget = false;
+                _toast = AdUi.Text(AdUi.Rect("Text", box, new Vector2(.06f, .12f), new Vector2(.94f, .88f)), "", 26, new Color32(92, 53, 26, 255));
                 _toast.raycastTarget = false;
             }
             _toast.text = message;

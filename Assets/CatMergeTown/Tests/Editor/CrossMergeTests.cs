@@ -123,6 +123,47 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void DiscoveryPopup_UsesSharedPanelAndActionArt()
+        {
+            var go = new GameObject("SkinnedPopup", typeof(RectTransform));
+            try
+            {
+                Sprite Art(string id) => UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
+                    "Assets/CatMergeTown/Art/UI/" + id + ".png");
+                var panel = Art("ui_popup");
+                var button = Art("ui_btn_primary");
+                Assert.IsNotNull(panel);
+                Assert.IsNotNull(button);
+                var skin = go.AddComponent<CatMergeTown.Ads.AdPopupController>();
+                skin.SetArt(panel, button, null, null, null);
+                var popup = go.AddComponent<RecipeDiscoveryPopup>();
+                popup.Open(null, RecipeTable.FromCsv(null, Recipes).Rows[0]);
+                var frame = go.transform.Find(RecipeDiscoveryPopup.RootName + "/Panel");
+                Assert.AreSame(panel, frame.GetComponent<UnityEngine.UI.Image>().sprite);
+                Assert.AreSame(button, frame.Find("OkButton").GetComponent<UnityEngine.UI.Image>().sprite);
+                frame.Find("OkButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Assert.IsFalse(popup.IsOpen);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void UpgradePieceAndLockTiles_HaveDedicatedArt()
+        {
+            var gear = CatMergeTown.Data.IconService.UpgradePiece;
+            Assert.IsNotNull(gear);
+            Assert.AreEqual(256f, gear.rect.width);
+            foreach (bool sealedCell in new[] { true, false })
+            {
+                var key = BoardView.CoverKey(sealedCell);
+                var tile = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
+                    "Assets/CatMergeTown/Art/Backgrounds/" + key + ".png");
+                Assert.IsNotNull(tile, key);
+                Assert.AreEqual(new Vector2(256f, 256f), tile.rect.size);
+            }
+        }
+
+        [Test]
         public void DiscoveryPopup_ShowsFormula()
         {
             var go = new GameObject("PopupHost", typeof(RectTransform));

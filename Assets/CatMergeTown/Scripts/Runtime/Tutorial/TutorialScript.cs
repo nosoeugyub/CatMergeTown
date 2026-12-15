@@ -64,7 +64,7 @@ namespace CatMergeTown.Tutorial
         public string islandMergeSpeaker = "나비";
 
         [Tooltip("[머지] 안내 대사 1줄 (화면이 어두워지고 손가락이 [머지] 를 가리킬 때)")]
-        [TextArea(1, 2)] public string islandMergeText = "오른쪽 아래 [머지]를 눌러 복구할 재료를 만들러 가자!";
+        [TextArea(1, 2)] public string islandMergeText = "오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!";
 
         public static List<IslandLine> DefaultIslandLines() => new List<IslandLine>
         {

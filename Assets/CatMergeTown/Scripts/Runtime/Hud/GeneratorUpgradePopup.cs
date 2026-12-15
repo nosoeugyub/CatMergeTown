@@ -188,7 +188,7 @@ namespace CatMergeTown.Hud
             _materials=AdUi.Stretch("Materials",_panel);
             var puzzle=Box("Puzzle",.20f,.304f,.073f,.067f);
             puzzle.SetParent(_materials,false);
-            CmtImage.CreateIconImage(puzzle,CatMergeTown.Board.BoardBadgeIcons.Hammer(),Color.clear).raycastTarget=false;
+            CmtImage.CreateIconImage(puzzle,CatMergeTown.Data.IconService.UpgradePiece ?? CatMergeTown.Board.BoardBadgeIcons.Hammer(),Color.clear).raycastTarget=false;
             _pieces=Label("Pieces","",37,.28f,.30f,.52f,.073f);
             _pieces.transform.SetParent(_materials,false);
             var bar=Box("Track",.12f,.263f,.76f,.028f);

@@ -75,6 +75,8 @@ namespace CatMergeTown.Data
         /// <summary>sprite 키로 직접 찾는다. 못 찾으면 대체 아이콘 + 경고 1번.</summary>
         public Sprite GetIcon(string key) => Resolve(key, "sprite");
 
+        public static Sprite UpgradePiece => Resources.Load<Sprite>("CatMergeTown/ui_upgrade_piece");
+
         /// <summary>경고 없이 찾아 본다 (직접 넣은 아이콘 → 에셋 저장소).</summary>
         public bool TryGetIcon(string key, out Sprite sprite)
         {

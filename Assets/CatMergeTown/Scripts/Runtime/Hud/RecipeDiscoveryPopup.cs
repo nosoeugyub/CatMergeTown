@@ -9,7 +9,7 @@ namespace CatMergeTown.Hud
 {
     /// <summary>
     /// "새 레시피 발견!" 팝업 (12-09 이종머지, 기획 초안). 레시피를 처음 만들었을 때 한 번 뜬다 — 뒤 딤드, 재료 2개 → 결과물.
-    /// 그림이 정해지기 전이라 단색 상자 + 아이템 아이콘(없으면 이름 글자)으로 그린다.
+    /// 공용 팝업과 같은 배경과 버튼을 쓰며, 아이콘이 없으면 이름을 표시한다.
     /// </summary>
     public class RecipeDiscoveryPopup : MonoBehaviour
     {
@@ -71,18 +71,20 @@ namespace CatMergeTown.Hud
 
             var panel = AdUi.Rect("Panel", _root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             panel.sizeDelta = new Vector2(900f, 720f);
-            CmtImage.CreateSolidImage(panel, PanelColor);
+            var skin = GetComponent<AdPopupController>();
+            CmtImage.CreateSlicedImage(panel, skin != null ? skin.PopupSprite : null, PanelColor);
             var title = AdUi.Text(AdUi.Rect("Title", panel, new Vector2(0.05f, 0.83f), new Vector2(0.95f, 0.97f)), Title, 56, new Color(0.2f, 0.5f, 0.2f));
             title.fontStyle = FontStyles.Bold;
+            if (skin != null && skin.PopupSprite != null) PopupSkin.RibbonTitle(panel, title, 0.76f);
 
             MakeSlot(panel, "InA", 0.04f, 0.30f, out _iconA, out _nameA);
-            AdUi.Text(AdUi.Rect("Plus", panel, new Vector2(0.30f, 0.45f), new Vector2(0.38f, 0.72f)), "+", 64, Color.black);
+            AdUi.Text(AdUi.Rect("Plus", panel, new Vector2(0.30f, 0.45f), new Vector2(0.38f, 0.72f)), "+", 64, new Color32(124, 74, 35, 255));
             MakeSlot(panel, "InB", 0.38f, 0.64f, out _iconB, out _nameB);
-            AdUi.Text(AdUi.Rect("Arrow", panel, new Vector2(0.64f, 0.45f), new Vector2(0.72f, 0.72f)), "→", 64, Color.black);
+            AdUi.Text(AdUi.Rect("Arrow", panel, new Vector2(0.64f, 0.45f), new Vector2(0.72f, 0.72f)), "→", 64, new Color32(124, 74, 35, 255));
             MakeSlot(panel, "Out", 0.72f, 0.98f, out _iconOut, out _nameOut);
 
             _formula = AdUi.Text(AdUi.Rect("Formula", panel, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.36f)), "", 30, new Color(0.35f, 0.3f, 0.25f));
-            AdUi.Button("OkButton", panel, new Vector2(0.3f, 0.05f), new Vector2(0.7f, 0.2f), null, OkColor, "좋아요", 40, Close, out _);
+            AdUi.Button("OkButton", panel, new Vector2(0.3f, 0.05f), new Vector2(0.7f, 0.2f), skin != null ? skin.PrimaryButtonSprite : null, OkColor, "좋아요", 40, Close, out _);
             _root.gameObject.SetActive(false);
         }
 
@@ -91,7 +93,7 @@ namespace CatMergeTown.Hud
             var slot = AdUi.Rect(name, panel, new Vector2(x0, 0.38f), new Vector2(x1, 0.8f));
             icon = CmtImage.CreateIconImage(AdUi.Rect("Icon", slot, new Vector2(0.1f, 0.3f), new Vector2(0.9f, 1f)));
             icon.raycastTarget = false;
-            label = AdUi.Text(AdUi.Rect("Name", slot, new Vector2(0f, 0f), new Vector2(1f, 0.28f)), "", 28, Color.black);
+            label = AdUi.Text(AdUi.Rect("Name", slot, new Vector2(0f, 0f), new Vector2(1f, 0.28f)), "", 28, new Color32(92, 53, 26, 255));
         }
     }
 }

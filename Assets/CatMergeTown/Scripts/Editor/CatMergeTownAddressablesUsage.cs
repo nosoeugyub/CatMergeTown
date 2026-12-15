@@ -215,6 +215,11 @@ namespace CatMergeTown.Editor
                     if (img.sprite != null && runtime.Contains(AssetDatabase.GetAssetPath(img.sprite)))
                     {
                         img.sprite = null;
+                        // BoardBackgroundView.Show enables this image again after the sprite loads.
+                        var parent = img.transform.parent;
+                        if (parent != null && parent.TryGetComponent<CatMergeTown.Hud.BoardBackgroundView>(out var boardBg)
+                            && boardBg.Art == img)
+                            img.enabled = false;
                         n++;
                     }
                 foreach (var src in root.GetComponentsInChildren<AudioSource>(true))

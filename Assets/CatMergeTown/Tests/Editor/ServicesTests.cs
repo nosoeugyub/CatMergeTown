@@ -81,6 +81,22 @@ namespace CatMergeTown.Tests
         // ───────── 결제 ─────────
 
         [Test]
+        public void SettingsContact_OnlyPublishedValuesAreUsable()
+        {
+            var c = new ServicesConfig();
+            Assert.IsFalse(c.HasPrivacyPage);
+            Assert.IsFalse(c.HasSupportEmail);
+            c.privacyPolicyUrl = "http://example.org/privacy";
+            c.supportEmail = "me@example.org?cc=other@example.org";
+            Assert.IsFalse(c.HasPrivacyPage);
+            Assert.IsFalse(c.HasSupportEmail);
+            c.privacyPolicyUrl = "https://example.org/privacy";
+            c.supportEmail = "help+town@example.org";
+            Assert.IsTrue(c.HasPrivacyPage);
+            Assert.IsTrue(c.HasSupportEmail);
+        }
+
+        [Test]
         public void 실제_결제는_확인된_뒤에만_지급하고_같은_결제는_한_번만_준다()
         {
             var store = new FakeStore();

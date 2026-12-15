@@ -32,6 +32,17 @@ namespace CatMergeTown.Services
         public string playGamesWebClientId = "";
 
         public string privacyPolicyUrl = "";
+        public string supportEmail = "";
+
+        public bool HasPrivacyPage =>
+            Uri.TryCreate(privacyPolicyUrl, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps && !string.IsNullOrEmpty(uri.Host)
+            && string.IsNullOrEmpty(uri.UserInfo);
+
+        public bool HasSupportEmail =>
+            !string.IsNullOrEmpty(supportEmail) && supportEmail.Length <= 254
+            && System.Text.RegularExpressions.Regex.IsMatch(supportEmail,
+                @"\A[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\z");
 
         private static ServicesConfig _current;
 
