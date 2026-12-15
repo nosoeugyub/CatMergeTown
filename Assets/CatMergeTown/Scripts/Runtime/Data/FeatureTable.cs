@@ -74,7 +74,7 @@ namespace CatMergeTown.Data
         public List<FeatureRow> NoticesFor(string villageId) =>
             Rows.Where(r => string.Equals(r.VillageId, villageId, StringComparison.Ordinal) && !string.IsNullOrEmpty(r.Notice)).ToList();
 
-        /// <summary>잠긴 기능 안내 ("상점은 마을 3부터 열려요").</summary>
+        /// <summary>잠긴 기능 안내 ("상점은 마을 2부터 열려요").</summary>
         public string LockedMessage(string featureId)
         {
             var row = Get(featureId);

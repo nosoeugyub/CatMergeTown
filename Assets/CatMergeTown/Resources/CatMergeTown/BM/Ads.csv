@@ -3,3 +3,4 @@ EnergyRefill,adDailyLimit,5,adEnergyReward=5,existing_energy_entry,true
 CooldownReset,adDailyLimit,5,refill_target_generator,target_on_cooldown,true
 DoubleReward,adDailyLimit,5,base_x_multiplier_minus_one,unclaimed_stage_bonus,true
 BubbleUnlock,adDailyLimit,5,pop_one_bubble,target_bubble_on_board,true
+ShopGift,adDailyLimit,5,product_once_per_day,shop_daily_gift_unclaimed,true

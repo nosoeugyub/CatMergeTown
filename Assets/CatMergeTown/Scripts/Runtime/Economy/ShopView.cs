@@ -100,6 +100,17 @@ namespace CatMergeTown.Economy
                 return false;
             }
             _pending=null;
+            if (p.PriceType == ShopPrice.Ad)
+            {
+                bool started = Service.StartAd(p, r =>
+                {
+                    if (_notice == null) return;
+                    _notice.text = r == AdWatchOutcome.Rewarded ? $"{p.Name} 받았어요" : r == AdWatchOutcome.LimitReached ? "오늘 광고를 다 봤어요" : "광고를 끝까지 보면 받아요";
+                    Refresh();
+                });
+                if (!started) { _notice.text = Service.SoldOutToday(p) ? "오늘은 이미 받았어요" : "지금은 광고를 볼 수 없어요"; Refresh(); }
+                return false; // 지급은 광고를 끝까지 본 뒤
+            }
             if (Service.StartPayment(p, r => OnPaymentFinished(p, r)))
             {
                 _notice.text = "결제 창을 여는 중이에요";
@@ -109,7 +120,7 @@ namespace CatMergeTown.Economy
             bool soldOut = Service.SoldOutToday(p);
             bool ok = Service.TryBuy(p);
             if (_notice != null)
-                _notice.text = ok ? (p.Daily == DailyPurchase.DiamondEnergy ? $"{p.Name} 받았어요. 값은 내일 다시 싸져요" : $"{p.Name} 받았어요") : soldOut ? "오늘은 이미 샀어요" : p.PriceType == ShopPrice.Diamonds ? "다이아가 모자라요" : "지금은 살 수 없어요";
+                _notice.text = ok ? (p.PriceType == ShopPrice.Free ? $"{p.Name} 받았어요. 내일 또 와요" : p.Daily == DailyPurchase.DiamondEnergy ? $"{p.Name} 받았어요. 값은 내일 다시 싸져요" : $"{p.Name} 받았어요") : soldOut ? (p.PriceType == ShopPrice.Free ? "오늘은 이미 받았어요" : "오늘은 이미 샀어요") : p.PriceType == ShopPrice.Diamonds ? "다이아가 모자라요" : "지금은 살 수 없어요";
             Refresh();
             return ok;
         }

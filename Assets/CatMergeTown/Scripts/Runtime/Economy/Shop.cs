@@ -13,6 +13,12 @@ namespace CatMergeTown.Economy
 
         /// <summary>다이아로 산다.</summary>
         Diamonds,
+
+        /// <summary>공짜 (12-15 상점 하루 선물, 하루 1번).</summary>
+        Free,
+
+        /// <summary>보상형 광고를 보고 받는다 (12-15 상점 하루 선물, 하루 1번). 광고 제거 30일이면 바로 받는다.</summary>
+        Ad,
     }
 
     /// <summary>상점 상품 1개 (12-08 로드맵 3차, 결제는 가짜).</summary>
@@ -33,7 +39,7 @@ namespace CatMergeTown.Economy
 
         public string PriceLabel => LabelFor(Price);
 
-        public string LabelFor(int price) => PriceType == ShopPrice.Money ? $"{price:N0}원" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(price); // 12-11 A33 아이콘+숫자, 12-12 게임 글꼴에 원화 기호가 없어 □ 로 깨져 "원" 으로
+        public string LabelFor(int price) => PriceType == ShopPrice.Free ? "무료" : PriceType == ShopPrice.Ad ? DevOffers.AdLabel : PriceType == ShopPrice.Money ? $"{price:N0}원" : CatMergeTown.Hud.CurrencyIcons.DiamondAmount(price); // 12-11 A33 아이콘+숫자, 12-12 게임 글꼴에 원화 기호가 없어 □ 로 깨져 "원" 으로
     }
 
     /// <summary>
@@ -43,8 +49,15 @@ namespace CatMergeTown.Economy
     /// </summary>
     public sealed class ShopService
     {
+        // 12-15 상점 하루 선물 (가십하버 상점 하루 특가 3칸 중 공짜·광고 칸). 매일 상점에 올 이유. 현금이 아니라 심사·결제와 무관.
+        // 양: 공짜 = 에너지 10 (하루 줍는 에너지의 약 3%), 광고 = 다이아 2 (가장 작은 다이아 묶음 20개의 10%, 가십하버 광고 칸 = 보석 10 ≈ 첫 묶음 100개의 10%).
+        public static readonly ShopProduct FreeGift = new ShopProduct { Id = "free_gift", Name = "오늘의 선물 (에너지 10)", PriceType = ShopPrice.Free, GiveEnergy = 10, Daily = DailyPurchase.FreeGift };
+        public static readonly ShopProduct AdGift = new ShopProduct { Id = "ad_gift", Name = "광고 선물 (다이아 2)", PriceType = ShopPrice.Ad, GiveDiamonds = 2, Daily = DailyPurchase.AdGift };
+
         public static readonly ShopProduct[] DefaultProducts =
         {
+            FreeGift,
+            AdGift,
             new ShopProduct { Id = "dia_s", Name = "다이아 한 줌", PriceType = ShopPrice.Money, Price = 1200, GiveDiamonds = 20 },
             new ShopProduct { Id = "dia_m", Name = "다이아 주머니", PriceType = ShopPrice.Money, Price = 5900, GiveDiamonds = 110 },
             new ShopProduct { Id = "dia_l", Name = "다이아 상자", PriceType = ShopPrice.Money, Price = 12000, GiveDiamonds = 240 },
@@ -70,7 +83,19 @@ namespace CatMergeTown.Economy
             p.Daily == DailyPurchase.DiamondEnergy ? AdDailyLimits.DoubledPrice(p.Price, BoughtToday(p)) : p.Price;
 
         /// <summary>오늘은 다 샀다 (하루 1번 상품).</summary>
-        public bool SoldOutToday(ShopProduct p) => p.Daily == DailyPurchase.EnergyChest && BoughtToday(p) > 0;
+        public bool SoldOutToday(ShopProduct p) => p.Daily.HasValue && p.Daily != DailyPurchase.DiamondEnergy && p.Daily != DailyPurchase.GoldEnergy && BoughtToday(p) > 0;
+
+        /// <summary>광고 칸이 쓸 광고 (팝업 광고와 같은 것). 없으면 광고 칸은 못 누른다.</summary>
+        public Func<AdRewardService> Ads { get; set; }
+
+        /// <summary>광고 칸: 광고를 끝까지 보면 지급한다. false = 광고를 띄우지 않았다.</summary>
+        public bool StartAd(ShopProduct p, Action<AdWatchOutcome> done)
+        {
+            var ads = Ads?.Invoke();
+            if (p == null || p.PriceType != ShopPrice.Ad || ads == null || !CanBuy(p)) return false;
+            ads.Watch(AdType.ShopGift, () => CanBuy(p), () => { Grant(p); return true; }, done);
+            return true;
+        }
 
         /// <summary>실제 결제 (출시 설정 빌드). 없거나 아직 연결되지 않았으면 현금 상품은 "준비 중".</summary>
         public IPaymentStore Payments { get; set; }
@@ -144,13 +169,15 @@ namespace CatMergeTown.Economy
             if (p.GiveEnergy > 0 && Energy == null) return false;
             if (ReferenceEquals(p, StarterBundle.Product) && (Starter == null || !Starter.IsActive)) return false;
             if (SoldOutToday(p)) return false;
+            if (p.PriceType == ShopPrice.Free) return true;
+            if (p.PriceType == ShopPrice.Ad) { var ads = Ads?.Invoke(); return ads != null && ads.CanWatch(AdType.ShopGift); }
             return p.PriceType == ShopPrice.Money ? FakePayments || (Payments != null && Payments.Ready && !Payments.Busy) : Diamonds.CanAfford(PriceOf(p));
         }
 
         /// <summary>산다. 다이아 상품은 다이아를 쓰고, 현금 상품은 (가짜) 결제 뒤 지급한다.</summary>
         public bool TryBuy(ShopProduct p)
         {
-            if (!CanBuy(p) || IsRealMoney(p)) { Offers?.Log("purchase_failed",p?.Id); return false; } // 실제 결제는 StartPayment
+            if (!CanBuy(p) || IsRealMoney(p) || p.PriceType == ShopPrice.Ad) { Offers?.Log("purchase_failed",p?.Id); return false; } // 실제 결제는 StartPayment, 광고 칸은 StartAd
             Offers?.Log("purchase_start",p.Id);
             if (p.PriceType == ShopPrice.Diamonds && !Diamonds.TrySpend(PriceOf(p))) return false;
             Grant(p);

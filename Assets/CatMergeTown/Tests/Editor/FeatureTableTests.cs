@@ -56,7 +56,7 @@ namespace CatMergeTown.Tests
             CollectionAssert.AreEquivalent(FeatureTable.Known, t.Rows.Select(r => r.FeatureId), "모든 기능이 표에 한 줄씩");
             Assert.AreEqual("V01", t.Get(FeatureTable.Merge).VillageId);
             Assert.AreEqual("V03", t.Get(FeatureTable.Mission).VillageId);
-            Assert.AreEqual("V03", t.Get(FeatureTable.Shop).VillageId);
+            Assert.AreEqual("V02", t.Get(FeatureTable.Shop).VillageId, "12-15 상점 V03→V02 (가십하버 1일째)");
             Assert.AreEqual("V04", t.Get(FeatureTable.Bubble).VillageId);
             Assert.AreEqual("V07", t.Get(FeatureTable.TempGenerator).VillageId);
             Assert.AreEqual("V08", t.Get(FeatureTable.CrossMerge).VillageId);
@@ -65,7 +65,7 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(t.IsUnlocked(FeatureTable.Mission, "V03"));
             Assert.IsTrue(t.IsUnlocked(FeatureTable.Mission, "V10"), "한 번 열리면 뒤 마을도 열림");
             Assert.IsTrue(FeatureTable.IsUnlocked(null, FeatureTable.Shop, "V01"), "표가 없으면 모두 열림");
-            Assert.AreEqual("상점은 마을 3부터 열려요", t.LockedMessage(FeatureTable.Shop));
+            Assert.AreEqual("상점은 마을 2부터 열려요", t.LockedMessage(FeatureTable.Shop));
             Assert.AreEqual("미션은 마을 3부터 열려요", t.LockedMessage(FeatureTable.Mission));
         }
 
@@ -141,10 +141,13 @@ namespace CatMergeTown.Tests
                 Table("orders.csv"), Table("start_board.csv"));
             db.Features = Real();
             var state = new FeatureNoticeState();
-            Assert.IsNull(BoardScreenController.TakeFeatureNotice(db, "V02", state), "V02 에서 새로 열리는 기능 없음");
+            Assert.IsNull(BoardScreenController.TakeFeatureNotice(db, "V01", state), "V01 은 안내 없음 (튜토리얼)");
+            string v02 = BoardScreenController.TakeFeatureNotice(db, "V02", state);
+            StringAssert.Contains("상점", v02, "12-15 상점·스타터 번들이 V02 에서 같이 열린다");
+            StringAssert.Contains("스타터 번들", v02);
             string v03 = BoardScreenController.TakeFeatureNotice(db, "V03", state);
             StringAssert.Contains("미션", v03);
-            StringAssert.Contains("상점", v03);
+            StringAssert.DoesNotContain("상점", v03);
             Assert.IsNull(BoardScreenController.TakeFeatureNotice(db, "V03", state), "한 번만");
             CollectionAssert.Contains(state.Clone().featureNoticeVillages, "V03", "저장 복사에도 남는다");
         }

@@ -143,7 +143,7 @@ namespace CatMergeTown.Economy
             string v=village();
             if(string.IsNullOrEmpty(v) || v.Length<2 || !int.TryParse(v.Substring(1),out int level)) return false;
             var unlock=rules[id].Get("unlock");
-            if(unlock=="shop_and_ads") return level>=3;
+            if(unlock=="shop_and_ads") return level>=2; // 12-15 상점이 V02 부터
             return unlock.StartsWith("V") && int.TryParse(unlock.Substring(1),out int min) && level>=min;
         }
         public IEnumerable<ShopProduct> Visible()

@@ -75,16 +75,69 @@ namespace CatMergeTown.Tests
                 Assert.IsTrue(view.IsOpen);
                 Assert.AreEqual(ShopService.DefaultProducts.Length, view.BuyButtons.Count);
                 StringAssert.Contains("테스트 결제", view.Notice);
-                Assert.IsFalse(view.BuyButtons[3].interactable, "다이아 0 → 에너지 상품 비활성");
+                int dia = System.Array.IndexOf(ShopService.DefaultProducts, System.Array.Find(ShopService.DefaultProducts, p => p.Id == "dia_s"));
+                int small = System.Array.IndexOf(ShopService.DefaultProducts, System.Array.Find(ShopService.DefaultProducts, p => p.Id == "energy_s"));
+                Assert.IsFalse(view.BuyButtons[small].interactable, "다이아 0 → 에너지 상품 비활성");
 
-                Assert.IsTrue(view.Buy(0));
+                Assert.IsTrue(view.Buy(dia));
                 Assert.AreEqual(20, Diamonds.Amount);
-                Assert.IsTrue(view.BuyButtons[3].interactable, "다이아가 생기면 에너지 상품 활성");
+                Assert.IsTrue(view.BuyButtons[small].interactable, "다이아가 생기면 에너지 상품 활성");
 
                 view.Close();
                 Assert.IsFalse(view.IsOpen);
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        // ───────── 12-15 상점 하루 선물 (공짜 칸·광고 칸) ─────────
+
+        [Test]
+        public void 하루_선물_공짜칸은_하루_한번_다음날_다시()
+        {
+            var today = new System.DateTime(2026, 12, 15, 10, 0, 0);
+            var limits = new CatMergeTown.Ads.AdDailyLimits(_config, () => today, new CatMergeTown.Ads.MemoryAdDailyStore());
+            var shop = new ShopService(_energy) { Daily = () => limits };
+            Assert.AreSame(ShopService.FreeGift, shop.VisibleProducts[0], "상점 맨 위 (스타터가 없을 때)");
+            Assert.AreEqual("무료", shop.PriceLabelOf(ShopService.FreeGift));
+            int before = _energy.Current;
+            Assert.IsTrue(shop.TryBuy("free_gift"));
+            Assert.AreEqual(before + 10, _energy.Current);
+            Assert.AreEqual(0, Diamonds.Amount, "다이아를 쓰지 않는다");
+            Assert.IsFalse(shop.TryBuy("free_gift"), "하루 한 번");
+            Assert.AreEqual("내일 또 와요", shop.PriceLabelOf(ShopService.FreeGift));
+            today = today.AddDays(1);
+            Assert.IsTrue(shop.TryBuy("free_gift"), "다음 날 다시");
+        }
+
+        [Test]
+        public void 하루_선물_광고칸은_광고를_끝까지_봐야_받고_하루_한번()
+        {
+            var today = new System.DateTime(2026, 12, 15, 10, 0, 0);
+            var limits = new CatMergeTown.Ads.AdDailyLimits(_config, () => today, new CatMergeTown.Ads.MemoryAdDailyStore());
+            var result = CatMergeTown.Ads.AdWatchOutcome.Busy;
+            var ads = new CatMergeTown.Ads.FakeAdService(() => 3f);
+            var rewards = new CatMergeTown.Ads.AdRewardService(_config, ads, limits);
+            var shop = new ShopService(_energy) { Daily = () => limits };
+            var gift = ShopService.AdGift;
+            Assert.IsFalse(shop.CanBuy(gift), "광고가 없으면 못 누른다");
+            shop.Ads = () => rewards;
+            Assert.IsTrue(shop.CanBuy(gift));
+            Assert.IsFalse(shop.TryBuy(gift), "광고 칸은 TryBuy 로 바로 받지 않는다");
+
+            Assert.IsTrue(shop.StartAd(gift, r => result = r));
+            ads.Close();
+            Assert.AreEqual(CatMergeTown.Ads.AdWatchOutcome.Cancelled, result);
+            Assert.AreEqual(0, Diamonds.Amount, "끝까지 안 보면 없음");
+
+            Assert.IsTrue(shop.StartAd(gift, r => result = r));
+            ads.Tick(3f);
+            Assert.AreEqual(CatMergeTown.Ads.AdWatchOutcome.Rewarded, result);
+            Assert.AreEqual(2, Diamonds.Amount);
+            Assert.AreEqual(1, limits.GetCount(CatMergeTown.Ads.AdType.ShopGift));
+            Assert.IsFalse(shop.CanBuy(gift), "하루 한 번");
+            Assert.IsFalse(shop.StartAd(gift, _ => { }));
+            today = today.AddDays(1);
+            Assert.IsTrue(shop.CanBuy(gift), "다음 날 다시");
         }
 
         // ───────── 12-14 에너지 값: 하루 안에서 살수록 두 배 ─────────
@@ -129,21 +182,21 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void 스타터_번들은_V05에_처음_들어가면_48시간_열리고_한번만_산다()
+        public void 스타터_번들은_V02에_처음_들어가면_48시간_열리고_한번만_산다()
         {
             var now = new System.DateTime(2026, 12, 11, 0, 0, 0, System.DateTimeKind.Utc);
             var store = new MemoryStarterBundleStore();
             var starter = new StarterBundle(store, () => now);
             var shop = new ShopService(_energy) { Starter = starter };
             var db = FeatureDb(_config);
-            Assert.AreEqual("V05", db.Features.Get(FeatureTable.StarterBundle).VillageId);
+            Assert.AreEqual("V02", db.Features.Get(FeatureTable.StarterBundle).VillageId, "12-15 V05→V02 (상점 열림과 같이)");
 
-            Assert.IsFalse(starter.Reach(db, "V04"), "V04 에서는 안 열림");
+            Assert.IsFalse(starter.Reach(db, "V01"), "V01 에서는 안 열림");
             Assert.AreEqual(ShopService.DefaultProducts.Length, shop.VisibleProducts.Count);
             Assert.IsFalse(shop.CanBuy(StarterBundle.Product));
 
-            Assert.IsTrue(starter.Reach(db, "V05"));
-            Assert.IsFalse(starter.Reach(db, "V06"), "한 번만 시작");
+            Assert.IsTrue(starter.Reach(db, "V02"));
+            Assert.IsFalse(starter.Reach(db, "V03"), "한 번만 시작");
             Assert.AreSame(StarterBundle.Product, shop.VisibleProducts[0], "맨 위에 뜬다");
             StringAssert.Contains("48:00 남음", starter.RowLabel());
 
@@ -167,7 +220,7 @@ namespace CatMergeTown.Tests
             var starter = new StarterBundle(new MemoryStarterBundleStore(), () => now);
             var shop = new ShopService(_energy) { Starter = starter };
             starter.Reach(FeatureDb(_config), "V07");
-            Assert.IsTrue(starter.IsActive, "V05 를 지나 처음 닿아도 열린다");
+            Assert.IsTrue(starter.IsActive, "V02 를 지나 처음 닿아도 열린다");
 
             var go = new GameObject("ShopStarterTest", typeof(RectTransform), typeof(Canvas));
             try

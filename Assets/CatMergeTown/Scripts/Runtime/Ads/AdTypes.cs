@@ -14,6 +14,9 @@ namespace CatMergeTown.Ads
 
         /// <summary>방울 아이템 꺼내기 (12-04 T-109) — 방울 팝업. 보상: 방울이 일반 아이템이 된다.</summary>
         BubbleUnlock = 3,
+
+        /// <summary>상점 하루 선물 (12-15, 가십하버 상점 하루 특가의 광고 칸) — 상점 [광고 선물]. 보상: 상품의 다이아. 하루 1번은 상품이 센다.</summary>
+        ShopGift = 4,
     }
 
     /// <summary>광고 한 번의 시청 결과 (광고 서비스가 돌려준다).</summary>

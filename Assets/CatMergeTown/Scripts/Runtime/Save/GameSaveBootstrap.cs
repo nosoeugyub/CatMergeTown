@@ -192,6 +192,7 @@ namespace CatMergeTown.Save
             if (Application.isPlaying && Shop.FakePayments)
                 Shop.Offers = CatMergeTown.Economy.DevOffers.Start(Energy, () => board != null ? board.VillageId : null);
             Shop.Daily = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards.Limits : null; // 팝업 충전과 같은 하루 횟수
+            Shop.Ads = () => adPopups != null && adPopups.EnsureRewards() ? adPopups.Rewards : null; // 12-15 상점 하루 선물의 광고 칸
             // 12-11 5-8 스타터 번들: 해금 마을(features.csv starter_bundle)에 처음 들어간 때부터 48시간
             Shop.Starter = new CatMergeTown.Economy.StarterBundle(Application.isPlaying
                 ? new CatMergeTown.Economy.PlayerPrefsStarterBundleStore()
@@ -209,7 +210,7 @@ namespace CatMergeTown.Save
 
         public void OpenShop()
         {
-            // 12-10 3-2 기능 해금 표: 상점은 마을 3부터. 그 전엔 안내만.
+            // 12-10 3-2 기능 해금 표: 상점은 마을 2부터 (12-15 V03→V02). 그 전엔 안내만.
             var db = board != null ? board.Database : null;
             string village = board != null ? board.VillageId : null;
             if (db?.Features != null && !db.Features.IsUnlocked(CatMergeTown.Data.FeatureTable.Shop, village))

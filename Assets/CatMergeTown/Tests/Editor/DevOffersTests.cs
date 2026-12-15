@@ -34,10 +34,11 @@ namespace CatMergeTown.Tests
         [Test] public void CatalogAndUnlock()
         {
             Assert.AreEqual(20,offers.CatalogCount);
-            village="V02";Assert.AreEqual(0,offers.Visible().Count());
-            village="V03";Assert.AreEqual(1,offers.Visible().Count());
-            village="V04";Assert.AreEqual(2,offers.Visible().Count());
-            village="V05";Assert.AreEqual(3,offers.Visible().Count());
+            // 12-15: 상점과 같이 V02 부터 광고 제거·에너지 충전소. 시즌 패스는 첫 출시에서 뺀다 (Products.csv HOLD)
+            village="V01";Assert.AreEqual(0,offers.Visible().Count());
+            village="V02";Assert.AreEqual(2,offers.Visible().Count());
+            village="V05";Assert.AreEqual(2,offers.Visible().Count());
+            Assert.IsFalse(offers.Visible().Any(p=>p.Id=="season_30"));
             Assert.IsFalse(shop.TryBuy("skip_forever"));
             shop.FakePayments=false;
             Assert.IsFalse(shop.TryBuy("energy_pack"));
@@ -73,22 +74,19 @@ namespace CatMergeTown.Tests
             Assert.IsTrue(offers.SkipActive);
             now=now.AddSeconds(1);Assert.IsFalse(offers.SkipActive);
         }
-        [Test] public void RetroactivePassAndNextSeason()
+        [Test] public void SeasonPassHeldForLaunch()
         {
+            // 12-15 성엽님 결정: 시즌 패스는 첫 출시에서 뺀다 → 팔지 않고 주문을 세지도 않는다
             int start=energy.Current;
             for(int i=0;i<100;i++)
             {
                 var row=new OrderRow { VillageId=village,OrderNo=100+i,IsRandom=true };
-                offers.Delivered(row);offers.Delivered(row);
+                offers.Delivered(row);
             }
-            Assert.AreEqual(start+25,energy.Current);
-            Assert.IsTrue(shop.TryBuy("season_30"));
-            Assert.IsFalse(shop.TryBuy("season_30"));
-            Assert.AreEqual(start+25+85+50,energy.Current);
-            Assert.AreEqual(25,gems);
-            now=now.AddDays(30);offers.Tick();
+            Assert.AreEqual(start,energy.Current);
             Assert.AreEqual(0,offers.Orders);
-            Assert.IsFalse(data.paid);
+            Assert.IsFalse(shop.TryBuy("season_30"));
+            Assert.AreEqual(0,gems);
         }
         [Test] public void HighlightCooldown()
         {

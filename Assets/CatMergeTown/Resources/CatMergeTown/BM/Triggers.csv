@@ -6,8 +6,8 @@ energy_s,legacy,always,shop_or_refill,none,0,0,0,none,false
 energy_l,shop,daily,shop,none,0,0,0,none,false
 starter,starter_bundle,48h,shop_top,legacy_feature_hint,100,0,1,account,false
 skip_30,shop_and_ads,while_inactive,shop_card,ad_completed_today_gte_3,80,72,2,rolling_7d,false
-energy_pack,V05,daily,shop_card,energy_depleted_today_gte_2,70,24,1,day,false
-season_30,V04,season,season_tab,first_paid_tier_earned,90,0,1,season,false
+energy_pack,V02,daily,shop_card,energy_depleted_today_gte_2,70,24,1,day,false
+season_30,disabled,disabled,none,none,0,0,0,none,false
 skip_7,shop_and_ads,while_inactive,shop_card,none,0,0,0,none,false
 premium_30,shop_and_ads,while_inactive,shop_card,none,0,0,0,none,false
 post_30,shop,while_inactive,shop_card,login_days_gte_7,40,168,1,rolling_7d,false

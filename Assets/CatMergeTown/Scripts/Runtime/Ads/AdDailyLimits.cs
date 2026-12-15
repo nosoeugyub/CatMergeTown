@@ -16,16 +16,22 @@ namespace CatMergeTown.Ads
         public int cooldownReset;
         public int doubleReward;
         public int bubbleUnlock;
+        public int shopGift;
 
         // 12-14: 오늘 산 에너지 충전 횟수 (값이 하루 안에서 살수록 두 배, 날짜가 바뀌면 처음 값)
         public int goldEnergy;
         public int diamondEnergy;
         public int energyChest;
 
+        // 12-15: 상점 하루 선물 (공짜 칸·광고 칸, 하루 1번씩)
+        public int freeGift;
+        public int adGift;
+
         public AdDailyState Clone() => (AdDailyState)MemberwiseClone();
 
         public int Get(DailyPurchase p) =>
-            p == DailyPurchase.GoldEnergy ? goldEnergy : p == DailyPurchase.DiamondEnergy ? diamondEnergy : energyChest;
+            p == DailyPurchase.GoldEnergy ? goldEnergy : p == DailyPurchase.DiamondEnergy ? diamondEnergy
+            : p == DailyPurchase.FreeGift ? freeGift : p == DailyPurchase.AdGift ? adGift : energyChest;
 
         public void Add(DailyPurchase p)
         {
@@ -33,6 +39,8 @@ namespace CatMergeTown.Ads
             {
                 case DailyPurchase.GoldEnergy: goldEnergy++; break;
                 case DailyPurchase.DiamondEnergy: diamondEnergy++; break;
+                case DailyPurchase.FreeGift: freeGift++; break;
+                case DailyPurchase.AdGift: adGift++; break;
                 default: energyChest++; break;
             }
         }
@@ -45,6 +53,7 @@ namespace CatMergeTown.Ads
                 case AdType.CooldownReset: return cooldownReset;
                 case AdType.DoubleReward: return doubleReward;
                 case AdType.BubbleUnlock: return bubbleUnlock;
+                case AdType.ShopGift: return shopGift;
                 default: return 0;
             }
         }
@@ -57,6 +66,7 @@ namespace CatMergeTown.Ads
                 case AdType.CooldownReset: cooldownReset = value; break;
                 case AdType.DoubleReward: doubleReward = value; break;
                 case AdType.BubbleUnlock: bubbleUnlock = value; break;
+                case AdType.ShopGift: shopGift = value; break;
             }
         }
     }
@@ -72,6 +82,12 @@ namespace CatMergeTown.Ads
 
         /// <summary>상점의 큰 에너지 상자 — 하루 1번.</summary>
         EnergyChest,
+
+        /// <summary>상점 하루 선물 공짜 칸 — 하루 1번 (12-15).</summary>
+        FreeGift,
+
+        /// <summary>상점 하루 선물 광고 칸 — 하루 1번 (12-15).</summary>
+        AdGift,
     }
 
     public interface IAdDailyStore
