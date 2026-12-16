@@ -45,7 +45,8 @@ namespace CatMergeTown.Tests
             {
                 var path = Art + "UI/" + file + ".png";
                 var s = LoadSprite(path);
-                Assert.AreEqual(new Vector2(w, h), new Vector2(s.texture.width, s.texture.height), file + " 원본 크기");
+                var src = AssetDatabase.LoadAssetAtPath<Texture2D>(path); // 12-16: 아틀라스에 묶이면 s.texture 는 아틀라스 → 원본 PNG 로 본다
+                Assert.AreEqual(new Vector2(w, h), new Vector2(src.width, src.height), file + " 원본 크기");
                 Assert.AreEqual(200f, s.pixelsPerUnit, file + " PPU (UI @2x)");
                 Assert.AreEqual(border, s.border, file + " 9-slice Border");
                 var ti = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -74,8 +75,9 @@ namespace CatMergeTown.Tests
             {
                 var path = f.Replace('\\', '/');
                 var s = LoadSprite(path);
-                Assert.AreEqual(512, s.texture.width, path);
-                Assert.AreEqual(512, s.texture.height, path);
+                var src = AssetDatabase.LoadAssetAtPath<Texture2D>(path); // 12-16: 아틀라스에 묶이면 s.texture 는 아틀라스 → 원본 PNG 로 본다
+                Assert.AreEqual(512, src.width, path);
+                Assert.AreEqual(512, src.height, path);
                 Assert.AreEqual(100f, s.pixelsPerUnit, path + " PPU");
                 // 규격표 §4: 그림 긴 변 416 (Tight 메쉬의 그림 경계로 확인, 반투명 가장자리 오차 ±6)
                 var tex = new Texture2D(2, 2);
