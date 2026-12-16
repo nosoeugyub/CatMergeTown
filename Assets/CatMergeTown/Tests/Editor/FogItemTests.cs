@@ -124,6 +124,33 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void StartBoard_OpenableFog_HasMark_FarFogIsDarker()
+        {
+            // 12-16 ART-P0: 옆에서 합치면 열리는 안개 칸 = 반짝이 표시, 아직 손이 안 닿는 안개 칸 = 표시 없음 + 한 단계 어둡게
+            var board = BoardSetup.CreateStartBoard(_db);
+            var go = new GameObject("OpenableView", typeof(RectTransform));
+            try
+            {
+                ((RectTransform)go.transform).sizeDelta = new Vector2(700f, 900f);
+                var view = go.AddComponent<BoardView>();
+                view.Bind(_db, board);
+                int openable = 0, far = 0;
+                foreach (var cell in board.AllCells())
+                {
+                    var img = view.CellImages[cell.y * board.Width + cell.x];
+                    bool mark = img.transform.Find(BoardView.OpenableObjectName) != null;
+                    Assert.AreEqual(view.IsOpenableFog(cell), mark, $"{cell} 표시");
+                    if (!board.IsLocked(cell) || board.TryGetKey(cell, out _) || board.ZoneOf(cell) != null) continue;
+                    if (mark) openable++;
+                    else { far++; Assert.Less(img.color.r, 0.9f, $"{cell} 먼 안개는 어둡게"); }
+                }
+                Assert.Greater(openable, 0, "첫 보드에 지금 열 수 있는 안개 칸이 있다");
+                Assert.Greater(far, 0, "첫 보드에 아직 못 여는 안개 칸이 있다");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void MergeNextToFogCell_RevealsHiddenItem()
         {
             var board = new BoardModel(7, 7) { MergeRules = new MergeRules(_db) };

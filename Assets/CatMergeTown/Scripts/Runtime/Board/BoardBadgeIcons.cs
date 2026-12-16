@@ -47,6 +47,13 @@ namespace CatMergeTown.Board
         public static Sprite CodeHammer() => _codeHammer != null ? _codeHammer : _codeHammer = Draw("cmt_badge_hammer", DrawHammer);
         public static Sprite CodePuzzle() => _codePuzzle != null ? _codePuzzle : _codePuzzle = Draw("cmt_badge_puzzle", DrawPuzzle);
 
+        /// <summary>
+        /// 12-16 ART-P0: "옆에서 합치면 열리는 칸" 표시 = 작은 크림색 원 + 금색 반짝이.
+        /// 지금은 코드 그림만 쓴다 (디자이너 PNG 가 오면 Lock 처럼 Load 를 먼저 하도록 바꾼다).
+        /// </summary>
+        public static Sprite Openable() => _openable != null ? _openable : _openable = Draw("cmt_badge_openable", DrawOpenable);
+        private static Sprite _openable;
+
         private static Sprite Load(string name) => CatMergeTown.AssetLoading.AddressableAssetStore.Find<Sprite>(name);
 
         // ───────── 그림 ─────────
@@ -130,6 +137,23 @@ namespace CatMergeTown.Board
             col = Over(col, new Color(1f, 1f, 1f, 0.35f), Cover(Circle(p - (c + new Vector2(-0.06f, 0.07f)), 0.04f))); // 반짝
             return col;
         }
+
+        private static Color DrawOpenable(Vector2 p)
+        {
+            var col = Badge(p);
+            // 네 갈래 반짝이: 세로·가로 마름모 두 개를 합친다
+            var q = p - new Vector2(0.5f, 0.5f);
+            float tall = Diamond(q, 0.075f, 0.27f);
+            float wide = Diamond(q, 0.27f, 0.075f);
+            float star = Mathf.Min(tall, wide);
+            col = Over(col, Ink, Cover(star - 0.016f));
+            col = Over(col, Gold, Cover(star));
+            col = Over(col, new Color(1f, 1f, 1f, 0.55f), Cover(Circle(q - new Vector2(-0.025f, 0.035f), 0.035f))); // 가운데 빛
+            return col;
+        }
+
+        /// <summary>가로 반폭 a, 세로 반폭 b 마름모의 대략적인 거리 (안쪽 음수).</summary>
+        private static float Diamond(Vector2 q, float a, float b) => (Mathf.Abs(q.x) / a + Mathf.Abs(q.y) / b - 1f) * Mathf.Min(a, b) * 0.9f;
 
         // ───────── 거리 함수 ─────────
 

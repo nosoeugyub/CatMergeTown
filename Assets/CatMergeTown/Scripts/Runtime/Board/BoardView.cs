@@ -52,6 +52,25 @@ namespace CatMergeTown.Board
         public const string FogHintObjectName = "FogHint";
         public static readonly Color FogHintTint = new Color(0.12f, 0.1f, 0.14f, 0.45f);
 
+        /// <summary>
+        /// 12-16 ART-P0 첫 보드 가독성: 안개 칸 중 "지금 옆에서 합치면 열리는 칸"(상하좌우에 열린 칸이 있음)은
+        /// 오른쪽 위에 작은 반짝이 표시를 붙이고, 아직 손이 닿지 않는 안개 칸은 한 단계 어둡게 둔다 (색 + 모양 두 가지로 구분).
+        /// </summary>
+        public const string OpenableObjectName = "Openable";
+        public static readonly Color FarFogTint = new Color(0.84f, 0.82f, 0.8f, 1f);
+
+        /// <summary>상하좌우에 열린 칸이 있는 안개 칸 (봉인·구역 칸 제외) = 옆에서 합치면 열린다.</summary>
+        public bool IsOpenableFog(Vector2Int cell)
+        {
+            if (Model == null || !Model.IsLocked(cell) || Model.TryGetKey(cell, out _) || Model.ZoneOf(cell) != null) return false;
+            foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+            {
+                var n = cell + d;
+                if (Model.InBounds(n) && !Model.IsLocked(n)) return true;
+            }
+            return false;
+        }
+
         /// <summary>구역 칸 속 아이템은 덮개 위에 제 색으로 반쯤 비쳐 보인다 (12-11 5-5, 안개 칸은 검은 실루엣).</summary>
         public static readonly Color ZoneHintTint = new Color(1f, 1f, 1f, 0.42f); // 12-11: 0.55 는 거의 진하게 보였다 → "비쳐 보이게"
 
@@ -522,6 +541,10 @@ namespace CatMergeTown.Board
                 RefreshZoneTap(img, cell, zone != null);
                 bool thick = Model.IsThickFog(cell);
                 if (thick) img.color *= thickFogTint;
+                bool fogCell = locked && !sealedCell && zone == null;
+                bool openable = fogCell && IsOpenableFog(cell);
+                if (fogCell && !openable) img.color *= FarFogTint; // 12-16 ART-P0: 아직 못 여는 안개는 한 단계 어둡게
+                RefreshOpenableMark(img, openable);
                 // 12-09 짙은 안개 표시: 오른쪽 아래 "×2" (머지 두 번에 열린다)
                 var thickMark = img.transform.Find(ThickObjectName);
                 if (thick && thickMark == null)
@@ -574,6 +597,25 @@ namespace CatMergeTown.Board
             }
         }
 
+        /// <summary>열 수 있는 안개 칸의 오른쪽 위 반짝이 표시를 켜거나 지운다 (12-16 ART-P0).</summary>
+        private void RefreshOpenableMark(Image img, bool on)
+        {
+            var mark = img.transform.Find(OpenableObjectName);
+            if (!on)
+            {
+                if (mark != null) DestroySafe(mark.gameObject);
+                return;
+            }
+            if (mark != null) return;
+            var rt = new GameObject(OpenableObjectName, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(img.transform, false);
+            rt.anchorMin = new Vector2(0.66f, 0.66f);
+            rt.anchorMax = new Vector2(0.96f, 0.96f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var icon = CmtImage.CreateIconImage(rt, BoardBadgeIcons.Openable(), Color.white);
+            icon.raycastTarget = false;
+        }
+
         /// <summary>안개 칸 속 아이템 실루엣을 켜거나 지운다. 켜져 있으면 true.</summary>
         private bool RefreshFogHint(Image img, Vector2Int cell, bool fogCell, bool zoneCell = false)
         {
@@ -595,6 +637,7 @@ namespace CatMergeTown.Board
             var tint = zoneCell ? ZoneHintTint : FogHintTint;
             var icon = CmtImage.CreateIconImage(hrt, sprite, tint);
             icon.color = tint; // 안개: 검은 실루엣 (아직 무엇인지 반쯤만) · 구역: 제 색으로 비쳐 보임
+            if (sprite == null || IsFallbackIcon(sprite)) icon.enabled = false; // 12-16 ART-P0: 그림 없는 아이템(코인·에너지 조각 = 대체 아이콘 네모)은 검은 네모가 되므로 숨긴다
             icon.raycastTarget = false;
             if (!zoneCell && UiTween.Live) UiTween.PulseLoop(hrt, 0.08f, 1.6f); // 천천히 숨 쉬듯 → "뭔가 있다"
             return true;
