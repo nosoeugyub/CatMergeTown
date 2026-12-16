@@ -145,6 +145,7 @@ namespace CatMergeTown.Editor
 
                 if (_index >= Resolutions.Length)
                 {
+                    if (StatsPath != null && !StatsStep()) return; // 12-16 배칭 측정: 몇 프레임 더 그려 숫자를 읽는다
                     Stop();
                     return;
                 }
@@ -164,6 +165,55 @@ namespace CatMergeTown.Editor
                 Debug.LogError("[CatMergeTown] T-048 캡처 실패: " + e);
                 Stop();
             }
+        }
+
+        // ───────── 12-16 배칭(드로우콜) 측정 ─────────
+        // CMT_CAPTURE_STATS=파일경로 이면 캡처가 끝난 뒤 (마지막 해상도 그대로) 캡처 카메라만 켜서 몇 프레임 그리고
+        // 프로파일러 렌더 카운터(Batches·SetPass·Draw Calls)와 캔버스에 보이는 그림 수·서로 다른 텍스처 수를 파일에 적는다.
+        private static string StatsPath => Environment.GetEnvironmentVariable("CMT_CAPTURE_STATS") is string s && s.Length > 0 ? s : null;
+        private static int _statsFrame;
+        private static readonly List<Camera> StatsDisabled = new List<Camera>();
+        private static Unity.Profiling.ProfilerRecorder _recBatches, _recSetPass, _recDraws;
+        private static readonly List<string> StatsRows = new List<string>();
+
+        /// <summary>측정이 끝나면 true.</summary>
+        private static bool StatsStep()
+        {
+            if (_statsFrame == 0)
+            {
+                StatsDisabled.Clear();
+                foreach (var c in UnityEngine.Object.FindObjectsOfType<Camera>())
+                    if (c != _cam && c.enabled) { c.enabled = false; StatsDisabled.Add(c); }
+                _cam.enabled = true; // 매 프레임 캡처 카메라만 그린다
+                _recBatches = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Batches Count");
+                _recSetPass = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+                _recDraws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+                StatsRows.Clear();
+            }
+            _statsFrame++;
+            if (_statsFrame >= 4 && _statsFrame < 10)
+                StatsRows.Add($"frame{_statsFrame},batches={_recBatches.LastValue},setpass={_recSetPass.LastValue},draws={_recDraws.LastValue},editorBatches={UnityStats.batches},editorSetPass={UnityStats.setPassCalls},editorDraws={UnityStats.drawCalls}");
+            if (_statsFrame < 10) return false;
+
+            var graphics = UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Graphic>()
+                .Where(g => g.isActiveAndEnabled && g.canvas != null && g.canvasRenderer != null && !g.canvasRenderer.cull && g.color.a > 0f).ToList();
+            var textures = graphics.Select(g => g.mainTexture).Where(t => t != null).Distinct().ToList();
+            var lines = new List<string>
+            {
+                $"screen={(IsLobbyCapture ? "lobby" : "board")},res={_rt.width}x{_rt.height}",
+                $"graphics={graphics.Count},distinctTextures={textures.Count},canvases={UnityEngine.Object.FindObjectsOfType<Canvas>().Count(c => c.isActiveAndEnabled)}",
+            };
+            lines.AddRange(StatsRows);
+            lines.Add("textures:");
+            lines.AddRange(textures.Select(t => $"  {t.name} {t.width}x{t.height} x{graphics.Count(g => g.mainTexture == t)}"));
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(StatsPath)));
+            File.WriteAllLines(StatsPath, lines);
+            Debug.Log("[CatMergeTown] 배칭 측정: " + string.Join(" | ", lines.Take(4)));
+            _recBatches.Dispose(); _recSetPass.Dispose(); _recDraws.Dispose();
+            _cam.enabled = false;
+            foreach (var c in StatsDisabled) if (c != null) c.enabled = true;
+            _statsFrame = 0;
+            return true;
         }
 
         /// <summary>보드 화면만 보이게 한다. 보드가 아직 없으면 마을 1을 연다.</summary>
