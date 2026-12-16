@@ -1,5 +1,39 @@
 # 작업 인수인계
 
+## 12월 16일 · Claude · ART-P0 첫 머지 보드 가독성 (OFFICE)
+
+**REVIEW_READY** — 협업 상태 OFFICE · ART-P0 · ACTIVE. 커밋·푸시·배포 안 함 (검수 후 진행).
+
+### 변경 파일
+- `Assets/CatMergeTown/Art/Backgrounds/cover_board_village01_fog.png` — 안개 덮개(갈색 포장지) 주름·끈·매듭 대비를 낮췄다. 밝기 표준편차 32→15, 평균 141→155, 어두운 5% 74→122. 색연필 질감·색상은 유지. 원본과 보정 스크립트는 `D:\WorkSpace\CMT_QA_1216_ART-P0\` (`cover_board_village01_fog_orig.png`, `soften_fog_cover.py`, 표준 라이브러리만 사용).
+- `Assets/CatMergeTown/Scripts/Runtime/Board/BoardView.cs` — 안개 칸 중 상하좌우에 열린 칸이 있는 칸(옆에서 합치면 열림)은 오른쪽 위에 작은 반짝이 표시(`Openable`), 아직 손이 안 닿는 안개 칸은 한 단계 어둡게(`FarFogTint`). 봉인 칸(회색 아이템)·구역 칸(망치)은 그대로. 안개 속 실루엣이 대체 아이콘(코인·에너지 조각)이면 숨긴다 → 포장지 위 검은 네모 6개 제거.
+- `Assets/CatMergeTown/Scripts/Runtime/Board/BoardBadgeIcons.cs` — 반짝이 배지 코드 그림 `Openable()` (크림 원 + 금색 네 갈래 별).
+- `Assets/CatMergeTown/Tests/Editor/FogItemTests.cs` — `StartBoard_OpenableFog_HasMark_FarFogIsDarker` 추가.
+- 게임 규칙·결제·광고 설정·아이콘·주문 UI·마을 그림은 바꾸지 않았다.
+
+### 전후 캡처
+- 기준(12/15 QA): `D:\WorkSpace\CMT_QA_1215\qaM31board.png`
+- 수정 전: `D:\WorkSpace\CMT_QA_1216_ART-P0\before\T-048_board_1080x{1920,2160,2340,2400}.png`
+- 수정 후: `D:\WorkSpace\CMT_QA_1216_ART-P0\after\T-048_board_1080x{1920,2160,2340,2400}.png`
+- 같은 조건: V01 처음 시작 보드(`CMT_CAPTURE_FRESH=1`), 편집기 6000.3.29f1 배치 캡처.
+
+### 검증 결과
+- 캡처 비교(1080×1920·2400): 포장지 끈·매듭이 옅어져 가운데 줄의 밀 바구니 조각 2개·밀 2개가 먼저 보인다. 열 수 있는 안개 칸 12칸에 반짝이, 먼 안개 칸은 어둡다. 검은 네모 없음.
+- EditMode 전체(수정 1차, 대체 아이콘 숨김 전): 1,082건 중 통과 1,068·실패 1·건너뜀 13. 실패 `LobbyTests.IslandMap_IsImportedAtFullResolution`(8192 기대, 4096) — 5895e717 Android 임포트 제한 때문, 이번 변경과 무관.
+- 관련 테스트(최종 코드): FogItem·GossipHarborOpening·BoardLock·CrossMerge·Tutorial·OpeningBoardHandoff(첫 흐름 FirstFlow 4건 포함)·StartBoardVariant·ImageSettings·V02TestOwnership·BoardRewards 115건 중 111 통과. 실패 4건은 클래스 이름 지정으로 같이 돈 측정용(Explicit) `StartBoardVariantTests.Measure_*` 시간 초과.
+- 첫 합성→밀 생산→밀가루 납품: 자동 테스트(OpeningBoardHandoffTests FirstFlow·TutorialTests)로만 확인.
+
+### 확인하지 못한 것
+- 실제 폰/LDPlayer 손 조작 확인 (LDPlayer 켜지 않음 규칙). 폰 크기 판단은 1080 캡처를 축소해 본 것.
+- 최종 코드로 EditMode 전체 재실행은 안 함(관련 클래스만).
+
+### 남은 이슈
+1. **5895e717(Android 텍스처 압축) 이후 유니티를 열면 그림 .meta 약 1,100개가 Android 설정으로 다시 써진다.** 이번 작업 파일이 아니어서 손대지 않았다. 커밋할지 되돌릴지 담당자가 결정. `LobbyTests.IslandMap_IsImportedAtFullResolution` 도 같은 원인.
+2. 반짝이 배지는 코드 그림이다. 디자이너 PNG(`ui_badge_openable`)가 오면 Lock 처럼 Load 우선으로 바꾼다.
+3. 후속(이번 범위 밖): 아이콘 가독성, 주문 UI, 마을 그림 리터치. 봉인 칸 크림 틀도 밝아서 밀과 경쟁하는지 다음에 본다.
+4. Init 때 작업 폴더에 남은 다른 변경(유니티 설정·12-10 QA 기록)은 잠시 stash 했다가 그대로 복원했다. 백업 `D:\WorkSpace\CMT_backup_1216_ART-P0\`.
+
+
 ## 12월 15일 · Codex · 상점 적용과 M1~M4 검수
 
 - 상점 카드와 아이콘 8종은 53cef56b에 반영했다. 초반 밀가루 주문이 자동으로 끝나던 시작 배치와 복구 안내, 주문 배지 위치를 수정했다.
