@@ -99,10 +99,22 @@ namespace CatMergeTown.Editor
             return Fallback;
         }
 
+        private static FolderRule ImportRule(TextureImporter ti)
+        {
+            var rule = RuleFor(ti.assetPath);
+            // Android의 비정방형 복구 그림은 밉맵 사용 시 RGBA32로 풀릴 수 있다.
+            if (rule?.Folder != "Restore" || EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                return rule;
+            ti.GetSourceTextureWidthAndHeight(out int w, out int h);
+            if (Mathf.IsPowerOfTwo(w) && Mathf.IsPowerOfTwo(h)) return rule;
+            return new FolderRule(rule.Folder, rule.PixelsPerUnit, rule.MeshType, rule.MaxTextureSize,
+                false, rule.Compression, rule.WrapMode);
+        }
+
         /// <summary>임포터에 규칙을 적용한다 (바뀐 게 있으면 true). 저장·재임포트는 부르는 쪽이 한다.</summary>
         public static bool Apply(TextureImporter ti)
         {
-            var rule = RuleFor(ti.assetPath);
+            var rule = ImportRule(ti);
             if (rule == null) return false;
             bool changed = false;
 
@@ -159,7 +171,7 @@ namespace CatMergeTown.Editor
         /// <summary>임포터가 규칙에 맞는지 (바꾸지 않고 확인만).</summary>
         public static bool IsConform(TextureImporter ti)
         {
-            var rule = RuleFor(ti.assetPath);
+            var rule = ImportRule(ti);
             if (rule == null) return true;
             if (ti.textureType != TextureImporterType.Sprite) return false;
             var st = new TextureImporterSettings();

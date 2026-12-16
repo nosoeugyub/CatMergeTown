@@ -16,6 +16,21 @@ namespace CatMergeTown.Tests
     {
         private const string Art = "Assets/CatMergeTown/Art/";
 
+        [Test]
+        public void AndroidImport_UsesCompactFramesAndCompressedBackground()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android) Assert.Ignore("Android only");
+            var frames = CatMergeTownLobbySceneSetup.LoadFrames("N02");
+            Assert.AreEqual(Directory.GetFiles(Art + "Characters/Anim/N02", "anim_N02_*.png").Length, frames.Count);
+            Assert.IsNotEmpty(frames);
+            Assert.LessOrEqual(frames[0].texture.width, 256);
+            Assert.AreEqual(TextureFormat.ASTC_6x6, frames[0].texture.format);
+            var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "Restore/V01_iso/bg.png");
+            Assert.AreEqual(TextureFormat.ASTC_8x8, bg.format);
+            var audio = (AudioImporter)AssetImporter.GetAtPath(Art + "Audio/bgm_lobby.wav");
+            Assert.LessOrEqual(audio.GetOverrideSampleSettings("Android").quality, 0.56f);
+        }
+
         // 규격표 §2 — 폴더별 PPU (검사 대상 폴더)
         private static readonly (string folder, float ppu, SpriteMeshType mesh, int maxSize)[] FolderSpec =
         {

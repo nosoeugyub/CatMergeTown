@@ -403,10 +403,22 @@ namespace CatMergeTown.Editor
                 if (System.IO.Path.GetFileName(p).StartsWith("anim_" + npcId + "_")) paths.Add(p);
             }
             paths.Sort(StringComparer.Ordinal);
+            // 반복 프레임은 순서와 재생 길이를 보존하고 같은 스프라이트를 공유한다.
+            var frames = new Dictionary<string, Sprite>();
+            using (var hash = System.Security.Cryptography.SHA256.Create())
             foreach (var p in paths)
             {
                 var s = AssetDatabase.LoadAssetAtPath<Sprite>(p);
-                if (s != null) list.Add(s);
+                if (s == null) continue;
+                string digest = Convert.ToBase64String(hash.ComputeHash(System.IO.File.ReadAllBytes(p)));
+                if (frames.TryGetValue(digest, out var first) && first.rect == s.rect &&
+                    first.pivot == s.pivot && first.pixelsPerUnit == s.pixelsPerUnit)
+                    list.Add(first);
+                else
+                {
+                    frames[digest] = s;
+                    list.Add(s);
+                }
             }
             return list;
         }
