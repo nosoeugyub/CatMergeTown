@@ -1,5 +1,37 @@
 # 작업 인수인계
 
+## 12월 16일 · Claude · 배칭(드로우콜) 최적화: 스프라이트 아틀라스 (OFFICE, ART-P0 이어서)
+
+**REVIEW_READY** — 측정해서 숫자가 좋아지고 화면이 그대로일 때만 적용하는 조건으로 진행했다. 커밋·푸시는 안 함.
+
+### 결과 (1080×2400, 같은 진행 상태, 캡처 카메라만 켠 프레임의 프로파일러 Batches)
+| 화면 | 전 | 후 | 서로 다른 텍스처 |
+|---|---|---|---|
+| 보드 (마을 1 처음 보드) | 49 | 31 (-37%) | 33 → 11 |
+| 섬 홈 (로비) | 89 | 71 (-20%) | 60 → 35 |
+- 화질: 1080×1920 전후 픽셀 비교 — 보드 평균 차이 0.84/255, 차이는 아이콘 외곽 몇 픽셀뿐. 확대해 나란히 봐도 같다 (`D:\WorkSpace\CMT_QA_1216_BATCH\crop_board_before_after.png`). 로비 차이는 주민 애니·물결 움직임(아틀라스 밖).
+- 메모리: 아이템 4096×4096 ASTC 6x6 1장(약 7.5MB) ≈ 기존 개별 69장(약 8MB). UI 1024×1024 2장, 덮개 1024×256.
+
+### 변경 파일
+- `Assets/CatMergeTown/Scripts/Editor/CatMergeTownSpriteAtlasSetup.cs` (새 파일) — 메뉴 CatMergeTown/Build/Setup Sprite Atlases · 배치 `-executeMethod CatMergeTown.Editor.CatMergeTownSpriteAtlasSetup.RunBatch`. **새 UI·아이템 그림을 넣으면 다시 돌린다** (UI 는 Addressables 여부로 자동 분류).
+- `Assets/CatMergeTown/Art/Atlases/` (새 폴더) — `cmt_atlas_items`(Art/Items, CMT_ItemsGenerators), `cmt_atlas_ui`(Art/UI 중 Addressables 16장, CMT_CommonUI), `cmt_atlas_ui_scene`(Art/UI 중 씬·데이터 직접 참조 14장), `cmt_atlas_covers`(덮개 2장, CMT_Village_V01). 아틀라스는 Addressables 그룹을 넘지 않게 나눴다 (넘으면 번들마다 텍스처 복사). 원본 크기 그대로, 회전·촘촘히 담기 끔, 여백 4px, Android ASTC 6x6.
+- `ProjectSettings/EditorSettings.asset` — Sprite Packer = Sprite Atlas V2 (m_SpritePackerMode 5). 6000.3 이 파일 버전도 올렸다 (플레이 모드 옵션은 동작 같음). **이 파일이 빠지면 아틀라스가 꺼진다.**
+- `Assets/CatMergeTown/Scripts/Editor/CatMergeTownBoardAspectCapture.cs` — `CMT_CAPTURE_STATS=파일` 이면 캡처 뒤 드로우콜·텍스처 목록을 적는다. 측정 스크립트 `D:\WorkSpace\CMT_QA_1216_BATCH\stats.sh <이름>`.
+- `Assets/CatMergeTown/Tests/Editor/ResourceSpecTests.cs` — 원본 크기 검사를 `s.texture`(아틀라스면 아틀라스 크기) 대신 원본 PNG 로.
+
+### 검증
+- EditMode 전체 1,083건: 통과 1,067 · 실패 3 · 건너뜀 13 → 실패 중 ResourceSpecTests 2건은 위 수정 후 ResourceSpec·SpriteImportSpec·ImageSettings 21/21 통과. 남은 1건 `LobbyTests.IslandMap_IsImportedAtFullResolution` 은 5895e717 Android 임포트 제한 때문 (이번 변경과 무관).
+- 전후 캡처: `D:\WorkSpace\CMT_QA_1216_BATCH\{before,after2}\{board,lobby}\`, 측정값 `stats_board.txt`·`stats_lobby.txt`.
+
+### 확인하지 못한 것
+- 실제 Android 기기 프레임·Addressables 번들 빌드(중복 검사 Analyze)는 안 했다. 편집기 플레이(Asset Database 모드)에서만 측정.
+
+### 남은 이슈 (더 줄일 여지)
+1. 단색 이미지(`UnityWhite`) 32개가 아틀라스 그림 사이에 끼어 묶음이 끊긴다 → 아틀라스 안 흰 점 스프라이트로 바꾸면 추가로 줄 수 있다.
+2. 코드로 그린 반짝이 배지(`cmt_badge_openable`) 12개는 아틀라스 밖 → PNG 로 뽑아 Art/UI 에 넣으면 묶인다.
+3. 로비 주민 스탠딩·애니(Art/Characters 986장)는 손대지 않았다. 텍스처가 커서 아틀라스보다 주민별 묶음이 맞다.
+
+
 ## 12월 16일 · Claude · ART-P0 첫 머지 보드 가독성 (OFFICE)
 
 **REVIEW_READY** — 협업 상태 OFFICE · ART-P0 · ACTIVE. 커밋·푸시·배포 안 함 (검수 후 진행).
