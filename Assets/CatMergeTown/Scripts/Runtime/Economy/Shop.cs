@@ -71,6 +71,10 @@ namespace CatMergeTown.Economy
         public EnergyService Energy { get; set; }
 
         /// <summary>현금 상품을 가짜 결제로 바로 지급한다 (실결제 연동 전). false이면 스토어에서 확인된 주문만 지급한다.</summary>
+        public static bool GameIapEnabled => false;
+        public static ShopService ForGame(EnergyService energy, bool dev) =>
+            new ShopService(energy) { MoneyEnabled = GameIapEnabled, FakePayments = GameIapEnabled && dev };
+        private bool MoneyEnabled { get; set; } = true;
         public bool FakePayments { get; set; } = true;
 
         /// <summary>오늘 산 횟수 (에너지 팝업의 광고·충전 횟수와 같은 것). 없으면 처음 값 그대로.</summary>
@@ -154,11 +158,12 @@ namespace CatMergeTown.Economy
             get
             {
                 bool starter = Starter != null && Starter.IsActive;
-                if (!starter && Offers == null) return Products;
+                if (MoneyEnabled && !starter && Offers == null) return Products;
                 var list = new List<ShopProduct>();
                 if (starter) list.Add(StarterBundle.Product);
                 if (Offers != null) list.AddRange(Offers.Visible());
                 list.AddRange(Products);
+                if (!MoneyEnabled) list.RemoveAll(p => p.PriceType == ShopPrice.Money);
                 return list;
             }
         }
@@ -171,6 +176,7 @@ namespace CatMergeTown.Economy
 
         public bool CanBuy(ShopProduct p)
         {
+            if (!MoneyEnabled && p?.PriceType == ShopPrice.Money) return false;
             if (p == null) return false;
             if (Offers != null && Offers.Owns(p) && !Offers.CanBuy(p)) return false;
             if (p.GiveEnergy > 0 && Energy == null) return false;

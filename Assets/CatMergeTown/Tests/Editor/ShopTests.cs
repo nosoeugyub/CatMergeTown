@@ -10,6 +10,24 @@ namespace CatMergeTown.Tests
     /// <summary>12-08 로드맵 3차: 상점(테스트 결제). 다이아 상품은 가짜 결제로 바로 지급, 에너지 상품은 다이아로 산다.</summary>
     public class ShopTests
     {
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AdsOnlyGame_HidesAndBlocksCashButKeepsGifts(bool dev)
+        {
+            var shop = ShopService.ForGame(_energy, dev);
+            Assert.IsFalse(shop.FakePayments);
+            CollectionAssert.Contains(shop.VisibleProducts, ShopService.FreeGift);
+            CollectionAssert.Contains(shop.VisibleProducts, ShopService.AdGift);
+            foreach (var p in ShopService.DefaultProducts)
+            {
+                if (p.PriceType != ShopPrice.Money) continue;
+                CollectionAssert.DoesNotContain(shop.VisibleProducts, p);
+                Assert.IsFalse(shop.CanBuy(p));
+                Assert.IsFalse(shop.TryBuy(p));
+                Assert.IsFalse(shop.StartPayment(p, null));
+            }
+        }
+
         private GameConfig _config;
         private EnergyService _energy;
 

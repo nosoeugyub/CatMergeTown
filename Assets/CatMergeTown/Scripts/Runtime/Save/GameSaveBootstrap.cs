@@ -182,9 +182,8 @@ namespace CatMergeTown.Save
         private void SetupShop()
         {
             Shop?.Offers?.Stop();
-            Shop = new CatMergeTown.Economy.ShopService(Energy);
-            Shop.FakePayments = CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
-            if (Application.isPlaying && !Shop.FakePayments && CatMergeTown.Economy.Payments.Store != null)
+            Shop = CatMergeTown.Economy.ShopService.ForGame(Energy, CatMergeTown.Timing.BuildFlavor.IsDevOrQa);
+            if (Application.isPlaying && CatMergeTown.Economy.ShopService.GameIapEnabled && !Shop.FakePayments && CatMergeTown.Economy.Payments.Store != null)
             {
                 Shop.Payments = CatMergeTown.Economy.Payments.Store;
                 Shop.PaidDelivered += _ => { Save.Flush(); CatMergeTown.Cloud.CloudRunner.UploadNow(); };
@@ -342,7 +341,7 @@ namespace CatMergeTown.Save
             Save.BindBoard(model, board.VillageId, IsCompletedVillage);
             var inventory = inventoryPanel != null ? inventoryPanel.Inventory : null;
             if (inventory != null) Save.BindInventory(inventory, board.VillageId, Database);
-            if (Shop?.Starter != null && Shop.Starter.Reach(Database, board.VillageId))
+            if (CatMergeTown.Economy.ShopService.GameIapEnabled && Shop?.Starter != null && Shop.Starter.Reach(Database, board.VillageId))
                 Debug.Log($"[CatMergeTown] 스타터 번들 열림 ({board.VillageId}, 48시간)");
         }
 

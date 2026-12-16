@@ -30,7 +30,7 @@ namespace CatMergeTown.Services
             AdServices.Factory = () => ads;
             ads.Initialize();
 
-            if (!BuildFlavor.IsDevOrQa && config.CanVerifyReceipts)
+            if (ShopService.GameIapEnabled && !BuildFlavor.IsDevOrQa && config.CanVerifyReceipts)
             {
                 var store = new GooglePlayStore(config.playLicenseKey);
                 Payments.Store = store;
