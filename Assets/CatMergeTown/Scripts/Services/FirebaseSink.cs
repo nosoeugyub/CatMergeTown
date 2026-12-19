@@ -51,6 +51,12 @@ namespace CatMergeTown.Services
             _bridge.CallStatic("logEvent", name, keys, texts, kinds);
         }
 
+        public void Stop()
+        {
+            try { _bridge.CallStatic("stop"); }
+            finally { _bridge.Dispose(); }
+        }
+
         public void SetUserProperty(string name, string value) => _bridge.CallStatic("setUserProperty", name, value);
         public void SetKey(string key, string value) => _bridge.CallStatic("setKey", key, value);
         public void RecordError(string message, string stack) => _bridge.CallStatic("recordError", message, stack);

@@ -81,6 +81,28 @@ namespace CatMergeTown.Tests
             Object.DestroyImmediate(_timeConfig);
         }
 
+        [Test]
+        public void ProtectedModeDisablesRewardsEvenIfWatchIsCalledDirectly()
+        {
+            var gated = new OptionalAdService();
+            var rewards = new AdRewardService(_config, gated, _limits);
+            var before = rewards.GetRemaining(AdType.EnergyRefill);
+            bool granted = false;
+            AdWatchOutcome? outcome = null;
+            Assert.IsFalse(rewards.CanWatch(AdType.EnergyRefill));
+            rewards.Watch(AdType.EnergyRefill, null, () => { granted = true; return true; }, result => outcome = result);
+            Assert.IsFalse(granted);
+            Assert.AreEqual(AdWatchOutcome.Cancelled, outcome);
+            Assert.AreEqual(before, rewards.GetRemaining(AdType.EnergyRefill));
+
+            gated.Inner = new FakeAdService(() => 0);
+            Assert.IsTrue(rewards.CanWatch(AdType.EnergyRefill));
+            rewards.Watch(AdType.EnergyRefill, null, () => { granted = true; return true; }, result => outcome = result);
+            Assert.IsTrue(granted);
+            Assert.AreEqual(AdWatchOutcome.Rewarded, outcome);
+        }
+
+
         private void DrainEnergy()
         {
             Assert.IsTrue(_energy.TrySpend(_energy.Current));

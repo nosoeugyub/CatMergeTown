@@ -39,7 +39,9 @@ namespace CatMergeTown.Ads
         public int StageRewardMultiplier => Math.Max(1, _config.adStageRewardMultiplier);
 
         /// <summary>이 종류 광고 버튼을 켤지 (오늘 남은 횟수가 있고 다른 광고가 재생 중이 아님).</summary>
-        public bool CanWatch(AdType type) => Limits.CanWatch(type) && !_ads.IsShowing;
+        private bool AdsAvailable => !(_ads is OptionalAdService optional) || optional.IsAvailable;
+
+        public bool CanWatch(AdType type) => AdsAvailable && Limits.CanWatch(type) && !_ads.IsShowing;
 
         public int GetRemaining(AdType type) => Limits.GetRemaining(type);
 
@@ -95,6 +97,12 @@ namespace CatMergeTown.Ads
         public void Watch(AdType type, Func<bool> canApply, Func<bool> apply, Action<AdWatchOutcome> done)
         {
             if (apply == null) throw new ArgumentNullException(nameof(apply));
+            if (!AdsAvailable)
+            {
+                Unavailable?.Invoke(type);
+                done?.Invoke(AdWatchOutcome.Cancelled);
+                return;
+            }
             if (_ads.IsShowing)
             {
                 done?.Invoke(AdWatchOutcome.Busy);

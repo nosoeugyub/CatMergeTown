@@ -24,7 +24,7 @@ namespace CatMergeTown.Services
 
         private readonly ServicesConfig _config;
         private readonly Dictionary<AdType, Slot> _slots = new Dictionary<AdType, Slot>();
-        private bool _starting, _ready;
+        private bool _starting, _ready, _stopped;
 
         public bool IsShowing { get; private set; }
 
@@ -34,8 +34,20 @@ namespace CatMergeTown.Services
             foreach (AdType t in Enum.GetValues(typeof(AdType))) _slots[t] = new Slot();
         }
 
+        public void Stop()
+        {
+            _stopped = true;
+            foreach (var slot in _slots.Values)
+            {
+                slot.Ad?.Destroy();
+                slot.Ad = null;
+            }
+            AdPrivacy.Clear();
+        }
+
         public void Initialize()
         {
+            if (_stopped) return;
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.PG });
             // 설정 화면의 [광고 개인정보 설정] 버튼 (동의 지역에서만 보인다)
@@ -56,16 +68,17 @@ namespace CatMergeTown.Services
                     StartAds(); // 지난번에 받은 동의가 있으면 쓴다
                     return;
                 }
-                ConsentForm.LoadAndShowConsentFormIfRequired(_ => StartAds());
+                if (!_stopped) ConsentForm.LoadAndShowConsentFormIfRequired(_ => StartAds());
             });
         }
 
         private void StartAds()
         {
-            if (_starting || _ready || !ConsentInformation.CanRequestAds()) return;
+            if (_stopped || _starting || _ready || !ConsentInformation.CanRequestAds()) return;
             _starting = true;
             MobileAds.Initialize(status =>
             {
+                if (_stopped) return;
                 _ready = true;
                 foreach (var pair in status.getAdapterStatusMap())
                     Debug.Log($"[CMT-ADS] {pair.Key}: {pair.Value.InitializationState}");
@@ -75,7 +88,7 @@ namespace CatMergeTown.Services
 
         public bool Show(AdType type, Action<AdResult> onFinished)
         {
-            if (IsShowing) return false;
+            if (_stopped || IsShowing) return false;
             IsShowing = true;
             var slot = _slots[type];
             if (IsUsable(slot)) Present(type, slot, onFinished);
@@ -115,7 +128,7 @@ namespace CatMergeTown.Services
                 Finish(result, onFinished);
                 Load(type, null);
             }
-            ad.OnAdFullScreenContentClosed += () => End(rewarded ? AdResult.Completed : AdResult.Closed);
+            ad.OnAdFullScreenContentClosed += () => End(!_stopped && rewarded ? AdResult.Completed : AdResult.Closed);
             ad.OnAdFullScreenContentFailed += error =>
             {
                 Debug.LogWarning($"[CMT-ADS] {type} 재생 실패: {error.GetMessage()}");
@@ -127,7 +140,7 @@ namespace CatMergeTown.Services
         private void Load(AdType type, Action<bool> done)
         {
             var slot = _slots[type];
-            if (slot.Loading)
+            if (_stopped || slot.Loading)
             {
                 done?.Invoke(false);
                 return;
@@ -139,6 +152,12 @@ namespace CatMergeTown.Services
             RewardedAd.Load(unit, new AdRequest(), (ad, error) =>
             {
                 slot.Loading = false;
+                if (_stopped)
+                {
+                    ad?.Destroy();
+                    done?.Invoke(false);
+                    return;
+                }
                 if (error != null || ad == null)
                 {
                     Debug.LogWarning($"[CMT-ADS] {type} 받기 실패: {error?.GetMessage()}");

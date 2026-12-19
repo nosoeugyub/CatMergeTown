@@ -27,8 +27,10 @@ public final class CmtFirebase {
                 return false;
             }
             analytics = FirebaseAnalytics.getInstance(app);
+            analytics.setAnalyticsCollectionEnabled(true);
             try {
                 crashlytics = FirebaseCrashlytics.getInstance();
+                crashlytics.setCrashlyticsCollectionEnabled(true);
             } catch (Throwable t) {
                 Log.w(TAG, "크래시리틱스 없이 계속: " + t);
             }
@@ -40,6 +42,24 @@ public final class CmtFirebase {
     }
 
     /** kinds: 0 글자, 1 정수, 2 실수 (값은 글자로 온다). */
+    public static void stop() {
+        FirebaseAnalytics oldAnalytics = analytics;
+        FirebaseCrashlytics oldCrashlytics = crashlytics;
+        analytics = null;
+        crashlytics = null;
+        try {
+            if (oldAnalytics != null) {
+                oldAnalytics.setAnalyticsCollectionEnabled(false);
+                oldAnalytics.resetAnalyticsData();
+            }
+        } finally {
+            if (oldCrashlytics != null) {
+                oldCrashlytics.setCrashlyticsCollectionEnabled(false);
+                oldCrashlytics.deleteUnsentReports();
+            }
+        }
+    }
+
     public static void logEvent(String name, String[] keys, String[] values, int[] kinds) {
         if (analytics == null) return;
         Bundle b = new Bundle();
