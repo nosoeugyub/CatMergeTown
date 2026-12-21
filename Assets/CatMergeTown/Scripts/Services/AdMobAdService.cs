@@ -48,6 +48,8 @@ namespace CatMergeTown.Services
         public void Initialize()
         {
             if (_stopped) return;
+            if (CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds)
+                MobileAds.DisableMediationInitialization();
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.PG });
             // 설정 화면의 [광고 개인정보 설정] 버튼 (동의 지역에서만 보인다)
@@ -148,7 +150,8 @@ namespace CatMergeTown.Services
             slot.Loading = true;
             slot.Ad?.Destroy();
             slot.Ad = null;
-            string unit = _config.AdUnitForBuild(type, CatMergeTown.Timing.BuildFlavor.HasReleaseDefine, Application.identifier);
+            string unit = _config.AdUnitForBuild(type, CatMergeTown.Timing.BuildFlavor.HasReleaseDefine,
+                Application.identifier, CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds);
             RewardedAd.Load(unit, new AdRequest(), (ad, error) =>
             {
                 slot.Loading = false;

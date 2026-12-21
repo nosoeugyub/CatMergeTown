@@ -27,6 +27,69 @@ namespace CatMergeTown.Tests
             public double UtcNowSeconds { get; set; } = 1_800_000_000d;
         }
 
+        [TestCase(false, 1, false)]
+        [TestCase(true, 0, false)]
+        [TestCase(true, 1, true)]
+        [TestCase(true, 2, true)]
+        [TestCase(true, 6, false)]
+        [TestCase(true, 10, true)]
+        [TestCase(true, 14, false)]
+        [TestCase(true, 16, false)]
+        [TestCase(true, -2, false)]
+        [TestCase(true, 5, false)]
+        public void AlphaDemoPreview_UsesOnlyExactEligibleNoAdsDecisions(bool alphaDemo, int decision, bool expected)
+        {
+            Assert.That(AlphaPreviewPolicy.CanPreview(alphaDemo, decision), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void AlphaDemoStorePackage_UsesOfficialTestUnitEvenWithProductionConfigured()
+        {
+            var config = new CatMergeTown.Services.ServicesConfig { adUnitEnergy = "production-placeholder" };
+            var pkg = CatMergeTown.Services.ServicesConfig.StorePackage;
+            Assert.That(config.AdUnitForBuild(AdType.EnergyRefill, true, pkg, true),
+                Is.EqualTo(CatMergeTown.Services.ServicesConfig.TestRewardedAdUnit));
+            Assert.That(config.AdUnitForBuild(AdType.EnergyRefill, true, pkg), Is.EqualTo("production-placeholder"));
+        }
+
+        private sealed class FixedAd : IAdService
+        {
+            private readonly AdResult _result;
+            public FixedAd(AdResult result) { _result = result; }
+            public bool IsShowing => false;
+            public bool Show(AdType type, Action<AdResult> onFinished)
+            {
+                onFinished(_result);
+                return true;
+            }
+        }
+
+        [Test]
+        public void AlphaDemoNetworkFailure_RunsLocalPreviewWithoutImmediateReward()
+        {
+            var preview = new FakeAdService(() => 3f);
+            var mux = new OptionalAdService { AlphaPreview = preview, Inner = new FixedAd(AdResult.Failed) };
+            var results = new List<AdResult>();
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.True);
+            Assert.That(results, Is.Empty);
+            Assert.That(mux.IsShowing, Is.True);
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.False);
+            preview.Tick(3f);
+            preview.Tick(3f);
+            Assert.That(results, Is.EqualTo(new[] { AdResult.Completed }));
+        }
+
+        [Test]
+        public void AlphaDemoNetworkClose_DoesNotTriggerLocalPreview()
+        {
+            var preview = new FakeAdService(() => 3f);
+            var mux = new OptionalAdService { AlphaPreview = preview, Inner = new FixedAd(AdResult.Closed) };
+            var results = new List<AdResult>();
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.True);
+            Assert.That(preview.IsShowing, Is.False);
+            Assert.That(results, Is.EqualTo(new[] { AdResult.Closed }));
+        }
+
         private const string Village1 = "V01";
         private const string WheatBasket = "wheat_basket";
         private const string ToolBox = "tool_box";

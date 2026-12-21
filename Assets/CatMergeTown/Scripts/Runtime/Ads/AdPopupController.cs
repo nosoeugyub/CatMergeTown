@@ -167,7 +167,8 @@ namespace CatMergeTown.Ads
                 ? new AdDailyLimits(cfg, () => DateTime.Now, DailyStore)
                 : AdDailyLimits.CreateDefault(cfg);
             var real = Application.isPlaying ? AdServices.Factory?.Invoke() : null;
-            var fake = real == null ? new FakeAdService(() => cfg.fakeAdSeconds) : null;
+            var fake = real == null ? new FakeAdService(() => cfg.fakeAdSeconds) :
+                (real as OptionalAdService)?.AlphaPreview;
             Initialize(new AdRewardService(cfg, real ?? fake, limits), fake);
             Rewards.Unavailable += _ => { if (generatorController != null) generatorController.ShowNotice("지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요"); };
             return true;
@@ -403,7 +404,9 @@ namespace CatMergeTown.Ads
             }
 
             if (_fakeAd.activeSelf && FakeAds != null)
-                _fakeAdText.text = $"광고 (테스트)\n\n{Mathf.CeilToInt(FakeAds.RemainingSec)}초";
+                _fakeAdText.text = CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds
+                    ? $"\uD14C\uC2A4\uD2B8 \uAD11\uACE0 \uC2DC\uBBAC\uB808\uC774\uC158\n\uC2E4\uC81C \uAD11\uACE0 \uC544\uB2D8\n\n{Mathf.CeilToInt(FakeAds.RemainingSec)}\uCD08"
+                    : $"\uAD11\uACE0 (\uD14C\uC2A4\uD2B8)\n\n{Mathf.CeilToInt(FakeAds.RemainingSec)}\uCD08";
         }
 
         private string ConfirmBody()

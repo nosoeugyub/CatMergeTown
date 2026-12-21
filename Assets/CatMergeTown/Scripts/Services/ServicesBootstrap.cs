@@ -16,13 +16,18 @@ namespace CatMergeTown.Services
     {
         // These flags are emitted only by the native consent flow. Unknown values fail closed.
         private const int Adult = 2, Ads = 4, Analytics = 8;
+        private static IAdService LocalAlphaPreview(OptionalAdService ads, int result) =>
+            AlphaPreviewPolicy.CanPreview(BuildFlavor.HasAlphaDemoAds, result) ? ads.AlphaPreview : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
         {
             if (Application.platform != RuntimePlatform.Android) return;
             var config = ServicesConfig.Current;
-            var ads = new OptionalAdService();
+            var ads = new OptionalAdService
+            {
+                AlphaPreview = BuildFlavor.HasAlphaDemoAds ? new FakeAdService(() => 3f) : null
+            };
             AdServices.Factory = () => ads; // Never fall back to the editor's fake ads on Android.
             AdPrivacy.Clear();
             OptionalDataConsent.OpenWithdrawal = null;
@@ -72,6 +77,7 @@ namespace CatMergeTown.Services
                     if (result != 0) break;
                     yield return null;
                 }
+                ads.Inner = LocalAlphaPreview(ads, result);
                 bool validAdult = result == Adult || result == (Adult | Ads) ||
                                   result == (Adult | Analytics) || result == (Adult | Ads | Analytics);
                 if (validAdult && config.HasPrivacyPage)
@@ -108,7 +114,7 @@ namespace CatMergeTown.Services
                             catch (Exception) { break; }
                         }
                         OptionalDataConsent.OpenWithdrawal = null;
-                        ads.Inner = null;
+                        ads.Inner = LocalAlphaPreview(ads, result);
                         service?.Stop();
                         if (events != null)
                         {

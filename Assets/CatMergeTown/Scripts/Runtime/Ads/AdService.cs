@@ -22,17 +22,43 @@ namespace CatMergeTown.Ads
     /// 광고 개인정보 선택 다시 하기 (유럽 등 동의가 필요한 지역, 구글 UMP).
     /// 게임 코드는 광고 SDK 를 모르므로 SDK 코드(CatMergeTown.Services)가 두 칸을 채운다. 비어 있으면 버튼을 숨긴다.
     /// </summary>
+    public static class AlphaPreviewPolicy
+    {
+        // Exact native decisions: teen, adult, or adult with analytics alone.
+        // Unknown and ineligible results fail closed.
+        public static bool CanPreview(bool alphaDemo, int decision) =>
+            alphaDemo && (decision == 1 || decision == 2 || decision == 10);
+    }
+
     public sealed class OptionalAdService : IAdService
     {
         public IAdService Inner { get; set; }
+        // Optional local playback owns UI state but cannot make SDK or network requests.
+        public FakeAdService AlphaPreview { get; set; }
         public bool IsAvailable => Inner != null;
-        public bool IsShowing => Inner?.IsShowing ?? false;
+        public bool IsShowing => (Inner?.IsShowing ?? false) || (AlphaPreview?.IsShowing ?? false);
 
         public bool Show(AdType type, Action<AdResult> onFinished)
         {
-            if (Inner != null) return Inner.Show(type, onFinished);
-            onFinished?.Invoke(AdResult.Failed);
-            return true;
+            var current = Inner;
+            if (current == null)
+            {
+                onFinished?.Invoke(AdResult.Failed);
+                return true;
+            }
+            if (IsShowing) return false;
+            var preview = AlphaPreview;
+            if (preview == null || ReferenceEquals(current, preview))
+                return current.Show(type, onFinished);
+
+            // Failures (e.g. UMP cannot request or no fill) can be exercised locally.
+            // Never convert a user closing a real demo ad into a reward.
+            return current.Show(type, result =>
+            {
+                if (result == AdResult.Failed && ReferenceEquals(Inner, current) && preview.Show(type, onFinished))
+                    return;
+                onFinished?.Invoke(result);
+            });
         }
     }
 

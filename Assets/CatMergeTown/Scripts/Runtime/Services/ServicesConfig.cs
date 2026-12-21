@@ -83,8 +83,8 @@ namespace CatMergeTown.Services
         /// 이 빌드가 쓸 광고 단위. 개발판과 QA 별도 패키지는 늘 구글 테스트 광고를 쓴다
         /// (테스트 중에 실제 광고를 누르면 애드몹 정책 위반으로 계정이 막힐 수 있다).
         /// </summary>
-        public string AdUnitForBuild(Ads.AdType type, bool release, string packageName) =>
-            release && packageName == StorePackage ? AdUnit(type) : TestRewardedAdUnit;
+        public string AdUnitForBuild(Ads.AdType type, bool release, string packageName, bool alphaDemoAds = false) =>
+            !alphaDemoAds && release && packageName == StorePackage ? AdUnit(type) : TestRewardedAdUnit;
         public bool CanVerifyReceipts => !string.IsNullOrWhiteSpace(playLicenseKey);
     }
 }
