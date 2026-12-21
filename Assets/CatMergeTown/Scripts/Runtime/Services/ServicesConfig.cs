@@ -33,6 +33,12 @@ namespace CatMergeTown.Services
         public string playGamesWebClientId = "";
 
         public string privacyPolicyUrl = "";
+        // Deliberately empty until the revised, published youth ads notice is verified.
+        public string youthAdsPrivacyPolicyUrl = "";
+        public bool HasYouthAdsPrivacyPage => HasPrivacyPage &&
+            Uri.TryCreate(youthAdsPrivacyPolicyUrl, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps && !string.IsNullOrEmpty(uri.Host)
+            && string.IsNullOrEmpty(uri.UserInfo);
         public string supportEmail = "";
 
         public bool HasPrivacyPage =>

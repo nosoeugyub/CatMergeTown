@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][int]$BuildNumber,   # 스토어에 올릴 때마다 전보다 커야 한다
     [string]$KeyPath = "D:\Keys\CatMergeTown\upload.keystore",
-    [switch]$AlphaDemo
+    [switch]$AlphaDemo,
+    [switch]$YouthDemo
 )
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 $unity = & "$PSScriptRoot/Find-ProjectUnity.ps1"
@@ -13,7 +14,8 @@ if (git -C $repo status --porcelain) { Write-Host "커밋하지 않은 변경이
 
 $keytool = Join-Path $unity.Directory.FullName "Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe"
 $sha = git -C $repo rev-parse --short=8 HEAD
-$artifactKind = if ($AlphaDemo) { "alpha_demo" } else { "release" }
+if ($YouthDemo -and -not $AlphaDemo) { throw "Youth demo requires -AlphaDemo." }
+$artifactKind = if ($YouthDemo) { "alpha_youth_demo" } elseif ($AlphaDemo) { "alpha_demo" } else { "release" }
 $out = "D:\WorkSpace\CatMergeTown_Builds\release\CatMergeTown_${artifactKind}_${BuildNumber}_$sha.aab"
 $log = Join-Path $repo "Logs\release_$BuildNumber.log"
 New-Item -ItemType Directory -Force (Split-Path $out), (Split-Path $log) | Out-Null
@@ -27,6 +29,7 @@ try {
     $unityArgs = @("-batchmode", "-nographics", "-projectPath", "`"$repo`"", "-buildTarget", "Android",
         "-executeMethod", "CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid", "-cmtOutput", "`"$out`"", "-cmtFlavor", "release", "-cmtBuildNumber", $BuildNumber, "-logFile", "`"$log`"")
     if ($AlphaDemo) { $unityArgs += @("-cmtAlphaDemo", "on") }
+    if ($YouthDemo) { $unityArgs += @("-cmtYouthDemo", "on") }
     $p = Start-Process $unity.FullName -WindowStyle Hidden -Wait -PassThru -ArgumentList $unityArgs
     if ($p.ExitCode -ne 0 -or -not (Test-Path $out)) { Write-Host "빌드 실패. 기록을 확인하세요: $log" -ForegroundColor Red; exit 1 }
     # 업로드 키로 서명됐는지 확인

@@ -17,7 +17,8 @@ namespace CatMergeTown.Services
         // These flags are emitted only by the native consent flow. Unknown values fail closed.
         private const int Adult = 2, Ads = 4, Analytics = 8;
         private static IAdService LocalAlphaPreview(OptionalAdService ads, int result) =>
-            AlphaPreviewPolicy.CanPreview(BuildFlavor.HasAlphaDemoAds, result) ? ads.AlphaPreview : null;
+            AlphaPreviewPolicy.CanPreview(BuildFlavor.HasAlphaDemoAds && !BuildFlavor.HasAlphaYouthAds, result)
+                ? ads.AlphaPreview : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
@@ -26,7 +27,7 @@ namespace CatMergeTown.Services
             var config = ServicesConfig.Current;
             var ads = new OptionalAdService
             {
-                AlphaPreview = BuildFlavor.HasAlphaDemoAds ? new FakeAdService(() => 3f) : null
+                AlphaPreview = BuildFlavor.HasAlphaDemoAds && !BuildFlavor.HasAlphaYouthAds ? new FakeAdService(() => 3f) : null
             };
             AdServices.Factory = () => ads; // Never fall back to the editor's fake ads on Android.
             AdPrivacy.Clear();
@@ -55,7 +56,8 @@ namespace CatMergeTown.Services
                 bridge = new AndroidJavaClass("com.nosoeugyub.catmergetown.firebase.CmtPrivacy");
                 using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
                 using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                    bridge.CallStatic("start", activity, config.HasPrivacyPage ? config.privacyPolicyUrl : "");
+                    bridge.CallStatic("start", activity, config.HasPrivacyPage ? config.privacyPolicyUrl : "",
+                        BuildFlavor.HasAlphaYouthAds && config.HasYouthAdsPrivacyPage ? config.youthAdsPrivacyPolicyUrl : "");
             }
             catch (Exception)
             {
@@ -80,11 +82,12 @@ namespace CatMergeTown.Services
                 ads.Inner = LocalAlphaPreview(ads, result);
                 bool validAdult = result == Adult || result == (Adult | Ads) ||
                                   result == (Adult | Analytics) || result == (Adult | Ads | Analytics);
-                if (validAdult && config.HasPrivacyPage)
+                bool youthConsent = YouthAdPolicy.CanRequest(BuildFlavor.HasAlphaYouthAds, config.HasYouthAdsPrivacyPage, result);
+                if ((validAdult && config.HasPrivacyPage) || youthConsent)
                 {
                     FirebaseSink events = null;
                     AdMobAdService service = null;
-                    if ((result & Analytics) != 0)
+                    if (validAdult && (result & Analytics) != 0)
                     {
                         events = FirebaseSink.TryStart();
                         if (events != null)
@@ -95,7 +98,7 @@ namespace CatMergeTown.Services
                     }
                     if ((result & Ads) != 0)
                     {
-                        service = new AdMobAdService(config);
+                        service = new AdMobAdService(config, youthRestricted: youthConsent);
                         ads.Inner = service;
                         service.Initialize();
                     }
@@ -107,7 +110,8 @@ namespace CatMergeTown.Services
                             using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
                                 bridge.CallStatic("openWithdrawal", activity);
                         };
-                        while (result != Adult)
+                        var authorizedResult = result;
+                        while (result == authorizedResult)
                         {
                             yield return new WaitForSecondsRealtime(0.25f);
                             try { result = bridge.CallStatic<int>("getDecision"); }

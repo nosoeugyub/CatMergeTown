@@ -6,6 +6,16 @@ import java.util.GregorianCalendar;
 final class CmtAge {
     private CmtAge() {}
 
+    // Network ads never apply to age 13 in the Korean Alpha.
+    static boolean canOfferYouthAds(int age, boolean youthDemoEnabled) {
+        return youthDemoEnabled && age >= 14 && age < 19;
+    }
+
+    // Legacy TEEN was saved for all ages 13–18 and is ambiguous.
+    static boolean mustReconfirmYouthAge(int savedDecision, boolean youthDemoEnabled) {
+        return youthDemoEnabled && savedDecision == 1;
+    }
+
     static int at(int year, int month, int day, Calendar today) {
         GregorianCalendar birth = new GregorianCalendar(today.getTimeZone());
         birth.clear();

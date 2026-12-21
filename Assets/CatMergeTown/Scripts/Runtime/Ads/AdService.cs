@@ -22,6 +22,16 @@ namespace CatMergeTown.Ads
     /// 광고 개인정보 선택 다시 하기 (유럽 등 동의가 필요한 지역, 구글 UMP).
     /// 게임 코드는 광고 SDK 를 모르므로 SDK 코드(CatMergeTown.Services)가 두 칸을 채운다. 비어 있으면 버튼을 숨긴다.
     /// </summary>
+    public static class YouthAdPolicy
+    {
+        // Must match the Android consent bridge; only the exact youth/ad-only
+        // decision can select this route. Unknown states or extra flags fail closed.
+        public const int YouthWithoutAds = 64;
+        public const int YouthAdsOnly = 68;
+        public static bool CanRequest(bool closedAlpha, bool approvedNotice, int decision) =>
+            closedAlpha && approvedNotice && decision == YouthAdsOnly;
+    }
+
     public static class AlphaPreviewPolicy
     {
         // Exact native decisions: teen, adult, or adult with analytics alone.

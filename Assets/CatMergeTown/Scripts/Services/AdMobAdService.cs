@@ -23,14 +23,17 @@ namespace CatMergeTown.Services
         }
 
         private readonly ServicesConfig _config;
+        private readonly bool _youthRestricted;
+        private bool _youthTreatmentConfirmed;
         private readonly Dictionary<AdType, Slot> _slots = new Dictionary<AdType, Slot>();
         private bool _starting, _ready, _stopped;
 
         public bool IsShowing { get; private set; }
 
-        public AdMobAdService(ServicesConfig config)
+        public AdMobAdService(ServicesConfig config, bool youthRestricted = false)
         {
             _config = config;
+            _youthRestricted = youthRestricted;
             foreach (AdType t in Enum.GetValues(typeof(AdType))) _slots[t] = new Slot();
         }
 
@@ -48,13 +51,37 @@ namespace CatMergeTown.Services
         public void Initialize()
         {
             if (_stopped) return;
+            if (_youthRestricted && (!CatMergeTown.Timing.BuildFlavor.HasAlphaYouthAds ||
+                                     !_config.HasYouthAdsPrivacyPage)) return;
             if (CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds)
                 MobileAds.DisableMediationInitialization();
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
-            MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.PG });
+            var requestConfig = new RequestConfiguration
+            {
+                MaxAdContentRating = _youthRestricted ? MaxAdContentRating.G : MaxAdContentRating.PG
+            };
+            if (_youthRestricted)
+            {
+                requestConfig.AgeRestrictedTreatment = AgeRestrictedTreatment.Teen;
+                // Confirm that the installed Android SDK actually received the teen treatment
+                // before any consent SDK call, initialization, or ad request.
+                try
+                {
+                    MobileAds.SetRequestConfiguration(requestConfig);
+                    _youthTreatmentConfirmed = MobileAds.GetRequestConfiguration()?.AgeRestrictedTreatment
+                        == AgeRestrictedTreatment.Teen;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[CMT-ADS] Youth treatment unavailable: " + e.GetType().Name);
+                    _youthTreatmentConfirmed = false;
+                }
+                if (!_youthTreatmentConfirmed) return;
+            }
+            else MobileAds.SetRequestConfiguration(requestConfig);
             // 설정 화면의 [광고 개인정보 설정] 버튼 (동의 지역에서만 보인다)
             AdPrivacy.IsRequired = () =>
-                ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
+                !_youthRestricted && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
             AdPrivacy.ShowOptions = done => ConsentForm.ShowPrivacyOptionsForm(error =>
             {
                 if (error != null) Debug.LogWarning("[CMT-ADS] 개인정보 선택 창 실패: " + error.Message);
@@ -62,21 +89,24 @@ namespace CatMergeTown.Services
                 done?.Invoke(error?.Message);
             });
             // 유럽 등 동의가 필요한 지역에서만 동의 창이 뜬다. 한국은 바로 지나간다.
-            ConsentInformation.Update(new ConsentRequestParameters(), error =>
+            ConsentInformation.Update(new ConsentRequestParameters { TagForUnderAgeOfConsent = _youthRestricted }, error =>
             {
                 if (error != null)
                 {
                     Debug.LogWarning("[CMT-ADS] 동의 확인 실패: " + error.Message);
-                    StartAds(); // 지난번에 받은 동의가 있으면 쓴다
+                    if (!_youthRestricted) StartAds(); // Youth never relies on cached UMP state after an update error.
                     return;
                 }
-                if (!_stopped) ConsentForm.LoadAndShowConsentFormIfRequired(_ => StartAds());
+                if (_stopped) return;
+                if (_youthRestricted) StartAds(); // No UMP prompt for youth; native ad-only opt-in already passed.
+                else ConsentForm.LoadAndShowConsentFormIfRequired(_ => StartAds());
             });
         }
 
         private void StartAds()
         {
-            if (_stopped || _starting || _ready || !ConsentInformation.CanRequestAds()) return;
+            if (_stopped || _starting || _ready || !ConsentInformation.CanRequestAds() ||
+                (_youthRestricted && !_youthTreatmentConfirmed)) return;
             _starting = true;
             MobileAds.Initialize(status =>
             {
@@ -151,7 +181,7 @@ namespace CatMergeTown.Services
             slot.Ad?.Destroy();
             slot.Ad = null;
             string unit = _config.AdUnitForBuild(type, CatMergeTown.Timing.BuildFlavor.HasReleaseDefine,
-                Application.identifier, CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds);
+                Application.identifier, _youthRestricted || CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds);
             RewardedAd.Load(unit, new AdRequest(), (ad, error) =>
             {
                 slot.Loading = false;

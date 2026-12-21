@@ -90,6 +90,21 @@ namespace CatMergeTown.Tests
             Assert.That(results, Is.EqualTo(new[] { AdResult.Closed }));
         }
 
+        [TestCase(true, true, 68, true)]
+        [TestCase(false, true, 68, false)]
+        [TestCase(true, false, 68, false)]
+        [TestCase(true, true, 1, false)]  // Legacy status mixes 13–18.
+        [TestCase(true, true, 32, false)] // Known age 13.
+        [TestCase(true, true, 64, false)] // Youth did not consent or withdrew.
+        [TestCase(true, true, 76, false)] // Unexpected analytics bit.
+        [TestCase(true, true, 16, false)]
+        [TestCase(true, true, -2, false)]
+        public void YouthNetworkAds_AreFailClosedAndUseOnlyTheExactOptIn(bool alpha, bool privacyNotice,
+            int decision, bool expected)
+        {
+            Assert.That(YouthAdPolicy.CanRequest(alpha, privacyNotice, decision), Is.EqualTo(expected));
+        }
+
         private const string Village1 = "V01";
         private const string WheatBasket = "wheat_basket";
         private const string ToolBox = "tool_box";

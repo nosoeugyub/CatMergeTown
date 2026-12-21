@@ -12,7 +12,21 @@ public class CmtAgeCheck {
     private static void check(int y,int m,int d,Calendar today,int expected) {
         if (CmtAge.at(y,m,d,today) != expected) throw new AssertionError("failed case " + y + "/" + m + "/" + d);
     }
+    private static void require(boolean condition, String name) {
+        if (!condition) throw new AssertionError(name);
+    }
     public static void main(String[] args) {
+        require(!CmtAge.canOfferYouthAds(12,true), "12 ineligible");
+        require(!CmtAge.canOfferYouthAds(13,true), "13 must remain no-network");
+        require(CmtAge.canOfferYouthAds(14,true), "14 can choose");
+        require(CmtAge.canOfferYouthAds(18,true), "18 can choose");
+        require(!CmtAge.canOfferYouthAds(19,true), "19 uses adult workflow");
+        require(!CmtAge.canOfferYouthAds(17,false), "disabled flavor");
+        require(CmtAge.mustReconfirmYouthAge(1,true), "legacy teen needs neutral recheck");
+        require(!CmtAge.mustReconfirmYouthAge(1,false), "legacy teen unchanged in production");
+        require(!CmtAge.mustReconfirmYouthAge(32,true), "known 13 must not re-prompt");
+        require(!CmtAge.mustReconfirmYouthAge(68,true), "known youth demo choice persists");
+        System.out.println("PASS: 10 youth eligibility and upgrade cases");
         Calendar t = date(2026,12,19);
         check(2007,12,19,t,19);
         check(2007,12,20,t,18);
