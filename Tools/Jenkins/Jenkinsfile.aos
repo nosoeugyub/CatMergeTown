@@ -53,6 +53,16 @@ copy /Y "Builds\\Android\\${env.CMT_NAME}" "${params.COPY_TO}\\"
     }
   }
   post {
+    cleanup {
+      // 맨 마지막에 실행: 성공·실패와 관계없이 이 작업공간의 Library 캐시(약 15GB)를 지운다. 다음 빌드는 전체 임포트부터 다시 한다.
+      bat '''@echo off
+if not defined WORKSPACE exit /b 0
+if not exist "%WORKSPACE%\\Library" exit /b 0
+rmdir /s /q "\\\\?\\%WORKSPACE%\\Library"
+if exist "%WORKSPACE%\\Library" (echo [CMT-CLEAN] WARNING: Library not fully deleted) else (echo [CMT-CLEAN] Library deleted)
+exit /b 0
+'''
+    }
     success {
       archiveArtifacts artifacts: "Builds/Android/${env.CMT_NAME}", fingerprint: true
     }

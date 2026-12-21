@@ -37,7 +37,7 @@ DEFAULTS: dict[str, Any] = {
     "git_url": "https://github.com/nosoeugyub/CatMergeTown.git",
     "git_branch": "main",
     "git_credentials": "",
-    "copy_to": "D:/Git/IdleRaising-/Builds/Android",
+    "copy_to": "D:/WorkSpace/CatMergeTown_Builds/jenkins",
     "exclude_paths": "Assets/TEST",
     "unity_exe": "C:/Program Files/Unity/Hub/Editor/6000.3.30f1/Editor/Unity.exe",
     "drive_game": "CatMergeTown",      # Drive 게임 폴더 이름
