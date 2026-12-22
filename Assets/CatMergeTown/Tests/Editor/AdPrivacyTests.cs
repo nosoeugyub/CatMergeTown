@@ -33,6 +33,18 @@ namespace CatMergeTown.Tests
             _cleanup.Clear();
         }
 
+        [TestCase(true, true, 132, true)]
+        [TestCase(true, true, 128, false)]
+        [TestCase(true, true, 68, false)]
+        [TestCase(true, true, 14, false)]
+        [TestCase(true, true, 0, false)]
+        [TestCase(true, false, 132, false)]
+        [TestCase(false, true, 132, false)]
+        public void ClosedQa_DoesNotUsePriorConsentOrProduction(bool closedQa, bool notice, int decision, bool permitted)
+        {
+            Assert.AreEqual(permitted, ClosedQaAdPolicy.CanRequest(closedQa, notice, decision));
+        }
+
         private SettingsScreenView NewSettings()
         {
             var go = new GameObject("Settings", typeof(RectTransform));

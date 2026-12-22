@@ -34,6 +34,9 @@ namespace CatMergeTown.Services
 
         public string privacyPolicyUrl = "";
         // Deliberately empty until the revised, published youth ads notice is verified.
+        public string closedNoAgePrivacyPolicyUrl = "";
+        public bool HasClosedNoAgePrivacyPage => Uri.TryCreate(closedNoAgePrivacyPolicyUrl, UriKind.Absolute, out var closed)
+            && closed.Scheme == Uri.UriSchemeHttps && !string.IsNullOrWhiteSpace(closed.Host);
         public string youthAdsPrivacyPolicyUrl = "";
         public bool HasYouthAdsPrivacyPage => HasPrivacyPage &&
             Uri.TryCreate(youthAdsPrivacyPolicyUrl, UriKind.Absolute, out var uri)

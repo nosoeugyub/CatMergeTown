@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
+using UnityEditor.Android;
 using CatMergeTown.Timing;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -46,6 +48,12 @@ namespace CatMergeTown.Editor
             var alphaYouthAds = string.Equals(Arg("-cmtYouthDemo"), "on", StringComparison.OrdinalIgnoreCase);
             if (alphaYouthAds && (!alphaDemoAds || !CatMergeTown.Services.ServicesConfig.Current.HasYouthAdsPrivacyPage))
                 throw new ArgumentException("Youth demo requires -cmtAlphaDemo on and the approved HTTPS youth privacy notice in services.json.");
+            var closed = ClosedNoAgeQaRequested;
+            if (closed && (!release || !alphaDemoAds || alphaYouthAds || !output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase)))
+                throw new ArgumentException("Closed no-age QA requires Android AAB, -cmtFlavor release and -cmtAlphaDemo on, without -cmtYouthDemo.");
+            if (closed && !CatMergeTown.Services.ServicesConfig.Current.HasClosedNoAgePrivacyPage &&
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CMT_KEYSTORE_PATH")))
+                throw new ArgumentException("Upload-signed no-age QA is blocked until its separate HTTPS notice is configured.");
             if (alphaDemoAds) Debug.Log("[CMT-BUILD] CLOSED ALPHA: official demo units only; never promote this artifact.");
             var buildNumber = int.TryParse(Arg("-cmtBuildNumber"), out var n) && n > 0 ? n : 1;
             var aab = output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
@@ -57,7 +65,7 @@ namespace CatMergeTown.Editor
             var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
                 .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
                 .Where(d => d != BuildFlavor.ReleaseDefine && d != BuildFlavor.AlphaDemoAdsDefine && d != BuildFlavor.AlphaYouthAdsDefine
-                  && d != CatMergeTown.Debugging.Cheats.NoCheatsDefine).ToList();
+                  && d != BuildFlavor.ClosedNoAgeAdsDefine && d != CatMergeTown.Debugging.Cheats.NoCheatsDefine).ToList();
             if (release) defines.Add(BuildFlavor.ReleaseDefine);
             var cheats = !release && (Arg("-cmtCheats") ?? "on").ToLowerInvariant() != "off";
             if (!cheats) defines.Add(CatMergeTown.Debugging.Cheats.NoCheatsDefine);
@@ -122,7 +130,8 @@ namespace CatMergeTown.Editor
                 locationPathName = output,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                extraScriptingDefines = alphaYouthAds
+                extraScriptingDefines = closed ? new[] { BuildFlavor.AlphaDemoAdsDefine, BuildFlavor.ClosedNoAgeAdsDefine }
+                    : alphaYouthAds
                     ? new[] { BuildFlavor.AlphaDemoAdsDefine, BuildFlavor.AlphaYouthAdsDefine }
                     : alphaDemoAds ? new[] { BuildFlavor.AlphaDemoAdsDefine } : Array.Empty<string>(),
                 options = release ? BuildOptions.None : BuildOptions.Development,
@@ -134,12 +143,51 @@ namespace CatMergeTown.Editor
             return summary.result == BuildResult.Succeeded;
         }
 
+        internal static bool ClosedNoAgeQaRequested =>
+            string.Equals(Arg("-cmtClosedNoAgeDemo"), "on", StringComparison.OrdinalIgnoreCase);
+
         private static string Arg(string name)
         {
             var args = Environment.GetCommandLineArgs();
             for (var i = 0; i < args.Length - 1; i++)
                 if (args[i] == name) return args[i + 1];
             return null;
+        }
+    }
+
+    public sealed class ClosedNoAgeAndroidSealing : IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => int.MaxValue;
+
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            if (!CatMergeTownBuild.ClosedNoAgeQaRequested) return;
+
+            // Unity gives us the generated unityLibrary path.
+            var root = Directory.GetParent(path)?.FullName ?? throw new InvalidOperationException("Missing Gradle root.");
+            var manifestPath = Path.Combine(root, "launcher", "src", "main", "AndroidManifest.xml");
+            var manifest = XDocument.Load(manifestPath);
+            var element = manifest.Root ?? throw new InvalidOperationException("Missing launcher manifest.");
+            XNamespace android = "http://schemas.android.com/apk/res/android";
+            XNamespace tools = "http://schemas.android.com/tools";
+            const string permission = "com.google.android.gms.permission.AD_ID";
+            element.Elements().Where(e => (string)e.Attribute(android + "name") == permission).Remove();
+            element.Add(new XElement("uses-permission", new XAttribute(android + "name", permission),
+                new XAttribute(tools + "node", "remove")));
+            manifest.Save(manifestPath);
+
+            // Exclude the whole mediation/partner Android runtime graph from this variant,
+            // even if EDM regenerated package dependencies during this build.
+            var gradle = Path.Combine(root, "build.gradle");
+            File.AppendAllText(gradle, @"\nallprojects {
+    configurations.configureEach {
+        exclude group: 'com.google.ads.mediation'
+        exclude group: 'com.unity3d.ads'
+        exclude group: 'com.applovin'
+        exclude group: 'com.applovin.mediation'
+    }
+}
+".Replace(@"\n", "\n"));
         }
     }
 }

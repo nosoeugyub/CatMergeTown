@@ -27,6 +27,17 @@ public class CmtAgeCheck {
         require(!CmtAge.mustReconfirmYouthAge(32,true), "known 13 must not re-prompt");
         require(!CmtAge.mustReconfirmYouthAge(68,true), "known youth demo choice persists");
         System.out.println("PASS: 10 youth eligibility and upgrade cases");
+        require(CmtAge.canOfferClosedQaAds(0,true,true), "fresh eligible tester");
+        require(CmtAge.canOfferClosedQaAds(1,true,true), "legacy not previously asked");
+        require(CmtAge.canOfferClosedQaAds(68,true,true), "youth re-consent offer");
+        require(!CmtAge.canOfferClosedQaAds(16,true,true), "known ineligible");
+        require(!CmtAge.canOfferClosedQaAds(32,true,true), "known 13");
+        require(!CmtAge.canOfferClosedQaAds(2,true,true), "adult decline");
+        require(!CmtAge.canOfferClosedQaAds(10,true,true), "adult declined ads");
+        require(!CmtAge.canOfferClosedQaAds(64,true,true), "youth decline/withdrawal");
+        require(!CmtAge.canOfferClosedQaAds(0,false,true), "non-Play or AD ID present");
+        require(!CmtAge.canOfferClosedQaAds(0,true,false), "no reviewed notice");
+        System.out.println("PASS: 10 closed cohort opt-in restrictions");
         Calendar t = date(2026,12,19);
         check(2007,12,19,t,19);
         check(2007,12,20,t,18);

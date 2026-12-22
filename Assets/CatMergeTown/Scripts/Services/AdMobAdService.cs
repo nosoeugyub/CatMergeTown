@@ -51,8 +51,10 @@ namespace CatMergeTown.Services
         public void Initialize()
         {
             if (_stopped) return;
-            if (_youthRestricted && (!CatMergeTown.Timing.BuildFlavor.HasAlphaYouthAds ||
-                                     !_config.HasYouthAdsPrivacyPage)) return;
+            bool closed = CatMergeTown.Timing.BuildFlavor.HasClosedNoAgeAds;
+            if (_youthRestricted && !(closed ? _config.HasClosedNoAgePrivacyPage :
+                CatMergeTown.Timing.BuildFlavor.HasAlphaYouthAds && _config.HasYouthAdsPrivacyPage)) return;
+            if (closed && !_youthRestricted) return;
             if (CatMergeTown.Timing.BuildFlavor.HasAlphaDemoAds)
                 MobileAds.DisableMediationInitialization();
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
@@ -62,14 +64,17 @@ namespace CatMergeTown.Services
             };
             if (_youthRestricted)
             {
-                requestConfig.AgeRestrictedTreatment = AgeRestrictedTreatment.Teen;
+                var treatment = closed ? AgeRestrictedTreatment.Child : AgeRestrictedTreatment.Teen;
+                requestConfig.AgeRestrictedTreatment = treatment;
+                if (closed) requestConfig.PublisherFirstPartyIdEnabled = false;
                 // Confirm that the installed Android SDK actually received the teen treatment
                 // before any consent SDK call, initialization, or ad request.
                 try
                 {
                     MobileAds.SetRequestConfiguration(requestConfig);
-                    _youthTreatmentConfirmed = MobileAds.GetRequestConfiguration()?.AgeRestrictedTreatment
-                        == AgeRestrictedTreatment.Teen;
+                    var readback = MobileAds.GetRequestConfiguration();
+                    _youthTreatmentConfirmed = readback?.AgeRestrictedTreatment == treatment &&
+                        (!closed || readback.MaxAdContentRating?.Value == MaxAdContentRating.G.Value);
                 }
                 catch (Exception e)
                 {

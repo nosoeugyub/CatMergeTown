@@ -23,7 +23,67 @@ public final class CmtPrivacy {
     private static final int LEGACY_TEEN = 1, ADULT = 2, ADS = 4, ANALYTICS = 8, INELIGIBLE = 16;
     private static final int AGE_13 = 32, YOUTH = 64, YOUTH_ADS = YOUTH | ADS;
     private static volatile int decision;
+    private static final int CLOSED_NO_AGE_PROTECTED = 128, CLOSED_NO_AGE_ADS = 132;
+    private static volatile boolean closedNoAge;
     private CmtPrivacy() {}
+
+    // Play installation is necessary but does not identify a Play track.
+    // This artifact must also stay on the pre-screened closed tester allowlist.
+    public static boolean isClosedAdsEnvironment(Activity a) {
+        try {
+            String app = a.getPackageName();
+            // If the merged manifest has AD_ID, do not call either network SDK.
+            if (a.getPackageManager().checkPermission("com.google.android.gms.permission.AD_ID", app) == 0)
+                return false;
+            return "com.android.vending".equals(a.getPackageManager().getInstallerPackageName(app));
+        } catch (RuntimeException e) { return false; }
+    }
+
+    private static AtomicFile closedRecord(Activity a) {
+        return new AtomicFile(new File(a.getNoBackupFilesDir(), "cmt-closed-no-age-qa-v1"));
+    }
+
+    public static void startClosedNoAge(Activity a, String url) {
+        a.runOnUiThread(() -> {
+            if (a.isFinishing() || a.isDestroyed()) { decision = -2; return; }
+            closedNoAge = true;
+            int legacy = readByte(new AtomicFile(new File(a.getNoBackupFilesDir(), "cmt-closed-privacy-v1")));
+            if (legacy == INELIGIBLE) { showIneligible(a); return; }
+            AtomicFile record = closedRecord(a);
+            int saved = readByte(record);
+            boolean link = url != null && !url.isEmpty();
+            boolean offer = CmtAge.canOfferClosedQaAds(legacy, isClosedAdsEnvironment(a), link);
+            if (saved == CLOSED_NO_AGE_PROTECTED || (saved == CLOSED_NO_AGE_ADS && offer)) {
+                decision = saved;
+                return;
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(a).setTitle("비공개 테스트 개인정보 안내")
+                .setMessage(offer
+                    ? "기본 플레이는 광고에 동의하지 않아도 가능합니다. 원하실 때 Google의 비맞춤 보상형 테스트 광고를 이용할 수 있습니다. Google이 IP 주소 및 광고 이용·진단 정보를 처리할 수 있습니다. 게임 이용 분석과 오류 보고는 사용하지 않습니다."
+                    : "기본 게임만 이용합니다. 이 환경에서는 광고, 게임 이용 분석 및 오류 보고를 실행하지 않습니다.")
+                .setCancelable(false)
+                .setNegativeButton(offer ? "광고 없이 계속" : "확인", (d,w) -> {
+                    if (!offer || !save(record, CLOSED_NO_AGE_PROTECTED)) decision = CLOSED_NO_AGE_PROTECTED;
+                });
+            if (link) builder.setNeutralButton("개인정보처리방침", null);
+            if (offer) builder.setPositiveButton("테스트 광고 동의", (d,w) -> {
+                if (!save(record, CLOSED_NO_AGE_ADS)) decision = CLOSED_NO_AGE_PROTECTED;
+            });
+            AlertDialog dialog = builder.create();
+            if (link) dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (RuntimeException e) { Toast.makeText(a, "개인정보처리방침을 열 수 없습니다.", Toast.LENGTH_SHORT).show(); }
+            }));
+            dialog.show();
+        });
+    }
+
+    private static int readByte(AtomicFile record) {
+        try {
+            byte[] bytes = record.readFully();
+            return bytes.length == 1 ? bytes[0] & 255 : 0;
+        } catch (IOException ignored) { return 0; }
+    }
 
     public static int getDecision() { return decision; }
 
@@ -51,6 +111,16 @@ public final class CmtPrivacy {
     public static void openWithdrawal(Activity activity) {
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed() || (decision & (ADS | ANALYTICS)) == 0) return;
+            if (closedNoAge) {
+                if (decision != CLOSED_NO_AGE_ADS) return;
+                new AlertDialog.Builder(activity).setTitle("광고 동의 철회")
+                    .setMessage("테스트 광고를 끕니다. 게임 진행은 그대로 유지됩니다.")
+                    .setNegativeButton("취소", null).setPositiveButton("동의 철회", (d,w) -> {
+                        if (!save(closedRecord(activity), CLOSED_NO_AGE_PROTECTED))
+                            Toast.makeText(activity, "설정을 저장하지 못했습니다.", Toast.LENGTH_SHORT).show();
+                    }).show();
+                return;
+            }
             final boolean youth = decision == YOUTH_ADS;
             if (youth) {
                 new AlertDialog.Builder(activity).setTitle("광고 동의 철회")

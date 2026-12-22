@@ -32,6 +32,13 @@ namespace CatMergeTown.Ads
             closedAlpha && approvedNotice && decision == YouthAdsOnly;
     }
 
+    public static class ClosedQaAdPolicy
+    {
+        public const int OptionalAdsGranted = 132;
+        public static bool CanRequest(bool closedQaBuild, bool reviewedNotice, int decision) =>
+            closedQaBuild && reviewedNotice && decision == OptionalAdsGranted;
+    }
+
     public static class AlphaPreviewPolicy
     {
         // Exact native decisions: teen, adult, or adult with analytics alone.

@@ -16,6 +16,13 @@ final class CmtAge {
         return youthDemoEnabled && savedDecision == 1;
     }
 
+    static boolean canOfferClosedQaAds(int previous, boolean playAndNoAdId, boolean reviewedNotice) {
+        // Legacy 1 never asked for consent; unlike 2/10/64 it is not a decline.
+        // Roster screening is external; known under-14 statuses are never eligible.
+        return playAndNoAdId && reviewedNotice &&
+            (previous == 0 || previous == 1 || previous == 6 || previous == 14 || previous == 68);
+    }
+
     static int at(int year, int month, int day, Calendar today) {
         GregorianCalendar birth = new GregorianCalendar(today.getTimeZone());
         birth.clear();
