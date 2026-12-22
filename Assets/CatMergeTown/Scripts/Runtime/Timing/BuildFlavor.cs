@@ -13,6 +13,32 @@ namespace CatMergeTown.Timing
     {
         /// <summary>출시 빌드 강제 스크립팅 심볼. 정의되면 디버그 메뉴 코드도 빌드에서 빠진다.</summary>
         public const string ReleaseDefine = "CMT_RELEASE";
+        public const string AlphaDemoAdsDefine = "CMT_ALPHA_DEMO_ADS";
+        public const string AlphaYouthAdsDefine = "CMT_ALPHA_YOUTH_ADS";
+
+        public static bool HasAlphaYouthAds
+        {
+            get
+            {
+#if CMT_ALPHA_YOUTH_ADS && CMT_ALPHA_DEMO_ADS && CMT_RELEASE && UNITY_ANDROID && !UNITY_EDITOR
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
+
+        public static bool HasAlphaDemoAds
+        {
+            get
+            {
+#if CMT_ALPHA_DEMO_ADS && UNITY_ANDROID && !UNITY_EDITOR
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
 
         public static bool HasReleaseDefine
         {

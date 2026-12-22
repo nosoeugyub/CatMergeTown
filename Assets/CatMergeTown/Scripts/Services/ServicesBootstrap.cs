@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using CatMergeTown.Ads;
 using CatMergeTown.Cloud;
 using CatMergeTown.Economy;
@@ -6,29 +8,35 @@ using CatMergeTown.Timing;
 using UnityEngine;
 using UnityEngine.Scripting;
 
-[assembly: AlwaysLinkAssembly] // 게임 코드가 이 묶음을 직접 부르지 않아도 빌드에서 빠지지 않게
+[assembly: AlwaysLinkAssembly]
 
 namespace CatMergeTown.Services
 {
-    /// <summary>안드로이드 기기에서 게임의 빈 자리에 실제 SDK(광고·결제·서버 저장·분석)를 끼운다. 에디터는 지금까지처럼 가짜 광고·가짜 결제를 쓴다.</summary>
     internal static class ServicesBootstrap
     {
+        // These flags are emitted only by the native consent flow. Unknown values fail closed.
+        private const int Adult = 2, Ads = 4, Analytics = 8;
+        private static IAdService LocalAlphaPreview(OptionalAdService ads, int result) =>
+            AlphaPreviewPolicy.CanPreview(BuildFlavor.HasAlphaDemoAds && !BuildFlavor.HasAlphaYouthAds, result)
+                ? ads.AlphaPreview : null;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
         {
             if (Application.platform != RuntimePlatform.Android) return;
             var config = ServicesConfig.Current;
-
-            var events = FirebaseSink.TryStart(); // 분석·오류 수집 (google-services 값이 들어간 빌드만)
-            if (events != null)
+            var ads = new OptionalAdService
             {
-                GameEvents.Sink = events;
-                GameEvents.SetUserProperty("build", BuildFlavor.IsDevOrQa ? "dev" : "release");
-            }
+                AlphaPreview = BuildFlavor.HasAlphaDemoAds && !BuildFlavor.HasAlphaYouthAds ? new FakeAdService(() => 3f) : null
+            };
+            AdServices.Factory = () => ads; // Never fall back to the editor's fake ads on Android.
+            AdPrivacy.Clear();
+            OptionalDataConsent.OpenWithdrawal = null;
 
-            var ads = new AdMobAdService(config);
-            AdServices.Factory = () => ads;
-            ads.Initialize();
+            // Keep the adapter instance stable for UI created before the Android dialog completes.
+            var owner = new GameObject("Android privacy startup");
+            UnityEngine.Object.DontDestroyOnLoad(owner);
+            owner.AddComponent<AndroidPrivacyStartup>().StartCoroutine(ResolvePrivacy(config, ads, owner));
 
             if (ShopService.GameIapEnabled && !BuildFlavor.IsDevOrQa && config.CanVerifyReceipts)
             {
@@ -38,6 +46,90 @@ namespace CatMergeTown.Services
             }
 
             if (config.cloudSave) CloudBackends.Factory = () => new UnityCloudBackend(config.playGamesWebClientId);
+        }
+
+        private static IEnumerator ResolvePrivacy(ServicesConfig config, OptionalAdService ads, GameObject owner)
+        {
+            AndroidJavaClass bridge = null;
+            try
+            {
+                bridge = new AndroidJavaClass("com.nosoeugyub.catmergetown.firebase.CmtPrivacy");
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                    bridge.CallStatic("start", activity, config.HasPrivacyPage ? config.privacyPolicyUrl : "",
+                        BuildFlavor.HasAlphaYouthAds && config.HasYouthAdsPrivacyPage ? config.youthAdsPrivacyPolicyUrl : "");
+            }
+            catch (Exception)
+            {
+                bridge?.Dispose();
+                bridge = null;
+            }
+            if (bridge == null)
+            {
+                UnityEngine.Object.Destroy(owner);
+                yield break;
+            }
+            using (bridge)
+            {
+                int result = 0;
+                for (;;)
+                {
+                    try { result = bridge.CallStatic<int>("getDecision"); }
+                    catch (Exception) { result = -2; }
+                    if (result != 0) break;
+                    yield return null;
+                }
+                ads.Inner = LocalAlphaPreview(ads, result);
+                bool validAdult = result == Adult || result == (Adult | Ads) ||
+                                  result == (Adult | Analytics) || result == (Adult | Ads | Analytics);
+                bool youthConsent = YouthAdPolicy.CanRequest(BuildFlavor.HasAlphaYouthAds, config.HasYouthAdsPrivacyPage, result);
+                if ((validAdult && config.HasPrivacyPage) || youthConsent)
+                {
+                    FirebaseSink events = null;
+                    AdMobAdService service = null;
+                    if (validAdult && (result & Analytics) != 0)
+                    {
+                        events = FirebaseSink.TryStart();
+                        if (events != null)
+                        {
+                            GameEvents.Sink = events;
+                            GameEvents.SetUserProperty("build", BuildFlavor.IsDevOrQa ? "dev" : "release");
+                        }
+                    }
+                    if ((result & Ads) != 0)
+                    {
+                        service = new AdMobAdService(config, youthRestricted: youthConsent);
+                        ads.Inner = service;
+                        service.Initialize();
+                    }
+                    if ((result & (Ads | Analytics)) != 0)
+                    {
+                        OptionalDataConsent.OpenWithdrawal = () =>
+                        {
+                            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                            using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                                bridge.CallStatic("openWithdrawal", activity);
+                        };
+                        var authorizedResult = result;
+                        while (result == authorizedResult)
+                        {
+                            yield return new WaitForSecondsRealtime(0.25f);
+                            try { result = bridge.CallStatic<int>("getDecision"); }
+                            catch (Exception) { break; }
+                        }
+                        OptionalDataConsent.OpenWithdrawal = null;
+                        ads.Inner = LocalAlphaPreview(ads, result);
+                        service?.Stop();
+                        if (events != null)
+                        {
+                            GameEvents.Sink = null;
+                            try { events.Stop(); }
+                            catch (Exception e) { Debug.LogWarning("[CMT-PRIVACY] " + e.GetType().Name); }
+                        }
+                    }
+                }
+            }
+            UnityEngine.Object.Destroy(owner);
         }
     }
 }

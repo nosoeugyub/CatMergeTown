@@ -41,6 +41,12 @@ namespace CatMergeTown.Editor
             var output = Arg("-cmtOutput") ?? "Builds/Android/CatMergeTown.apk";
             var flavor = (Arg("-cmtFlavor") ?? "dev").ToLowerInvariant();
             var release = flavor == "release";
+            var alphaDemoAds = string.Equals(Arg("-cmtAlphaDemo"), "on", StringComparison.OrdinalIgnoreCase);
+            if (alphaDemoAds && !release) throw new ArgumentException("Alpha demo ads require -cmtFlavor release.");
+            var alphaYouthAds = string.Equals(Arg("-cmtYouthDemo"), "on", StringComparison.OrdinalIgnoreCase);
+            if (alphaYouthAds && (!alphaDemoAds || !CatMergeTown.Services.ServicesConfig.Current.HasYouthAdsPrivacyPage))
+                throw new ArgumentException("Youth demo requires -cmtAlphaDemo on and the approved HTTPS youth privacy notice in services.json.");
+            if (alphaDemoAds) Debug.Log("[CMT-BUILD] CLOSED ALPHA: official demo units only; never promote this artifact.");
             var buildNumber = int.TryParse(Arg("-cmtBuildNumber"), out var n) && n > 0 ? n : 1;
             var aab = output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
 
@@ -50,7 +56,8 @@ namespace CatMergeTown.Editor
             // 개발·QA / 출시 설정 (CatMergeTownBuildFlavorSettings 와 같은 규칙)
             var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
                 .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
-                .Where(d => d != BuildFlavor.ReleaseDefine && d != CatMergeTown.Debugging.Cheats.NoCheatsDefine).ToList();
+                .Where(d => d != BuildFlavor.ReleaseDefine && d != BuildFlavor.AlphaDemoAdsDefine && d != BuildFlavor.AlphaYouthAdsDefine
+                  && d != CatMergeTown.Debugging.Cheats.NoCheatsDefine).ToList();
             if (release) defines.Add(BuildFlavor.ReleaseDefine);
             var cheats = !release && (Arg("-cmtCheats") ?? "on").ToLowerInvariant() != "off";
             if (!cheats) defines.Add(CatMergeTown.Debugging.Cheats.NoCheatsDefine);
@@ -115,6 +122,9 @@ namespace CatMergeTown.Editor
                 locationPathName = output,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
+                extraScriptingDefines = alphaYouthAds
+                    ? new[] { BuildFlavor.AlphaDemoAdsDefine, BuildFlavor.AlphaYouthAdsDefine }
+                    : alphaDemoAds ? new[] { BuildFlavor.AlphaDemoAdsDefine } : Array.Empty<string>(),
                 options = release ? BuildOptions.None : BuildOptions.Development,
             };
             Debug.Log($"[CMT-BUILD] 시작: {flavor} #{buildNumber} → {output} (씬 {string.Join(", ", scenes)})");

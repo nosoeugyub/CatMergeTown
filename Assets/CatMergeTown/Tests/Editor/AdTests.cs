@@ -27,6 +27,84 @@ namespace CatMergeTown.Tests
             public double UtcNowSeconds { get; set; } = 1_800_000_000d;
         }
 
+        [TestCase(false, 1, false)]
+        [TestCase(true, 0, false)]
+        [TestCase(true, 1, true)]
+        [TestCase(true, 2, true)]
+        [TestCase(true, 6, false)]
+        [TestCase(true, 10, true)]
+        [TestCase(true, 14, false)]
+        [TestCase(true, 16, false)]
+        [TestCase(true, -2, false)]
+        [TestCase(true, 5, false)]
+        public void AlphaDemoPreview_UsesOnlyExactEligibleNoAdsDecisions(bool alphaDemo, int decision, bool expected)
+        {
+            Assert.That(AlphaPreviewPolicy.CanPreview(alphaDemo, decision), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void AlphaDemoStorePackage_UsesOfficialTestUnitEvenWithProductionConfigured()
+        {
+            var config = new CatMergeTown.Services.ServicesConfig { adUnitEnergy = "production-placeholder" };
+            var pkg = CatMergeTown.Services.ServicesConfig.StorePackage;
+            Assert.That(config.AdUnitForBuild(AdType.EnergyRefill, true, pkg, true),
+                Is.EqualTo(CatMergeTown.Services.ServicesConfig.TestRewardedAdUnit));
+            Assert.That(config.AdUnitForBuild(AdType.EnergyRefill, true, pkg), Is.EqualTo("production-placeholder"));
+        }
+
+        private sealed class FixedAd : IAdService
+        {
+            private readonly AdResult _result;
+            public FixedAd(AdResult result) { _result = result; }
+            public bool IsShowing => false;
+            public bool Show(AdType type, Action<AdResult> onFinished)
+            {
+                onFinished(_result);
+                return true;
+            }
+        }
+
+        [Test]
+        public void AlphaDemoNetworkFailure_RunsLocalPreviewWithoutImmediateReward()
+        {
+            var preview = new FakeAdService(() => 3f);
+            var mux = new OptionalAdService { AlphaPreview = preview, Inner = new FixedAd(AdResult.Failed) };
+            var results = new List<AdResult>();
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.True);
+            Assert.That(results, Is.Empty);
+            Assert.That(mux.IsShowing, Is.True);
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.False);
+            preview.Tick(3f);
+            preview.Tick(3f);
+            Assert.That(results, Is.EqualTo(new[] { AdResult.Completed }));
+        }
+
+        [Test]
+        public void AlphaDemoNetworkClose_DoesNotTriggerLocalPreview()
+        {
+            var preview = new FakeAdService(() => 3f);
+            var mux = new OptionalAdService { AlphaPreview = preview, Inner = new FixedAd(AdResult.Closed) };
+            var results = new List<AdResult>();
+            Assert.That(mux.Show(AdType.EnergyRefill, results.Add), Is.True);
+            Assert.That(preview.IsShowing, Is.False);
+            Assert.That(results, Is.EqualTo(new[] { AdResult.Closed }));
+        }
+
+        [TestCase(true, true, 68, true)]
+        [TestCase(false, true, 68, false)]
+        [TestCase(true, false, 68, false)]
+        [TestCase(true, true, 1, false)]  // Legacy status mixes 13–18.
+        [TestCase(true, true, 32, false)] // Known age 13.
+        [TestCase(true, true, 64, false)] // Youth did not consent or withdrew.
+        [TestCase(true, true, 76, false)] // Unexpected analytics bit.
+        [TestCase(true, true, 16, false)]
+        [TestCase(true, true, -2, false)]
+        public void YouthNetworkAds_AreFailClosedAndUseOnlyTheExactOptIn(bool alpha, bool privacyNotice,
+            int decision, bool expected)
+        {
+            Assert.That(YouthAdPolicy.CanRequest(alpha, privacyNotice, decision), Is.EqualTo(expected));
+        }
+
         private const string Village1 = "V01";
         private const string WheatBasket = "wheat_basket";
         private const string ToolBox = "tool_box";
@@ -80,6 +158,28 @@ namespace CatMergeTown.Tests
             Object.DestroyImmediate(_config);
             Object.DestroyImmediate(_timeConfig);
         }
+
+        [Test]
+        public void ProtectedModeDisablesRewardsEvenIfWatchIsCalledDirectly()
+        {
+            var gated = new OptionalAdService();
+            var rewards = new AdRewardService(_config, gated, _limits);
+            var before = rewards.GetRemaining(AdType.EnergyRefill);
+            bool granted = false;
+            AdWatchOutcome? outcome = null;
+            Assert.IsFalse(rewards.CanWatch(AdType.EnergyRefill));
+            rewards.Watch(AdType.EnergyRefill, null, () => { granted = true; return true; }, result => outcome = result);
+            Assert.IsFalse(granted);
+            Assert.AreEqual(AdWatchOutcome.Cancelled, outcome);
+            Assert.AreEqual(before, rewards.GetRemaining(AdType.EnergyRefill));
+
+            gated.Inner = new FakeAdService(() => 0);
+            Assert.IsTrue(rewards.CanWatch(AdType.EnergyRefill));
+            rewards.Watch(AdType.EnergyRefill, null, () => { granted = true; return true; }, result => outcome = result);
+            Assert.IsTrue(granted);
+            Assert.AreEqual(AdWatchOutcome.Rewarded, outcome);
+        }
+
 
         private void DrainEnergy()
         {
