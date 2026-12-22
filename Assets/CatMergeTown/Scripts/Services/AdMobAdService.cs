@@ -116,11 +116,28 @@ namespace CatMergeTown.Services
             MobileAds.Initialize(status =>
             {
                 if (_stopped) return;
+                if (CatMergeTown.Timing.BuildFlavor.HasClosedNoAgeAds && !ConfirmClosedQaPublisherIdOff())
+                {
+                    Debug.LogWarning("[CMT-ADS] Closed QA publisher first-party ID opt-out not confirmed; no ad loads.");
+                    return;
+                }
                 _ready = true;
                 foreach (var pair in status.getAdapterStatusMap())
                     Debug.Log($"[CMT-ADS] {pair.Key}: {pair.Value.InitializationState}");
                 foreach (AdType type in Enum.GetValues(typeof(AdType))) Load(type, null);
             });
+        }
+
+        private static bool ConfirmClosedQaPublisherIdOff()
+        {
+            // The Android SDK requires initialize() to precede this persistence confirmation.
+            // The request configuration already set it false before init; no loads occur here.
+            try
+            {
+                using (var mobileAds = new AndroidJavaClass("com.google.android.gms.ads.MobileAds"))
+                    return mobileAds.CallStatic<bool>("putPublisherFirstPartyIdEnabled", false);
+            }
+            catch (Exception) { return false; }
         }
 
         public bool Show(AdType type, Action<AdResult> onFinished)
