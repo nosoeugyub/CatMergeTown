@@ -1507,7 +1507,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"Sumasayaw ang aurora! Dahil sa iyo, Mocha, kumikinang na ulit ang bawat nayon sa isla. Maraming salamat.",LobbyLayout.asset
 다시 시도,Subukan Ulit,Loading.unity
 스토어 이동,Pumunta sa Store,Loading.unity
-오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Natitirang ad ngayon: {0}/{1} · Magre-reset ang presyo ng refill bukas,manual
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Ads: {0}/{1} · Mas mura bukas,manual
 광고 없이 받기 · {0}까지,Reward na Walang Ad · Hanggang {0},manual
 광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Reward na Walang Ad sa loob ng {0} Araw\nMay araw-araw na limit · Hindi nagre-renew,manual
 시즌 패스 · {0}/100 · {1}까지,Season Pass · {0}/100 · Hanggang {1},manual
@@ -1521,7 +1521,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 충전 {0} · 2단계 {1}%,Charge {0} · Lv.2 {1}%,manual
 "바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Kunin Ngayon ang {0}x\n(+{1} Ginto, +{2} Enerhiya)",manual
 "광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Manood ng Ad para sa {0}x\n(+{1} Ginto, +{2} Enerhiya)",manual
-{0}에 가 보자!,Punta tayo sa {0}!,manual
+{0}에 가 보자!,Punta sa {0}!,manual
 다음 에너지까지 {0},Susunod na enerhiya sa {0},manual
 {0}초,{0}s,manual
 {0}초 → {1}초,{0}s → {1}s,manual

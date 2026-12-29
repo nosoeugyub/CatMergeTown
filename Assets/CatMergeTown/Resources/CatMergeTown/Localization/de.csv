@@ -1189,7 +1189,7 @@ manifest 에 테이블 버전이 없다,,StartupSteps.cs
 "원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
 메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
 밀가루를 만들어 주세요,Stelle bitte Mehl her,TutorialScript.cs
-밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,"Tippe auf den Weizenkorb, um Weizen zu erzeugen.\nJeder Tipp kostet {0} Energie.",TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Tippe auf den Weizenkorb.\n{0} Energie pro Tipp.,TutorialScript.cs
 부품 2개를 겹쳐서 밀 바구니를 만들어요.,Kombiniere 2 Teile zu einem Weizenkorb.,TutorialScript.cs
 밀 2개를 겹쳐서 밀가루를 만들어요.,Kombiniere 2 Weizen zu Mehl.,TutorialScript.cs
 손님 아래 ✓ 버튼을 눌러 전해 줘요.,"Tippe auf ✓ unter dem Kunden, um zu liefern.",TutorialScript.cs
@@ -1507,7 +1507,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"Die Polarlichter tanzen! Dank dir, Moka, strahlen alle Dörfer der Insel wieder. Vielen, vielen Dank.",LobbyLayout.asset
 다시 시도,Erneut versuchen,Loading.unity
 스토어 이동,Zum Store,Loading.unity
-오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Werbung heute übrig: {0}/{1} · Nachfüllpreis sinkt morgen,manual
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Werbung: {0}/{1} · Morgen günstiger,manual
 광고 없이 받기 · {0}까지,Belohnungen ohne Werbung · bis {0},manual
 광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Belohnungen ohne Werbung für {0} Tage\nTageslimits · Keine Verlängerung,manual
 시즌 패스 · {0}/100 · {1}까지,Saisonpass · {0}/100 · bis {1},manual

@@ -1189,7 +1189,7 @@ manifest 에 테이블 버전이 없다,,StartupSteps.cs
 "원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
 메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
 밀가루를 만들어 주세요,Prepara un poco de harina.,TutorialScript.cs
-밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Pulsa la cesta de trigo para obtener trigo.\nCada toque cuesta {0} de energía.,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Toca la cesta de trigo.\n{0} de energía por toque.,TutorialScript.cs
 부품 2개를 겹쳐서 밀 바구니를 만들어요.,Combina 2 piezas para crear una cesta de trigo.,TutorialScript.cs
 밀 2개를 겹쳐서 밀가루를 만들어요.,Combina 2 manojos de trigo para hacer harina.,TutorialScript.cs
 손님 아래 ✓ 버튼을 눌러 전해 줘요.,Pulsa ✓ bajo el cliente para entregar.,TutorialScript.cs
@@ -1507,7 +1507,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"¡La aurora está bailando! Gracias a ti, Mocha, todos los pueblos de la isla vuelven a brillar. ¡Muchísimas gracias!",LobbyLayout.asset
 다시 시도,Reintentar,Loading.unity
 스토어 이동,Ir a la tienda,Loading.unity
-오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Anuncios hoy: {0}/{1} · El precio se reinicia mañana,manual
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Anuncios: {0}/{1} · Recarga más barata mañana,manual
 광고 없이 받기 · {0}까지,Premios sin anuncio · Hasta {0},manual
 광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Premios sin anuncio durante {0} días\nLímites diarios · Sin renovación,manual
 시즌 패스 · {0}/100 · {1}까지,Pase de temporada · {0}/100 · Hasta {1},manual

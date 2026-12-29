@@ -1189,7 +1189,7 @@ manifest 에 테이블 버전이 없다,,StartupSteps.cs
 "원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
 메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
 밀가루를 만들어 주세요,Biraz un yapar mısın?,TutorialScript.cs
-밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Buğday için buğday sepetine dokun.\nHer dokunuş {0} enerji harcar.,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Buğday sepetine dokun.\nHer dokunuş {0} enerji.,TutorialScript.cs
 부품 2개를 겹쳐서 밀 바구니를 만들어요.,Buğday sepeti yapmak için 2 parçayı birleştir.,TutorialScript.cs
 밀 2개를 겹쳐서 밀가루를 만들어요.,Un yapmak için 2 buğdayı birleştir.,TutorialScript.cs
 손님 아래 ✓ 버튼을 눌러 전해 줘요.,Teslim etmek için müşterinin altındaki ✓ işaretine dokun.,TutorialScript.cs
@@ -1507,7 +1507,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"Kuzey ışıkları dans ediyor! Senin sayende adanın bütün köyleri yeniden ışıldıyor, Mocha. Çok teşekkür ederim.",LobbyLayout.asset
 다시 시도,Tekrar dene,Loading.unity
 스토어 이동,Mağazaya git,Loading.unity
-오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Bugün kalan reklam: {0}/{1} · Fiyat yarın sıfırlanır,manual
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Kalan reklam: {0}/{1} · Yarın daha ucuz,manual
 광고 없이 받기 · {0}까지,Reklamsız ödüller · {0} tarihine kadar,manual
 광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,{0} gün reklamsız ödül\nGünlük sınırlar · Yenilenmez,manual
 시즌 패스 · {0}/100 · {1}까지,Sezon bileti · {0}/100 · {1} tarihine kadar,manual
@@ -1521,7 +1521,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 충전 {0} · 2단계 {1}%,Kapasite {0} · Sv. 2 %{1},manual
 "바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Hemen {0} katını al\n(+{1} altın, +{2} enerji)",manual
 "광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","{0} kat ödül için reklam izle\n(+{1} altın, +{2} enerji)",manual
-{0}에 가 보자!,Hadi {0} bölgesine gidelim!,manual
+{0}에 가 보자!,{0} bölgesine!,manual
 다음 에너지까지 {0},Sonraki enerjiye {0},manual
 {0}초,{0} sn,manual
 {0}초 → {1}초,{0} sn → {1} sn,manual

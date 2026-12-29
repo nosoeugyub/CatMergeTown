@@ -25,7 +25,7 @@ namespace CatMergeTown.Tutorial
 
         /// <summary>이름표 앵커 (안내 상자 기준, 위로 튀어나온다).</summary>
         public static readonly Vector2 NamePlateMin = DialogueBoxSpec.NamePlateMin; // 12-08: 모든 대사 상자 같은 규격
-        public static readonly Vector2 NamePlateMax = DialogueBoxSpec.NamePlateMax;
+        public static Vector2 NamePlateMax => DialogueBoxSpec.NamePlateMax;
 
         /// <summary>
         /// 안내 상자 아래쪽 위치 (안전 영역 높이 비율). highlightBottom01 = 강조 테두리 아래쪽(안전 영역 높이 비율), 없으면 null.

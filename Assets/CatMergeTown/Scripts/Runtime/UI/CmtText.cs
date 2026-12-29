@@ -204,7 +204,7 @@ namespace CatMergeTown.UI
         public const float SideMargin = 0.04f;
         public const float BottomMargin = 36f;
         public static readonly Vector2 NamePlateMin = new Vector2(0.03f, 0.9f);
-        public static readonly Vector2 NamePlateMax = new Vector2(0.3f, 1.2f);
+        public static Vector2 NamePlateMax => new Vector2(Loc.ExpandedLocaleLayout ? 0.46f : 0.3f, 1.2f);
         public const float TextLeft = 0.05f, TextRight = 0.95f, TextBottom = 0.12f, TextTop = 0.84f;
         public static readonly Vector2 MarkOffset = new Vector2(-22f, 16f);
     }
@@ -224,8 +224,10 @@ namespace CatMergeTown.UI
             if (t == null) return;
             t.fontStyle = FontStyles.Bold;
             t.color = BodyColor;
-            t.lineSpacing = LineSpacing;
-            t.margin = new Vector4(TextFitConfig.BoldInkPadding, 0f, TextFitConfig.BoldInkPadding, 0f);
+            t.lineSpacing = Loc.ExpandedLocaleLayout ? 7f : LineSpacing;
+            float verticalPadding = Loc.ExpandedLocaleLayout ? 6f : 0f;
+            float horizontalPadding = TextFitConfig.BoldInkPadding + (Loc.ExpandedLocaleLayout ? 5f : 0f);
+            t.margin = new Vector4(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
         }
 
         /// <summary>이름표 글자: 굵게, 흰색.</summary>

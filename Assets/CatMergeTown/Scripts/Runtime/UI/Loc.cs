@@ -153,6 +153,7 @@ namespace CatMergeTown.UI
         }
 
         public static bool IsActive => Language != Korean;
+        public static bool ExpandedLocaleLayout => IsActive && Language != English;
 
         public static void SetLanguage(string language)
         {

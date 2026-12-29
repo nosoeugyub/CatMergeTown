@@ -571,6 +571,8 @@ namespace CatMergeTown.Hud
                 // 개수: 칸 테두리에 걸치지 않게 안쪽 아래 (T-088)
                 slot.CountText = AdUi.Text(AdUi.Rect("Count", rt, new Vector2(0.05f, 0f), new Vector2(0.95f, 0.28f)), "", 32,
                     ReqCountColor);
+                // Number-only counters do not need the Thai font's tall combining-mark metrics.
+                if (Loc.Language == "th") CmtText.ApplyLocaleFont(slot.CountText, Loc.English);
                 slot.CountText.fontStyle = FontStyles.Bold;
                 // 12-14 성엽님: 재료 칸 위 체크는 뺀다 — 체크는 오른쪽 납품 버튼 하나만 (다 모인 칸은 초록 숫자로 충분)
                 card.Slots.Add(slot);

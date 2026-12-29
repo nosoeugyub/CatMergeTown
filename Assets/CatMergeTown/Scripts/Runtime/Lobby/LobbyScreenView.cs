@@ -1238,7 +1238,7 @@ namespace CatMergeTown.Lobby
                 _bubble = AdUi.Rect("Bubble", guide, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
                 _bubble.pivot = new Vector2(0.5f, 0f);
                 _bubble.anchoredPosition = new Vector2(0f, 6f);
-                _bubble.sizeDelta = new Vector2(440f, 64f);
+                _bubble.sizeDelta = Loc.ExpandedLocaleLayout ? new Vector2(610f, 96f) : new Vector2(440f, 64f);
                 CmtImage.CreateSolidImage(_bubble, new Color(1f, 1f, 1f, 0.95f)).raycastTarget = false; // 말풍선 (말풍선 그림 없음 → 단색)
                 _bubbleText = AdUi.Text(AdUi.Stretch("Text", _bubble), "", 30, new Color(0.3f, 0.2f, 0.15f));
                 _bubbleText.fontStyle = FontStyles.Bold;

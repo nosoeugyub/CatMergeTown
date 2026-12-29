@@ -1189,7 +1189,7 @@ manifest 에 테이블 버전이 없다,,StartupSteps.cs
 "원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
 메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
 밀가루를 만들어 주세요,Prépare de la farine,TutorialScript.cs
-밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Touche le panier de blé pour produire du blé.\nChaque touche coûte {0} énergie.,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Touche le panier de blé.\n{0} énergie par touche.,TutorialScript.cs
 부품 2개를 겹쳐서 밀 바구니를 만들어요.,Fusionne 2 pièces pour créer un panier de blé.,TutorialScript.cs
 밀 2개를 겹쳐서 밀가루를 만들어요.,Fusionne 2 blés pour faire de la farine.,TutorialScript.cs
 손님 아래 ✓ 버튼을 눌러 전해 줘요.,Touche le ✓ sous le client pour livrer.,TutorialScript.cs
@@ -1507,7 +1507,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"L'aurore danse ! Grâce à toi, Moka, tous les villages de l'île brillent à nouveau. Merci du fond du cœur.",LobbyLayout.asset
 다시 시도,Réessayer,Loading.unity
 스토어 이동,Ouvrir la boutique,Loading.unity
-오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Pubs restantes aujourd'hui : {0}/{1} · Le prix de recharge baisse demain,manual
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Pubs : {0}/{1} · Prix réduit demain,manual
 광고 없이 받기 · {0}까지,Récompenses sans pub · jusqu'au {0},manual
 광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Récompenses sans pub pendant {0} jours\nLimites quotidiennes · Sans renouvellement,manual
 시즌 패스 · {0}/100 · {1}까지,Pass de saison · {0}/100 · jusqu'au {1},manual
@@ -1521,7 +1521,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 충전 {0} · 2단계 {1}%,Charge {0} · Niv. 2 {1}%,manual
 "바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Récupérer {0}× maintenant\n(Or +{1}, énergie +{2})",manual
 "광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Voir une pub pour {0}×\n(Or +{1}, énergie +{2})",manual
-{0}에 가 보자!,En route vers {0} !,manual
+{0}에 가 보자!,Vers {0} !,manual
 다음 에너지까지 {0},Prochaine énergie dans {0},manual
 {0}초,{0} s,manual
 {0}초 → {1}초,{0} s → {1} s,manual
