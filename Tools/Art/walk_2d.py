@@ -1,10 +1,10 @@
 """
-섬 주민 걷기 8장 만들기 (12-13). 원화(Art/Characters/Nxx_이름_기본.png)에서 두 다리를 떼어 번갈아 내딛게 하고,
+섬 주민 걷기 8장 만들기 (12-29 개선). 원화(Art/Characters/Nxx_이름_기본.png)의 연속 변위로 양발을 번갈아 내딛게 하고,
 몸은 걸음마다 오르내리며 팔·머리·꼬리를 같이 흔든다. 이미지 생성 없이 원화만 움직인다.
 
 - 원화는 모두 왼쪽을 본다 → 걷기도 왼쪽으로 걷는 그림이다. 오른쪽으로 갈 때는 게임에서 좌우로 뒤집는다.
 - 0·4번 장 = 다리가 가장 벌어진 순간(몸이 가장 낮다), 2·6번 장 = 다리가 교차하는 순간(몸이 가장 높다).
-- 다리 조각: hem(옷단 선) 아래, 정해진 x 범위. 옷단 위로는 다리 맨 윗줄 색을 늘려 넣어 몸이 올라가도 틈이 안 보인다.
+- 옷과 소품을 다리와 함께 잘라내지 않는다. 원래 외곽선을 보존하고 연속적으로 변형한다.
 
 실행 (numpy·Pillow): python Tools/Art/walk_2d.py <out_dir> [N01 …] [--sheet]
 결과: <out_dir>/Nxx/walk_Nxx_00.png … 07 (512x512, 발끝 y=487)
@@ -224,20 +224,77 @@ def body_frame(body, cfg, t):
     return sample(body, x, y)
 
 
+def smooth01(value):
+    """Continuous mask with zero slope at both boundaries."""
+    v = np.clip(value, 0.0, 1.0)
+    return v * v * (3.0 - 2.0 * v)
+
+
+def continuous_walk(src, cfg, t):
+    """Move the existing RGBA silhouette once, no cut-and-paste anatomy.
+
+    The old leg rectangles cut coats, aprons and props together with the legs.
+    They were then stretched and composited in fixed order, exposing seams and
+    duplicate edges. The inverse displacement below is continuous, keeps the
+    original outline, preserves the separation between feet and anchors the
+    body at the ground. Use an intentionally restrained gait; the game moves
+    the whole sprite across the screen.
+    """
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    phi = TAU * t
+
+    # Whole-body walking rhythm, with ground contact fixed at the foot line.
+    upper = smooth01((FOOT_Y - yy) / 160.0)
+    up = min(float(cfg["bob"]) * 0.65, 5.0) * (0.5 - 0.5 * math.cos(2 * phi))
+    sway = 1.6 * math.sin(phi)
+    x = xx - upper * sway
+    y = yy + upper * up
+
+    # The two smoothly overlapping foot influence regions are complementary.
+    # Never split pixels, extend a leg rectangle, or paint a replacement rim.
+    # Cap the stride relative to foot separation so the crossing phase cannot
+    # collapse two limbs into a single boot. Accessories outside the footprint
+    # receive no leg displacement.
+    left, right = cfg["legs"]
+    cx0, cx1 = float(left[2]), float(right[2])
+    mid = (cx0 + cx1) * 0.5
+    split_width = max(14.0, (cx1 - cx0) * 0.60)
+    side = smooth01((xx - (mid - split_width * 0.5)) / split_width)
+    outer = smooth01((xx - (left[0] - 18.0)) / 28.0) * smooth01(((right[1] + 18.0) - xx) / 28.0)
+    hem = np.interp(np.arange(SIZE), [p[0] for p in cfg["hem"]], [p[1] for p in cfg["hem"]])
+    # Do not pull on coat hems; feather the transition from the lower shin.
+    start = np.minimum(np.maximum(hem + 8.0, 395.0), FOOT_Y - 24.0)
+    lower = smooth01((yy - start[None, :]) / np.maximum(FOOT_Y - start[None, :], 24.0))
+    influence = lower * outer
+    stride = min(float(cfg["stride"]) * 0.58, (cx1 - cx0) * 0.145, 10.0)
+    lift = min(float(cfg["lift"]) * 0.52, 6.5)
+    dx0 = -stride * math.cos(phi)
+    dx1 = -dx0
+    lift0 = lift * max(0.0, -math.sin(phi))
+    lift1 = lift * max(0.0, math.sin(phi))
+    x -= influence * ((1.0 - side) * dx0 + side * dx1)
+    y += influence * ((1.0 - side) * lift0 + side * lift1)
+
+    # Small upper-body motion only. Keep deformation away from feet, and
+    # damp the old large handles to protect the character and held props.
+    above_legs = 1.0 - smooth01((yy - 340.0) / 80.0)
+    for h in cfg["parts"]:
+        w = h.weight(x, y) * above_legs * 0.32
+        ix, iy = h.inverse(x, y, t)
+        x += w * (ix - x)
+        y += w * (iy - y)
+
+    # Resample premultiplied RGBA in one pass; use the source sticker edge.
+    im = sample(src, x, y)
+    a = im[..., 3:4]
+    rgb = np.where(a > 1e-4, im[..., :3] / np.maximum(a, 1e-4), 0)
+    return Image.fromarray(np.round(np.concatenate([rgb, a], -1).clip(0, 1) * 255).astype(np.uint8), "RGBA")
+
+
 def frames(cid):
     cfg = WALK[cid]
-    src, color = peel(load_src(cid))
-    body, legs = split(src, cfg)
-    out = []
-    for i in range(FRAMES):
-        t = i / FRAMES
-        im = over(body_frame(body, cfg, t), over(leg_frame(legs[1], cfg, 1, t), leg_frame(legs[0], cfg, 0, t)))
-        im = rim(im, color)
-        a = im[..., 3:4]
-        rgb = np.where(a > 1e-4, im[..., :3] / np.maximum(a, 1e-4), 0)
-        out.append(Image.fromarray((np.concatenate([rgb, a], -1).clip(0, 1) * 255).astype(np.uint8), "RGBA"))
-    return out
-
+    src = load_src(cid)
+    return [continuous_walk(src, cfg, i / FRAMES) for i in range(FRAMES)]
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]

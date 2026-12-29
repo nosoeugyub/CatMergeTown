@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
 using CatMergeTown.Lobby;
 using CatMergeTown.Save;
 using NUnit.Framework;
@@ -59,6 +61,41 @@ namespace CatMergeTown.Tests
             s.Lobby.AnimateStandees(1.234f);
             Assert.AreEqual(Vector3.one, animated.localScale, "동작 프레임 주민은 숨쉬기 크기 변화 없음 (그림이 움직인다)");
             Assert.AreSame(_layout.residents[1].sprite, still.GetComponent<Image>().sprite, "프레임 없는 주민은 한 장 그대로");
+        }
+
+        [TestCase(-1f, 1f)]
+        [TestCase(1f, -1f)]
+        public void ResidentFacingScale_TurnsWithoutHorizontalSquash(float face, float expected)
+        {
+            var scale = LobbyScreenView.ResidentFacingScale(face, 1f);
+            Assert.AreEqual(expected, scale.x, 1e-4f);
+            Assert.AreEqual(1f, scale.y, 1e-4f);
+            Assert.AreEqual(1f, scale.z, 1e-4f);
+        }
+
+        [Test]
+        public void ShippedWalkFrames_ImportAsCompleteSpriteSequences()
+        {
+            const string folder = "Assets/CatMergeTown/Art/Characters/Anim";
+            var directories = Directory.GetDirectories(folder);
+            Assert.GreaterOrEqual(directories.Length, 41);
+            foreach (var directory in directories)
+            {
+                string id = Path.GetFileName(directory);
+                for (int i = 0; i < 8; i++)
+                {
+                    string path = $"{folder}/{id}/walk_{id}_{i:00}.png";
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                    Assert.IsNotNull(sprite, path);
+                    Assert.AreEqual(512f, sprite.rect.width, 0.5f, path);
+                    Assert.AreEqual(512f, sprite.rect.height, 0.5f, path);
+                }
+                for (int i = 0; i < 12; i++)
+                {
+                    string path = $"{folder}/{id}/anim_{id}_{i:00}.png";
+                    Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Sprite>(path), path);
+                }
+            }
         }
 
         [Test]

@@ -71,7 +71,6 @@ namespace CatMergeTown.Lobby
             public bool LifeDriven;      // 12-11 활기: 방문객·산책하는 주민처럼 길을 따라 걷는다 (위치는 LobbyScreenView.Life 가 정한다)
             public bool Moving;
             public float Face = -1f;     // 보는 쪽 (+1 오른쪽). 주민 원화·걷기 그림은 모두 왼쪽을 본다
-            public float Turn = -1f;     // 지금 그림이 돌아 있는 정도 (Face 로 부드럽게 간다)
             public float WalkCycle;      // 걸은 거리 ÷ 걷기 한 바퀴 거리 (걷기 그림 번호)
             public float DustTimer;
             public float JumpStart = -100f; // 12-11 터치: 폴짝 시작 시각 (_lifeTime)
@@ -543,16 +542,18 @@ namespace CatMergeTown.Lobby
             TickLife(Time.unscaledDeltaTime); // 12-11 마을 활기
         }
 
-        private const float TurnPerSec = 20f; // 좌우(2)를 도는 데 0.1초
-        private float _standeeTime;
+        /// <summary>방향을 전환할 때 원화 폭을 보존한다. 종이처럼 0.15배까지 찌그러뜨리지 않는다.</summary>
+        public static Vector3 ResidentFacingScale(float face, float breathe)
+        {
+            float flip = face < 0f ? -1f : 1f;
+            return new Vector3(-flip * (2f - breathe), breathe, 1f);
+        }
 
         /// <summary>주민 생활 연출: 제자리 숨쉬기(살짝 통통) + 산책길(LobbyScreenView.Life)을 걸을 때는 가는 쪽을 보며 걷기 그림을 넘긴다.</summary>
         public void AnimateStandees(float t)
         {
             if (_mapContent == null || !IsShown) return;
             float mapW = _mapContent.sizeDelta.x;
-            float dt = Mathf.Max(0f, t - _standeeTime); // 돌아서는 빠르기도 받은 시간으로 (연속 캡처·테스트에서도 실제와 같게)
-            _standeeTime = t;
             foreach (var st in _standees)
             {
                 if (!st.Rt.gameObject.activeSelf) continue;
@@ -577,9 +578,7 @@ namespace CatMergeTown.Lobby
                     if (frame != null && st.Img.sprite != frame) st.Img.sprite = frame;
                 }
                 float breathe = animated ? 1f : 1f + Mathf.Sin(t * 2.2f + st.Phase) * 0.02f; // 동작 프레임이 있으면 그림이 움직인다
-                st.Turn = Mathf.MoveTowards(st.Turn, st.Face, dt * TurnPerSec); // 종이 인형처럼 휙 돌아선다
-                float flip = Mathf.Abs(st.Turn) < 0.15f ? 0.15f * Mathf.Sign(st.Face) : st.Turn;
-                st.Rt.localScale = new Vector3(-flip * (2f - breathe), breathe, 1f); // 그림이 왼쪽을 보므로 오른쪽으로 갈 때 뒤집는다
+                st.Rt.localScale = ResidentFacingScale(st.Face, breathe); // 방향만 반전하고 원화 비율 유지
                 if (st.Shadow != null)
                 {
                     if (st.Shadow.gameObject.activeSelf != st.Rt.gameObject.activeSelf) st.Shadow.gameObject.SetActive(st.Rt.gameObject.activeSelf);

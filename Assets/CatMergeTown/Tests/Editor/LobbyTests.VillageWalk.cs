@@ -245,6 +245,7 @@ namespace CatMergeTown.Tests
                         {
                             Assert.AreEqual(Mathf.Sign(w.foot.x - was.x), w.face, $"{w.name} 은 가는 쪽을 본다 (씨앗 {seed}, {i}번째, {was.x:0.00000}, {was.y:0.00000} → {w.foot.x:0.00000}, {w.foot.y:0.00000})");
                             Assert.AreEqual(-w.face, Mathf.Sign(w.scaleX), $"{w.name}: 그림이 왼쪽을 보므로 오른쪽으로 갈 때만 뒤집는다");
+                            Assert.That(Mathf.Abs(w.scaleX), Is.InRange(0.98f, 1.02f), "방향 전환 중 주민 원화 폭 유지");
                             StringAssert.StartsWith("walk_", w.sprite, $"{w.name} 은 걷기 그림을 쓴다 (서 있는 그림이 옆으로 밀리지 않는다)");
                             walked.Add(w.name);
                         }
