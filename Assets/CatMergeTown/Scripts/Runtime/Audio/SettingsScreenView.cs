@@ -102,23 +102,64 @@ namespace CatMergeTown.Audio
         private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton, _withdrawButton, _languageButton;
         private TMP_Text _languageLabel;
 
-        /// <summary>언어 단추를 보일까: 영어 검수가 끝날 때까지 개발·QA 빌드에서만 (12-29).</summary>
-        public bool ShowsLanguage => !ShowsLogin && CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
+        private RectTransform _languagePicker;
+        public bool ShowsLanguage => !ShowsLogin && Loc.GlobalEnabled;
         public Button LanguageButton => _languageButton;
 
         private void OnLanguageButton()
         {
-            Loc.SetLanguage(Loc.SavedLanguage == Loc.Korean ? Loc.English : Loc.Korean);
-            RefreshLanguage();
+            if (_languagePicker != null && _languagePicker.gameObject.activeSelf)
+            {
+                _languagePicker.gameObject.SetActive(false);
+                return;
+            }
+            if (_languagePicker == null)
+            {
+                _languagePicker = AdUi.Stretch("LanguagePicker", _panel);
+                CmtImage.CreateSolidImage(_languagePicker, new Color(0f, 0f, 0f, .45f)).raycastTarget = true;
+                var frame = AdUi.Rect("LanguageFrame", _languagePicker, new Vector2(.07f, .22f), new Vector2(.93f, .78f));
+                AdUi.Image(frame, panelSprite, new Color(1f, .96f, .88f));
+                AdUi.Text(AdUi.Rect("LanguageTitle", frame, new Vector2(.06f, .87f), new Vector2(.94f, .98f)),
+                    Loc.LanguageTitle, 36, new Color(.35f, .25f, .2f));
+                var codes = new List<string> { Loc.Auto };
+                foreach (var code in Loc.SupportedLanguages)
+                    if (Loc.HasTable(code)) codes.Add(code);
+                int rows = (codes.Count + 1) / 2;
+                float h = .70f / rows;
+                for (int i = 0; i < codes.Count; i++)
+                {
+                    string code = codes[i];
+                    float x = .05f + (i % 2) * .46f;
+                    float y = .84f - (i / 2) * h;
+                    string label = Loc.NativeName(code);
+                    var selected = code;
+                    AdUi.Button("Locale_" + code, frame, new Vector2(x, y - h * .82f), new Vector2(x + .44f, y),
+                        buttonSprite, new Color(.85f, .9f, 1f), label, 30, () =>
+                        {
+                            Loc.SetLanguage(selected);
+                            _languagePicker.gameObject.SetActive(false);
+                            RefreshLanguage();
+                        }, out var localeLabel);
+                    localeLabel.textPreprocessor = null;
+                    if (code != Loc.Auto) CmtText.ApplyLocaleFont(localeLabel, code);
+                }
+                AdUi.Button("LanguageClose", frame, new Vector2(.30f, .025f), new Vector2(.70f, .115f),
+                    buttonSprite, new Color(.85f, .85f, .85f), closeLabel, 30,
+                    () => _languagePicker.gameObject.SetActive(false), out _);
+            }
+            _languagePicker.gameObject.SetActive(true);
+            _languagePicker.SetAsLastSibling();
         }
 
         private void RefreshLanguage()
         {
             if (_languageLabel == null) return;
-            string name = Loc.SavedLanguage == Loc.Korean ? "Language: Korean" : "Language: English";
-            _languageLabel.text = Loc.SavedLanguage == Loc.Language ? name : name + "\nRestart to apply"; // 어느 언어에서도 읽게 영어로
+            string code = Loc.SavedLanguage;
+            string name = code == Loc.Auto ? Loc.SystemLabel : code.ToUpperInvariant();
+            _languageLabel.text = Loc.EffectiveLanguage(Loc.RequestedLanguage) == Loc.Language
+                ? Loc.LanguageTitle + ": " + name : Loc.LanguageTitle + ": " + name + "\n" + Loc.RestartLabel;
+            CmtText.ApplyLocaleFont(_languageLabel, Loc.Language);
         }
-
         /// <summary>광고 개인정보 설정 단추 (유럽 등 동의 지역에서만 보인다).</summary>
         public Button AdPrivacyButton => _adPrivacyButton;
         private TMP_Text _cloudLabel;
@@ -205,6 +246,7 @@ namespace CatMergeTown.Audio
         {
             if (!IsOpen) return;
             _panel.gameObject.SetActive(false);
+            if (_languagePicker != null) _languagePicker.gameObject.SetActive(false);
             if (ShowsLogin) Auth?.ClearNotice();
             Opened?.Invoke(false);
         }

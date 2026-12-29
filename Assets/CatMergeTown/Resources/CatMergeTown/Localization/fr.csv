@@ -1,0 +1,1531 @@
+ko,text,source
+머지,Fusionner,features.csv:name
+인벤토리,Inventaire,features.csv:name
+미션,Missions,features.csv:name
+새 기능: 미션! 보드 위 목표를 이루면 보상을 받아요.,Nouveau : missions ! Atteins les objectifs du plateau pour gagner des récompenses.,features.csv:notice
+상점,Boutique,features.csv:name
+새 기능: 상점! 위쪽 다이아 칸을 누르면 열려요.,Nouveau : boutique ! Touche les diamants en haut pour l'ouvrir.,features.csv:notice
+버블,Bulles,features.csv:name
+새 기능: 버블! 높은 단계를 머지하면 가끔 같은 아이템이 버블에 담겨 나와요.,Nouveau : bulles ! Les fusions de haut niveau laissent parfois un objet identique dans une bulle.,features.csv:notice
+작은 생산기,Mini-générateur,features.csv:name
+새 기능: 작은 생산기! 몇 번 쓰면 사라지는 생산기가 가끔 나와요.,Nouveau : mini-générateurs ! Ils apparaissent parfois et disparaissent après quelques utilisations.,features.csv:notice
+이종머지,Fusion spéciale,features.csv:name
+새 기능: 서로 다른 재료 두 개를 합치면 특제품이 나와요!,Nouveau : combine deux ingrédients différents pour créer un objet spécial !,features.csv:notice
+스타터 번들,Pack de départ,features.csv:name
+새 선물: 스타터 번들! 48시간 동안 상점에서 특별가로 살 수 있어요.,Nouveau cadeau : pack de départ ! Disponible à prix réduit dans la boutique pendant 48 heures.,features.csv:notice
+밀 바구니,Panier de blé,generators.csv:name
+공구 상자,Boîte à outils,generators.csv:name
+과일 바구니,Panier de fruits,generators.csv:name
+실타래,Bobine de fil,generators.csv:name
+씨앗 주머니,Sachet de graines,generators.csv:name
+모래 체,Tamis à sable,generators.csv:name
+카카오 바구니,Panier de cacao,generators.csv:name
+빵집,Boulangerie,homes.csv:name
+빵 상자,Caisses à pain,homes.csv:name
+광장,Place du village,homes.csv:name
+목공소,Menuiserie,homes.csv:name
+꽃밭,Massif de fleurs,homes.csv:name
+마을 회관,Mairie,homes.csv:name
+돛단배,Voilier,homes.csv:name
+모카네,Maison de Moka,homes.csv:name
+부두,Quai,homes.csv:name
+선장집,Maison du capitaine,homes.csv:name
+사과 할멈 집,Maison de Mamie Pomme,homes.csv:name
+광장 우물,Vieux puits,homes.csv:name
+주스 수레,Chariot à jus,homes.csv:name
+재봉소,Atelier de couture,homes.csv:name
+그네 나무,Arbre à balançoire,homes.csv:name
+우체국,Bureau de poste,homes.csv:name
+허수아비 밭,Champ à épouvantail,homes.csv:name
+막힌 길,Route bloquée,homes.csv:name
+헛간,Grange,homes.csv:name
+언덕 촌장 집,Maison du chef des collines,homes.csv:name
+씨앗 가게,Graineterie,homes.csv:name
+들꽃 길,Sentier fleuri,homes.csv:name
+꽃 벤치,Banc fleuri,homes.csv:name
+꽃잎 공방,Atelier de pétales,homes.csv:name
+벌통,Ruches,homes.csv:name
+축제 무대,Scène du festival,homes.csv:name
+꽃밭 언덕,Colline fleurie,homes.csv:name
+무너진 다리,Pont effondré,homes.csv:name
+풍차,Moulin à vent,homes.csv:name
+골짜기 시장 집,Maison du maire de la vallée,homes.csv:name
+찻잎 창고,Entrepôt de thé,homes.csv:name
+안개 돌계단,Escalier brumeux,homes.csv:name
+찻잎 밭,Champ de thé,homes.csv:name
+도자기 가마,Four de potier,homes.csv:name
+물레방아,Moulin à eau,homes.csv:name
+구름 우체국,Poste des nuages,homes.csv:name
+연꽃 연못,Étang aux lotus,homes.csv:name
+흔들 다리,Pont suspendu,homes.csv:name
+다도 정자,Pavillon de thé,homes.csv:name
+안개 촌장 집,Maison du chef des brumes,homes.csv:name
+모래 창고,Entrepôt de sable,homes.csv:name
+모래 언덕 길,Sentier des dunes,homes.csv:name
+조개 노점,Étal de coquillages,homes.csv:name
+등대지기 오두막,Cabane du gardien,homes.csv:name
+소금 창고,Entrepôt de sel,homes.csv:name
+낡은 부두,Vieille jetée,homes.csv:name
+노을 절벽,Falaise du couchant,homes.csv:name
+고깃배,Bateau de pêche,homes.csv:name
+등불 거리,Rue des lanternes,homes.csv:name
+언덕 등대,Phare de la colline,homes.csv:name
+광산 입구,Entrée de la mine,homes.csv:name
+광차 선로,Rails de wagonnet,homes.csv:name
+유리알 가게,Boutique de perles de verre,homes.csv:name
+등불 공방,Atelier de lanternes,homes.csv:name
+대장간,Forge,homes.csv:name
+광부 여관,Auberge des mineurs,homes.csv:name
+수정 동굴,Grotte de cristal,homes.csv:name
+승강기,Ascenseur de mine,homes.csv:name
+등불 갱도,Tunnel des lanternes,homes.csv:name
+광산 촌장 집,Maison du chef de la mine,homes.csv:name
+외양간,Étable,homes.csv:name
+눈길,Chemin enneigé,homes.csv:name
+우유 가판,Étal de lait,homes.csv:name
+치즈 공방,Fromagerie,homes.csv:name
+목장 울타리,Clôture de ranch,homes.csv:name
+아이스크림 가게,Marchand de glaces,homes.csv:name
+눈 덮인 목초지,Prairie enneigée,homes.csv:name
+작은 풍차,Petit moulin,homes.csv:name
+썰매 창고,Remise à traîneaux,homes.csv:name
+목장 촌장 집,Maison du chef du ranch,homes.csv:name
+카카오 숲,Cacaoyère,homes.csv:name
+숲속 오솔길,Sentier forestier,homes.csv:name
+열매 가판,Étal de fruits,homes.csv:name
+쇼콜라 공방,Chocolaterie,homes.csv:name
+콩 볶는 집,Torréfaction,homes.csv:name
+핫초코 카페,Café au chocolat chaud,homes.csv:name
+나무 위 집,Cabane dans l'arbre,homes.csv:name
+덩굴 그네,Balançoire en liane,homes.csv:name
+초콜릿 샘,Source de chocolat,homes.csv:name
+숲 촌장 집,Maison du chef de la forêt,homes.csv:name
+꽃 들판,Champ de fleurs,homes.csv:name
+꽃잎 다리,Pont de pétales,homes.csv:name
+꿀 가판,Étal de miel,homes.csv:name
+꿀 과자점,Pâtisserie au miel,homes.csv:name
+양봉장,Rucher,homes.csv:name
+꿀차 찻집,Salon de thé au miel,homes.csv:name
+꽃잎 오두막,Maisonnette de pétales,homes.csv:name
+꽃바람 풍차,Moulin des fleurs,homes.csv:name
+해바라기 정원,Jardin de tournesols,homes.csv:name
+여왕벌 저택,Manoir de la reine des abeilles,homes.csv:name
+눈 마당,Cour enneigée,homes.csv:name
+얼음 다리,Pont de glace,homes.csv:name
+군고구마 가판,Étal de patates douces,homes.csv:name
+코코아 카페,Café de cacao,homes.csv:name
+썰매 공방,Atelier de luges,homes.csv:name
+벽난로 산장,Chalet au coin du feu,homes.csv:name
+눈꽃 오두막,Chalet flocon,homes.csv:name
+종탑,Clocher,homes.csv:name
+얼음 호수,Lac gelé,homes.csv:name
+오로라 전망대,Belvédère des aurores,homes.csv:name
+밀,Blé,items.csv:name
+밀가루,Farine,items.csv:name
+반죽,Pâte,items.csv:name
+식빵,Pain de mie,items.csv:name
+크림빵,Brioche à la crème,items.csv:name
+케이크,Gâteau,items.csv:name
+웨딩 케이크,Gâteau de mariage,items.csv:name
+빵 궁전,Palais de pain,items.csv:name
+나뭇가지,Brindille,items.csv:name
+판자,Planche,items.csv:name
+나무 상자,Caisse en bois,items.csv:name
+의자,Chaise,items.csv:name
+테이블,Table,items.csv:name
+책장,Bibliothèque,items.csv:name
+옷장,Armoire,items.csv:name
+나무 집,Maison en bois,items.csv:name
+사과,Pomme,items.csv:name
+사과 주스,Jus de pomme,items.csv:name
+사과 잼,Confiture de pommes,items.csv:name
+사과 파이,Tarte aux pommes,items.csv:name
+과일 타르트,Tarte aux fruits,items.csv:name
+과일 케이크,Gâteau aux fruits,items.csv:name
+과일 탑,Tour de fruits,items.csv:name
+과일 마차,Carrosse de fruits,items.csv:name
+실,Fil,items.csv:name
+천 조각,Morceau de tissu,items.csv:name
+리본,Ruban,items.csv:name
+쿠션,Coussin,items.csv:name
+이불,Couette,items.csv:name
+커튼,Rideaux,items.csv:name
+텐트,Tente,items.csv:name
+열기구,Montgolfière,items.csv:name
+씨앗,Graine,items.csv:name
+새싹,Pousse,items.csv:name
+들꽃,Fleur sauvage,items.csv:name
+꽃다발,Bouquet,items.csv:name
+꽃바구니,Panier de fleurs,items.csv:name
+화분 정원,Jardin en pots,items.csv:name
+꽃 아치,Arche fleurie,items.csv:name
+온실,Serre,items.csv:name
+모래,Sable,items.csv:name
+유리 구슬,Bille de verre,items.csv:name
+유리병,Bouteille en verre,items.csv:name
+등잔,Lampe à huile,items.csv:name
+유리 등불,Lanterne en verre,items.csv:name
+샹들리에,Lustre,items.csv:name
+유리 온실,Serre vitrée,items.csv:name
+등대 렌즈,Lentille de phare,items.csv:name
+카카오 열매,Cabosse de cacao,items.csv:name
+카카오 콩,Fèves de cacao,items.csv:name
+코코아 가루,Cacao en poudre,items.csv:name
+초콜릿 조각,Morceau de chocolat,items.csv:name
+초콜릿 바,Tablette de chocolat,items.csv:name
+초콜릿 상자,Boîte de chocolats,items.csv:name
+초콜릿 분수,Fontaine de chocolat,items.csv:name
+초콜릿 성,Château de chocolat,items.csv:name
+사과 핫초코,Chocolat chaud à la pomme,items.csv:name
+초코 사과 파이,Tarte pomme-chocolat,items.csv:name
+꽃잎 초코볼,Truffe aux pétales,items.csv:name
+새싹 브라우니,Brownie aux pousses,items.csv:name
+카카오 선물 주머니,Sachet cadeau de cacao,items.csv:name
+리본 코코아 선물,Cadeau cacao à ruban,items.csv:name
+밀 수확하기,Récolter du blé,missions.csv:name
+판자 만들기,Fabriquer des planches,missions.csv:name
+크림빵 도전,Défi brioche à la crème,missions.csv:name
+사과 따기,Cueillir des pommes,missions.csv:name
+천 조각 만들기,Fabriquer du tissu,missions.csv:name
+과일 타르트 도전,Défi tarte aux fruits,missions.csv:name
+씨앗 뿌리기,Semer des graines,missions.csv:name
+리본 만들기,Fabriquer des rubans,missions.csv:name
+꽃바구니 도전,Défi panier de fleurs,missions.csv:name
+꽃차 씨앗 심기,Semer des graines de thé fleuri,missions.csv:name
+사과 잼 만들기,Préparer de la confiture de pommes,missions.csv:name
+모래 거르기,Tamiser du sable,missions.csv:name
+들꽃차 우리기,Infuser du thé aux fleurs sauvages,missions.csv:name
+유리 등불 도전,Défi lanterne en verre,missions.csv:name
+받침목 모으기,Rassembler des étais de mine,missions.csv:name
+유리병 만들기,Fabriquer des bouteilles en verre,missions.csv:name
+소 먹이 밀 모으기,Récolter du blé pour les vaches,missions.csv:name
+우유빵 반죽하기,Pétrir du pain au lait,missions.csv:name
+카카오 따기,Récolter du cacao,missions.csv:name
+첫 조합 만들기,Première fusion spéciale,missions.csv:name
+초콜릿 바 도전,Défi tablette de chocolat,missions.csv:name
+벌들과 카카오 따기,Récolter du cacao avec les abeilles,missions.csv:name
+꽃잎 초코볼 만들기,Préparer des truffes aux pétales,missions.csv:name
+털실 감기,Enrouler de la laine,missions.csv:name
+카카오 선물 주머니 만들기,Préparer des sachets cadeaux de cacao,missions.csv:name
+이불 도전,Défi couette,missions.csv:name
+{item:이} 모자라. 손님이 줄을 섰거든!,Il me manque : {item!}. Les clients font la queue !,npc_lines.csv:request
+덕분에 오늘 장사도 끝!,"Grâce à toi, on a fini la journée !",npc_lines.csv:thanks
+오븐이 식기 전에 {item} 좀 부탁해.,"Vite, il me faut ceci avant que le four refroidisse : {item!}.",npc_lines.csv:request
+따끈할 때 하나 먹어 봐.,Goûte-en un tant que c'est chaud.,npc_lines.csv:thanks
+다른 마을 빵집에 {item:을} 보내 주기로 했어.,J'ai promis à une boulangerie d'un autre village de lui envoyer ceci : {item!}.,npc_lines.csv:request
+배달 완료! 고마워.,Livraison terminée ! Merci.,npc_lines.csv:thanks
+선원들이 {item:을} 찾는군. 좀 구해 주겠나?,Mon équipage réclame ceci : {item!}. Tu peux m'aider ?,npc_lines.csv:request
+이걸로 다음 항해도 든든하네.,Nous voilà parés pour la prochaine traversée.,npc_lines.csv:thanks
+배에 실을 {item:이} 필요하네.,Il me faut ceci à bord : {item!}.,npc_lines.csv:request
+돛을 올려라! 고맙네.,Hissez les voiles ! Merci bien.,npc_lines.csv:thanks
+오랜만에 들렀네. {item} 있으면 좀 주게.,Ça faisait longtemps. Aurais-tu ceci : {item!} ?,npc_lines.csv:request
+역시 믿을 만하군.,Je savais que je pouvais compter sur toi.,npc_lines.csv:thanks
+{item:이} 있으면 고칠 게 하나 더 있어.,Il me faudrait ceci pour une autre réparation : {item!}.,npc_lines.csv:request
+"뚝딱뚝딱, 금방 고쳤어!","Toc, toc, c'est réparé !",npc_lines.csv:thanks
+이번엔 {item:이} 필요해. 튼튼한 걸로!,"Cette fois, il me faut ceci : {item!}. Quelque chose de solide !",npc_lines.csv:request
+좋은 재료야. 고마워!,Du bon matériel. Merci !,npc_lines.csv:thanks
+마을 회의에 {item:을} 내놓고 싶구먼.,J'aimerais apporter ceci à la réunion du village : {item!}.,npc_lines.csv:request
+회의가 훨씬 부드러워졌네.,La réunion s'est bien mieux passée.,npc_lines.csv:thanks
+천천히… 아주 천천히 {item:이} 필요하다네.,Doucement… tout doucement… Il me faut : {item!}.,npc_lines.csv:request
+고맙네. 서두를 것 없었는데.,"Merci. Rien ne pressait, tu sais.",npc_lines.csv:thanks
+그물 고치는 동안 먹을 {item:이} 필요해.,"Pendant que je répare mes filets, j'aimerais avoir ceci : {item!}.",npc_lines.csv:request
+오늘은 대어를 낚을 것 같아!,Je sens que la pêche sera bonne aujourd'hui !,npc_lines.csv:thanks
+생선이랑 바꿔 갈게. {item} 있어?,Je t'échange du poisson contre ceci : {item!}. Ça te va ?,npc_lines.csv:request
+거래 성사! 고마워.,Marché conclu ! Merci.,npc_lines.csv:thanks
+꽃밭 일꾼들 새참으로 {item:이} 필요해.,"Pour la pause des jardiniers, il me manque ceci : {item!}.",npc_lines.csv:request
+꽃들도 고맙대!,Les fleurs te remercient aussi !,npc_lines.csv:thanks
+꿀을 넣은 {item:을} 만들어 보고 싶어.,J'aimerais essayer une version au miel de ceci : {item!}.,npc_lines.csv:request
+"윙윙, 정말 달콤해!","Bzzz, que c'est sucré !",npc_lines.csv:thanks
+빵 상자를 나르려면 {item:이} 필요해.,"Pour déplacer les caisses de pain, il me faut ceci : {item!}.",npc_lines.csv:request
+영차! 다 옮겼어.,Et hop ! Tout est déplacé.,npc_lines.csv:thanks
+땅굴 입구를 막을 {item} 좀 줄래?,Tu peux me donner de quoi fermer mon terrier ? Il me faut : {item!}.,npc_lines.csv:request
+이제 비가 와도 끄떡없어.,"La pluie peut tomber, on est à l'abri.",npc_lines.csv:thanks
+돛단배를 손보려면 {item:이} 필요해.,"Pour réparer le voilier, il me faut ceci : {item!}.",npc_lines.csv:request
+물살 타러 가 볼까!,On va se laisser porter par le courant !,npc_lines.csv:thanks
+강 건너 친구에게 {item:을} 갖다 주려고.,J'aimerais apporter ceci à mon ami de l'autre côté de la rivière : {item!}.,npc_lines.csv:request
+"다녀올게, 고마워!","J'y vais, merci !",npc_lines.csv:thanks
+할멈이 {item:을} 좀 구하는데 말이야.,"Mamie recherche ceci, mon petit : {item!}.",npc_lines.csv:request
+"아이고, 착하기도 하지.","Oh là là, quel bon cœur tu as !",npc_lines.csv:thanks
+사과 따는 손님들 줄 {item:이} 필요하단다.,Il me faut ceci pour les cueilleurs de pommes : {item!}.,npc_lines.csv:request
+다들 좋아하겠구나.,Tout le monde va adorer.,npc_lines.csv:thanks
+이번 옷에는 {item:이} 꼭 있어야 해.,"Pour cette tenue, il me faut absolument ceci : {item!}.",npc_lines.csv:request
+한 땀 한 땀 잘 기울게!,"Je vais coudre avec soin, point par point !",npc_lines.csv:thanks
+주문이 밀렸어. {item} 좀 도와줄래?,Les commandes s'accumulent. Tu peux m'aider à trouver ceci : {item!} ?,npc_lines.csv:request
+덕분에 마감 맞췄어!,"Grâce à toi, j'ai fini à temps !",npc_lines.csv:thanks
+편지와 함께 {item:을} 보내 달래요.,Ils veulent que je joigne ceci à la lettre : {item!}.,npc_lines.csv:request
+오늘 배달도 끝!,Les livraisons du jour sont terminées !,npc_lines.csv:thanks
+우체국 손님들께 드릴 {item:이} 필요해요.,"Pour les visiteurs de la poste, il me faut ceci : {item!}.",npc_lines.csv:request
+소식이 빨리 퍼지겠어요.,La nouvelle va vite se répandre !,npc_lines.csv:thanks
+언덕 잔치에 {item:이} 빠지면 안 되지.,Pas de fête sur la colline sans ceci : {item!}.,npc_lines.csv:request
+잔치가 한층 풍성해졌네.,Le festin n'en sera que meilleur.,npc_lines.csv:thanks
+마을 사람들 몫으로 {item:을} 부탁하네.,Il me faudrait ceci pour les villageois : {item!}.,npc_lines.csv:request
+"고맙네, 다들 기뻐할 걸세.","Merci, tout le monde sera ravi.",npc_lines.csv:thanks
+우물가 손님들께 {item:을} 대접하려고.,Je veux régaler les visiteurs du puits. Il me faudrait : {item!}.,npc_lines.csv:request
+꽥! 정말 고마워.,Coin ! Merci beaucoup.,npc_lines.csv:thanks
+두레박을 고치는 동안 {item:이} 필요해.,"Pendant que je répare le seau, il me faut ceci : {item!}.",npc_lines.csv:request
+물맛이 더 좋아졌어!,L'eau a encore meilleur goût !,npc_lines.csv:thanks
+수레에 {item:이} 떨어졌어. 손님이 기다려!,La charrette n'a plus rien de ceci : {item!}. Les clients attendent !,npc_lines.csv:request
+장사 다시 시작이다!,Les affaires reprennent !,npc_lines.csv:thanks
+새 메뉴로 {item:을} 팔아 볼까 해.,J'aimerais ajouter ceci à la carte : {item!}.,npc_lines.csv:request
+대박 날 것 같아!,Ça va être un succès !,npc_lines.csv:thanks
+그네 탈 때 먹을 {item} 주라!,"Pour la balançoire, tu me donnes ceci : {item!} ?",npc_lines.csv:request
+"히히, 최고야!","Hihi, tu es formidable !",npc_lines.csv:thanks
+나무 위 집에 {item:을} 가져가고 싶어.,Je veux emporter ceci dans la cabane : {item!}.,npc_lines.csv:request
+높은 데서 먹으니 더 맛있어!,Tout a meilleur goût là-haut !,npc_lines.csv:thanks
+까마귀 친구들이 {item:을} 가져오래.,Mes amis corbeaux m'ont demandé ceci : {item!}.,npc_lines.csv:request
+까악! 이제 밭을 안 건드릴 거래.,Croa ! Ils promettent de laisser le champ tranquille.,npc_lines.csv:thanks
+허수아비 옷 고칠 {item:이} 필요해.,"Pour raccommoder l'épouvantail, il me faut ceci : {item!}.",npc_lines.csv:request
+허수아비가 다시 늠름해졌어.,L'épouvantail a fière allure !,npc_lines.csv:thanks
+가게에 {item:이} 하나도 없어. 좀 채워 줄래?,Il ne reste plus rien de ceci en boutique : {item!}. Tu peux réapprovisionner ?,npc_lines.csv:request
+진열대가 꽉 찼다!,Les étagères sont pleines !,npc_lines.csv:thanks
+씨앗 사러 온 손님한테 {item:을} 덤으로 주고 싶어.,J'aimerais offrir ceci en plus aux acheteurs de graines : {item!}.,npc_lines.csv:request
+손님이 웃으면서 갔어.,Le client est parti avec le sourire.,npc_lines.csv:thanks
+공방에서 {item:을} 쓰려고요. 부탁해요.,"Il me faut ceci pour l'atelier : {item!}, s'il te plaît.",npc_lines.csv:request
+향기가 좋아요. 고마워요!,Ça sent merveilleusement bon. Merci !,npc_lines.csv:thanks
+꽃잎 말리는 동안 {item:이} 필요해요.,"Pendant que les pétales sèchent, il me faut ceci : {item!}.",npc_lines.csv:request
+덕분에 작업이 빨라졌어요.,"Grâce à toi, mon travail avance plus vite.",npc_lines.csv:thanks
+축제 장식에 {item:이} 모자라!,"Pour décorer le festival, il manque ceci : {item!}.",npc_lines.csv:request
+무대가 더 화려해졌어!,La scène est encore plus magnifique !,npc_lines.csv:thanks
+연습하는 동안 {item:을} 좀 구해 줄래?,Tu peux me trouver ceci pendant que je répète : {item!} ?,npc_lines.csv:request
+"좋아, 오늘 연습은 대성공!","Parfait, la répétition a été un vrai succès !",npc_lines.csv:thanks
+시장으로서 {item:을} 부탁하오.,"En tant que maire, je vous demande ceci : {item!}.",npc_lines.csv:request
+고맙소. 골짜기가 밝아지는구먼.,Merci. La vallée s'illumine.,npc_lines.csv:thanks
+회의에 {item:이} 필요하오.,"Pour la réunion, nous avons besoin de ceci : {item!}.",npc_lines.csv:request
+회의가 금방 끝났소.,La réunion a vite pris fin.,npc_lines.csv:thanks
+산책길에 {item:을} 놓아 두고 싶어.,J'aimerais disposer ceci le long du sentier : {item!}.,npc_lines.csv:request
+길이 훨씬 예뻐졌어.,Le chemin est bien plus joli.,npc_lines.csv:thanks
+양털 손질에 {item:이} 필요해.,"Pour préparer la laine, il me faut ceci : {item!}.",npc_lines.csv:request
+몽실몽실해졌다!,C'est tout doux et moelleux !,npc_lines.csv:thanks
+벤치에 앉아서 {item:을} 기다리는 중이란다.,J'attends ceci sur mon banc : {item!}.,npc_lines.csv:request
+"개굴, 고맙구나.","Croâ, merci mon petit.",npc_lines.csv:thanks
+손주에게 {item:을} 선물하고 싶구나.,J'aimerais offrir ceci à mon petit-enfant : {item!}.,npc_lines.csv:request
+손주가 좋아하겠어.,Mon petit-enfant va adorer.,npc_lines.csv:thanks
+벌들이 {item:을} 좋아해.,Les abeilles adorent ceci : {item!}.,npc_lines.csv:request
+"윙윙, 벌들이 신났어!","Bzzz, les abeilles sont ravies !",npc_lines.csv:thanks
+꿀 따는 날이라 {item:이} 필요해.,C'est le jour de récolte du miel. Il me faut ceci : {item!}.,npc_lines.csv:request
+오늘 꿀은 달콤하겠는걸.,Le miel sera particulièrement doux aujourd'hui !,npc_lines.csv:thanks
+언덕에 바람이 세서 {item:이} 필요해.,Le vent souffle fort sur la colline. Il me faut ceci : {item!}.,npc_lines.csv:request
+이제 꽃이 안 날아가겠어.,Les fleurs ne vont plus s'envoler.,npc_lines.csv:thanks
+밭에 {item:을} 심어 보려고.,J'aimerais essayer de planter ceci dans le champ : {item!}.,npc_lines.csv:request
+내년엔 언덕이 꽃으로 덮이겠어.,"L'an prochain, la colline sera couverte de fleurs.",npc_lines.csv:thanks
+찻집 손님이 {item:을} 찾아. 하나만 부탁해!,"Un client du salon de thé cherche ceci : {item!}. Un seul, s'il te plaît !",npc_lines.csv:request
+손님이 한 잔 더 시켰어!,Le client a commandé une autre tasse !,npc_lines.csv:thanks
+오늘의 차에 {item:이} 어울릴 것 같아.,Je crois que ceci accompagnerait bien le thé du jour : {item!}.,npc_lines.csv:request
+역시 내 생각이 맞았어.,"Je le savais, c'était une bonne idée.",npc_lines.csv:thanks
+가마에 넣을 {item:이} 필요해요.,"Pour mon four de potier, il me faut ceci : {item!}.",npc_lines.csv:request
+불 색이 예쁘게 나왔어요.,Les flammes ont pris une si belle couleur !,npc_lines.csv:thanks
+새 그릇에 {item:을} 담아 보고 싶어요.,J'aimerais présenter ceci dans mon nouveau bol : {item!}.,npc_lines.csv:request
+그릇이 더 빛나 보여요!,Le bol brille encore plus !,npc_lines.csv:thanks
+찻잎 따다가 배고파졌어. {item} 있어?,La cueillette du thé m'a donné faim. Tu as ceci : {item!} ?,npc_lines.csv:request
+힘이 난다! 한 바구니 더 딸게.,J'ai repris des forces ! Je vais remplir un autre panier.,npc_lines.csv:thanks
+할머니께 {item:을} 갖다드리고 싶어.,J'aimerais apporter ceci à Mamie : {item!}.,npc_lines.csv:request
+할머니가 머리를 쓰다듬어 주셨어.,Mamie m'a caressé la tête.,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하네.,"En tant que chef du village, je te demande ceci : {item!}.",npc_lines.csv:request
+고맙네. 안개가 조금 옅어졌구먼.,Merci. La brume se dissipe un peu.,npc_lines.csv:thanks
+손님맞이에 {item:이} 필요하다네.,"Pour accueillir les invités, il me faut ceci : {item!}.",npc_lines.csv:request
+손님들이 다들 칭찬하더군.,Tous nos invités étaient ravis.,npc_lines.csv:thanks
+돌계단 오르는 사람들에게 {item:을} 나눠 주고 싶어.,J'aimerais partager ceci avec les gens qui gravissent les marches : {item!}.,npc_lines.csv:request
+다들 숨 돌리고 올라갔어.,Tous ont repris leur souffle avant de remonter.,npc_lines.csv:thanks
+계단 청소 끝! {item} 하나 먹어도 될까?,Les marches sont propres ! Je peux avoir ceci : {item!} ?,npc_lines.csv:request
+"폴짝, 기운이 나!",Hop ! Me voilà plein d'énergie !,npc_lines.csv:thanks
+물레방아 고치느라 {item:이} 필요해.,"Pour réparer le moulin à eau, il me faut ceci : {item!}.",npc_lines.csv:request
+"철썩철썩, 다시 돌아간다!","Plouf, plouf, ça tourne à nouveau !",npc_lines.csv:thanks
+물고기 친구들에게 {item:을} 보여 주고 싶어.,J'aimerais montrer ceci à mes amis poissons : {item!}.,npc_lines.csv:request
+친구들이 신기해했어.,Mes amis étaient émerveillés.,npc_lines.csv:thanks
+편지랑 같이 {item:을} 보내 달래.,On m'a demandé d'envoyer ceci avec la lettre : {item!}.,npc_lines.csv:request
+"짹짹, 배달 완료!","Cui-cui, livraison terminée !",npc_lines.csv:thanks
+구름 위에서 먹을 {item:이} 필요해.,"Pour un petit en-cas au-dessus des nuages, il me faut ceci : {item!}.",npc_lines.csv:request
+날개에 힘이 솟아!,Je sens la force revenir dans mes ailes !,npc_lines.csv:thanks
+약초 차에 {item:을} 섞어 보려고.,J'aimerais accompagner ma tisane de ceci : {item!}.,npc_lines.csv:request
+향이 아주 좋아졌어.,Le parfum est bien meilleur !,npc_lines.csv:thanks
+연못가에서 {item:을} 기다리는 중이야.,J'attends ceci près de l'étang : {item!}.,npc_lines.csv:request
+"가시가 쫑긋, 고마워!","Mes piquants se dressent, merci !",npc_lines.csv:thanks
+공방 진열장에 {item:이} 비었어.,Il manque ceci dans la vitrine de l'atelier : {item!}.,npc_lines.csv:request
+진열장이 반짝반짝해!,La vitrine scintille !,npc_lines.csv:thanks
+새 작품 견본으로 {item:을} 쓰고 싶어.,J'aimerais prendre ceci comme modèle pour ma prochaine création : {item!}.,npc_lines.csv:request
+좋은 작품이 나오겠어.,Ça fera une très belle création.,npc_lines.csv:thanks
+밤새 지키려면 {item:이} 필요하오.,Il me faut ceci pour tenir toute la nuit : {item!}.,npc_lines.csv:request
+든든하구려.,Me voilà rassuré.,npc_lines.csv:thanks
+등대 손질에 {item:을} 써야 하오.,"Pour réparer le phare, il me faut ceci : {item!}.",npc_lines.csv:request
+불빛이 더 밝아졌소.,La lumière brille encore plus fort.,npc_lines.csv:thanks
+노 젓다 지쳤어. {item} 있어?,J'ai ramé jusqu'à l'épuisement. Tu as ceci : {item!} ?,npc_lines.csv:request
+"기운이 솟는다, 어푸!","Je retrouve mes forces, plouf !",npc_lines.csv:thanks
+배에 {item:을} 싣고 가고 싶어.,J'aimerais emporter ceci sur mon bateau : {item!}.,npc_lines.csv:request
+출항 준비 끝!,Prêt à appareiller !,npc_lines.csv:thanks
+항구 손님맞이에 {item:이} 필요해.,Il me faut ceci pour accueillir les visiteurs du port : {item!}.,npc_lines.csv:request
+손님들이 좋아하겠어.,Les visiteurs vont adorer.,npc_lines.csv:thanks
+배 들어오는 날이라 {item:을} 준비하려고.,"Les bateaux arrivent aujourd'hui, je voudrais préparer ceci : {item!}.",npc_lines.csv:request
+항구가 북적북적해!,Le port grouille de vie !,npc_lines.csv:thanks
+모래성 꼭대기에 {item:을} 올리고 싶어.,J'aimerais poser ceci au sommet de mon château de sable : {item!}.,npc_lines.csv:request
+제일 멋진 모래성이야!,C'est le plus beau château de sable du monde !,npc_lines.csv:thanks
+엄마한테 {item:을} 보여 주고 싶어.,J'aimerais montrer ceci à Maman : {item!}.,npc_lines.csv:request
+엄마가 깜짝 놀랐어!,Maman était toute surprise !,npc_lines.csv:thanks
+노점에 {item:이} 다 팔렸어.,Mon étal est en rupture de ceci : {item!}.,npc_lines.csv:request
+"끼룩, 다시 장사할 수 있어!","Krii, je peux reprendre les affaires !",npc_lines.csv:thanks
+손님이 {item:을} 찾더라.,Un client recherchait ceci : {item!}.,npc_lines.csv:request
+손님이 단골이 됐어.,C'est devenu un habitué.,npc_lines.csv:thanks
+소금 창고 정리하는데 {item:이} 필요해.,"Pour ranger l'entrepôt de sel, il me faut ceci : {item!}.",npc_lines.csv:request
+창고가 깔끔해졌어.,L'entrepôt est bien rangé.,npc_lines.csv:thanks
+조개 까다가 {item} 생각이 났어.,"En ramassant des coquillages, j'ai pensé à ceci : {item!}.",npc_lines.csv:request
+"냠, 이 맛이야.","Miam, c'est exactement ce goût-là.",npc_lines.csv:thanks
+노을 그림에 {item:을} 그려 넣고 싶어.,J'aimerais ajouter ceci à ma peinture du coucher de soleil : {item!}.,npc_lines.csv:request
+그림이 완성됐어!,Mon tableau est terminé !,npc_lines.csv:thanks
+절벽에서 {item:이} 반짝이면 예쁠 거야.,Ce serait joli de voir ceci scintiller sur la falaise : {item!}.,npc_lines.csv:request
+노을이랑 딱 어울려.,Ça s'accorde parfaitement au coucher de soleil.,npc_lines.csv:thanks
+갱도 들어가기 전에 {item:이} 필요해.,"Avant d'entrer dans la mine, il me faut ceci : {item!}.",npc_lines.csv:request
+"좋아, 오늘도 무사히 다녀오겠어.","Parfait, je rentrerai sain et sauf aujourd'hui !",npc_lines.csv:thanks
+광부 쉼터에 {item:을} 놓고 싶어.,J'aimerais installer ceci dans le coin repos des mineurs : {item!}.,npc_lines.csv:request
+다들 편히 쉬었대!,Tout le monde s'est bien reposé !,npc_lines.csv:thanks
+다음 작품에 {item:을} 쓰고 싶어요.,J'aimerais utiliser ceci dans ma prochaine création : {item!}.,npc_lines.csv:request
+멋진 작품이 나오겠어요.,Ça va donner une merveilleuse création.,npc_lines.csv:thanks
+손님 주문에 {item:이} 모자라요.,"Pour terminer une commande, il me manque ceci : {item!}.",npc_lines.csv:request
+손님이 감탄했어요!,Le client est émerveillé !,npc_lines.csv:thanks
+여관 손님 방에 {item:을} 놓아 두려고.,J'aimerais placer ceci dans une chambre de l'auberge : {item!}.,npc_lines.csv:request
+손님들이 푹 잤대.,Les clients ont dormi comme des bébés.,npc_lines.csv:thanks
+부엌에 {item:이} 떨어졌어.,La cuisine est en rupture de ceci : {item!}.,npc_lines.csv:request
+오늘 저녁도 문제없어!,Le dîner est assuré !,npc_lines.csv:thanks
+고맙네. 광산이 활기차구먼.,Merci. La mine est pleine de vie.,npc_lines.csv:thanks
+항구 손님들이 좋아하더군.,Les visiteurs du port ont adoré.,npc_lines.csv:thanks
+광차에 {item:을} 싣고 싶어.,J'aimerais charger ceci dans mon wagonnet : {item!}.,npc_lines.csv:request
+"칙칙폭폭, 출발!","Tchou-tchou, c'est parti !",npc_lines.csv:thanks
+선로 고치는 데 {item:이} 필요해.,"Pour réparer les rails, il me faut ceci : {item!}.",npc_lines.csv:request
+덜컹거림이 없어졌어.,Plus aucun cahot !,npc_lines.csv:thanks
+가게 진열대에 {item:이} 비었어.,Il manque ceci dans la vitrine de la boutique : {item!}.,npc_lines.csv:request
+색이 바뀔 만큼 기뻐!,Je suis si heureux que je pourrais changer de couleur !,npc_lines.csv:thanks
+단골손님이 {item:을} 찾아.,Un habitué recherche ceci : {item!}.,npc_lines.csv:request
+단골손님이 웃으며 갔어.,Mon habitué est parti avec le sourire.,npc_lines.csv:thanks
+화덕 옆 선반에 {item:이} 필요해.,"Pour l'étagère près de la forge, il me faut ceci : {item!}.",npc_lines.csv:request
+대장간이 말끔해졌어!,La forge est impeccable !,npc_lines.csv:thanks
+곡괭이 자루 만들 {item:을} 구하고 있어.,"Pour fabriquer un manche de pioche, je cherche ceci : {item!}.",npc_lines.csv:request
+튼튼한 곡괭이가 됐어.,Voilà une pioche bien solide !,npc_lines.csv:thanks
+동굴 지도에 {item:을} 표시하고 싶어.,J'aimerais indiquer ceci sur mon plan de la grotte : {item!}.,npc_lines.csv:request
+이제 길을 잃지 않겠어.,"Maintenant, je ne me perdrai plus.",npc_lines.csv:thanks
+동굴 깊은 곳에 {item:을} 두고 올래.,Je veux déposer ceci tout au fond de la grotte : {item!}.,npc_lines.csv:request
+내일은 더 깊이 가 볼 거야!,"Demain, j'irai encore plus loin !",npc_lines.csv:thanks
+아침 젖 짜기 전에 {item:이} 필요해.,"Avant la traite du matin, il me faut ceci : {item!}.",npc_lines.csv:request
+소들이 기분 좋대!,Les vaches sont contentes !,npc_lines.csv:thanks
+목장 일꾼들한테 {item:을} 돌리고 싶어.,J'aimerais régaler les ouvriers du ranch avec ceci : {item!}.,npc_lines.csv:request
+다들 몸이 녹았대!,Tout le monde est bien réchauffé !,npc_lines.csv:thanks
+새 치즈에 {item:을} 곁들이고 싶어요.,J'aimerais accompagner mon nouveau fromage de ceci : {item!}.,npc_lines.csv:request
+치즈 맛이 깊어졌어요.,Le fromage a encore plus de goût.,npc_lines.csv:thanks
+공방 선반에 {item:이} 비었어요.,Il manque ceci sur l'étagère de l'atelier : {item!}.,npc_lines.csv:request
+선반이 꽉 찼어요!,L'étagère est pleine !,npc_lines.csv:thanks
+신메뉴에 {item:을} 올려 볼래.,Je vais essayer ceci sur la nouvelle carte : {item!}.,npc_lines.csv:request
+손님들이 줄을 섰어!,Les clients font la queue !,npc_lines.csv:thanks
+가게 창가에 {item:을} 내놓고 싶어.,J'aimerais placer ceci dans la vitrine : {item!}.,npc_lines.csv:request
+지나가던 손님이 들어왔어!,Un passant est entré !,npc_lines.csv:thanks
+고맙네. 목장이 따뜻해졌구먼.,Merci. Le ranch est plus chaleureux.,npc_lines.csv:thanks
+축제 손님맞이에 {item:이} 필요하다네.,"Pour accueillir les invités du festival, il nous faut ceci : {item!}.",npc_lines.csv:request
+손님들이 칭찬하더군.,Les invités étaient ravis.,npc_lines.csv:thanks
+눈 치우다 지쳤어. {item} 있어?,Déblayer la neige m'a épuisé. Tu aurais ceci : {item!} ?,npc_lines.csv:request
+힘이 불끈 났어!,J'ai retrouvé toute ma force !,npc_lines.csv:thanks
+눈길 걷는 손님들한테 {item:을} 주고 싶어.,J'aimerais offrir ceci aux voyageurs du chemin enneigé : {item!}.,npc_lines.csv:request
+가판에 {item:이} 다 팔렸어.,L'étal n'a plus ceci : {item!}.,npc_lines.csv:request
+또 금방 팔리겠어!,Ça va repartir en un clin d'œil !,npc_lines.csv:thanks
+울타리 문에 {item:을} 달아 둘 거야.,Je vais accrocher ceci au portail de la clôture : {item!}.,npc_lines.csv:request
+밤길도 환해졌어.,"Même la nuit, le chemin est éclairé.",npc_lines.csv:thanks
+창고 선반에 {item:이} 비었어.,Il manque ceci sur l'étagère de la remise : {item!}.,npc_lines.csv:request
+이제 쓸 만해졌어!,C'est comme neuf !,npc_lines.csv:thanks
+목초지 친구들한테 {item:을} 주고 싶어.,J'aimerais offrir ceci à mes amis de la prairie : {item!}.,npc_lines.csv:request
+다들 좋아해!,Tout le monde adore !,npc_lines.csv:thanks
+눈 속 풀밭에 {item:을} 두고 올래.,J'aimerais laisser ceci dans la prairie enneigée : {item!}.,npc_lines.csv:request
+봄이 빨리 오겠어!,Le printemps sera bientôt là !,npc_lines.csv:thanks
+카카오 따러 가기 전에 {item:이} 필요해.,"Avant de récolter le cacao, il me faut ceci : {item!}.",npc_lines.csv:request
+오늘도 열매가 주렁주렁!,Il y a tant de fruits aujourd'hui encore !,npc_lines.csv:thanks
+농장 친구들한테 {item:을} 돌리고 싶어.,J'aimerais régaler mes amis de la ferme avec ceci : {item!}.,npc_lines.csv:request
+다들 신났어!,Tout le monde est ravi !,npc_lines.csv:thanks
+새 초콜릿에 {item:을} 넣어 보고 싶어요.,Je voudrais essayer ceci dans mon nouveau chocolat : {item!}.,npc_lines.csv:request
+맛이 한층 깊어졌어요.,Le goût est encore plus intense.,npc_lines.csv:thanks
+공방 진열대에 {item:이} 비었어요.,Il manque ceci à la vitrine de la chocolaterie : {item!}.,npc_lines.csv:request
+진열대가 반짝반짝해요!,La vitrine scintille !,npc_lines.csv:thanks
+카페 신메뉴에 {item:을} 쓰고 싶어.,J'aimerais utiliser ceci sur la nouvelle carte du café : {item!}.,npc_lines.csv:request
+창가 자리에 {item:을} 놓아 두려고.,Je voudrais placer ceci près du siège à la fenêtre : {item!}.,npc_lines.csv:request
+분위기가 딱 좋아!,L'ambiance est parfaite !,npc_lines.csv:thanks
+고맙네. 숲이 달콤해졌구먼.,Merci. La forêt s'est adoucie.,npc_lines.csv:thanks
+오솔길 표지판에 {item:을} 달고 싶어.,J'aimerais accrocher ceci au panneau du sentier : {item!}.,npc_lines.csv:request
+도토리 모으다 배고파. {item} 있어?,Ramasser les glands m'a donné faim. Tu aurais ceci : {item!} ?,npc_lines.csv:request
+든든해!,Me voilà rassasié !,npc_lines.csv:thanks
+콩 볶다 목이 말라. {item} 있어?,La torréfaction m'a donné soif. Tu aurais ceci : {item!} ?,npc_lines.csv:request
+살 것 같아!,"Ah, ça fait du bien !",npc_lines.csv:thanks
+볶은 콩 옆에 {item:을} 두면 좋을 것 같아.,Je pense que ceci irait bien avec les fèves torréfiées : {item!}.,npc_lines.csv:request
+향이 더 좋아졌어.,Ça sent encore meilleur.,npc_lines.csv:thanks
+나무 위 집에 {item:을} 올려 두고 싶어.,J'aimerais déposer ceci dans la cabane : {item!}.,npc_lines.csv:request
+이웃들한테 {item:을} 나눠 주고 싶어.,J'aimerais partager ceci avec les voisins : {item!}.,npc_lines.csv:request
+다들 고마워했어!,Tout le monde était reconnaissant !,npc_lines.csv:thanks
+벌통 돌보기 전에 {item:이} 필요해.,"Avant de m'occuper des ruches, il me faut ceci : {item!}.",npc_lines.csv:request
+오늘도 벌들이 부지런해!,Les abeilles travaillent dur aujourd'hui !,npc_lines.csv:thanks
+양봉 친구들한테 {item:을} 돌리고 싶어.,J'aimerais régaler mes amis apiculteurs avec ceci : {item!}.,npc_lines.csv:request
+다들 좋아했어!,Tout le monde a adoré !,npc_lines.csv:thanks
+새 과자에 {item:을} 넣어 보고 싶어요.,J'aimerais essayer ceci dans mes nouveaux biscuits : {item!}.,npc_lines.csv:request
+바삭달콤해졌어요.,C'est bien croustillant et sucré.,npc_lines.csv:thanks
+과자 진열대에 {item:이} 비었어요.,Il manque ceci sur la vitrine des biscuits : {item!}.,npc_lines.csv:request
+진열대가 꽉 찼어요!,La vitrine est pleine !,npc_lines.csv:thanks
+찻집 신메뉴에 {item:을} 쓰고 싶어.,J'aimerais utiliser ceci sur la nouvelle carte du salon de thé : {item!}.,npc_lines.csv:request
+손님들이 한 잔 더 시켰어!,Mes clients ont commandé une autre tasse !,npc_lines.csv:thanks
+향기가 은은해!,Quel délicat parfum !,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하마.,"En tant que chef de village, puis-je te demander ceci : {item!} ?",npc_lines.csv:request
+고맙구나. 마을이 더 달콤해졌어.,Merci. Le village s'est adouci.,npc_lines.csv:thanks
+꽃 축제 손님맞이에 {item:이} 필요하단다.,"Pour accueillir les invités de la fête des fleurs, il me faut ceci : {item!}.",npc_lines.csv:request
+손님들이 칭찬하더구나.,Nos invités étaient ravis.,npc_lines.csv:thanks
+다리 난간에 {item:을} 걸고 싶어.,J'aimerais suspendre ceci à la rambarde du pont : {item!}.,npc_lines.csv:request
+다리가 화사해졌어!,Le pont a pris de belles couleurs !,npc_lines.csv:thanks
+다리 건너는 친구들한테 {item:을} 주고 싶어.,J'aimerais offrir ceci aux amis qui franchissent le pont : {item!}.,npc_lines.csv:request
+벌집 손질하다 지쳤어. {item} 있어?,M'occuper des ruches m'a épuisé. Tu aurais ceci : {item!} ?,npc_lines.csv:request
+힘이 난다!,Je me sens en forme !,npc_lines.csv:thanks
+양봉장 선반에 {item:을} 두면 좋겠어.,Je pense que ceci irait bien sur l'étagère du rucher : {item!}.,npc_lines.csv:request
+선반이 반짝반짝해.,L'étagère scintille.,npc_lines.csv:thanks
+오두막 창가에 {item:을} 두고 싶어.,J'aimerais placer ceci près de la fenêtre de la maisonnette : {item!}.,npc_lines.csv:request
+오두막이 아늑해졌어!,La maisonnette est si douillette maintenant !,npc_lines.csv:thanks
+눈 치우기 전에 {item:이} 필요해.,"Avant de déblayer la neige, il me faut ceci : {item!}.",npc_lines.csv:request
+눈 마당이 반짝반짝해!,La cour enneigée scintille !,npc_lines.csv:thanks
+눈싸움 친구들한테 {item:을} 돌리고 싶어.,J'aimerais régaler mes amis après la bataille de boules de neige avec ceci : {item!}.,npc_lines.csv:request
+새 코코아에 {item:을} 넣어 보고 싶어요.,J'aimerais essayer ceci dans mon nouveau cacao : {item!}.,npc_lines.csv:request
+따끈달콤해졌어요.,C'est bien chaud et sucré.,npc_lines.csv:thanks
+카페 진열대에 {item:이} 비었어요.,Il manque ceci dans la vitrine du café : {item!}.,npc_lines.csv:request
+벽난로 옆에 {item:을} 두고 싶어.,J'aimerais placer ceci près de la cheminée : {item!}.,npc_lines.csv:request
+산장이 더 아늑해졌어!,Le chalet est encore plus douillet !,npc_lines.csv:thanks
+산장 손님들 몫으로 {item:이} 필요해.,"Pour les invités du chalet, il me faut ceci : {item!}.",npc_lines.csv:request
+손님들이 몸을 녹였어.,Les invités se sont bien réchauffés.,npc_lines.csv:thanks
+고맙구나. 마을이 더 반짝이는구나.,Merci. Le village brille encore plus fort.,npc_lines.csv:thanks
+눈꽃 축제 손님맞이에 {item:이} 필요하단다.,"Pour accueillir les invités de la fête des neiges, il me faut ceci : {item!}.",npc_lines.csv:request
+얼음 다리가 미끄러워. {item:을} 깔아 두고 싶어.,Le pont de glace est glissant. J'aimerais y poser ceci : {item!}.,npc_lines.csv:request
+이제 안 미끄러워!,On ne glisse plus !,npc_lines.csv:thanks
+썰매 자리에 {item:을} 깔고 싶어.,J'aimerais poser ceci sur le siège de la luge : {item!}.,npc_lines.csv:request
+엉덩이가 따뜻해!,J'ai les fesses bien au chaud !,npc_lines.csv:thanks
+공방 선반에 {item:을} 두면 좋겠어.,Je pense que ceci ferait joli sur l'étagère de l'atelier : {item!}.,npc_lines.csv:request
+보리,Orge,npcs.csv:name
+갈매 선장,Capitaine Goéland,npcs.csv:name
+톱니,Pignon,npcs.csv:name
+느림보 이장,Maire Tout-Doux,npcs.csv:name
+사과 할멈,Mamie Pomme,npcs.csv:name
+바늘,Aiguille,npcs.csv:name
+쪽지,P'tit Courrier,npcs.csv:name
+언덕 촌장,Chef des collines,npcs.csv:name
+나비,Papillon,npcs.csv:name
+소금이,Salin,npcs.csv:name
+꽃분이,Florine,npcs.csv:name
+뚝딱,Bricolo,npcs.csv:name
+파도,Vague,npcs.csv:name
+졸졸,Ruisseau,npcs.csv:name
+달콩,Petite Fève,npcs.csv:name
+대롱,Roseau,npcs.csv:name
+허수,Paille,npcs.csv:name
+씨앗이,Pépin,npcs.csv:name
+꽃잎,Pétale,npcs.csv:name
+나팔,Clairon,npcs.csv:name
+들국 시장,Maire Aster,npcs.csv:name
+몽실,Duvet,npcs.csv:name
+콩콩,P'tit Pois,npcs.csv:name
+꿀단지,Pot de miel,npcs.csv:name
+바람,Brise,npcs.csv:name
+다향,Théa,npcs.csv:name
+차돌,Caillou,npcs.csv:name
+방울,Grelot,npcs.csv:name
+안개 촌장,Chef des brumes,npcs.csv:name
+솔솔,Pinou,npcs.csv:name
+찰랑,Clapotis,npcs.csv:name
+콕콕,Picoti,npcs.csv:name
+단비,Bruine,npcs.csv:name
+반짝,Étincelle,npcs.csv:name
+등대지기,Gardien du phare,npcs.csv:name
+항구장,Maître du port,npcs.csv:name
+몽돌,Galet,npcs.csv:name
+갈매,Mouette,npcs.csv:name
+소금,Sel,npcs.csv:name
+노을,Crépuscule,npcs.csv:name
+곡괭이,Pioche,npcs.csv:name
+반지,Boucle,npcs.csv:name
+광산 촌장,Chef de la mine,npcs.csv:name
+자갈,Gravier,npcs.csv:name
+수정,Cristal,npcs.csv:name
+굴뚝,Cheminée,npcs.csv:name
+별빛,Étoile,npcs.csv:name
+치즈,Cheddar,npcs.csv:name
+눈꽃,Flocon,npcs.csv:name
+목장 촌장,Chef du ranch,npcs.csv:name
+털실,Pelote,npcs.csv:name
+크림,Crème,npcs.csv:name
+말뚝,Piquet,npcs.csv:name
+솜털,Doudou,npcs.csv:name
+카카오,Cacao,npcs.csv:name
+쇼콜라,Chocolat,npcs.csv:name
+마시멜로,Guimauve,npcs.csv:name
+숲 촌장,Chef de la forêt,npcs.csv:name
+도토리,Gland,npcs.csv:name
+살구,Abricot,npcs.csv:name
+볶음,Grillé,npcs.csv:name
+방울꽃,Campanule,npcs.csv:name
+윙윙,Bzz-Bzz,npcs.csv:name
+버터컵,Bouton-d'or,npcs.csv:name
+라벤더,Lavande,npcs.csv:name
+여왕님,Sa Majesté,npcs.csv:name
+민들레,Pissenlit,npcs.csv:name
+호박꽃,Fleur de courge,npcs.csv:name
+밀랍,Cire d'abeille,npcs.csv:name
+클로버,Trèfle,npcs.csv:name
+눈꽃이,Perce-neige,npcs.csv:name
+코코,Coco,npcs.csv:name
+장작,Bûche,npcs.csv:name
+오로라,Aurore,npcs.csv:name
+고드름,Glaçon,npcs.csv:name
+군밤,Châtaigne,npcs.csv:name
+썰매,Luge,npcs.csv:name
+목도리,Écharpe,npcs.csv:name
+밀가루가 하나도 없어. 조금만 만들어 줄 수 있니?,Il ne me reste plus de farine. Tu peux m'en préparer un peu ?,order_dialogues.csv:request
+고마워! 다시 오븐에 불을 붙일 수 있겠어.,Merci ! Je peux rallumer le four.,order_dialogues.csv:thanks
+반죽이 있으면 아침 빵을 구울 수 있을 텐데…,"Avec de la pâte, je pourrais cuire le pain du matin…",order_dialogues.csv:request
+빵 냄새가 나니까 다들 나오기 시작했어!,Tout le monde sort en suivant l'odeur du pain !,order_dialogues.csv:thanks
+선원들이 굶고 있어. 식빵 한 덩이면 돼.,Mon équipage a faim. Un seul pain de mie suffira.,order_dialogues.csv:request
+배를 고칠 힘이 나는군. 목수한테 공구 상자도 빌려 두지.,On a des forces pour réparer le bateau. Je vais t'emprunter la boîte à outils du menuisier.,order_dialogues.csv:thanks
+"판자랑 반죽? 반죽은 새참이야, 헤헤.","Des planches et de la pâte ? La pâte, c'est mon goûter, héhé !",order_dialogues.csv:request
+부서진 부두를 다시 이을 수 있어!,On va pouvoir remettre le quai en état !,order_dialogues.csv:thanks
+바람에 과수원이 엉망이야. 기운 내게 빵 반죽 좀 나눠 주련?,Le vent a saccagé le verger. Un peu de pâte à pain pour nous redonner des forces ?,order_dialogues.csv:request
+"아이고, 살 것 같다. 사과 할멈 집부터 고쳐 주면 사과를 따 줄게.","Ah, ça fait du bien ! Répare ma maison d'abord, et je te cueillerai des pommes.",order_dialogues.csv:thanks
+쓰러진 사과 상자를 고칠 판자가 필요해.,Il me faut une planche pour réparer la caisse de pommes renversée.,order_dialogues.csv:request
+실타래 집 바늘이가 너를 찾더라.,"Aiguille, à l'atelier de couture, te cherchait.",order_dialogues.csv:thanks
+천 조각이랑 잼이 필요해. 잼은 내 간식이야.,"Il me faut du tissu et de la confiture. La confiture, c'est mon goûter.",order_dialogues.csv:request
+찢어진 천막을 기울 수 있겠어!,Je vais enfin réparer la toile déchirée !,order_dialogues.csv:thanks
+쿠션이랑 사과 파이로 잔치를 열고 싶네.,Je voudrais organiser un festin avec un coussin et une tarte aux pommes.,order_dialogues.csv:request
+과수원이 살아났어! …그런데 강 건너 소식이 끊겼다네.,Le verger revit ! …Mais plus aucune nouvelle de l'autre rive.,order_dialogues.csv:thanks
+씨앗 가게 간판이 떨어졌어. 리본으로 묶어 두면 좋겠는데…,L'enseigne de la graineterie est tombée. Un ruban permettrait de l'accrocher…,order_dialogues.csv:request
+예쁘게 매달렸다! 이제 손님이 찾아오겠지?,"Elle est bien accrochée ! Les clients vont venir, pas vrai ?",order_dialogues.csv:thanks
+씨앗이 싹을 안 틔워. 새싹 두 개만 보여 주면 다들 믿을 거야.,Les graines ne germent pas. Montre deux pousses à tout le monde pour leur redonner espoir.,order_dialogues.csv:request
+"봐, 골짜기에도 아직 꽃이 필 수 있어!",Tu vois ? Les fleurs peuvent encore pousser dans la vallée !,order_dialogues.csv:thanks
+꽃잎 공방을 다시 열 거예요. 들꽃이랑 리본이 필요해요.,Je veux rouvrir l'atelier de pétales. Il me faut une fleur sauvage et un ruban.,order_dialogues.csv:request
+공방에 향기가 돌아왔어요. 축제도 열 수 있겠어요!,L'atelier sent bon à nouveau. On pourra même organiser la fête !,order_dialogues.csv:thanks
+축제 날 시장 집 앞에 꽃바구니를 걸고 싶소. 쿠션도 하나.,"Le jour du festival, j'aimerais suspendre un panier fleuri devant la mairie. Et un coussin, s'il te plaît.",order_dialogues.csv:request
+골짜기가 다시 꽃으로 가득하구먼. 고맙소!,La vallée est de nouveau pleine de fleurs. Merci !,order_dialogues.csv:thanks
+"찻집을 다시 열고 싶은데, 차에 곁들일 사과 주스부터 있어야 해.","J'aimerais rouvrir le salon de thé, mais d'abord il me faut du jus de pomme pour accompagner le thé.",order_dialogues.csv:request
+상큼해! 찻잎이 없으면 꽃잎으로 차를 우려 볼까?,Quel délice ! Et si on infusait des pétales à la place des feuilles de thé ?,order_dialogues.csv:thanks
+안개 때문에 찻잎이 다 시들었대. 대신 들꽃 두 송이로 꽃차를 우려 볼래?,La brume a fait faner les feuilles de thé. Et si on faisait une infusion avec deux fleurs sauvages ?,order_dialogues.csv:request
+이 향이야! 꽃차 냄새에 마을 사람들이 모여들 거야.,C'est bien ce parfum ! L'odeur de l'infusion va rassembler les villageois.,order_dialogues.csv:thanks
+가마를 다시 데웠어요. 꽃다발 무늬 첫 그릇에 사과 잼을 담아 보고 싶어요.,Le four chauffe à nouveau. J'aimerais remplir mon premier bol décoré d'un bouquet avec de la confiture de pommes.,order_dialogues.csv:request
+그릇에 꽃이 피었어요. 찻집에 놓으면 딱이겠어요!,Des fleurs ont éclos sur le bol. Il sera parfait au salon de thé !,order_dialogues.csv:thanks
+안개가 걷히는 날 다과회를 열 거라네. 찻집 마당을 꾸밀 화분 정원을 부탁하네.,"Quand la brume se lèvera, nous organiserons un goûter. Apporte un jardin en pots pour décorer la cour du salon de thé.",order_dialogues.csv:request
+안개가 걷혔어. 마당 가득 꽃차 향기로구먼!,La brume s'est levée. Toute la cour fleure bon le thé fleuri !,order_dialogues.csv:thanks
+유리 공방 불을 지피는 동안 몸 좀 녹이게 새싹차 한 잔만 줄래?,Je rallume le feu de l'atelier de verre. Une tasse d'infusion de pousse pour me réchauffer ?,order_dialogues.csv:request
+따뜻하다! 이제 모래를 녹여 볼까.,"Ça fait du bien ! Et maintenant, faisons fondre du sable.",order_dialogues.csv:thanks
+모래로 유리 구슬을 만들어 볼래? 두 개만 있으면 감을 잡을 수 있어.,Tu veux fabriquer des billes de verre à partir de sable ? Deux suffiront pour apprendre.,order_dialogues.csv:request
+반짝반짝! 공방이 살아났어.,Ça scintille ! L'atelier revit !,order_dialogues.csv:thanks
+등대 창이 깨졌소. 유리병 하나랑 창가에 둘 새싹 하나면 밤새 지킬 수 있겠소.,La fenêtre du phare est cassée. Une bouteille en verre et une pousse sur le rebord m'aideront à veiller toute la nuit.,order_dialogues.csv:request
+고맙소. 오늘 밤엔 바다가 덜 무섭겠구려.,Merci. La mer sera moins effrayante ce soir.,order_dialogues.csv:thanks
+"등대에 다시 불을 켜면 섬 밖의 배들이 돌아올 거야. 유리 등불, 새싹 화분, 유리 구슬을 부탁해!","Si on rallume le phare, les bateaux reviendront. Il me faut une lanterne en verre, une pousse et une bille de verre !",order_dialogues.csv:request
+"등대가 켜졌어! 돛이 보여. …어, 창틀에 할머니 편지가 끼워져 있네?","Le phare est allumé ! Je vois des voiles. …Tiens, c'est la lettre de Mamie coincée dans la fenêtre ?",order_dialogues.csv:thanks
+배가 다시 들어오니 광산도 열어야지. 갱도 등에 끼울 유리 구슬부터 하나 부탁해.,"Les bateaux sont de retour, rouvrons aussi la mine. D'abord, il me faut une bille de verre pour la lanterne du tunnel.",order_dialogues.csv:request
+"좋아, 이걸로 갱도 입구를 밝힐 수 있겠어.","Parfait, on pourra éclairer l'entrée de la mine.",order_dialogues.csv:thanks
+갱도 받침목이 다 썩었어. 새 판자 두 장만 있으면 안으로 들어갈 수 있어.,Les étais de la mine sont pourris. Deux planches neuves suffiront pour entrer.,order_dialogues.csv:request
+튼튼하다! 광산이 아직 살아 있었어.,C'est solide ! La mine était encore en état.,order_dialogues.csv:thanks
+공방 문을 다시 열 거예요. 작업대에 올려 둘 등잔 하나면 돼요.,Je vais rouvrir l'atelier. Il me suffit d'une lampe à huile à poser sur l'établi.,order_dialogues.csv:request
+불빛이 환해요. 손님들이 줄을 서겠어요!,Quelle belle lumière ! Les clients vont faire la queue !,order_dialogues.csv:thanks
+항구에 온 배들에 섬의 광산을 보여 줄 걸세. 갱도 맨 안쪽에 걸 유리 등불을 부탁하네.,Je vais montrer la mine de l'île aux équipages du port. Apporte une lanterne en verre à suspendre au fond du tunnel.,order_dialogues.csv:request
+수정 벽이 등불에 반짝이는구먼. 섬 소문이 바다 건너까지 퍼지겠어!,Les parois de cristal scintillent sous la lanterne. Les nouvelles de notre île traverseront la mer !,order_dialogues.csv:thanks
+광산 소식 듣고 왔어? 갓 짠 우유를 담을 유리병 하나만 부탁해.,Tu as entendu parler de la mine ? Il me faut une bouteille en verre pour ce lait frais.,order_dialogues.csv:request
+반짝반짝! 이제 우유를 담을 수 있겠어.,Ça scintille ! Je peux enfin mettre le lait en bouteille.,order_dialogues.csv:thanks
+눈 때문에 일꾼들이 아침을 굶었어! 우유빵 구울 반죽 두 덩이만 있으면 돼.,"À cause de la neige, les ouvriers ont sauté le petit déjeuner ! Deux portions de pâte suffiront pour du pain au lait.",order_dialogues.csv:request
+폭신폭신! 다들 힘내서 일하러 갔어.,Quel pain moelleux ! Tout le monde est reparti travailler plein d'énergie.,order_dialogues.csv:thanks
+치즈 공방 진열대를 새로 꾸밀 거예요. 치즈에 곁들일 크림빵이랑 유리병 하나면 돼요.,Je refais l'étal de la fromagerie. Une brioche à la crème et une bouteille en verre suffiront pour accompagner le fromage.,order_dialogues.csv:request
+치즈랑 크림빵이 찰떡이에요. 손님들이 좋아하겠어요!,Fromage et brioche à la crème vont si bien ensemble. Les clients vont adorer !,order_dialogues.csv:thanks
+눈꽃 축제에 손님이 온다네. 목장 우유로 만든 케이크를 부탁하네.,Les invités arrivent pour le festival des neiges. Apporte un gâteau fait avec le lait de notre ranch.,order_dialogues.csv:request
+눈처럼 하얀 케이크구먼. 축제 준비 끝일세!,Un gâteau aussi blanc que la neige. Tout est prêt pour la fête !,order_dialogues.csv:thanks
+목장에서 오는 길이지? 숲 아이들이 목이 마르대. 사과 주스 하나만 부탁해.,"Tu viens du ranch ? Les enfants de la forêt ont soif. Un jus de pomme, s'il te plaît.",order_dialogues.csv:request
+꿀꺽꿀꺽! 아이들이 좋아하겠어.,Glouglou ! Les enfants vont adorer.,order_dialogues.csv:thanks
+카카오 나무에 열매가 열렸어! 카카오 콩 두 개만 모아 보면 올해 맛을 알 수 있어.,Les cacaoyers portent des fruits ! Deux fèves de cacao suffiront pour goûter la récolte.,order_dialogues.csv:request
+향긋해! 올해 카카오는 최고야.,Quel parfum ! Le cacao de cette année est excellent.,order_dialogues.csv:thanks
+사과 주스에 카카오 콩을 겹치면 사과 핫초코가 된대요! 사과 핫초코 하나랑 카카오 콩 하나 부탁해요.,"Il paraît que le jus de pomme fusionné avec des fèves de cacao donne un chocolat chaud à la pomme ! Un de chaque, s'il te plaît.",order_dialogues.csv:request
+새콤달콤 따끈! 이게 바로 숲의 겨울 맛이에요.,"Acidulé, sucré et chaud ! C'est le goût de l'hiver en forêt.",order_dialogues.csv:thanks
+숲 축제에 초콜릿 상자와 초코 사과 파이를 내놓고 싶다네. 사과 잼에 코코아 가루를 겹쳐 파이를 만들어 주게.,J'aimerais une boîte de chocolats et une tarte pomme-chocolat pour le festival de la forêt. Fusionne la confiture de pommes avec le cacao en poudre pour faire la tarte.,order_dialogues.csv:request
+달콤한 냄새가 숲 끝까지 퍼지는구먼. 다음 마을 길도 열어 두겠네!,Le parfum sucré se répand jusque dans la lisière. J'ouvrirai la route vers le prochain village !,order_dialogues.csv:thanks
+달콤 숲에서 카카오가 왔다며? 벌들이 궁금해해. 코코아 가루 하나만 보여 줄래?,"Du cacao vient de la forêt sucrée, paraît-il ? Les abeilles sont curieuses. Tu nous montres du cacao en poudre ?",order_dialogues.csv:request
+벌들이 신나서 윙윙거려!,Les abeilles bourdonnent de joie !,order_dialogues.csv:thanks
+꽃이 활짝 피어서 벌들이 잔치를 연대! 초콜릿 조각이랑 들꽃 하나로 벌통 문을 꾸며 줘.,"Les fleurs sont épanouies, et les abeilles organisent une fête ! Décore l'entrée de la ruche avec un morceau de chocolat et une fleur sauvage.",order_dialogues.csv:request
+벌들이 신나서 윙윙거려! 올해 꿀은 최고일 거야.,Les abeilles bourdonnent de joie ! Le miel de cette année sera excellent.,order_dialogues.csv:thanks
+들꽃에 카카오 콩을 겹치면 꽃잎 초코볼이 된대요! 하나랑 코코아 가루 하나 더 부탁해요.,"Il paraît qu'une fleur sauvage fusionnée avec des fèves de cacao donne une truffe aux pétales ! Une de celles-ci et du cacao en poudre, s'il te plaît.",order_dialogues.csv:request
+한 입에 쏙! 아이들 간식으로 딱이에요.,Tout avalé en une bouchée ! C'est parfait pour le goûter des enfants.,order_dialogues.csv:thanks
+꽃 축제에 초콜릿 상자와 새싹 브라우니를 올리고 싶구나. 새싹에 코코아 가루를 겹쳐 구워 주렴.,Je voudrais une boîte de chocolats et un brownie aux pousses pour la fête des fleurs. Fusionne une pousse et du cacao en poudre.,order_dialogues.csv:request
+온 마을에 달콤한 향이 가득하구나. 다음 마을 길도 열어 두마!,Tout le village fleure bon ! J'ouvrirai le chemin vers le prochain village.,order_dialogues.csv:thanks
+꿀벌 마을에서 카카오가 왔다며? 추운 날엔 코코아가 최고야. 카카오 콩 하나만 줄래?,Il paraît que du cacao vient du village des abeilles ? Rien de meilleur quand il fait froid ! Tu me donnes des fèves de cacao ?,order_dialogues.csv:request
+몸이 사르르 녹는다!,Je fonds tellement ça me réchauffe !,order_dialogues.csv:thanks
+밤새 눈이 소복이 쌓였어! 눈싸움하고 쉴 자리에 쿠션 세 개만 놓아 줘.,Il a tant neigé cette nuit ! Pose trois coussins pour qu'on puisse se reposer après la bataille de boules de neige.,order_dialogues.csv:request
+폭신폭신! 하나도 안 추워.,C'est tout moelleux ! Je n'ai plus du tout froid.,order_dialogues.csv:thanks
+천 조각에 카카오 콩을 담으면 카카오 선물 주머니가 된대요! 하나랑 천 조각 하나 더 부탁해요.,"Il paraît qu'on obtient un sachet cadeau de cacao en fusionnant du tissu et des fèves de cacao ! Un sachet et un morceau de tissu de plus, s'il te plaît.",order_dialogues.csv:request
+"겨울 선물이라니, 이 마을다워요.","Un cadeau d'hiver, tout à fait dans l'esprit du village.",order_dialogues.csv:thanks
+오로라가 뜨는 밤이란다. 전망대 창에 걸 커튼과 다 같이 나눌 리본 코코아 선물을 준비하고 싶구나. 코코아 가루에 리본을 겹쳐 주렴.,C'est une nuit d'aurores. Je voudrais des rideaux pour la fenêtre du belvédère et un cadeau cacao à ruban à partager. Fusionne du cacao en poudre avec un ruban.,order_dialogues.csv:request
+오로라 너머 바다 건너 섬들이 보이는구나. 할머니 편지 속 바람탑이 저기 있단다!,"Au-delà de l'aurore, j'aperçois les îles de l'autre côté de la mer. La tour du vent de la lettre de Mamie est là-bas !",order_dialogues.csv:thanks
+작은 밀 자루,Petit sac de blé,temp_generators.csv:name
+나뭇가지 묶음,Botte de brindilles,temp_generators.csv:name
+사과 상자,Caisse de pommes,temp_generators.csv:name
+작은 실패,Petite bobine,temp_generators.csv:name
+작은 씨앗 봉투,Petit sachet de graines,temp_generators.csv:name
+작은 레이스 묶음,Petit paquet de dentelle,temp_generators.csv:name
+작은 꽃씨 주머니,Petit sachet de graines de fleurs,temp_generators.csv:name
+작은 잼 병,Petit pot de confiture,temp_generators.csv:name
+작은 모래 양동이,Petit seau de sable,temp_generators.csv:name
+작은 꽃차 봉지,Petit sachet de thé fleuri,temp_generators.csv:name
+작은 빵 바구니,Petit panier de pain,temp_generators.csv:name
+작은 유리 상자,Petite boîte en verre,temp_generators.csv:name
+작은 카카오 주머니,Petit sachet de cacao,temp_generators.csv:name
+숲 사과 상자,Caisse de pommes sauvages,temp_generators.csv:name
+작은 코코아 통,Petite boîte de cacao,temp_generators.csv:name
+작은 카카오 자루,Petit sac de cacao,temp_generators.csv:name
+작은 털실 뭉치,Petite pelote de laine,temp_generators.csv:name
+작은 코코아 단지,Petit pot de cacao,temp_generators.csv:name
+바닷가 빵집 마을,Village de la boulangerie du littoral,villages.csv:name
+과수원 언덕 마을,Village de la colline aux vergers,villages.csv:name
+들꽃 골짜기 마을,Village de la vallée fleurie,villages.csv:name
+안개 찻잎 마을,Village du thé dans la brume,villages.csv:name
+등대 언덕 마을,Village de la colline du phare,villages.csv:name
+반짝 광산 마을,Village de la mine scintillante,villages.csv:name
+눈송이 목장 마을,Village du ranch des flocons,villages.csv:name
+달콤 숲 마을,Village de la forêt sucrée,villages.csv:name
+윙윙 꿀벌 마을,Village des abeilles,villages.csv:name
+소복 눈꽃 마을,Village des neiges fleuries,villages.csv:name
+지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요,Pas de publicité disponible. Réessaie un peu plus tard.,AdPopupController.cs
+광고 보기,Voir une pub,AdPopupController.cs
+에너지가 가득 찼어요,Énergie au maximum,AdPopupController.cs
+다음 에너지까지,Prochaine énergie dans,AdPopupController.cs
+오늘 남은 광고 {0}/{1},Pubs restantes aujourd'hui : {0}/{1},AdPopupController.cs
+· 충전 값은 내일 다시 싸져요,· Le prix de la recharge baisse demain,AdPopupController.cs
+광고를 끝까지 보면,Regarde la pub jusqu'au bout pour obtenir,AdPopupController.cs
+광고 없이 바로,"Directement, sans pub",AdPopupController.cs
+오늘 남은 횟수 {0}/{1},Restant aujourd'hui : {0}/{1},AdPopupController.cs
+{0}로 바로 채우기,Recharger pour {0},AdPopupController.cs
+광고를 끝까지 보면\n에너지 +{0},Regarde la pub jusqu'au bout\nÉnergie +{0},AdPopupController.cs
+광고를 끝까지 보면\n생산기가 바로 가득 차요\n(충전까지 {0}),Regarde la pub jusqu'au bout\npour recharger le générateur\n(prêt dans {0}),AdPopupController.cs
+생산기가 이미 충전됐어요,Déjà rechargé,AdPopupController.cs
+광고를 끝까지 보면\n마을 완료 보상 {0}배,Regarde la pub jusqu'au bout\npour {0}× les récompenses du village,AdPopupController.cs
+에너지가 없어요,Plus d'énergie,AdPopupController.cs
+기다리기,Attendre,AdPopupController.cs
+골드로 충전,Recharger avec de l'or,AdPopupController.cs
+다이아로 충전,Recharger avec des diamants,AdPopupController.cs
+닫기,Fermer,AdPopupController.cs
+다이아로 바로 채우기,Recharger avec des diamants,AdPopupController.cs
+[CatMergeTown 에셋],,AddressableAssetStore.cs
+'{0}' 불러오기 시작 실패: {1},,AddressableAssetStore.cs
+'{0}' 위치 조회 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 불러오기 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 동기 불러오기를 끝내지 못했다,,AddressablesAssetLoader.cs
+설정,Paramètres,SettingsScreenView.cs
+소리: 켜짐,Son : activé,SettingsScreenView.cs
+소리: 꺼짐,Son : désactivé,SettingsScreenView.cs
+로그인 안 함 (게스트),Non connecté (invité),SettingsScreenView.cs
+로그인 중…,Connexion…,SettingsScreenView.cs
+{0} 계정으로 로그인됨,Connecté avec {0},SettingsScreenView.cs
+테스트,Test,SettingsScreenView.cs
+구글,Google,SettingsScreenView.cs
+{0} 로그인,Se connecter avec {0},SettingsScreenView.cs
+로그아웃,Se déconnecter,SettingsScreenView.cs
+로그인했어요.,Tu es connecté.,SettingsScreenView.cs
+자동으로 로그인했어요.,Connexion automatique réussie.,SettingsScreenView.cs
+로그인하지 못했어요. 게스트로 계속할 수 있어요.,Connexion impossible. Tu peux continuer comme invité.,SettingsScreenView.cs
+로그인을 취소했어요.,Connexion annulée.,SettingsScreenView.cs
+지금은 이 방법으로 로그인할 수 없어요.,Ce mode de connexion est indisponible pour le moment.,SettingsScreenView.cs
+로그아웃했어요. 진행은 이 기기에 남아 있어요.,Déconnecté. Ta progression reste sur cet appareil.,SettingsScreenView.cs
+정말 지울까요? 한 번 더 누르기,Supprimer définitivement ? Touche encore,SettingsScreenView.cs
+지우는 중…,Suppression…,SettingsScreenView.cs
+지우지 못했어요. 인터넷을 확인해 주세요,Impossible de supprimer. Vérifie ta connexion Internet.,SettingsScreenView.cs
+서버 저장 다시 켜기,Réactiver la sauvegarde cloud,SettingsScreenView.cs
+서버 기록 지우기,Supprimer les données cloud,SettingsScreenView.cs
+개인정보 처리방침,Politique de confidentialité,SettingsScreenView.cs
+광고 개인정보 설정,Confidentialité des pubs,SettingsScreenView.cs
+광고·분석 동의 철회,Retirer l'accord pubs et analyses,SettingsScreenView.cs
+문의하기,Nous contacter,SettingsScreenView.cs
+NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
+UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
+DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs
+에너지,Énergie,BoardRewards.cs
+코인,Pièces,BoardRewards.cs
+부품,Pièce,BoardView.cs
+공사 중,En réparation,BoardZones.cs
+{0}{j} 고치면 열려요,Répare : {0} pour débloquer,BoardZones.cs
+{0}\n{1}에 있어요,{0}\nÀ trouver dans : {1},BoardZones.cs
+{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nTu peux réparer dans [Accueil] !,BoardZones.cs
+{0}\n먼저 섬 홈에서 {1}부터!,"{0}\nDans [Accueil], commence par : {1} !",BoardZones.cs
+끝낸 마을 {0}개 · 다이아 {1}개\n{2}월 {3}일 {4} 저장,Villages terminés : {0} · Diamants : {1}\nSauvegarde : {3}/{2} à {4},CloudChoiceView.cs
+어디서 이어 할까요?,Où veux-tu continuer ?,CloudChoiceView.cs
+저장된 진행이 두 개 있어요.\n고르지 않은 진행은 사라져요.,Deux parties sont sauvegardées.\nCelle que tu ne choisis pas sera perdue.,CloudChoiceView.cs
+서버에 저장된 진행,Sauvegarde cloud,CloudChoiceView.cs
+이 폰의 진행,Cet appareil,CloudChoiceView.cs
+{0} {1}행,,DataIssue.cs
+[CatMergeTown 데이터] {0}{1}: {2},,DataIssue.cs
+생산기 {0},,DataValidator.cs
+구역 {0},,DataValidator.cs
+"요구 아이템은 1~3종이어야 한다 (마을 마지막 이야기 주문, {0}종)",,DataValidator.cs
+"요구 아이템은 1~2종이어야 한다 ({0}종, 3종은 마을 마지막 이야기 주문만)",,DataValidator.cs
+"체인 {0} 을 만드는 생산기가 {1} 주문 {2} 전에 없다 (board_layout, 앞 주문의 unlock_gen, 집 건물 gen_id)",,DataValidator.cs
+[CatMergeTown 아이콘],,IconService.cs
+sprite 칸이 비었거나 행이 없다,,IconService.cs
+sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconService.cs
+에너지 상자,Coffre d'énergie,LevelExtras.cs
+큰 에너지 상자,Grand coffre d'énergie,LevelExtras.cs
+이,,NpcOrderTable.cs
+을,,NpcOrderTable.cs
+은,,NpcOrderTable.cs
+과,,NpcOrderTable.cs
+으로,,NpcOrderTable.cs
+를,,NpcOrderTable.cs
+을(를),,NpcOrderTable.cs
+가,,NpcOrderTable.cs
+는,,NpcOrderTable.cs
+와,,NpcOrderTable.cs
+로,,NpcOrderTable.cs
+오늘,Aujourd'hui,DailyRewardView.cs
+{0}일,Jour {0},DailyRewardView.cs
+받음,Récupéré,DailyRewardView.cs
+출석 보상,Récompenses quotidiennes,DailyRewardView.cs
+받기,Récupérer,DailyRewardView.cs
+바로 받기,Récupérer maintenant,DevOffers.cs
+내일 다시,À demain,DevOffers.cs
+이용 중,Actif,DevOffers.cs
+구매 완료,Acheté,DevOffers.cs
+광고 없이 받기 ·,Récupérer sans pub ·,DevOffers.cs
+까지,jusqu'à,DevOffers.cs
+광고 없이 받기,Récupérer sans pub,DevOffers.cs
+일\n종류별 한도 유지 · 갱신 없음,jour(s)\nLimites par type · Pas de renouvellement,DevOffers.cs
+에너지 +{0} · 하루 1회\n보유 {1} → {2},Énergie +{0} · 1 fois par jour\nEn réserve : {1} → {2},DevOffers.cs
+시즌 패스 · {0}/100 · {1}까지\n,Pass de saison · {0}/100 · jusqu'au {1}\n,DevOffers.cs
+단계 보상 자동 지급 중,Les récompenses sont récupérées automatiquement,DevOffers.cs
+즉시 +{0} · 주문 10건마다 보상,+{0} maintenant · Récompense toutes les 10 commandes,DevOffers.cs
+서명이 맞지 않음,,GoogleReceipt.cs
+다른 앱의 영수증,,GoogleReceipt.cs
+다른 상품의 영수증,,GoogleReceipt.cs
+구매 완료 상태가 아님,,GoogleReceipt.cs
+구매 번호 없음,,GoogleReceipt.cs
+무료,Gratuit,Shop.cs
+{0}원,{0} ₩,Shop.cs
+오늘의 선물 (에너지 10),Cadeau du jour (10 énergie),Shop.cs
+광고 선물 (다이아 2),Cadeau pub (2 diamants),Shop.cs
+다이아 한 줌,Poignée de diamants,Shop.cs
+다이아 주머니,Bourse de diamants,Shop.cs
+다이아 상자,Coffre de diamants,Shop.cs
+에너지 35,35 énergie,Shop.cs
+에너지 상자 60 (하루 1번),Coffre 60 énergie (1 fois/jour),Shop.cs
+준비 중,Bientôt disponible,Shop.cs
+내일 또 와요,À demain !,Shop.cs
+테스트 결제: 실제로 돈이 나가지 않아요,Achat test : aucun paiement réel,ShopView.cs
+한 번 더 누르면 Google Play 결제 창이 열려요,Touche encore pour ouvrir Google Play,ShopView.cs
+유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매,50 énergie et 25 diamants en plus · Touche encore pour un achat test,ShopView.cs
+보상 광고 5종 시청 생략 · 한 번 더 누르면 테스트 구매,Ignore 5 types de pubs récompensées · Touche encore pour un achat test,ShopView.cs
+한 번 더 누르면 테스트 구매합니다,Touche encore pour un achat test,ShopView.cs
+{0} 받았어요,Tu as reçu {0} !,ShopView.cs
+오늘 광고를 다 봤어요,Plus de pubs aujourd'hui,ShopView.cs
+광고를 끝까지 보면 받아요,Regarde la pub jusqu'au bout pour récupérer,ShopView.cs
+오늘은 이미 받았어요,Déjà récupéré aujourd'hui,ShopView.cs
+지금은 광고를 볼 수 없어요,Pubs indisponibles pour le moment,ShopView.cs
+결제 창을 여는 중이에요,Ouverture du paiement…,ShopView.cs
+{0} 받았어요. 내일 또 와요,Tu as reçu {0} ! À demain.,ShopView.cs
+{0} 받았어요. 값은 내일 다시 싸져요,Tu as reçu {0} ! Le prix baisse demain.,ShopView.cs
+오늘은 이미 샀어요,Déjà acheté aujourd'hui,ShopView.cs
+다이아가 모자라요,Pas assez de diamants,ShopView.cs
+지금은 살 수 없어요,Indisponible pour le moment,ShopView.cs
+결제를 취소했어요,Achat annulé,ShopView.cs
+결제를 확인하고 있어요. 끝나면 자동으로 들어와요,Vérification de l'achat. Les objets arriveront automatiquement.,ShopView.cs
+결제하지 못했어요. 조금 뒤에 다시 해 주세요,Achat impossible. Réessaie plus tard.,ShopView.cs
+보유 {0},En réserve : {0},ShopView.cs
+구매 확인,Confirmer l'achat,ShopView.cs
+\n다이아 {0} + 에너지 {1},\nDiamants {0} + énergie {1},ShopView.cs
+오늘의 혜택,Offres du jour,ShopView.cs
+특별 상품,Offres spéciales,ShopView.cs
+에너지 충전,Recharge d'énergie,ShopView.cs
+다이아,Diamants,ShopView.cs
+에너지 {0},Énergie {0},ShopView.cs
+다이아 {0},Diamants {0},ShopView.cs
+에너지 {0} · 하루 1회,Énergie {0} · 1 fois/jour,ShopView.cs
+{0} · {1}:{2} 남음,{0} · reste {1}:{2},StarterBundle.cs
+금 상자,Coffre d'or,TreasureChests.cs
+은 상자,Coffre d'argent,TreasureChests.cs
+{0}: 강화 조각 +{1},{0} : +{1} pièces d'amélioration,TreasureChests.cs
+보드가 가득 찼어요,Plateau plein,LevelExtrasService.cs
+골드 +{0},Or +{0},LevelExtrasView.cs
+에너지 +{0},Énergie +{0},LevelExtrasView.cs
+미션 완료! {0}  ({1},Mission accomplie ! {0} ({1},LevelExtrasView.cs
+방울 속 {0}\n{1} 뒤 터지면 골드 {2},{0} dans une bulle\nÉclate dans {1} : {2} or,LevelExtrasView.cs
+{0}  (보유 {1}),{0} (en réserve : {1}),LevelExtrasView.cs
+{0}  (오늘 {1}번),{0} (reste {1} aujourd'hui),LevelExtrasView.cs
+버블 열기,Ouvrir la bulle,LevelExtrasView.cs
+방울이 터졌어요 · 골드 +{0},Bulle éclatée · or +{0},LevelExtrasView.cs
+방울이 터졌어요,Bulle éclatée,LevelExtrasView.cs
+골드 {0},Or {0},LevelExtrasView.cs
+미션  {0}  {1}/{2}  ·  {3},Mission {0} {1}/{2} · {3},LevelExtrasView.cs
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},<color=#B5651D>Mission</color> {0} {1}/{2} <size=80%>· {3},LevelExtrasView.cs
+섬 홈에서 건물을 복구하세요,Répare les bâtiments dans [Accueil],BoardGeneratorController.cs
+충전 중,Recharge en cours,BoardGeneratorController.cs
+광고 보고 바로 충전,Voir une pub pour recharger,BoardGeneratorController.cs
+충전 {0},Charge {0},GeneratorLevels.cs
+· 쿨타임 -{0}%,· Recharge -{0}%,GeneratorLevels.cs
+· 2단계 {0}%,· Niveau 2 : {0}%,GeneratorLevels.cs
+끄면 로비 흐름이 LeaveCompletedVillage 를 부른다,,BoardScreenController.cs
+다음 마을 {0},Village suivant : {0},BoardScreenController.cs
+화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.,,BoardScreenLayoutConfig.cs
+잠김,Verrouillé,GeneratorStatus.cs
+강화 가능!,Amélioration dispo !,GeneratorStatusOverlay.cs
+Lv 버튼으로 강화해요,Touche Niv. pour améliorer,GeneratorStatusOverlay.cs
+Lv{0} 이 됐어요,Niveau {0} atteint !,GeneratorUpgradePopup.cs
+건물을 고쳐야 쓸 수 있어요,Répare le bâtiment pour l'utiliser,GeneratorUpgradePopup.cs
+최고 레벨이에요,Niveau max.,GeneratorUpgradePopup.cs
+강화 조각이 모자라요,Pièces d'amélioration insuffisantes,GeneratorUpgradePopup.cs
+Lv.{0} 강화 성공!,Amélioration au niv. {0} réussie !,GeneratorUpgradePopup.cs
+Lv.{0}   최고 레벨,Niv. {0} · niveau max.,GeneratorUpgradePopup.cs
+초,s,GeneratorUpgradePopup.cs
+강화 조각 {0}개,{0} pièces d'amélioration,GeneratorUpgradePopup.cs
+강화 조각 {0} / {1},Pièces d'amélioration {0} / {1},GeneratorUpgradePopup.cs
+건물을 먼저 고쳐 주세요,Répare d'abord le bâtiment,GeneratorUpgradePopup.cs
+최고 레벨에 도달했어요!,Niveau maximum atteint !,GeneratorUpgradePopup.cs
+강화하면 조각 {0}개를 사용해요,L'amélioration utilise {0} pièces,GeneratorUpgradePopup.cs
+조각 {0}개가 더 필요해요,Il te manque {0} pièces,GeneratorUpgradePopup.cs
+조각 {0}개로 충전량을 {1}만큼 늘려요!,Utilise {0} pièces pour +{1} de charge !,GeneratorUpgradePopup.cs
+건물 수리 필요,Bâtiment à réparer,GeneratorUpgradePopup.cs
+Lv.{0}로 강화,Améliorer au niv. {0},GeneratorUpgradePopup.cs
+생산기 강화,Améliorer le générateur,GeneratorUpgradePopup.cs
+최대 충전량,Charge maximale,GeneratorUpgradePopup.cs
+재충전 시간,Temps de recharge,GeneratorUpgradePopup.cs
+2단계 생산 확률,Chance d'objet niveau 2,GeneratorUpgradePopup.cs
+강화,Améliorer,GeneratorUpgradePopup.cs
+확인,OK,GeneratorUpgradePopup.cs
+납품,Livrer,OrderPanelView.cs
+손님이 한 명 더 왔어요!,Un nouveau client est arrivé !,OrderPanelView.cs
+새 레시피 발견!,Nouvelle recette !,RecipeDiscoveryPopup.cs
+좋아요,Super !,RecipeDiscoveryPopup.cs
+칸을 다 늘렸어요,Toutes les places débloquées,InventorySlotShop.cs
+칸 +1 · {0},Place +1 · {0},InventorySlotShop.cs
+선반 칸이 하나 늘었어요!,Une nouvelle place de rangement !,InventorySlotShop.cs
+보관,Ranger,VillageInventoryPanel.cs
+홈,Accueil,VillageInventoryPanel.cs
+꺼내기,Sortir,VillageInventoryPanel.cs
+버리기,Jeter,VillageInventoryPanel.cs
+취소,Annuler,VillageInventoryPanel.cs
+{0}\n을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없어요.,Jeter cet objet ?\n{0}\nCette action est irréversible.,VillageInventoryPanel.cs
+인벤토리가 가득 찼어요,Inventaire plein,VillageInventoryPanel.cs
+생산기는 넣을 수 없어요,Impossible de ranger les générateurs,VillageInventoryPanel.cs
+빈칸에만 꺼낼 수 있어요,Choisis une case vide,VillageInventoryPanel.cs
+보드가 꽉 찼어요,Plateau plein,VillageInventoryPanel.cs
+아이템을 누르면 보드로 꺼내요,Touche un objet pour le placer sur le plateau,VillageInventoryPanel.cs
+\n을(를),,VillageInventoryPanel.cs
+{0} 중…,{0}…,LoadingFlowController.cs
+화면을 터치하여 시작,Touche pour commencer,LoadingFlowController.cs
+마을로 가는 중…,En route vers le village…,LoadingFlowController.cs
+새 버전이 있습니다.\n스토어에서 업데이트해 주세요.\n({0}),Une nouvelle version est disponible.\nMets le jeu à jour dans la boutique.\n({0}),LoadingFlowController.cs
+시작 준비에 실패했습니다.\n다시 시도해 주세요.\n({0}: {1}),Impossible de démarrer.\nRéessaie.\n({0} : {1}),LoadingFlowController.cs
+검증 결과 없음,Aucun résultat de validation,LoadingFlowController.cs
+골드가 모였어요! [홈]을 눌러 마을을 고치러 가요,Assez d'or ! Touche [Accueil] pour rénover le village.,FirstRepairGuide.cs
+말풍선을 눌러 첫 건물을 고쳐 봐요,Touche la bulle pour réparer ton premier bâtiment.,FirstRepairGuide.cs
+[치워 주기]를 눌러요,Touche [Déblayer],FirstRepairGuide.cs
+골드가 모였어요! [홈]에서 고쳐요,Assez d'or ! Touche [Accueil].,HomeRestoreHint.cs
+<color=#8FE3FF>다음 마을</color>,<color=#8FE3FF>Village suivant</color>,LobbyLayout.cs
+<color=#FFD54A>스페셜</color>,<color=#FFD54A>Spécial</color>,LobbyLayout.cs
+다음 마을 준비 중,Prochain village bientôt disponible,LobbyLayout.cs
+보드,Plateau,LobbyQuestLayer.cs
+목표로,Objectif,LobbyQuestLayer.cs
+에 가 보자!,,LobbyScreenView.cs
+치워 주기,Déblayer,QuestStoryView.cs
+고쳐 주기,Réparer,QuestStoryView.cs
+꾸며 주기,Décorer,QuestStoryView.cs
+깨끗이 치웠으니 이제 튼튼하게 고칠 차례야!,Tout est dégagé ! Réparons ça pour que ce soit solide.,QuestStoryView.cs
+거의 다 됐어! 마지막으로 예쁘게 꾸며 볼까?,Presque fini ! On le décore pour le rendre joli ?,QuestStoryView.cs
+치우기만 했는데도 벌써 달라 보여!,Ça a déjà l'air bien mieux !,QuestStoryView.cs
+"우아, 다시 제 모습을 찾았어!","Waouh, c'est comme avant !",QuestStoryView.cs
+이곳을 고쳐 볼까?,Et si on réparait cet endroit ?,QuestStoryView.cs
+코인이 모자라요,Pas assez de pièces,QuestStoryView.cs
+다음에,Plus tard,QuestStoryView.cs
+마을이 예뻐졌어!,Le village est devenu si joli !,ResidentTapLines.cs
+"고마워, 모카!","Merci, Moka !",ResidentTapLines.cs
+오늘도 힘내자!,Donnons le meilleur de nous aujourd'hui !,ResidentTapLines.cs
+뭐 만들까?,Qu'est-ce qu'on fabrique ?,ResidentTapLines.cs
+놀러 왔어요!,Je viens vous rendre visite !,ResidentTapLines.cs
+소문 듣고 왔어요!,J'ai entendu la nouvelle et je suis venu !,ResidentTapLines.cs
+여기 참 아늑하다~,C'est si douillet ici~,ResidentTapLines.cs
+으음~,Mmm~,ResidentTapLines.cs
+오븐에서 빵 나왔어!,Le pain sort du four !,ResidentTapLines.cs
+갓 구운 빵 냄새 맡았어?,Tu sens le pain tout frais ?,ResidentTapLines.cs
+끼룩끼룩!,"Krii, krii !",ResidentTapLines.cs
+오늘 바다 기분이 좋구먼!,La mer est de bonne humeur aujourd'hui !,ResidentTapLines.cs
+돛 올려라~ 출항 준비!,Hissez les voiles~ Prêts à partir !,ResidentTapLines.cs
+톡톡톡!,"Toc, toc, toc !",ResidentTapLines.cs
+못 하나면 뚝딱이지!,Un clou et c'est réparé !,ResidentTapLines.cs
+나무 결이 참 곱네.,Quel beau veinage du bois.,ResidentTapLines.cs
+느으릿… 느릿…,Tout douuucement…,ResidentTapLines.cs
+서두르지 말게나…,Rien ne presse…,ResidentTapLines.cs
+마을이 많이 좋아졌구먼.,Le village va beaucoup mieux.,ResidentTapLines.cs
+꼼지락~,Tortille~,ResidentTapLines.cs
+사과가 빨갛게 익었단다.,Les pommes sont bien rouges.,ResidentTapLines.cs
+할미가 파이 구워 줄까?,Mamie te prépare une tarte ?,ResidentTapLines.cs
+깡총깡총!,"Hop, hop !",ResidentTapLines.cs
+한 땀 한 땀 정성으로!,Chaque point compte !,ResidentTapLines.cs
+새 옷감이 들어왔어!,On vient de recevoir du tissu neuf !,ResidentTapLines.cs
+찍찍!,Couic !,ResidentTapLines.cs
+편지 왔어요~!,Du courrier~ !,ResidentTapLines.cs
+오늘도 배달 완료!,Encore une journée de livraisons réussie !,ResidentTapLines.cs
+메에~,Bêê~,ResidentTapLines.cs
+언덕 바람이 시원하지?,"La brise de la colline est agréable, non ?",ResidentTapLines.cs
+우리 마을 잘 부탁하네.,Prends bien soin de notre village.,ResidentTapLines.cs
+냥!,Miaou !,ResidentTapLines.cs
+다음 마을도 같이 가자!,On va ensemble au village suivant !,ResidentTapLines.cs
+오늘은 뭘 고쳐 볼까?,Qu'est-ce qu'on répare aujourd'hui ?,ResidentTapLines.cs
+집게 딱딱!,"Clac, clac !",ResidentTapLines.cs
+오늘 그물 가득이야!,Mon filet est plein aujourd'hui !,ResidentTapLines.cs
+짭짤한 바다 냄새~,Cette bonne odeur d'air marin~,ResidentTapLines.cs
+윙윙~,Bzzz~,ResidentTapLines.cs
+꽃 한 송이 줄까?,Tu veux une fleur ?,ResidentTapLines.cs
+꿀 향기 가득한 날!,Ça sent bon le miel aujourd'hui !,ResidentTapLines.cs
+킁킁!,"Snif, snif !",ResidentTapLines.cs
+상자는 내가 나를게!,Je vais porter les caisses !,ResidentTapLines.cs
+"영차, 영차!",Oh hisse !,ResidentTapLines.cs
+꾸르륵~,Rou-rou~,ResidentTapLines.cs
+물살이 딱 좋아!,Le courant est parfait !,ResidentTapLines.cs
+배 타고 한 바퀴 돌래?,On fait un tour en bateau ?,ResidentTapLines.cs
+꽥꽥!,Coin-coin !,ResidentTapLines.cs
+우물물이 맑아졌어!,L'eau du puits est claire !,ResidentTapLines.cs
+시원한 물 한 바가지~,Un grand verre d'eau fraîche~,ResidentTapLines.cs
+킁킁~,Snif~,ResidentTapLines.cs
+생과일 주스 있어요~,Jus de fruits frais !,ResidentTapLines.cs
+달콤새콤 한 잔 어때?,Un petit verre acidulé et sucré ?,ResidentTapLines.cs
+우끼끼!,"Ouh ouh, ah ah !",ResidentTapLines.cs
+그네 밀어 줘!,Pousse ma balançoire !,ResidentTapLines.cs
+높이 높이 날아 보자!,"Volons très, très haut !",ResidentTapLines.cs
+까악!,Croa !,ResidentTapLines.cs
+허수아비가 밭을 지켜!,L'épouvantail veille sur le champ !,ResidentTapLines.cs
+올해 농사 잘될 거야.,La récolte sera bonne cette année.,ResidentTapLines.cs
+오물오물~,"Miam, miam~",ResidentTapLines.cs
+씨앗 하나에 꿈 하나!,"Une graine, un rêve !",ResidentTapLines.cs
+무슨 꽃이 필까?,Quelle fleur va pousser ?,ResidentTapLines.cs
+사뿐사뿐~,Tout en douceur~,ResidentTapLines.cs
+꽃잎으로 향수를 만들어.,Je parfume les pétales.,ResidentTapLines.cs
+오늘의 꽃잎은 분홍!,Les pétales roses sont à l'honneur !,ResidentTapLines.cs
+뽐내기 시간!,C'est l'heure de se faire beau !,ResidentTapLines.cs
+축제를 열자!,Organisons un festival !,ResidentTapLines.cs
+빰빠라밤~!,Ta-da-da-daa~ !,ResidentTapLines.cs
+부엉부엉…,Hou-hou…,ResidentTapLines.cs
+골짜기는 오늘도 평화롭다.,La vallée est paisible aujourd'hui.,ResidentTapLines.cs
+시장님은 다 지켜보고 있지.,Le maire veille à tout.,ResidentTapLines.cs
+메에에~,Bêêê~,ResidentTapLines.cs
+들꽃 길 산책 가자~,Allons sur le sentier fleuri~,ResidentTapLines.cs
+구름이 폭신폭신해.,Les nuages sont si moelleux.,ResidentTapLines.cs
+개굴개굴!,"Croâ, croâ !",ResidentTapLines.cs
+벤치에 앉아 쉬다 가렴.,Assieds-toi un instant sur le banc.,ResidentTapLines.cs
+꽃 구경이 최고지.,Rien de mieux qu'admirer les fleurs.,ResidentTapLines.cs
+흐음~,Hmm~,ResidentTapLines.cs
+꿀이 잘 모였어!,Quelle bonne récolte de miel !,ResidentTapLines.cs
+벌들이 바쁘다 바빠.,Les abeilles sont très occupées.,ResidentTapLines.cs
+캥!,Yip !,ResidentTapLines.cs
+언덕 꽃밭 물 줘야지.,Il faut arroser la colline fleurie.,ResidentTapLines.cs
+바람 따라 씨를 뿌려!,Laissons le vent semer les graines !,ResidentTapLines.cs
+냠냠~,Miam miam~,ResidentTapLines.cs
+따뜻한 차 한잔 하세요.,Prends donc une tasse de thé chaud.,ResidentTapLines.cs
+찻잎 향이 은은하지?,"Le thé a un doux parfum, non ?",ResidentTapLines.cs
+그릇 굽는 중이야.,Je fais cuire des bols.,ResidentTapLines.cs
+흙 반죽이 딱 좋아!,L'argile est parfaite !,ResidentTapLines.cs
+찻잎 한 바구니 땄어!,J'ai cueilli un panier de thé !,ResidentTapLines.cs
+새순이 제일 맛있어.,Les jeunes feuilles sont les meilleures.,ResidentTapLines.cs
+안개가 걷히고 있군…,La brume se dissipe…,ResidentTapLines.cs
+천천히 둘러보게나.,Prends le temps de regarder autour de toi.,ResidentTapLines.cs
+돌계단 조심해!,Attention aux marches !,ResidentTapLines.cs
+계단이 반짝반짝해졌어.,Les marches scintillent maintenant.,ResidentTapLines.cs
+물레방아가 잘 돈다!,Le moulin tourne rond !,ResidentTapLines.cs
+졸졸 물소리 좋지?,"Le bruit de l'eau est apaisant, non ?",ResidentTapLines.cs
+짹짹!,Cui-cui !,ResidentTapLines.cs
+구름 위로 편지 배달!,Du courrier venu des nuages !,ResidentTapLines.cs
+"짹, 소식 왔어!","Cui-cui, des nouvelles !",ResidentTapLines.cs
+연못가 약초 캐는 중.,Je cueille des herbes près de l'étang.,ResidentTapLines.cs
+이 풀은 감기에 좋아.,Cette plante est bonne contre le rhume.,ResidentTapLines.cs
+깍깍!,"Croa, croa !",ResidentTapLines.cs
+유리구슬 반짝이지?,"Les billes de verre scintillent, non ?",ResidentTapLines.cs
+빛을 담아 불어 볼게!,Je vais souffler la lumière dans le verre !,ResidentTapLines.cs
+뒤뚱뒤뚱~,Dandinons-nous~,ResidentTapLines.cs
+등대 불 밝힐 시간!,C'est l'heure d'allumer le phare !,ResidentTapLines.cs
+밤바다는 내가 지켜.,Je veille sur la mer de nuit.,ResidentTapLines.cs
+아우아우!,"Ouaf, ouaf !",ResidentTapLines.cs
+노 저어 갈까?,On va ramer ?,ResidentTapLines.cs
+파도 타기 좋은 날!,Belle journée pour surfer sur les vagues !,ResidentTapLines.cs
+꿀꺽!,Glouglou !,ResidentTapLines.cs
+배들이 줄줄이 들어온다!,Voilà les bateaux !,ResidentTapLines.cs
+항구는 오늘도 북적북적.,Le port est animé aujourd'hui encore.,ResidentTapLines.cs
+모래성 쌓자!,Faisons un château de sable !,ResidentTapLines.cs
+조개 주웠어!,J'ai trouvé un coquillage !,ResidentTapLines.cs
+조개 구이 맛보고 가!,Goûte les coquillages grillés !,ResidentTapLines.cs
+갓 잡은 조개 있어요~,Coquillages tout frais~,ResidentTapLines.cs
+둥실둥실~,On flotte~,ResidentTapLines.cs
+소금 창고 가득!,L'entrepôt est plein de sel !,ResidentTapLines.cs
+짭짤한 하루 보내!,Une journée avec un grain de sel !,ResidentTapLines.cs
+한 발로 서기~,Sur une seule patte~,ResidentTapLines.cs
+노을빛을 그리는 중.,Je peins le coucher de soleil.,ResidentTapLines.cs
+오늘 하늘 색 좀 봐!,Regarde la couleur du ciel aujourd'hui !,ResidentTapLines.cs
+오늘도 안전 제일!,La sécurité avant tout !,ResidentTapLines.cs
+광산이 다시 살아났어.,La mine revit.,ResidentTapLines.cs
+쪼르르!,"Vite, vite !",ResidentTapLines.cs
+등불이 따뜻하지?,"La lumière est si chaleureuse, non ?",ResidentTapLines.cs
+작은 불빛도 소중해.,Chaque petite lumière compte.,ResidentTapLines.cs
+싹싹 씻자~,"Frotte, frotte~",ResidentTapLines.cs
+여관에 묵고 가!,Viens passer la nuit à l'auberge !,ResidentTapLines.cs
+따끈한 수프 있어요.,On a de la soupe chaude !,ResidentTapLines.cs
+메에!,Bêê !,ResidentTapLines.cs
+광산 마을에 온 걸 환영하네!,Bienvenue au village minier !,ResidentTapLines.cs
+바위처럼 든든하게!,Solides comme le roc !,ResidentTapLines.cs
+데굴데굴~,On roule~,ResidentTapLines.cs
+광차 출발합니다~!,Le wagonnet part~ !,ResidentTapLines.cs
+칙칙폭폭!,Tchou-tchou !,ResidentTapLines.cs
+(슬쩍 색이 바뀐다),(Change discrètement de couleur),ResidentTapLines.cs
+유리알 골라 봐!,Choisis une perle de verre !,ResidentTapLines.cs
+이 색 예쁘지?,"Jolie couleur, non ?",ResidentTapLines.cs
+꿀꿀!,Groin-groin !,ResidentTapLines.cs
+쇠는 달궜을 때 두드려야지!,Il faut battre le fer tant qu'il est chaud !,ResidentTapLines.cs
+땅땅땅!,"Clang, clang !",ResidentTapLines.cs
+두리번두리번!,Je regarde partout !,ResidentTapLines.cs
+동굴 안에 별이 있어!,Il y a des étoiles dans la grotte !,ResidentTapLines.cs
+탐험 가자!,Partons explorer !,ResidentTapLines.cs
+음메~,Meuuuh~,ResidentTapLines.cs
+우유 짜러 가야지.,Il est temps de traire les vaches.,ResidentTapLines.cs
+목장 공기 상쾌하다~,On respire si bien au ranch~,ResidentTapLines.cs
+찍찍~,Couic~,ResidentTapLines.cs
+치즈가 잘 익었어!,Le fromage est à point !,ResidentTapLines.cs
+한 조각 맛볼래?,Tu veux goûter un morceau ?,ResidentTapLines.cs
+캬웅~,Miaou~,ResidentTapLines.cs
+아이스크림 녹기 전에!,"Vite, avant que la glace fonde !",ResidentTapLines.cs
+눈꽃 맛 새로 나왔어!,Nouveau parfum flocon de neige !,ResidentTapLines.cs
+딸랑딸랑~,"Gling, gling~",ResidentTapLines.cs
+목장 마을에 잘 왔네.,Bienvenue au village du ranch.,ResidentTapLines.cs
+눈 쌓인 들판이 예쁘지?,"La prairie enneigée est jolie, non ?",ResidentTapLines.cs
+눈길 쓸어 둘게!,Je vais déblayer le chemin !,ResidentTapLines.cs
+미끄러지지 않게 조심!,Attention à ne pas glisser !,ResidentTapLines.cs
+신선한 우유 있어요~,Du lait tout frais~,ResidentTapLines.cs
+우유 한 병 어때?,Une bouteille de lait ?,ResidentTapLines.cs
+울타리 튼튼하게!,Des clôtures bien solides !,ResidentTapLines.cs
+말뚝 하나 더 박자!,Encore un piquet à planter !,ResidentTapLines.cs
+푸르르~,Hiii~,ResidentTapLines.cs
+풀이 파릇파릇해.,L'herbe est bien verte !,ResidentTapLines.cs
+목초지 산책 가자~,Allons nous promener dans la prairie~,ResidentTapLines.cs
+카카오 열매 땄어!,J'ai cueilli une cabosse de cacao !,ResidentTapLines.cs
+초콜릿 될 날을 기다려.,Vivement le chocolat !,ResidentTapLines.cs
+초콜릿 녹이는 중~,Le chocolat fond~,ResidentTapLines.cs
+달콤한 걸 만들어 줄게!,Je vais te préparer quelque chose de sucré !,ResidentTapLines.cs
+핫초코 한잔 어때?,Un chocolat chaud ?,ResidentTapLines.cs
+마시멜로 퐁당!,"Plouf, les guimauves !",ResidentTapLines.cs
+숲은 늘 우리를 지켜 주지.,La forêt veille toujours sur nous.,ResidentTapLines.cs
+밤에도 숲을 살핀다네.,Je garde aussi la forêt la nuit.,ResidentTapLines.cs
+오솔길 낙엽 치웠어!,J'ai balayé le sentier !,ResidentTapLines.cs
+도토리 하나 줄까?,Tu veux un gland ?,ResidentTapLines.cs
+열매 사세요~,Des fruits bien frais~,ResidentTapLines.cs
+오늘 열매 탱글탱글!,Les fruits sont juteux aujourd'hui !,ResidentTapLines.cs
+하아암… 천천히…,Bâââille… doucement…,ResidentTapLines.cs
+콩 볶는 냄새 좋지…,"Elles sentent bon, ces fèves torréfiées…",ResidentTapLines.cs
+천천히 볶아야 맛있어…,La torréfaction lente est la meilleure…,ResidentTapLines.cs
+나무 위 집에 놀러 와!,Viens à la cabane dans l'arbre !,ResidentTapLines.cs
+높은 데서 보면 다 보여!,"D'ici, je vois tout !",ResidentTapLines.cs
+벌통 살피는 중이야.,J'examine les ruches.,ResidentTapLines.cs
+꿀이 뚝뚝!,"Goutte à goutte, le miel coule !",ResidentTapLines.cs
+꿀 과자 구웠어!,J'ai préparé des biscuits au miel !,ResidentTapLines.cs
+바삭달콤 하나 먹어 봐!,"Goûte, c'est croustillant et sucré !",ResidentTapLines.cs
+꿀차 향 좋지?,"Ça sent bon, le thé au miel !",ResidentTapLines.cs
+라벤더 꿀차 한 잔~,Une tasse de thé au miel et à la lavande~,ResidentTapLines.cs
+꿀벌 마을은 내가 지킨다냥.,"Je protège le village des abeilles, miaou.",ResidentTapLines.cs
+여왕님께 인사하렴!,Salue donc la reine !,ResidentTapLines.cs
+다리 건너 조심해!,Attention sur le pont !,ResidentTapLines.cs
+다리가 튼튼해졌어!,Le pont est solide à présent !,ResidentTapLines.cs
+꿀 한 병 사 가!,Emporte un pot de miel !,ResidentTapLines.cs
+달콤한 꿀 팔아요~,Du bon miel sucré à vendre~,ResidentTapLines.cs
+밀랍 초 만드는 중!,Je fabrique des bougies en cire d'abeille !,ResidentTapLines.cs
+벌집 정리 끝!,Les ruches sont bien rangées !,ResidentTapLines.cs
+오두막에 쉬다 가~,Viens te reposer dans la maisonnette~,ResidentTapLines.cs
+클로버 네잎 찾았어!,J'ai trouvé un trèfle à quatre feuilles !,ResidentTapLines.cs
+눈 마당 쓸었어!,J'ai balayé la cour enneigée !,ResidentTapLines.cs
+눈사람 만들까?,On fait un bonhomme de neige ?,ResidentTapLines.cs
+코코아 따끈해요~,Du chocolat chaud~,ResidentTapLines.cs
+마시멜로 올려 줄까?,Tu veux des guimauves par-dessus ?,ResidentTapLines.cs
+장작 패는 중!,Je coupe du bois !,ResidentTapLines.cs
+산장 난로 지펴 뒀어.,J'ai allumé le poêle du chalet.,ResidentTapLines.cs
+눈꽃 마을에 어서 오라냥.,"Bienvenue au village des neiges, miaou !",ResidentTapLines.cs
+오로라 보러 가자!,Allons admirer les aurores !,ResidentTapLines.cs
+다리에 고드름 조심!,Attention aux glaçons sur le pont !,ResidentTapLines.cs
+얼음 다리 건너 볼래?,On traverse le pont de glace ?,ResidentTapLines.cs
+군고구마 따끈따끈!,Patates douces bien chaudes !,ResidentTapLines.cs
+군밤도 있어요~,Des châtaignes grillées aussi~,ResidentTapLines.cs
+썰매 새로 만들었어!,J'ai fabriqué une luge !,ResidentTapLines.cs
+언덕에서 슝~ 타 볼래?,On descend la colline à toute vitesse ?,ResidentTapLines.cs
+오두막 난로가 따뜻해.,Le poêle de la maisonnette est chaud.,ResidentTapLines.cs
+목도리 하나 떠 줄까?,Je te tricote une écharpe ?,ResidentTapLines.cs
+웃음,,CharacterSpriteSet.cs
+놀람,,CharacterSpriteSet.cs
+곤란,,CharacterSpriteSet.cs
+기본,,CharacterSpriteSet.cs
+"T-093: 캐릭터 크기·보이는 높이는 반신 규칙(HalfBodyPortrait, 주문 카드 손님과 같은 값)을 따르므로 areaMax·width 는 쓰지 않는다",,OpeningCast.cs
+컷 {0} 줄 {1}: {2},,OpeningCast.cs
+스킵,Passer,OpeningScript.cs
+"그날 밤, 큰 태풍이 지나갔어요.","Cette nuit-là, une terrible tempête s'est abattue.",OpeningScript.cs
+아침이 되자… 마을은 엉망이 되었어요.,Au matin… le village était en ruines.,OpeningScript.cs
+모카,Moka,OpeningScript.cs
+여기가… 할머니가 말한 마을?,C'est… le village dont parlait Mamie ?,OpeningScript.cs
+"모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!","Moka, fusionne deux objets cassés pour en créer un meilleur !",OpeningScript.cs
+같이 마을을 고쳐 줄래?,Tu veux nous aider à reconstruire le village ?,OpeningScript.cs
+{0} 복구 단계 {1}→{2} ({3}%){4},,RestoreService.cs
+"저장된 보드 칸 ({0},{1}) {2}",,GameSaveService.cs
++ c.tier)} 를 복원하지 못해 건너뛴다,,GameSaveService.cs
+"저장된 보드 칸 ({0},{1}) 이 지금 보드({2}×{3}) 밖이고 빈칸이 없어 건너뛴다",,GameSaveService.cs
+로비 시작 (다음 마을 '{0}'{1},,SaveStartup.cs
+마을 {0} {1},,SaveStartup.cs
+에셋 미리 불러오기,Préchargement des ressources,AssetPreloadStep.cs
+에셋 저장소가 없어 건너뜀,,AssetPreloadStep.cs
+"미리 불러오기 시작 실패, 대체 에셋으로 진행: {0}",,AssetPreloadStep.cs
+에셋 {0}개 미리 불러옴,,AssetPreloadStep.cs
+(실패 {0}건: {1},,AssetPreloadStep.cs
+새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),Une nouvelle version est disponible. Mise à jour recommandée.\n({0}),StartupRunner.cs
+시작 검증 실패: {0}\n({1}),Échec du démarrage : {0}\n({1}),StartupRunner.cs
+{0} 실행 중 예외: {1},,StartupSequence.cs
+{0} 단계가 결과를 알리지 않고 끝났다,,StartupSequence.cs
+앱 버전 확인,Vérification de la version,StartupSteps.cs
+최소 요구 버전이 없어 확인을 건너뜀,,StartupSteps.cs
+현재 앱 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+최소 요구 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+앱 버전 {0} < 최소 요구 버전 {1},,StartupSteps.cs
+앱 버전 {0} (최소 {1}),,StartupSteps.cs
+데이터 테이블 버전 확인,Vérification des données,StartupSteps.cs
+manifest 에 테이블 버전이 없다,,StartupSteps.cs
+로드한 데이터 테이블에 버전이 없다,,StartupSteps.cs
+테이블 버전 {0},,StartupSteps.cs
+테이블 버전 불일치: manifest {0} / 로드 {1},,StartupSteps.cs
+번들 확인,Vérification des ressources,StartupSteps.cs
+번들 검증 없음 (자리만 있음),,StartupSteps.cs
+원격 버전 정보 조회,Récupération de la version,StartupSteps.cs
+원격 URL 이 비어 있어 건너뜀,,StartupSteps.cs
+"원격 조회 실패, 로컬 기준 사용: {0}",,StartupSteps.cs
+"원격 manifest 형식 오류, 로컬 기준 사용",,StartupSteps.cs
+"원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
+메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
+밀가루를 만들어 주세요,Prépare de la farine,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Touche le panier de blé pour produire du blé.\nChaque touche coûte {0} énergie.,TutorialScript.cs
+부품 2개를 겹쳐서 밀 바구니를 만들어요.,Fusionne 2 pièces pour créer un panier de blé.,TutorialScript.cs
+밀 2개를 겹쳐서 밀가루를 만들어요.,Fusionne 2 blés pour faire de la farine.,TutorialScript.cs
+손님 아래 ✓ 버튼을 눌러 전해 줘요.,Touche le ✓ sous le client pour livrer.,TutorialScript.cs
+골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.,Or +{0} ! Répare le village depuis [Accueil].,TutorialScript.cs
+오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!,Touche [Plateau] en bas à droite pour produire les matériaux nécessaires !,TutorialScript.cs
+여기가 우리가 지낼 섬이야. 저기 무너진 집터 보이지?,"C'est notre nouveau foyer, cette île. Tu vois la maison en ruines là-bas ?",TutorialScript.cs
+태풍에 다 무너졌구나. 내가 다시 고쳐 볼게!,Le typhon a tout détruit. Je vais tout réparer !,TutorialScript.cs
+T-098: 안내 상자를 누르는 단계(주문 소개·복구율)는 시간으로 넘어가지 않고 터치로만 넘어간다,,TutorialScript.cs
+(?:을\\(를\\)|으로|을|를|이|가|은|는|과|와|로),,Loc.cs
+TextFitConfig (기본값),,TextFitConfig.cs
+골드,Or,VillageCompleteScreenView.cs
+보상 {0}배를 받았어요!,Tu as reçu {0}× les récompenses !,VillageCompleteScreenView.cs
+")} {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})",,VillageCompleteScreenView.cs
+마을 복구 완료!,Village réparé !,VillageCompleteScreenView.cs
+스테이지 보상,Récompenses du village,VillageCompleteScreenView.cs
+빵집 고치기,Réparer la boulangerie,LobbyLayout.asset
+할머니 때부터 하루도 안 꺼진 오븐인데… 태풍이 지붕을 가져갔어.,Ce four n'avait pas cessé de chauffer depuis l'époque de Mamie… puis la tempête a emporté le toit.,LobbyLayout.asset
+오븐에 다시 불이 들어왔어! 첫 빵은 네 거야.,Le four est rallumé ! Le premier pain est pour toi.,LobbyLayout.asset
+빵 상자 정리,Ranger les caisses à pain,LobbyLayout.asset
+배달하려던 빵 상자가 다 쏟아졌어. 같이 주워 줄래?,Les caisses de pain à livrer se sont renversées. Tu m'aides à tout ramasser ?,LobbyLayout.asset
+이제 다시 빵을 내놓을 수 있겠어!,Je vais pouvoir proposer du pain à nouveau !,LobbyLayout.asset
+광장 잔해 치우기,Déblayer la place du village,LobbyLayout.asset
+아이들이 물장구치던 분수라네. 물소리가 그립구먼.,Les enfants jouaient dans cette fontaine. Le bruit de l'eau me manque.,LobbyLayout.asset
+졸졸졸… 바로 이 소리였지.,"Goutte, goutte… Ah, c'est bien ce son-là.",LobbyLayout.asset
+마을 회관 고치기,Réparer la mairie,LobbyLayout.asset
+여기서 온 마을이 잔치를 했지. 다시 불을 켜고 싶구먼.,Tout le village faisait la fête ici. J'aimerais revoir les lumières s'allumer.,LobbyLayout.asset
+종소리가 다시 울리는구먼. 잔치를 열어야겠어!,La cloche sonne à nouveau. Il faut organiser une fête !,LobbyLayout.asset
+꽃밭 가꾸기,Entretenir le massif de fleurs,LobbyLayout.asset
+다들 힘들 때 제일 먼저 잊히는 게 꽃이더라.,"Quand la vie devient dure, on oublie les fleurs en premier.",LobbyLayout.asset
+"봐, 마을이 웃는 것 같지 않아?","Regarde, on dirait que le village sourit, non ?",LobbyLayout.asset
+목공소 고치기,Réparer la menuiserie,LobbyLayout.asset
+"남의 집은 다 고쳐 줬는데, 정작 내 집은 손도 못 댔네, 헤헤.","J'ai réparé les maisons de tout le monde, sauf la mienne, héhé.",LobbyLayout.asset
+"헤헤, 이제 뭐든 만들어 줄게!","Héhé, maintenant je peux tout fabriquer pour toi !",LobbyLayout.asset
+돛단배 고치기,Réparer le voilier,LobbyLayout.asset
+젊을 때 처음 산 배라네. 버리질 못하겠더군.,C'était mon premier bateau de jeunesse. Je n'ai jamais pu m'en séparer.,LobbyLayout.asset
+바람을 받으니 아직 쓸 만하군!,Sentez ce vent ! Il tient encore bien la mer.,LobbyLayout.asset
+모카네 고치기,Réparer la maison de Moka,LobbyLayout.asset
+"여기, 네 할머니가 살던 집이래. 문패가 아직 남아 있어.",On dit que ta grand-mère vivait ici. Sa plaque est encore là.,LobbyLayout.asset
+"이제 여기가 네 집이야, 모카.","C'est chez toi désormais, Moka.",LobbyLayout.asset
+부두 판자 깔기,Réparer le quai,LobbyLayout.asset
+부두가 끊기니 배가 아무도 안 들어오는군.,"Depuis que le quai est cassé, plus aucun bateau n'accoste.",LobbyLayout.asset
+이제 다른 마을 배도 들어올 걸세.,Les bateaux des autres villages pourront enfin accoster.,LobbyLayout.asset
+선장집 고치기,Réparer la maison du capitaine,LobbyLayout.asset
+먼바다에서 이 창문 불빛을 보고 돌아왔었네.,"En pleine mer, la lumière de cette fenêtre me ramenait chez moi.",LobbyLayout.asset
+배를 띄울 수 있겠군! 언덕 너머 과수원 마을로 가 보세.,"On peut prendre la mer ! Allons au village des vergers, de l'autre côté de la colline.",LobbyLayout.asset
+사과 할멈 집 고치기,Réparer la maison de Mamie Pomme,LobbyLayout.asset
+"산이 무너지던 밤, 사과 한 알 쥐고 뛰쳐나왔단다. 잼 솥은 아직 저 흙 속에 있어.","La nuit où la montagne s'est effondrée, j'ai couru dehors avec une seule pomme. Ma bassine à confiture est encore ensevelie là-dessous.",LobbyLayout.asset
+"아이고, 솥이 멀쩡하구나! 잼 한 병 가져가렴.","Oh, la bassine est intacte ! Prends un pot de confiture.",LobbyLayout.asset
+광장 우물 고치기,Réparer le vieux puits,LobbyLayout.asset
+이 우물물로 온 마을이 사과를 씻었지. 지금은 흙탕물뿐이야.,"Tout le village lavait ses pommes avec l'eau de ce puits. Aujourd'hui, il n'y a plus que de la boue.",LobbyLayout.asset
+맑은 물이 올라오는군. 마을이 숨을 쉬는 것 같네.,L'eau claire remonte. On dirait que le village respire à nouveau.,LobbyLayout.asset
+주스 수레 세우기,Remettre le chariot à jus sur pied,LobbyLayout.asset
+장날마다 끌고 나가던 주스 수레란다. 바퀴가 다 빠졌지 뭐니.,J'emmenais ce chariot à jus à chaque jour de marché. Et voilà que toutes les roues sont tombées !,LobbyLayout.asset
+첫 잔은 우리 모카 거야. 달지?,"Le premier verre est pour toi, Moka. C'est bien sucré, non ?",LobbyLayout.asset
+그네 나무 살리기,Sauver l'arbre à balançoire,LobbyLayout.asset
+다들 이 나무 그네를 타고 자랐대. 뿌리는 아직 살아 있어!,Tout le monde a grandi en se balançant à cet arbre. Ses racines sont encore vivantes !,LobbyLayout.asset
+사과가 열렸어! 그네 먼저 타는 쪽이 이기는 거다?,"Des pommes ont poussé ! Le premier sur la balançoire a gagné, d'accord ?",LobbyLayout.asset
+우체국 고치기,Réparer le bureau de poste,LobbyLayout.asset
+못 보낸 편지가 저렇게 쌓였어요. 기다리는 분들이 있을 텐데…,Regarde toutes ces lettres que je n'ai pas pu envoyer. Certains doivent les attendre…,LobbyLayout.asset
+편지를 다시 보낼 수 있어요! 첫 배달 다녀올게요!,On peut envoyer les lettres à nouveau ! Je file faire ma première tournée !,LobbyLayout.asset
+재봉소 고치기,Réparer l'atelier de couture,LobbyLayout.asset
+벽이 뜯겨서 천이 다 젖었어. 할머니가 주신 베틀만은 지켰는데.,Le mur arraché a laissé tous mes tissus prendre l'eau. J'ai au moins sauvé le métier à tisser de Mamie.,LobbyLayout.asset
+베틀이 다시 돌아가! 모카 목도리부터 짜 줄게.,"Le métier à tisser fonctionne ! Je vais commencer par te faire une écharpe, Moka.",LobbyLayout.asset
+허수아비 밭 가꾸기,Entretenir le champ à épouvantail,LobbyLayout.asset
+"저 허수아비 옷, 내가 처음으로 지은 옷이야. 웃지 마.",Le costume de cet épouvantail est le tout premier vêtement que j'ai cousu. Ne ris pas.,LobbyLayout.asset
+새 목도리도 둘러 줬어. 제법 멋있지?,"Je lui ai mis une nouvelle écharpe aussi. Il a de l'allure, non ?",LobbyLayout.asset
+막힌 길 열기,Dégager la route bloquée,LobbyLayout.asset
+바위가 길을 막아서 빵집 마을에 소식도 못 전했어요.,Les rochers bloquaient la route. Je n'ai même pas pu donner de nouvelles au village de la boulangerie.,LobbyLayout.asset
+길이 열렸어요! 이제 하루 두 번도 다녀올 수 있어요.,La route est ouverte ! Je pourrai même y aller deux fois par jour.,LobbyLayout.asset
+헛간 다시 짓기,Reconstruire la grange,LobbyLayout.asset
+"가을 사과를 둘 곳이 없으니, 거둬도 걱정이라네.",Nous n'avons plus d'endroit où entreposer les pommes d'automne. Même une bonne récolte est un souci.,LobbyLayout.asset
+이만하면 올겨울은 든든하겠구먼.,"Avec tout ça, nous allons passer un hiver tranquille.",LobbyLayout.asset
+언덕 촌장 집 고치기,Réparer la maison du chef des collines,LobbyLayout.asset
+집채만 한 바위가 떨어졌지. 다들 먼저 고치라고 미뤄 뒀다네.,Un énorme rocher est tombé dessus. J'ai demandé à chacun de réparer sa propre maison d'abord.,LobbyLayout.asset
+"망루에서 온 과수원이 보이는군. 고맙네, 모카.","Depuis la tour de guet, on voit tout le verger. Merci, Moka.",LobbyLayout.asset
+씨앗 가게 고치기,Réparer la graineterie,LobbyLayout.asset
+볼주머니에 넣어 온 씨앗이 전부야. 가게 서랍은 다 말라 버렸어.,Il ne me reste que les graines que j'ai transportées dans mes joues. Toutes celles des tiroirs ont séché.,LobbyLayout.asset
+"서랍마다 씨앗이 가득! 한 줌 가져가, 꼭 심어야 해.","Tous les tiroirs sont remplis de graines ! Prends-en une poignée, et promets de les semer.",LobbyLayout.asset
+들꽃 길 가꾸기,Entretenir le sentier fleuri,LobbyLayout.asset
+여기가 섬에서 제일 예쁜 꽃길이었대. 지금은 흙먼지만 날려.,"On dit que c'était le plus joli sentier fleuri de l'île. À présent, ce n'est que poussière.",LobbyLayout.asset
+걸을 때마다 꽃잎이 따라와! 한 바퀴 더 돌자.,Les pétales nous suivent à chaque pas ! On refait un tour ?,LobbyLayout.asset
+꽃 벤치 세우기,Installer le banc fleuri,LobbyLayout.asset
+콩콩 할아버지가 늘 앉던 벤치야. 다리가 부러져서 요즘은 안 오셔.,"Papi P'tit Pois s'asseyait toujours sur ce banc. Depuis que le pied s'est cassé, il ne vient plus.",LobbyLayout.asset
+할아버지가 벌써 와 계셔! 자리가 딱 맞대.,Papi est déjà là ! Il dit que le banc lui convient parfaitement.,LobbyLayout.asset
+꽃잎 공방 고치기,Réparer l'atelier de pétales,LobbyLayout.asset
+말려 둔 꽃잎이 바람에 다 날아갔어요. 향기 병 하나만 남았죠.,Le vent a emporté tous mes pétales séchés. Il ne me reste qu'un flacon de parfum.,LobbyLayout.asset
+첫 향수는 모카 씨 거예요. 들꽃 향이 나요.,"Le premier parfum est pour toi, Moka. Il sent les fleurs sauvages.",LobbyLayout.asset
+벌통 살리기,Sauver les ruches,LobbyLayout.asset
+꽃이 지니까 벌들이 떠났어요. 집을 고쳐 두면 돌아올까요?,"Les abeilles sont parties quand les fleurs ont fané. Si on réparait leur maison, elles reviendraient ?",LobbyLayout.asset
+윙윙 소리 들려요? 벌들이 돌아왔어요!,Tu entends ces bourdonnements ? Les abeilles sont revenues !,LobbyLayout.asset
+축제 무대 세우기,Remonter la scène du festival,LobbyLayout.asset
+내 나팔은 멀쩡한데 무대가 폭삭! 관객도 다 흩어졌지 뭐야.,"Mon clairon est intact, mais la scène s'est écroulée ! Les spectateurs se sont tous dispersés.",LobbyLayout.asset
+"자, 첫 곡은 모카를 위한 행진곡! 빰빠라밤!",Et la première chanson sera une marche pour Moka ! Ta-da-da-daa !,LobbyLayout.asset
+꽃밭 언덕 가꾸기,Entretenir la colline fleurie,LobbyLayout.asset
+가뭄이 들던 해에 꽃이 모두 졌다오. 뿌리는 남아 있을 거요.,"L'année de la sécheresse, toutes les fleurs ont fané. Mais les racines doivent toujours être là.",LobbyLayout.asset
+언덕이 다시 물들었구려. 안경을 닦고 또 봤다오.,La colline a retrouvé ses couleurs. J'ai essuyé mes lunettes pour y croire !,LobbyLayout.asset
+무너진 다리 잇기,Réparer le pont effondré,LobbyLayout.asset
+다리가 끊겨서 악기 수레가 못 건너와. 북은 아직 저쪽에 있어!,"Le pont est coupé, le chariot de musique ne peut pas passer. Mon tambour est encore de l'autre côté !",LobbyLayout.asset
+북이 도착했다! 이제 쿵짝이 맞겠는걸.,Voilà le tambour ! Maintenant on aura le rythme.,LobbyLayout.asset
+풍차 고치기,Réparer le moulin à vent,LobbyLayout.asset
+바람은 그대로인데 날개가 부러졌소. 물을 끌어 올릴 수가 없다오.,"Le vent souffle toujours, mais les pales sont cassées. On ne peut plus pomper l'eau.",LobbyLayout.asset
+날개가 도는구려! 언덕까지 물이 올라가오.,Les pales tournent ! L'eau remonte jusqu'en haut de la colline.,LobbyLayout.asset
+골짜기 시장 집 고치기,Réparer la maison du maire de la vallée,LobbyLayout.asset
+축제 깃발을 걸던 집이라오. 시계가 멈춘 날부터 축제도 멈췄소.,"On accrochait ici les drapeaux du festival. Le jour où l'horloge s'est arrêtée, la fête aussi.",LobbyLayout.asset
+"시계가 다시 가는구려. 올해 축제는 모카, 그대 덕이오.","L'horloge tourne de nouveau. Moka, c'est à toi que nous devons le festival de cette année.",LobbyLayout.asset
+찻잎 창고 고치기,Réparer l'entrepôt de thé,LobbyLayout.asset
+안개가 창고 안까지 들어왔어. 작년 찻잎이 전부 눅눅해졌지.,La brume s'est infiltrée dans l'entrepôt. Toutes les feuilles de thé de l'an dernier sont devenues humides.,LobbyLayout.asset
+바삭바삭 마른 소리 들려? 이제 차를 우릴 수 있어.,Tu entends ce petit craquement des feuilles sèches ? On va pouvoir infuser du thé.,LobbyLayout.asset
+안개 돌계단 놓기,Poser les marches brumeuses,LobbyLayout.asset
+계단이 반쯤 사라졌어! 안개 속이라 다들 엉덩방아를 찧는대.,La moitié des marches a disparu ! Tout le monde glisse dans la brume.,LobbyLayout.asset
+돌등이 켜졌다! 이제 발밑이 다 보여.,Les lanternes de pierre sont allumées ! On voit enfin où mettre les pieds.,LobbyLayout.asset
+찻잎 밭 가꾸기,Entretenir le champ de thé,LobbyLayout.asset
+햇빛을 못 봐서 차나무가 축 처졌어. 시든 잎부터 걷어 내야 해.,"Privés de soleil, les théiers sont tout flétris. Il faut d'abord retirer les feuilles fanées.",LobbyLayout.asset
+새잎이 났어! 첫 잎은 모카 찻잔에 띄울게.,"Des feuilles neuves ! La première ira dans ta tasse, Moka.",LobbyLayout.asset
+도자기 가마 고치기,Réparer le four de potier,LobbyLayout.asset
+가마가 내려앉아서 찻잔을 못 구워요. 벽돌을 세다가 밤을 새웠어요.,"Le four s'est effondré, je ne peux pas cuire de tasses. J'ai passé la nuit à compter les briques.",LobbyLayout.asset
+불이 붙었어요! 따뜻해서 안개도 물러나네요.,Le feu a pris ! Il fait si chaud que même la brume recule.,LobbyLayout.asset
+물레방아 돌리기,Remettre en marche le moulin à eau,LobbyLayout.asset
+이끼 때문에 바퀴가 미끄덩! 개울은 흐르는데 방아만 멈췄어.,"La roue glisse sur la mousse ! Le ruisseau coule, mais le moulin seul s'est arrêté.",LobbyLayout.asset
+첨벙첨벙 돌아간다! 나도 한 바퀴 탈래!,"Plouf, plouf, ça tourne ! Je veux faire un tour aussi !",LobbyLayout.asset
+구름 우체국 고치기,Réparer la poste des nuages,LobbyLayout.asset
+편지 풍선이 바람 빠진 채 누워 있어. 젖은 편지가 수북해!,Le ballon postal est à plat sur le sol. Et regarde cette pile de lettres trempées !,LobbyLayout.asset
+풍선이 떴다! 편지도 구름도 둥실둥실!,Le ballon a décollé ! Lettres et nuages flottent ensemble !,LobbyLayout.asset
+연꽃 연못 맑히기,Nettoyer l'étang aux lotus,LobbyLayout.asset
+물이 탁해서 연꽃이 봉오리도 못 열어. 잠수해도 앞이 안 보여.,"L'eau est si trouble que les lotus ne peuvent pas s'ouvrir. En plongeant, je n'y vois rien.",LobbyLayout.asset
+연꽃이 활짝! 꽃잎 배도 띄울 수 있겠어.,Les lotus ont éclos ! On pourrait même faire flotter des barques de pétales.,LobbyLayout.asset
+흔들 다리 잇기,Réparer le pont suspendu,LobbyLayout.asset
+가운데 널판이 쏙 빠졌어. 나는 헤엄치면 되는데 다들 못 건너와.,"La planche du milieu est tombée. Je peux nager, mais personne d'autre ne peut traverser.",LobbyLayout.asset
+흔들흔들! 무서우면 내 꼬리 잡고 건너.,"Ça tangue ! Si tu as peur, tiens ma queue.",LobbyLayout.asset
+다도 정자 세우기,Remonter le pavillon de thé,LobbyLayout.asset
+다 같이 차를 마시던 정자라네. 지붕이 기울자 모임도 끊겼지.,"On buvait tous le thé ensemble dans ce pavillon. Quand le toit a penché, les réunions se sont arrêtées.",LobbyLayout.asset
+찻상이 놓였구먼. 천천히 한 잔 들고 가게나.,La table à thé est dressée. Reste donc tranquillement pour une tasse.,LobbyLayout.asset
+안개 촌장 집 고치기,Réparer la maison du chef des brumes,LobbyLayout.asset
+안개 종을 울리던 집이라네. 종이 쓰러진 날부터 길 잃는 이가 많아졌지.,"C'est d'ici qu'on faisait sonner la cloche de brume. Depuis qu'elle est tombée, bien des gens se perdent.",LobbyLayout.asset
+종소리가 들리는가? 안개가 걷히는 소리라네.,Tu entends la cloche ? C'est le son de la brume qui se lève.,LobbyLayout.asset
+모래 창고 고치기,Réparer l'entrepôt de sable,LobbyLayout.asset
+모래바람이 공방을 통째로 삼켰어. 반짝이는 건 내 깃털뿐이야.,Une tempête de sable a englouti tout mon atelier. Il n'y a plus que mes plumes qui brillent.,LobbyLayout.asset
+화로에 불이 붙었어! 이 모래가 전부 유리가 된다니까.,Le four est allumé ! Tout ce sable va devenir du verre.,LobbyLayout.asset
+모래 언덕 길 놓기,Aménager le sentier des dunes,LobbyLayout.asset
+길이 모래에 파묻혔어! 나는 옆으로 가면 되는데 다들 푹푹 빠져.,"Le chemin a disparu sous le sable ! Moi, je marche de côté, mais les autres s'enfoncent tous.",LobbyLayout.asset
+널판 길이다! 옆걸음으로 달리면 내가 일등이야.,"Une promenade en planches ! À une course en crabe, je serais premier.",LobbyLayout.asset
+조개 노점 세우기,Remonter l'étal de coquillages,LobbyLayout.asset
+갈매 형 노점이 폭삭 주저앉았어. 예쁜 조개는 내가 다 주워 놨어!,L'étal de mon grand frère Mouette s'est effondré. J'ai ramassé tous les beaux coquillages !,LobbyLayout.asset
+조개가 반짝반짝! 제일 큰 건 모카 거야.,"Les coquillages brillent ! Le plus gros est pour toi, Moka.",LobbyLayout.asset
+등대지기 오두막 고치기,Réparer la cabane du gardien,LobbyLayout.asset
+폭풍이 지붕을 걷어 간 밤부터 등대 곁에서 쪽잠을 잤소.,"Depuis la nuit où la tempête a emporté mon toit, je dors par petites siestes près du phare.",LobbyLayout.asset
+난로가 따뜻하구려. 망원경도 제자리에 놓았소.,Le poêle est bien chaud. Ma longue-vue a aussi retrouvé sa place.,LobbyLayout.asset
+소금 창고 고치기,Réparer l'entrepôt de sel,LobbyLayout.asset
+하얀 소금이 쌓여 있던 곳이래. 지금은 모래랑 뒤섞여 버렸어!,"Il paraît qu'il y avait des montagnes de sel blanc ici. Maintenant, tout est mélangé au sable !",LobbyLayout.asset
+소금이 눈처럼 쌓였다! 살짝 찍어 먹어 볼까?,Le sel s'empile comme de la neige ! On en goûte une pincée ?,LobbyLayout.asset
+낡은 부두 잇기,Réparer la vieille jetée,LobbyLayout.asset
+널판이 절반은 떠내려갔어. 배가 와도 묶어 둘 데가 없지.,"La moitié des planches a été emportée. Même si un bateau arrivait, il n'aurait nulle part où s'amarrer.",LobbyLayout.asset
+튼튼하군! 이제 배를 맞을 수 있겠어.,C'est solide ! On est enfin prêts à accueillir les bateaux.,LobbyLayout.asset
+노을 절벽 손보기,Réparer la falaise du couchant,LobbyLayout.asset
+여기 노을이 섬에서 제일 예쁘대. 계단이 무너져서 아무도 못 올라가!,"Il paraît que c'est le plus beau coucher de soleil de l'île. L'escalier s'est effondré, personne ne peut monter !",LobbyLayout.asset
+"와, 하늘이 온통 주황색이야! 그림이랑 똑같아.","Waouh, tout le ciel est orange ! Comme sur mon tableau.",LobbyLayout.asset
+고깃배 띄우기,Remettre à flot le bateau de pêche,LobbyLayout.asset
+"반쯤 가라앉은 저 배, 내가 처음 몰던 배야. 아직 포기 못 했어.",Ce bateau à moitié coulé est le premier que j'ai piloté. Je ne l'abandonnerai pas.,LobbyLayout.asset
+"떴다, 떴어! 깃발 다는 건 자네한테 맡기지.",Il flotte ! Je te laisse accrocher le drapeau.,LobbyLayout.asset
+등불 거리 밝히기,Illuminer la rue des lanternes,LobbyLayout.asset
+유리 등이 다 깨져서 밤이면 코앞도 안 보여. 새로 불어 줄게!,Toutes les lanternes en verre se sont cassées. On ne voit rien la nuit. Je vais t'en souffler de nouvelles !,LobbyLayout.asset
+"하나, 둘, 켜진다! 밤길이 별길이 됐어.","Une, deux… allumées ! La route nocturne ressemble à un chemin d'étoiles.",LobbyLayout.asset
+언덕 등대 고치기,Réparer le phare de la colline,LobbyLayout.asset
+불이 꺼진 뒤로 배가 한 척도 오지 않았소. 그래도 매일 밤 기다렸다오.,"Pas un seul bateau n'est venu depuis que la lumière s'est éteinte. Pourtant, j'ai attendu chaque nuit.",LobbyLayout.asset
+불이 켜졌소! 저 멀리 돛이 보이는구려.,Le phare est allumé ! Je distingue des voiles au loin.,LobbyLayout.asset
+광산 입구 열기,Ouvrir l'entrée de la mine,LobbyLayout.asset
+배가 끊기던 해에 입구가 무너졌어. 그 뒤로 아무도 못 들어갔지.,L'entrée s'est effondrée l'année où les bateaux ont cessé de venir. Plus personne n'y est entré depuis.,LobbyLayout.asset
+바람이 통한다! 광산이 다시 숨을 쉬는구나.,Je sens un courant d'air ! La mine respire à nouveau.,LobbyLayout.asset
+광차 선로 놓기,Poser les rails du wagonnet,LobbyLayout.asset
+선로가 엿가락처럼 휘었어! 내 광차는 저기 엎어져 있고.,Les rails sont tordus comme du caramel ! Mon wagonnet est renversé là-bas.,LobbyLayout.asset
+"칙칙폭폭! 첫 차는 모카 자리야, 꽉 잡아!","Tchou-tchou ! Le premier tour est pour toi, Moka. Accroche-toi !",LobbyLayout.asset
+유리알 가게 세우기,Remonter la boutique de perles de verre,LobbyLayout.asset
+유리알이 먼지 속에 다 흩어졌어요. 하나씩 닦아서 모으고 있어요.,Mes perles de verre sont toutes éparpillées dans la poussière. Je les nettoie une à une.,LobbyLayout.asset
+색색이 반짝여요. 제일 고운 알은 모카 씨 거예요.,"Elles étincellent de mille couleurs. La plus jolie est pour toi, Moka.",LobbyLayout.asset
+등불 공방 고치기,Réparer l'atelier de lanternes,LobbyLayout.asset
+갱도 등불을 만들던 공방이에요. 지붕의 큰 등이 꺼진 지 오래예요.,C'est ici qu'on fabriquait les lanternes du tunnel. La grande lampe du toit s'est éteinte il y a longtemps.,LobbyLayout.asset
+지붕 등에 불이 들어왔어요! 밤에도 길이 보이겠어요.,La lampe du toit est allumée ! On verra la route même la nuit.,LobbyLayout.asset
+대장간 고치기,Réparer la forge,LobbyLayout.asset
+곡괭이를 벼리던 화덕이 식어 버렸어. 무딘 날로는 돌도 못 깨.,La forge où j'aiguisais les pioches s'est refroidie. Un outil émoussé ne casse aucune pierre.,LobbyLayout.asset
+불꽃 좀 봐! 이제 곡괭이가 새것처럼 들겠어.,Regarde ces étincelles ! Les pioches seront comme neuves.,LobbyLayout.asset
+광부 여관 고치기,Réparer l'auberge des mineurs,LobbyLayout.asset
+일 끝나면 다 같이 여기서 따뜻한 차를 마셨어. 지금은 잘 데도 없지.,"On venait tous boire du thé chaud ici après le travail. Maintenant, il n'y a même plus où dormir.",LobbyLayout.asset
+굴뚝에서 연기 난다! 오늘은 푹신한 침대에서 잘 거야.,"La cheminée fume ! Ce soir, je dormirai dans un lit douillet.",LobbyLayout.asset
+수정 동굴 밝히기,Illuminer la grotte de cristal,LobbyLayout.asset
+안에 무지개색 수정이 가득했대. 지금은 바위랑 거미줄뿐이야!,"Elle était pleine de cristaux aux couleurs de l'arc-en-ciel, dit-on. Il n'y a plus que des rochers et des toiles d'araignée !",LobbyLayout.asset
+"우와, 벽이 온통 반짝거려! 내 털도 보라색이 됐어.","Waouh, toutes les parois scintillent ! Même ma fourrure est devenue violette.",LobbyLayout.asset
+승강기 올리기,Remonter l'ascenseur de mine,LobbyLayout.asset
+깊은 갱도로 내려가는 승강기야. 바퀴가 떨어져서 꼼짝도 안 해.,"Cet ascenseur descend vers les tunnels profonds. Sa roue est tombée, alors il est bloqué.",LobbyLayout.asset
+바퀴가 돈다! 수정 상자도 거뜬히 올라오는군.,La roue tourne ! Il remonte même une caisse de cristaux sans effort.,LobbyLayout.asset
+등불 갱도 잇기,Rétablir le tunnel des lanternes,LobbyLayout.asset
+섬 안쪽으로 이어지던 길이라네. 등이 꺼지자 발길도 끊겼지.,"Cette route menait autrefois au cœur de l'île. Quand les lanternes se sont éteintes, les visiteurs ont cessé de venir.",LobbyLayout.asset
+등불이 줄지어 켜졌구먼. 이 길로 손님들이 올 걸세.,"Les lanternes sont toutes allumées, les unes après les autres. Les visiteurs emprunteront ce chemin.",LobbyLayout.asset
+광산 촌장 집 고치기,Réparer la maison du chef de la mine,LobbyLayout.asset
+지붕의 수정이 빛나면 광산이 열린다는 뜻이었다네. 참 오래 어두웠지.,"Quand le cristal du toit brillait, c'était le signal que la mine était ouverte. Il est resté éteint si longtemps.",LobbyLayout.asset
+"수정이 다시 빛나는구먼! 섬 끝에서도 보일 걸세. 고맙네, 모카.","Le cristal brille à nouveau ! On le verra de l'autre bout de l'île. Merci, Moka.",LobbyLayout.asset
+외양간 고치기,Réparer l'étable,LobbyLayout.asset
+밤새 눈보라가 지붕을 눌러 버렸어. 건초도 우유통도 다 얼었지.,La tempête de neige a écrasé le toit dans la nuit. Le foin et les bidons de lait sont gelés.,LobbyLayout.asset
+문을 여니까 건초 냄새가 솔솔! 이제 따뜻하게 잘 수 있어.,"On ouvre la porte et ça sent le foin ! Maintenant, on dormira au chaud.",LobbyLayout.asset
+눈길 치우기,Déblayer le chemin enneigé,LobbyLayout.asset
+삽질을 해도 해도 또 쌓여. 수염까지 얼어서 내가 눈사람이 됐다니까.,"J'ai beau pelleter, la neige s'entasse toujours. Ma barbe a gelé, je suis devenu un bonhomme de neige !",LobbyLayout.asset
+길이 뚫렸다! 남은 눈으로 눈사람을 만들었어. 모카 닮았지?,"La route est dégagée ! J'ai fait un bonhomme avec le reste de neige. Il te ressemble, Moka, non ?",LobbyLayout.asset
+우유 가판 세우기,Remonter l'étal de lait,LobbyLayout.asset
+크림이네 우유 가판이 폭삭 주저앉았어. 우유병은 꽁꽁 얼어 버렸고.,L'étal de lait de Crème s'est effondré. Les bouteilles de lait sont complètement gelées.,LobbyLayout.asset
+첫 우유는 모카 거야! 거품 수염이 생겼네?,"Le premier verre est pour toi, Moka ! Tu as une moustache de mousse, dis donc.",LobbyLayout.asset
+치즈 공방 고치기,Réparer la fromagerie,LobbyLayout.asset
+치즈를 익히던 선반이 눈에 묻혔어요. 구멍 난 건 치즈만이면 좋겠는데.,"Les étagères où j'affinais mes fromages sont enfouies sous la neige. Les trous, ça devrait être seulement dans le fromage !",LobbyLayout.asset
+선반마다 치즈가 동글동글! 제일 고소한 조각은 모카 씨 거예요.,"Des fromages bien ronds sur chaque étagère ! Le morceau le plus savoureux est pour toi, Moka.",LobbyLayout.asset
+목장 울타리 잇기,Réparer la clôture du ranch,LobbyLayout.asset
+울타리가 다 쓰러져서 어디가 목장이고 어디가 들판인지 모르겠어.,"La clôture est tombée, impossible de savoir où finit le ranch et où commence le champ.",LobbyLayout.asset
+하얀 울타리가 쭉! 문에 단 종소리도 맑지?,"Une longue clôture blanche ! Et quel joli son, la clochette du portail !",LobbyLayout.asset
+아이스크림 가게 고치기,Réparer le marchand de glaces,LobbyLayout.asset
+얼음은 이렇게 많은데 아이스크림은 하나도 없대. 이상하지 않아?,"Toute cette glace, et pas une seule crème glacée. C'est étrange, non ?",LobbyLayout.asset
+"지붕에 커다란 콘이 생겼어! 추워도 한 입만, 딱 한 입만!","Un énorme cornet est apparu sur le toit ! Même s'il fait froid, une seule bouchée ! Juste une !",LobbyLayout.asset
+목초지 눈 녹이기,Faire fondre la neige de la prairie,LobbyLayout.asset
+여기가 봄이면 꽃이 제일 먼저 피던 풀밭이야. 지금은 얼음판이 됐어.,"C'est la première prairie qui fleurissait au printemps. Maintenant, c'est une plaque de glace.",LobbyLayout.asset
+눈 사이로 꽃이 폈어! 봄이 여기까지 왔나 봐.,Des fleurs pointent sous la neige ! Le printemps est arrivé jusqu'ici.,LobbyLayout.asset
+작은 풍차 고치기,Réparer le petit moulin,LobbyLayout.asset
+풍차가 얼어서 밀을 못 빻아요. 밀가루가 없으니 우유빵도 못 굽죠.,"Le moulin a gelé, on ne peut pas moudre le blé. Et sans farine, pas de pain au lait.",LobbyLayout.asset
+빙글빙글 잘 돌아요! 내일 아침은 갓 구운 빵이에요.,"Il tourne à merveille ! Demain, on aura du pain frais au petit déjeuner.",LobbyLayout.asset
+썰매 창고 고치기,Réparer la remise à traîneaux,LobbyLayout.asset
+축제 날이면 썰매에 선물을 싣고 섬을 돌았다네. 썰매가 눈에 파묻혔구먼.,"Les jours de fête, je faisais le tour de l'île pour distribuer des cadeaux en traîneau. Le voilà enfoui sous la neige.",LobbyLayout.asset
+방울 소리가 들리는가? 선물 하나는 자네 몫일세.,Tu entends les grelots ? Un de ces cadeaux est pour toi.,LobbyLayout.asset
+목장 촌장 집 고치기,Réparer la maison du chef du ranch,LobbyLayout.asset
+눈꽃 축제를 알리던 종이 떨어졌다네. 그 뒤로 겨울이 길기만 했지.,"La cloche qui annonçait le festival des neiges est tombée. Depuis, l'hiver n'en finit plus.",LobbyLayout.asset
+"종이 울리는구먼! 섬 끝까지 눈꽃 축제 소식이 닿겠어. 고맙네, 모카.","La cloche sonne ! La nouvelle du festival atteindra toute l'île. Merci, Moka.",LobbyLayout.asset
+카카오 숲 살리기,Sauver la cacaoyère,LobbyLayout.asset
+가시 덩굴이 나무를 칭칭 감아서 열매가 다 시들었어. 올해 첫 열매는 구경도 못 했지.,Des lianes épineuses se sont enroulées autour des arbres et tous les fruits ont fané. Je n'ai même pas vu le premier de l'année.,LobbyLayout.asset
+열매가 주렁주렁! 이 바구니 하나 가득 따 가. 꼬리로 따면 더 빨라!,"Les arbres sont chargés de fruits ! Remplis ce panier. Avec la queue, on cueille plus vite !",LobbyLayout.asset
+숲속 오솔길 트기,Dégager le sentier forestier,LobbyLayout.asset
+쓰러진 나무가 길을 막아서 도토리를 모으러 갈 수가 없어. 가시에 꼬리털도 뜯겼다고!,"Un arbre tombé bloque le sentier, je ne peux plus ramasser de glands. Et les épines ont arraché les poils de ma queue !",LobbyLayout.asset
+길이 뚫렸다! 버섯 등불까지 켜졌어. 이제 밤에도 안 무서워.,Le sentier est ouvert ! Même les lanternes champignons sont allumées. Je n'ai plus peur la nuit.,LobbyLayout.asset
+열매 가판 세우기,Remonter l'étal de fruits,LobbyLayout.asset
+가판이 덩굴에 묻혀 버렸어. 살구도 사과도 상자째 굴러가 버렸지 뭐야.,Les lianes ont englouti mon étal. Des caisses entières d'abricots et de pommes ont roulé au loin.,LobbyLayout.asset
+살구 하나 맛볼래? 오늘 딴 거라 말랑말랑해. 사과는 덤이야!,"Tu veux goûter un abricot ? Il est tout tendre, je l'ai cueilli aujourd'hui. La pomme, c'est cadeau !",LobbyLayout.asset
+쇼콜라 공방 고치기,Réparer la chocolaterie,LobbyLayout.asset
+초콜릿을 굳히던 틀이 전부 덩굴 밑에 깔렸어요. 달콤한 냄새도 사라졌고요.,Tous mes moules à chocolat sont coincés sous les lianes. La douce odeur a disparu aussi.,LobbyLayout.asset
+첫 초콜릿 판이 반짝반짝 굳었어요! 제일 반듯한 조각은 모카 씨 몫이에요.,"La première tablette de chocolat est toute lisse et brillante ! Le plus beau morceau est pour toi, Moka.",LobbyLayout.asset
+콩 볶는 집 고치기,Réparer la torréfaction,LobbyLayout.asset
+볶음 통이… 녹슬어서… 안 돌아가… 콩은… 그대로 있는데… 하암.,La cuve… est rouillée… ne tourne plus… les fèves… sont toujours là… bâââille.,LobbyLayout.asset
+통이 데굴데굴 돈다… 고소한 냄새… 이제… 낮잠 자도 되겠지…?,"La cuve tourne, tourne… ça sent bon… maintenant… je peux faire la sieste… ?",LobbyLayout.asset
+핫초코 카페 고치기,Réparer le café au chocolat chaud,LobbyLayout.asset
+마시멜로는 잔뜩 있는데 따뜻한 핫초코를 끓일 데가 없어. 슬퍼서 대나무도 안 넘어가.,J'ai plein de guimauves mais aucun endroit où préparer le chocolat chaud. Je suis si triste que mon bambou ne passe plus.,LobbyLayout.asset
+"지붕 위에 커다란 잔이 생겼어! 마시멜로 세 개 띄운 첫 잔, 모카 거야.","Une énorme tasse est apparue sur le toit ! Le premier chocolat chaud avec trois guimauves est pour toi, Moka.",LobbyLayout.asset
+나무 위 집 고치기,Réparer la cabane dans l'arbre,LobbyLayout.asset
+나무 위 우리 집이 기울어서 내려왔어요. 사다리 줄도 끊어졌고요…,"Notre maison dans l'arbre s'est inclinée, il a fallu descendre. L'échelle de corde s'est rompue aussi…",LobbyLayout.asset
+다시 올라왔어요! 여기서 보면 섬 끝까지 보여요. 같이 볼래요?,Nous voilà de nouveau là-haut ! On voit jusqu'au bout de l'île. Tu veux regarder avec moi ?,LobbyLayout.asset
+덩굴 그네 매기,Accrocher la balançoire en liane,LobbyLayout.asset
+가시 말고 꽃 덩굴로 그네를 매면 어때? 아이들이 제일 좋아하던 자리래.,"Et si on faisait une balançoire en lianes fleuries, sans épines ? C'était le coin préféré des enfants.",LobbyLayout.asset
+"슝― 하고 올라가! 꽃잎이 같이 날아. 한 번만 더, 딱 한 번만!","Et hop, on monte ! Les pétales volent avec nous. Encore une fois, juste une !",LobbyLayout.asset
+초콜릿 샘 살리기,Faire revivre la source de chocolat,LobbyLayout.asset
+숲 한가운데 초콜릿이 솟던 샘이 있었어요. 덩굴이 막아서 바싹 말랐죠.,"Au milieu de la forêt, une source de chocolat jaillissait. Les lianes l'ont bouchée, et elle s'est asséchée.",LobbyLayout.asset
+초콜릿이 흘러넘쳐요! 딸기 꼬치를 푹 담가 봐요. 한 입에 행복해져요.,Le chocolat déborde ! Trempe-y une brochette de fraises. Une bouchée de bonheur !,LobbyLayout.asset
+숲 촌장 집 고치기,Réparer la maison du chef de la forêt,LobbyLayout.asset
+나무가 쓰러지며 지붕을 눌렀다네. 밤마다 숲을 지켜보던 망루도 부서졌지.,Un arbre est tombé sur le toit. Il a brisé aussi la tour de guet d'où je veillais sur la forêt chaque nuit.,LobbyLayout.asset
+"망루에 불이 켜졌구먼. 숲이 다시 숨을 쉬네. 고맙네, 모카.","La tour de guet est allumée. La forêt respire à nouveau. Merci, Moka.",LobbyLayout.asset
+꽃 들판 가꾸기,Entretenir le champ de fleurs,LobbyLayout.asset
+꽃이 피질 않으니 벌들이 날아오질 않아. 꿀단지가 텅텅 비었다네.,"Sans fleurs, les abeilles ne viennent pas. Mes pots de miel sont vides.",LobbyLayout.asset
+윙윙 소리가 돌아왔어! 꽃마다 벌이 앉았네. 첫 꿀은 자네 거야.,Le bourdonnement est de retour ! Une abeille sur chaque fleur. Le premier miel est pour toi.,LobbyLayout.asset
+꽃잎 다리 잇기,Réparer le pont de pétales,LobbyLayout.asset
+다리 판자가 빠져서 들판으로 못 건너가. 민들레 씨처럼 날아갈 수도 없고!,"Il manque des planches au pont, je ne peux pas aller au champ. Si seulement je pouvais flotter comme une graine de pissenlit !",LobbyLayout.asset
+다리 위에 꽃잎이 소복소복! 후― 불면 민들레가 날아가. 해 봐!,Le pont est couvert de pétales ! Souffle et les graines de pissenlit s'envolent. Essaie !,LobbyLayout.asset
+꿀 가판 세우기,Remonter l'étal de miel,LobbyLayout.asset
+"꿀단지를 올려 둘 가판이 무너졌어. 꽥, 꿀이 다 흘러 버렸다니까.","L'étal où je posais mes pots de miel s'est effondré. Coin, tout le miel s'est répandu !",LobbyLayout.asset
+황금빛 꿀이 줄줄이! 한 숟갈 맛봐. 부리가 달콤해졌어. 꽥!,"Du miel doré coule à nouveau ! Goûte une cuillère. Mon bec est tout sucré, coin !",LobbyLayout.asset
+꿀 과자점 고치기,Réparer la pâtisserie au miel,LobbyLayout.asset
+오븐이 차갑게 식어 버렸어요. 꿀 쿠키 굽는 냄새가 그리워요.,Le four s'est refroidi. L'odeur des biscuits au miel tout juste cuits me manque.,LobbyLayout.asset
+꿀 쿠키가 노릇노릇 구워졌어요! 귀가 쫑긋할 만큼 바삭해요.,Les biscuits au miel sont bien dorés ! Si croustillants que tes oreilles se dresseront.,LobbyLayout.asset
+양봉장 고치기,Réparer le rucher,LobbyLayout.asset
+벌집 상자가 비바람에 다 쓰러졌어. 벌들이 집을 잃고 헤매고 있지.,La tempête a renversé toutes les ruches. Les abeilles errent sans maison.,LobbyLayout.asset
+벌집마다 꿀이 가득 찼어. 밀랍으로 초도 만들었지. 하나 가져가.,Chaque ruche est pleine de miel. J'ai aussi fabriqué des bougies en cire d'abeille. Emportes-en une.,LobbyLayout.asset
+꿀차 찻집 고치기,Réparer le salon de thé au miel,LobbyLayout.asset
+찻잔도 주전자도 깨져 버렸어요. 라벤더 꿀차를 대접하고 싶은데…,Les tasses et la théière sont cassées. J'aimerais tant te servir du thé au miel et à la lavande…,LobbyLayout.asset
+향긋한 꿀차 한 잔 드세요. 꼬리가 절로 살랑거리는 맛이에요.,Prends une tasse de thé au miel parfumée. Tes papilles feront remuer ta queue toute seule.,LobbyLayout.asset
+꽃잎 오두막 고치기,Réparer la maisonnette de pétales,LobbyLayout.asset
+지붕에 구멍이 뻥 뚫렸어. 밤이면 별이 보이는 건 좋은데 너무 추워.,"Il y a un énorme trou dans le toit. J'aime voir les étoiles la nuit, mais il fait trop froid.",LobbyLayout.asset
+포근한 지붕이 생겼어! 클로버 화관 하나 엮어 줄게.,Quel toit douillet ! Je vais te tresser une couronne de trèfles.,LobbyLayout.asset
+꽃바람 풍차 고치기,Réparer le moulin des fleurs,LobbyLayout.asset
+풍차가 멈추니까 꽃가루가 날아가질 않는대. 바람개비를 고쳐 보자!,"Depuis que le moulin est arrêté, le pollen ne s'envole plus. Réparons ses pales !",LobbyLayout.asset
+빙글빙글 돌아! 꽃가루가 반짝반짝 날려. 에취!,"Ça tourne, ça tourne ! Le pollen scintille dans l'air. Atchoum !",LobbyLayout.asset
+해바라기 정원 가꾸기,Entretenir le jardin de tournesols,LobbyLayout.asset
+해바라기가 고개를 푹 숙였어. 해를 잊어버렸나 봐.,Les tournesols baissent la tête. Ils ont peut-être oublié le soleil.,LobbyLayout.asset
+모두 해를 보고 섰어! 키가 나보다 커졌다네. 허허.,"Ils se tournent tous vers le soleil ! Ils sont plus grands que moi, héhé.",LobbyLayout.asset
+여왕벌 저택 고치기,Réparer le manoir de la reine des abeilles,LobbyLayout.asset
+벌집 모양 창문이 다 깨졌어요. 왕관만 반짝여서는 마을을 돌볼 수 없죠.,Toutes les fenêtres en alvéoles sont cassées. Une couronne étincelante ne suffit pas à prendre soin du village.,LobbyLayout.asset
+"저택이 다시 황금빛으로 빛나요! 모카, 정말 고마워요.","Le manoir brille à nouveau d'or ! Merci infiniment, Moka.",LobbyLayout.asset
+눈 마당 치우기,Déblayer la cour enneigée,LobbyLayout.asset
+밤새 눈이 지붕까지 쌓였어. 삽으로 퍼도 퍼도 끝이 없다니까.,"Cette nuit, la neige a atteint le toit. J'ai beau pelleter, il en reste toujours.",LobbyLayout.asset
+마당이 반들반들! 남은 눈으로 큰 눈사람을 세웠어. 모자는 내 거야.,La cour est impeccable ! J'ai fait un grand bonhomme de neige avec le reste. Ce chapeau est à moi.,LobbyLayout.asset
+얼음 다리 잇기,Réparer le pont de glace,LobbyLayout.asset
+얼음 다리가 쩍 갈라졌어. 미끄러워서 한 발짝도 못 가겠어!,Le pont de glace s'est fissuré ! C'est si glissant que je ne peux pas faire un pas.,LobbyLayout.asset
+다리가 튼튼해졌어! 이제 미끄럼 타듯 건너가도 돼. 슝―!,Le pont est solide ! Tu peux glisser dessus comme sur un toboggan. Zou !,LobbyLayout.asset
+군고구마 가판 세우기,Remonter l'étal de patates douces,LobbyLayout.asset
+화로가 눈에 파묻혔어. 군밤도 군고구마도 차갑게 식어 버렸지.,Le brasero est enseveli sous la neige. Les châtaignes et les patates douces ont refroidi.,LobbyLayout.asset
+"따끈따끈한 군밤 한 봉지! 손 녹이면서 먹어. 꽥, 뜨거워!","Un sachet de châtaignes bien chaudes ! Réchauffe tes mains en les mangeant. Coin, c'est chaud !",LobbyLayout.asset
+코코아 카페 고치기,Réparer le café de cacao,LobbyLayout.asset
+카카오는 잔뜩 받아 왔는데 코코아 끓일 난로가 꺼졌어요.,"J'ai rapporté plein de cacao, mais le poêle pour le faire chauffer s'est éteint.",LobbyLayout.asset
+마시멜로 동동 코코아예요! 귀까지 따뜻해지죠?,"Du cacao aux guimauves flottantes ! Ça réchauffe jusqu'aux oreilles, non ?",LobbyLayout.asset
+썰매 공방 고치기,Réparer l'atelier de luges,LobbyLayout.asset
+썰매 날이 다 부러졌어. 눈 축제에 쓸 썰매를 하나도 못 만들었지.,Tous les patins des luges sont cassés. Je n'en ai même pas fabriqué une pour le festival des neiges.,LobbyLayout.asset
+새 썰매가 반짝반짝! 첫 번째로 타 볼 사람? 모카 자네 차례야.,"La nouvelle luge brille ! Qui veut l'essayer en premier ? À ton tour, Moka.",LobbyLayout.asset
+벽난로 산장 고치기,Réparer le chalet au coin du feu,LobbyLayout.asset
+벽난로가 무너져서 산장이 꽁꽁 얼었어. 장작은 이렇게 많은데 말이야.,"La cheminée s'est effondrée et le chalet a gelé. Pourtant, j'ai tant de bois !",LobbyLayout.asset
+타닥타닥 불이 붙었어! 다들 모여서 몸 녹이고 가. 꼬리 털도 말리고.,"Crépite, crépite, le feu a pris ! Venez tous vous réchauffer. Séchez vos queues aussi.",LobbyLayout.asset
+눈꽃 오두막 고치기,Réparer le chalet flocon,LobbyLayout.asset
+목도리를 짜던 오두막 창문이 깨졌어. 실 뭉치가 눈밭에 다 굴러갔지.,La fenêtre du chalet où je tricotais s'est cassée. Toutes mes pelotes ont roulé dans la neige.,LobbyLayout.asset
+창가에서 목도리를 짜니까 좋다! 모카 목도리도 하나 짜 줄게.,"Quel plaisir de tricoter près de la fenêtre ! Je vais aussi te faire une écharpe, Moka.",LobbyLayout.asset
+종탑 고치기,Réparer le clocher,LobbyLayout.asset
+눈 축제를 알리던 종이 꽁꽁 얼었대. 종이 울려야 축제가 시작된대!,La cloche du festival des neiges est complètement gelée. La fête ne peut commencer que si elle sonne !,LobbyLayout.asset
+땡그랑 땡그랑! 섬 끝까지 울려 퍼져. 축제다!,"Ding-dong, ding-dong ! Elle résonne jusqu'au bout de l'île. C'est la fête !",LobbyLayout.asset
+얼음 호수 다듬기,Lisser le lac gelé,LobbyLayout.asset
+호수 얼음이 울퉁불퉁해서 스케이트를 못 타. 넘어지면 엉덩이가 아프다고!,"La glace est trop bosselée pour patiner. Quand je tombe, j'ai mal aux fesses !",LobbyLayout.asset
+얼음이 거울처럼 반짝여! 손잡고 한 바퀴 돌자!,La glace brille comme un miroir ! Faisons un tour en nous tenant la main !,LobbyLayout.asset
+오로라 전망대 고치기,Réparer le belvédère des aurores,LobbyLayout.asset
+오로라를 보던 전망대가 눈보라에 무너졌어요. 섬 사람들이 다 같이 보던 하늘인데…,La tempête de neige a détruit le belvédère. Tous les habitants de l'île venaient y observer le ciel ensemble…,LobbyLayout.asset
+오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"L'aurore danse ! Grâce à toi, Moka, tous les villages de l'île brillent à nouveau. Merci du fond du cœur.",LobbyLayout.asset
+다시 시도,Réessayer,Loading.unity
+스토어 이동,Ouvrir la boutique,Loading.unity
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Pubs restantes aujourd'hui : {0}/{1} · Le prix de recharge baisse demain,manual
+광고 없이 받기 · {0}까지,Récompenses sans pub · jusqu'au {0},manual
+광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Récompenses sans pub pendant {0} jours\nLimites quotidiennes · Sans renouvellement,manual
+시즌 패스 · {0}/100 · {1}까지,Pass de saison · {0}/100 · jusqu'au {1},manual
+{0} · {1}:{2} 남음\n다이아 {3} + 에너지 {4},{0} · reste {1}:{2}\nDiamants {3} + énergie {4},manual
+미션 완료! {0}  ({1}),Mission accomplie ! {0} ({1}),manual
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3}</size>,<color=#B5651D>Mission</color> {0} {1}/{2} <size=80%>· {3}</size>,manual
+골드 {0} 에너지 {1},Or {0} énergie {1},manual
+"골드 +{0}, 에너지 +{1}","Or +{0}, énergie +{1}",manual
+충전 {0} · 쿨타임 -{1}% · 2단계 {2}%,Charge {0} · Recharge -{1}% · Niv. 2 {2}%,manual
+충전 {0} · 쿨타임 -{1}%,Charge {0} · Recharge -{1}%,manual
+충전 {0} · 2단계 {1}%,Charge {0} · Niv. 2 {1}%,manual
+"바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Récupérer {0}× maintenant\n(Or +{1}, énergie +{2})",manual
+"광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Voir une pub pour {0}×\n(Or +{1}, énergie +{2})",manual
+{0}에 가 보자!,En route vers {0} !,manual
+다음 에너지까지 {0},Prochaine énergie dans {0},manual
+{0}초,{0} s,manual
+{0}초 → {1}초,{0} s → {1} s,manual
+광고 보기 (+{0}),Voir une pub (+{0}),manual
+바로 받기 (+{0}),Récupérer (+{0}),manual
+{0}{j} 복구하세요,Répare : {0},manual
+미션 완료! {0},Mission accomplie ! {0},manual

@@ -17,39 +17,154 @@ namespace CatMergeTown.UI
     /// </summary>
     public static class Loc
     {
-        public const string PrefKey = "cmt.lang", Korean = "ko", English = "en";
+        public const string PrefKey = "cmt.lang", Auto = "system", Korean = "ko", English = "en";
         public const string ResourceFolder = "CatMergeTown/Localization/";
+        private static readonly string[] Codes = { "ko", "en", "fr", "de", "es", "tr", "zh-TW", "th", "ja", "fil" };
+        private static readonly string[] Names = { "한국어", "English", "Français", "Deutsch", "Español", "Türkçe", "繁體中文", "ไทย", "日本語", "Filipino" };
+
+        private static readonly string[] LanguageTitles = { "언어", "Language", "Langue", "Sprache", "Idioma", "Dil", "語言", "ภาษา", "言語", "Wika" };
+        private static readonly string[] SystemNames = { "기기 설정", "System default", "Langue de l’appareil", "Gerätesprache", "Idioma del dispositivo", "Cihaz dili", "裝置語言", "ภาษาของอุปกรณ์", "端末の言語", "Wika ng device" };
+        private static readonly string[] RestartNames = { "재시작하면 적용", "Restart to apply", "Redémarrer pour appliquer", "Neustart zum Anwenden", "Reinicia para aplicar", "Uygulamak için yeniden başlat", "重新啟動後套用", "เปิดเกมใหม่เพื่อใช้ภาษา", "再起動して適用", "I-restart para mailapat" };
+        private static int CurrentLanguageIndex => Math.Max(0, Array.IndexOf(Codes, Language));
+        public static string LanguageTitle => LanguageTitles[CurrentLanguageIndex];
+        public static string SystemLabel => SystemNames[CurrentLanguageIndex];
+        public static string RestartLabel => RestartNames[CurrentLanguageIndex];
+
+        // Domestic Alpha stays Korean until all global locales have passed release QA.
+        // Enable CMT_GLOBAL_LOCALES for the global release after font, translation and native-policy QA.
+        public static bool GlobalEnabled
+        {
+            get
+            {
+#if CMT_GLOBAL_LOCALES
+                return true;
+#else
+                return CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
+#endif
+            }
+        }
 
         private static string _language;
-        private static LocTable _table;
+        private static LocTable _table, _englishFallback;
         private static readonly Processor Shared = new Processor();
 
         public static string Language => _language ?? (_language = Initial());
+        public static string SavedLanguage => NormalizePreference(PlayerPrefs.GetString(PrefKey, Auto));
+        public static string RequestedLanguage => SavedLanguage == Auto ? DeviceLanguage() : SavedLanguage;
+        public static IReadOnlyList<string> SupportedLanguages => Array.AsReadOnly(Codes);
 
-        /// <summary>저장된 언어. 바꾼 값은 앱을 다시 켤 때부터 쓴다 (켜 둔 화면에 두 언어가 섞이지 않게).</summary>
-        public static string SavedLanguage => PlayerPrefs.GetString(PrefKey, Korean);
+        public static string NativeName(string code)
+        {
+            if (code == Auto) return SystemLabel;
+            int i = Array.IndexOf(Codes, code);
+            return i < 0 ? "English" : Names[i];
+        }
+
+        public static string NormalizePreference(string preference)
+        {
+            if (string.IsNullOrWhiteSpace(preference) || preference == Auto) return Auto;
+            foreach (var code in Codes)
+                if (string.Equals(code, preference, StringComparison.OrdinalIgnoreCase)) return code;
+            return Auto;
+        }
+
+        // Pure BCP 47 mapping: use language, not country. zh-Hant/TW/HK/MO use Taiwan Traditional.
+        // Filipino Android locales may be "fil" or legacy "tl"; unsupported locales use English.
+        public static string LocaleForTag(string tag)
+        {
+            if (string.IsNullOrWhiteSpace(tag)) return English;
+            var p = tag.Replace('_', '-').ToLowerInvariant().Split('-');
+            switch (p[0])
+            {
+                case "ko": case "en": case "fr": case "de": case "es": case "tr": case "th": case "ja": return p[0];
+                case "fil": case "tl": return "fil";
+                case "zh":
+                    if (Array.IndexOf(p, "hans") >= 0) return English;
+                    if (Array.IndexOf(p, "hant") >= 0 || Array.IndexOf(p, "tw") >= 0 ||
+                        Array.IndexOf(p, "hk") >= 0 || Array.IndexOf(p, "mo") >= 0) return "zh-TW";
+                    return English;
+                default: return English;
+            }
+        }
+
+        public static string DeviceLanguage()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                // Use the primary device locale instead of a process-specific override.
+                using (var resourceClass = new AndroidJavaClass("android.content.res.Resources"))
+                using (var systemResources = resourceClass.CallStatic<AndroidJavaObject>("getSystem"))
+                using (var config = systemResources.Call<AndroidJavaObject>("getConfiguration"))
+                using (var locales = config.Call<AndroidJavaObject>("getLocales"))
+                {
+                    if (locales.Call<int>("size") > 0)
+                    {
+                        using (var primary = locales.Call<AndroidJavaObject>("get", 0))
+                        {
+                            string tag = primary.Call<string>("toLanguageTag");
+                            if (!string.IsNullOrWhiteSpace(tag) && tag != "und") return LocaleForTag(tag);
+                        }
+                    }
+                }
+            }
+            catch (Exception) { /* API < 24 or unavailable: use the existing fallback. */ }
+            try
+            {
+                using (var locale = new AndroidJavaClass("java.util.Locale"))
+                using (var current = locale.CallStatic<AndroidJavaObject>("getDefault"))
+                {
+                    string tag = current.Call<string>("toLanguageTag");
+                    if (!string.IsNullOrWhiteSpace(tag) && tag != "und") return LocaleForTag(tag);
+                }
+            }
+            catch (Exception) { /* Unity system language is the fallback. */ }
+#endif
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Korean: return Korean;
+                case SystemLanguage.English: return English;
+                case SystemLanguage.French: return "fr";
+                case SystemLanguage.German: return "de";
+                case SystemLanguage.Spanish: return "es";
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.ChineseTraditional: return "zh-TW";
+                case SystemLanguage.ChineseSimplified: return English;
+                case SystemLanguage.Thai: return "th";
+                case SystemLanguage.Japanese: return "ja";
+                default: return LocaleForTag(System.Globalization.CultureInfo.CurrentUICulture.Name);
+            }
+        }
+
+        public static bool HasTable(string language) =>
+            language == Korean || (NormalizePreference(language) != Auto && Resources.Load<TextAsset>(ResourceFolder + language) != null);
+
+        public static string EffectiveLanguage(string language) =>
+            HasTable(language) ? language : HasTable(English) ? English : Korean;
 
         private static string Initial()
         {
 #if UNITY_EDITOR
-            string forced = System.Environment.GetEnvironmentVariable("CMT_LANG"); // 배치 화면 점검용
-            if (!string.IsNullOrEmpty(forced)) return forced;
+            string forced = System.Environment.GetEnvironmentVariable("CMT_LANG");
+            if (!string.IsNullOrEmpty(forced)) return EffectiveLanguage(NormalizePreference(forced));
 #endif
-            return SavedLanguage;
+            if (!GlobalEnabled) return Korean;
+            return EffectiveLanguage(RequestedLanguage);
         }
+
         public static bool IsActive => Language != Korean;
 
         public static void SetLanguage(string language)
         {
-            PlayerPrefs.SetString(PrefKey, language);
+            PlayerPrefs.SetString(PrefKey, NormalizePreference(language));
             PlayerPrefs.Save();
         }
 
-        /// <summary>언어와 표를 바로 정한다 (테스트용. table 이 null 이면 Resources 에서 읽는다).</summary>
         public static void Use(string language, LocTable table)
         {
             _language = string.IsNullOrEmpty(language) ? null : language;
             _table = table;
+            _englishFallback = null;
         }
 
         public static string Translate(string korean)
@@ -58,15 +173,29 @@ namespace CatMergeTown.UI
             if (_table == null)
             {
                 var asset = Resources.Load<TextAsset>(ResourceFolder + Language);
-                _table = LocTable.FromCsv(asset != null ? asset.text : "");
+                _table = LocTable.FromCsv(asset != null ? asset.text : "", Language);
             }
-            return _table.Translate(korean);
+            string result = _table.Translate(korean);
+            // In QA, an incomplete locale can fall back to English. The release audit must reject missing player-facing rows.
+            if (Language != English && LocTable.HasHangul(result))
+            {
+                if (_englishFallback == null)
+                {
+                    var english = Resources.Load<TextAsset>(ResourceFolder + English);
+                    _englishFallback = LocTable.FromCsv(english != null ? english.text : "", English);
+                }
+                string fallback = _englishFallback.Translate(korean);
+                if (result == korean || !LocTable.HasHangul(fallback)) return fallback;
+            }
+            return result;
         }
 
         /// <summary>글자 컴포넌트가 그리기 직전에 번역하게 한다. 한국어면 아무것도 하지 않는다.</summary>
         public static void Attach(TMP_Text text)
         {
-            if (text != null && IsActive && text.textPreprocessor == null) text.textPreprocessor = Shared;
+            if (text == null || !IsActive) return;
+            if (text.textPreprocessor == null) text.textPreprocessor = Shared;
+            CmtText.ApplyLocaleFont(text, Language);
         }
 
         /// <summary>씬에 저장된 글자(로딩·메인 화면)는 CmtText 를 거치지 않으므로 씬을 열 때 붙인다.</summary>
@@ -92,6 +221,7 @@ namespace CatMergeTown.UI
     {
         private const string Josa = "(?:을\\(를\\)|으로|을|를|이|가|은|는|과|와|로)";
         private const int MaxDepth = 3;
+        private bool _englishArticles = true;
 
         private readonly Dictionary<string, string> _exact = new Dictionary<string, string>();
         private readonly List<(Regex Pattern, string Text, int Literal)> _patterns = new List<(Regex, string, int)>();
@@ -99,12 +229,12 @@ namespace CatMergeTown.UI
 
         public int Count => _exact.Count + _patterns.Count;
 
-        public static LocTable FromCsv(string csv)
+        public static LocTable FromCsv(string csv, string language = Loc.English)
         {
-            var t = new LocTable();
+            var t = new LocTable { _englishArticles = language == Loc.English };
             if (string.IsNullOrWhiteSpace(csv)) return t;
             foreach (var r in CsvTable.Parse("localization", csv).Rows)
-                t.Add(Unescape(r.Get("ko")), Unescape(r.Get("en")));
+                t.Add(Unescape(r.Get("ko")), Unescape(string.IsNullOrEmpty(r.Get("text")) ? r.Get("en") : r.Get("text")));
             t._patterns.Sort((a, b) => b.Literal.CompareTo(a.Literal)); // 고정 글자가 많은(더 구체적인) 문장부터
             return t;
         }
@@ -161,7 +291,7 @@ namespace CatMergeTown.UI
                     var g = m.Groups["a" + x.Groups[2].Value];
                     if (!g.Success) return x.Value;
                     string v = Translate(g.Value, depth + 1);
-                    return x.Groups[1].Length > 0 ? WithArticle(v) : v;
+                    return _englishArticles && x.Groups[1].Length > 0 ? WithArticle(v) : v;
                 });
             }
             var parts = Regex.Split(korean, "(\\n| · | / |<[^>]+>)"); // 이어 붙인 글자(줄·구분점·색 태그)는 조각마다

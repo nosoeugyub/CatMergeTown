@@ -255,11 +255,12 @@ namespace CatMergeTown.Editor
             foreach (var t in UnityEngine.Object.FindObjectsOfType<TMP_Text>())
             {
                 if (string.IsNullOrEmpty(t.text) || t.text.Length == 1 || !t.isActiveAndEnabled || t.color.a < 0.05f) continue;
+                string shown = t.textPreprocessor != null ? t.textPreprocessor.PreprocessText(t.text) : t.text;
                 string why = null;
                 if (t.isTextOverflowing) why = "칸을 넘친다";
-                else if (t.font != null && !t.font.HasCharacters(t.text.Replace("\n", "").Replace("\r", ""), out List<char> missing) && !t.text.Contains("<"))
+                else if (t.font != null && !t.font.HasCharacters(shown.Replace("\n", "").Replace("\r", ""), out List<char> missing) && !shown.Contains("<"))
                     why = "폰트에 없는 글자 " + string.Join("", missing);
-                if (Loc.IsActive && t.transform.parent?.name != "CheatToggle" && LocTable.HasHangul(Loc.Translate(t.text)) && TextProblems.Add("ko" + t.text))
+                if (Loc.IsActive && t.transform.parent?.name != "CheatToggle" && LocTable.HasHangul(shown) && TextProblems.Add("ko" + t.text))
                     Check("TC-19", false, $"[{name}] 번역 안 됨 \"{t.text}\" ({t.transform.parent?.name}/{t.name})");
                 if (why != null && TextProblems.Add(t.name + t.text)) Check("TC-13", false, $"[{name}] \"{t.text}\" ({t.transform.parent?.name}/{t.name}) {why}");
             }

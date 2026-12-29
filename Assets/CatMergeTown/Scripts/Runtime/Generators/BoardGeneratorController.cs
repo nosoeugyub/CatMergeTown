@@ -204,13 +204,17 @@ namespace CatMergeTown.Generators
             _adGenId = adGenId;
             _adButton.SetActive(adGenId != null);
             _adButton.GetComponent<Button>().interactable = adGenId != null && (CooldownAdAvailable?.Invoke() ?? true);
-            bool twoLines = message != null && (message.IndexOf('\n') >= 0 || (adGenId == null && message.Length > 30)); // 새 기능 안내 한 줄도 길면 넓게
+            string shown = Loc.Translate(message) ?? "";
+            bool twoLines = shown.IndexOf('\n') >= 0 || (adGenId == null && shown.Length > 30); // 새 기능 안내 한 줄도 길면 넓게
             _toast.sizeDelta = new Vector2(twoLines ? WideToastWidth : ToastWidth,
-                twoLines && message.Length > LongToastChars ? LongToastHeight : ToastHeight);
+                twoLines && shown.Length > LongToastChars ? LongToastHeight : ToastHeight);
             // 두 줄 안내는 말풍선 전체를 쓴다 (아래쪽은 광고 버튼 자리라 버튼이 없을 때만)
-            ((RectTransform)_toastText.transform).anchorMin = new Vector2(0f, twoLines && adGenId == null ? 0f : 0.45f);
+            ((RectTransform)_toastText.transform).anchorMin = new Vector2(0f, adGenId == null ? 0f : 0.45f);
             _toast.gameObject.SetActive(true);
             _toast.SetAsLastSibling();
+            _toastText.ForceMeshUpdate(true, true);
+            if (adGenId == null && _toastText.isTextOverflowing)
+                _toast.sizeDelta = new Vector2(WideToastWidth, LongToastHeight);
             PlaceToast(adGenId != null);
             _toastHideAt = Time.unscaledTime + toastSeconds * (adGenId != null || twoLines ? 2f : 1f);
         }
@@ -250,11 +254,11 @@ namespace CatMergeTown.Generators
                 var prt = (RectTransform)pv.transform;
                 Vector2 local = (Vector2)parent.InverseTransformPoint(prt.TransformPoint(prt.rect.center)) - parent.rect.center; // 가운데 기준 좌표
                 float cell = prt.rect.height;
-                pos = new Vector2(local.x, local.y + cell * 0.5f + ToastHeight * 0.5f + 6f);
+                pos = new Vector2(local.x, local.y + cell * 0.5f + _toast.sizeDelta.y * 0.5f + 6f);
                 // 보드 밖으로 나가지 않게 (위가 모자라면 생산기 아래로)
-                float halfW = size.x * 0.5f - ToastWidth * 0.5f;
+                float halfW = Mathf.Max(0f, size.x * 0.5f - _toast.sizeDelta.x * 0.5f);
                 pos.x = Mathf.Clamp(pos.x, -halfW, halfW);
-                if (pos.y + ToastHeight * 0.5f > size.y * 0.5f) pos.y = local.y - cell * 0.5f - ToastHeight * 0.5f - 6f;
+                if (pos.y + _toast.sizeDelta.y * 0.5f > size.y * 0.5f) pos.y = local.y - cell * 0.5f - _toast.sizeDelta.y * 0.5f - 6f;
             }
             _toast.anchorMin = _toast.anchorMax = new Vector2(0.5f, 0.5f);
             _toast.anchoredPosition = pos;

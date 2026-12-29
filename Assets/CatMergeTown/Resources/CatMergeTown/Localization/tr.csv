@@ -1,0 +1,1531 @@
+ko,text,source
+머지,Birleştir,features.csv:name
+인벤토리,Envanter,features.csv:name
+미션,Görevler,features.csv:name
+새 기능: 미션! 보드 위 목표를 이루면 보상을 받아요.,"Yeni: Görevler! Tahtadaki hedefleri tamamla, ödül kazan.",features.csv:notice
+상점,Mağaza,features.csv:name
+새 기능: 상점! 위쪽 다이아 칸을 누르면 열려요.,Yeni: Mağaza! Açmak için üstteki elmaslara dokun.,features.csv:notice
+버블,Balonlar,features.csv:name
+새 기능: 버블! 높은 단계를 머지하면 가끔 같은 아이템이 버블에 담겨 나와요.,Yeni: Balonlar! Yüksek seviyeli eşyaları birleştirince bazen bir kopyası balonda belirir.,features.csv:notice
+작은 생산기,Mini üretici,features.csv:name
+새 기능: 작은 생산기! 몇 번 쓰면 사라지는 생산기가 가끔 나와요.,Yeni: Mini üreticiler! Ara sıra çıkar ve birkaç kullanımdan sonra kaybolurlar.,features.csv:notice
+이종머지,Özel birleştirme,features.csv:name
+새 기능: 서로 다른 재료 두 개를 합치면 특제품이 나와요!,"Yeni: İki farklı malzemeyi birleştir, özel bir ürün yap!",features.csv:notice
+스타터 번들,Başlangıç paketi,features.csv:name
+새 선물: 스타터 번들! 48시간 동안 상점에서 특별가로 살 수 있어요.,Yeni hediye: Başlangıç paketi! 48 saat özel fiyatla mağazada.,features.csv:notice
+밀 바구니,Buğday sepeti,generators.csv:name
+공구 상자,Alet kutusu,generators.csv:name
+과일 바구니,Meyve sepeti,generators.csv:name
+실타래,İplik makarası,generators.csv:name
+씨앗 주머니,Tohum kesesi,generators.csv:name
+모래 체,Kum eleği,generators.csv:name
+카카오 바구니,Kakao sepeti,generators.csv:name
+빵집,Fırın,homes.csv:name
+빵 상자,Ekmek kasaları,homes.csv:name
+광장,Köy meydanı,homes.csv:name
+목공소,Marangozhane,homes.csv:name
+꽃밭,Çiçek tarhı,homes.csv:name
+마을 회관,Köy konağı,homes.csv:name
+돛단배,Yelkenli,homes.csv:name
+모카네,Mocha'nın evi,homes.csv:name
+부두,İskele,homes.csv:name
+선장집,Kaptanın evi,homes.csv:name
+사과 할멈 집,Elma Nine'nin evi,homes.csv:name
+광장 우물,Meydan kuyusu,homes.csv:name
+주스 수레,Meyve suyu arabası,homes.csv:name
+재봉소,Terzihane,homes.csv:name
+그네 나무,Salıncak ağacı,homes.csv:name
+우체국,Postane,homes.csv:name
+허수아비 밭,Korkuluk tarlası,homes.csv:name
+막힌 길,Kapalı yol,homes.csv:name
+헛간,Ambar,homes.csv:name
+언덕 촌장 집,Tepe muhtarının evi,homes.csv:name
+씨앗 가게,Tohum dükkânı,homes.csv:name
+들꽃 길,Kır çiçeği yolu,homes.csv:name
+꽃 벤치,Çiçekli bank,homes.csv:name
+꽃잎 공방,Taç yaprak atölyesi,homes.csv:name
+벌통,Arı kovanları,homes.csv:name
+축제 무대,Festival sahnesi,homes.csv:name
+꽃밭 언덕,Çiçek tepesi,homes.csv:name
+무너진 다리,Yıkık köprü,homes.csv:name
+풍차,Yel değirmeni,homes.csv:name
+골짜기 시장 집,Vadi muhtarının evi,homes.csv:name
+찻잎 창고,Çay deposu,homes.csv:name
+안개 돌계단,Sisli taş merdiven,homes.csv:name
+찻잎 밭,Çay tarlası,homes.csv:name
+도자기 가마,Seramik fırını,homes.csv:name
+물레방아,Su değirmeni,homes.csv:name
+구름 우체국,Bulut postanesi,homes.csv:name
+연꽃 연못,Nilüfer göleti,homes.csv:name
+흔들 다리,Asma köprü,homes.csv:name
+다도 정자,Çay köşkü,homes.csv:name
+안개 촌장 집,Sis muhtarının evi,homes.csv:name
+모래 창고,Kum deposu,homes.csv:name
+모래 언덕 길,Kumul yolu,homes.csv:name
+조개 노점,Deniz kabuğu tezgâhı,homes.csv:name
+등대지기 오두막,Fenercinin kulübesi,homes.csv:name
+소금 창고,Tuz deposu,homes.csv:name
+낡은 부두,Eski iskele,homes.csv:name
+노을 절벽,Gün batımı yamacı,homes.csv:name
+고깃배,Balıkçı teknesi,homes.csv:name
+등불 거리,Fener sokağı,homes.csv:name
+언덕 등대,Tepe deniz feneri,homes.csv:name
+광산 입구,Maden girişi,homes.csv:name
+광차 선로,Maden rayları,homes.csv:name
+유리알 가게,Cam boncuk dükkânı,homes.csv:name
+등불 공방,Fener atölyesi,homes.csv:name
+대장간,Demirci,homes.csv:name
+광부 여관,Madenci hanı,homes.csv:name
+수정 동굴,Kristal mağarası,homes.csv:name
+승강기,Maden asansörü,homes.csv:name
+등불 갱도,Fener tüneli,homes.csv:name
+광산 촌장 집,Maden muhtarının evi,homes.csv:name
+외양간,Ahır,homes.csv:name
+눈길,Karlı yol,homes.csv:name
+우유 가판,Süt tezgâhı,homes.csv:name
+치즈 공방,Peynir atölyesi,homes.csv:name
+목장 울타리,Çiftlik çiti,homes.csv:name
+아이스크림 가게,Dondurmacı,homes.csv:name
+눈 덮인 목초지,Karlı çayır,homes.csv:name
+작은 풍차,Küçük yel değirmeni,homes.csv:name
+썰매 창고,Kızak deposu,homes.csv:name
+목장 촌장 집,Çiftlik muhtarının evi,homes.csv:name
+카카오 숲,Kakao ormanı,homes.csv:name
+숲속 오솔길,Orman patikası,homes.csv:name
+열매 가판,Meyve tezgâhı,homes.csv:name
+쇼콜라 공방,Çikolata atölyesi,homes.csv:name
+콩 볶는 집,Kakao kavurma evi,homes.csv:name
+핫초코 카페,Sıcak kakao kafesi,homes.csv:name
+나무 위 집,Ağaç ev,homes.csv:name
+덩굴 그네,Sarmaşık salıncağı,homes.csv:name
+초콜릿 샘,Çikolata pınarı,homes.csv:name
+숲 촌장 집,Orman muhtarının evi,homes.csv:name
+꽃 들판,Çiçek tarlası,homes.csv:name
+꽃잎 다리,Taç yaprak köprüsü,homes.csv:name
+꿀 가판,Bal tezgâhı,homes.csv:name
+꿀 과자점,Ballı pastane,homes.csv:name
+양봉장,Arılık,homes.csv:name
+꿀차 찻집,Ballı çay evi,homes.csv:name
+꽃잎 오두막,Taç yaprak kulübesi,homes.csv:name
+꽃바람 풍차,Esintili yel değirmeni,homes.csv:name
+해바라기 정원,Ayçiçeği bahçesi,homes.csv:name
+여왕벌 저택,Kraliçe arının köşkü,homes.csv:name
+눈 마당,Karlı avlu,homes.csv:name
+얼음 다리,Buz köprüsü,homes.csv:name
+군고구마 가판,Tatlı patates tezgâhı,homes.csv:name
+코코아 카페,Kakao kafesi,homes.csv:name
+썰매 공방,Kızak atölyesi,homes.csv:name
+벽난로 산장,Şömineli dağ evi,homes.csv:name
+눈꽃 오두막,Kar tanesi kulübesi,homes.csv:name
+종탑,Çan kulesi,homes.csv:name
+얼음 호수,Donmuş göl,homes.csv:name
+오로라 전망대,Kuzey ışıkları seyir yeri,homes.csv:name
+밀,Buğday,items.csv:name
+밀가루,Un,items.csv:name
+반죽,Hamur,items.csv:name
+식빵,Somun ekmek,items.csv:name
+크림빵,Kremalı çörek,items.csv:name
+케이크,Pasta,items.csv:name
+웨딩 케이크,Düğün pastası,items.csv:name
+빵 궁전,Ekmek sarayı,items.csv:name
+나뭇가지,Dal,items.csv:name
+판자,Tahta kalas,items.csv:name
+나무 상자,Ahşap kasa,items.csv:name
+의자,Sandalye,items.csv:name
+테이블,Masa,items.csv:name
+책장,Kitaplık,items.csv:name
+옷장,Gardırop,items.csv:name
+나무 집,Ahşap ev,items.csv:name
+사과,Elma,items.csv:name
+사과 주스,Elma suyu,items.csv:name
+사과 잼,Elma reçeli,items.csv:name
+사과 파이,Elmalı turta,items.csv:name
+과일 타르트,Meyveli tart,items.csv:name
+과일 케이크,Meyveli pasta,items.csv:name
+과일 탑,Meyve kulesi,items.csv:name
+과일 마차,Meyve arabası,items.csv:name
+실,İplik,items.csv:name
+천 조각,Kumaş parçası,items.csv:name
+리본,Kurdele,items.csv:name
+쿠션,Minder,items.csv:name
+이불,Yorgan,items.csv:name
+커튼,Perde,items.csv:name
+텐트,Çadır,items.csv:name
+열기구,Sıcak hava balonu,items.csv:name
+씨앗,Tohum,items.csv:name
+새싹,Filiz,items.csv:name
+들꽃,Kır çiçeği,items.csv:name
+꽃다발,Çiçek buketi,items.csv:name
+꽃바구니,Çiçek sepeti,items.csv:name
+화분 정원,Saksı bahçesi,items.csv:name
+꽃 아치,Çiçek kemeri,items.csv:name
+온실,Sera,items.csv:name
+모래,Kum,items.csv:name
+유리 구슬,Cam bilye,items.csv:name
+유리병,Cam şişe,items.csv:name
+등잔,Kandil,items.csv:name
+유리 등불,Cam fener,items.csv:name
+샹들리에,Avize,items.csv:name
+유리 온실,Cam sera,items.csv:name
+등대 렌즈,Deniz feneri merceği,items.csv:name
+카카오 열매,Kakao meyvesi,items.csv:name
+카카오 콩,Kakao çekirdeği,items.csv:name
+코코아 가루,Kakao tozu,items.csv:name
+초콜릿 조각,Çikolata parçası,items.csv:name
+초콜릿 바,Çikolata barı,items.csv:name
+초콜릿 상자,Çikolata kutusu,items.csv:name
+초콜릿 분수,Çikolata çeşmesi,items.csv:name
+초콜릿 성,Çikolata şatosu,items.csv:name
+사과 핫초코,Elmalı sıcak kakao,items.csv:name
+초코 사과 파이,Çikolatalı elmalı turta,items.csv:name
+꽃잎 초코볼,Taç yapraklı trüf,items.csv:name
+새싹 브라우니,Filizli brownie,items.csv:name
+카카오 선물 주머니,Kakao hediye kesesi,items.csv:name
+리본 코코아 선물,Kurdeleli kakao hediyesi,items.csv:name
+밀 수확하기,Buğday topla,missions.csv:name
+판자 만들기,Kalas yap,missions.csv:name
+크림빵 도전,Kremalı çörek görevi,missions.csv:name
+사과 따기,Elma topla,missions.csv:name
+천 조각 만들기,Kumaş parçası yap,missions.csv:name
+과일 타르트 도전,Meyveli tart görevi,missions.csv:name
+씨앗 뿌리기,Tohum ek,missions.csv:name
+리본 만들기,Kurdele yap,missions.csv:name
+꽃바구니 도전,Çiçek sepeti görevi,missions.csv:name
+꽃차 씨앗 심기,Çiçek çayı tohumu ek,missions.csv:name
+사과 잼 만들기,Elma reçeli yap,missions.csv:name
+모래 거르기,Kum ele,missions.csv:name
+들꽃차 우리기,Kır çiçeği çayı demle,missions.csv:name
+유리 등불 도전,Cam fener görevi,missions.csv:name
+받침목 모으기,Maden destekleri topla,missions.csv:name
+유리병 만들기,Cam şişe yap,missions.csv:name
+소 먹이 밀 모으기,İnekler için buğday topla,missions.csv:name
+우유빵 반죽하기,Sütlü ekmek hamuru yoğur,missions.csv:name
+카카오 따기,Kakao topla,missions.csv:name
+첫 조합 만들기,İlk özel birleştirme,missions.csv:name
+초콜릿 바 도전,Çikolata barı görevi,missions.csv:name
+벌들과 카카오 따기,Arılarla kakao topla,missions.csv:name
+꽃잎 초코볼 만들기,Taç yapraklı trüf yap,missions.csv:name
+털실 감기,Yün sar,missions.csv:name
+카카오 선물 주머니 만들기,Kakao hediye kesesi yap,missions.csv:name
+이불 도전,Yorgan görevi,missions.csv:name
+{item:이} 모자라. 손님이 줄을 섰거든!,"{item!} kalmadı, müşteriler sırada bekliyor!",npc_lines.csv:request
+덕분에 오늘 장사도 끝!,Sayende bugünkü işler de bitti!,npc_lines.csv:thanks
+오븐이 식기 전에 {item} 좀 부탁해.,Fırın soğumadan {item!} getirir misin?,npc_lines.csv:request
+따끈할 때 하나 먹어 봐.,Sıcakken bir tane tadına bak.,npc_lines.csv:thanks
+다른 마을 빵집에 {item:을} 보내 주기로 했어.,Başka köydeki fırına {item!} göndereceğime söz verdim.,npc_lines.csv:request
+배달 완료! 고마워.,Teslimat tamam! Teşekkürler.,npc_lines.csv:thanks
+선원들이 {item:을} 찾는군. 좀 구해 주겠나?,Mürettebatıma {item!} lazım. Yardım eder misin?,npc_lines.csv:request
+이걸로 다음 항해도 든든하네.,Artık bir sonraki sefere hazırız.,npc_lines.csv:thanks
+배에 실을 {item:이} 필요하네.,Gemiye yüklemek için {item!} lazım.,npc_lines.csv:request
+돛을 올려라! 고맙네.,Yelkenleri açın! Sağ ol.,npc_lines.csv:thanks
+오랜만에 들렀네. {item} 있으면 좀 주게.,Uzun zaman oldu. Elinde {item!} var mı?,npc_lines.csv:request
+역시 믿을 만하군.,Sana güvenebileceğimi biliyordum.,npc_lines.csv:thanks
+{item:이} 있으면 고칠 게 하나 더 있어.,{item!} olursa bir şey daha onarabilirim.,npc_lines.csv:request
+"뚝딱뚝딱, 금방 고쳤어!",Tak tak! Hemen onardım!,npc_lines.csv:thanks
+이번엔 {item:이} 필요해. 튼튼한 걸로!,Bu sefer {item!} lazım. Sağlam olsun!,npc_lines.csv:request
+좋은 재료야. 고마워!,Ne güzel malzeme! Sağ ol.,npc_lines.csv:thanks
+마을 회의에 {item:을} 내놓고 싶구먼.,Köy toplantısına {item!} götürmek istiyorum.,npc_lines.csv:request
+회의가 훨씬 부드러워졌네.,Toplantı çok daha rahat geçti.,npc_lines.csv:thanks
+천천히… 아주 천천히 {item:이} 필요하다네.,Yavaşça… çok yavaşça… {item!} lazım.,npc_lines.csv:request
+고맙네. 서두를 것 없었는데.,Sağ ol. Acele etmene gerek yoktu.,npc_lines.csv:thanks
+그물 고치는 동안 먹을 {item:이} 필요해.,Ağları onarırken yemek için {item!} lazım.,npc_lines.csv:request
+오늘은 대어를 낚을 것 같아!,Bugün büyük balık yakalayacağız!,npc_lines.csv:thanks
+생선이랑 바꿔 갈게. {item} 있어?,Balık karşılığında takas edelim. {item!} var mı?,npc_lines.csv:request
+거래 성사! 고마워.,Anlaştık! Sağ ol.,npc_lines.csv:thanks
+꽃밭 일꾼들 새참으로 {item:이} 필요해.,Çiçeklikte çalışanlara atıştırmalık {item!} lazım.,npc_lines.csv:request
+꽃들도 고맙대!,Çiçekler de teşekkür ediyor!,npc_lines.csv:thanks
+꿀을 넣은 {item:을} 만들어 보고 싶어.,Bal katıp {item!} yapmayı denemek istiyorum.,npc_lines.csv:request
+"윙윙, 정말 달콤해!","Vızz, ne tatlı!",npc_lines.csv:thanks
+빵 상자를 나르려면 {item:이} 필요해.,Ekmek kasalarını taşımak için {item!} lazım.,npc_lines.csv:request
+영차! 다 옮겼어.,Haydi hop! Hepsini taşıdım.,npc_lines.csv:thanks
+땅굴 입구를 막을 {item} 좀 줄래?,Yuvanın girişini kapatmak için {item!} verir misin?,npc_lines.csv:request
+이제 비가 와도 끄떡없어.,Artık yağmur yağsa da sorun yok!,npc_lines.csv:thanks
+돛단배를 손보려면 {item:이} 필요해.,Yelkenliyi onarmak için {item!} lazım.,npc_lines.csv:request
+물살 타러 가 볼까!,Hadi akıntıya açılalım!,npc_lines.csv:thanks
+강 건너 친구에게 {item:을} 갖다 주려고.,Nehrin ötesindeki arkadaşıma {item!} götüreceğim.,npc_lines.csv:request
+"다녀올게, 고마워!","Gidip geliyorum, teşekkürler!",npc_lines.csv:thanks
+할멈이 {item:을} 좀 구하는데 말이야.,"Nineye {item!} lazım, yavrum.",npc_lines.csv:request
+"아이고, 착하기도 하지.","Ah, ne iyi kalplisin.",npc_lines.csv:thanks
+사과 따는 손님들 줄 {item:이} 필요하단다.,"Elma toplayanlara vermek için {item!} lazım, yavrum.",npc_lines.csv:request
+다들 좋아하겠구나.,Herkes çok beğenecek.,npc_lines.csv:thanks
+이번 옷에는 {item:이} 꼭 있어야 해.,Bu kıyafete mutlaka {item!} lazım.,npc_lines.csv:request
+한 땀 한 땀 잘 기울게!,Her dikişi özenle dikeceğim!,npc_lines.csv:thanks
+주문이 밀렸어. {item} 좀 도와줄래?,Siparişler birikti. {item!} konusunda yardım eder misin?,npc_lines.csv:request
+덕분에 마감 맞췄어!,Sayende zamanında yetiştim!,npc_lines.csv:thanks
+편지와 함께 {item:을} 보내 달래요.,Mektupla birlikte {item!} göndermemi istediler.,npc_lines.csv:request
+오늘 배달도 끝!,Bugünkü teslimatlar bitti!,npc_lines.csv:thanks
+우체국 손님들께 드릴 {item:이} 필요해요.,Postane misafirleri için {item!} lazım.,npc_lines.csv:request
+소식이 빨리 퍼지겠어요.,Haberler hızla yayılacak.,npc_lines.csv:thanks
+언덕 잔치에 {item:이} 빠지면 안 되지.,{item!} olmadan tepe şenliği olmaz.,npc_lines.csv:request
+잔치가 한층 풍성해졌네.,Şenlik daha da bereketli olacak.,npc_lines.csv:thanks
+마을 사람들 몫으로 {item:을} 부탁하네.,Köylüler için {item!} rica ederim.,npc_lines.csv:request
+"고맙네, 다들 기뻐할 걸세.","Sağ ol, herkes sevinecek.",npc_lines.csv:thanks
+우물가 손님들께 {item:을} 대접하려고.,Kuyuya gelen misafirlere {item!} ikram etmek istiyorum.,npc_lines.csv:request
+꽥! 정말 고마워.,Vak! Çok teşekkürler!,npc_lines.csv:thanks
+두레박을 고치는 동안 {item:이} 필요해.,Kovayı onarırken {item!} lazım.,npc_lines.csv:request
+물맛이 더 좋아졌어!,Suyun tadı daha da güzelleşti!,npc_lines.csv:thanks
+수레에 {item:이} 떨어졌어. 손님이 기다려!,"Arabada {item!} kalmadı, müşteriler bekliyor!",npc_lines.csv:request
+장사 다시 시작이다!,Yine iş başındayız!,npc_lines.csv:thanks
+새 메뉴로 {item:을} 팔아 볼까 해.,Menüye {item!} eklemeyi düşünüyorum.,npc_lines.csv:request
+대박 날 것 같아!,Çok tutulacak!,npc_lines.csv:thanks
+그네 탈 때 먹을 {item} 주라!,Salıncakta yemek için {item!} verir misin?,npc_lines.csv:request
+"히히, 최고야!","Hihihi, harikasın!",npc_lines.csv:thanks
+나무 위 집에 {item:을} 가져가고 싶어.,Ağaç eve {item!} götürmek istiyorum.,npc_lines.csv:request
+높은 데서 먹으니 더 맛있어!,Yukarıda her şey daha lezzetli!,npc_lines.csv:thanks
+까마귀 친구들이 {item:을} 가져오래.,Karga arkadaşlarım {item!} istiyor.,npc_lines.csv:request
+까악! 이제 밭을 안 건드릴 거래.,Gak! Artık tarlaya dokunmayacaklarmış.,npc_lines.csv:thanks
+허수아비 옷 고칠 {item:이} 필요해.,Korkuluğun kıyafetlerini yamamak için {item!} lazım.,npc_lines.csv:request
+허수아비가 다시 늠름해졌어.,Korkuluk yine heybetli görünüyor.,npc_lines.csv:thanks
+가게에 {item:이} 하나도 없어. 좀 채워 줄래?,Dükkânda hiç {item!} kalmadı. Rafı doldurmama yardım eder misin?,npc_lines.csv:request
+진열대가 꽉 찼다!,Raflar tıklım tıklım!,npc_lines.csv:thanks
+씨앗 사러 온 손님한테 {item:을} 덤으로 주고 싶어.,Tohum alanlara {item!} hediye etmek istiyorum.,npc_lines.csv:request
+손님이 웃으면서 갔어.,Müşteri gülümseyerek gitti.,npc_lines.csv:thanks
+공방에서 {item:을} 쓰려고요. 부탁해요.,"Atölyede {item!} kullanmak istiyorum, lütfen.",npc_lines.csv:request
+향기가 좋아요. 고마워요!,Ne güzel kokuyor! Teşekkürler.,npc_lines.csv:thanks
+꽃잎 말리는 동안 {item:이} 필요해요.,Taç yapraklar kururken {item!} lazım.,npc_lines.csv:request
+덕분에 작업이 빨라졌어요.,Sayende işim hızlandı.,npc_lines.csv:thanks
+축제 장식에 {item:이} 모자라!,Festival süsleri için {item!} eksik!,npc_lines.csv:request
+무대가 더 화려해졌어!,Sahne daha da göz alıcı oldu!,npc_lines.csv:thanks
+연습하는 동안 {item:을} 좀 구해 줄래?,Prova yaparken {item!} bulur musun?,npc_lines.csv:request
+"좋아, 오늘 연습은 대성공!",Harika! Bugünkü prova çok başarılıydı!,npc_lines.csv:thanks
+시장으로서 {item:을} 부탁하오.,Muhtar olarak {item!} rica ediyorum.,npc_lines.csv:request
+고맙소. 골짜기가 밝아지는구먼.,Sağ ol. Vadi aydınlanıyor.,npc_lines.csv:thanks
+회의에 {item:이} 필요하오.,Toplantıya {item!} lazım.,npc_lines.csv:request
+회의가 금방 끝났소.,Toplantı hemen bitti.,npc_lines.csv:thanks
+산책길에 {item:을} 놓아 두고 싶어.,Yürüyüş yoluna {item!} koymak istiyorum.,npc_lines.csv:request
+길이 훨씬 예뻐졌어.,Yol çok daha güzel oldu.,npc_lines.csv:thanks
+양털 손질에 {item:이} 필요해.,Yünleri düzeltmek için {item!} lazım.,npc_lines.csv:request
+몽실몽실해졌다!,Pofuduk pofuduk oldu!,npc_lines.csv:thanks
+벤치에 앉아서 {item:을} 기다리는 중이란다.,"Bankta oturmuş {item!} bekliyorum, yavrum.",npc_lines.csv:request
+"개굴, 고맙구나.","Vırak, sağ ol yavrum.",npc_lines.csv:thanks
+손주에게 {item:을} 선물하고 싶구나.,Torunuma {item!} hediye etmek istiyorum.,npc_lines.csv:request
+손주가 좋아하겠어.,Torunum çok sevinecek.,npc_lines.csv:thanks
+벌들이 {item:을} 좋아해.,Arılar {item!} görünce mutlu olur.,npc_lines.csv:request
+"윙윙, 벌들이 신났어!","Vızz, arılar çok neşeli!",npc_lines.csv:thanks
+꿀 따는 날이라 {item:이} 필요해.,Bal hasadı günü; {item!} lazım.,npc_lines.csv:request
+오늘 꿀은 달콤하겠는걸.,Bugünkü bal çok tatlı olacak.,npc_lines.csv:thanks
+언덕에 바람이 세서 {item:이} 필요해.,"Tepede rüzgâr çok sert, {item!} lazım.",npc_lines.csv:request
+이제 꽃이 안 날아가겠어.,Artık çiçekler uçup gitmeyecek.,npc_lines.csv:thanks
+밭에 {item:을} 심어 보려고.,Tarlaya {item!} ekmeyi deneyeceğim.,npc_lines.csv:request
+내년엔 언덕이 꽃으로 덮이겠어.,Gelecek yıl tepe çiçeklerle kaplanacak.,npc_lines.csv:thanks
+찻집 손님이 {item:을} 찾아. 하나만 부탁해!,Çay evinde bir müşteri {item!} istiyor. Bir tane lütfen!,npc_lines.csv:request
+손님이 한 잔 더 시켰어!,Müşteri bir fincan daha istedi!,npc_lines.csv:thanks
+오늘의 차에 {item:이} 어울릴 것 같아.,Bence {item!} bugünkü çaya yakışır.,npc_lines.csv:request
+역시 내 생각이 맞았어.,İşe yarayacağını biliyordum.,npc_lines.csv:thanks
+가마에 넣을 {item:이} 필요해요.,Fırına koymak için {item!} lazım.,npc_lines.csv:request
+불 색이 예쁘게 나왔어요.,Alevlerin rengi çok güzel oldu.,npc_lines.csv:thanks
+새 그릇에 {item:을} 담아 보고 싶어요.,Yeni kâseme {item!} koymak istiyorum.,npc_lines.csv:request
+그릇이 더 빛나 보여요!,Kâse daha da parlıyor!,npc_lines.csv:thanks
+찻잎 따다가 배고파졌어. {item} 있어?,Çay toplarken acıktım. {item!} var mı?,npc_lines.csv:request
+힘이 난다! 한 바구니 더 딸게.,Gücüm geldi! Bir sepet daha toplayacağım.,npc_lines.csv:thanks
+할머니께 {item:을} 갖다드리고 싶어.,Büyükanneme {item!} götürmek istiyorum.,npc_lines.csv:request
+할머니가 머리를 쓰다듬어 주셨어.,Büyükannem başımı okşadı.,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하네.,Muhtar olarak {item!} rica ediyorum.,npc_lines.csv:request
+고맙네. 안개가 조금 옅어졌구먼.,Sağ ol. Sis biraz dağıldı.,npc_lines.csv:thanks
+손님맞이에 {item:이} 필요하다네.,Misafirleri karşılamak için {item!} lazım.,npc_lines.csv:request
+손님들이 다들 칭찬하더군.,Misafirlerin hepsi övgü yağdırdı.,npc_lines.csv:thanks
+돌계단 오르는 사람들에게 {item:을} 나눠 주고 싶어.,Merdivenleri çıkanlarla {item!} paylaşmak istiyorum.,npc_lines.csv:request
+다들 숨 돌리고 올라갔어.,Herkes soluklanıp yoluna devam etti.,npc_lines.csv:thanks
+계단 청소 끝! {item} 하나 먹어도 될까?,Merdivenler temiz! {item!} alabilir miyim?,npc_lines.csv:request
+"폴짝, 기운이 나!",Hop! Gücüm geldi!,npc_lines.csv:thanks
+물레방아 고치느라 {item:이} 필요해.,Su değirmenini onarmak için {item!} lazım.,npc_lines.csv:request
+"철썩철썩, 다시 돌아간다!",Şap şap! Yeniden dönüyor!,npc_lines.csv:thanks
+물고기 친구들에게 {item:을} 보여 주고 싶어.,Balık arkadaşlarıma {item!} göstermek istiyorum.,npc_lines.csv:request
+친구들이 신기해했어.,Arkadaşlarım çok şaşırdı.,npc_lines.csv:thanks
+편지랑 같이 {item:을} 보내 달래.,Mektupla beraber {item!} göndermemi istediler.,npc_lines.csv:request
+"짹짹, 배달 완료!",Cik cik! Teslimat tamam!,npc_lines.csv:thanks
+구름 위에서 먹을 {item:이} 필요해.,Bulutların üzerinde atıştırmak için {item!} lazım.,npc_lines.csv:request
+날개에 힘이 솟아!,Kanatlarıma güç geldi!,npc_lines.csv:thanks
+약초 차에 {item:을} 섞어 보려고.,Bitki çayımla {item!} denemek istiyorum.,npc_lines.csv:request
+향이 아주 좋아졌어.,Şimdi çok daha güzel kokuyor.,npc_lines.csv:thanks
+연못가에서 {item:을} 기다리는 중이야.,Göletin yanında {item!} bekliyorum.,npc_lines.csv:request
+"가시가 쫑긋, 고마워!",Dikenlerim dimdik! Teşekkürler!,npc_lines.csv:thanks
+공방 진열장에 {item:이} 비었어.,Atölyenin vitrininde {item!} eksik.,npc_lines.csv:request
+진열장이 반짝반짝해!,Vitrin pırıl pırıl!,npc_lines.csv:thanks
+새 작품 견본으로 {item:을} 쓰고 싶어.,Yeni eserime örnek olarak {item!} kullanmak istiyorum.,npc_lines.csv:request
+좋은 작품이 나오겠어.,Güzel bir eser olacak.,npc_lines.csv:thanks
+밤새 지키려면 {item:이} 필요하오.,Gece boyunca nöbet için {item!} lazım.,npc_lines.csv:request
+든든하구려.,İçim rahatladı.,npc_lines.csv:thanks
+등대 손질에 {item:을} 써야 하오.,Deniz fenerini onarmak için {item!} lazım.,npc_lines.csv:request
+불빛이 더 밝아졌소.,Işığı daha parlak oldu.,npc_lines.csv:thanks
+노 젓다 지쳤어. {item} 있어?,Kürek çekmekten yoruldum. {item!} var mı?,npc_lines.csv:request
+"기운이 솟는다, 어푸!",Gücümü topladım! Şap!,npc_lines.csv:thanks
+배에 {item:을} 싣고 가고 싶어.,Tekneme {item!} almak istiyorum.,npc_lines.csv:request
+출항 준비 끝!,Yola çıkmaya hazırız!,npc_lines.csv:thanks
+항구 손님맞이에 {item:이} 필요해.,Liman misafirlerini karşılamak için {item!} lazım.,npc_lines.csv:request
+손님들이 좋아하겠어.,Misafirler bayılacak.,npc_lines.csv:thanks
+배 들어오는 날이라 {item:을} 준비하려고.,Bugün gemiler geliyor; {item!} hazırlamak istiyorum.,npc_lines.csv:request
+항구가 북적북적해!,Liman cıvıl cıvıl!,npc_lines.csv:thanks
+모래성 꼭대기에 {item:을} 올리고 싶어.,Kumdan kalemin tepesine {item!} koymak istiyorum.,npc_lines.csv:request
+제일 멋진 모래성이야!,En güzel kum kalesi bu!,npc_lines.csv:thanks
+엄마한테 {item:을} 보여 주고 싶어.,Anneme {item!} göstermek istiyorum.,npc_lines.csv:request
+엄마가 깜짝 놀랐어!,Annem çok şaşırdı!,npc_lines.csv:thanks
+노점에 {item:이} 다 팔렸어.,Tezgâhımda {item!} kalmadı.,npc_lines.csv:request
+"끼룩, 다시 장사할 수 있어!",Gak! Yeniden satış yapabilirim!,npc_lines.csv:thanks
+손님이 {item:을} 찾더라.,Bir müşteri {item!} arıyordu.,npc_lines.csv:request
+손님이 단골이 됐어.,Artık müdavimim oldu.,npc_lines.csv:thanks
+소금 창고 정리하는데 {item:이} 필요해.,Tuz deposunu düzenlemek için {item!} lazım.,npc_lines.csv:request
+창고가 깔끔해졌어.,Depo tertemiz oldu.,npc_lines.csv:thanks
+조개 까다가 {item} 생각이 났어.,Midye toplarken aklıma {item!} geldi.,npc_lines.csv:request
+"냠, 이 맛이야.","Mmm, işte o tat!",npc_lines.csv:thanks
+노을 그림에 {item:을} 그려 넣고 싶어.,Gün batımı resmime {item!} çizmek istiyorum.,npc_lines.csv:request
+그림이 완성됐어!,Resmim tamam!,npc_lines.csv:thanks
+절벽에서 {item:이} 반짝이면 예쁠 거야.,Yamaçta {item!} parlasa ne güzel olur.,npc_lines.csv:request
+노을이랑 딱 어울려.,Gün batımına tam uyuyor.,npc_lines.csv:thanks
+갱도 들어가기 전에 {item:이} 필요해.,Madene girmeden önce {item!} lazım.,npc_lines.csv:request
+"좋아, 오늘도 무사히 다녀오겠어.","Güzel, bugün de sağ salim döneceğim.",npc_lines.csv:thanks
+광부 쉼터에 {item:을} 놓고 싶어.,Madencilerin dinlenme yerine {item!} koymak istiyorum.,npc_lines.csv:request
+다들 편히 쉬었대!,Herkes rahatça dinlenmiş!,npc_lines.csv:thanks
+다음 작품에 {item:을} 쓰고 싶어요.,Sonraki eserimde {item!} kullanmak istiyorum.,npc_lines.csv:request
+멋진 작품이 나오겠어요.,Harika bir eser olacak.,npc_lines.csv:thanks
+손님 주문에 {item:이} 모자라요.,Müşteri siparişini tamamlamak için {item!} eksik.,npc_lines.csv:request
+손님이 감탄했어요!,Müşteri hayran kaldı!,npc_lines.csv:thanks
+여관 손님 방에 {item:을} 놓아 두려고.,Han odalarından birine {item!} koymak istiyorum.,npc_lines.csv:request
+손님들이 푹 잤대.,Misafirler mışıl mışıl uyumuş.,npc_lines.csv:thanks
+부엌에 {item:이} 떨어졌어.,Mutfakta {item!} kalmadı.,npc_lines.csv:request
+오늘 저녁도 문제없어!,Akşam yemeği kurtuldu!,npc_lines.csv:thanks
+고맙네. 광산이 활기차구먼.,Sağ ol. Maden canlandı.,npc_lines.csv:thanks
+항구 손님들이 좋아하더군.,Liman misafirleri bayılmış.,npc_lines.csv:thanks
+광차에 {item:을} 싣고 싶어.,Maden arabama {item!} yüklemek istiyorum.,npc_lines.csv:request
+"칙칙폭폭, 출발!",Çuf çuf! Yola çıkıyoruz!,npc_lines.csv:thanks
+선로 고치는 데 {item:이} 필요해.,Rayları onarmak için {item!} lazım.,npc_lines.csv:request
+덜컹거림이 없어졌어.,Artık takırtı yok.,npc_lines.csv:thanks
+가게 진열대에 {item:이} 비었어.,Dükkân vitrininde {item!} eksik.,npc_lines.csv:request
+색이 바뀔 만큼 기뻐!,Renk değiştirecek kadar mutluyum!,npc_lines.csv:thanks
+단골손님이 {item:을} 찾아.,Müdavimlerimden biri {item!} arıyor.,npc_lines.csv:request
+단골손님이 웃으며 갔어.,Müdavimim gülümseyerek gitti.,npc_lines.csv:thanks
+화덕 옆 선반에 {item:이} 필요해.,Ocağın yanındaki raf için {item!} lazım.,npc_lines.csv:request
+대장간이 말끔해졌어!,Demirci dükkânı tertemiz oldu!,npc_lines.csv:thanks
+곡괭이 자루 만들 {item:을} 구하고 있어.,Kazma sapı yapmak için {item!} arıyorum.,npc_lines.csv:request
+튼튼한 곡괭이가 됐어.,Sağlam bir kazmam oldu.,npc_lines.csv:thanks
+동굴 지도에 {item:을} 표시하고 싶어.,Mağara haritama {item!} işaretlemek istiyorum.,npc_lines.csv:request
+이제 길을 잃지 않겠어.,Artık kaybolmayacağım.,npc_lines.csv:thanks
+동굴 깊은 곳에 {item:을} 두고 올래.,Mağaranın derinliklerine {item!} bırakmak istiyorum.,npc_lines.csv:request
+내일은 더 깊이 가 볼 거야!,Yarın daha da derine gideceğim!,npc_lines.csv:thanks
+아침 젖 짜기 전에 {item:이} 필요해.,Sabah süt sağmadan önce {item!} lazım.,npc_lines.csv:request
+소들이 기분 좋대!,İnekler mutluymuş!,npc_lines.csv:thanks
+목장 일꾼들한테 {item:을} 돌리고 싶어.,Çiftlik çalışanlarına {item!} ikram etmek istiyorum.,npc_lines.csv:request
+다들 몸이 녹았대!,Herkesin içi ısınmış!,npc_lines.csv:thanks
+새 치즈에 {item:을} 곁들이고 싶어요.,Yeni peynirimin yanında {item!} denemek istiyorum.,npc_lines.csv:request
+치즈 맛이 깊어졌어요.,Peynirin tadı daha da zenginleşti.,npc_lines.csv:thanks
+공방 선반에 {item:이} 비었어요.,Atölye rafında {item!} eksik.,npc_lines.csv:request
+선반이 꽉 찼어요!,Raf doldu!,npc_lines.csv:thanks
+신메뉴에 {item:을} 올려 볼래.,Yeni menüde {item!} deneyeceğim.,npc_lines.csv:request
+손님들이 줄을 섰어!,Müşteriler sıraya girdi!,npc_lines.csv:thanks
+가게 창가에 {item:을} 내놓고 싶어.,Vitrine {item!} koymak istiyorum.,npc_lines.csv:request
+지나가던 손님이 들어왔어!,Yoldan geçen bir müşteri içeri girdi!,npc_lines.csv:thanks
+고맙네. 목장이 따뜻해졌구먼.,Sağ ol. Çiftlik daha sıcak oldu.,npc_lines.csv:thanks
+축제 손님맞이에 {item:이} 필요하다네.,Festival misafirlerini karşılamak için {item!} lazım.,npc_lines.csv:request
+손님들이 칭찬하더군.,Misafirler övgü yağdırdı.,npc_lines.csv:thanks
+눈 치우다 지쳤어. {item} 있어?,Kar temizlemekten yoruldum. {item!} var mı?,npc_lines.csv:request
+힘이 불끈 났어!,Gücüm yerine geldi!,npc_lines.csv:thanks
+눈길 걷는 손님들한테 {item:을} 주고 싶어.,Karlı yoldan geçenlere {item!} vermek istiyorum.,npc_lines.csv:request
+가판에 {item:이} 다 팔렸어.,Tezgâhta {item!} kalmadı.,npc_lines.csv:request
+또 금방 팔리겠어!,Yine hemen tükenecek!,npc_lines.csv:thanks
+울타리 문에 {item:을} 달아 둘 거야.,Çit kapısına {item!} asacağım.,npc_lines.csv:request
+밤길도 환해졌어.,Gece yolu bile aydınlandı.,npc_lines.csv:thanks
+창고 선반에 {item:이} 비었어.,Depo rafında {item!} eksik.,npc_lines.csv:request
+이제 쓸 만해졌어!,Yeni gibi oldu!,npc_lines.csv:thanks
+목초지 친구들한테 {item:을} 주고 싶어.,Çayır arkadaşlarıma {item!} vermek istiyorum.,npc_lines.csv:request
+다들 좋아해!,Herkes sevdi!,npc_lines.csv:thanks
+눈 속 풀밭에 {item:을} 두고 올래.,Karlı çayıra {item!} bırakmak istiyorum.,npc_lines.csv:request
+봄이 빨리 오겠어!,Bahar yakında gelecek!,npc_lines.csv:thanks
+카카오 따러 가기 전에 {item:이} 필요해.,Kakao toplamaya gitmeden önce {item!} lazım.,npc_lines.csv:request
+오늘도 열매가 주렁주렁!,Bugün de dallar meyve dolu!,npc_lines.csv:thanks
+농장 친구들한테 {item:을} 돌리고 싶어.,Çiftlik arkadaşlarıma {item!} ikram etmek istiyorum.,npc_lines.csv:request
+다들 신났어!,Herkes çok neşeli!,npc_lines.csv:thanks
+새 초콜릿에 {item:을} 넣어 보고 싶어요.,Yeni çikolatama {item!} katıp denemek istiyorum.,npc_lines.csv:request
+맛이 한층 깊어졌어요.,Tadı daha da zenginleşti.,npc_lines.csv:thanks
+공방 진열대에 {item:이} 비었어요.,Atölye vitrininde {item!} eksik.,npc_lines.csv:request
+진열대가 반짝반짝해요!,Vitrin pırıl pırıl!,npc_lines.csv:thanks
+카페 신메뉴에 {item:을} 쓰고 싶어.,Kafenin yeni menüsünde {item!} kullanmak istiyorum.,npc_lines.csv:request
+창가 자리에 {item:을} 놓아 두려고.,Pencere kenarına {item!} koymak istiyorum.,npc_lines.csv:request
+분위기가 딱 좋아!,Ortam tam istediğim gibi!,npc_lines.csv:thanks
+고맙네. 숲이 달콤해졌구먼.,Sağ ol. Orman daha tatlı oldu.,npc_lines.csv:thanks
+오솔길 표지판에 {item:을} 달고 싶어.,Patikanın tabelasına {item!} asmak istiyorum.,npc_lines.csv:request
+도토리 모으다 배고파. {item} 있어?,Palamut toplarken acıktım. {item!} var mı?,npc_lines.csv:request
+든든해!,İçim rahat!,npc_lines.csv:thanks
+콩 볶다 목이 말라. {item} 있어?,Çekirdek kavururken susadım. {item!} var mı?,npc_lines.csv:request
+살 것 같아!,"Ah, kendime geldim!",npc_lines.csv:thanks
+볶은 콩 옆에 {item:을} 두면 좋을 것 같아.,Bence kavrulmuş çekirdeklerin yanına {item!} yakışır.,npc_lines.csv:request
+향이 더 좋아졌어.,Şimdi daha da güzel kokuyor.,npc_lines.csv:thanks
+나무 위 집에 {item:을} 올려 두고 싶어.,Ağaç evde {item!} saklamak istiyorum.,npc_lines.csv:request
+이웃들한테 {item:을} 나눠 주고 싶어.,Komşularla {item!} paylaşmak istiyorum.,npc_lines.csv:request
+다들 고마워했어!,Herkes teşekkür etti!,npc_lines.csv:thanks
+벌통 돌보기 전에 {item:이} 필요해.,Kovanlarla ilgilenmeden önce {item!} lazım.,npc_lines.csv:request
+오늘도 벌들이 부지런해!,Arılar bugün de çok çalışkan!,npc_lines.csv:thanks
+양봉 친구들한테 {item:을} 돌리고 싶어.,Arıcı arkadaşlarıma {item!} ikram etmek istiyorum.,npc_lines.csv:request
+다들 좋아했어!,Herkes bayıldı!,npc_lines.csv:thanks
+새 과자에 {item:을} 넣어 보고 싶어요.,Yeni kurabiyelerime {item!} katıp denemek istiyorum.,npc_lines.csv:request
+바삭달콤해졌어요.,"Kıtır kıtır, tatlı oldu.",npc_lines.csv:thanks
+과자 진열대에 {item:이} 비었어요.,Kurabiye vitrininde {item!} eksik.,npc_lines.csv:request
+진열대가 꽉 찼어요!,Vitrin doldu!,npc_lines.csv:thanks
+찻집 신메뉴에 {item:을} 쓰고 싶어.,Çay evinin yeni menüsünde {item!} kullanmak istiyorum.,npc_lines.csv:request
+손님들이 한 잔 더 시켰어!,Misafirler bir fincan daha istedi!,npc_lines.csv:thanks
+향기가 은은해!,Ne hoş bir koku!,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하마.,Muhtar olarak {item!} rica ediyorum.,npc_lines.csv:request
+고맙구나. 마을이 더 달콤해졌어.,Sağ ol yavrum. Köyümüz daha tatlı oldu.,npc_lines.csv:thanks
+꽃 축제 손님맞이에 {item:이} 필요하단다.,Çiçek festivali misafirlerini karşılamak için {item!} lazım.,npc_lines.csv:request
+손님들이 칭찬하더구나.,Misafirler çok beğendi.,npc_lines.csv:thanks
+다리 난간에 {item:을} 걸고 싶어.,Köprü korkuluğuna {item!} asmak istiyorum.,npc_lines.csv:request
+다리가 화사해졌어!,Köprü rengârenk oldu!,npc_lines.csv:thanks
+다리 건너는 친구들한테 {item:을} 주고 싶어.,Köprüden geçen arkadaşlara {item!} vermek istiyorum.,npc_lines.csv:request
+벌집 손질하다 지쳤어. {item} 있어?,Kovanlarla ilgilenmekten yoruldum. {item!} var mı?,npc_lines.csv:request
+힘이 난다!,Gücüm geldi!,npc_lines.csv:thanks
+양봉장 선반에 {item:을} 두면 좋겠어.,Bence arılık rafına {item!} çok yakışır.,npc_lines.csv:request
+선반이 반짝반짝해.,Raf pırıl pırıl.,npc_lines.csv:thanks
+오두막 창가에 {item:을} 두고 싶어.,Kulübenin pencere kenarına {item!} koymak istiyorum.,npc_lines.csv:request
+오두막이 아늑해졌어!,Kulübe daha sıcacık oldu!,npc_lines.csv:thanks
+눈 치우기 전에 {item:이} 필요해.,Kar temizlemeden önce {item!} lazım.,npc_lines.csv:request
+눈 마당이 반짝반짝해!,Karlı avlu pırıl pırıl!,npc_lines.csv:thanks
+눈싸움 친구들한테 {item:을} 돌리고 싶어.,Kartopu arkadaşlarıma {item!} ikram etmek istiyorum.,npc_lines.csv:request
+새 코코아에 {item:을} 넣어 보고 싶어요.,Yeni kakaoma {item!} katıp denemek istiyorum.,npc_lines.csv:request
+따끈달콤해졌어요.,Tatlı ve sıcacık oldu.,npc_lines.csv:thanks
+카페 진열대에 {item:이} 비었어요.,Kafenin vitrininde {item!} eksik.,npc_lines.csv:request
+벽난로 옆에 {item:을} 두고 싶어.,Şöminenin yanına {item!} koymak istiyorum.,npc_lines.csv:request
+산장이 더 아늑해졌어!,Dağ evi daha da sıcacık oldu!,npc_lines.csv:thanks
+산장 손님들 몫으로 {item:이} 필요해.,Dağ evi misafirleri için {item!} lazım.,npc_lines.csv:request
+손님들이 몸을 녹였어.,Misafirlerin içi ısındı.,npc_lines.csv:thanks
+고맙구나. 마을이 더 반짝이는구나.,Sağ ol yavrum. Köy daha ışıl ışıl oldu.,npc_lines.csv:thanks
+눈꽃 축제 손님맞이에 {item:이} 필요하단다.,Kar festivali misafirlerini karşılamak için {item!} lazım.,npc_lines.csv:request
+얼음 다리가 미끄러워. {item:을} 깔아 두고 싶어.,Buz köprüsü kaygan. Üstüne {item!} sermek istiyorum.,npc_lines.csv:request
+이제 안 미끄러워!,Artık kaymıyor!,npc_lines.csv:thanks
+썰매 자리에 {item:을} 깔고 싶어.,Kızak koltuğuna {item!} sermek istiyorum.,npc_lines.csv:request
+엉덩이가 따뜻해!,Popom sıcacık!,npc_lines.csv:thanks
+공방 선반에 {item:을} 두면 좋겠어.,Bence atölye rafına {item!} çok yakışır.,npc_lines.csv:request
+보리,Arpa,npcs.csv:name
+갈매 선장,Martı Kaptan,npcs.csv:name
+톱니,Dişli,npcs.csv:name
+느림보 이장,Ağırkanlı Muhtar,npcs.csv:name
+사과 할멈,Elma Nine,npcs.csv:name
+바늘,İğne,npcs.csv:name
+쪽지,Notçuk,npcs.csv:name
+언덕 촌장,Tepe Muhtarı,npcs.csv:name
+나비,Kelebek,npcs.csv:name
+소금이,Tuzcuk,npcs.csv:name
+꽃분이,Çiçekçik,npcs.csv:name
+뚝딱,Tamirci,npcs.csv:name
+파도,Dalga,npcs.csv:name
+졸졸,Derecik,npcs.csv:name
+달콩,Bal Tanesi,npcs.csv:name
+대롱,Kamış,npcs.csv:name
+허수,Püskül,npcs.csv:name
+씨앗이,Tohumcuk,npcs.csv:name
+꽃잎,Taç Yaprak,npcs.csv:name
+나팔,Borazan,npcs.csv:name
+들국 시장,Yıldızçiçeği Muhtar,npcs.csv:name
+몽실,Kabarık,npcs.csv:name
+콩콩,Fasulye,npcs.csv:name
+꿀단지,Bal Küpü,npcs.csv:name
+바람,Esinti,npcs.csv:name
+다향,Çayırcık,npcs.csv:name
+차돌,Çakılcık,npcs.csv:name
+방울,Çıngırak,npcs.csv:name
+안개 촌장,Sis Muhtarı,npcs.csv:name
+솔솔,Çamcık,npcs.csv:name
+찰랑,Şıpşıp,npcs.csv:name
+콕콕,Gagacık,npcs.csv:name
+단비,Çisenti,npcs.csv:name
+반짝,Pırıltı,npcs.csv:name
+등대지기,Fenerci,npcs.csv:name
+항구장,Liman Reisi,npcs.csv:name
+몽돌,Yuvarlaktaş,npcs.csv:name
+갈매,Martıcık,npcs.csv:name
+소금,Tuz,npcs.csv:name
+노을,Gün Batımı,npcs.csv:name
+곡괭이,Kazma,npcs.csv:name
+반지,Yüzükçük,npcs.csv:name
+광산 촌장,Maden Muhtarı,npcs.csv:name
+자갈,Çakıl,npcs.csv:name
+수정,Kristal,npcs.csv:name
+굴뚝,Baca,npcs.csv:name
+별빛,Yıldız Işığı,npcs.csv:name
+치즈,Peynir,npcs.csv:name
+눈꽃,Kar Tanesi,npcs.csv:name
+목장 촌장,Çiftlik Muhtarı,npcs.csv:name
+털실,Yüncük,npcs.csv:name
+크림,Krema,npcs.csv:name
+말뚝,Kazık,npcs.csv:name
+솜털,Pofuduk,npcs.csv:name
+카카오,Kakao,npcs.csv:name
+쇼콜라,Çikola,npcs.csv:name
+마시멜로,Marşmelov,npcs.csv:name
+숲 촌장,Orman Muhtarı,npcs.csv:name
+도토리,Palamut,npcs.csv:name
+살구,Kayısı,npcs.csv:name
+볶음,Kavrulcuk,npcs.csv:name
+방울꽃,Çan Çiçeği,npcs.csv:name
+윙윙,Vızvız,npcs.csv:name
+버터컵,Düğün Çiçeği,npcs.csv:name
+라벤더,Lavanta,npcs.csv:name
+여왕님,Kraliçe,npcs.csv:name
+민들레,Karahindiba,npcs.csv:name
+호박꽃,Kabak Çiçeği,npcs.csv:name
+밀랍,Balmumu,npcs.csv:name
+클로버,Yonca,npcs.csv:name
+눈꽃이,Kardelen,npcs.csv:name
+코코,Koko,npcs.csv:name
+장작,Odun,npcs.csv:name
+오로라,Aurora,npcs.csv:name
+고드름,Buz Sarkıtı,npcs.csv:name
+군밤,Kestane,npcs.csv:name
+썰매,Kızak,npcs.csv:name
+목도리,Atkı,npcs.csv:name
+밀가루가 하나도 없어. 조금만 만들어 줄 수 있니?,Hiç unum kalmadı. Biraz yapar mısın?,order_dialogues.csv:request
+고마워! 다시 오븐에 불을 붙일 수 있겠어.,Sağ ol! Artık fırını yeniden yakabilirim.,order_dialogues.csv:thanks
+반죽이 있으면 아침 빵을 구울 수 있을 텐데…,Biraz hamurum olsa sabah ekmeğini pişirebilirim…,order_dialogues.csv:request
+빵 냄새가 나니까 다들 나오기 시작했어!,Ekmek kokusunu alan herkes dışarı çıkıyor!,order_dialogues.csv:thanks
+선원들이 굶고 있어. 식빵 한 덩이면 돼.,Mürettebatım aç. Bir somun ekmek yeter.,order_dialogues.csv:request
+배를 고칠 힘이 나는군. 목수한테 공구 상자도 빌려 두지.,Artık gemiyi onaracak gücümüz var. Marangozdan senin için alet kutusunu ödünç alacağım.,order_dialogues.csv:thanks
+"판자랑 반죽? 반죽은 새참이야, 헤헤.","Kalas ve hamur mu? Hamur benim atıştırmalığım, hehehe.",order_dialogues.csv:request
+부서진 부두를 다시 이을 수 있어!,Artık yıkık iskeleyi yeniden yapabiliriz!,order_dialogues.csv:thanks
+바람에 과수원이 엉망이야. 기운 내게 빵 반죽 좀 나눠 주련?,Rüzgâr meyve bahçesini mahvetti. Moralimiz düzelsin diye biraz hamur verir misin?,order_dialogues.csv:request
+"아이고, 살 것 같다. 사과 할멈 집부터 고쳐 주면 사과를 따 줄게.","Ah, kendime geldim. Önce Elma Nine'nin evini onar, sana elma toplayayım.",order_dialogues.csv:thanks
+쓰러진 사과 상자를 고칠 판자가 필요해.,Devrilen elma kasasını onarmak için bir kalas lazım.,order_dialogues.csv:request
+실타래 집 바늘이가 너를 찾더라.,İplik evindeki İğne seni arıyordu.,order_dialogues.csv:thanks
+천 조각이랑 잼이 필요해. 잼은 내 간식이야.,Kumaş parçası ve reçel lazım. Reçel benim atıştırmalığım.,order_dialogues.csv:request
+찢어진 천막을 기울 수 있겠어!,Artık yırtık çadırı dikebilirim!,order_dialogues.csv:thanks
+쿠션이랑 사과 파이로 잔치를 열고 싶네.,Minder ve elmalı turta ile bir şenlik yapmak istiyorum.,order_dialogues.csv:request
+과수원이 살아났어! …그런데 강 건너 소식이 끊겼다네.,Meyve bahçesi canlandı!… Ama nehrin ötesinden haber gelmiyor.,order_dialogues.csv:thanks
+씨앗 가게 간판이 떨어졌어. 리본으로 묶어 두면 좋겠는데…,Tohum dükkânının tabelası düştü. Kurdeleyle bağlasak güzel olur…,order_dialogues.csv:request
+예쁘게 매달렸다! 이제 손님이 찾아오겠지?,"Ne güzel asıldı! Artık müşteriler gelir, değil mi?",order_dialogues.csv:thanks
+씨앗이 싹을 안 틔워. 새싹 두 개만 보여 주면 다들 믿을 거야.,Tohumlar filizlenmiyor. İki filiz göstersek herkes yeniden inanır.,order_dialogues.csv:request
+"봐, 골짜기에도 아직 꽃이 필 수 있어!","Bak, vadide hâlâ çiçekler açabilir!",order_dialogues.csv:thanks
+꽃잎 공방을 다시 열 거예요. 들꽃이랑 리본이 필요해요.,Taç yaprak atölyesini yeniden açacağım. Bir kır çiçeğiyle bir kurdele lazım.,order_dialogues.csv:request
+공방에 향기가 돌아왔어요. 축제도 열 수 있겠어요!,Atölye yine mis gibi! Festival de yapabiliriz!,order_dialogues.csv:thanks
+축제 날 시장 집 앞에 꽃바구니를 걸고 싶소. 쿠션도 하나.,Festival günü muhtarın evine çiçek sepeti asmak istiyorum. Bir minder de lütfen.,order_dialogues.csv:request
+골짜기가 다시 꽃으로 가득하구먼. 고맙소!,Vadi yine çiçeklerle doldu. Sağ ol!,order_dialogues.csv:thanks
+"찻집을 다시 열고 싶은데, 차에 곁들일 사과 주스부터 있어야 해.","Çay evini yeniden açmak istiyorum, önce yanında ikram edecek elma suyu lazım.",order_dialogues.csv:request
+상큼해! 찻잎이 없으면 꽃잎으로 차를 우려 볼까?,Ne ferah! Çay yaprağı yoksa taç yapraklardan çay demleyelim mi?,order_dialogues.csv:thanks
+안개 때문에 찻잎이 다 시들었대. 대신 들꽃 두 송이로 꽃차를 우려 볼래?,Sis bütün çay yapraklarını soldurmuş. İki kır çiçeğinden çay demleyelim mi?,order_dialogues.csv:request
+이 향이야! 꽃차 냄새에 마을 사람들이 모여들 거야.,İşte o koku! Çiçek çayı kokusu köylüleri bir araya getirecek.,order_dialogues.csv:thanks
+가마를 다시 데웠어요. 꽃다발 무늬 첫 그릇에 사과 잼을 담아 보고 싶어요.,Fırını yeniden ısıttım. İlk çiçek desenli kâseyi elma reçeliyle doldurmak istiyorum.,order_dialogues.csv:request
+그릇에 꽃이 피었어요. 찻집에 놓으면 딱이겠어요!,Kâsenin üzerinde çiçekler açmış! Çay evine çok yakışır!,order_dialogues.csv:thanks
+안개가 걷히는 날 다과회를 열 거라네. 찻집 마당을 꾸밀 화분 정원을 부탁하네.,Sis dağıldığı gün çay partisi yapacağız. Çay evinin avlusu için saksı bahçesi rica ediyorum.,order_dialogues.csv:request
+안개가 걷혔어. 마당 가득 꽃차 향기로구먼!,Sis dağıldı. Avlu çiçek çayı kokuyor!,order_dialogues.csv:thanks
+유리 공방 불을 지피는 동안 몸 좀 녹이게 새싹차 한 잔만 줄래?,Cam atölyesinin ateşini yakacağım. Isınmak için bir fincan filiz çayı verir misin?,order_dialogues.csv:request
+따뜻하다! 이제 모래를 녹여 볼까.,Ne sıcak! Şimdi biraz kum eritelim.,order_dialogues.csv:thanks
+모래로 유리 구슬을 만들어 볼래? 두 개만 있으면 감을 잡을 수 있어.,Kumdan cam bilye yapmak ister misin? İki tane yaparsan kavrarsın.,order_dialogues.csv:request
+반짝반짝! 공방이 살아났어.,Pırıl pırıl! Atölye yeniden canlandı.,order_dialogues.csv:thanks
+등대 창이 깨졌소. 유리병 하나랑 창가에 둘 새싹 하나면 밤새 지킬 수 있겠소.,"Deniz fenerinin camı kırıldı. Bir cam şişe ve pencereye bir filiz, geceyi geçirmeme yeter.",order_dialogues.csv:request
+고맙소. 오늘 밤엔 바다가 덜 무섭겠구려.,Sağ ol. Bu gece deniz daha az korkutucu olacak.,order_dialogues.csv:thanks
+"등대에 다시 불을 켜면 섬 밖의 배들이 돌아올 거야. 유리 등불, 새싹 화분, 유리 구슬을 부탁해!","Deniz fenerini yakarsak gemiler geri gelir. Bir cam fener, saksıda filiz ve cam bilye getir!",order_dialogues.csv:request
+"등대가 켜졌어! 돛이 보여. …어, 창틀에 할머니 편지가 끼워져 있네?","Deniz feneri yandı! Yelkenleri görüyorum… Aa, büyükanne mektubu pencere çerçevesinde mi?",order_dialogues.csv:thanks
+배가 다시 들어오니 광산도 열어야지. 갱도 등에 끼울 유리 구슬부터 하나 부탁해.,Gemiler döndüğüne göre madeni de açalım. Önce tünel lambası için bir cam bilye rica ediyorum.,order_dialogues.csv:request
+"좋아, 이걸로 갱도 입구를 밝힐 수 있겠어.",Harika! Bununla maden girişini aydınlatabiliriz.,order_dialogues.csv:thanks
+갱도 받침목이 다 썩었어. 새 판자 두 장만 있으면 안으로 들어갈 수 있어.,Tünelin destek direkleri çürümüş. İki yeni kalasla içeri girebiliriz.,order_dialogues.csv:request
+튼튼하다! 광산이 아직 살아 있었어.,Ne sağlam! Maden hâlâ yaşıyormuş.,order_dialogues.csv:thanks
+공방 문을 다시 열 거예요. 작업대에 올려 둘 등잔 하나면 돼요.,Atölyeyi yeniden açacağım. Tezgâha bir kandil yeter.,order_dialogues.csv:request
+불빛이 환해요. 손님들이 줄을 서겠어요!,Ne aydınlık! Müşteriler sıraya girecek!,order_dialogues.csv:thanks
+항구에 온 배들에 섬의 광산을 보여 줄 걸세. 갱도 맨 안쪽에 걸 유리 등불을 부탁하네.,Limana gelenlere adamızın madenini göstereceğim. Tünelin sonuna asacak bir cam fener rica ediyorum.,order_dialogues.csv:request
+수정 벽이 등불에 반짝이는구먼. 섬 소문이 바다 건너까지 퍼지겠어!,Kristal duvarlar fener ışığında parlıyor. Adamızın ünü denizi aşacak!,order_dialogues.csv:thanks
+광산 소식 듣고 왔어? 갓 짠 우유를 담을 유리병 하나만 부탁해.,Maden haberini duyup mu geldin? Taze süt için bir cam şişe rica ediyorum.,order_dialogues.csv:request
+반짝반짝! 이제 우유를 담을 수 있겠어.,Pırıl pırıl! Artık sütü şişeye koyabilirim.,order_dialogues.csv:thanks
+눈 때문에 일꾼들이 아침을 굶었어! 우유빵 구울 반죽 두 덩이만 있으면 돼.,Kar yüzünden işçiler kahvaltı yapamadı! Sütlü ekmek için iki hamur yeter.,order_dialogues.csv:request
+폭신폭신! 다들 힘내서 일하러 갔어.,Pofuduk pofuduk! Herkes güçlenip işe gitti.,order_dialogues.csv:thanks
+치즈 공방 진열대를 새로 꾸밀 거예요. 치즈에 곁들일 크림빵이랑 유리병 하나면 돼요.,Peynir atölyesinin tezgâhını yenileyeceğim. Peynirin yanında bir kremalı çörek ve cam şişe yeter.,order_dialogues.csv:request
+치즈랑 크림빵이 찰떡이에요. 손님들이 좋아하겠어요!,Peynirle kremalı çörek çok yakışıyor. Müşteriler bayılacak!,order_dialogues.csv:thanks
+눈꽃 축제에 손님이 온다네. 목장 우유로 만든 케이크를 부탁하네.,Kar festivaline misafirler gelecek. Çiftlik sütüyle bir pasta rica ediyorum.,order_dialogues.csv:request
+눈처럼 하얀 케이크구먼. 축제 준비 끝일세!,Kar gibi beyaz pasta. Festival hazırlığı tamam!,order_dialogues.csv:thanks
+목장에서 오는 길이지? 숲 아이들이 목이 마르대. 사과 주스 하나만 부탁해.,Çiftlikten mi geliyorsun? Ormanın çocukları susamış. Bir elma suyu rica ediyorum.,order_dialogues.csv:request
+꿀꺽꿀꺽! 아이들이 좋아하겠어.,Lıkır lıkır! Çocuklar çok sevecek.,order_dialogues.csv:thanks
+카카오 나무에 열매가 열렸어! 카카오 콩 두 개만 모아 보면 올해 맛을 알 수 있어.,Kakao ağaçları meyve verdi! İki kakao çekirdeğiyle bu yılın tadını anlayabiliriz.,order_dialogues.csv:request
+향긋해! 올해 카카오는 최고야.,Ne güzel kokuyor! Bu yıl kakaolar harika.,order_dialogues.csv:thanks
+사과 주스에 카카오 콩을 겹치면 사과 핫초코가 된대요! 사과 핫초코 하나랑 카카오 콩 하나 부탁해요.,Elma suyu ile kakao çekirdeği birleşince elmalı sıcak kakao oluyormuş! Bir elmalı sıcak kakao ve bir kakao çekirdeği lütfen.,order_dialogues.csv:request
+새콤달콤 따끈! 이게 바로 숲의 겨울 맛이에요.,"Ekşi, tatlı ve sıcak! İşte ormanda kışın tadı.",order_dialogues.csv:thanks
+숲 축제에 초콜릿 상자와 초코 사과 파이를 내놓고 싶다네. 사과 잼에 코코아 가루를 겹쳐 파이를 만들어 주게.,Orman festivaline çikolata kutusu ve çikolatalı elmalı turta ikram etmek istiyorum. Turta için elma reçeliyle kakao tozunu birleştir.,order_dialogues.csv:request
+달콤한 냄새가 숲 끝까지 퍼지는구먼. 다음 마을 길도 열어 두겠네!,Tatlı koku ormanın sonuna ulaşıyor. Sonraki köyün yolunu da açacağım!,order_dialogues.csv:thanks
+달콤 숲에서 카카오가 왔다며? 벌들이 궁금해해. 코코아 가루 하나만 보여 줄래?,"Tatlı Orman'dan kakao gelmiş, öyle mi? Arılar meraklandı. Bir kakao tozu gösterir misin?",order_dialogues.csv:request
+벌들이 신나서 윙윙거려!,Arılar sevinçle vızıldıyor!,order_dialogues.csv:thanks
+꽃이 활짝 피어서 벌들이 잔치를 연대! 초콜릿 조각이랑 들꽃 하나로 벌통 문을 꾸며 줘.,"Çiçekler açtı, arılar şenlik yapacakmış! Kovanın kapısını bir çikolata parçası ve bir kır çiçeğiyle süsle.",order_dialogues.csv:request
+벌들이 신나서 윙윙거려! 올해 꿀은 최고일 거야.,Arılar sevinçle vızıldıyor! Bu yılın balı en iyisi olacak.,order_dialogues.csv:thanks
+들꽃에 카카오 콩을 겹치면 꽃잎 초코볼이 된대요! 하나랑 코코아 가루 하나 더 부탁해요.,Kır çiçeğiyle kakao çekirdeği birleşince taç yapraklı trüf oluyormuş! Bir tane ve bir kakao tozu daha lütfen.,order_dialogues.csv:request
+한 입에 쏙! 아이들 간식으로 딱이에요.,Tek lokmalık! Çocuklar için harika atıştırmalık.,order_dialogues.csv:thanks
+꽃 축제에 초콜릿 상자와 새싹 브라우니를 올리고 싶구나. 새싹에 코코아 가루를 겹쳐 구워 주렴.,Çiçek festivaline çikolata kutusu ve filizli brownie ikram etmek istiyorum. Filizle kakao tozunu birleştirip pişirir misin?,order_dialogues.csv:request
+온 마을에 달콤한 향이 가득하구나. 다음 마을 길도 열어 두마!,Bütün köy tatlı kokuyor. Sonraki köyün yolunu da açacağım!,order_dialogues.csv:thanks
+꿀벌 마을에서 카카오가 왔다며? 추운 날엔 코코아가 최고야. 카카오 콩 하나만 줄래?,"Arı köyünden kakao gelmiş, öyle mi? Soğuk günlerde kakao gibisi yok. Bir kakao çekirdeği verir misin?",order_dialogues.csv:request
+몸이 사르르 녹는다!,İçim sıcacık oldu!,order_dialogues.csv:thanks
+밤새 눈이 소복이 쌓였어! 눈싸움하고 쉴 자리에 쿠션 세 개만 놓아 줘.,Gece boyunca kar birikmiş! Kartopu oynadıktan sonra dinlenelim diye üç minder koy.,order_dialogues.csv:request
+폭신폭신! 하나도 안 추워.,Pofuduk pofuduk! Hiç üşümüyorum.,order_dialogues.csv:thanks
+천 조각에 카카오 콩을 담으면 카카오 선물 주머니가 된대요! 하나랑 천 조각 하나 더 부탁해요.,Kumaş parçasına kakao çekirdeği koyunca kakao hediye kesesi oluyormuş! Bir kese ve bir kumaş parçası daha lütfen.,order_dialogues.csv:request
+"겨울 선물이라니, 이 마을다워요.","Kış hediyesi, tam da bu köye göre.",order_dialogues.csv:thanks
+오로라가 뜨는 밤이란다. 전망대 창에 걸 커튼과 다 같이 나눌 리본 코코아 선물을 준비하고 싶구나. 코코아 가루에 리본을 겹쳐 주렴.,Bu gece kuzey ışıkları var. Seyir yerinin penceresi için perde ve paylaşmalık kurdeleli kakao hediyesi istiyorum. Kakao tozuyla kurdeleyi birleştir.,order_dialogues.csv:request
+오로라 너머 바다 건너 섬들이 보이는구나. 할머니 편지 속 바람탑이 저기 있단다!,Kuzey ışıklarının ötesinde denizin karşısında adalar görünüyor. Büyükanne mektubundaki rüzgâr kulesi işte orada!,order_dialogues.csv:thanks
+작은 밀 자루,Küçük buğday çuvalı,temp_generators.csv:name
+나뭇가지 묶음,Dal demeti,temp_generators.csv:name
+사과 상자,Elma kasası,temp_generators.csv:name
+작은 실패,Küçük makara,temp_generators.csv:name
+작은 씨앗 봉투,Küçük tohum paketi,temp_generators.csv:name
+작은 레이스 묶음,Küçük dantel demeti,temp_generators.csv:name
+작은 꽃씨 주머니,Küçük çiçek tohumu kesesi,temp_generators.csv:name
+작은 잼 병,Küçük reçel kavanozu,temp_generators.csv:name
+작은 모래 양동이,Küçük kum kovası,temp_generators.csv:name
+작은 꽃차 봉지,Küçük çiçek çayı paketi,temp_generators.csv:name
+작은 빵 바구니,Küçük ekmek sepeti,temp_generators.csv:name
+작은 유리 상자,Küçük cam kutu,temp_generators.csv:name
+작은 카카오 주머니,Küçük kakao kesesi,temp_generators.csv:name
+숲 사과 상자,Orman elması kasası,temp_generators.csv:name
+작은 코코아 통,Küçük kakao tenekesi,temp_generators.csv:name
+작은 카카오 자루,Küçük kakao çuvalı,temp_generators.csv:name
+작은 털실 뭉치,Küçük yün yumağı,temp_generators.csv:name
+작은 코코아 단지,Küçük kakao kavanozu,temp_generators.csv:name
+바닷가 빵집 마을,Sahil Fırını Köyü,villages.csv:name
+과수원 언덕 마을,Meyve Bahçesi Tepesi Köyü,villages.csv:name
+들꽃 골짜기 마을,Kır Çiçeği Vadisi Köyü,villages.csv:name
+안개 찻잎 마을,Sisli Çay Köyü,villages.csv:name
+등대 언덕 마을,Fener Tepesi Köyü,villages.csv:name
+반짝 광산 마을,Işıltılı Maden Köyü,villages.csv:name
+눈송이 목장 마을,Kar Tanesi Çiftlik Köyü,villages.csv:name
+달콤 숲 마을,Tatlı Orman Köyü,villages.csv:name
+윙윙 꿀벌 마을,Vızıldayan Arılar Köyü,villages.csv:name
+소복 눈꽃 마을,Kar Çiçeği Köyü,villages.csv:name
+지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요,Şu anda reklam yok. Lütfen biraz sonra tekrar dene.,AdPopupController.cs
+광고 보기,Reklam izle,AdPopupController.cs
+에너지가 가득 찼어요,Enerjin dolu,AdPopupController.cs
+다음 에너지까지,Sonraki enerjiye,AdPopupController.cs
+오늘 남은 광고 {0}/{1},Bugün kalan reklam: {0}/{1},AdPopupController.cs
+· 충전 값은 내일 다시 싸져요,· Enerji yenileme bedeli yarın düşer,AdPopupController.cs
+광고를 끝까지 보면,Almak için reklamı sonuna kadar izle,AdPopupController.cs
+광고 없이 바로,Reklamsız al,AdPopupController.cs
+오늘 남은 횟수 {0}/{1},Bugün kalan: {0}/{1},AdPopupController.cs
+{0}로 바로 채우기,{0} karşılığında doldur,AdPopupController.cs
+광고를 끝까지 보면\n에너지 +{0},Reklamı sonuna kadar izle\n+{0} enerji kazan,AdPopupController.cs
+광고를 끝까지 보면\n생산기가 바로 가득 차요\n(충전까지 {0}),Reklamı sonuna kadar izle\nüreticiyi hemen doldur\n({0} sonra hazır),AdPopupController.cs
+생산기가 이미 충전됐어요,Zaten dolu,AdPopupController.cs
+광고를 끝까지 보면\n마을 완료 보상 {0}배,Reklamı sonuna kadar izle\nköy ödülü {0} katına çıksın,AdPopupController.cs
+에너지가 없어요,Enerjin bitti,AdPopupController.cs
+기다리기,Bekle,AdPopupController.cs
+골드로 충전,Altınla doldur,AdPopupController.cs
+다이아로 충전,Elmasla doldur,AdPopupController.cs
+닫기,Kapat,AdPopupController.cs
+다이아로 바로 채우기,Elmasla hemen doldur,AdPopupController.cs
+[CatMergeTown 에셋],,AddressableAssetStore.cs
+'{0}' 불러오기 시작 실패: {1},,AddressableAssetStore.cs
+'{0}' 위치 조회 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 불러오기 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 동기 불러오기를 끝내지 못했다,,AddressablesAssetLoader.cs
+설정,Ayarlar,SettingsScreenView.cs
+소리: 켜짐,Ses: Açık,SettingsScreenView.cs
+소리: 꺼짐,Ses: Kapalı,SettingsScreenView.cs
+로그인 안 함 (게스트),Oturum açık değil (Misafir),SettingsScreenView.cs
+로그인 중…,Oturum açılıyor…,SettingsScreenView.cs
+{0} 계정으로 로그인됨,{0} ile oturum açıldı,SettingsScreenView.cs
+테스트,Test,SettingsScreenView.cs
+구글,Google,SettingsScreenView.cs
+{0} 로그인,{0} ile giriş yap,SettingsScreenView.cs
+로그아웃,Çıkış yap,SettingsScreenView.cs
+로그인했어요.,Oturum açıldı!,SettingsScreenView.cs
+자동으로 로그인했어요.,Otomatik olarak giriş yapıldı.,SettingsScreenView.cs
+로그인하지 못했어요. 게스트로 계속할 수 있어요.,Giriş yapılamadı. Misafir olarak oynayabilirsin.,SettingsScreenView.cs
+로그인을 취소했어요.,Giriş iptal edildi.,SettingsScreenView.cs
+지금은 이 방법으로 로그인할 수 없어요.,Bu giriş yöntemi şu anda kullanılamıyor.,SettingsScreenView.cs
+로그아웃했어요. 진행은 이 기기에 남아 있어요.,Çıkış yapıldı. İlerlemen bu cihazda duruyor.,SettingsScreenView.cs
+정말 지울까요? 한 번 더 누르기,Kalıcı olarak silinsin mi? Tekrar dokun.,SettingsScreenView.cs
+지우는 중…,Siliniyor…,SettingsScreenView.cs
+지우지 못했어요. 인터넷을 확인해 주세요,Silinemedi. İnternet bağlantını kontrol et.,SettingsScreenView.cs
+서버 저장 다시 켜기,Bulut kaydını aç,SettingsScreenView.cs
+서버 기록 지우기,Bulut verilerini sil,SettingsScreenView.cs
+개인정보 처리방침,Gizlilik politikası,SettingsScreenView.cs
+광고 개인정보 설정,Reklam gizlilik ayarları,SettingsScreenView.cs
+광고·분석 동의 철회,Reklam ve analiz iznini geri çek,SettingsScreenView.cs
+문의하기,İletişim,SettingsScreenView.cs
+NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
+UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
+DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs
+에너지,Enerji,BoardRewards.cs
+코인,Para,BoardRewards.cs
+부품,Parça,BoardView.cs
+공사 중,Onarımda,BoardZones.cs
+{0}{j} 고치면 열려요,Açmak için {0} onar,BoardZones.cs
+{0}\n{1}에 있어요,{0}\nKonum: {1},BoardZones.cs
+{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nArtık Ana Sayfa'da onarabilirsin!,BoardZones.cs
+{0}\n먼저 섬 홈에서 {1}부터!,{0}\nÖnce Ana Sayfa'da {1}!,BoardZones.cs
+끝낸 마을 {0}개 · 다이아 {1}개\n{2}월 {3}일 {4} 저장,Köy: {0} · Elmas: {1}\nKayıt: {3}/{2} {4},CloudChoiceView.cs
+어디서 이어 할까요?,Nereden devam etmek istersin?,CloudChoiceView.cs
+저장된 진행이 두 개 있어요.\n고르지 않은 진행은 사라져요.,İki kayıtlı oyunun var.\nSeçmediğin ilerleme silinecek.,CloudChoiceView.cs
+서버에 저장된 진행,Bulut kaydı,CloudChoiceView.cs
+이 폰의 진행,Bu cihaz,CloudChoiceView.cs
+{0} {1}행,,DataIssue.cs
+[CatMergeTown 데이터] {0}{1}: {2},,DataIssue.cs
+생산기 {0},,DataValidator.cs
+구역 {0},,DataValidator.cs
+"요구 아이템은 1~3종이어야 한다 (마을 마지막 이야기 주문, {0}종)",,DataValidator.cs
+"요구 아이템은 1~2종이어야 한다 ({0}종, 3종은 마을 마지막 이야기 주문만)",,DataValidator.cs
+"체인 {0} 을 만드는 생산기가 {1} 주문 {2} 전에 없다 (board_layout, 앞 주문의 unlock_gen, 집 건물 gen_id)",,DataValidator.cs
+[CatMergeTown 아이콘],,IconService.cs
+sprite 칸이 비었거나 행이 없다,,IconService.cs
+sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconService.cs
+에너지 상자,Enerji sandığı,LevelExtras.cs
+큰 에너지 상자,Büyük enerji sandığı,LevelExtras.cs
+이,,NpcOrderTable.cs
+을,,NpcOrderTable.cs
+은,,NpcOrderTable.cs
+과,,NpcOrderTable.cs
+으로,,NpcOrderTable.cs
+를,,NpcOrderTable.cs
+을(를),,NpcOrderTable.cs
+가,,NpcOrderTable.cs
+는,,NpcOrderTable.cs
+와,,NpcOrderTable.cs
+로,,NpcOrderTable.cs
+오늘,Bugün,DailyRewardView.cs
+{0}일,{0}. gün,DailyRewardView.cs
+받음,Alındı,DailyRewardView.cs
+출석 보상,Günlük ödüller,DailyRewardView.cs
+받기,Al,DailyRewardView.cs
+바로 받기,Hemen al,DevOffers.cs
+내일 다시,Yarın yine gel,DevOffers.cs
+이용 중,Etkin,DevOffers.cs
+구매 완료,Satın alındı,DevOffers.cs
+광고 없이 받기 ·,,DevOffers.cs
+까지,,DevOffers.cs
+광고 없이 받기,Reklamsız al,DevOffers.cs
+일\n종류별 한도 유지 · 갱신 없음,,DevOffers.cs
+에너지 +{0} · 하루 1회\n보유 {1} → {2},+{0} enerji · Günde bir kez\nSende: {1} → {2},DevOffers.cs
+시즌 패스 · {0}/100 · {1}까지\n,,DevOffers.cs
+단계 보상 자동 지급 중,Ödüller otomatik alınır,DevOffers.cs
+즉시 +{0} · 주문 10건마다 보상,Şimdi +{0} · Her 10 siparişte ödül,DevOffers.cs
+서명이 맞지 않음,,GoogleReceipt.cs
+다른 앱의 영수증,,GoogleReceipt.cs
+다른 상품의 영수증,,GoogleReceipt.cs
+구매 완료 상태가 아님,,GoogleReceipt.cs
+구매 번호 없음,,GoogleReceipt.cs
+무료,Ücretsiz,Shop.cs
+{0}원,₩{0},Shop.cs
+오늘의 선물 (에너지 10),Günlük hediye (10 enerji),Shop.cs
+광고 선물 (다이아 2),Reklam hediyesi (2 elmas),Shop.cs
+다이아 한 줌,Bir avuç elmas,Shop.cs
+다이아 주머니,Elmas kesesi,Shop.cs
+다이아 상자,Elmas sandığı,Shop.cs
+에너지 35,35 enerji,Shop.cs
+에너지 상자 60 (하루 1번),60 enerji sandığı (günde 1),Shop.cs
+준비 중,Yakında,Shop.cs
+내일 또 와요,Yarın yine gel,Shop.cs
+테스트 결제: 실제로 돈이 나가지 않아요,Test satın alımı: ücret alınmaz,ShopView.cs
+한 번 더 누르면 Google Play 결제 창이 열려요,Google Play ödemesini açmak için tekrar dokun,ShopView.cs
+유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매,,ShopView.cs
+보상 광고 5종 시청 생략 · 한 번 더 누르면 테스트 구매,,ShopView.cs
+한 번 더 누르면 테스트 구매합니다,,ShopView.cs
+{0} 받았어요,{0} kazandın!,ShopView.cs
+오늘 광고를 다 봤어요,Bugünkü reklam hakkın bitti,ShopView.cs
+광고를 끝까지 보면 받아요,Almak için reklamı sonuna kadar izle,ShopView.cs
+오늘은 이미 받았어요,Bugün zaten aldın,ShopView.cs
+지금은 광고를 볼 수 없어요,Şu anda reklam yok,ShopView.cs
+결제 창을 여는 중이에요,Ödeme açılıyor…,ShopView.cs
+{0} 받았어요. 내일 또 와요,{0} kazandın! Yarın yine gel.,ShopView.cs
+{0} 받았어요. 값은 내일 다시 싸져요,{0} kazandın! Fiyat yarın sıfırlanır.,ShopView.cs
+오늘은 이미 샀어요,Bugün zaten satın aldın,ShopView.cs
+다이아가 모자라요,Yeterli elmasın yok,ShopView.cs
+지금은 살 수 없어요,Şu anda kullanılamıyor,ShopView.cs
+결제를 취소했어요,Satın alma iptal edildi,ShopView.cs
+결제를 확인하고 있어요. 끝나면 자동으로 들어와요,Satın alma onaylanıyor. Eşyalar otomatik gelecek.,ShopView.cs
+결제하지 못했어요. 조금 뒤에 다시 해 주세요,Satın alma başarısız. Biraz sonra tekrar dene.,ShopView.cs
+보유 {0},Sende: {0},ShopView.cs
+구매 확인,Satın almayı onayla,ShopView.cs
+\n다이아 {0} + 에너지 {1},\nElmas {0} + Enerji {1},ShopView.cs
+오늘의 혜택,Günlük fırsatlar,ShopView.cs
+특별 상품,Özel teklifler,ShopView.cs
+에너지 충전,Enerji doldur,ShopView.cs
+다이아,Elmas,ShopView.cs
+에너지 {0},{0} enerji,ShopView.cs
+다이아 {0},{0} elmas,ShopView.cs
+에너지 {0} · 하루 1회,{0} enerji · Günde bir kez,ShopView.cs
+{0} · {1}:{2} 남음,{0} · Kalan {1}:{2},StarterBundle.cs
+금 상자,Altın sandığı,TreasureChests.cs
+은 상자,Gümüş sandığı,TreasureChests.cs
+{0}: 강화 조각 +{1},{0}: +{1} geliştirme parçası,TreasureChests.cs
+보드가 가득 찼어요,Tahta dolu,LevelExtrasService.cs
+골드 +{0},+{0} altın,LevelExtrasView.cs
+에너지 +{0},+{0} enerji,LevelExtrasView.cs
+미션 완료! {0}  ({1},,LevelExtrasView.cs
+방울 속 {0}\n{1} 뒤 터지면 골드 {2},Balonda {0}\n{1} sonra patlar: {2} altın,LevelExtrasView.cs
+{0}  (보유 {1}),{0} (Sende: {1}),LevelExtrasView.cs
+{0}  (오늘 {1}번),{0} (Bugün kalan: {1}),LevelExtrasView.cs
+버블 열기,Balonu aç,LevelExtrasView.cs
+방울이 터졌어요 · 골드 +{0},Balon patladı · +{0} altın,LevelExtrasView.cs
+방울이 터졌어요,Balon patladı,LevelExtrasView.cs
+골드 {0},{0} altın,LevelExtrasView.cs
+미션  {0}  {1}/{2}  ·  {3},Görev {0} {1}/{2} · {3},LevelExtrasView.cs
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},<color=#B5651D>Görev</color> {0} {1}/{2} <size=80%>· {3},LevelExtrasView.cs
+섬 홈에서 건물을 복구하세요,Ana Sayfa'da binaları onar,BoardGeneratorController.cs
+충전 중,Doluyor,BoardGeneratorController.cs
+광고 보고 바로 충전,"Reklam izle, doldur",BoardGeneratorController.cs
+충전 {0},Kapasite {0},GeneratorLevels.cs
+· 쿨타임 -{0}%,· Bekleme süresi -{0}%,GeneratorLevels.cs
+· 2단계 {0}%,· 2. kademe %{0},GeneratorLevels.cs
+끄면 로비 흐름이 LeaveCompletedVillage 를 부른다,,BoardScreenController.cs
+다음 마을 {0},Sonraki köy: {0},BoardScreenController.cs
+화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.,,BoardScreenLayoutConfig.cs
+잠김,Kilitli,GeneratorStatus.cs
+강화 가능!,Geliştirme hazır!,GeneratorStatusOverlay.cs
+Lv 버튼으로 강화해요,Geliştirmek için Sv. düğmesine dokun,GeneratorStatusOverlay.cs
+Lv{0} 이 됐어요,Sv. {0} oldun!,GeneratorUpgradePopup.cs
+건물을 고쳐야 쓸 수 있어요,Kullanmak için binayı onar,GeneratorUpgradePopup.cs
+최고 레벨이에요,Maksimum seviye,GeneratorUpgradePopup.cs
+강화 조각이 모자라요,Geliştirme parçan yetersiz,GeneratorUpgradePopup.cs
+Lv.{0} 강화 성공!,Sv. {0} seviyesine yükseldi!,GeneratorUpgradePopup.cs
+Lv.{0}   최고 레벨,Sv. {0} · Maksimum seviye,GeneratorUpgradePopup.cs
+초,sn,GeneratorUpgradePopup.cs
+강화 조각 {0}개,{0} geliştirme parçası,GeneratorUpgradePopup.cs
+강화 조각 {0} / {1},Geliştirme parçası {0}/{1},GeneratorUpgradePopup.cs
+건물을 먼저 고쳐 주세요,Önce binayı onar,GeneratorUpgradePopup.cs
+최고 레벨에 도달했어요!,Maksimum seviyeye ulaştın!,GeneratorUpgradePopup.cs
+강화하면 조각 {0}개를 사용해요,Geliştirme {0} parça harcar,GeneratorUpgradePopup.cs
+조각 {0}개가 더 필요해요,{0} parça daha gerekiyor,GeneratorUpgradePopup.cs
+조각 {0}개로 충전량을 {1}만큼 늘려요!,"{0} parça kullan, kapasiteyi {1} artır!",GeneratorUpgradePopup.cs
+건물 수리 필요,Bina onarılmalı,GeneratorUpgradePopup.cs
+Lv.{0}로 강화,Sv. {0} seviyesine yükselt,GeneratorUpgradePopup.cs
+생산기 강화,Üreticiyi geliştir,GeneratorUpgradePopup.cs
+최대 충전량,Maksimum kapasite,GeneratorUpgradePopup.cs
+재충전 시간,Dolum süresi,GeneratorUpgradePopup.cs
+2단계 생산 확률,Sv. 2 eşya olasılığı,GeneratorUpgradePopup.cs
+강화,Geliştir,GeneratorUpgradePopup.cs
+확인,Tamam,GeneratorUpgradePopup.cs
+납품,Teslim et,OrderPanelView.cs
+손님이 한 명 더 왔어요!,Bir müşteri daha geldi!,OrderPanelView.cs
+새 레시피 발견!,Yeni tarif!,RecipeDiscoveryPopup.cs
+좋아요,Harika!,RecipeDiscoveryPopup.cs
+칸을 다 늘렸어요,Tüm yuvalar açıldı,InventorySlotShop.cs
+칸 +1 · {0},+1 yuva · {0},InventorySlotShop.cs
+선반 칸이 하나 늘었어요!,Rafına yeni yuva eklendi!,InventorySlotShop.cs
+보관,Sakla,VillageInventoryPanel.cs
+홈,Ana Sayfa,VillageInventoryPanel.cs
+꺼내기,Çıkar,VillageInventoryPanel.cs
+버리기,At,VillageInventoryPanel.cs
+취소,İptal,VillageInventoryPanel.cs
+{0}\n을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없어요.,Bu eşya atılsın mı?\n{0}\nGeri alamazsın.,VillageInventoryPanel.cs
+인벤토리가 가득 찼어요,Envanter dolu,VillageInventoryPanel.cs
+생산기는 넣을 수 없어요,Üreticiler saklanamaz,VillageInventoryPanel.cs
+빈칸에만 꺼낼 수 있어요,Boş bir yer seç,VillageInventoryPanel.cs
+보드가 꽉 찼어요,Tahta dolu,VillageInventoryPanel.cs
+아이템을 누르면 보드로 꺼내요,Eşyayı tahtaya almak için dokun,VillageInventoryPanel.cs
+\n을(를),,VillageInventoryPanel.cs
+{0} 중…,{0}…,LoadingFlowController.cs
+화면을 터치하여 시작,Başlamak için dokun,LoadingFlowController.cs
+마을로 가는 중…,Köye gidiliyor…,LoadingFlowController.cs
+새 버전이 있습니다.\n스토어에서 업데이트해 주세요.\n({0}),Yeni sürüm mevcut.\nMağazadan güncelle.\n({0}),LoadingFlowController.cs
+시작 준비에 실패했습니다.\n다시 시도해 주세요.\n({0}: {1}),Başlatılamadı.\nTekrar dene.\n({0}: {1}),LoadingFlowController.cs
+검증 결과 없음,Doğrulama sonucu yok,LoadingFlowController.cs
+골드가 모였어요! [홈]을 눌러 마을을 고치러 가요,Yeterli altının var! Onarmak için [Ana Sayfa]'ya dokun.,FirstRepairGuide.cs
+말풍선을 눌러 첫 건물을 고쳐 봐요,İlk binanı onarmak için konuşma balonuna dokun.,FirstRepairGuide.cs
+[치워 주기]를 눌러요,[Temizle] düğmesine dokun,FirstRepairGuide.cs
+골드가 모였어요! [홈]에서 고쳐요,Yeterli altının var! [Ana Sayfa]'ya dokun.,HomeRestoreHint.cs
+<color=#8FE3FF>다음 마을</color>,<color=#8FE3FF>Sonraki köy</color>,LobbyLayout.cs
+<color=#FFD54A>스페셜</color>,<color=#FFD54A>Özel</color>,LobbyLayout.cs
+다음 마을 준비 중,Yeni köy yakında,LobbyLayout.cs
+보드,Tahta,LobbyQuestLayer.cs
+목표로,Hedef,LobbyQuestLayer.cs
+에 가 보자!,,LobbyScreenView.cs
+치워 주기,Temizle,QuestStoryView.cs
+고쳐 주기,Onar,QuestStoryView.cs
+꾸며 주기,Süsle,QuestStoryView.cs
+깨끗이 치웠으니 이제 튼튼하게 고칠 차례야!,Her yer temiz! Şimdi sağlamca onaralım.,QuestStoryView.cs
+거의 다 됐어! 마지막으로 예쁘게 꾸며 볼까?,Az kaldı! Son olarak güzelleştirelim mi?,QuestStoryView.cs
+치우기만 했는데도 벌써 달라 보여!,Sadece temizledik ama şimdiden bambaşka!,QuestStoryView.cs
+"우아, 다시 제 모습을 찾았어!",Vay! Eski güzelliğine kavuştu!,QuestStoryView.cs
+이곳을 고쳐 볼까?,Burayı onaralım mı?,QuestStoryView.cs
+코인이 모자라요,Yeterli paran yok,QuestStoryView.cs
+다음에,Sonra,QuestStoryView.cs
+마을이 예뻐졌어!,Köy çok güzel oldu!,ResidentTapLines.cs
+"고마워, 모카!","Teşekkürler, Mocha!",ResidentTapLines.cs
+오늘도 힘내자!,Bugün de elimizden geleni yapalım!,ResidentTapLines.cs
+뭐 만들까?,Ne yapalım?,ResidentTapLines.cs
+놀러 왔어요!,Ziyarete geldim!,ResidentTapLines.cs
+소문 듣고 왔어요!,Haberini duyup geldim!,ResidentTapLines.cs
+여기 참 아늑하다~,Burası ne kadar sıcak~,ResidentTapLines.cs
+으음~,Hmm~,ResidentTapLines.cs
+오븐에서 빵 나왔어!,Ekmek fırından çıktı!,ResidentTapLines.cs
+갓 구운 빵 냄새 맡았어?,Taze ekmek kokusunu aldın mı?,ResidentTapLines.cs
+끼룩끼룩!,Gak gak!,ResidentTapLines.cs
+오늘 바다 기분이 좋구먼!,Deniz bugün keyifli!,ResidentTapLines.cs
+돛 올려라~ 출항 준비!,Yelkenleri açın~ Yola çıkıyoruz!,ResidentTapLines.cs
+톡톡톡!,Tak tak tak!,ResidentTapLines.cs
+못 하나면 뚝딱이지!,Bir çiviyle hallederim!,ResidentTapLines.cs
+나무 결이 참 곱네.,Ahşabın dokusu ne güzel.,ResidentTapLines.cs
+느으릿… 느릿…,Yavaaş… yavaş…,ResidentTapLines.cs
+서두르지 말게나…,Acele etme…,ResidentTapLines.cs
+마을이 많이 좋아졌구먼.,Köy epey güzelleşti.,ResidentTapLines.cs
+꼼지락~,Kıpır kıpır~,ResidentTapLines.cs
+사과가 빨갛게 익었단다.,Elmalar kıpkırmızı oldu.,ResidentTapLines.cs
+할미가 파이 구워 줄까?,Nine sana turta yapsın mı?,ResidentTapLines.cs
+깡총깡총!,Hop hop!,ResidentTapLines.cs
+한 땀 한 땀 정성으로!,Her dikiş özenle!,ResidentTapLines.cs
+새 옷감이 들어왔어!,Yeni kumaş geldi!,ResidentTapLines.cs
+찍찍!,Cik cik!,ResidentTapLines.cs
+편지 왔어요~!,Mektubun var~!,ResidentTapLines.cs
+오늘도 배달 완료!,Bugünkü teslimatlar da tamam!,ResidentTapLines.cs
+메에~,Mee~,ResidentTapLines.cs
+언덕 바람이 시원하지?,"Tepenin esintisi güzel, değil mi?",ResidentTapLines.cs
+우리 마을 잘 부탁하네.,Köyümüze iyi bak.,ResidentTapLines.cs
+냥!,Miyav!,ResidentTapLines.cs
+다음 마을도 같이 가자!,Sonraki köye birlikte gidelim!,ResidentTapLines.cs
+오늘은 뭘 고쳐 볼까?,Bugün neyi onaralım?,ResidentTapLines.cs
+집게 딱딱!,Çat çat!,ResidentTapLines.cs
+오늘 그물 가득이야!,Bugün ağım dolu!,ResidentTapLines.cs
+짭짤한 바다 냄새~,Denizin tuzlu kokusu~,ResidentTapLines.cs
+윙윙~,Vızz~,ResidentTapLines.cs
+꽃 한 송이 줄까?,Bir çiçek ister misin?,ResidentTapLines.cs
+꿀 향기 가득한 날!,Bugün hava bal kokuyor!,ResidentTapLines.cs
+킁킁!,Kok kok!,ResidentTapLines.cs
+상자는 내가 나를게!,Kasaları ben taşırım!,ResidentTapLines.cs
+"영차, 영차!",Haydi hop!,ResidentTapLines.cs
+꾸르륵~,Guluk guluk~,ResidentTapLines.cs
+물살이 딱 좋아!,Akıntı tam kıvamında!,ResidentTapLines.cs
+배 타고 한 바퀴 돌래?,Tekneyle bir tur atalım mı?,ResidentTapLines.cs
+꽥꽥!,Vak vak!,ResidentTapLines.cs
+우물물이 맑아졌어!,Kuyu suyu berrak oldu!,ResidentTapLines.cs
+시원한 물 한 바가지~,Bir tas serin su~,ResidentTapLines.cs
+킁킁~,Kok kok~,ResidentTapLines.cs
+생과일 주스 있어요~,Taze meyve suyu var~,ResidentTapLines.cs
+달콤새콤 한 잔 어때?,Tatlı ekşi bir bardak ister misin?,ResidentTapLines.cs
+우끼끼!,Uki uki!,ResidentTapLines.cs
+그네 밀어 줘!,Salıncağımı it!,ResidentTapLines.cs
+높이 높이 날아 보자!,Yükseklere uçalım!,ResidentTapLines.cs
+까악!,Gak!,ResidentTapLines.cs
+허수아비가 밭을 지켜!,Korkuluk tarlayı koruyor!,ResidentTapLines.cs
+올해 농사 잘될 거야.,Bu yıl hasat güzel olacak.,ResidentTapLines.cs
+오물오물~,Ham ham~,ResidentTapLines.cs
+씨앗 하나에 꿈 하나!,Her tohumda bir hayal!,ResidentTapLines.cs
+무슨 꽃이 필까?,Acaba hangi çiçek açacak?,ResidentTapLines.cs
+사뿐사뿐~,Pır pır~,ResidentTapLines.cs
+꽃잎으로 향수를 만들어.,Taç yapraklardan parfüm yapıyorum.,ResidentTapLines.cs
+오늘의 꽃잎은 분홍!,Bugünün taç yaprakları pembe!,ResidentTapLines.cs
+뽐내기 시간!,Hüner gösterme zamanı!,ResidentTapLines.cs
+축제를 열자!,Festival yapalım!,ResidentTapLines.cs
+빰빠라밤~!,Ta da da daa~!,ResidentTapLines.cs
+부엉부엉…,Hu hu…,ResidentTapLines.cs
+골짜기는 오늘도 평화롭다.,Vadi bugün de huzurlu.,ResidentTapLines.cs
+시장님은 다 지켜보고 있지.,Muhtar her şeyi görür.,ResidentTapLines.cs
+메에에~,Meee~,ResidentTapLines.cs
+들꽃 길 산책 가자~,Kır çiçeği yolunda yürüyelim~,ResidentTapLines.cs
+구름이 폭신폭신해.,Bulutlar çok pofuduk.,ResidentTapLines.cs
+개굴개굴!,Vırak vırak!,ResidentTapLines.cs
+벤치에 앉아 쉬다 가렴.,Bankta biraz dinlen.,ResidentTapLines.cs
+꽃 구경이 최고지.,Çiçekleri izlemek gibisi yok.,ResidentTapLines.cs
+흐음~,Hmm~,ResidentTapLines.cs
+꿀이 잘 모였어!,Bugün çok bal var!,ResidentTapLines.cs
+벌들이 바쁘다 바빠.,Arılar çok meşgul.,ResidentTapLines.cs
+캥!,Vıy!,ResidentTapLines.cs
+언덕 꽃밭 물 줘야지.,Tepe çiçeklerini sulamalıyım.,ResidentTapLines.cs
+바람 따라 씨를 뿌려!,Tohumları rüzgâra bırak!,ResidentTapLines.cs
+냠냠~,Mmm~,ResidentTapLines.cs
+따뜻한 차 한잔 하세요.,Bir fincan sıcak çay iç.,ResidentTapLines.cs
+찻잎 향이 은은하지?,"Çayın kokusu hoş, değil mi?",ResidentTapLines.cs
+그릇 굽는 중이야.,Kâseleri fırınlıyorum.,ResidentTapLines.cs
+흙 반죽이 딱 좋아!,Kil tam kıvamında!,ResidentTapLines.cs
+찻잎 한 바구니 땄어!,Bir sepet çay topladım!,ResidentTapLines.cs
+새순이 제일 맛있어.,Taze yapraklar en lezzetlisi.,ResidentTapLines.cs
+안개가 걷히고 있군…,Sis dağılıyor…,ResidentTapLines.cs
+천천히 둘러보게나.,Etrafı yavaşça keşfet.,ResidentTapLines.cs
+돌계단 조심해!,Merdivenlere dikkat!,ResidentTapLines.cs
+계단이 반짝반짝해졌어.,Merdivenler pırıl pırıl oldu.,ResidentTapLines.cs
+물레방아가 잘 돈다!,Su değirmeni ne güzel dönüyor!,ResidentTapLines.cs
+졸졸 물소리 좋지?,"Suyun şırıltısı huzur veriyor, değil mi?",ResidentTapLines.cs
+짹짹!,Cik cik!,ResidentTapLines.cs
+구름 위로 편지 배달!,Bulutların üstünden posta!,ResidentTapLines.cs
+"짹, 소식 왔어!",Cik! Haber getirdim!,ResidentTapLines.cs
+연못가 약초 캐는 중.,Gölet kenarında ot topluyorum.,ResidentTapLines.cs
+이 풀은 감기에 좋아.,Bu ot soğuk algınlığına iyi gelir.,ResidentTapLines.cs
+깍깍!,Gak gak!,ResidentTapLines.cs
+유리구슬 반짝이지?,"Bilyeler parlıyor, değil mi?",ResidentTapLines.cs
+빛을 담아 불어 볼게!,Camın içine ışık üfleyeceğim!,ResidentTapLines.cs
+뒤뚱뒤뚱~,Paytak paytak~,ResidentTapLines.cs
+등대 불 밝힐 시간!,Deniz fenerini yakma zamanı!,ResidentTapLines.cs
+밤바다는 내가 지켜.,Gece denizi ben gözetirim.,ResidentTapLines.cs
+아우아우!,Hav hav!,ResidentTapLines.cs
+노 저어 갈까?,Kürek çekelim mi?,ResidentTapLines.cs
+파도 타기 좋은 날!,Dalgaya binmek için harika bir gün!,ResidentTapLines.cs
+꿀꺽!,Lıkır!,ResidentTapLines.cs
+배들이 줄줄이 들어온다!,Gemiler peş peşe geliyor!,ResidentTapLines.cs
+항구는 오늘도 북적북적.,Liman bugün de cıvıl cıvıl.,ResidentTapLines.cs
+모래성 쌓자!,Kumdan kale yapalım!,ResidentTapLines.cs
+조개 주웠어!,Deniz kabuğu buldum!,ResidentTapLines.cs
+조개 구이 맛보고 가!,Izgara midyelerden tat!,ResidentTapLines.cs
+갓 잡은 조개 있어요~,Taze midye var~,ResidentTapLines.cs
+둥실둥실~,Süzüle süzüle~,ResidentTapLines.cs
+소금 창고 가득!,Tuz deposu dolu!,ResidentTapLines.cs
+짭짤한 하루 보내!,Tadında bir gün geçir!,ResidentTapLines.cs
+한 발로 서기~,Tek ayak üzerinde~,ResidentTapLines.cs
+노을빛을 그리는 중.,Gün batımını çiziyorum.,ResidentTapLines.cs
+오늘 하늘 색 좀 봐!,Bugünkü gökyüzüne bak!,ResidentTapLines.cs
+오늘도 안전 제일!,Her zamanki gibi önce güvenlik!,ResidentTapLines.cs
+광산이 다시 살아났어.,Maden yeniden canlandı.,ResidentTapLines.cs
+쪼르르!,Pıtı pıtı!,ResidentTapLines.cs
+등불이 따뜻하지?,"Fener sıcacık, değil mi?",ResidentTapLines.cs
+작은 불빛도 소중해.,Her küçük ışık değerli.,ResidentTapLines.cs
+싹싹 씻자~,Fırçala fırçala~,ResidentTapLines.cs
+여관에 묵고 가!,Hanımızda konakla!,ResidentTapLines.cs
+따끈한 수프 있어요.,Sıcacık çorbamız var.,ResidentTapLines.cs
+메에!,Mee!,ResidentTapLines.cs
+광산 마을에 온 걸 환영하네!,Maden köyüne hoş geldin!,ResidentTapLines.cs
+바위처럼 든든하게!,Kaya gibi sağlam!,ResidentTapLines.cs
+데굴데굴~,Yuvarlana yuvarlana~,ResidentTapLines.cs
+광차 출발합니다~!,Maden arabası kalkıyor~!,ResidentTapLines.cs
+칙칙폭폭!,Çuf çuf!,ResidentTapLines.cs
+(슬쩍 색이 바뀐다),(Çaktırmadan renk değiştirir),ResidentTapLines.cs
+유리알 골라 봐!,Bir cam boncuk seç!,ResidentTapLines.cs
+이 색 예쁘지?,"Bu renk güzel, değil mi?",ResidentTapLines.cs
+꿀꿀!,Oink oink!,ResidentTapLines.cs
+쇠는 달궜을 때 두드려야지!,Demir tavında dövülür!,ResidentTapLines.cs
+땅땅땅!,Tang tang!,ResidentTapLines.cs
+두리번두리번!,Etrafa bakınıyorum!,ResidentTapLines.cs
+동굴 안에 별이 있어!,Mağarada yıldızlar var!,ResidentTapLines.cs
+탐험 가자!,Hadi keşfe!,ResidentTapLines.cs
+음메~,Möö~,ResidentTapLines.cs
+우유 짜러 가야지.,İnekleri sağma zamanı.,ResidentTapLines.cs
+목장 공기 상쾌하다~,Çiftliğin havası çok ferah~,ResidentTapLines.cs
+찍찍~,Cik cik~,ResidentTapLines.cs
+치즈가 잘 익었어!,Peynir tam kıvamında!,ResidentTapLines.cs
+한 조각 맛볼래?,Bir parça tadına bakmak ister misin?,ResidentTapLines.cs
+캬웅~,Miyavv~,ResidentTapLines.cs
+아이스크림 녹기 전에!,Dondurma erimeden!,ResidentTapLines.cs
+눈꽃 맛 새로 나왔어!,Yeni kar tanesi aroması!,ResidentTapLines.cs
+딸랑딸랑~,Çın çın~,ResidentTapLines.cs
+목장 마을에 잘 왔네.,Çiftlik köyüne hoş geldin.,ResidentTapLines.cs
+눈 쌓인 들판이 예쁘지?,"Karlı çayır çok güzel, değil mi?",ResidentTapLines.cs
+눈길 쓸어 둘게!,Karlı yolu temizlerim!,ResidentTapLines.cs
+미끄러지지 않게 조심!,"Dikkat et, kayma!",ResidentTapLines.cs
+신선한 우유 있어요~,Taze süt var~,ResidentTapLines.cs
+우유 한 병 어때?,Bir şişe süt ister misin?,ResidentTapLines.cs
+울타리 튼튼하게!,Çitler sağlam olsun!,ResidentTapLines.cs
+말뚝 하나 더 박자!,Bir direk daha çakalım!,ResidentTapLines.cs
+푸르르~,İiii~,ResidentTapLines.cs
+풀이 파릇파릇해.,Otlar yemyeşil.,ResidentTapLines.cs
+목초지 산책 가자~,Çayırda yürüyüşe çıkalım~,ResidentTapLines.cs
+카카오 열매 땄어!,Kakao meyvesi topladım!,ResidentTapLines.cs
+초콜릿 될 날을 기다려.,Çikolata olacağı günü bekliyorum.,ResidentTapLines.cs
+초콜릿 녹이는 중~,Çikolata eritiyorum~,ResidentTapLines.cs
+달콤한 걸 만들어 줄게!,Sana tatlı bir şey yapacağım!,ResidentTapLines.cs
+핫초코 한잔 어때?,Bir fincan sıcak kakao ister misin?,ResidentTapLines.cs
+마시멜로 퐁당!,Marşmelovlar hop içine!,ResidentTapLines.cs
+숲은 늘 우리를 지켜 주지.,Orman bizi hep korur.,ResidentTapLines.cs
+밤에도 숲을 살핀다네.,Ormanı geceleri de gözetirim.,ResidentTapLines.cs
+오솔길 낙엽 치웠어!,Patikadaki yaprakları süpürdüm!,ResidentTapLines.cs
+도토리 하나 줄까?,Bir palamut ister misin?,ResidentTapLines.cs
+열매 사세요~,Taze meyve var~!,ResidentTapLines.cs
+오늘 열매 탱글탱글!,Bugünkü meyveler sulu sulu!,ResidentTapLines.cs
+하아암… 천천히…,Esneme… acele yok…,ResidentTapLines.cs
+콩 볶는 냄새 좋지…,Kavrulan çekirdekler ne güzel kokuyor…,ResidentTapLines.cs
+천천히 볶아야 맛있어…,Yavaş kavrulursa lezzetli olur…,ResidentTapLines.cs
+나무 위 집에 놀러 와!,Ağaç evime uğra!,ResidentTapLines.cs
+높은 데서 보면 다 보여!,Yukarıdan her yer görünüyor!,ResidentTapLines.cs
+벌통 살피는 중이야.,Kovanları kontrol ediyorum.,ResidentTapLines.cs
+꿀이 뚝뚝!,Bal damla damla!,ResidentTapLines.cs
+꿀 과자 구웠어!,Ballı kurabiye pişirdim!,ResidentTapLines.cs
+바삭달콤 하나 먹어 봐!,Tatlı kıtır bir tane dene!,ResidentTapLines.cs
+꿀차 향 좋지?,"Ballı çay ne güzel kokuyor, değil mi?",ResidentTapLines.cs
+라벤더 꿀차 한 잔~,Bir fincan ballı lavanta çayı~,ResidentTapLines.cs
+꿀벌 마을은 내가 지킨다냥.,"Arı köyünü ben korurum, miyav.",ResidentTapLines.cs
+여왕님께 인사하렴!,Kraliçeye selam ver!,ResidentTapLines.cs
+다리 건너 조심해!,Köprüyü geçerken dikkat!,ResidentTapLines.cs
+다리가 튼튼해졌어!,Köprü sağlamlaştı!,ResidentTapLines.cs
+꿀 한 병 사 가!,Bir kavanoz bal al!,ResidentTapLines.cs
+달콤한 꿀 팔아요~,Tatlı bal satıyoruz~,ResidentTapLines.cs
+밀랍 초 만드는 중!,Balmumu mumu yapıyorum!,ResidentTapLines.cs
+벌집 정리 끝!,Kovanlar düzenlendi!,ResidentTapLines.cs
+오두막에 쉬다 가~,Kulübede biraz dinlen~,ResidentTapLines.cs
+클로버 네잎 찾았어!,Dört yapraklı yonca buldum!,ResidentTapLines.cs
+눈 마당 쓸었어!,Karlı avluyu süpürdüm!,ResidentTapLines.cs
+눈사람 만들까?,Kardan adam yapalım mı?,ResidentTapLines.cs
+코코아 따끈해요~,Sıcak kakao var~,ResidentTapLines.cs
+마시멜로 올려 줄까?,Üstüne marşmelov ister misin?,ResidentTapLines.cs
+장작 패는 중!,Odun kesiyorum!,ResidentTapLines.cs
+산장 난로 지펴 뒀어.,Dağ evinin sobasını yaktım.,ResidentTapLines.cs
+눈꽃 마을에 어서 오라냥.,"Kar köyüne hoş geldin, miyav.",ResidentTapLines.cs
+오로라 보러 가자!,Hadi kuzey ışıklarını izleyelim!,ResidentTapLines.cs
+다리에 고드름 조심!,Buz sarkıtlarına dikkat!,ResidentTapLines.cs
+얼음 다리 건너 볼래?,Buz köprüsünden geçelim mi?,ResidentTapLines.cs
+군고구마 따끈따끈!,Sıcacık tatlı patates!,ResidentTapLines.cs
+군밤도 있어요~,Kavrulmuş kestane de var~,ResidentTapLines.cs
+썰매 새로 만들었어!,Yeni bir kızak yaptım!,ResidentTapLines.cs
+언덕에서 슝~ 타 볼래?,Tepeden hızla kayalım mı?,ResidentTapLines.cs
+오두막 난로가 따뜻해.,Kulübenin sobası sıcacık.,ResidentTapLines.cs
+목도리 하나 떠 줄까?,Sana atkı öreyim mi?,ResidentTapLines.cs
+웃음,,CharacterSpriteSet.cs
+놀람,,CharacterSpriteSet.cs
+곤란,,CharacterSpriteSet.cs
+기본,,CharacterSpriteSet.cs
+"T-093: 캐릭터 크기·보이는 높이는 반신 규칙(HalfBodyPortrait, 주문 카드 손님과 같은 값)을 따르므로 areaMax·width 는 쓰지 않는다",,OpeningCast.cs
+컷 {0} 줄 {1}: {2},,OpeningCast.cs
+스킵,Atla,OpeningScript.cs
+"그날 밤, 큰 태풍이 지나갔어요.",O gece büyük bir fırtına koptu.,OpeningScript.cs
+아침이 되자… 마을은 엉망이 되었어요.,Sabah olunca… köy harabeye dönmüştü.,OpeningScript.cs
+모카,Mocha,OpeningScript.cs
+여기가… 할머니가 말한 마을?,Burası… büyükannemin anlattığı köy mü?,OpeningScript.cs
+"모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!","Mocha, iki kırık eşyayı birleştir, daha iyisini elde edersin!",OpeningScript.cs
+같이 마을을 고쳐 줄래?,Köyü onarmamıza yardım eder misin?,OpeningScript.cs
+{0} 복구 단계 {1}→{2} ({3}%){4},,RestoreService.cs
+"저장된 보드 칸 ({0},{1}) {2}",,GameSaveService.cs
++ c.tier)} 를 복원하지 못해 건너뛴다,,GameSaveService.cs
+"저장된 보드 칸 ({0},{1}) 이 지금 보드({2}×{3}) 밖이고 빈칸이 없어 건너뛴다",,GameSaveService.cs
+로비 시작 (다음 마을 '{0}'{1},,SaveStartup.cs
+마을 {0} {1},,SaveStartup.cs
+에셋 미리 불러오기,Varlıklar önceden yükleniyor,AssetPreloadStep.cs
+에셋 저장소가 없어 건너뜀,,AssetPreloadStep.cs
+"미리 불러오기 시작 실패, 대체 에셋으로 진행: {0}",,AssetPreloadStep.cs
+에셋 {0}개 미리 불러옴,,AssetPreloadStep.cs
+(실패 {0}건: {1},,AssetPreloadStep.cs
+새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),Yeni bir sürüm var. Güncellemeniz önerilir.\n({0}),StartupRunner.cs
+시작 검증 실패: {0}\n({1}),Başlatma kontrolü başarısız: {0}\n({1}),StartupRunner.cs
+{0} 실행 중 예외: {1},,StartupSequence.cs
+{0} 단계가 결과를 알리지 않고 끝났다,,StartupSequence.cs
+앱 버전 확인,Uygulama sürümü kontrol ediliyor,StartupSteps.cs
+최소 요구 버전이 없어 확인을 건너뜀,,StartupSteps.cs
+현재 앱 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+최소 요구 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+앱 버전 {0} < 최소 요구 버전 {1},,StartupSteps.cs
+앱 버전 {0} (최소 {1}),,StartupSteps.cs
+데이터 테이블 버전 확인,Veri sürümü kontrol ediliyor,StartupSteps.cs
+manifest 에 테이블 버전이 없다,,StartupSteps.cs
+로드한 데이터 테이블에 버전이 없다,,StartupSteps.cs
+테이블 버전 {0},,StartupSteps.cs
+테이블 버전 불일치: manifest {0} / 로드 {1},,StartupSteps.cs
+번들 확인,Paketler kontrol ediliyor,StartupSteps.cs
+번들 검증 없음 (자리만 있음),,StartupSteps.cs
+원격 버전 정보 조회,Sürüm bilgisi alınıyor,StartupSteps.cs
+원격 URL 이 비어 있어 건너뜀,,StartupSteps.cs
+"원격 조회 실패, 로컬 기준 사용: {0}",,StartupSteps.cs
+"원격 manifest 형식 오류, 로컬 기준 사용",,StartupSteps.cs
+"원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
+메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
+밀가루를 만들어 주세요,Biraz un yapar mısın?,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Buğday için buğday sepetine dokun.\nHer dokunuş {0} enerji harcar.,TutorialScript.cs
+부품 2개를 겹쳐서 밀 바구니를 만들어요.,Buğday sepeti yapmak için 2 parçayı birleştir.,TutorialScript.cs
+밀 2개를 겹쳐서 밀가루를 만들어요.,Un yapmak için 2 buğdayı birleştir.,TutorialScript.cs
+손님 아래 ✓ 버튼을 눌러 전해 줘요.,Teslim etmek için müşterinin altındaki ✓ işaretine dokun.,TutorialScript.cs
+골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.,+{0} altın! [Ana Sayfa]'da köyü onar.,TutorialScript.cs
+오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!,Malzeme yapmak için sağ alttaki [Tahta]'ya dokun!,TutorialScript.cs
+여기가 우리가 지낼 섬이야. 저기 무너진 집터 보이지?,Bu ada artık evimiz. Şu yıkık evi görüyor musun?,TutorialScript.cs
+태풍에 다 무너졌구나. 내가 다시 고쳐 볼게!,Fırtına her şeyi yıkmış. Hepsini onaracağım!,TutorialScript.cs
+T-098: 안내 상자를 누르는 단계(주문 소개·복구율)는 시간으로 넘어가지 않고 터치로만 넘어간다,,TutorialScript.cs
+(?:을\\(를\\)|으로|을|를|이|가|은|는|과|와|로),,Loc.cs
+TextFitConfig (기본값),,TextFitConfig.cs
+골드,Altın,VillageCompleteScreenView.cs
+보상 {0}배를 받았어요!,Ödülün {0} katını aldın!,VillageCompleteScreenView.cs
+")} {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})",,VillageCompleteScreenView.cs
+마을 복구 완료!,Köy onarıldı!,VillageCompleteScreenView.cs
+스테이지 보상,Köy ödülleri,VillageCompleteScreenView.cs
+빵집 고치기,Fırını onar,LobbyLayout.asset
+할머니 때부터 하루도 안 꺼진 오븐인데… 태풍이 지붕을 가져갔어.,Ninemin zamanından beri ocağı bir gün bile sönmemişti… Derken fırtına çatıyı uçurdu.,LobbyLayout.asset
+오븐에 다시 불이 들어왔어! 첫 빵은 네 거야.,Fırın yeniden yandı! İlk ekmek senin.,LobbyLayout.asset
+빵 상자 정리,Ekmek kasalarını düzenle,LobbyLayout.asset
+배달하려던 빵 상자가 다 쏟아졌어. 같이 주워 줄래?,Dağıtıma çıkaracağım ekmek kasaları devrildi. Birlikte toplasak olur mu?,LobbyLayout.asset
+이제 다시 빵을 내놓을 수 있겠어!,Artık ekmekleri yeniden tezgâha koyabilirim!,LobbyLayout.asset
+광장 잔해 치우기,Köy meydanını temizle,LobbyLayout.asset
+아이들이 물장구치던 분수라네. 물소리가 그립구먼.,Çocuklar bu çeşmede suyla oynardı. Suyun şırıltısını özledim doğrusu.,LobbyLayout.asset
+졸졸졸… 바로 이 소리였지.,Şırıl şırıl… İşte özlediğim o ses!,LobbyLayout.asset
+마을 회관 고치기,Köy konağını onar,LobbyLayout.asset
+여기서 온 마을이 잔치를 했지. 다시 불을 켜고 싶구먼.,"Burada bütün köy toplanır, şölenler düzenlerdik. Işıklarını yeniden yakmayı çok isterim.",LobbyLayout.asset
+종소리가 다시 울리는구먼. 잔치를 열어야겠어!,Çan yine çalıyor! Bir şölen düzenlemenin tam zamanı.,LobbyLayout.asset
+꽃밭 가꾸기,Çiçek tarhına bakım yap,LobbyLayout.asset
+다들 힘들 때 제일 먼저 잊히는 게 꽃이더라.,Zor günlerde ilk unutulan şey çiçekler oluyor.,LobbyLayout.asset
+"봐, 마을이 웃는 것 같지 않아?","Bak, sanki köy gülümsüyor, değil mi?",LobbyLayout.asset
+목공소 고치기,Marangozhaneyi onar,LobbyLayout.asset
+"남의 집은 다 고쳐 줬는데, 정작 내 집은 손도 못 댔네, 헤헤.","Herkesin evini onardım da kendi evime sıra gelmedi, hehe.",LobbyLayout.asset
+"헤헤, 이제 뭐든 만들어 줄게!","Hehe, artık sana istediğin her şeyi yapabilirim!",LobbyLayout.asset
+돛단배 고치기,Yelkenliyi onar,LobbyLayout.asset
+젊을 때 처음 산 배라네. 버리질 못하겠더군.,Gençliğimde aldığım ilk tekne bu. Bir türlü vazgeçemedim ondan.,LobbyLayout.asset
+바람을 받으니 아직 쓸 만하군!,Rüzgârı hissediyor musun? Hâlâ iş görüyor!,LobbyLayout.asset
+모카네 고치기,Mocha'nın evini onar,LobbyLayout.asset
+"여기, 네 할머니가 살던 집이래. 문패가 아직 남아 있어.",Burası ninenin yaşadığı evmiş. Tabelası bile hâlâ duruyor.,LobbyLayout.asset
+"이제 여기가 네 집이야, 모카.","Artık burası senin evin, Mocha.",LobbyLayout.asset
+부두 판자 깔기,İskeleyi onar,LobbyLayout.asset
+부두가 끊기니 배가 아무도 안 들어오는군.,İskele yıkılalı beri tek bir tekne bile yanaşmıyor.,LobbyLayout.asset
+이제 다른 마을 배도 들어올 걸세.,Artık diğer köylerden de tekneler gelebilir.,LobbyLayout.asset
+선장집 고치기,Kaptanın evini onar,LobbyLayout.asset
+먼바다에서 이 창문 불빛을 보고 돌아왔었네.,Açık denizden dönerken bu pencerenin ışığı bana hep yolu gösterirdi.,LobbyLayout.asset
+배를 띄울 수 있겠군! 언덕 너머 과수원 마을로 가 보세.,Artık yelken açabiliriz! Hadi tepenin ardındaki meyve bahçesi köyüne gidelim.,LobbyLayout.asset
+사과 할멈 집 고치기,Elma Nine'nin evini onar,LobbyLayout.asset
+"산이 무너지던 밤, 사과 한 알 쥐고 뛰쳐나왔단다. 잼 솥은 아직 저 흙 속에 있어.",Dağın çöktüğü gece elime tek bir elma alıp kaçmıştım yavrum. Reçel kazanım hâlâ toprağın altında.,LobbyLayout.asset
+"아이고, 솥이 멀쩡하구나! 잼 한 병 가져가렴.","Aman, kazanım sapasağlammış! Bir kavanoz reçel al da git yavrum.",LobbyLayout.asset
+광장 우물 고치기,Meydan kuyusunu onar,LobbyLayout.asset
+이 우물물로 온 마을이 사과를 씻었지. 지금은 흙탕물뿐이야.,Bütün köy elmalarını bu kuyunun suyuyla yıkardı. Şimdi sudan çok çamur var.,LobbyLayout.asset
+맑은 물이 올라오는군. 마을이 숨을 쉬는 것 같네.,Berrak su çıkıyor! Sanki köy yeniden nefes alıyor.,LobbyLayout.asset
+주스 수레 세우기,Meyve suyu arabasını kur,LobbyLayout.asset
+장날마다 끌고 나가던 주스 수레란다. 바퀴가 다 빠졌지 뭐니.,Pazar kurulduğunda bu arabayı hep çeker götürürdüm yavrum. Tekerleklerinin hepsi çıkmış.,LobbyLayout.asset
+첫 잔은 우리 모카 거야. 달지?,"İlk bardak senin, Mocha! Tatlı, değil mi?",LobbyLayout.asset
+그네 나무 살리기,Salıncak ağacını kurtar,LobbyLayout.asset
+다들 이 나무 그네를 타고 자랐대. 뿌리는 아직 살아 있어!,Herkes bu ağacın salıncağında sallanarak büyümüş. Kökleri hâlâ canlı!,LobbyLayout.asset
+사과가 열렸어! 그네 먼저 타는 쪽이 이기는 거다?,"Elma vermiş! Salıncağa ilk varan kazanır, tamam mı?",LobbyLayout.asset
+우체국 고치기,Postaneyi onar,LobbyLayout.asset
+못 보낸 편지가 저렇게 쌓였어요. 기다리는 분들이 있을 텐데…,Gönderemediğim mektuplar ne çok birikmiş. Bunları bekleyenler vardır…,LobbyLayout.asset
+편지를 다시 보낼 수 있어요! 첫 배달 다녀올게요!,Artık mektup gönderebiliriz! İlk dağıtıma çıkıyorum!,LobbyLayout.asset
+재봉소 고치기,Terzihaneyi onar,LobbyLayout.asset
+벽이 뜯겨서 천이 다 젖었어. 할머니가 주신 베틀만은 지켰는데.,Duvar kopunca kumaşlarım sırılsıklam oldu. Neyse ki ninemin dokuma tezgâhını kurtardım.,LobbyLayout.asset
+베틀이 다시 돌아가! 모카 목도리부터 짜 줄게.,"Tezgâh yeniden çalışıyor! Önce sana bir atkı öreceğim, Mocha.",LobbyLayout.asset
+허수아비 밭 가꾸기,Korkuluk tarlasına bakım yap,LobbyLayout.asset
+"저 허수아비 옷, 내가 처음으로 지은 옷이야. 웃지 마.",Korkuluğun üzerindekiler hayatımda diktiğim ilk giysi. Sakın gülme.,LobbyLayout.asset
+새 목도리도 둘러 줬어. 제법 멋있지?,"Ona yeni bir atkı da taktım. Pek yakıştı, değil mi?",LobbyLayout.asset
+막힌 길 열기,Kapalı yolu aç,LobbyLayout.asset
+바위가 길을 막아서 빵집 마을에 소식도 못 전했어요.,Kayalar yolu kapatınca fırın köyüne haber bile gönderemedim.,LobbyLayout.asset
+길이 열렸어요! 이제 하루 두 번도 다녀올 수 있어요.,Yol açıldı! Artık günde iki kere gidip gelebilirim.,LobbyLayout.asset
+헛간 다시 짓기,Ambarı yeniden yap,LobbyLayout.asset
+"가을 사과를 둘 곳이 없으니, 거둬도 걱정이라네.",Sonbahar elmalarını koyacak yer yok. Hasat yapsak bile ne yapacağız diye düşünüyorum.,LobbyLayout.asset
+이만하면 올겨울은 든든하겠구먼.,Böylece bu kışı rahatça geçiririz.,LobbyLayout.asset
+언덕 촌장 집 고치기,Tepe muhtarının evini onar,LobbyLayout.asset
+집채만 한 바위가 떨어졌지. 다들 먼저 고치라고 미뤄 뒀다네.,Evin üstüne ev kadar bir kaya düştü. Önce herkes kendi evini onarsın demiştim.,LobbyLayout.asset
+"망루에서 온 과수원이 보이는군. 고맙네, 모카.","Gözetleme kulesinden bütün meyve bahçesini görebiliyorum. Teşekkürler, Mocha.",LobbyLayout.asset
+씨앗 가게 고치기,Tohum dükkânını onar,LobbyLayout.asset
+볼주머니에 넣어 온 씨앗이 전부야. 가게 서랍은 다 말라 버렸어.,Yanaklarıma doldurduğum tohumlar dışında bir şeyim kalmadı. Dükkânın çekmecelerindekiler kuruyup gitmiş.,LobbyLayout.asset
+"서랍마다 씨앗이 가득! 한 줌 가져가, 꼭 심어야 해.","Her çekmece tohum dolu! Bir avuç al, mutlaka ek olur mu?",LobbyLayout.asset
+들꽃 길 가꾸기,Kır çiçeği yoluna bakım yap,LobbyLayout.asset
+여기가 섬에서 제일 예쁜 꽃길이었대. 지금은 흙먼지만 날려.,Burası adanın en güzel çiçekli yoluymuş. Şimdi sadece toz duman var.,LobbyLayout.asset
+걸을 때마다 꽃잎이 따라와! 한 바퀴 더 돌자.,Yürüdükçe taç yapraklar peşimizden uçuşuyor! Bir tur daha atalım.,LobbyLayout.asset
+꽃 벤치 세우기,Çiçekli bankı kur,LobbyLayout.asset
+콩콩 할아버지가 늘 앉던 벤치야. 다리가 부러져서 요즘은 안 오셔.,Fasulye Dede hep bu bankta otururdu. Ayağı kırılınca artık gelmez oldu.,LobbyLayout.asset
+할아버지가 벌써 와 계셔! 자리가 딱 맞대.,Dede çoktan gelmiş! Tam istediği gibi olduğunu söylüyor.,LobbyLayout.asset
+꽃잎 공방 고치기,Taç yaprak atölyesini onar,LobbyLayout.asset
+말려 둔 꽃잎이 바람에 다 날아갔어요. 향기 병 하나만 남았죠.,Rüzgâr kuruttuğum taç yaprakların hepsini uçurdu. Elimde bir şişe koku kaldı.,LobbyLayout.asset
+첫 향수는 모카 씨 거예요. 들꽃 향이 나요.,"İlk parfüm senin, Mocha. Kır çiçeği gibi kokuyor.",LobbyLayout.asset
+벌통 살리기,Arı kovanlarını kurtar,LobbyLayout.asset
+꽃이 지니까 벌들이 떠났어요. 집을 고쳐 두면 돌아올까요?,Çiçekler solunca arılar gitti. Evlerini onarsak geri dönerler mi acaba?,LobbyLayout.asset
+윙윙 소리 들려요? 벌들이 돌아왔어요!,Vızıltıyı duyuyor musun? Arılar geri geldi!,LobbyLayout.asset
+축제 무대 세우기,Festival sahnesini kur,LobbyLayout.asset
+내 나팔은 멀쩡한데 무대가 폭삭! 관객도 다 흩어졌지 뭐야.,Borazanım sağlam ama sahne çöktü! Seyirciler de dağılıp gitti.,LobbyLayout.asset
+"자, 첫 곡은 모카를 위한 행진곡! 빰빠라밤!",İlk parçam Mocha için bir marş! Ta-da-da-daa!,LobbyLayout.asset
+꽃밭 언덕 가꾸기,Çiçek tepesine bakım yap,LobbyLayout.asset
+가뭄이 들던 해에 꽃이 모두 졌다오. 뿌리는 남아 있을 거요.,Kuraklık olduğu yıl bütün çiçekler soldu. Ama kökleri hâlâ toprakta olmalı.,LobbyLayout.asset
+언덕이 다시 물들었구려. 안경을 닦고 또 봤다오.,Tepe yeniden rengârenk oldu! Gözlüğümü silip bir daha baktım.,LobbyLayout.asset
+무너진 다리 잇기,Yıkık köprüyü onar,LobbyLayout.asset
+다리가 끊겨서 악기 수레가 못 건너와. 북은 아직 저쪽에 있어!,Köprü yıkılınca müzik arabası geçemedi. Davulum hâlâ karşıda!,LobbyLayout.asset
+북이 도착했다! 이제 쿵짝이 맞겠는걸.,Davulum geldi! Artık ritmi tutturabiliriz.,LobbyLayout.asset
+풍차 고치기,Yel değirmenini onar,LobbyLayout.asset
+바람은 그대로인데 날개가 부러졌소. 물을 끌어 올릴 수가 없다오.,Rüzgâr hâlâ esiyor ama kanatlar kırık. Yukarı su çıkaramıyoruz.,LobbyLayout.asset
+날개가 도는구려! 언덕까지 물이 올라가오.,Kanatlar dönüyor! Su tepenin zirvesine kadar ulaşıyor.,LobbyLayout.asset
+골짜기 시장 집 고치기,Vadi muhtarının evini onar,LobbyLayout.asset
+축제 깃발을 걸던 집이라오. 시계가 멈춘 날부터 축제도 멈췄소.,Festival bayraklarını bu eve asardık. Saat durduğu günden beri festival de olmuyor.,LobbyLayout.asset
+"시계가 다시 가는구려. 올해 축제는 모카, 그대 덕이오.","Saat yeniden işliyor. Bu yılki festivali sana borçluyuz, Mocha.",LobbyLayout.asset
+찻잎 창고 고치기,Çay deposunu onar,LobbyLayout.asset
+안개가 창고 안까지 들어왔어. 작년 찻잎이 전부 눅눅해졌지.,Sis deponun içine kadar girdi. Geçen yılın bütün çay yaprakları nemlendi.,LobbyLayout.asset
+바삭바삭 마른 소리 들려? 이제 차를 우릴 수 있어.,"Şu kuru, çıtır sesi duyuyor musun? Artık çay demleyebiliriz.",LobbyLayout.asset
+안개 돌계단 놓기,Sisli taş merdiveni onar,LobbyLayout.asset
+계단이 반쯤 사라졌어! 안개 속이라 다들 엉덩방아를 찧는대.,Merdivenlerin yarısı yok oldu! Sis yüzünden herkes düşüp duruyor.,LobbyLayout.asset
+돌등이 켜졌다! 이제 발밑이 다 보여.,Taş fenerler yandı! Artık bastığımız yeri görüyoruz.,LobbyLayout.asset
+찻잎 밭 가꾸기,Çay tarlasına bakım yap,LobbyLayout.asset
+햇빛을 못 봐서 차나무가 축 처졌어. 시든 잎부터 걷어 내야 해.,Güneş göremeyen çay bitkileri boynunu bükmüş. Önce solan yaprakları temizleyelim.,LobbyLayout.asset
+새잎이 났어! 첫 잎은 모카 찻잔에 띄울게.,"Yeni yaprak çıktı! İlkini senin fincanına koyacağım, Mocha.",LobbyLayout.asset
+도자기 가마 고치기,Seramik fırınını onar,LobbyLayout.asset
+가마가 내려앉아서 찻잔을 못 구워요. 벽돌을 세다가 밤을 새웠어요.,"Fırın çöktü, hiç çay fincanı pişiremiyorum. Bütün gece tuğlaları saydım.",LobbyLayout.asset
+불이 붙었어요! 따뜻해서 안개도 물러나네요.,Ateş yandı! Öyle sıcak ki sis bile çekiliyor.,LobbyLayout.asset
+물레방아 돌리기,Su değirmenini döndür,LobbyLayout.asset
+이끼 때문에 바퀴가 미끄덩! 개울은 흐르는데 방아만 멈췄어.,Yosun yüzünden çark kayıyor! Dere akıyor ama değirmen durmuş.,LobbyLayout.asset
+첨벙첨벙 돌아간다! 나도 한 바퀴 탈래!,"Şıp şıp, dönüyor! Ben de bir tur binmek istiyorum!",LobbyLayout.asset
+구름 우체국 고치기,Bulut postanesini onar,LobbyLayout.asset
+편지 풍선이 바람 빠진 채 누워 있어. 젖은 편지가 수북해!,Posta balonunun havası inip yere serilmiş. Şuradaki ıslak mektup yığınına bir bak!,LobbyLayout.asset
+풍선이 떴다! 편지도 구름도 둥실둥실!,Balon havalandı! Mektuplar ve bulutlar birlikte süzülüyor!,LobbyLayout.asset
+연꽃 연못 맑히기,Nilüfer göletini temizle,LobbyLayout.asset
+물이 탁해서 연꽃이 봉오리도 못 열어. 잠수해도 앞이 안 보여.,"Su çok bulanık, nilüferler tomurcuklarını bile açamıyor. Dalsam da önümü göremiyorum.",LobbyLayout.asset
+연꽃이 활짝! 꽃잎 배도 띄울 수 있겠어.,Nilüferler açtı! Taç yapraklardan minik tekneler bile yüzdürebiliriz.,LobbyLayout.asset
+흔들 다리 잇기,Asma köprüyü onar,LobbyLayout.asset
+가운데 널판이 쏙 빠졌어. 나는 헤엄치면 되는데 다들 못 건너와.,Ortadaki tahta düştü. Ben yüzerek geçiyorum ama başkaları geçemiyor.,LobbyLayout.asset
+흔들흔들! 무서우면 내 꼬리 잡고 건너.,Sallanıyor! Korkarsan kuyruğumu tutarak geç.,LobbyLayout.asset
+다도 정자 세우기,Çay köşkünü yeniden yap,LobbyLayout.asset
+다 같이 차를 마시던 정자라네. 지붕이 기울자 모임도 끊겼지.,Bu köşkte hep birlikte çay içerdik. Çatı eğilince buluşmalarımız da sona erdi.,LobbyLayout.asset
+찻상이 놓였구먼. 천천히 한 잔 들고 가게나.,"Çay sofrası hazır. Biraz otur, bir bardak çay iç.",LobbyLayout.asset
+안개 촌장 집 고치기,Sis muhtarının evini onar,LobbyLayout.asset
+안개 종을 울리던 집이라네. 종이 쓰러진 날부터 길 잃는 이가 많아졌지.,Siste yol gösteren çan bu evden çalardı. Çan devrilince yolunu kaybedenlerin sayısı arttı.,LobbyLayout.asset
+종소리가 들리는가? 안개가 걷히는 소리라네.,"Çanı duyuyor musun? Bu, sisin dağıldığının sesi.",LobbyLayout.asset
+모래 창고 고치기,Kum deposunu onar,LobbyLayout.asset
+모래바람이 공방을 통째로 삼켰어. 반짝이는 건 내 깃털뿐이야.,Kum fırtınası atölyemi yuttu. Parlayan bir tek tüylerim kaldı!,LobbyLayout.asset
+화로에 불이 붙었어! 이 모래가 전부 유리가 된다니까.,Ocağın ateşi yandı! Bu kumun hepsi cama dönüşecek.,LobbyLayout.asset
+모래 언덕 길 놓기,Kumul yolunu onar,LobbyLayout.asset
+길이 모래에 파묻혔어! 나는 옆으로 가면 되는데 다들 푹푹 빠져.,Yol kuma gömülmüş! Ben yan yan giderim ama herkes kuma batıyor.,LobbyLayout.asset
+널판 길이다! 옆걸음으로 달리면 내가 일등이야.,Tahta yol! Yan yan koşma yarışında birinci ben olurum.,LobbyLayout.asset
+조개 노점 세우기,Deniz kabuğu tezgâhını kur,LobbyLayout.asset
+갈매 형 노점이 폭삭 주저앉았어. 예쁜 조개는 내가 다 주워 놨어!,Martıcık abimin tezgâhı çöktü. Güzel kabukları hep ben topladım!,LobbyLayout.asset
+조개가 반짝반짝! 제일 큰 건 모카 거야.,"Kabuklar pırıl pırıl! En büyüğü senin, Mocha.",LobbyLayout.asset
+등대지기 오두막 고치기,Fenercinin kulübesini onar,LobbyLayout.asset
+폭풍이 지붕을 걷어 간 밤부터 등대 곁에서 쪽잠을 잤소.,Fırtına çatımı uçurduğu geceden beri deniz fenerinin yanında kestiriyorum.,LobbyLayout.asset
+난로가 따뜻하구려. 망원경도 제자리에 놓았소.,Soba sıcacık. Dürbünüm de yerine döndü.,LobbyLayout.asset
+소금 창고 고치기,Tuz deposunu onar,LobbyLayout.asset
+하얀 소금이 쌓여 있던 곳이래. 지금은 모래랑 뒤섞여 버렸어!,Burada bembeyaz tuz yığınları varmış. Şimdi hepsi kumla karışmış!,LobbyLayout.asset
+소금이 눈처럼 쌓였다! 살짝 찍어 먹어 볼까?,Tuz kar gibi birikmiş! Bir parmak tadına bakalım mı?,LobbyLayout.asset
+낡은 부두 잇기,Eski iskeleyi onar,LobbyLayout.asset
+널판이 절반은 떠내려갔어. 배가 와도 묶어 둘 데가 없지.,Tahtaların yarısını deniz alıp götürdü. Tekne gelse bağlayacak yer bile yok.,LobbyLayout.asset
+튼튼하군! 이제 배를 맞을 수 있겠어.,Sapasağlam oldu! Artık tekneleri karşılayabiliriz.,LobbyLayout.asset
+노을 절벽 손보기,Gün batımı yamacını onar,LobbyLayout.asset
+여기 노을이 섬에서 제일 예쁘대. 계단이 무너져서 아무도 못 올라가!,Adanın en güzel gün batımı buradaymış. Merdivenler çökünce kimse yukarı çıkamıyor!,LobbyLayout.asset
+"와, 하늘이 온통 주황색이야! 그림이랑 똑같아.","Vay, bütün gökyüzü turuncu! Tıpkı çizdiğim resim gibi.",LobbyLayout.asset
+고깃배 띄우기,Balıkçı teknesini suya indir,LobbyLayout.asset
+"반쯤 가라앉은 저 배, 내가 처음 몰던 배야. 아직 포기 못 했어.","Yarı batmış şu tekne, hayatımda sürdüğüm ilk tekne. Ondan hâlâ vazgeçmedim.",LobbyLayout.asset
+"떴다, 떴어! 깃발 다는 건 자네한테 맡기지.","Yüzüyor, yüzüyor! Bayrağı takma işi sana kalsın.",LobbyLayout.asset
+등불 거리 밝히기,Fener sokağını aydınlat,LobbyLayout.asset
+유리 등이 다 깨져서 밤이면 코앞도 안 보여. 새로 불어 줄게!,Cam lambaların hepsi kırıldı. Gece olunca önümüzü bile göremiyoruz. Sana yenilerini yapacağım!,LobbyLayout.asset
+"하나, 둘, 켜진다! 밤길이 별길이 됐어.","Bir, iki… Yandılar! Gece yolu yıldızlarla dolu bir yola döndü.",LobbyLayout.asset
+언덕 등대 고치기,Tepe deniz fenerini onar,LobbyLayout.asset
+불이 꺼진 뒤로 배가 한 척도 오지 않았소. 그래도 매일 밤 기다렸다오.,Işık söndüğünden beri tek bir tekne bile gelmedi. Ama ben her gece beklemeye devam ettim.,LobbyLayout.asset
+불이 켜졌소! 저 멀리 돛이 보이는구려.,Işık yandı! Uzakta yelkenler görüyorum.,LobbyLayout.asset
+광산 입구 열기,Maden girişini aç,LobbyLayout.asset
+배가 끊기던 해에 입구가 무너졌어. 그 뒤로 아무도 못 들어갔지.,Teknelerin gelmeyi bıraktığı yıl giriş çöktü. O günden beri kimse içeri girmedi.,LobbyLayout.asset
+바람이 통한다! 광산이 다시 숨을 쉬는구나.,Rüzgâr esiyor! Maden yeniden nefes alıyor.,LobbyLayout.asset
+광차 선로 놓기,Maden raylarını onar,LobbyLayout.asset
+선로가 엿가락처럼 휘었어! 내 광차는 저기 엎어져 있고.,Raylar şeker gibi eğilip bükülmüş! Vagonum da şurada yan yatmış.,LobbyLayout.asset
+"칙칙폭폭! 첫 차는 모카 자리야, 꽉 잡아!","Çuf çuf! İlk yolculuk senin, Mocha. Sıkı tutun!",LobbyLayout.asset
+유리알 가게 세우기,Cam boncuk dükkânını kur,LobbyLayout.asset
+유리알이 먼지 속에 다 흩어졌어요. 하나씩 닦아서 모으고 있어요.,Cam boncuklarım tozun içinde dağılıp gitmiş. Tek tek silip topluyorum.,LobbyLayout.asset
+색색이 반짝여요. 제일 고운 알은 모카 씨 거예요.,"Her renkte parlıyorlar! En güzeli senin, Mocha.",LobbyLayout.asset
+등불 공방 고치기,Fener atölyesini onar,LobbyLayout.asset
+갱도 등불을 만들던 공방이에요. 지붕의 큰 등이 꺼진 지 오래예요.,Tünelin fenerlerini burada yapardık. Çatıdaki büyük fener çok uzun zaman önce söndü.,LobbyLayout.asset
+지붕 등에 불이 들어왔어요! 밤에도 길이 보이겠어요.,Çatıdaki fener yandı! Artık gece de yolumuzu görebiliriz.,LobbyLayout.asset
+대장간 고치기,Demirciyi onar,LobbyLayout.asset
+곡괭이를 벼리던 화덕이 식어 버렸어. 무딘 날로는 돌도 못 깨.,Kazmaları dövdüğüm ocak soğuyup kalmış. Kör kazmayla taş bile kırılmaz.,LobbyLayout.asset
+불꽃 좀 봐! 이제 곡괭이가 새것처럼 들겠어.,Şu kıvılcımlara bak! Kazmalar artık yeni gibi keskin olacak.,LobbyLayout.asset
+광부 여관 고치기,Madenci hanını onar,LobbyLayout.asset
+일 끝나면 다 같이 여기서 따뜻한 차를 마셨어. 지금은 잘 데도 없지.,İşimiz bitince hep birlikte burada sıcak çay içerdik. Şimdi yatacak yerimiz bile yok.,LobbyLayout.asset
+굴뚝에서 연기 난다! 오늘은 푹신한 침대에서 잘 거야.,Bacadan duman çıkıyor! Bu gece yumuşacık bir yatakta uyuyacağım.,LobbyLayout.asset
+수정 동굴 밝히기,Kristal mağarasını aydınlat,LobbyLayout.asset
+안에 무지개색 수정이 가득했대. 지금은 바위랑 거미줄뿐이야!,İçi gökkuşağı renginde kristallerle doluymuş. Şimdi sadece kayalar ve örümcek ağları var!,LobbyLayout.asset
+"우와, 벽이 온통 반짝거려! 내 털도 보라색이 됐어.","Vay, duvarların her yanı pırıl pırıl! Tüylerim bile mora döndü.",LobbyLayout.asset
+승강기 올리기,Maden asansörünü çalıştır,LobbyLayout.asset
+깊은 갱도로 내려가는 승강기야. 바퀴가 떨어져서 꼼짝도 안 해.,"Bu asansör madenin derin tünellerine iniyor. Çarkı yerinden çıkmış, kımıldamıyor.",LobbyLayout.asset
+바퀴가 돈다! 수정 상자도 거뜬히 올라오는군.,Çark dönüyor! Kristal dolu bir sandığı bile kolayca yukarı çıkarıyor.,LobbyLayout.asset
+등불 갱도 잇기,Fener tünelini aç,LobbyLayout.asset
+섬 안쪽으로 이어지던 길이라네. 등이 꺼지자 발길도 끊겼지.,Bu yol bir zamanlar adanın kalbine uzanırdı. Fenerler sönünce gelen giden de kesildi.,LobbyLayout.asset
+등불이 줄지어 켜졌구먼. 이 길로 손님들이 올 걸세.,Fenerlerin hepsi sıra sıra yandı! Misafirler artık bu yoldan gelecek.,LobbyLayout.asset
+광산 촌장 집 고치기,Maden muhtarının evini onar,LobbyLayout.asset
+지붕의 수정이 빛나면 광산이 열린다는 뜻이었다네. 참 오래 어두웠지.,Çatıdaki kristal parlayınca madenin açık olduğu anlaşılırdı. Ne uzun zaman karanlıkta kaldı.,LobbyLayout.asset
+"수정이 다시 빛나는구먼! 섬 끝에서도 보일 걸세. 고맙네, 모카.","Kristal yeniden parlıyor! Adanın öbür ucundan bile görürler. Sağ ol, Mocha.",LobbyLayout.asset
+외양간 고치기,Ahırı onar,LobbyLayout.asset
+밤새 눈보라가 지붕을 눌러 버렸어. 건초도 우유통도 다 얼었지.,Tipi bir gecede çatıyı ezip geçti. Samanlar da süt güğümleri de dondu.,LobbyLayout.asset
+문을 여니까 건초 냄새가 솔솔! 이제 따뜻하게 잘 수 있어.,Kapıyı aç da şu saman kokusunu içine çek! Artık sıcacık uyuyabiliriz.,LobbyLayout.asset
+눈길 치우기,Karlı yolu temizle,LobbyLayout.asset
+삽질을 해도 해도 또 쌓여. 수염까지 얼어서 내가 눈사람이 됐다니까.,"Kürekle ne kadar temizlesem yine birikiyor. Sakalım bile dondu, kardan adam oldum!",LobbyLayout.asset
+길이 뚫렸다! 남은 눈으로 눈사람을 만들었어. 모카 닮았지?,"Yol açıldı! Kalan karla bir kardan adam yaptım. Sana benziyor, değil mi Mocha?",LobbyLayout.asset
+우유 가판 세우기,Süt tezgâhını kur,LobbyLayout.asset
+크림이네 우유 가판이 폭삭 주저앉았어. 우유병은 꽁꽁 얼어 버렸고.,"Krema'nın süt tezgâhı çökmüş, süt şişeleri de buz tutmuş.",LobbyLayout.asset
+첫 우유는 모카 거야! 거품 수염이 생겼네?,"İlk süt senin, Mocha! Aa, köpükten bıyığın olmuş!",LobbyLayout.asset
+치즈 공방 고치기,Peynir atölyesini onar,LobbyLayout.asset
+치즈를 익히던 선반이 눈에 묻혔어요. 구멍 난 건 치즈만이면 좋겠는데.,Peynirleri dinlendirdiğim raflar karın altında kalmış. Delikler sadece peynirde olsa keşke!,LobbyLayout.asset
+선반마다 치즈가 동글동글! 제일 고소한 조각은 모카 씨 거예요.,"Her rafta yuvarlak yuvarlak peynirler! En lezzetli parça senin, Mocha.",LobbyLayout.asset
+목장 울타리 잇기,Çiftlik çitini onar,LobbyLayout.asset
+울타리가 다 쓰러져서 어디가 목장이고 어디가 들판인지 모르겠어.,"Çitlerin hepsi devrilmiş. Çiftliğin nerede bittiğini, çayırın nerede başladığını bilemiyorum.",LobbyLayout.asset
+하얀 울타리가 쭉! 문에 단 종소리도 맑지?,"Bembeyaz çit uzanıp gidiyor! Kapıdaki çıngırağın sesi de güzel, değil mi?",LobbyLayout.asset
+아이스크림 가게 고치기,Dondurmacıyı onar,LobbyLayout.asset
+얼음은 이렇게 많은데 아이스크림은 하나도 없대. 이상하지 않아?,Bu kadar buz var ama bir tek dondurma bile yok! Tuhaf değil mi?,LobbyLayout.asset
+"지붕에 커다란 콘이 생겼어! 추워도 한 입만, 딱 한 입만!","Çatıda kocaman bir külah belirdi! Hava soğuk ama bir lokma, sadece bir lokma!",LobbyLayout.asset
+목초지 눈 녹이기,Karlı çayırın karını erit,LobbyLayout.asset
+여기가 봄이면 꽃이 제일 먼저 피던 풀밭이야. 지금은 얼음판이 됐어.,Bahar gelince adada ilk çiçek açan çayır burasıydı. Şimdi buz pistine döndü.,LobbyLayout.asset
+눈 사이로 꽃이 폈어! 봄이 여기까지 왔나 봐.,Karların arasından çiçekler çıktı! Bahar buraya da gelmiş olmalı.,LobbyLayout.asset
+작은 풍차 고치기,Küçük yel değirmenini onar,LobbyLayout.asset
+풍차가 얼어서 밀을 못 빻아요. 밀가루가 없으니 우유빵도 못 굽죠.,"Yel değirmeni dondu, buğday öğütemiyoruz. Un olmayınca sütlü ekmek de pişiremiyoruz.",LobbyLayout.asset
+빙글빙글 잘 돌아요! 내일 아침은 갓 구운 빵이에요.,Fırıl fırıl dönüyor! Yarın sabah taze ekmek yiyeceğiz.,LobbyLayout.asset
+썰매 창고 고치기,Kızak deposunu onar,LobbyLayout.asset
+축제 날이면 썰매에 선물을 싣고 섬을 돌았다네. 썰매가 눈에 파묻혔구먼.,"Festival günlerinde kızağıma hediyeler yükler, bütün adayı dolaşırdım. Kızak kar altında kalmış.",LobbyLayout.asset
+방울 소리가 들리는가? 선물 하나는 자네 몫일세.,Çıngırakları duyuyor musun? Hediyelerden biri senin.,LobbyLayout.asset
+목장 촌장 집 고치기,Çiftlik muhtarının evini onar,LobbyLayout.asset
+눈꽃 축제를 알리던 종이 떨어졌다네. 그 뒤로 겨울이 길기만 했지.,Kar festivalini haber veren çan yere düşmüştü. O günden beri kış bir türlü bitmek bilmedi.,LobbyLayout.asset
+"종이 울리는구먼! 섬 끝까지 눈꽃 축제 소식이 닿겠어. 고맙네, 모카.","Çan çalıyor! Kar festivalinin haberi adanın öbür ucuna ulaşacak. Sağ ol, Mocha.",LobbyLayout.asset
+카카오 숲 살리기,Kakao ormanını kurtar,LobbyLayout.asset
+가시 덩굴이 나무를 칭칭 감아서 열매가 다 시들었어. 올해 첫 열매는 구경도 못 했지.,"Dikenli sarmaşıklar ağaçlara dolandı, kakao meyveleri hep soldu. Bu yıl ilk meyveyi bile göremedim.",LobbyLayout.asset
+열매가 주렁주렁! 이 바구니 하나 가득 따 가. 꼬리로 따면 더 빨라!,Dallar meyve dolu! Şu sepeti doldur da götür. Kuyruğunla toplarsan daha hızlı!,LobbyLayout.asset
+숲속 오솔길 트기,Orman patikasını aç,LobbyLayout.asset
+쓰러진 나무가 길을 막아서 도토리를 모으러 갈 수가 없어. 가시에 꼬리털도 뜯겼다고!,Devrilmiş ağaç yolu kapatınca palamut toplamaya gidemedim. Dikenlere kuyruğumun tüyleri bile takıldı!,LobbyLayout.asset
+길이 뚫렸다! 버섯 등불까지 켜졌어. 이제 밤에도 안 무서워.,Yol açıldı! Mantar fenerler de yandı. Artık geceleri korkmuyorum.,LobbyLayout.asset
+열매 가판 세우기,Meyve tezgâhını kur,LobbyLayout.asset
+가판이 덩굴에 묻혀 버렸어. 살구도 사과도 상자째 굴러가 버렸지 뭐야.,"Tezgâhım sarmaşıkların altında kaldı. Kayısılar, elmalar kasalarıyla birlikte yuvarlanıp gitti.",LobbyLayout.asset
+살구 하나 맛볼래? 오늘 딴 거라 말랑말랑해. 사과는 덤이야!,"Bir kayısının tadına bakmak ister misin? Bugün topladım, yumuşacık. Elma da benden!",LobbyLayout.asset
+쇼콜라 공방 고치기,Çikolata atölyesini onar,LobbyLayout.asset
+초콜릿을 굳히던 틀이 전부 덩굴 밑에 깔렸어요. 달콤한 냄새도 사라졌고요.,Çikolata kalıplarımın hepsi sarmaşık altında kaldı. O tatlı koku da kayboldu.,LobbyLayout.asset
+첫 초콜릿 판이 반짝반짝 굳었어요! 제일 반듯한 조각은 모카 씨 몫이에요.,"İlk çikolata kalıbı pırıl pırıl hazır! En düzgün parça senin, Mocha.",LobbyLayout.asset
+콩 볶는 집 고치기,Kakao kavurma evini onar,LobbyLayout.asset
+볶음 통이… 녹슬어서… 안 돌아가… 콩은… 그대로 있는데… 하암.,Kavurma kazanı… paslanmış… dönmüyor… çekirdekler… hâlâ burada… esneme.,LobbyLayout.asset
+통이 데굴데굴 돈다… 고소한 냄새… 이제… 낮잠 자도 되겠지…?,Kazan dönüyor da dönüyor… mis gibi kokuyor… artık… biraz kestirebilir miyim…?,LobbyLayout.asset
+핫초코 카페 고치기,Sıcak kakao kafesini onar,LobbyLayout.asset
+마시멜로는 잔뜩 있는데 따뜻한 핫초코를 끓일 데가 없어. 슬퍼서 대나무도 안 넘어가.,Marşmelovum bol ama sıcak kakao pişirecek yerim yok. Öyle üzgünüm ki bambu bile yiyemiyorum.,LobbyLayout.asset
+"지붕 위에 커다란 잔이 생겼어! 마시멜로 세 개 띄운 첫 잔, 모카 거야.","Çatıda kocaman bir fincan belirdi! Üç marşmelovlu ilk fincan senin, Mocha.",LobbyLayout.asset
+나무 위 집 고치기,Ağaç evi onar,LobbyLayout.asset
+나무 위 우리 집이 기울어서 내려왔어요. 사다리 줄도 끊어졌고요…,"Ağacın üzerindeki evimiz yana yattı, aşağı inmek zorunda kaldık. İp merdiven de koptu…",LobbyLayout.asset
+다시 올라왔어요! 여기서 보면 섬 끝까지 보여요. 같이 볼래요?,Yine yukarı çıktık! Buradan adanın ucuna kadar görünüyor. Birlikte bakalım mı?,LobbyLayout.asset
+덩굴 그네 매기,Sarmaşık salıncağını kur,LobbyLayout.asset
+가시 말고 꽃 덩굴로 그네를 매면 어때? 아이들이 제일 좋아하던 자리래.,Diken yerine çiçekli sarmaşıklardan salıncak yapsak nasıl olur? Burası çocukların en sevdiği yermiş.,LobbyLayout.asset
+"슝― 하고 올라가! 꽃잎이 같이 날아. 한 번만 더, 딱 한 번만!","Fııış, yukarı çıkıyoruz! Taç yapraklar da bizimle uçuyor. Bir kere daha, sadece bir kere!",LobbyLayout.asset
+초콜릿 샘 살리기,Çikolata pınarını canlandır,LobbyLayout.asset
+숲 한가운데 초콜릿이 솟던 샘이 있었어요. 덩굴이 막아서 바싹 말랐죠.,Ormanın ortasındaki pınardan çikolata akardı. Sarmaşıklar önünü kapatınca kupkuru kaldı.,LobbyLayout.asset
+초콜릿이 흘러넘쳐요! 딸기 꼬치를 푹 담가 봐요. 한 입에 행복해져요.,Çikolata taşıyor! Çilek şişini içine batır. Bir lokmada mutluluk!,LobbyLayout.asset
+숲 촌장 집 고치기,Orman muhtarının evini onar,LobbyLayout.asset
+나무가 쓰러지며 지붕을 눌렀다네. 밤마다 숲을 지켜보던 망루도 부서졌지.,Bir ağaç devrilip çatıyı ezdi. Geceleri ormanı izlediğim gözetleme kulesi de yıkıldı.,LobbyLayout.asset
+"망루에 불이 켜졌구먼. 숲이 다시 숨을 쉬네. 고맙네, 모카.","Gözetleme kulesinin ışığı yandı. Orman yeniden nefes alıyor. Sağ ol, Mocha.",LobbyLayout.asset
+꽃 들판 가꾸기,Çiçek tarlasına bakım yap,LobbyLayout.asset
+꽃이 피질 않으니 벌들이 날아오질 않아. 꿀단지가 텅텅 비었다네.,Çiçekler açmayınca arılar da gelmiyor. Bal küplerim bomboş kaldı.,LobbyLayout.asset
+윙윙 소리가 돌아왔어! 꽃마다 벌이 앉았네. 첫 꿀은 자네 거야.,Vızıltılar geri döndü! Her çiçeğin üzerine bir arı konmuş. İlk bal senin.,LobbyLayout.asset
+꽃잎 다리 잇기,Taç yaprak köprüsünü onar,LobbyLayout.asset
+다리 판자가 빠져서 들판으로 못 건너가. 민들레 씨처럼 날아갈 수도 없고!,"Köprünün tahtaları eksik, tarlaya geçemiyorum. Karahindiba tüyü gibi uçsam keşke!",LobbyLayout.asset
+다리 위에 꽃잎이 소복소복! 후― 불면 민들레가 날아가. 해 봐!,Köprü taç yaprakla kaplanmış! Üfle de karahindibalar uçuşsun. Hadi dene!,LobbyLayout.asset
+꿀 가판 세우기,Bal tezgâhını kur,LobbyLayout.asset
+"꿀단지를 올려 둘 가판이 무너졌어. 꽥, 꿀이 다 흘러 버렸다니까.",Bal kavanozlarını koyduğum tezgâh yıkıldı. Vak vak! Bütün bal döküldü.,LobbyLayout.asset
+황금빛 꿀이 줄줄이! 한 숟갈 맛봐. 부리가 달콤해졌어. 꽥!,"Altın gibi bal şarıl şarıl akıyor! Bir kaşık tadına bak. Gagam tatlı tatlı oldu, vak!",LobbyLayout.asset
+꿀 과자점 고치기,Ballı pastaneyi onar,LobbyLayout.asset
+오븐이 차갑게 식어 버렸어요. 꿀 쿠키 굽는 냄새가 그리워요.,Fırın buz gibi oldu. Ballı kurabiyelerin pişerken çıkan kokusunu özledim.,LobbyLayout.asset
+꿀 쿠키가 노릇노릇 구워졌어요! 귀가 쫑긋할 만큼 바삭해요.,Ballı kurabiyeler nar gibi kızardı! Öyle çıtır ki kulaklarını dikecek.,LobbyLayout.asset
+양봉장 고치기,Arılığı onar,LobbyLayout.asset
+벌집 상자가 비바람에 다 쓰러졌어. 벌들이 집을 잃고 헤매고 있지.,Fırtına bütün kovanları devirmiş. Arılar evlerini kaybedip ortalıkta dolaşıyor.,LobbyLayout.asset
+벌집마다 꿀이 가득 찼어. 밀랍으로 초도 만들었지. 하나 가져가.,Her kovan bal dolu. Balmumundan mumlar da yaptım. Bir tane al da git.,LobbyLayout.asset
+꿀차 찻집 고치기,Ballı çay evini onar,LobbyLayout.asset
+찻잔도 주전자도 깨져 버렸어요. 라벤더 꿀차를 대접하고 싶은데…,Fincanlar da çaydanlık da kırıldı. Sana lavantalı ballı çay ikram etmeyi çok isterdim…,LobbyLayout.asset
+향긋한 꿀차 한 잔 드세요. 꼬리가 절로 살랑거리는 맛이에요.,Mis kokulu ballı çaydan bir fincan al. Tadına bakınca kuyruğun kendiliğinden sallanacak.,LobbyLayout.asset
+꽃잎 오두막 고치기,Taç yaprak kulübesini onar,LobbyLayout.asset
+지붕에 구멍이 뻥 뚫렸어. 밤이면 별이 보이는 건 좋은데 너무 추워.,Çatıda kocaman bir delik var. Geceleri yıldızları görmek güzel ama çok üşüyorum.,LobbyLayout.asset
+포근한 지붕이 생겼어! 클로버 화관 하나 엮어 줄게.,Çatım sıcacık oldu! Sana yoncadan bir taç öreyim.,LobbyLayout.asset
+꽃바람 풍차 고치기,Esintili yel değirmenini onar,LobbyLayout.asset
+풍차가 멈추니까 꽃가루가 날아가질 않는대. 바람개비를 고쳐 보자!,Değirmen durunca çiçek polenleri de uçuşamaz olmuş. Hadi onu onaralım!,LobbyLayout.asset
+빙글빙글 돌아! 꽃가루가 반짝반짝 날려. 에취!,Fırıl fırıl dönüyor! Polenler havada ışıl ışıl uçuşuyor. Hapşuu!,LobbyLayout.asset
+해바라기 정원 가꾸기,Ayçiçeği bahçesine bakım yap,LobbyLayout.asset
+해바라기가 고개를 푹 숙였어. 해를 잊어버렸나 봐.,Ayçiçekleri boyunlarını bükmüş. Galiba güneşi unutmuşlar.,LobbyLayout.asset
+모두 해를 보고 섰어! 키가 나보다 커졌다네. 허허.,"Hepsi güneşe dönmüş! Boyları benimkini bile geçti, ho ho!",LobbyLayout.asset
+여왕벌 저택 고치기,Kraliçe arının köşkünü onar,LobbyLayout.asset
+벌집 모양 창문이 다 깨졌어요. 왕관만 반짝여서는 마을을 돌볼 수 없죠.,Petek şeklindeki pencerelerin hepsi kırılmış. Sadece tacımın parlaması köyü korumaya yetmiyor.,LobbyLayout.asset
+"저택이 다시 황금빛으로 빛나요! 모카, 정말 고마워요.","Köşk yeniden altın gibi parlıyor! Çok teşekkür ederim, Mocha.",LobbyLayout.asset
+눈 마당 치우기,Karlı avluyu temizle,LobbyLayout.asset
+밤새 눈이 지붕까지 쌓였어. 삽으로 퍼도 퍼도 끝이 없다니까.,Bütün gece kar yağıp çatıya kadar birikmiş. Kürekle ne kadar temizlesem sonu gelmiyor.,LobbyLayout.asset
+마당이 반들반들! 남은 눈으로 큰 눈사람을 세웠어. 모자는 내 거야.,Avlu tertemiz oldu! Kalan karla büyük bir kardan adam yaptım. Şapkası benimkinden.,LobbyLayout.asset
+얼음 다리 잇기,Buz köprüsünü onar,LobbyLayout.asset
+얼음 다리가 쩍 갈라졌어. 미끄러워서 한 발짝도 못 가겠어!,Buz köprüsü çat diye yarıldı! Öyle kaygan ki bir adım bile atamıyorum.,LobbyLayout.asset
+다리가 튼튼해졌어! 이제 미끄럼 타듯 건너가도 돼. 슝―!,Köprü sağlam oldu! Artık kaydıraktan kayar gibi geçebilirsin. Fııış!,LobbyLayout.asset
+군고구마 가판 세우기,Tatlı patates tezgâhını kur,LobbyLayout.asset
+화로가 눈에 파묻혔어. 군밤도 군고구마도 차갑게 식어 버렸지.,Mangal karın altında kalmış. Kestaneler de tatlı patatesler de buz gibi.,LobbyLayout.asset
+"따끈따끈한 군밤 한 봉지! 손 녹이면서 먹어. 꽥, 뜨거워!","Bir kese sıcacık kestane! Yerken ellerin de ısınsın. Vak, çok sıcak!",LobbyLayout.asset
+코코아 카페 고치기,Kakao kafesini onar,LobbyLayout.asset
+카카오는 잔뜩 받아 왔는데 코코아 끓일 난로가 꺼졌어요.,Bol bol kakao getirdim ama kakao pişirdiğim soba söndü.,LobbyLayout.asset
+마시멜로 동동 코코아예요! 귀까지 따뜻해지죠?,"Üzerinde marşmelov yüzen kakaon hazır! Kulaklarına kadar ısındın, değil mi?",LobbyLayout.asset
+썰매 공방 고치기,Kızak atölyesini onar,LobbyLayout.asset
+썰매 날이 다 부러졌어. 눈 축제에 쓸 썰매를 하나도 못 만들었지.,Kızakların altındaki kaydıraklar hep kırılmış. Kar festivali için tek bir kızak bile yapamadım.,LobbyLayout.asset
+새 썰매가 반짝반짝! 첫 번째로 타 볼 사람? 모카 자네 차례야.,"Yeni kızak pırıl pırıl! İlk kim binecek? Sıra sende, Mocha.",LobbyLayout.asset
+벽난로 산장 고치기,Şömineli dağ evini onar,LobbyLayout.asset
+벽난로가 무너져서 산장이 꽁꽁 얼었어. 장작은 이렇게 많은데 말이야.,Şömine çökünce dağ evi buz gibi oldu. Üstelik bu kadar odunumuz da var!,LobbyLayout.asset
+타닥타닥 불이 붙었어! 다들 모여서 몸 녹이고 가. 꼬리 털도 말리고.,"Çatır çatır ateş yanıyor! Hadi gelin, ısının. Kuyruklarınızı da kurutun.",LobbyLayout.asset
+눈꽃 오두막 고치기,Kar tanesi kulübesini onar,LobbyLayout.asset
+목도리를 짜던 오두막 창문이 깨졌어. 실 뭉치가 눈밭에 다 굴러갔지.,Atkı ördüğüm kulübenin penceresi kırıldı. İplik yumaklarım karlı tarlaya yuvarlanıp gitti.,LobbyLayout.asset
+창가에서 목도리를 짜니까 좋다! 모카 목도리도 하나 짜 줄게.,"Pencere kenarında atkı örmek ne güzel! Sana da bir tane öreceğim, Mocha.",LobbyLayout.asset
+종탑 고치기,Çan kulesini onar,LobbyLayout.asset
+눈 축제를 알리던 종이 꽁꽁 얼었대. 종이 울려야 축제가 시작된대!,Kar festivalini haber veren çan buz tutmuş. Çan çalmadan festival başlayamazmış!,LobbyLayout.asset
+땡그랑 땡그랑! 섬 끝까지 울려 퍼져. 축제다!,"Din dan, din dan! Sesi adanın ucuna kadar gidiyor. Festival zamanı!",LobbyLayout.asset
+얼음 호수 다듬기,Donmuş gölü düzelt,LobbyLayout.asset
+호수 얼음이 울퉁불퉁해서 스케이트를 못 타. 넘어지면 엉덩이가 아프다고!,"Gölün buzu engebeli, paten yapamıyorum. Düşünce de popom acıyor!",LobbyLayout.asset
+얼음이 거울처럼 반짝여! 손잡고 한 바퀴 돌자!,Buz ayna gibi parlıyor! El ele tutuşup bir tur atalım!,LobbyLayout.asset
+오로라 전망대 고치기,Kuzey ışıkları seyir yerini onar,LobbyLayout.asset
+오로라를 보던 전망대가 눈보라에 무너졌어요. 섬 사람들이 다 같이 보던 하늘인데…,Kuzey ışıklarını izlediğimiz seyir yerini tipi yıktı. Bütün ada burada gökyüzünü birlikte izlerdi…,LobbyLayout.asset
+오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"Kuzey ışıkları dans ediyor! Senin sayende adanın bütün köyleri yeniden ışıldıyor, Mocha. Çok teşekkür ederim.",LobbyLayout.asset
+다시 시도,Tekrar dene,Loading.unity
+스토어 이동,Mağazaya git,Loading.unity
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Bugün kalan reklam: {0}/{1} · Fiyat yarın sıfırlanır,manual
+광고 없이 받기 · {0}까지,Reklamsız ödüller · {0} tarihine kadar,manual
+광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,{0} gün reklamsız ödül\nGünlük sınırlar · Yenilenmez,manual
+시즌 패스 · {0}/100 · {1}까지,Sezon bileti · {0}/100 · {1} tarihine kadar,manual
+{0} · {1}:{2} 남음\n다이아 {3} + 에너지 {4},{0} · Kalan {1}:{2}\n{3} elmas + {4} enerji,manual
+미션 완료! {0}  ({1}),Görev tamamlandı! {0} ({1}),manual
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3}</size>,<color=#B5651D>Görev</color> {0} {1}/{2} <size=80%>· {3}</size>,manual
+골드 {0} 에너지 {1},{0} altın {1} enerji,manual
+"골드 +{0}, 에너지 +{1}","+{0} altın, +{1} enerji",manual
+충전 {0} · 쿨타임 -{1}% · 2단계 {2}%,Kapasite {0} · Dolum -%{1} · Sv. 2 %{2},manual
+충전 {0} · 쿨타임 -{1}%,Kapasite {0} · Dolum -%{1},manual
+충전 {0} · 2단계 {1}%,Kapasite {0} · Sv. 2 %{1},manual
+"바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Hemen {0} katını al\n(+{1} altın, +{2} enerji)",manual
+"광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","{0} kat ödül için reklam izle\n(+{1} altın, +{2} enerji)",manual
+{0}에 가 보자!,Hadi {0} bölgesine gidelim!,manual
+다음 에너지까지 {0},Sonraki enerjiye {0},manual
+{0}초,{0} sn,manual
+{0}초 → {1}초,{0} sn → {1} sn,manual
+광고 보기 (+{0}),Reklam izle (+{0}),manual
+바로 받기 (+{0}),Hemen al (+{0}),manual
+{0}{j} 복구하세요,{0} onar,manual
+미션 완료! {0},Görev tamamlandı! {0},manual

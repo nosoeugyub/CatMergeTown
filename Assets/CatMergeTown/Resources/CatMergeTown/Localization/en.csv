@@ -684,7 +684,7 @@ ko,en,source
 에너지가 가득 찼어요,Energy Full,AdPopupController.cs
 다음 에너지까지,Next energy in,AdPopupController.cs
 오늘 남은 광고 {0}/{1},Ads left today: {0}/{1},AdPopupController.cs
-· 충전 값은 내일 다시 싸져요,,AdPopupController.cs
+· 충전 값은 내일 다시 싸져요,· Recharge prices reset tomorrow,AdPopupController.cs
 광고를 끝까지 보면,Watch the full ad to get,AdPopupController.cs
 광고 없이 바로,No Ad Needed,AdPopupController.cs
 오늘 남은 횟수 {0}/{1},Left today: {0}/{1},AdPopupController.cs
@@ -738,8 +738,8 @@ DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),
 공사 중,Under Repair,BoardZones.cs
 {0}{j} 고치면 열려요,Restore {0} to unlock,BoardZones.cs
 {0}\n{1}에 있어요,{0}\nFind it in {1},BoardZones.cs
-{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nIt's ready to restore on the island!,BoardZones.cs
-{0}\n먼저 섬 홈에서 {1}부터!,{0}\nStart with {1} on the island!,BoardZones.cs
+{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nTap Home to restore it!,BoardZones.cs
+{0}\n먼저 섬 홈에서 {1}부터!,{0}\nOpen Home and restore {1} first!,BoardZones.cs
 끝낸 마을 {0}개 · 다이아 {1}개\n{2}월 {3}일 {4} 저장,Villages: {0} · Diamonds: {1}\nSaved {2}/{3} {4},CloudChoiceView.cs
 어디서 이어 할까요?,Where would you like to continue?,CloudChoiceView.cs
 저장된 진행이 두 개 있어요.\n고르지 않은 진행은 사라져요.,You have two saved games.\nThe one you don't choose will be lost.,CloudChoiceView.cs
@@ -822,7 +822,7 @@ sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconServi
 결제하지 못했어요. 조금 뒤에 다시 해 주세요,Purchase failed. Please try again later.,ShopView.cs
 보유 {0},Owned: {0},ShopView.cs
 구매 확인,Confirm Purchase,ShopView.cs
-\n다이아 {0} + 에너지 {1},,ShopView.cs
+\n다이아 {0} + 에너지 {1},\nGems {0} + Energy {1},ShopView.cs
 오늘의 혜택,Daily Deals,ShopView.cs
 특별 상품,Special Offers,ShopView.cs
 에너지 충전,Energy Refill,ShopView.cs
@@ -846,13 +846,13 @@ sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconServi
 방울이 터졌어요,Bubble popped,LevelExtrasView.cs
 골드 {0},{0} Gold,LevelExtrasView.cs
 미션  {0}  {1}/{2}  ·  {3},Mission  {0}  {1}/{2}  ·  {3},LevelExtrasView.cs
-<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},,LevelExtrasView.cs
-섬 홈에서 건물을 복구하세요,Restore buildings on the island,BoardGeneratorController.cs
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},<color=#B5651D>Mission</color> {0} {1}/{2}  <size=80%>· {3},LevelExtrasView.cs
+섬 홈에서 건물을 복구하세요,Restore buildings in Home,BoardGeneratorController.cs
 충전 중,Recharging,BoardGeneratorController.cs
 광고 보고 바로 충전,Watch Ad to Recharge,BoardGeneratorController.cs
 충전 {0},Charge {0},GeneratorLevels.cs
-· 쿨타임 -{0}%,,GeneratorLevels.cs
-· 2단계 {0}%,,GeneratorLevels.cs
+· 쿨타임 -{0}%,· Cooldown -{0}%,GeneratorLevels.cs
+· 2단계 {0}%,· Tier 2 {0}%,GeneratorLevels.cs
 끄면 로비 흐름이 LeaveCompletedVillage 를 부른다,,BoardScreenController.cs
 다음 마을 {0},Next Village: {0},BoardScreenController.cs
 화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.,,BoardScreenLayoutConfig.cs
@@ -865,7 +865,7 @@ Lv{0} 이 됐어요,Reached Lv{0},GeneratorUpgradePopup.cs
 강화 조각이 모자라요,Not Enough Upgrade Pieces,GeneratorUpgradePopup.cs
 Lv.{0} 강화 성공!,Upgraded to Lv.{0}!,GeneratorUpgradePopup.cs
 Lv.{0}   최고 레벨,Lv.{0}   Max Level,GeneratorUpgradePopup.cs
-초,,GeneratorUpgradePopup.cs
+초,s,GeneratorUpgradePopup.cs
 강화 조각 {0}개,{0} Upgrade Pieces,GeneratorUpgradePopup.cs
 강화 조각 {0} / {1},Upgrade Pieces {0} / {1},GeneratorUpgradePopup.cs
 건물을 먼저 고쳐 주세요,Restore the building first,GeneratorUpgradePopup.cs
@@ -905,7 +905,7 @@ Lv.{0}로 강화,Upgrade to Lv.{0},GeneratorUpgradePopup.cs
 마을로 가는 중…,Heading to the village…,LoadingFlowController.cs
 새 버전이 있습니다.\n스토어에서 업데이트해 주세요.\n({0}),A new version is available.\nPlease update from the store.\n({0}),LoadingFlowController.cs
 시작 준비에 실패했습니다.\n다시 시도해 주세요.\n({0}: {1}),Something went wrong while starting.\nPlease try again.\n({0}: {1}),LoadingFlowController.cs
-검증 결과 없음,,LoadingFlowController.cs
+검증 결과 없음,No validation result,LoadingFlowController.cs
 골드가 모였어요! [홈]을 눌러 마을을 고치러 가요,Enough gold! Tap [Home] to restore.,FirstRepairGuide.cs
 말풍선을 눌러 첫 건물을 고쳐 봐요,Tap the speech bubble to restore your first building.,FirstRepairGuide.cs
 [치워 주기]를 눌러요,Tap [Clear Up],FirstRepairGuide.cs
@@ -1160,29 +1160,29 @@ Lv.{0}로 강화,Upgrade to Lv.{0},GeneratorUpgradePopup.cs
 "저장된 보드 칸 ({0},{1}) 이 지금 보드({2}×{3}) 밖이고 빈칸이 없어 건너뛴다",,GameSaveService.cs
 로비 시작 (다음 마을 '{0}'{1},,SaveStartup.cs
 마을 {0} {1},,SaveStartup.cs
-에셋 미리 불러오기,,AssetPreloadStep.cs
+에셋 미리 불러오기,Preloading assets,AssetPreloadStep.cs
 에셋 저장소가 없어 건너뜀,,AssetPreloadStep.cs
 "미리 불러오기 시작 실패, 대체 에셋으로 진행: {0}",,AssetPreloadStep.cs
 에셋 {0}개 미리 불러옴,,AssetPreloadStep.cs
 (실패 {0}건: {1},,AssetPreloadStep.cs
-새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),,StartupRunner.cs
-시작 검증 실패: {0}\n({1}),,StartupRunner.cs
+새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),A new version is available. Updating is recommended.\n({0}),StartupRunner.cs
+시작 검증 실패: {0}\n({1}),Startup check failed: {0}\n({1}),StartupRunner.cs
 {0} 실행 중 예외: {1},,StartupSequence.cs
 {0} 단계가 결과를 알리지 않고 끝났다,,StartupSequence.cs
-앱 버전 확인,,StartupSteps.cs
+앱 버전 확인,Checking app version,StartupSteps.cs
 최소 요구 버전이 없어 확인을 건너뜀,,StartupSteps.cs
 현재 앱 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
 최소 요구 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
 앱 버전 {0} < 최소 요구 버전 {1},,StartupSteps.cs
 앱 버전 {0} (최소 {1}),,StartupSteps.cs
-데이터 테이블 버전 확인,,StartupSteps.cs
+데이터 테이블 버전 확인,Checking data version,StartupSteps.cs
 manifest 에 테이블 버전이 없다,,StartupSteps.cs
 로드한 데이터 테이블에 버전이 없다,,StartupSteps.cs
 테이블 버전 {0},,StartupSteps.cs
 테이블 버전 불일치: manifest {0} / 로드 {1},,StartupSteps.cs
-번들 확인,,StartupSteps.cs
+번들 확인,Checking bundles,StartupSteps.cs
 번들 검증 없음 (자리만 있음),,StartupSteps.cs
-원격 버전 정보 조회,,StartupSteps.cs
+원격 버전 정보 조회,Fetching version information,StartupSteps.cs
 원격 URL 이 비어 있어 건너뜀,,StartupSteps.cs
 "원격 조회 실패, 로컬 기준 사용: {0}",,StartupSteps.cs
 "원격 manifest 형식 오류, 로컬 기준 사용",,StartupSteps.cs
@@ -1191,7 +1191,7 @@ manifest 에 테이블 버전이 없다,,StartupSteps.cs
 밀가루를 만들어 주세요,Please make some flour,TutorialScript.cs
 밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,Tap the Wheat Basket! ({0} Energy),TutorialScript.cs
 부품 2개를 겹쳐서 밀 바구니를 만들어요.,Merge 2 parts to build a Wheat Basket.,TutorialScript.cs
-밀 2개를 겹쳐서 밀가루를 만들어요.,Merge 2 wheat to make flour.,TutorialScript.cs
+밀 2개를 겹쳐서 밀가루를 만들어요.,Merge 2 Wheat to make Flour.,TutorialScript.cs
 손님 아래 ✓ 버튼을 눌러 전해 줘요.,Tap ✓ below the customer to deliver.,TutorialScript.cs
 골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.,+{0} Gold! Restore from [Home].,TutorialScript.cs
 오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!,Tap [Board] at the bottom right and let's make what we need!,TutorialScript.cs

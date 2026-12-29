@@ -1,0 +1,1531 @@
+ko,text,source
+머지,รวมไอเทม,features.csv:name
+인벤토리,ช่องเก็บของ,features.csv:name
+미션,ภารกิจ,features.csv:name
+새 기능: 미션! 보드 위 목표를 이루면 보상을 받아요.,ฟีเจอร์ใหม่: ภารกิจ! ทำเป้าหมายบนกระดานให้สำเร็จเพื่อรับรางวัล,features.csv:notice
+상점,ร้านค้า,features.csv:name
+새 기능: 상점! 위쪽 다이아 칸을 누르면 열려요.,ฟีเจอร์ใหม่: ร้านค้า! แตะช่องเพชรด้านบนเพื่อเปิด,features.csv:notice
+버블,ฟองสบู่,features.csv:name
+새 기능: 버블! 높은 단계를 머지하면 가끔 같은 아이템이 버블에 담겨 나와요.,ฟีเจอร์ใหม่: ฟองสบู่! เมื่อรวมไอเทมระดับสูง บางครั้งจะได้ไอเทมซ้ำในฟองสบู่,features.csv:notice
+작은 생산기,ตัวผลิตขนาดเล็ก,features.csv:name
+새 기능: 작은 생산기! 몇 번 쓰면 사라지는 생산기가 가끔 나와요.,ฟีเจอร์ใหม่: ตัวผลิตขนาดเล็ก! บางครั้งจะปรากฏขึ้นและหายไปหลังใช้ไม่กี่ครั้ง,features.csv:notice
+이종머지,ผสมไอเทม,features.csv:name
+새 기능: 서로 다른 재료 두 개를 합치면 특제품이 나와요!,ฟีเจอร์ใหม่: รวมวัตถุดิบต่างชนิดสองอย่างเพื่อสร้างไอเทมพิเศษ!,features.csv:notice
+스타터 번들,แพ็กเริ่มต้น,features.csv:name
+새 선물: 스타터 번들! 48시간 동안 상점에서 특별가로 살 수 있어요.,ของขวัญใหม่: แพ็กเริ่มต้น! ซื้อในร้านค้าได้ในราคาพิเศษ 48 ชั่วโมง,features.csv:notice
+밀 바구니,ตะกร้าข้าวสาลี,generators.csv:name
+공구 상자,กล่องเครื่องมือ,generators.csv:name
+과일 바구니,ตะกร้าผลไม้,generators.csv:name
+실타래,ม้วนไหมพรม,generators.csv:name
+씨앗 주머니,ถุงเมล็ดพันธุ์,generators.csv:name
+모래 체,ตะแกรงร่อนทราย,generators.csv:name
+카카오 바구니,ตะกร้าโกโก้,generators.csv:name
+빵집,ร้านเบเกอรี,homes.csv:name
+빵 상자,ลังขนมปัง,homes.csv:name
+광장,ลานหมู่บ้าน,homes.csv:name
+목공소,ร้านช่างไม้,homes.csv:name
+꽃밭,แปลงดอกไม้,homes.csv:name
+마을 회관,ศาลาประชาคม,homes.csv:name
+돛단배,เรือใบ,homes.csv:name
+모카네,บ้านโมกา,homes.csv:name
+부두,ท่าเรือ,homes.csv:name
+선장집,บ้านกัปตัน,homes.csv:name
+사과 할멈 집,บ้านคุณยายแอปเปิล,homes.csv:name
+광장 우물,บ่อน้ำเก่า,homes.csv:name
+주스 수레,รถเข็นน้ำผลไม้,homes.csv:name
+재봉소,ร้านตัดเสื้อ,homes.csv:name
+그네 나무,ต้นไม้ชิงช้า,homes.csv:name
+우체국,ที่ทำการไปรษณีย์,homes.csv:name
+허수아비 밭,ทุ่งหุ่นไล่กา,homes.csv:name
+막힌 길,ทางที่ถูกปิดกั้น,homes.csv:name
+헛간,โรงนา,homes.csv:name
+언덕 촌장 집,บ้านผู้ใหญ่บ้านเนินเขา,homes.csv:name
+씨앗 가게,ร้านเมล็ดพันธุ์,homes.csv:name
+들꽃 길,ทางดอกไม้ป่า,homes.csv:name
+꽃 벤치,ม้านั่งดอกไม้,homes.csv:name
+꽃잎 공방,เวิร์กช็อปกลีบดอกไม้,homes.csv:name
+벌통,รังผึ้ง,homes.csv:name
+축제 무대,เวทีงานเทศกาล,homes.csv:name
+꽃밭 언덕,เนินดอกไม้,homes.csv:name
+무너진 다리,สะพานพัง,homes.csv:name
+풍차,กังหันลม,homes.csv:name
+골짜기 시장 집,บ้านนายกเทศมนตรีหุบเขา,homes.csv:name
+찻잎 창고,โกดังใบชา,homes.csv:name
+안개 돌계단,บันไดหินในหมอก,homes.csv:name
+찻잎 밭,ไร่ชา,homes.csv:name
+도자기 가마,เตาเผาเครื่องปั้นดินเผา,homes.csv:name
+물레방아,กังหันน้ำ,homes.csv:name
+구름 우체국,ไปรษณีย์บนเมฆ,homes.csv:name
+연꽃 연못,บ่อบัว,homes.csv:name
+흔들 다리,สะพานแขวน,homes.csv:name
+다도 정자,ศาลาชงชา,homes.csv:name
+안개 촌장 집,บ้านผู้ใหญ่บ้านหมอก,homes.csv:name
+모래 창고,โกดังทราย,homes.csv:name
+모래 언덕 길,ทางเนินทราย,homes.csv:name
+조개 노점,แผงขายเปลือกหอย,homes.csv:name
+등대지기 오두막,กระท่อมคนเฝ้าประภาคาร,homes.csv:name
+소금 창고,โกดังเกลือ,homes.csv:name
+낡은 부두,ท่าเรือเก่า,homes.csv:name
+노을 절벽,หน้าผาอาทิตย์อัสดง,homes.csv:name
+고깃배,เรือประมง,homes.csv:name
+등불 거리,ถนนโคมไฟ,homes.csv:name
+언덕 등대,ประภาคารบนเนิน,homes.csv:name
+광산 입구,ปากเหมือง,homes.csv:name
+광차 선로,รางรถเหมือง,homes.csv:name
+유리알 가게,ร้านลูกปัดแก้ว,homes.csv:name
+등불 공방,โรงทำโคมไฟ,homes.csv:name
+대장간,โรงตีเหล็ก,homes.csv:name
+광부 여관,โรงแรมคนงานเหมือง,homes.csv:name
+수정 동굴,ถ้ำคริสตัล,homes.csv:name
+승강기,ลิฟต์เหมือง,homes.csv:name
+등불 갱도,อุโมงค์โคมไฟ,homes.csv:name
+광산 촌장 집,บ้านผู้ใหญ่บ้านเหมือง,homes.csv:name
+외양간,คอกวัว,homes.csv:name
+눈길,ทางหิมะ,homes.csv:name
+우유 가판,แผงขายนม,homes.csv:name
+치즈 공방,โรงทำชีส,homes.csv:name
+목장 울타리,รั้วฟาร์ม,homes.csv:name
+아이스크림 가게,ร้านไอศกรีม,homes.csv:name
+눈 덮인 목초지,ทุ่งหญ้าหิมะ,homes.csv:name
+작은 풍차,กังหันลมเล็ก,homes.csv:name
+썰매 창고,โรงเก็บรถเลื่อน,homes.csv:name
+목장 촌장 집,บ้านผู้ใหญ่บ้านฟาร์ม,homes.csv:name
+카카오 숲,ป่าโกโก้,homes.csv:name
+숲속 오솔길,ทางเดินในป่า,homes.csv:name
+열매 가판,แผงขายผลไม้,homes.csv:name
+쇼콜라 공방,โรงทำช็อกโกแลต,homes.csv:name
+콩 볶는 집,โรงคั่วเมล็ดโกโก้,homes.csv:name
+핫초코 카페,คาเฟ่โกโก้ร้อน,homes.csv:name
+나무 위 집,บ้านต้นไม้,homes.csv:name
+덩굴 그네,ชิงช้าเถาวัลย์,homes.csv:name
+초콜릿 샘,น้ำพุช็อกโกแลต,homes.csv:name
+숲 촌장 집,บ้านผู้ใหญ่บ้านป่า,homes.csv:name
+꽃 들판,ทุ่งดอกไม้,homes.csv:name
+꽃잎 다리,สะพานกลีบดอกไม้,homes.csv:name
+꿀 가판,แผงขายน้ำผึ้ง,homes.csv:name
+꿀 과자점,ร้านขนมน้ำผึ้ง,homes.csv:name
+양봉장,ฟาร์มผึ้ง,homes.csv:name
+꿀차 찻집,ร้านชาน้ำผึ้ง,homes.csv:name
+꽃잎 오두막,กระท่อมกลีบดอกไม้,homes.csv:name
+꽃바람 풍차,กังหันลมดอกไม้,homes.csv:name
+해바라기 정원,สวนทานตะวัน,homes.csv:name
+여왕벌 저택,คฤหาสน์ราชินีผึ้ง,homes.csv:name
+눈 마당,ลานหิมะ,homes.csv:name
+얼음 다리,สะพานน้ำแข็ง,homes.csv:name
+군고구마 가판,แผงขายมันหวานเผา,homes.csv:name
+코코아 카페,คาเฟ่โกโก้,homes.csv:name
+썰매 공방,โรงทำรถเลื่อน,homes.csv:name
+벽난로 산장,บ้านพักเตาผิง,homes.csv:name
+눈꽃 오두막,กระท่อมเกล็ดหิมะ,homes.csv:name
+종탑,หอระฆัง,homes.csv:name
+얼음 호수,ทะเลสาบน้ำแข็ง,homes.csv:name
+오로라 전망대,จุดชมแสงเหนือ,homes.csv:name
+밀,ข้าวสาลี,items.csv:name
+밀가루,แป้งสาลี,items.csv:name
+반죽,แป้งโดว์,items.csv:name
+식빵,ขนมปังแถว,items.csv:name
+크림빵,ขนมปังครีม,items.csv:name
+케이크,เค้ก,items.csv:name
+웨딩 케이크,เค้กแต่งงาน,items.csv:name
+빵 궁전,ปราสาทขนมปัง,items.csv:name
+나뭇가지,กิ่งไม้,items.csv:name
+판자,แผ่นไม้,items.csv:name
+나무 상자,ลังไม้,items.csv:name
+의자,เก้าอี้,items.csv:name
+테이블,โต๊ะ,items.csv:name
+책장,ชั้นหนังสือ,items.csv:name
+옷장,ตู้เสื้อผ้า,items.csv:name
+나무 집,บ้านไม้,items.csv:name
+사과,แอปเปิล,items.csv:name
+사과 주스,น้ำแอปเปิล,items.csv:name
+사과 잼,แยมแอปเปิล,items.csv:name
+사과 파이,พายแอปเปิล,items.csv:name
+과일 타르트,ทาร์ตผลไม้,items.csv:name
+과일 케이크,เค้กผลไม้,items.csv:name
+과일 탑,หอคอยผลไม้,items.csv:name
+과일 마차,รถม้าผลไม้,items.csv:name
+실,ด้าย,items.csv:name
+천 조각,ผ้า,items.csv:name
+리본,ริบบิ้น,items.csv:name
+쿠션,หมอนอิง,items.csv:name
+이불,ผ้าห่ม,items.csv:name
+커튼,ผ้าม่าน,items.csv:name
+텐트,เต็นท์,items.csv:name
+열기구,บอลลูน,items.csv:name
+씨앗,เมล็ดพันธุ์,items.csv:name
+새싹,ต้นอ่อน,items.csv:name
+들꽃,ดอกไม้ป่า,items.csv:name
+꽃다발,ช่อดอกไม้,items.csv:name
+꽃바구니,ตะกร้าดอกไม้,items.csv:name
+화분 정원,สวนไม้กระถาง,items.csv:name
+꽃 아치,ซุ้มดอกไม้,items.csv:name
+온실,เรือนกระจก,items.csv:name
+모래,ทราย,items.csv:name
+유리 구슬,ลูกแก้ว,items.csv:name
+유리병,ขวดแก้ว,items.csv:name
+등잔,ตะเกียงน้ำมัน,items.csv:name
+유리 등불,โคมแก้ว,items.csv:name
+샹들리에,โคมระย้า,items.csv:name
+유리 온실,เรือนกระจกแก้ว,items.csv:name
+등대 렌즈,เลนส์ประภาคาร,items.csv:name
+카카오 열매,ผลโกโก้,items.csv:name
+카카오 콩,เมล็ดโกโก้,items.csv:name
+코코아 가루,ผงโกโก้,items.csv:name
+초콜릿 조각,ช็อกโกแลตชิ้น,items.csv:name
+초콜릿 바,ช็อกโกแลตแท่ง,items.csv:name
+초콜릿 상자,กล่องช็อกโกแลต,items.csv:name
+초콜릿 분수,น้ำพุช็อกโกแลต,items.csv:name
+초콜릿 성,ปราสาทช็อกโกแลต,items.csv:name
+사과 핫초코,โกโก้ร้อนแอปเปิล,items.csv:name
+초코 사과 파이,พายแอปเปิลช็อกโกแลต,items.csv:name
+꽃잎 초코볼,ทรัฟเฟิลกลีบดอกไม้,items.csv:name
+새싹 브라우니,บราวนีต้นอ่อน,items.csv:name
+카카오 선물 주머니,ถุงของขวัญโกโก้,items.csv:name
+리본 코코아 선물,ของขวัญโกโก้ผูกริบบิ้น,items.csv:name
+밀 수확하기,เก็บเกี่ยวข้าวสาลี,missions.csv:name
+판자 만들기,ทำแผ่นไม้,missions.csv:name
+크림빵 도전,ท้าทายขนมปังครีม,missions.csv:name
+사과 따기,เก็บแอปเปิล,missions.csv:name
+천 조각 만들기,ทำผ้า,missions.csv:name
+과일 타르트 도전,ท้าทายทาร์ตผลไม้,missions.csv:name
+씨앗 뿌리기,หว่านเมล็ด,missions.csv:name
+리본 만들기,ทำริบบิ้น,missions.csv:name
+꽃바구니 도전,ท้าทายตะกร้าดอกไม้,missions.csv:name
+꽃차 씨앗 심기,ปลูกเมล็ดชาดอกไม้,missions.csv:name
+사과 잼 만들기,ทำแยมแอปเปิล,missions.csv:name
+모래 거르기,ร่อนทราย,missions.csv:name
+들꽃차 우리기,ชงชาดอกไม้ป่า,missions.csv:name
+유리 등불 도전,ท้าทายโคมแก้ว,missions.csv:name
+받침목 모으기,รวบรวมไม้ค้ำเหมือง,missions.csv:name
+유리병 만들기,ทำขวดแก้ว,missions.csv:name
+소 먹이 밀 모으기,เก็บข้าวสาลีให้วัว,missions.csv:name
+우유빵 반죽하기,นวดแป้งขนมปังนม,missions.csv:name
+카카오 따기,เก็บโกโก้,missions.csv:name
+첫 조합 만들기,ผสมไอเทมครั้งแรก,missions.csv:name
+초콜릿 바 도전,ท้าทายช็อกโกแลตแท่ง,missions.csv:name
+벌들과 카카오 따기,เก็บโกโก้กับผึ้ง,missions.csv:name
+꽃잎 초코볼 만들기,ทำทรัฟเฟิลกลีบดอกไม้,missions.csv:name
+털실 감기,ม้วนไหมพรม,missions.csv:name
+카카오 선물 주머니 만들기,ทำถุงของขวัญโกโก้,missions.csv:name
+이불 도전,ท้าทายผ้าห่ม,missions.csv:name
+{item:이} 모자라. 손님이 줄을 섰거든!,{item!} ไม่พอแล้ว ลูกค้ากำลังต่อคิวอยู่เลย!,npc_lines.csv:request
+덕분에 오늘 장사도 끝!,ขอบคุณนะ วันนี้ขายหมดแล้ว!,npc_lines.csv:thanks
+오븐이 식기 전에 {item} 좀 부탁해.,ขอ{item}หน่อย ก่อนที่เตาอบจะเย็น,npc_lines.csv:request
+따끈할 때 하나 먹어 봐.,ลองชิมตอนยังอุ่น ๆ ดูสิ,npc_lines.csv:thanks
+다른 마을 빵집에 {item:을} 보내 주기로 했어.,สัญญาไว้ว่าจะส่ง{item}ไปให้ร้านเบเกอรีอีกหมู่บ้าน,npc_lines.csv:request
+배달 완료! 고마워.,ส่งเรียบร้อย! ขอบคุณนะ,npc_lines.csv:thanks
+선원들이 {item:을} 찾는군. 좀 구해 주겠나?,ลูกเรือตามหา{item}อยู่ ช่วยหาให้หน่อยได้ไหม?,npc_lines.csv:request
+이걸로 다음 항해도 든든하네.,แบบนี้การเดินเรือครั้งหน้าก็พร้อมแล้ว,npc_lines.csv:thanks
+배에 실을 {item:이} 필요하네.,ต้องการ{item}ไว้ขนขึ้นเรือ,npc_lines.csv:request
+돛을 올려라! 고맙네.,กางใบเรือ! ขอบใจนะ,npc_lines.csv:thanks
+오랜만에 들렀네. {item} 있으면 좀 주게.,ไม่ได้เจอกันนานเลย ขอ{item}หน่อยสิ,npc_lines.csv:request
+역시 믿을 만하군.,ไว้ใจได้จริง ๆ,npc_lines.csv:thanks
+{item:이} 있으면 고칠 게 하나 더 있어.,ถ้ามี{item} จะซ่อมได้อีกชิ้นหนึ่ง,npc_lines.csv:request
+"뚝딱뚝딱, 금방 고쳤어!",ต๊อก ๆ แป๊บเดียวก็ซ่อมเสร็จ!,npc_lines.csv:thanks
+이번엔 {item:이} 필요해. 튼튼한 걸로!,คราวนี้ต้องการ{item} เอาแบบแข็งแรงนะ!,npc_lines.csv:request
+좋은 재료야. 고마워!,วัสดุดีมากเลย ขอบคุณนะ!,npc_lines.csv:thanks
+마을 회의에 {item:을} 내놓고 싶구먼.,อยากนำ{item}ไปให้ที่ประชุมหมู่บ้าน,npc_lines.csv:request
+회의가 훨씬 부드러워졌네.,การประชุมราบรื่นขึ้นมาก,npc_lines.csv:thanks
+천천히… 아주 천천히 {item:이} 필요하다네.,ค่อย ๆ … ค่อย ๆ … ข้าต้องการ{item},npc_lines.csv:request
+고맙네. 서두를 것 없었는데.,ขอบใจนะ ไม่จำเป็นต้องรีบหรอก,npc_lines.csv:thanks
+그물 고치는 동안 먹을 {item:이} 필요해.,ต้องการ{item}ไว้กินตอนซ่อมอวน,npc_lines.csv:request
+오늘은 대어를 낚을 것 같아!,วันนี้มีลางว่าจะจับปลาใหญ่ได้!,npc_lines.csv:thanks
+생선이랑 바꿔 갈게. {item} 있어?,จะเอาปลามาแลก มี{item}ไหม?,npc_lines.csv:request
+거래 성사! 고마워.,ตกลงตามนี้! ขอบคุณนะ,npc_lines.csv:thanks
+꽃밭 일꾼들 새참으로 {item:이} 필요해.,ต้องการ{item}เป็นของว่างให้คนงานแปลงดอกไม้,npc_lines.csv:request
+꽃들도 고맙대!,ดอกไม้ก็ฝากขอบคุณด้วย!,npc_lines.csv:thanks
+꿀을 넣은 {item:을} 만들어 보고 싶어.,อยากลองทำ{item}ใส่น้ำผึ้ง,npc_lines.csv:request
+"윙윙, 정말 달콤해!",หึ่ง ๆ หวานจัง!,npc_lines.csv:thanks
+빵 상자를 나르려면 {item:이} 필요해.,ต้องการ{item}ช่วยขนลังขนมปัง,npc_lines.csv:request
+영차! 다 옮겼어.,ฮึบ! ขนเสร็จหมดแล้ว,npc_lines.csv:thanks
+땅굴 입구를 막을 {item} 좀 줄래?,ขอ{item}ไว้ปิดปากโพรงหน่อยได้ไหม?,npc_lines.csv:request
+이제 비가 와도 끄떡없어.,ตอนนี้ฝนตกก็ไม่หวั่นแล้ว,npc_lines.csv:thanks
+돛단배를 손보려면 {item:이} 필요해.,ต้องการ{item}ไว้ซ่อมเรือใบ,npc_lines.csv:request
+물살 타러 가 볼까!,ไปล่องตามกระแสน้ำกัน!,npc_lines.csv:thanks
+강 건너 친구에게 {item:을} 갖다 주려고.,อยากเอา{item}ไปให้เพื่อนอีกฝั่งแม่น้ำ,npc_lines.csv:request
+"다녀올게, 고마워!",ไปก่อนนะ ขอบใจ!,npc_lines.csv:thanks
+할멈이 {item:을} 좀 구하는데 말이야.,ยายกำลังหา{item}อยู่น่ะจ้ะ,npc_lines.csv:request
+"아이고, 착하기도 하지.",แหม ใจดีจังเลย,npc_lines.csv:thanks
+사과 따는 손님들 줄 {item:이} 필요하단다.,ยายอยากได้{item}ให้คนที่มาเก็บแอปเปิลจ้ะ,npc_lines.csv:request
+다들 좋아하겠구나.,ทุกคนต้องชอบแน่ ๆ,npc_lines.csv:thanks
+이번 옷에는 {item:이} 꼭 있어야 해.,ชุดนี้ขาด{item}ไม่ได้เลย,npc_lines.csv:request
+한 땀 한 땀 잘 기울게!,จะเย็บให้ดีทีละฝีเข็มนะ!,npc_lines.csv:thanks
+주문이 밀렸어. {item} 좀 도와줄래?,ออเดอร์กองเต็มเลย ช่วยหา{item}ให้หน่อยได้ไหม?,npc_lines.csv:request
+덕분에 마감 맞췄어!,ขอบใจนะ ทำทันกำหนดแล้ว!,npc_lines.csv:thanks
+편지와 함께 {item:을} 보내 달래요.,เขาขอให้ส่ง{item}ไปพร้อมจดหมาย,npc_lines.csv:request
+오늘 배달도 끝!,วันนี้ส่งของเสร็จแล้ว!,npc_lines.csv:thanks
+우체국 손님들께 드릴 {item:이} 필요해요.,อยากได้{item}ไว้ให้แขกที่มาไปรษณีย์,npc_lines.csv:request
+소식이 빨리 퍼지겠어요.,ข่าวคงแพร่ออกไปไวขึ้นแล้ว,npc_lines.csv:thanks
+언덕 잔치에 {item:이} 빠지면 안 되지.,งานเลี้ยงบนเนินขาด{item}ไม่ได้เลย,npc_lines.csv:request
+잔치가 한층 풍성해졌네.,งานเลี้ยงคงครึกครื้นขึ้นมาก,npc_lines.csv:thanks
+마을 사람들 몫으로 {item:을} 부탁하네.,ขอ{item}ให้ชาวบ้านด้วยนะ,npc_lines.csv:request
+"고맙네, 다들 기뻐할 걸세.",ขอบใจนะ ทุกคนต้องดีใจแน่,npc_lines.csv:thanks
+우물가 손님들께 {item:을} 대접하려고.,อยากเลี้ยงแขกที่บ่อน้ำด้วย{item},npc_lines.csv:request
+꽥! 정말 고마워.,ก๊าบ! ขอบคุณมากนะ,npc_lines.csv:thanks
+두레박을 고치는 동안 {item:이} 필요해.,ต้องการ{item}ตอนซ่อมถังตักน้ำ,npc_lines.csv:request
+물맛이 더 좋아졌어!,น้ำรสดีขึ้นเลย!,npc_lines.csv:thanks
+수레에 {item:이} 떨어졌어. 손님이 기다려!,ที่รถเข็น{item!}หมดแล้ว ลูกค้ากำลังรอ!,npc_lines.csv:request
+장사 다시 시작이다!,กลับมาขายได้แล้ว!,npc_lines.csv:thanks
+새 메뉴로 {item:을} 팔아 볼까 해.,คิดว่าจะเพิ่ม{item}ลงในเมนูใหม่,npc_lines.csv:request
+대박 날 것 같아!,ต้องขายดีแน่ ๆ!,npc_lines.csv:thanks
+그네 탈 때 먹을 {item} 주라!,ขอ{item}ไว้กินตอนเล่นชิงช้าหน่อย!,npc_lines.csv:request
+"히히, 최고야!",ฮิฮิ สุดยอดเลย!,npc_lines.csv:thanks
+나무 위 집에 {item:을} 가져가고 싶어.,อยากเอา{item}ขึ้นไปที่บ้านต้นไม้,npc_lines.csv:request
+높은 데서 먹으니 더 맛있어!,กินบนที่สูงยิ่งอร่อย!,npc_lines.csv:thanks
+까마귀 친구들이 {item:을} 가져오래.,เพื่อนอีกาบอกให้เอา{item}มาให้,npc_lines.csv:request
+까악! 이제 밭을 안 건드릴 거래.,กา! พวกเขาสัญญาจะไม่แตะต้องทุ่งแล้ว,npc_lines.csv:thanks
+허수아비 옷 고칠 {item:이} 필요해.,ต้องการ{item}ไว้ซ่อมชุดหุ่นไล่กา,npc_lines.csv:request
+허수아비가 다시 늠름해졌어.,หุ่นไล่กากลับมาดูสง่าแล้ว,npc_lines.csv:thanks
+가게에 {item:이} 하나도 없어. 좀 채워 줄래?,ในร้านไม่มี{item!}เหลือเลย ช่วยเติมให้หน่อยได้ไหม?,npc_lines.csv:request
+진열대가 꽉 찼다!,ชั้นวางเต็มแล้ว!,npc_lines.csv:thanks
+씨앗 사러 온 손님한테 {item:을} 덤으로 주고 싶어.,อยากแถม{item}ให้ลูกค้าที่ซื้อเมล็ดพันธุ์,npc_lines.csv:request
+손님이 웃으면서 갔어.,ลูกค้าออกไปพร้อมรอยยิ้ม,npc_lines.csv:thanks
+공방에서 {item:을} 쓰려고요. 부탁해요.,อยากใช้{item}ในเวิร์กช็อป ช่วยหน่อยนะคะ,npc_lines.csv:request
+향기가 좋아요. 고마워요!,กลิ่นหอมจัง ขอบคุณค่ะ!,npc_lines.csv:thanks
+꽃잎 말리는 동안 {item:이} 필요해요.,ต้องการ{item}ระหว่างตากกลีบดอกไม้,npc_lines.csv:request
+덕분에 작업이 빨라졌어요.,งานเสร็จเร็วขึ้นเพราะคุณเลย,npc_lines.csv:thanks
+축제 장식에 {item:이} 모자라!,ของตกแต่งงานเทศกาลขาด{item!}!,npc_lines.csv:request
+무대가 더 화려해졌어!,เวทีดูอลังการขึ้นแล้ว!,npc_lines.csv:thanks
+연습하는 동안 {item:을} 좀 구해 줄래?,ช่วยหา{item}ให้หน่อยระหว่างที่ซ้อมได้ไหม?,npc_lines.csv:request
+"좋아, 오늘 연습은 대성공!",เยี่ยม การซ้อมวันนี้สำเร็จสุด ๆ!,npc_lines.csv:thanks
+시장으로서 {item:을} 부탁하오.,ในฐานะนายกเทศมนตรี ขอ{item}ด้วยนะ,npc_lines.csv:request
+고맙소. 골짜기가 밝아지는구먼.,ขอบคุณ หุบเขาสว่างขึ้นแล้ว,npc_lines.csv:thanks
+회의에 {item:이} 필요하오.,เราต้องการ{item}สำหรับการประชุม,npc_lines.csv:request
+회의가 금방 끝났소.,ประชุมเสร็จแป๊บเดียวเอง,npc_lines.csv:thanks
+산책길에 {item:을} 놓아 두고 싶어.,อยากวาง{item}ตามทางเดิน,npc_lines.csv:request
+길이 훨씬 예뻐졌어.,ทางเดินสวยขึ้นมาก,npc_lines.csv:thanks
+양털 손질에 {item:이} 필요해.,ต้องการ{item}ช่วยจัดการขนแกะให้เสร็จ,npc_lines.csv:request
+몽실몽실해졌다!,ฟูนุ่มจัง!,npc_lines.csv:thanks
+벤치에 앉아서 {item:을} 기다리는 중이란다.,กำลังนั่งบนม้านั่งรอ{item}อยู่นะจ๊ะ,npc_lines.csv:request
+"개굴, 고맙구나.",อ๊บ ขอบใจนะจ๊ะ,npc_lines.csv:thanks
+손주에게 {item:을} 선물하고 싶구나.,อยากให้{item}เป็นของขวัญแก่หลาน,npc_lines.csv:request
+손주가 좋아하겠어.,หลานต้องชอบมากแน่,npc_lines.csv:thanks
+벌들이 {item:을} 좋아해.,พวกผึ้งชอบ{item},npc_lines.csv:request
+"윙윙, 벌들이 신났어!",หึ่ง ๆ พวกผึ้งดีใจใหญ่เลย!,npc_lines.csv:thanks
+꿀 따는 날이라 {item:이} 필요해.,วันนี้เก็บน้ำผึ้ง ต้องการ{item},npc_lines.csv:request
+오늘 꿀은 달콤하겠는걸.,น้ำผึ้งวันนี้คงหวานเป็นพิเศษ,npc_lines.csv:thanks
+언덕에 바람이 세서 {item:이} 필요해.,บนเนินลมแรง เลยต้องการ{item},npc_lines.csv:request
+이제 꽃이 안 날아가겠어.,ตอนนี้ดอกไม้จะไม่ปลิวแล้ว,npc_lines.csv:thanks
+밭에 {item:을} 심어 보려고.,อยากลองปลูก{item}ในทุ่ง,npc_lines.csv:request
+내년엔 언덕이 꽃으로 덮이겠어.,ปีหน้าเนินนี้คงเต็มไปด้วยดอกไม้,npc_lines.csv:thanks
+찻집 손님이 {item:을} 찾아. 하나만 부탁해!,แขกที่ร้านชาตามหา{item}อยู่ ขอแค่ชิ้นเดียว!,npc_lines.csv:request
+손님이 한 잔 더 시켰어!,ลูกค้าสั่งอีกถ้วยแล้ว!,npc_lines.csv:thanks
+오늘의 차에 {item:이} 어울릴 것 같아.,คิดว่า{item}เข้ากับชาวันนี้ดีนะ,npc_lines.csv:request
+역시 내 생각이 맞았어.,คิดไม่ผิดจริง ๆ,npc_lines.csv:thanks
+가마에 넣을 {item:이} 필요해요.,ต้องการ{item}สำหรับเตาเผาค่ะ,npc_lines.csv:request
+불 색이 예쁘게 나왔어요.,เปลวไฟสีสวยจังค่ะ,npc_lines.csv:thanks
+새 그릇에 {item:을} 담아 보고 싶어요.,อยากลองใส่{item}ในถ้วยใบใหม่ค่ะ,npc_lines.csv:request
+그릇이 더 빛나 보여요!,ถ้วยดูเปล่งประกายกว่าเดิม!,npc_lines.csv:thanks
+찻잎 따다가 배고파졌어. {item} 있어?,เก็บใบชาจนหิวแล้ว มี{item}ไหม?,npc_lines.csv:request
+힘이 난다! 한 바구니 더 딸게.,มีแรงแล้ว! จะไปเก็บอีกตะกร้า,npc_lines.csv:thanks
+할머니께 {item:을} 갖다드리고 싶어.,อยากเอา{item}ไปให้คุณยาย,npc_lines.csv:request
+할머니가 머리를 쓰다듬어 주셨어.,คุณยายลูบหัวให้ด้วย,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하네.,ในฐานะผู้ใหญ่บ้าน ขอ{item}ด้วยนะ,npc_lines.csv:request
+고맙네. 안개가 조금 옅어졌구먼.,ขอบใจนะ หมอกบางลงแล้ว,npc_lines.csv:thanks
+손님맞이에 {item:이} 필요하다네.,ต้องการ{item}ไว้ต้อนรับแขก,npc_lines.csv:request
+손님들이 다들 칭찬하더군.,แขกทุกคนต่างชื่นชมกันใหญ่,npc_lines.csv:thanks
+돌계단 오르는 사람들에게 {item:을} 나눠 주고 싶어.,อยากแบ่ง{item}ให้ทุกคนที่ขึ้นบันได,npc_lines.csv:request
+다들 숨 돌리고 올라갔어.,ทุกคนได้พักหายใจก่อนขึ้นต่อ,npc_lines.csv:thanks
+계단 청소 끝! {item} 하나 먹어도 될까?,กวาดบันไดเสร็จแล้ว! ขอ{item}หน่อยได้ไหม?,npc_lines.csv:request
+"폴짝, 기운이 나!",ดึ๋ง! มีแรงแล้ว!,npc_lines.csv:thanks
+물레방아 고치느라 {item:이} 필요해.,ต้องการ{item}ไว้ซ่อมกังหันน้ำ,npc_lines.csv:request
+"철썩철썩, 다시 돌아간다!",ซ่า ๆ กลับมาหมุนแล้ว!,npc_lines.csv:thanks
+물고기 친구들에게 {item:을} 보여 주고 싶어.,อยากเอา{item}ให้เพื่อนปลาดู,npc_lines.csv:request
+친구들이 신기해했어.,เพื่อน ๆ ทึ่งกันใหญ่,npc_lines.csv:thanks
+편지랑 같이 {item:을} 보내 달래.,เขาขอให้ส่ง{item}ไปพร้อมจดหมาย,npc_lines.csv:request
+"짹짹, 배달 완료!",จิ๊บ ส่งเรียบร้อย!,npc_lines.csv:thanks
+구름 위에서 먹을 {item:이} 필요해.,ต้องการ{item}ไว้กินเล่นบนเมฆ,npc_lines.csv:request
+날개에 힘이 솟아!,ปีกมีแรงขึ้นแล้ว!,npc_lines.csv:thanks
+약초 차에 {item:을} 섞어 보려고.,อยากลองผสม{item}กับชาสมุนไพร,npc_lines.csv:request
+향이 아주 좋아졌어.,กลิ่นหอมขึ้นมาก,npc_lines.csv:thanks
+연못가에서 {item:을} 기다리는 중이야.,กำลังรอ{item}อยู่ริมบ่อ,npc_lines.csv:request
+"가시가 쫑긋, 고마워!",หนามตั้งเชียว ขอบคุณนะ!,npc_lines.csv:thanks
+공방 진열장에 {item:이} 비었어.,ในตู้โชว์เวิร์กช็อปยังขาด{item},npc_lines.csv:request
+진열장이 반짝반짝해!,ตู้โชว์แวววาวเลย!,npc_lines.csv:thanks
+새 작품 견본으로 {item:을} 쓰고 싶어.,อยากใช้{item}เป็นแบบสำหรับผลงานถัดไป,npc_lines.csv:request
+좋은 작품이 나오겠어.,ต้องเป็นผลงานสวย ๆ แน่,npc_lines.csv:thanks
+밤새 지키려면 {item:이} 필요하오.,ต้องการ{item}เพื่อเฝ้ายามตลอดคืน,npc_lines.csv:request
+든든하구려.,สบายใจขึ้นแล้ว,npc_lines.csv:thanks
+등대 손질에 {item:을} 써야 하오.,ต้องใช้{item}ในการซ่อมประภาคาร,npc_lines.csv:request
+불빛이 더 밝아졌소.,แสงสว่างกว่าเดิมแล้ว,npc_lines.csv:thanks
+노 젓다 지쳤어. {item} 있어?,พายเรือจนเหนื่อย มี{item}ไหม?,npc_lines.csv:request
+"기운이 솟는다, 어푸!",มีแรงแล้ว ซ่า!,npc_lines.csv:thanks
+배에 {item:을} 싣고 가고 싶어.,อยากเอา{item}ขึ้นเรือไปด้วย,npc_lines.csv:request
+출항 준비 끝!,พร้อมออกเรือแล้ว!,npc_lines.csv:thanks
+항구 손님맞이에 {item:이} 필요해.,ต้องการ{item}ไว้ต้อนรับแขกที่ท่าเรือ,npc_lines.csv:request
+손님들이 좋아하겠어.,แขกต้องชอบแน่,npc_lines.csv:thanks
+배 들어오는 날이라 {item:을} 준비하려고.,วันนี้มีเรือเข้ามา อยากเตรียม{item}ไว้,npc_lines.csv:request
+항구가 북적북적해!,ท่าเรือคึกคักจัง!,npc_lines.csv:thanks
+모래성 꼭대기에 {item:을} 올리고 싶어.,อยากวาง{item}ไว้บนยอดปราสาททราย,npc_lines.csv:request
+제일 멋진 모래성이야!,ปราสาททรายที่เจ๋งที่สุดเลย!,npc_lines.csv:thanks
+엄마한테 {item:을} 보여 주고 싶어.,อยากให้แม่เห็น{item},npc_lines.csv:request
+엄마가 깜짝 놀랐어!,แม่ตกใจใหญ่เลย!,npc_lines.csv:thanks
+노점에 {item:이} 다 팔렸어.,ที่แผงขาย{item!}หมดเกลี้ยง,npc_lines.csv:request
+"끼룩, 다시 장사할 수 있어!",ก๊าบ! กลับมาขายได้แล้ว!,npc_lines.csv:thanks
+손님이 {item:을} 찾더라.,ลูกค้าถามหา{item}อยู่,npc_lines.csv:request
+손님이 단골이 됐어.,ลูกค้ากลายเป็นขาประจำแล้ว,npc_lines.csv:thanks
+소금 창고 정리하는데 {item:이} 필요해.,ต้องการ{item}ไว้จัดโกดังเกลือ,npc_lines.csv:request
+창고가 깔끔해졌어.,โกดังสะอาดเรียบร้อยแล้ว,npc_lines.csv:thanks
+조개 까다가 {item} 생각이 났어.,เก็บหอยอยู่ดี ๆ ก็นึกถึง{item},npc_lines.csv:request
+"냠, 이 맛이야.",ง่ำ รสชาตินี้แหละ,npc_lines.csv:thanks
+노을 그림에 {item:을} 그려 넣고 싶어.,อยากวาด{item}ลงในภาพพระอาทิตย์ตก,npc_lines.csv:request
+그림이 완성됐어!,วาดเสร็จแล้ว!,npc_lines.csv:thanks
+절벽에서 {item:이} 반짝이면 예쁠 거야.,ถ้า{item}ส่องแสงบนหน้าผาคงสวยมาก,npc_lines.csv:request
+노을이랑 딱 어울려.,เข้ากับแสงอาทิตย์ตกพอดีเลย,npc_lines.csv:thanks
+갱도 들어가기 전에 {item:이} 필요해.,ต้องการ{item}ก่อนลงเหมือง,npc_lines.csv:request
+"좋아, 오늘도 무사히 다녀오겠어.",ดีเลย วันนี้คงกลับมาปลอดภัย,npc_lines.csv:thanks
+광부 쉼터에 {item:을} 놓고 싶어.,อยากวาง{item}ไว้ในห้องพักคนงานเหมือง,npc_lines.csv:request
+다들 편히 쉬었대!,ทุกคนได้พักสบาย ๆ แล้ว!,npc_lines.csv:thanks
+다음 작품에 {item:을} 쓰고 싶어요.,อยากใช้{item}ในผลงานถัดไปค่ะ,npc_lines.csv:request
+멋진 작품이 나오겠어요.,คงเป็นผลงานที่สวยงามแน่ค่ะ,npc_lines.csv:thanks
+손님 주문에 {item:이} 모자라요.,ออเดอร์ลูกค้ายังขาด{item}ค่ะ,npc_lines.csv:request
+손님이 감탄했어요!,ลูกค้าประทับใจมากค่ะ!,npc_lines.csv:thanks
+여관 손님 방에 {item:을} 놓아 두려고.,อยากวาง{item}ไว้ในห้องแขกโรงแรม,npc_lines.csv:request
+손님들이 푹 잤대.,แขกนอนหลับสบายกันเลย,npc_lines.csv:thanks
+부엌에 {item:이} 떨어졌어.,ในครัว{item!}หมดแล้ว,npc_lines.csv:request
+오늘 저녁도 문제없어!,มื้อเย็นวันนี้ไม่มีปัญหาแล้ว!,npc_lines.csv:thanks
+고맙네. 광산이 활기차구먼.,ขอบใจนะ เหมืองคึกคักขึ้นแล้ว,npc_lines.csv:thanks
+항구 손님들이 좋아하더군.,แขกที่ท่าเรือชอบมากเลย,npc_lines.csv:thanks
+광차에 {item:을} 싣고 싶어.,อยากเอา{item}ขึ้นรถเหมือง,npc_lines.csv:request
+"칙칙폭폭, 출발!",ฉึกฉัก ๆ ออกเดินทาง!,npc_lines.csv:thanks
+선로 고치는 데 {item:이} 필요해.,ต้องการ{item}ไว้ซ่อมทางรถเหมือง,npc_lines.csv:request
+덜컹거림이 없어졌어.,เสียงกรุ๊งกริ๊งหายไปแล้ว,npc_lines.csv:thanks
+가게 진열대에 {item:이} 비었어.,ตู้โชว์ร้านยังขาด{item},npc_lines.csv:request
+색이 바뀔 만큼 기뻐!,ดีใจจนจะเปลี่ยนสีแล้ว!,npc_lines.csv:thanks
+단골손님이 {item:을} 찾아.,ลูกค้าขาประจำตามหา{item},npc_lines.csv:request
+단골손님이 웃으며 갔어.,ลูกค้าขาประจำกลับไปพร้อมยิ้ม,npc_lines.csv:thanks
+화덕 옆 선반에 {item:이} 필요해.,ต้องการ{item}ไว้บนชั้นข้างเตาตีเหล็ก,npc_lines.csv:request
+대장간이 말끔해졌어!,โรงตีเหล็กสะอาดแล้ว!,npc_lines.csv:thanks
+곡괭이 자루 만들 {item:을} 구하고 있어.,กำลังหา{item}ไว้ทำด้ามพลั่ว,npc_lines.csv:request
+튼튼한 곡괭이가 됐어.,ได้พลั่วที่แข็งแรงแล้ว,npc_lines.csv:thanks
+동굴 지도에 {item:을} 표시하고 싶어.,อยากทำเครื่องหมาย{item}บนแผนที่ถ้ำ,npc_lines.csv:request
+이제 길을 잃지 않겠어.,ทีนี้จะไม่หลงทางแล้ว,npc_lines.csv:thanks
+동굴 깊은 곳에 {item:을} 두고 올래.,อยากเอา{item}ไปทิ้งไว้ลึก ๆ ในถ้ำ,npc_lines.csv:request
+내일은 더 깊이 가 볼 거야!,พรุ่งนี้จะไปให้ลึกกว่านี้!,npc_lines.csv:thanks
+아침 젖 짜기 전에 {item:이} 필요해.,ต้องการ{item}ก่อนรีดนมตอนเช้า,npc_lines.csv:request
+소들이 기분 좋대!,พวกวัวอารมณ์ดีแล้ว!,npc_lines.csv:thanks
+목장 일꾼들한테 {item:을} 돌리고 싶어.,อยากเลี้ยง{item}ให้คนงานฟาร์ม,npc_lines.csv:request
+다들 몸이 녹았대!,ทุกคนบอกว่าอุ่นขึ้นแล้ว!,npc_lines.csv:thanks
+새 치즈에 {item:을} 곁들이고 싶어요.,อยากลองจับคู่{item}กับชีสใหม่ค่ะ,npc_lines.csv:request
+치즈 맛이 깊어졌어요.,รสชีสเข้มข้นขึ้นค่ะ,npc_lines.csv:thanks
+공방 선반에 {item:이} 비었어요.,ชั้นวางในเวิร์กช็อปขาด{item}ค่ะ,npc_lines.csv:request
+선반이 꽉 찼어요!,ชั้นวางเต็มแล้วค่ะ!,npc_lines.csv:thanks
+신메뉴에 {item:을} 올려 볼래.,จะลองใส่{item}ลงในเมนูใหม่,npc_lines.csv:request
+손님들이 줄을 섰어!,ลูกค้ามาต่อคิวแล้ว!,npc_lines.csv:thanks
+가게 창가에 {item:을} 내놓고 싶어.,อยากวาง{item}ไว้ที่หน้าต่างร้าน,npc_lines.csv:request
+지나가던 손님이 들어왔어!,คนเดินผ่านแวะเข้ามาเลย!,npc_lines.csv:thanks
+고맙네. 목장이 따뜻해졌구먼.,ขอบใจนะ ฟาร์มอบอุ่นขึ้นแล้ว,npc_lines.csv:thanks
+축제 손님맞이에 {item:이} 필요하다네.,ต้องการ{item}ไว้ต้อนรับแขกงานเทศกาล,npc_lines.csv:request
+손님들이 칭찬하더군.,แขกต่างชื่นชมกันใหญ่,npc_lines.csv:thanks
+눈 치우다 지쳤어. {item} 있어?,ขุดหิมะจนเหนื่อยแล้ว มี{item}ไหม?,npc_lines.csv:request
+힘이 불끈 났어!,มีแรงเต็มเปี่ยมแล้ว!,npc_lines.csv:thanks
+눈길 걷는 손님들한테 {item:을} 주고 싶어.,อยากให้{item}แก่คนที่เดินทางบนถนนหิมะ,npc_lines.csv:request
+가판에 {item:이} 다 팔렸어.,แผงขาย{item!}หมดแล้ว,npc_lines.csv:request
+또 금방 팔리겠어!,คงขายหมดอีกเร็ว ๆ นี้!,npc_lines.csv:thanks
+울타리 문에 {item:을} 달아 둘 거야.,จะติด{item}ไว้ที่ประตูรั้ว,npc_lines.csv:request
+밤길도 환해졌어.,ทางเดินยามค่ำคืนสว่างแล้ว,npc_lines.csv:thanks
+창고 선반에 {item:이} 비었어.,ชั้นโรงเก็บของขาด{item},npc_lines.csv:request
+이제 쓸 만해졌어!,เหมือนใหม่แล้ว!,npc_lines.csv:thanks
+목초지 친구들한테 {item:을} 주고 싶어.,อยากให้{item}แก่เพื่อน ๆ ในทุ่งหญ้า,npc_lines.csv:request
+다들 좋아해!,ทุกคนชอบมาก!,npc_lines.csv:thanks
+눈 속 풀밭에 {item:을} 두고 올래.,อยากวาง{item}ไว้ในทุ่งหิมะ,npc_lines.csv:request
+봄이 빨리 오겠어!,ฤดูใบไม้ผลิคงมาเร็ว ๆ นี้!,npc_lines.csv:thanks
+카카오 따러 가기 전에 {item:이} 필요해.,ต้องการ{item}ก่อนไปเก็บโกโก้,npc_lines.csv:request
+오늘도 열매가 주렁주렁!,วันนี้ผลโกโก้เต็มต้นอีกแล้ว!,npc_lines.csv:thanks
+농장 친구들한테 {item:을} 돌리고 싶어.,อยากเลี้ยง{item}ให้เพื่อน ๆ ในฟาร์ม,npc_lines.csv:request
+다들 신났어!,ทุกคนตื่นเต้นใหญ่!,npc_lines.csv:thanks
+새 초콜릿에 {item:을} 넣어 보고 싶어요.,อยากลองใส่{item}ในช็อกโกแลตใหม่ค่ะ,npc_lines.csv:request
+맛이 한층 깊어졌어요.,รสชาติเข้มข้นขึ้นค่ะ,npc_lines.csv:thanks
+공방 진열대에 {item:이} 비었어요.,ตู้โชว์เวิร์กช็อปขาด{item!}ค่ะ,npc_lines.csv:request
+진열대가 반짝반짝해요!,ตู้โชว์แวววาวแล้วค่ะ!,npc_lines.csv:thanks
+카페 신메뉴에 {item:을} 쓰고 싶어.,อยากใช้{item}ในเมนูใหม่ของคาเฟ่,npc_lines.csv:request
+창가 자리에 {item:을} 놓아 두려고.,อยากวาง{item}ไว้ที่นั่งริมหน้าต่าง,npc_lines.csv:request
+분위기가 딱 좋아!,บรรยากาศกำลังดีเลย!,npc_lines.csv:thanks
+고맙네. 숲이 달콤해졌구먼.,ขอบใจนะ ป่าหอมหวานขึ้นแล้ว,npc_lines.csv:thanks
+오솔길 표지판에 {item:을} 달고 싶어.,อยากติด{item}บนป้ายทางเดิน,npc_lines.csv:request
+도토리 모으다 배고파. {item} 있어?,เก็บลูกโอ๊กจนหิว มี{item}ไหม?,npc_lines.csv:request
+든든해!,อิ่มมีแรงแล้ว!,npc_lines.csv:thanks
+콩 볶다 목이 말라. {item} 있어?,คั่วเมล็ดโกโก้จนกระหาย มี{item}ไหม?,npc_lines.csv:request
+살 것 같아!,อา ดีขึ้นแล้ว!,npc_lines.csv:thanks
+볶은 콩 옆에 {item:을} 두면 좋을 것 같아.,คิดว่าวาง{item}ข้างเมล็ดคั่วคงดี,npc_lines.csv:request
+향이 더 좋아졌어.,กลิ่นหอมขึ้น,npc_lines.csv:thanks
+나무 위 집에 {item:을} 올려 두고 싶어.,อยากเอา{item}ไปไว้ที่บ้านต้นไม้,npc_lines.csv:request
+이웃들한테 {item:을} 나눠 주고 싶어.,อยากแบ่ง{item}ให้เพื่อนบ้าน,npc_lines.csv:request
+다들 고마워했어!,ทุกคนขอบคุณกันใหญ่!,npc_lines.csv:thanks
+벌통 돌보기 전에 {item:이} 필요해.,ต้องการ{item}ก่อนดูแลรังผึ้ง,npc_lines.csv:request
+오늘도 벌들이 부지런해!,วันนี้พวกผึ้งก็ขยันอีกแล้ว!,npc_lines.csv:thanks
+양봉 친구들한테 {item:을} 돌리고 싶어.,อยากเลี้ยง{item}ให้เพื่อนคนเลี้ยงผึ้ง,npc_lines.csv:request
+다들 좋아했어!,ทุกคนชอบมาก!,npc_lines.csv:thanks
+새 과자에 {item:을} 넣어 보고 싶어요.,อยากลองใส่{item}ในคุกกี้ใหม่ค่ะ,npc_lines.csv:request
+바삭달콤해졌어요.,กรอบหวานขึ้นค่ะ,npc_lines.csv:thanks
+과자 진열대에 {item:이} 비었어요.,ตู้โชว์คุกกี้ขาด{item}ค่ะ,npc_lines.csv:request
+진열대가 꽉 찼어요!,ตู้โชว์เต็มแล้วค่ะ!,npc_lines.csv:thanks
+찻집 신메뉴에 {item:을} 쓰고 싶어.,อยากใช้{item}ในเมนูใหม่ของร้านชา,npc_lines.csv:request
+손님들이 한 잔 더 시켰어!,ลูกค้าสั่งอีกถ้วยแล้ว!,npc_lines.csv:thanks
+향기가 은은해!,กลิ่นหอมอ่อน ๆ จัง!,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하마.,ในฐานะผู้ใหญ่บ้าน ข้าขอ{item}ได้ไหมจ๊ะ?,npc_lines.csv:request
+고맙구나. 마을이 더 달콤해졌어.,ขอบใจนะ หมู่บ้านหอมหวานขึ้นแล้ว,npc_lines.csv:thanks
+꽃 축제 손님맞이에 {item:이} 필요하단다.,ต้องการ{item}ไว้ต้อนรับแขกงานเทศกาลดอกไม้จ้ะ,npc_lines.csv:request
+손님들이 칭찬하더구나.,แขกต่างชื่นชมกันใหญ่เลย,npc_lines.csv:thanks
+다리 난간에 {item:을} 걸고 싶어.,อยากแขวน{item}ที่ราวสะพาน,npc_lines.csv:request
+다리가 화사해졌어!,สะพานดูสดใสแล้ว!,npc_lines.csv:thanks
+다리 건너는 친구들한테 {item:을} 주고 싶어.,อยากให้{item}แก่เพื่อนที่ข้ามสะพาน,npc_lines.csv:request
+벌집 손질하다 지쳤어. {item} 있어?,ดูแลรังผึ้งจนเหนื่อย มี{item}ไหม?,npc_lines.csv:request
+힘이 난다!,มีแรงแล้ว!,npc_lines.csv:thanks
+양봉장 선반에 {item:을} 두면 좋겠어.,คิดว่าวาง{item}บนชั้นฟาร์มผึ้งคงสวยดี,npc_lines.csv:request
+선반이 반짝반짝해.,ชั้นวางแวววาวแล้ว,npc_lines.csv:thanks
+오두막 창가에 {item:을} 두고 싶어.,อยากวาง{item}ริมหน้าต่างกระท่อม,npc_lines.csv:request
+오두막이 아늑해졌어!,กระท่อมอบอุ่นขึ้นแล้ว!,npc_lines.csv:thanks
+눈 치우기 전에 {item:이} 필요해.,ต้องการ{item}ก่อนเก็บกวาดหิมะ,npc_lines.csv:request
+눈 마당이 반짝반짝해!,ลานหิมะแวววาวเชียว!,npc_lines.csv:thanks
+눈싸움 친구들한테 {item:을} 돌리고 싶어.,อยากเลี้ยง{item}ให้เพื่อน ๆ ที่เล่นปาหิมะ,npc_lines.csv:request
+새 코코아에 {item:을} 넣어 보고 싶어요.,อยากลองใส่{item}ในโกโก้ใหม่ค่ะ,npc_lines.csv:request
+따끈달콤해졌어요.,อุ่นและหวานกำลังดีค่ะ,npc_lines.csv:thanks
+카페 진열대에 {item:이} 비었어요.,ตู้โชว์คาเฟ่ขาด{item}ค่ะ,npc_lines.csv:request
+벽난로 옆에 {item:을} 두고 싶어.,อยากวาง{item}ข้างเตาผิง,npc_lines.csv:request
+산장이 더 아늑해졌어!,บ้านพักอบอุ่นขึ้นอีก!,npc_lines.csv:thanks
+산장 손님들 몫으로 {item:이} 필요해.,ต้องการ{item}ให้แขกบ้านพัก,npc_lines.csv:request
+손님들이 몸을 녹였어.,แขกอุ่นขึ้นแล้ว,npc_lines.csv:thanks
+고맙구나. 마을이 더 반짝이는구나.,ขอบใจนะ หมู่บ้านเปล่งประกายมากขึ้น,npc_lines.csv:thanks
+눈꽃 축제 손님맞이에 {item:이} 필요하단다.,ต้องการ{item}ไว้ต้อนรับแขกงานเทศกาลหิมะจ้ะ,npc_lines.csv:request
+얼음 다리가 미끄러워. {item:을} 깔아 두고 싶어.,สะพานน้ำแข็งลื่นมาก อยากปู{item}ไว้,npc_lines.csv:request
+이제 안 미끄러워!,ตอนนี้ไม่ลื่นแล้ว!,npc_lines.csv:thanks
+썰매 자리에 {item:을} 깔고 싶어.,อยากปู{item}ไว้บนที่นั่งรถเลื่อน,npc_lines.csv:request
+엉덩이가 따뜻해!,ก้นอุ่นแล้ว!,npc_lines.csv:thanks
+공방 선반에 {item:을} 두면 좋겠어.,คิดว่าวาง{item}ไว้บนชั้นเวิร์กช็อปคงดี,npc_lines.csv:request
+보리,บาร์เลย์,npcs.csv:name
+갈매 선장,กัปตันกัลล์,npcs.csv:name
+톱니,เฟือง,npcs.csv:name
+느림보 이장,ผู้ใหญ่บ้านสายช้า,npcs.csv:name
+사과 할멈,คุณยายแอปเปิล,npcs.csv:name
+바늘,เข็ม,npcs.csv:name
+쪽지,เพนนีไปรษณีย์,npcs.csv:name
+언덕 촌장,ผู้ใหญ่บ้านเนินเขา,npcs.csv:name
+나비,ฟลัตเตอร์,npcs.csv:name
+소금이,ซอลตี,npcs.csv:name
+꽃분이,บลอสซัม,npcs.csv:name
+뚝딱,ทิงเกอร์,npcs.csv:name
+파도,เวฟ,npcs.csv:name
+졸졸,บรูค,npcs.csv:name
+달콩,ฮันนีบีน,npcs.csv:name
+대롱,รีด,npcs.csv:name
+허수,สครัฟ,npcs.csv:name
+씨앗이,ซีดี,npcs.csv:name
+꽃잎,เพทัล,npcs.csv:name
+나팔,บิวเกิล,npcs.csv:name
+들국 시장,นายกเทศมนตรีแอสเตอร์,npcs.csv:name
+몽실,ฟลัฟฟี,npcs.csv:name
+콩콩,บีนี,npcs.csv:name
+꿀단지,ฮันนีพอต,npcs.csv:name
+바람,บรีซ,npcs.csv:name
+다향,ทีเซิล,npcs.csv:name
+차돌,เพบเบิล,npcs.csv:name
+방울,จิงเกิล,npcs.csv:name
+안개 촌장,ผู้ใหญ่บ้านหมอก,npcs.csv:name
+솔솔,ไพนี,npcs.csv:name
+찰랑,สแปลช,npcs.csv:name
+콕콕,เพก,npcs.csv:name
+단비,ดริซเซิล,npcs.csv:name
+반짝,สปาร์กเกิล,npcs.csv:name
+등대지기,คนเฝ้าประภาคาร,npcs.csv:name
+항구장,นายท่า,npcs.csv:name
+몽돌,คอบเบิล,npcs.csv:name
+갈매,กัลลี,npcs.csv:name
+소금,ซอลต์,npcs.csv:name
+노을,ซันเซต,npcs.csv:name
+곡괭이,พิกแอ็กซ์,npcs.csv:name
+반지,ริงเล็ต,npcs.csv:name
+광산 촌장,ผู้ใหญ่บ้านเหมือง,npcs.csv:name
+자갈,แกรเวล,npcs.csv:name
+수정,คริสตัล,npcs.csv:name
+굴뚝,ชิมนีย์,npcs.csv:name
+별빛,สตาร์ไลต์,npcs.csv:name
+치즈,เชดดาร์,npcs.csv:name
+눈꽃,สโนว์เฟลก,npcs.csv:name
+목장 촌장,ผู้ใหญ่บ้านฟาร์ม,npcs.csv:name
+털실,วูลลี,npcs.csv:name
+크림,ครีม,npcs.csv:name
+말뚝,สเตกส์,npcs.csv:name
+솜털,ฟัซซี,npcs.csv:name
+카카오,คาเคา,npcs.csv:name
+쇼콜라,ช็อกโกลา,npcs.csv:name
+마시멜로,มาร์ชเมลโลว์,npcs.csv:name
+숲 촌장,ผู้ใหญ่บ้านป่า,npcs.csv:name
+도토리,เอคอร์น,npcs.csv:name
+살구,แอปริคอต,npcs.csv:name
+볶음,โรสตี,npcs.csv:name
+방울꽃,เบลล์ฟลาวเวอร์,npcs.csv:name
+윙윙,บัซซี,npcs.csv:name
+버터컵,บัตเตอร์คัป,npcs.csv:name
+라벤더,ลาเวนเดอร์,npcs.csv:name
+여왕님,ราชินี,npcs.csv:name
+민들레,แดนดิไลออน,npcs.csv:name
+호박꽃,ดอกฟักทอง,npcs.csv:name
+밀랍,บีส์แวกซ์,npcs.csv:name
+클로버,โคลเวอร์,npcs.csv:name
+눈꽃이,สโนว์ดรอป,npcs.csv:name
+코코,โคโค,npcs.csv:name
+장작,ล็อกส์,npcs.csv:name
+오로라,ออโรรา,npcs.csv:name
+고드름,ไอซิเคิล,npcs.csv:name
+군밤,เชสต์นัต,npcs.csv:name
+썰매,สเลจ,npcs.csv:name
+목도리,สการ์ฟ,npcs.csv:name
+밀가루가 하나도 없어. 조금만 만들어 줄 수 있니?,แป้งสาลีหมดเกลี้ยงแล้ว ช่วยทำให้หน่อยได้ไหม?,order_dialogues.csv:request
+고마워! 다시 오븐에 불을 붙일 수 있겠어.,ขอบคุณนะ! จุดเตาอบได้อีกครั้งแล้ว,order_dialogues.csv:thanks
+반죽이 있으면 아침 빵을 구울 수 있을 텐데…,ถ้ามีแป้งโดว์ก็จะอบขนมปังมื้อเช้าได้…,order_dialogues.csv:request
+빵 냄새가 나니까 다들 나오기 시작했어!,กลิ่นขนมปังหอมจนทุกคนเริ่มออกมาแล้ว!,order_dialogues.csv:thanks
+선원들이 굶고 있어. 식빵 한 덩이면 돼.,ลูกเรือหิวโซเลย ขอขนมปังแถวสักก้อนก็พอ,order_dialogues.csv:request
+배를 고칠 힘이 나는군. 목수한테 공구 상자도 빌려 두지.,มีแรงซ่อมเรือแล้ว เดี๋ยวจะยืมกล่องเครื่องมือจากช่างไม้ให้,order_dialogues.csv:thanks
+"판자랑 반죽? 반죽은 새참이야, 헤헤.",แผ่นไม้กับแป้งโดว์เหรอ? แป้งโดว์เป็นของว่างฉันเอง ฮี่ฮี่,order_dialogues.csv:request
+부서진 부두를 다시 이을 수 있어!,ตอนนี้ซ่อมท่าเรือที่พังได้แล้ว!,order_dialogues.csv:thanks
+바람에 과수원이 엉망이야. 기운 내게 빵 반죽 좀 나눠 주련?,ลมพัดสวนผลไม้จนเละเลย แบ่งแป้งโดว์ให้พวกเรามีกำลังใจหน่อยได้ไหมจ๊ะ?,order_dialogues.csv:request
+"아이고, 살 것 같다. 사과 할멈 집부터 고쳐 주면 사과를 따 줄게.",อา ดีขึ้นแล้วจ้ะ ถ้าซ่อมบ้านคุณยายแอปเปิลก่อน ยายจะเก็บแอปเปิลให้,order_dialogues.csv:thanks
+쓰러진 사과 상자를 고칠 판자가 필요해.,ต้องการแผ่นไม้ซ่อมลังแอปเปิลที่ล้ม,order_dialogues.csv:request
+실타래 집 바늘이가 너를 찾더라.,เข็มจากบ้านไหมพรมกำลังตามหาเธออยู่,order_dialogues.csv:thanks
+천 조각이랑 잼이 필요해. 잼은 내 간식이야.,ต้องการผ้ากับแยม แยมเป็นของว่างของฉันนะ,order_dialogues.csv:request
+찢어진 천막을 기울 수 있겠어!,ตอนนี้เย็บเต็นท์ที่ขาดได้แล้ว!,order_dialogues.csv:thanks
+쿠션이랑 사과 파이로 잔치를 열고 싶네.,อยากจัดงานเลี้ยงด้วยหมอนอิงกับพายแอปเปิล,order_dialogues.csv:request
+과수원이 살아났어! …그런데 강 건너 소식이 끊겼다네.,สวนผลไม้กลับมามีชีวิตแล้ว! …แต่ไม่มีข่าวจากอีกฝั่งแม่น้ำเลย,order_dialogues.csv:thanks
+씨앗 가게 간판이 떨어졌어. 리본으로 묶어 두면 좋겠는데…,ป้ายร้านเมล็ดพันธุ์ตกลงมา ถ้าผูกด้วยริบบิ้นคงดี…,order_dialogues.csv:request
+예쁘게 매달렸다! 이제 손님이 찾아오겠지?,แขวนได้สวยเลย! ตอนนี้ลูกค้าน่าจะมานะ?,order_dialogues.csv:thanks
+씨앗이 싹을 안 틔워. 새싹 두 개만 보여 주면 다들 믿을 거야.,เมล็ดไม่ยอมงอก แค่ให้ทุกคนเห็นต้นอ่อนสองต้นก็จะเชื่ออีกครั้ง,order_dialogues.csv:request
+"봐, 골짜기에도 아직 꽃이 필 수 있어!",ดูสิ หุบเขายังมีดอกไม้บานได้!,order_dialogues.csv:thanks
+꽃잎 공방을 다시 열 거예요. 들꽃이랑 리본이 필요해요.,จะเปิดเวิร์กช็อปกลีบดอกไม้อีกครั้งค่ะ ต้องการดอกไม้ป่ากับริบบิ้น,order_dialogues.csv:request
+공방에 향기가 돌아왔어요. 축제도 열 수 있겠어요!,เวิร์กช็อปกลับมาหอมแล้วค่ะ จัดงานเทศกาลได้ด้วย!,order_dialogues.csv:thanks
+축제 날 시장 집 앞에 꽃바구니를 걸고 싶소. 쿠션도 하나.,อยากแขวนตะกร้าดอกไม้หน้าบ้านนายกเทศมนตรีในวันเทศกาล ขอหมอนอิงด้วยนะ,order_dialogues.csv:request
+골짜기가 다시 꽃으로 가득하구먼. 고맙소!,หุบเขาเต็มไปด้วยดอกไม้อีกครั้ง ขอบคุณมาก!,order_dialogues.csv:thanks
+"찻집을 다시 열고 싶은데, 차에 곁들일 사과 주스부터 있어야 해.",อยากเปิดร้านชาอีกครั้ง แต่ต้องมีน้ำแอปเปิลไว้เสิร์ฟคู่ชาก่อน,order_dialogues.csv:request
+상큼해! 찻잎이 없으면 꽃잎으로 차를 우려 볼까?,สดชื่นจัง! ถ้าไม่มีใบชา ลองชงจากกลีบดอกไม้ไหม?,order_dialogues.csv:thanks
+안개 때문에 찻잎이 다 시들었대. 대신 들꽃 두 송이로 꽃차를 우려 볼래?,หมอกทำให้ใบชาเหี่ยวหมด ลองใช้ดอกไม้ป่าสองดอกชงชาดอกไม้แทนไหม?,order_dialogues.csv:request
+이 향이야! 꽃차 냄새에 마을 사람들이 모여들 거야.,กลิ่นนี้แหละ! กลิ่นชาดอกไม้จะทำให้ชาวบ้านมารวมตัวกัน,order_dialogues.csv:thanks
+가마를 다시 데웠어요. 꽃다발 무늬 첫 그릇에 사과 잼을 담아 보고 싶어요.,เตาเผาอุ่นแล้วค่ะ อยากใส่แยมแอปเปิลในถ้วยลายช่อดอกไม้ใบแรก,order_dialogues.csv:request
+그릇에 꽃이 피었어요. 찻집에 놓으면 딱이겠어요!,ดอกไม้บานบนถ้วยค่ะ เหมาะกับร้านชามากเลย!,order_dialogues.csv:thanks
+안개가 걷히는 날 다과회를 열 거라네. 찻집 마당을 꾸밀 화분 정원을 부탁하네.,จะจัดงานเลี้ยงน้ำชาในวันที่หมอกจาง ขอสวนไม้กระถางตกแต่งลานร้านชาหน่อยนะ,order_dialogues.csv:request
+안개가 걷혔어. 마당 가득 꽃차 향기로구먼!,หมอกจางแล้ว ลานเต็มไปด้วยกลิ่นชาดอกไม้!,order_dialogues.csv:thanks
+유리 공방 불을 지피는 동안 몸 좀 녹이게 새싹차 한 잔만 줄래?,กำลังจุดเตาเวิร์กช็อปแก้ว ขอชาต้นอ่อนอุ่น ๆ สักถ้วยได้ไหม?,order_dialogues.csv:request
+따뜻하다! 이제 모래를 녹여 볼까.,อุ่นจัง! มาละลายทรายกันเถอะ,order_dialogues.csv:thanks
+모래로 유리 구슬을 만들어 볼래? 두 개만 있으면 감을 잡을 수 있어.,ลองทำลูกแก้วจากทรายไหม? สองลูกก็พอให้ชำนาญ,order_dialogues.csv:request
+반짝반짝! 공방이 살아났어.,แวววาวจัง! เวิร์กช็อปกลับมามีชีวิตแล้ว,order_dialogues.csv:thanks
+등대 창이 깨졌소. 유리병 하나랑 창가에 둘 새싹 하나면 밤새 지킬 수 있겠소.,หน้าต่างประภาคารแตก ขอขวดแก้วหนึ่งขวดกับต้นอ่อนวางริมหน้าต่าง คืนนี้จะได้เฝ้ายาม,order_dialogues.csv:request
+고맙소. 오늘 밤엔 바다가 덜 무섭겠구려.,ขอบใจนะ คืนนี้ทะเลคงไม่น่ากลัวเท่าเดิม,order_dialogues.csv:thanks
+"등대에 다시 불을 켜면 섬 밖의 배들이 돌아올 거야. 유리 등불, 새싹 화분, 유리 구슬을 부탁해!",เมื่อประภาคารสว่าง เรือจากนอกเกาะจะกลับมา ขอไอเทมโคมแก้ว ต้นอ่อน และลูกแก้วหน่อย!,order_dialogues.csv:request
+"등대가 켜졌어! 돛이 보여. …어, 창틀에 할머니 편지가 끼워져 있네?",ประภาคารสว่างแล้ว! เห็นใบเรือด้วย …เอ๊ะ จดหมายคุณยายเสียบอยู่ที่กรอบหน้าต่างเหรอ?,order_dialogues.csv:thanks
+배가 다시 들어오니 광산도 열어야지. 갱도 등에 끼울 유리 구슬부터 하나 부탁해.,เรือกลับมาแล้ว เหมืองก็ต้องเปิดด้วย ขอลูกแก้วสำหรับโคมไฟในอุโมงค์ก่อน,order_dialogues.csv:request
+"좋아, 이걸로 갱도 입구를 밝힐 수 있겠어.",ดีเลย จะส่องสว่างปากเหมืองได้,order_dialogues.csv:thanks
+갱도 받침목이 다 썩었어. 새 판자 두 장만 있으면 안으로 들어갈 수 있어.,ไม้ค้ำเหมืองผุหมดแล้ว ขอแผ่นไม้ใหม่สองแผ่นก็เข้าไปได้,order_dialogues.csv:request
+튼튼하다! 광산이 아직 살아 있었어.,แข็งแรงดี! เหมืองยังมีชีวิตอยู่จริง ๆ,order_dialogues.csv:thanks
+공방 문을 다시 열 거예요. 작업대에 올려 둘 등잔 하나면 돼요.,จะเปิดเวิร์กช็อปอีกครั้งค่ะ ขอแค่ตะเกียงน้ำมันวางบนโต๊ะทำงาน,order_dialogues.csv:request
+불빛이 환해요. 손님들이 줄을 서겠어요!,แสงสว่างดีจังค่ะ ลูกค้าต้องต่อคิวแน่!,order_dialogues.csv:thanks
+항구에 온 배들에 섬의 광산을 보여 줄 걸세. 갱도 맨 안쪽에 걸 유리 등불을 부탁하네.,จะให้เรือที่มาถึงท่าได้เห็นเหมืองของเกาะ ขอไอเทมโคมแก้วแขวนลึกในอุโมงค์,order_dialogues.csv:request
+수정 벽이 등불에 반짝이는구먼. 섬 소문이 바다 건너까지 퍼지겠어!,ผนังคริสตัลเปล่งประกายใต้แสงโคม เรื่องของเกาะเราคงไปถึงอีกฝั่งทะเล!,order_dialogues.csv:thanks
+광산 소식 듣고 왔어? 갓 짠 우유를 담을 유리병 하나만 부탁해.,ได้ยินข่าวเหมืองแล้วเหรอ? ขอขวดแก้วใส่นมสดนี้หน่อย,order_dialogues.csv:request
+반짝반짝! 이제 우유를 담을 수 있겠어.,แวววาวจัง! ตอนนี้กรอกนมใส่ขวดได้แล้ว,order_dialogues.csv:thanks
+눈 때문에 일꾼들이 아침을 굶었어! 우유빵 구울 반죽 두 덩이만 있으면 돼.,หิมะทำให้คนงานฟาร์มอดมื้อเช้า! ขอแป้งโดว์สองก้อนทำขนมปังนมก็พอ,order_dialogues.csv:request
+폭신폭신! 다들 힘내서 일하러 갔어.,นุ่มฟูจัง! ทุกคนมีแรงออกไปทำงานแล้ว,order_dialogues.csv:thanks
+치즈 공방 진열대를 새로 꾸밀 거예요. 치즈에 곁들일 크림빵이랑 유리병 하나면 돼요.,กำลังตกแต่งตู้โชว์โรงทำชีสค่ะ ขอขนมปังครีมกับขวดแก้วไว้คู่กับชีส,order_dialogues.csv:request
+치즈랑 크림빵이 찰떡이에요. 손님들이 좋아하겠어요!,ชีสกับขนมปังครีมเข้ากันพอดีค่ะ ลูกค้าต้องชอบ!,order_dialogues.csv:thanks
+눈꽃 축제에 손님이 온다네. 목장 우유로 만든 케이크를 부탁하네.,แขกจะมางานเทศกาลหิมะ ขอเค้กที่ทำจากนมของฟาร์มหน่อย,order_dialogues.csv:request
+눈처럼 하얀 케이크구먼. 축제 준비 끝일세!,เค้กขาวเหมือนหิมะ เตรียมงานเทศกาลเสร็จแล้ว!,order_dialogues.csv:thanks
+목장에서 오는 길이지? 숲 아이들이 목이 마르대. 사과 주스 하나만 부탁해.,มาจากฟาร์มเหรอ? เด็ก ๆ ในป่ากระหายน้ำ ขอน้ำแอปเปิลสักแก้ว,order_dialogues.csv:request
+꿀꺽꿀꺽! 아이들이 좋아하겠어.,อึก ๆ! เด็ก ๆ ต้องชอบแน่,order_dialogues.csv:thanks
+카카오 나무에 열매가 열렸어! 카카오 콩 두 개만 모아 보면 올해 맛을 알 수 있어.,ต้นโกโก้ออกผลแล้ว! ลองเก็บเมล็ดโกโก้สองเม็ดก็รู้รสผลผลิตปีนี้,order_dialogues.csv:request
+향긋해! 올해 카카오는 최고야.,หอมจัง! โกโก้ปีนี้ดีที่สุดเลย,order_dialogues.csv:thanks
+사과 주스에 카카오 콩을 겹치면 사과 핫초코가 된대요! 사과 핫초코 하나랑 카카오 콩 하나 부탁해요.,ได้ยินว่ารวมน้ำแอปเปิลกับเมล็ดโกโก้จะได้โกโก้ร้อนแอปเปิล! ขอหนึ่งแก้วกับเมล็ดโกโก้อีกหน่อยค่ะ,order_dialogues.csv:request
+새콤달콤 따끈! 이게 바로 숲의 겨울 맛이에요.,เปรี้ยวหวานอุ่น ๆ! นี่แหละรสฤดูหนาวในป่า,order_dialogues.csv:thanks
+숲 축제에 초콜릿 상자와 초코 사과 파이를 내놓고 싶다네. 사과 잼에 코코아 가루를 겹쳐 파이를 만들어 주게.,อยากจัดกล่องช็อกโกแลตกับพายแอปเปิลช็อกโกแลตในงานเทศกาลป่า รวมแยมแอปเปิลกับผงโกโก้ทำพายให้หน่อย,order_dialogues.csv:request
+달콤한 냄새가 숲 끝까지 퍼지는구먼. 다음 마을 길도 열어 두겠네!,กลิ่นหวานไปถึงชายป่าแล้ว จะเปิดทางไปหมู่บ้านถัดไปให้นะ!,order_dialogues.csv:thanks
+달콤 숲에서 카카오가 왔다며? 벌들이 궁금해해. 코코아 가루 하나만 보여 줄래?,ได้ยินว่าโกโก้มาจากหมู่บ้านป่าหวาน พวกผึ้งอยากรู้ ขอดูผงโกโก้หน่อยได้ไหม?,order_dialogues.csv:request
+벌들이 신나서 윙윙거려!,ผึ้งดีใจจนบินหึ่ง ๆ!,order_dialogues.csv:thanks
+꽃이 활짝 피어서 벌들이 잔치를 연대! 초콜릿 조각이랑 들꽃 하나로 벌통 문을 꾸며 줘.,ดอกไม้บานเต็มที่ พวกผึ้งจะจัดงานเลี้ยง! ช่วยตกแต่งประตูรังด้วยช็อกโกแลตชิ้นกับดอกไม้ป่า,order_dialogues.csv:request
+벌들이 신나서 윙윙거려! 올해 꿀은 최고일 거야.,ผึ้งดีใจจนบินหึ่ง ๆ! น้ำผึ้งปีนี้ต้องดีที่สุดแน่,order_dialogues.csv:thanks
+들꽃에 카카오 콩을 겹치면 꽃잎 초코볼이 된대요! 하나랑 코코아 가루 하나 더 부탁해요.,ได้ยินว่ารวมดอกไม้ป่ากับเมล็ดโกโก้จะได้ทรัฟเฟิลกลีบดอกไม้! ขอหนึ่งชิ้นกับผงโกโก้อีกหน่อยค่ะ,order_dialogues.csv:request
+한 입에 쏙! 아이들 간식으로 딱이에요.,หมดในคำเดียว! เหมาะเป็นขนมเด็ก ๆ มากค่ะ,order_dialogues.csv:thanks
+꽃 축제에 초콜릿 상자와 새싹 브라우니를 올리고 싶구나. 새싹에 코코아 가루를 겹쳐 구워 주렴.,ขอวางกล่องช็อกโกแลตกับบราวนีต้นอ่อนในงานเทศกาลดอกไม้นะจ๊ะ รวมต้นอ่อนกับผงโกโก้แล้วอบให้ที,order_dialogues.csv:request
+온 마을에 달콤한 향이 가득하구나. 다음 마을 길도 열어 두마!,ทั้งหมู่บ้านหอมหวานเลย จะเปิดทางไปหมู่บ้านถัดไปให้จ้ะ!,order_dialogues.csv:thanks
+꿀벌 마을에서 카카오가 왔다며? 추운 날엔 코코아가 최고야. 카카오 콩 하나만 줄래?,ได้ยินว่าโกโก้มาจากหมู่บ้านผึ้งเหรอ? วันหนาว ๆ ต้องโกโก้เลย ขอเมล็ดโกโก้หน่อยได้ไหม?,order_dialogues.csv:request
+몸이 사르르 녹는다!,ตัวอุ่นจนจะละลายแล้ว!,order_dialogues.csv:thanks
+밤새 눈이 소복이 쌓였어! 눈싸움하고 쉴 자리에 쿠션 세 개만 놓아 줘.,เมื่อคืนหิมะตกหนามาก! ช่วยวางหมอนอิงสามใบให้พักหลังเล่นปาหิมะ,order_dialogues.csv:request
+폭신폭신! 하나도 안 추워.,นุ่มฟูจัง! ไม่หนาวเลย,order_dialogues.csv:thanks
+천 조각에 카카오 콩을 담으면 카카오 선물 주머니가 된대요! 하나랑 천 조각 하나 더 부탁해요.,ได้ยินว่ารวมผ้ากับเมล็ดโกโก้จะได้ถุงของขวัญโกโก้! ขอหนึ่งถุงกับผ้าอีกชิ้นค่ะ,order_dialogues.csv:request
+"겨울 선물이라니, 이 마을다워요.",ของขวัญฤดูหนาว ช่างเหมาะกับหมู่บ้านนี้จังค่ะ,order_dialogues.csv:thanks
+오로라가 뜨는 밤이란다. 전망대 창에 걸 커튼과 다 같이 나눌 리본 코코아 선물을 준비하고 싶구나. 코코아 가루에 리본을 겹쳐 주렴.,คืนนี้มีแสงเหนือจ้ะ อยากได้ผ้าม่านสำหรับหน้าต่างจุดชมวิวกับของขวัญโกโก้ผูกริบบิ้นไว้แบ่งกัน รวมผงโกโก้กับริบบิ้นนะจ๊ะ,order_dialogues.csv:request
+오로라 너머 바다 건너 섬들이 보이는구나. 할머니 편지 속 바람탑이 저기 있단다!,มองเห็นเกาะอีกฝั่งทะเลเหนือแสงเหนือเลย หอคอยสายลมในจดหมายคุณยายอยู่ตรงนั้นเอง!,order_dialogues.csv:thanks
+작은 밀 자루,ถุงข้าวสาลีเล็ก,temp_generators.csv:name
+나뭇가지 묶음,มัดกิ่งไม้,temp_generators.csv:name
+사과 상자,ลังแอปเปิล,temp_generators.csv:name
+작은 실패,หลอดด้ายเล็ก,temp_generators.csv:name
+작은 씨앗 봉투,ซองเมล็ดพันธุ์เล็ก,temp_generators.csv:name
+작은 레이스 묶음,มัดลูกไม้เล็ก,temp_generators.csv:name
+작은 꽃씨 주머니,ถุงเมล็ดดอกไม้เล็ก,temp_generators.csv:name
+작은 잼 병,ขวดแยมเล็ก,temp_generators.csv:name
+작은 모래 양동이,ถังทรายเล็ก,temp_generators.csv:name
+작은 꽃차 봉지,ถุงชาดอกไม้เล็ก,temp_generators.csv:name
+작은 빵 바구니,ตะกร้าขนมปังเล็ก,temp_generators.csv:name
+작은 유리 상자,กล่องแก้วเล็ก,temp_generators.csv:name
+작은 카카오 주머니,ถุงโกโก้เล็ก,temp_generators.csv:name
+숲 사과 상자,ลังแอปเปิลป่า,temp_generators.csv:name
+작은 코코아 통,กระปุกโกโก้เล็ก,temp_generators.csv:name
+작은 카카오 자루,กระสอบโกโก้เล็ก,temp_generators.csv:name
+작은 털실 뭉치,ก้อนไหมพรมเล็ก,temp_generators.csv:name
+작은 코코아 단지,ขวดโหลโกโก้เล็ก,temp_generators.csv:name
+바닷가 빵집 마을,หมู่บ้านเบเกอรีริมทะเล,villages.csv:name
+과수원 언덕 마을,หมู่บ้านเนินสวนผลไม้,villages.csv:name
+들꽃 골짜기 마을,หมู่บ้านหุบเขาดอกไม้ป่า,villages.csv:name
+안개 찻잎 마을,หมู่บ้านไร่ชาในหมอก,villages.csv:name
+등대 언덕 마을,หมู่บ้านเนินประภาคาร,villages.csv:name
+반짝 광산 마을,หมู่บ้านเหมืองแวววาว,villages.csv:name
+눈송이 목장 마을,หมู่บ้านฟาร์มเกล็ดหิมะ,villages.csv:name
+달콤 숲 마을,หมู่บ้านป่าหวาน,villages.csv:name
+윙윙 꿀벌 마을,หมู่บ้านผึ้งหึ่งหึ่ง,villages.csv:name
+소복 눈꽃 마을,หมู่บ้านดอกไม้ในหิมะ,villages.csv:name
+지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요,ตอนนี้ไม่มีโฆษณา ลองใหม่อีกครั้งในภายหลัง,AdPopupController.cs
+광고 보기,ดูโฆษณา,AdPopupController.cs
+에너지가 가득 찼어요,พลังงานเต็มแล้ว,AdPopupController.cs
+다음 에너지까지,พลังงานถัดไปใน,AdPopupController.cs
+오늘 남은 광고 {0}/{1},โฆษณาที่เหลือวันนี้ {0}/{1},AdPopupController.cs
+· 충전 값은 내일 다시 싸져요,· พรุ่งนี้ค่าชาร์จจะลดลงอีกครั้ง,AdPopupController.cs
+광고를 끝까지 보면,ดูโฆษณาจนจบเพื่อรับ,AdPopupController.cs
+광고 없이 바로,รับทันทีโดยไม่ดูโฆษณา,AdPopupController.cs
+오늘 남은 횟수 {0}/{1},เหลือวันนี้ {0}/{1} ครั้ง,AdPopupController.cs
+{0}로 바로 채우기,เติมทันทีด้วย {0},AdPopupController.cs
+광고를 끝까지 보면\n에너지 +{0},ดูโฆษณาจนจบ\nรับพลังงาน +{0},AdPopupController.cs
+광고를 끝까지 보면\n생산기가 바로 가득 차요\n(충전까지 {0}),ดูโฆษณาจนจบ\nเพื่อเติมตัวผลิตทันที\n(อีก {0} จะชาร์จเต็ม),AdPopupController.cs
+생산기가 이미 충전됐어요,ตัวผลิตชาร์จเต็มแล้ว,AdPopupController.cs
+광고를 끝까지 보면\n마을 완료 보상 {0}배,ดูโฆษณาจนจบ\nรับรางวัลจบหมู่บ้าน {0} เท่า,AdPopupController.cs
+에너지가 없어요,พลังงานหมด,AdPopupController.cs
+기다리기,รอ,AdPopupController.cs
+골드로 충전,เติมด้วยทอง,AdPopupController.cs
+다이아로 충전,เติมด้วยเพชร,AdPopupController.cs
+닫기,ปิด,AdPopupController.cs
+다이아로 바로 채우기,เติมทันทีด้วยเพชร,AdPopupController.cs
+[CatMergeTown 에셋],,AddressableAssetStore.cs
+'{0}' 불러오기 시작 실패: {1},,AddressableAssetStore.cs
+'{0}' 위치 조회 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 불러오기 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 동기 불러오기를 끝내지 못했다,,AddressablesAssetLoader.cs
+설정,ตั้งค่า,SettingsScreenView.cs
+소리: 켜짐,เสียง: เปิด,SettingsScreenView.cs
+소리: 꺼짐,เสียง: ปิด,SettingsScreenView.cs
+로그인 안 함 (게스트),ยังไม่เข้าสู่ระบบ (ผู้เล่นทั่วไป),SettingsScreenView.cs
+로그인 중…,กำลังเข้าสู่ระบบ…,SettingsScreenView.cs
+{0} 계정으로 로그인됨,เข้าสู่ระบบด้วยบัญชี {0} แล้ว,SettingsScreenView.cs
+테스트,ทดสอบ,SettingsScreenView.cs
+구글,Google,SettingsScreenView.cs
+{0} 로그인,เข้าสู่ระบบด้วย {0},SettingsScreenView.cs
+로그아웃,ออกจากระบบ,SettingsScreenView.cs
+로그인했어요.,เข้าสู่ระบบแล้ว,SettingsScreenView.cs
+자동으로 로그인했어요.,เข้าสู่ระบบอัตโนมัติแล้ว,SettingsScreenView.cs
+로그인하지 못했어요. 게스트로 계속할 수 있어요.,เข้าสู่ระบบไม่สำเร็จ เล่นต่อแบบผู้เล่นทั่วไปได้,SettingsScreenView.cs
+로그인을 취소했어요.,ยกเลิกการเข้าสู่ระบบแล้ว,SettingsScreenView.cs
+지금은 이 방법으로 로그인할 수 없어요.,วิธีเข้าสู่ระบบนี้ยังใช้ไม่ได้ในตอนนี้,SettingsScreenView.cs
+로그아웃했어요. 진행은 이 기기에 남아 있어요.,ออกจากระบบแล้ว ความคืบหน้ายังคงอยู่ในอุปกรณ์นี้,SettingsScreenView.cs
+정말 지울까요? 한 번 더 누르기,ลบถาวรหรือไม่? แตะอีกครั้ง,SettingsScreenView.cs
+지우는 중…,กำลังลบ…,SettingsScreenView.cs
+지우지 못했어요. 인터넷을 확인해 주세요,ลบไม่สำเร็จ โปรดตรวจสอบอินเทอร์เน็ต,SettingsScreenView.cs
+서버 저장 다시 켜기,เปิดบันทึกบนคลาวด์อีกครั้ง,SettingsScreenView.cs
+서버 기록 지우기,ลบข้อมูลบนคลาวด์,SettingsScreenView.cs
+개인정보 처리방침,นโยบายความเป็นส่วนตัว,SettingsScreenView.cs
+광고 개인정보 설정,การตั้งค่าความเป็นส่วนตัวของโฆษณา,SettingsScreenView.cs
+광고·분석 동의 철회,ถอนความยินยอมโฆษณาและการวิเคราะห์,SettingsScreenView.cs
+문의하기,ติดต่อเรา,SettingsScreenView.cs
+NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
+UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
+DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs
+에너지,พลังงาน,BoardRewards.cs
+코인,เหรียญ,BoardRewards.cs
+부품,ชิ้นส่วน,BoardView.cs
+공사 중,กำลังซ่อมแซม,BoardZones.cs
+{0}{j} 고치면 열려요,ซ่อม{0}เพื่อปลดล็อก,BoardZones.cs
+{0}\n{1}에 있어요,{0}\nอยู่ที่{1},BoardZones.cs
+{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nไปที่ [บ้าน] เพื่อซ่อมได้เลย!,BoardZones.cs
+{0}\n먼저 섬 홈에서 {1}부터!,{0}\nไปที่ [บ้าน] แล้วเริ่มซ่อม{1}ก่อน!,BoardZones.cs
+끝낸 마을 {0}개 · 다이아 {1}개\n{2}월 {3}일 {4} 저장,หมู่บ้านสำเร็จ {0} แห่ง · เพชร {1} เม็ด\nบันทึก {3}/{2} เวลา {4},CloudChoiceView.cs
+어디서 이어 할까요?,จะเล่นต่อจากที่ไหนดี?,CloudChoiceView.cs
+저장된 진행이 두 개 있어요.\n고르지 않은 진행은 사라져요.,มีข้อมูลบันทึกสองชุด\nชุดที่ไม่ได้เลือกจะหายไป,CloudChoiceView.cs
+서버에 저장된 진행,บันทึกบนคลาวด์,CloudChoiceView.cs
+이 폰의 진행,อุปกรณ์นี้,CloudChoiceView.cs
+{0} {1}행,,DataIssue.cs
+[CatMergeTown 데이터] {0}{1}: {2},,DataIssue.cs
+생산기 {0},,DataValidator.cs
+구역 {0},,DataValidator.cs
+"요구 아이템은 1~3종이어야 한다 (마을 마지막 이야기 주문, {0}종)",,DataValidator.cs
+"요구 아이템은 1~2종이어야 한다 ({0}종, 3종은 마을 마지막 이야기 주문만)",,DataValidator.cs
+"체인 {0} 을 만드는 생산기가 {1} 주문 {2} 전에 없다 (board_layout, 앞 주문의 unlock_gen, 집 건물 gen_id)",,DataValidator.cs
+[CatMergeTown 아이콘],,IconService.cs
+sprite 칸이 비었거나 행이 없다,,IconService.cs
+sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconService.cs
+에너지 상자,กล่องพลังงาน,LevelExtras.cs
+큰 에너지 상자,กล่องพลังงานใหญ่,LevelExtras.cs
+이,,NpcOrderTable.cs
+을,,NpcOrderTable.cs
+은,,NpcOrderTable.cs
+과,,NpcOrderTable.cs
+으로,,NpcOrderTable.cs
+를,,NpcOrderTable.cs
+을(를),,NpcOrderTable.cs
+가,,NpcOrderTable.cs
+는,,NpcOrderTable.cs
+와,,NpcOrderTable.cs
+로,,NpcOrderTable.cs
+오늘,วันนี้,DailyRewardView.cs
+{0}일,วันที่ {0},DailyRewardView.cs
+받음,รับแล้ว,DailyRewardView.cs
+출석 보상,รางวัลรายวัน,DailyRewardView.cs
+받기,รับ,DailyRewardView.cs
+바로 받기,รับทันที,DevOffers.cs
+내일 다시,กลับมาพรุ่งนี้,DevOffers.cs
+이용 중,กำลังใช้งาน,DevOffers.cs
+구매 완료,ซื้อแล้ว,DevOffers.cs
+광고 없이 받기 ·,รับโดยไม่ดูโฆษณา ·,DevOffers.cs
+까지,,DevOffers.cs
+광고 없이 받기,รับโดยไม่ดูโฆษณา,DevOffers.cs
+일\n종류별 한도 유지 · 갱신 없음,วัน\nจำกัดจำนวนแต่ละประเภท · ไม่รีเซ็ต,DevOffers.cs
+에너지 +{0} · 하루 1회\n보유 {1} → {2},พลังงาน +{0} · วันละครั้ง\nมีอยู่ {1} → {2},DevOffers.cs
+시즌 패스 · {0}/100 · {1}까지\n,ซีซันพาส · {0}/100 · ถึง {1}\n,DevOffers.cs
+단계 보상 자동 지급 중,รับรางวัลแต่ละระดับโดยอัตโนมัติ,DevOffers.cs
+즉시 +{0} · 주문 10건마다 보상,รับ +{0} ทันที · รางวัลทุก 10 ออเดอร์,DevOffers.cs
+서명이 맞지 않음,,GoogleReceipt.cs
+다른 앱의 영수증,,GoogleReceipt.cs
+다른 상품의 영수증,,GoogleReceipt.cs
+구매 완료 상태가 아님,,GoogleReceipt.cs
+구매 번호 없음,,GoogleReceipt.cs
+무료,ฟรี,Shop.cs
+{0}원,₩{0},Shop.cs
+오늘의 선물 (에너지 10),ของขวัญรายวัน (พลังงาน 10),Shop.cs
+광고 선물 (다이아 2),ของขวัญโฆษณา (เพชร 2),Shop.cs
+다이아 한 줌,เพชรหนึ่งกำมือ,Shop.cs
+다이아 주머니,ถุงเพชร,Shop.cs
+다이아 상자,หีบเพชร,Shop.cs
+에너지 35,พลังงาน 35,Shop.cs
+에너지 상자 60 (하루 1번),กล่องพลังงาน 60 (วันละครั้ง),Shop.cs
+준비 중,เร็ว ๆ นี้,Shop.cs
+내일 또 와요,กลับมาอีกครั้งพรุ่งนี้,Shop.cs
+테스트 결제: 실제로 돈이 나가지 않아요,ซื้อแบบทดสอบ: ไม่มีการเรียกเก็บเงิน,ShopView.cs
+한 번 더 누르면 Google Play 결제 창이 열려요,แตะอีกครั้งเพื่อเปิดหน้าชำระเงิน Google Play,ShopView.cs
+유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매,เพิ่มพลังงาน 50 และเพชร 25 · แตะอีกครั้งเพื่อทดสอบการซื้อ,ShopView.cs
+보상 광고 5종 시청 생략 · 한 번 더 누르면 테스트 구매,ข้ามโฆษณารางวัล 5 ประเภท · แตะอีกครั้งเพื่อทดสอบการซื้อ,ShopView.cs
+한 번 더 누르면 테스트 구매합니다,แตะอีกครั้งเพื่อทดสอบการซื้อ,ShopView.cs
+{0} 받았어요,ได้รับ {0} แล้ว!,ShopView.cs
+오늘 광고를 다 봤어요,ดูโฆษณาครบวันนี้แล้ว,ShopView.cs
+광고를 끝까지 보면 받아요,ดูโฆษณาจนจบเพื่อรับ,ShopView.cs
+오늘은 이미 받았어요,รับไปแล้ววันนี้,ShopView.cs
+지금은 광고를 볼 수 없어요,ไม่สามารถดูโฆษณาได้ในตอนนี้,ShopView.cs
+결제 창을 여는 중이에요,กำลังเปิดหน้าชำระเงิน…,ShopView.cs
+{0} 받았어요. 내일 또 와요,ได้รับ {0} แล้ว! กลับมาใหม่พรุ่งนี้นะ,ShopView.cs
+{0} 받았어요. 값은 내일 다시 싸져요,ได้รับ {0} แล้ว! ราคาจะลดลงอีกครั้งพรุ่งนี้,ShopView.cs
+오늘은 이미 샀어요,ซื้อไปแล้ววันนี้,ShopView.cs
+다이아가 모자라요,เพชรไม่พอ,ShopView.cs
+지금은 살 수 없어요,ยังซื้อไม่ได้ในตอนนี้,ShopView.cs
+결제를 취소했어요,ยกเลิกการซื้อแล้ว,ShopView.cs
+결제를 확인하고 있어요. 끝나면 자동으로 들어와요,กำลังยืนยันการซื้อ ไอเทมจะเข้ามาโดยอัตโนมัติเมื่อเสร็จ,ShopView.cs
+결제하지 못했어요. 조금 뒤에 다시 해 주세요,ซื้อไม่สำเร็จ ลองใหม่อีกครั้งในภายหลัง,ShopView.cs
+보유 {0},มีอยู่ {0},ShopView.cs
+구매 확인,ยืนยันการซื้อ,ShopView.cs
+\n다이아 {0} + 에너지 {1},\nเพชร {0} + พลังงาน {1},ShopView.cs
+오늘의 혜택,ข้อเสนอรายวัน,ShopView.cs
+특별 상품,ข้อเสนอพิเศษ,ShopView.cs
+에너지 충전,เติมพลังงาน,ShopView.cs
+다이아,เพชร,ShopView.cs
+에너지 {0},พลังงาน {0},ShopView.cs
+다이아 {0},เพชร {0},ShopView.cs
+에너지 {0} · 하루 1회,พลังงาน {0} · วันละครั้ง,ShopView.cs
+{0} · {1}:{2} 남음,{0} · เหลือ {1}:{2},StarterBundle.cs
+금 상자,หีบทอง,TreasureChests.cs
+은 상자,หีบเงิน,TreasureChests.cs
+{0}: 강화 조각 +{1},{0}: ชิ้นส่วนอัปเกรด +{1},TreasureChests.cs
+보드가 가득 찼어요,กระดานเต็ม,LevelExtrasService.cs
+골드 +{0},ทอง +{0},LevelExtrasView.cs
+에너지 +{0},พลังงาน +{0},LevelExtrasView.cs
+미션 완료! {0}  ({1},ภารกิจสำเร็จ! {0}  ({1},LevelExtrasView.cs
+방울 속 {0}\n{1} 뒤 터지면 골드 {2},{0} ในฟองสบู่\nแตกในอีก {1} รับทอง {2},LevelExtrasView.cs
+{0}  (보유 {1}),{0} (มีอยู่ {1}),LevelExtrasView.cs
+{0}  (오늘 {1}번),{0} (วันนี้เหลือ {1} ครั้ง),LevelExtrasView.cs
+버블 열기,เปิดฟองสบู่,LevelExtrasView.cs
+방울이 터졌어요 · 골드 +{0},ฟองสบู่แตกแล้ว · ทอง +{0},LevelExtrasView.cs
+방울이 터졌어요,ฟองสบู่แตกแล้ว,LevelExtrasView.cs
+골드 {0},ทอง {0},LevelExtrasView.cs
+미션  {0}  {1}/{2}  ·  {3},ภารกิจ  {0}  {1}/{2}  ·  {3},LevelExtrasView.cs
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},<color=#B5651D>ภารกิจ</color> {0} {1}/{2}  <size=80%>· {3},LevelExtrasView.cs
+섬 홈에서 건물을 복구하세요,ไปที่ [บ้าน] เพื่อฟื้นฟูอาคาร,BoardGeneratorController.cs
+충전 중,กำลังชาร์จ,BoardGeneratorController.cs
+광고 보고 바로 충전,ดูโฆษณาเพื่อชาร์จ,BoardGeneratorController.cs
+충전 {0},ชาร์จ {0},GeneratorLevels.cs
+· 쿨타임 -{0}%,· เวลาพัก -{0}%,GeneratorLevels.cs
+· 2단계 {0}%,· ระดับ 2 {0}%,GeneratorLevels.cs
+끄면 로비 흐름이 LeaveCompletedVillage 를 부른다,,BoardScreenController.cs
+다음 마을 {0},หมู่บ้านถัดไป: {0},BoardScreenController.cs
+화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.,,BoardScreenLayoutConfig.cs
+잠김,ล็อกอยู่,GeneratorStatus.cs
+강화 가능!,อัปเกรดได้!,GeneratorStatusOverlay.cs
+Lv 버튼으로 강화해요,แตะ Lv เพื่ออัปเกรด,GeneratorStatusOverlay.cs
+Lv{0} 이 됐어요,ถึง Lv{0} แล้ว,GeneratorUpgradePopup.cs
+건물을 고쳐야 쓸 수 있어요,ต้องซ่อมอาคารก่อนจึงจะใช้ได้,GeneratorUpgradePopup.cs
+최고 레벨이에요,ระดับสูงสุด,GeneratorUpgradePopup.cs
+강화 조각이 모자라요,ชิ้นส่วนอัปเกรดไม่พอ,GeneratorUpgradePopup.cs
+Lv.{0} 강화 성공!,อัปเกรดเป็น Lv.{0} แล้ว!,GeneratorUpgradePopup.cs
+Lv.{0}   최고 레벨,Lv.{0}   ระดับสูงสุด,GeneratorUpgradePopup.cs
+초,วินาที,GeneratorUpgradePopup.cs
+강화 조각 {0}개,ชิ้นส่วนอัปเกรด {0} ชิ้น,GeneratorUpgradePopup.cs
+강화 조각 {0} / {1},ชิ้นส่วนอัปเกรด {0} / {1},GeneratorUpgradePopup.cs
+건물을 먼저 고쳐 주세요,ซ่อมอาคารก่อนนะ,GeneratorUpgradePopup.cs
+최고 레벨에 도달했어요!,ถึงระดับสูงสุดแล้ว!,GeneratorUpgradePopup.cs
+강화하면 조각 {0}개를 사용해요,ใช้ชิ้นส่วน {0} ชิ้นเพื่ออัปเกรด,GeneratorUpgradePopup.cs
+조각 {0}개가 더 필요해요,ต้องการชิ้นส่วนอีก {0} ชิ้น,GeneratorUpgradePopup.cs
+조각 {0}개로 충전량을 {1}만큼 늘려요!,ใช้ {0} ชิ้นส่วนเพื่อเพิ่มการชาร์จ +{1}!,GeneratorUpgradePopup.cs
+건물 수리 필요,ต้องซ่อมอาคาร,GeneratorUpgradePopup.cs
+Lv.{0}로 강화,อัปเกรดเป็น Lv.{0},GeneratorUpgradePopup.cs
+생산기 강화,อัปเกรดตัวผลิต,GeneratorUpgradePopup.cs
+최대 충전량,ชาร์จสูงสุด,GeneratorUpgradePopup.cs
+재충전 시간,เวลาชาร์จใหม่,GeneratorUpgradePopup.cs
+2단계 생산 확률,โอกาสได้ไอเทมระดับ 2,GeneratorUpgradePopup.cs
+강화,อัปเกรด,GeneratorUpgradePopup.cs
+확인,ตกลง,GeneratorUpgradePopup.cs
+납품,ส่งออเดอร์,OrderPanelView.cs
+손님이 한 명 더 왔어요!,มีลูกค้ามาอีกคนแล้ว!,OrderPanelView.cs
+새 레시피 발견!,ค้นพบสูตรใหม่!,RecipeDiscoveryPopup.cs
+좋아요,เยี่ยมเลย,RecipeDiscoveryPopup.cs
+칸을 다 늘렸어요,ปลดล็อกครบทุกช่องแล้ว,InventorySlotShop.cs
+칸 +1 · {0},ช่อง +1 · {0},InventorySlotShop.cs
+선반 칸이 하나 늘었어요!,ได้ช่องเก็บของใหม่แล้ว!,InventorySlotShop.cs
+보관,เก็บ,VillageInventoryPanel.cs
+홈,บ้าน,VillageInventoryPanel.cs
+꺼내기,นำออก,VillageInventoryPanel.cs
+버리기,ทิ้ง,VillageInventoryPanel.cs
+취소,ยกเลิก,VillageInventoryPanel.cs
+{0}\n을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없어요.,ทิ้งไอเทมนี้หรือไม่?\n{0}\nไม่สามารถเรียกคืนได้,VillageInventoryPanel.cs
+인벤토리가 가득 찼어요,ช่องเก็บของเต็ม,VillageInventoryPanel.cs
+생산기는 넣을 수 없어요,เก็บตัวผลิตไม่ได้,VillageInventoryPanel.cs
+빈칸에만 꺼낼 수 있어요,เลือกช่องว่างเพื่อนำออก,VillageInventoryPanel.cs
+보드가 꽉 찼어요,กระดานเต็ม,VillageInventoryPanel.cs
+아이템을 누르면 보드로 꺼내요,แตะไอเทมเพื่อนำไปวางบนกระดาน,VillageInventoryPanel.cs
+\n을(를),,VillageInventoryPanel.cs
+{0} 중…,กำลัง{0}…,LoadingFlowController.cs
+화면을 터치하여 시작,แตะเพื่อเริ่ม,LoadingFlowController.cs
+마을로 가는 중…,กำลังไปหมู่บ้าน…,LoadingFlowController.cs
+새 버전이 있습니다.\n스토어에서 업데이트해 주세요.\n({0}),มีเวอร์ชันใหม่\nโปรดอัปเดตจากร้านค้า\n({0}),LoadingFlowController.cs
+시작 준비에 실패했습니다.\n다시 시도해 주세요.\n({0}: {1}),เริ่มเกมไม่สำเร็จ\nโปรดลองอีกครั้ง\n({0}: {1}),LoadingFlowController.cs
+검증 결과 없음,ไม่มีผลการตรวจสอบ,LoadingFlowController.cs
+골드가 모였어요! [홈]을 눌러 마을을 고치러 가요,ทองพอแล้ว! แตะ [บ้าน] เพื่อซ่อมหมู่บ้าน,FirstRepairGuide.cs
+말풍선을 눌러 첫 건물을 고쳐 봐요,แตะบอลลูนคำพูดเพื่อซ่อมอาคารแรก,FirstRepairGuide.cs
+[치워 주기]를 눌러요,แตะ [เก็บกวาด],FirstRepairGuide.cs
+골드가 모였어요! [홈]에서 고쳐요,ทองพอแล้ว! ไปซ่อมที่ [บ้าน],HomeRestoreHint.cs
+<color=#8FE3FF>다음 마을</color>,<color=#8FE3FF>หมู่บ้านถัดไป</color>,LobbyLayout.cs
+<color=#FFD54A>스페셜</color>,<color=#FFD54A>พิเศษ</color>,LobbyLayout.cs
+다음 마을 준비 중,หมู่บ้านถัดไปกำลังมา,LobbyLayout.cs
+보드,กระดาน,LobbyQuestLayer.cs
+목표로,ไปยังเป้าหมาย,LobbyQuestLayer.cs
+에 가 보자!,ไปกันเลย!,LobbyScreenView.cs
+치워 주기,เก็บกวาด,QuestStoryView.cs
+고쳐 주기,ซ่อมแซม,QuestStoryView.cs
+꾸며 주기,ตกแต่ง,QuestStoryView.cs
+깨끗이 치웠으니 이제 튼튼하게 고칠 차례야!,เก็บกวาดเรียบร้อย! มาซ่อมให้แข็งแรงกันเถอะ,QuestStoryView.cs
+거의 다 됐어! 마지막으로 예쁘게 꾸며 볼까?,ใกล้เสร็จแล้ว! มาตกแต่งให้สวยกันไหม?,QuestStoryView.cs
+치우기만 했는데도 벌써 달라 보여!,แค่เก็บกวาดก็ดูดีขึ้นแล้ว!,QuestStoryView.cs
+"우아, 다시 제 모습을 찾았어!",ว้าว กลับมาสวยเหมือนเดิมแล้ว!,QuestStoryView.cs
+이곳을 고쳐 볼까?,เรามาซ่อมที่นี่กันไหม?,QuestStoryView.cs
+코인이 모자라요,เหรียญไม่พอ,QuestStoryView.cs
+다음에,ไว้ทีหลัง,QuestStoryView.cs
+마을이 예뻐졌어!,หมู่บ้านสวยขึ้นแล้ว!,ResidentTapLines.cs
+"고마워, 모카!",ขอบคุณนะ โมกา!,ResidentTapLines.cs
+오늘도 힘내자!,วันนี้ก็สู้ ๆ นะ!,ResidentTapLines.cs
+뭐 만들까?,จะทำอะไรดีนะ?,ResidentTapLines.cs
+놀러 왔어요!,มาเที่ยวเล่นแล้ว!,ResidentTapLines.cs
+소문 듣고 왔어요!,ได้ยินข่าวเลยแวะมา!,ResidentTapLines.cs
+여기 참 아늑하다~,ที่นี่อบอุ่นจัง~,ResidentTapLines.cs
+으음~,อืม~,ResidentTapLines.cs
+오븐에서 빵 나왔어!,ขนมปังออกจากเตาแล้ว!,ResidentTapLines.cs
+갓 구운 빵 냄새 맡았어?,ได้กลิ่นขนมปังอบใหม่ไหม?,ResidentTapLines.cs
+끼룩끼룩!,ก๊าบ ๆ!,ResidentTapLines.cs
+오늘 바다 기분이 좋구먼!,ทะเลวันนี้อารมณ์ดีนะ!,ResidentTapLines.cs
+돛 올려라~ 출항 준비!,กางใบเรือ~ เตรียมออกเรือ!,ResidentTapLines.cs
+톡톡톡!,ต๊อก ๆ ๆ!,ResidentTapLines.cs
+못 하나면 뚝딱이지!,ตะปูตัวเดียวก็เรียบร้อย!,ResidentTapLines.cs
+나무 결이 참 곱네.,ลายไม้สวยจริง ๆ,ResidentTapLines.cs
+느으릿… 느릿…,ช้า ๆ… ช้า ๆ…,ResidentTapLines.cs
+서두르지 말게나…,ไม่ต้องรีบร้อนหรอก…,ResidentTapLines.cs
+마을이 많이 좋아졌구먼.,หมู่บ้านดีขึ้นมากเลยนะ,ResidentTapLines.cs
+꼼지락~,ดุ๊กดิ๊ก~,ResidentTapLines.cs
+사과가 빨갛게 익었단다.,แอปเปิลสุกแดงแล้วจ้ะ,ResidentTapLines.cs
+할미가 파이 구워 줄까?,ให้ยายอบพายให้ไหม?,ResidentTapLines.cs
+깡총깡총!,กระโดดดึ๋ง ๆ!,ResidentTapLines.cs
+한 땀 한 땀 정성으로!,เย็บทุกฝีเข็มด้วยใจ!,ResidentTapLines.cs
+새 옷감이 들어왔어!,ผ้าใหม่มาแล้ว!,ResidentTapLines.cs
+찍찍!,จี๊ด ๆ!,ResidentTapLines.cs
+편지 왔어요~!,จดหมายมาส่งแล้วจ้า~!,ResidentTapLines.cs
+오늘도 배달 완료!,ส่งของเสร็จอีกวันแล้ว!,ResidentTapLines.cs
+메에~,แบะ~,ResidentTapLines.cs
+언덕 바람이 시원하지?,ลมบนเนินเย็นสบายไหม?,ResidentTapLines.cs
+우리 마을 잘 부탁하네.,ฝากดูแลหมู่บ้านด้วยนะ,ResidentTapLines.cs
+냥!,เหมียว!,ResidentTapLines.cs
+다음 마을도 같이 가자!,ไปหมู่บ้านต่อไปด้วยกันเถอะ!,ResidentTapLines.cs
+오늘은 뭘 고쳐 볼까?,วันนี้จะซ่อมอะไรดีนะ?,ResidentTapLines.cs
+집게 딱딱!,ก้ามหนีบกั๊บ ๆ!,ResidentTapLines.cs
+오늘 그물 가득이야!,วันนี้อวนเต็มเลย!,ResidentTapLines.cs
+짭짤한 바다 냄새~,กลิ่นไอทะเลเค็ม ๆ~,ResidentTapLines.cs
+윙윙~,หึ่ง ๆ~,ResidentTapLines.cs
+꽃 한 송이 줄까?,อยากได้ดอกไม้สักดอกไหม?,ResidentTapLines.cs
+꿀 향기 가득한 날!,วันนี้หอมกลิ่นน้ำผึ้ง!,ResidentTapLines.cs
+킁킁!,ฟุดฟิด!,ResidentTapLines.cs
+상자는 내가 나를게!,ฉันจะขนลังเอง!,ResidentTapLines.cs
+"영차, 영차!",ฮึบ ฮึบ!,ResidentTapLines.cs
+꾸르륵~,คู ๆ~,ResidentTapLines.cs
+물살이 딱 좋아!,กระแสน้ำกำลังดีเลย!,ResidentTapLines.cs
+배 타고 한 바퀴 돌래?,นั่งเรือเล่นสักรอบไหม?,ResidentTapLines.cs
+꽥꽥!,ก๊าบ ๆ!,ResidentTapLines.cs
+우물물이 맑아졌어!,น้ำในบ่อใสแล้ว!,ResidentTapLines.cs
+시원한 물 한 바가지~,น้ำเย็น ๆ สักขัน~,ResidentTapLines.cs
+킁킁~,ฟุดฟิด~,ResidentTapLines.cs
+생과일 주스 있어요~,น้ำผลไม้สดมาแล้วจ้า~,ResidentTapLines.cs
+달콤새콤 한 잔 어때?,รับเครื่องดื่มเปรี้ยวหวานสักแก้วไหม?,ResidentTapLines.cs
+우끼끼!,อุ๊ อุ๊ อ๊ะ อ๊ะ!,ResidentTapLines.cs
+그네 밀어 줘!,ช่วยไกวชิงช้าให้หน่อย!,ResidentTapLines.cs
+높이 높이 날아 보자!,บินให้สูง ๆ กันเถอะ!,ResidentTapLines.cs
+까악!,กา!,ResidentTapLines.cs
+허수아비가 밭을 지켜!,หุ่นไล่กาคอยเฝ้าทุ่ง!,ResidentTapLines.cs
+올해 농사 잘될 거야.,ปีนี้ผลผลิตต้องดีแน่,ResidentTapLines.cs
+오물오물~,ง่ำ ๆ~,ResidentTapLines.cs
+씨앗 하나에 꿈 하나!,หนึ่งเมล็ด หนึ่งความฝัน!,ResidentTapLines.cs
+무슨 꽃이 필까?,จะมีดอกไม้อะไรเบ่งบานนะ?,ResidentTapLines.cs
+사뿐사뿐~,โบยบินเบา ๆ~,ResidentTapLines.cs
+꽃잎으로 향수를 만들어.,ฉันทำน้ำหอมจากกลีบดอกไม้,ResidentTapLines.cs
+오늘의 꽃잎은 분홍!,วันนี้เป็นกลีบดอกไม้สีชมพู!,ResidentTapLines.cs
+뽐내기 시간!,ถึงเวลาอวดฝีมือ!,ResidentTapLines.cs
+축제를 열자!,จัดงานเทศกาลกันเถอะ!,ResidentTapLines.cs
+빰빠라밤~!,แต่น แตน แต๊น~!,ResidentTapLines.cs
+부엉부엉…,ฮูก ๆ…,ResidentTapLines.cs
+골짜기는 오늘도 평화롭다.,วันนี้หุบเขาก็สงบสุข,ResidentTapLines.cs
+시장님은 다 지켜보고 있지.,นายกเทศมนตรีคอยดูแลทุกอย่าง,ResidentTapLines.cs
+메에에~,แบะะะ~,ResidentTapLines.cs
+들꽃 길 산책 가자~,ไปเดินเล่นทางดอกไม้ป่ากัน~,ResidentTapLines.cs
+구름이 폭신폭신해.,เมฆฟูนุ่มจัง,ResidentTapLines.cs
+개굴개굴!,อ๊บ ๆ!,ResidentTapLines.cs
+벤치에 앉아 쉬다 가렴.,มานั่งพักบนม้านั่งก่อนสิจ๊ะ,ResidentTapLines.cs
+꽃 구경이 최고지.,ชมดอกไม้ดีที่สุดแล้ว,ResidentTapLines.cs
+흐음~,อืม~,ResidentTapLines.cs
+꿀이 잘 모였어!,วันนี้ได้น้ำผึ้งเยอะเลย!,ResidentTapLines.cs
+벌들이 바쁘다 바빠.,พวกผึ้งยุ่งกันใหญ่,ResidentTapLines.cs
+캥!,หงิง!,ResidentTapLines.cs
+언덕 꽃밭 물 줘야지.,ถึงเวลารดน้ำเนินดอกไม้แล้ว,ResidentTapLines.cs
+바람 따라 씨를 뿌려!,ให้สายลมหว่านเมล็ด!,ResidentTapLines.cs
+냠냠~,ง่ำ ๆ~,ResidentTapLines.cs
+따뜻한 차 한잔 하세요.,เชิญดื่มชาอุ่น ๆ สักถ้วย,ResidentTapLines.cs
+찻잎 향이 은은하지?,กลิ่นชาอ่อนละมุนใช่ไหม?,ResidentTapLines.cs
+그릇 굽는 중이야.,กำลังเผาถ้วยอยู่,ResidentTapLines.cs
+흙 반죽이 딱 좋아!,ดินเหนียวกำลังดีเลย!,ResidentTapLines.cs
+찻잎 한 바구니 땄어!,เก็บใบชาได้หนึ่งตะกร้าแล้ว!,ResidentTapLines.cs
+새순이 제일 맛있어.,ยอดอ่อนอร่อยที่สุด,ResidentTapLines.cs
+안개가 걷히고 있군…,หมอกกำลังจางแล้ว…,ResidentTapLines.cs
+천천히 둘러보게나.,ค่อย ๆ เดินชมไปนะ,ResidentTapLines.cs
+돌계단 조심해!,ระวังบันไดด้วย!,ResidentTapLines.cs
+계단이 반짝반짝해졌어.,บันไดแวววาวแล้ว,ResidentTapLines.cs
+물레방아가 잘 돈다!,กังหันน้ำหมุนดีจัง!,ResidentTapLines.cs
+졸졸 물소리 좋지?,เสียงน้ำไหลเพราะไหม?,ResidentTapLines.cs
+짹짹!,จิ๊บ ๆ!,ResidentTapLines.cs
+구름 위로 편지 배달!,ส่งจดหมายจากบนเมฆ!,ResidentTapLines.cs
+"짹, 소식 왔어!",จิ๊บ มีข่าวมาบอก!,ResidentTapLines.cs
+연못가 약초 캐는 중.,กำลังเก็บสมุนไพรริมบ่อ,ResidentTapLines.cs
+이 풀은 감기에 좋아.,สมุนไพรนี้ช่วยเรื่องหวัดนะ,ResidentTapLines.cs
+깍깍!,กา กา!,ResidentTapLines.cs
+유리구슬 반짝이지?,ลูกแก้วแวววาวไหม?,ResidentTapLines.cs
+빛을 담아 불어 볼게!,จะเป่าแสงให้เข้าไปในแก้ว!,ResidentTapLines.cs
+뒤뚱뒤뚱~,เดินเตาะแตะ~,ResidentTapLines.cs
+등대 불 밝힐 시간!,ถึงเวลาเปิดไฟประภาคาร!,ResidentTapLines.cs
+밤바다는 내가 지켜.,ฉันเฝ้าทะเลยามค่ำคืน,ResidentTapLines.cs
+아우아우!,โฮ่ง ๆ!,ResidentTapLines.cs
+노 저어 갈까?,จะไปพายเรือไหม?,ResidentTapLines.cs
+파도 타기 좋은 날!,วันนี้คลื่นเหมาะกับการเล่น!,ResidentTapLines.cs
+꿀꺽!,อึก!,ResidentTapLines.cs
+배들이 줄줄이 들어온다!,เรือมาถึงทีละลำแล้ว!,ResidentTapLines.cs
+항구는 오늘도 북적북적.,วันนี้ท่าเรือคึกคักเช่นเคย,ResidentTapLines.cs
+모래성 쌓자!,ก่อปราสาททรายกัน!,ResidentTapLines.cs
+조개 주웠어!,เจอเปลือกหอยแล้ว!,ResidentTapLines.cs
+조개 구이 맛보고 가!,ชิมหอยย่างก่อนไปสิ!,ResidentTapLines.cs
+갓 잡은 조개 있어요~,หอยสด ๆ มาแล้วจ้า~,ResidentTapLines.cs
+둥실둥실~,ลอยไปเรื่อย ๆ~,ResidentTapLines.cs
+소금 창고 가득!,โกดังเกลือเต็มแล้ว!,ResidentTapLines.cs
+짭짤한 하루 보내!,ขอให้วันนี้มีรสชาตินะ!,ResidentTapLines.cs
+한 발로 서기~,ยืนขาเดียว~,ResidentTapLines.cs
+노을빛을 그리는 중.,กำลังวาดแสงอาทิตย์อัสดง,ResidentTapLines.cs
+오늘 하늘 색 좀 봐!,ดูสีท้องฟ้าวันนี้สิ!,ResidentTapLines.cs
+오늘도 안전 제일!,ความปลอดภัยต้องมาก่อนเสมอ!,ResidentTapLines.cs
+광산이 다시 살아났어.,เหมืองกลับมามีชีวิตแล้ว,ResidentTapLines.cs
+쪼르르!,วิ่งฉิว!,ResidentTapLines.cs
+등불이 따뜻하지?,แสงโคมไฟอบอุ่นใช่ไหม?,ResidentTapLines.cs
+작은 불빛도 소중해.,แสงเล็ก ๆ ก็มีความหมาย,ResidentTapLines.cs
+싹싹 씻자~,ขัด ๆ ถู ๆ~,ResidentTapLines.cs
+여관에 묵고 가!,มาพักที่โรงแรมสิ!,ResidentTapLines.cs
+따끈한 수프 있어요.,มีซุปร้อน ๆ นะ,ResidentTapLines.cs
+메에!,แบะ!,ResidentTapLines.cs
+광산 마을에 온 걸 환영하네!,ยินดีต้อนรับสู่หมู่บ้านเหมือง!,ResidentTapLines.cs
+바위처럼 든든하게!,มั่นคงดั่งหินผา!,ResidentTapLines.cs
+데굴데굴~,กลิ้ง ๆ~,ResidentTapLines.cs
+광차 출발합니다~!,รถเหมืองกำลังออกแล้วจ้า~!,ResidentTapLines.cs
+칙칙폭폭!,ฉึกฉัก ๆ!,ResidentTapLines.cs
+(슬쩍 색이 바뀐다),(ค่อย ๆ เปลี่ยนสี),ResidentTapLines.cs
+유리알 골라 봐!,เลือกลูกปัดแก้วสิ!,ResidentTapLines.cs
+이 색 예쁘지?,สีนี้สวยไหม?,ResidentTapLines.cs
+꿀꿀!,อู๊ด ๆ!,ResidentTapLines.cs
+쇠는 달궜을 때 두드려야지!,ต้องตีเหล็กตอนร้อน ๆ สิ!,ResidentTapLines.cs
+땅땅땅!,เคร้ง ๆ!,ResidentTapLines.cs
+두리번두리번!,มองซ้ายมองขวา!,ResidentTapLines.cs
+동굴 안에 별이 있어!,มีดาวอยู่ในถ้ำ!,ResidentTapLines.cs
+탐험 가자!,ไปสำรวจกันเถอะ!,ResidentTapLines.cs
+음메~,มอ~,ResidentTapLines.cs
+우유 짜러 가야지.,ถึงเวลารีดนมวัวแล้ว,ResidentTapLines.cs
+목장 공기 상쾌하다~,อากาศที่ฟาร์มสดชื่นจัง~,ResidentTapLines.cs
+찍찍~,จี๊ด ๆ~,ResidentTapLines.cs
+치즈가 잘 익었어!,ชีสสุกกำลังดีแล้ว!,ResidentTapLines.cs
+한 조각 맛볼래?,ชิมสักชิ้นไหม?,ResidentTapLines.cs
+캬웅~,เหมียว~,ResidentTapLines.cs
+아이스크림 녹기 전에!,เร็วเข้า ก่อนที่ไอศกรีมจะละลาย!,ResidentTapLines.cs
+눈꽃 맛 새로 나왔어!,รสเกล็ดหิมะมาใหม่แล้ว!,ResidentTapLines.cs
+딸랑딸랑~,กรุ๊งกริ๊ง~,ResidentTapLines.cs
+목장 마을에 잘 왔네.,ยินดีต้อนรับสู่หมู่บ้านฟาร์ม,ResidentTapLines.cs
+눈 쌓인 들판이 예쁘지?,ทุ่งหิมะสวยไหม?,ResidentTapLines.cs
+눈길 쓸어 둘게!,จะกวาดทางหิมะให้เอง!,ResidentTapLines.cs
+미끄러지지 않게 조심!,ระวังอย่าลื่นล้มนะ!,ResidentTapLines.cs
+신선한 우유 있어요~,นมสดมาแล้วจ้า~,ResidentTapLines.cs
+우유 한 병 어때?,รับนมสักขวดไหม?,ResidentTapLines.cs
+울타리 튼튼하게!,ทำรั้วให้แข็งแรง!,ResidentTapLines.cs
+말뚝 하나 더 박자!,ตอกเสาอีกต้น!,ResidentTapLines.cs
+푸르르~,ฮี้~,ResidentTapLines.cs
+풀이 파릇파릇해.,หญ้าเขียวชอุ่มจัง,ResidentTapLines.cs
+목초지 산책 가자~,ไปเดินเล่นในทุ่งหญ้ากัน~,ResidentTapLines.cs
+카카오 열매 땄어!,เก็บผลโกโก้ได้แล้ว!,ResidentTapLines.cs
+초콜릿 될 날을 기다려.,รอวันที่กลายเป็นช็อกโกแลตไม่ไหวแล้ว,ResidentTapLines.cs
+초콜릿 녹이는 중~,กำลังละลายช็อกโกแลต~,ResidentTapLines.cs
+달콤한 걸 만들어 줄게!,จะทำของหวานให้เอง!,ResidentTapLines.cs
+핫초코 한잔 어때?,รับโกโก้ร้อนสักแก้วไหม?,ResidentTapLines.cs
+마시멜로 퐁당!,ใส่มาร์ชเมลโลว์ลงไปตุ๋ม!,ResidentTapLines.cs
+숲은 늘 우리를 지켜 주지.,ป่าคอยปกป้องเราเสมอ,ResidentTapLines.cs
+밤에도 숲을 살핀다네.,ข้าคอยดูแลป่าในยามค่ำคืน,ResidentTapLines.cs
+오솔길 낙엽 치웠어!,กวาดใบไม้บนทางเดินแล้ว!,ResidentTapLines.cs
+도토리 하나 줄까?,เอาลูกโอ๊กสักลูกไหม?,ResidentTapLines.cs
+열매 사세요~,ผลไม้สดมาแล้วจ้า~,ResidentTapLines.cs
+오늘 열매 탱글탱글!,วันนี้ผลไม้อวบฉ่ำ!,ResidentTapLines.cs
+하아암… 천천히…,ฮ้าว… ค่อย ๆ ไป…,ResidentTapLines.cs
+콩 볶는 냄새 좋지…,กลิ่นเมล็ดโกโก้คั่วหอมจัง…,ResidentTapLines.cs
+천천히 볶아야 맛있어…,ต้องคั่วช้า ๆ ถึงจะอร่อย…,ResidentTapLines.cs
+나무 위 집에 놀러 와!,มาเที่ยวบ้านต้นไม้สิ!,ResidentTapLines.cs
+높은 데서 보면 다 보여!,จากตรงนี้เห็นทุกอย่างเลย!,ResidentTapLines.cs
+벌통 살피는 중이야.,กำลังตรวจดูรังผึ้ง,ResidentTapLines.cs
+꿀이 뚝뚝!,น้ำผึ้งหยดติ๋ง ๆ!,ResidentTapLines.cs
+꿀 과자 구웠어!,อบคุกกี้น้ำผึ้งแล้ว!,ResidentTapLines.cs
+바삭달콤 하나 먹어 봐!,ชิมกรอบ ๆ หวาน ๆ สักชิ้นสิ!,ResidentTapLines.cs
+꿀차 향 좋지?,ชาน้ำผึ้งหอมใช่ไหม?,ResidentTapLines.cs
+라벤더 꿀차 한 잔~,ชาน้ำผึ้งลาเวนเดอร์หนึ่งถ้วย~,ResidentTapLines.cs
+꿀벌 마을은 내가 지킨다냥.,ฉันจะปกป้องหมู่บ้านผึ้งเอง เหมียว,ResidentTapLines.cs
+여왕님께 인사하렴!,ไปทักทายราชินีสิ!,ResidentTapLines.cs
+다리 건너 조심해!,ระวังตอนข้ามสะพาน!,ResidentTapLines.cs
+다리가 튼튼해졌어!,สะพานแข็งแรงแล้ว!,ResidentTapLines.cs
+꿀 한 병 사 가!,ซื้อน้ำผึ้งกลับไปสักขวดสิ!,ResidentTapLines.cs
+달콤한 꿀 팔아요~,ขายน้ำผึ้งหวาน ๆ จ้า~,ResidentTapLines.cs
+밀랍 초 만드는 중!,กำลังทำเทียนขี้ผึ้ง!,ResidentTapLines.cs
+벌집 정리 끝!,จัดรังผึ้งเรียบร้อยแล้ว!,ResidentTapLines.cs
+오두막에 쉬다 가~,แวะพักในกระท่อมสิ~,ResidentTapLines.cs
+클로버 네잎 찾았어!,เจอโคลเวอร์สี่แฉกแล้ว!,ResidentTapLines.cs
+눈 마당 쓸었어!,กวาดลานหิมะแล้ว!,ResidentTapLines.cs
+눈사람 만들까?,ปั้นตุ๊กตาหิมะกันไหม?,ResidentTapLines.cs
+코코아 따끈해요~,โกโก้ร้อน ๆ มาแล้ว~,ResidentTapLines.cs
+마시멜로 올려 줄까?,ใส่มาร์ชเมลโลว์ให้ไหม?,ResidentTapLines.cs
+장작 패는 중!,กำลังผ่าฟืน!,ResidentTapLines.cs
+산장 난로 지펴 뒀어.,จุดเตาผิงในบ้านพักแล้ว,ResidentTapLines.cs
+눈꽃 마을에 어서 오라냥.,ยินดีต้อนรับสู่หมู่บ้านหิมะ เหมียว,ResidentTapLines.cs
+오로라 보러 가자!,ไปดูแสงเหนือกันเถอะ!,ResidentTapLines.cs
+다리에 고드름 조심!,ระวังแท่งน้ำแข็งบนสะพาน!,ResidentTapLines.cs
+얼음 다리 건너 볼래?,อยากลองข้ามสะพานน้ำแข็งไหม?,ResidentTapLines.cs
+군고구마 따끈따끈!,มันหวานเผาร้อน ๆ!,ResidentTapLines.cs
+군밤도 있어요~,มีเกาลัดคั่วด้วยจ้า~,ResidentTapLines.cs
+썰매 새로 만들었어!,ทำรถเลื่อนใหม่แล้ว!,ResidentTapLines.cs
+언덕에서 슝~ 타 볼래?,อยากไถลจากเนินฟิ้ว ๆ ไหม?,ResidentTapLines.cs
+오두막 난로가 따뜻해.,เตาในกระท่อมอบอุ่นจัง,ResidentTapLines.cs
+목도리 하나 떠 줄까?,ให้ถักผ้าพันคอให้ไหม?,ResidentTapLines.cs
+웃음,,CharacterSpriteSet.cs
+놀람,,CharacterSpriteSet.cs
+곤란,,CharacterSpriteSet.cs
+기본,,CharacterSpriteSet.cs
+"T-093: 캐릭터 크기·보이는 높이는 반신 규칙(HalfBodyPortrait, 주문 카드 손님과 같은 값)을 따르므로 areaMax·width 는 쓰지 않는다",,OpeningCast.cs
+컷 {0} 줄 {1}: {2},,OpeningCast.cs
+스킵,ข้าม,OpeningScript.cs
+"그날 밤, 큰 태풍이 지나갔어요.",คืนนั้น พายุใหญ่พัดผ่านไป,OpeningScript.cs
+아침이 되자… 마을은 엉망이 되었어요.,พอถึงเช้า… หมู่บ้านก็พังเสียหาย,OpeningScript.cs
+모카,โมกา,OpeningScript.cs
+여기가… 할머니가 말한 마을?,ที่นี่… หมู่บ้านที่คุณยายเคยเล่าให้ฟังเหรอ?,OpeningScript.cs
+"모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!",โมกา รวมของที่พังสองชิ้นเข้าด้วยกันแล้วจะได้ของที่ดีขึ้น!,OpeningScript.cs
+같이 마을을 고쳐 줄래?,จะช่วยกันฟื้นฟูหมู่บ้านไหม?,OpeningScript.cs
+{0} 복구 단계 {1}→{2} ({3}%){4},,RestoreService.cs
+"저장된 보드 칸 ({0},{1}) {2}",,GameSaveService.cs
++ c.tier)} 를 복원하지 못해 건너뛴다,,GameSaveService.cs
+"저장된 보드 칸 ({0},{1}) 이 지금 보드({2}×{3}) 밖이고 빈칸이 없어 건너뛴다",,GameSaveService.cs
+로비 시작 (다음 마을 '{0}'{1},,SaveStartup.cs
+마을 {0} {1},,SaveStartup.cs
+에셋 미리 불러오기,กำลังโหลดทรัพยากรล่วงหน้า,AssetPreloadStep.cs
+에셋 저장소가 없어 건너뜀,,AssetPreloadStep.cs
+"미리 불러오기 시작 실패, 대체 에셋으로 진행: {0}",,AssetPreloadStep.cs
+에셋 {0}개 미리 불러옴,,AssetPreloadStep.cs
+(실패 {0}건: {1},,AssetPreloadStep.cs
+새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),มีเวอร์ชันใหม่ แนะนำให้อัปเดต\n({0}),StartupRunner.cs
+시작 검증 실패: {0}\n({1}),ตรวจสอบการเริ่มเกมไม่สำเร็จ: {0}\n({1}),StartupRunner.cs
+{0} 실행 중 예외: {1},,StartupSequence.cs
+{0} 단계가 결과를 알리지 않고 끝났다,,StartupSequence.cs
+앱 버전 확인,กำลังตรวจสอบเวอร์ชันแอป,StartupSteps.cs
+최소 요구 버전이 없어 확인을 건너뜀,,StartupSteps.cs
+현재 앱 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+최소 요구 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+앱 버전 {0} < 최소 요구 버전 {1},,StartupSteps.cs
+앱 버전 {0} (최소 {1}),,StartupSteps.cs
+데이터 테이블 버전 확인,กำลังตรวจสอบเวอร์ชันข้อมูล,StartupSteps.cs
+manifest 에 테이블 버전이 없다,,StartupSteps.cs
+로드한 데이터 테이블에 버전이 없다,,StartupSteps.cs
+테이블 버전 {0},,StartupSteps.cs
+테이블 버전 불일치: manifest {0} / 로드 {1},,StartupSteps.cs
+번들 확인,กำลังตรวจสอบชุดทรัพยากร,StartupSteps.cs
+번들 검증 없음 (자리만 있음),,StartupSteps.cs
+원격 버전 정보 조회,กำลังดึงข้อมูลเวอร์ชัน,StartupSteps.cs
+원격 URL 이 비어 있어 건너뜀,,StartupSteps.cs
+"원격 조회 실패, 로컬 기준 사용: {0}",,StartupSteps.cs
+"원격 manifest 형식 오류, 로컬 기준 사용",,StartupSteps.cs
+"원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
+메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
+밀가루를 만들어 주세요,ช่วยทำแป้งสาลีหน่อย,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,แตะตะกร้าข้าวสาลีเพื่อผลิตข้าวสาลี\nใช้พลังงาน {0} ต่อครั้ง,TutorialScript.cs
+부품 2개를 겹쳐서 밀 바구니를 만들어요.,รวมชิ้นส่วน 2 ชิ้นเพื่อสร้างตะกร้าข้าวสาลี,TutorialScript.cs
+밀 2개를 겹쳐서 밀가루를 만들어요.,รวมข้าวสาลี 2 ชิ้นเพื่อทำแป้งสาลี,TutorialScript.cs
+손님 아래 ✓ 버튼을 눌러 전해 줘요.,แตะ ✓ ใต้ลูกค้าเพื่อส่งออเดอร์,TutorialScript.cs
+골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.,ทอง +{0}! สะสมทองแล้วไปฟื้นฟูหมู่บ้านที่ [บ้าน],TutorialScript.cs
+오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!,แตะ [กระดาน] ด้านล่างขวา มาสร้างวัสดุสำหรับซ่อมกันเถอะ!,TutorialScript.cs
+여기가 우리가 지낼 섬이야. 저기 무너진 집터 보이지?,เกาะนี้คือบ้านใหม่ของเรา เห็นซากบ้านตรงนั้นไหม?,TutorialScript.cs
+태풍에 다 무너졌구나. 내가 다시 고쳐 볼게!,พายุทำพังไปหมดเลย ฉันจะซ่อมให้เอง!,TutorialScript.cs
+T-098: 안내 상자를 누르는 단계(주문 소개·복구율)는 시간으로 넘어가지 않고 터치로만 넘어간다,,TutorialScript.cs
+(?:을\\(를\\)|으로|을|를|이|가|은|는|과|와|로),,Loc.cs
+TextFitConfig (기본값),,TextFitConfig.cs
+골드,ทอง,VillageCompleteScreenView.cs
+보상 {0}배를 받았어요!,ได้รับรางวัล {0} เท่าแล้ว!,VillageCompleteScreenView.cs
+")} {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})",,VillageCompleteScreenView.cs
+마을 복구 완료!,ฟื้นฟูหมู่บ้านสำเร็จ!,VillageCompleteScreenView.cs
+스테이지 보상,รางวัลหมู่บ้าน,VillageCompleteScreenView.cs
+빵집 고치기,ฟื้นฟูร้านเบเกอรี,LobbyLayout.asset
+할머니 때부터 하루도 안 꺼진 오븐인데… 태풍이 지붕을 가져갔어.,เตาอบนี้มีไฟทุกวันมาตั้งแต่สมัยคุณยาย… แต่พายุพัดหลังคาไปเสียแล้ว,LobbyLayout.asset
+오븐에 다시 불이 들어왔어! 첫 빵은 네 거야.,เตาอบติดไฟอีกครั้งแล้ว! ขนมปังชิ้นแรกเป็นของเธอนะ,LobbyLayout.asset
+빵 상자 정리,จัดลังขนมปัง,LobbyLayout.asset
+배달하려던 빵 상자가 다 쏟아졌어. 같이 주워 줄래?,ลังขนมปังที่จะส่งกระจัดกระจายหมดเลย ช่วยเก็บหน่อยได้ไหม?,LobbyLayout.asset
+이제 다시 빵을 내놓을 수 있겠어!,ตอนนี้เอาขนมปังออกขายได้อีกแล้ว!,LobbyLayout.asset
+광장 잔해 치우기,เก็บกวาดลานหมู่บ้าน,LobbyLayout.asset
+아이들이 물장구치던 분수라네. 물소리가 그립구먼.,เด็ก ๆ เคยเล่นน้ำพุนี้ ข้าคิดถึงเสียงน้ำเหลือเกิน,LobbyLayout.asset
+졸졸졸… 바로 이 소리였지.,จ๋อม ๆ … เสียงนี้แหละ,LobbyLayout.asset
+마을 회관 고치기,ฟื้นฟูศาลาประชาคม,LobbyLayout.asset
+여기서 온 마을이 잔치를 했지. 다시 불을 켜고 싶구먼.,ทั้งหมู่บ้านเคยจัดงานเลี้ยงที่นี่ อยากเห็นไฟสว่างอีกครั้งจัง,LobbyLayout.asset
+종소리가 다시 울리는구먼. 잔치를 열어야겠어!,เสียงระฆังดังอีกครั้งแล้ว ต้องจัดงานเลี้ยงเสียหน่อย!,LobbyLayout.asset
+꽃밭 가꾸기,ดูแลแปลงดอกไม้,LobbyLayout.asset
+다들 힘들 때 제일 먼저 잊히는 게 꽃이더라.,เวลาลำบาก ดอกไม้มักเป็นสิ่งแรกที่ทุกคนลืม,LobbyLayout.asset
+"봐, 마을이 웃는 것 같지 않아?",ดูสิ เหมือนหมู่บ้านกำลังยิ้มอยู่เลยใช่ไหม?,LobbyLayout.asset
+목공소 고치기,ฟื้นฟูร้านช่างไม้,LobbyLayout.asset
+"남의 집은 다 고쳐 줬는데, 정작 내 집은 손도 못 댔네, 헤헤.",ซ่อมบ้านคนอื่นหมดแล้ว แต่บ้านตัวเองยังไม่ได้แตะเลย ฮี่ฮี่,LobbyLayout.asset
+"헤헤, 이제 뭐든 만들어 줄게!",ฮี่ฮี่ ตอนนี้จะสร้างอะไรให้ก็ได้!,LobbyLayout.asset
+돛단배 고치기,ซ่อมเรือใบ,LobbyLayout.asset
+젊을 때 처음 산 배라네. 버리질 못하겠더군.,นี่เรือลำแรกที่ข้าซื้อเมื่อยังหนุ่ม ทิ้งไปไม่ลงจริง ๆ,LobbyLayout.asset
+바람을 받으니 아직 쓸 만하군!,ลมพัดใบเรือแล้ว! ยังใช้ได้ดีอยู่เลยนะ,LobbyLayout.asset
+모카네 고치기,ฟื้นฟูบ้านโมกา,LobbyLayout.asset
+"여기, 네 할머니가 살던 집이래. 문패가 아직 남아 있어.",ได้ยินว่าคุณยายของเธอเคยอยู่บ้านนี้ ป้ายชื่อยังอยู่เลย,LobbyLayout.asset
+"이제 여기가 네 집이야, 모카.",ตอนนี้ที่นี่คือบ้านของเธอแล้วนะ โมกา,LobbyLayout.asset
+부두 판자 깔기,ซ่อมท่าเรือ,LobbyLayout.asset
+부두가 끊기니 배가 아무도 안 들어오는군.,ท่าเรือพังแล้วก็ไม่มีเรือเข้ามาเลย,LobbyLayout.asset
+이제 다른 마을 배도 들어올 걸세.,ตอนนี้เรือจากหมู่บ้านอื่นจะเข้ามาเยี่ยมได้แล้ว,LobbyLayout.asset
+선장집 고치기,ฟื้นฟูบ้านกัปตัน,LobbyLayout.asset
+먼바다에서 이 창문 불빛을 보고 돌아왔었네.,เวลาอยู่กลางทะเล แสงจากหน้าต่างนี้นำทางข้ากลับบ้านเสมอ,LobbyLayout.asset
+배를 띄울 수 있겠군! 언덕 너머 과수원 마을로 가 보세.,ออกเรือได้แล้ว! ไปหมู่บ้านสวนผลไม้เลยเนินเขากันเถอะ,LobbyLayout.asset
+사과 할멈 집 고치기,ฟื้นฟูบ้านคุณยายแอปเปิล,LobbyLayout.asset
+"산이 무너지던 밤, 사과 한 알 쥐고 뛰쳐나왔단다. 잼 솥은 아직 저 흙 속에 있어.",คืนที่ภูเขาถล่ม ยายวิ่งออกมาพร้อมแอปเปิลลูกเดียว หม้อแยมยังฝังอยู่ใต้ดินเลย,LobbyLayout.asset
+"아이고, 솥이 멀쩡하구나! 잼 한 병 가져가렴.",โอ๊ะ หม้อยังดีอยู่เลยจ้ะ เอาแยมไปสักขวดนะ,LobbyLayout.asset
+광장 우물 고치기,ฟื้นฟูบ่อน้ำเก่า,LobbyLayout.asset
+이 우물물로 온 마을이 사과를 씻었지. 지금은 흙탕물뿐이야.,ทั้งหมู่บ้านเคยใช้น้ำบ่อนี้ล้างแอปเปิล ตอนนี้เหลือแต่โคลน,LobbyLayout.asset
+맑은 물이 올라오는군. 마을이 숨을 쉬는 것 같네.,น้ำใสขึ้นมาแล้ว เหมือนหมู่บ้านกลับมาหายใจอีกครั้งนะ,LobbyLayout.asset
+주스 수레 세우기,ตั้งรถเข็นน้ำผลไม้,LobbyLayout.asset
+장날마다 끌고 나가던 주스 수레란다. 바퀴가 다 빠졌지 뭐니.,ยายเคยเข็นรถน้ำผลไม้นี้ออกไปทุกวันตลาด ตอนนี้ล้อหลุดหมดเลย,LobbyLayout.asset
+첫 잔은 우리 모카 거야. 달지?,แก้วแรกเป็นของโมกาจ้ะ หวานไหม?,LobbyLayout.asset
+그네 나무 살리기,ช่วยต้นไม้ชิงช้า,LobbyLayout.asset
+다들 이 나무 그네를 타고 자랐대. 뿌리는 아직 살아 있어!,ทุกคนโตมากับชิงช้าบนต้นไม้นี้ รากยังมีชีวิตอยู่!,LobbyLayout.asset
+사과가 열렸어! 그네 먼저 타는 쪽이 이기는 거다?,แอปเปิลออกผลแล้ว! ใครขึ้นชิงช้าก่อนได้เป็นผู้ชนะนะ?,LobbyLayout.asset
+우체국 고치기,ฟื้นฟูที่ทำการไปรษณีย์,LobbyLayout.asset
+못 보낸 편지가 저렇게 쌓였어요. 기다리는 분들이 있을 텐데…,จดหมายที่ส่งไม่ได้กองเต็มเลย คงมีคนรออยู่มากมาย…,LobbyLayout.asset
+편지를 다시 보낼 수 있어요! 첫 배달 다녀올게요!,ส่งจดหมายได้อีกครั้งแล้วค่ะ! จะออกไปส่งรอบแรกแล้วนะคะ!,LobbyLayout.asset
+재봉소 고치기,ฟื้นฟูร้านตัดเสื้อ,LobbyLayout.asset
+벽이 뜯겨서 천이 다 젖었어. 할머니가 주신 베틀만은 지켰는데.,กำแพงพังจนผ้าเปียกหมด อย่างน้อยก็ยังรักษากี่ทอผ้าของคุณยายไว้ได้,LobbyLayout.asset
+베틀이 다시 돌아가! 모카 목도리부터 짜 줄게.,กี่ทอผ้ากลับมาทำงานแล้ว! จะทอผ้าพันคอให้โมกาก่อนเลย,LobbyLayout.asset
+허수아비 밭 가꾸기,ดูแลทุ่งหุ่นไล่กา,LobbyLayout.asset
+"저 허수아비 옷, 내가 처음으로 지은 옷이야. 웃지 마.",ชุดของหุ่นไล่กานั้นเป็นชุดแรกที่ฉันเย็บเองนะ อย่าหัวเราะล่ะ,LobbyLayout.asset
+새 목도리도 둘러 줬어. 제법 멋있지?,พันผ้าพันคอใหม่ให้ด้วยแล้ว ดูหล่อดีใช่ไหม?,LobbyLayout.asset
+막힌 길 열기,เปิดทางที่ถูกปิดกั้น,LobbyLayout.asset
+바위가 길을 막아서 빵집 마을에 소식도 못 전했어요.,โขดหินปิดทางจนส่งข่าวให้หมู่บ้านเบเกอรีไม่ได้เลยค่ะ,LobbyLayout.asset
+길이 열렸어요! 이제 하루 두 번도 다녀올 수 있어요.,เปิดทางแล้วค่ะ! ทีนี้ไปกลับวันละสองรอบยังได้,LobbyLayout.asset
+헛간 다시 짓기,สร้างโรงนาใหม่,LobbyLayout.asset
+"가을 사과를 둘 곳이 없으니, 거둬도 걱정이라네.",ไม่มีที่เก็บแอปเปิลฤดูใบไม้ร่วง ต่อให้เก็บเกี่ยวได้มากก็ยังกังวล,LobbyLayout.asset
+이만하면 올겨울은 든든하겠구먼.,เท่านี้คงอุ่นใจตลอดฤดูหนาวแล้ว,LobbyLayout.asset
+언덕 촌장 집 고치기,ฟื้นฟูบ้านผู้ใหญ่บ้านเนินเขา,LobbyLayout.asset
+집채만 한 바위가 떨어졌지. 다들 먼저 고치라고 미뤄 뒀다네.,หินใหญ่เท่าบ้านตกใส่ ข้าบอกทุกคนให้ซ่อมบ้านตัวเองก่อน,LobbyLayout.asset
+"망루에서 온 과수원이 보이는군. 고맙네, 모카.",จากหอสังเกตการณ์เห็นสวนผลไม้ทั้งหมดเลย ขอบใจนะ โมกา,LobbyLayout.asset
+씨앗 가게 고치기,ฟื้นฟูร้านเมล็ดพันธุ์,LobbyLayout.asset
+볼주머니에 넣어 온 씨앗이 전부야. 가게 서랍은 다 말라 버렸어.,เหลือแค่เมล็ดที่อมไว้ในแก้ม เมล็ดในลิ้นชักร้านแห้งหมดแล้ว,LobbyLayout.asset
+"서랍마다 씨앗이 가득! 한 줌 가져가, 꼭 심어야 해.",ทุกลิ้นชักเต็มไปด้วยเมล็ด! เอาไปกำมือหนึ่ง ต้องปลูกให้ได้นะ,LobbyLayout.asset
+들꽃 길 가꾸기,ดูแลทางดอกไม้ป่า,LobbyLayout.asset
+여기가 섬에서 제일 예쁜 꽃길이었대. 지금은 흙먼지만 날려.,ได้ยินว่าเคยเป็นทางดอกไม้ที่สวยที่สุดบนเกาะ ตอนนี้มีแต่ฝุ่น,LobbyLayout.asset
+걸을 때마다 꽃잎이 따라와! 한 바퀴 더 돌자.,เดินไปทางไหนกลีบดอกไม้ก็ตามมา! เดินอีกรอบเถอะ,LobbyLayout.asset
+꽃 벤치 세우기,ตั้งม้านั่งดอกไม้,LobbyLayout.asset
+콩콩 할아버지가 늘 앉던 벤치야. 다리가 부러져서 요즘은 안 오셔.,คุณปู่บีนีเคยนั่งม้านั่งนี้ประจำ พอขาหัก ท่านก็ไม่มาเลย,LobbyLayout.asset
+할아버지가 벌써 와 계셔! 자리가 딱 맞대.,คุณปู่มาแล้ว! ท่านบอกว่านั่งสบายพอดีเลย,LobbyLayout.asset
+꽃잎 공방 고치기,ฟื้นฟูเวิร์กช็อปกลีบดอกไม้,LobbyLayout.asset
+말려 둔 꽃잎이 바람에 다 날아갔어요. 향기 병 하나만 남았죠.,ลมพัดกลีบดอกไม้แห้งของฉันไปหมด เหลือน้ำหอมแค่ขวดเดียว,LobbyLayout.asset
+첫 향수는 모카 씨 거예요. 들꽃 향이 나요.,น้ำหอมขวดแรกให้โมกานะ กลิ่นเหมือนดอกไม้ป่าเลย,LobbyLayout.asset
+벌통 살리기,ช่วยรังผึ้ง,LobbyLayout.asset
+꽃이 지니까 벌들이 떠났어요. 집을 고쳐 두면 돌아올까요?,พอดอกไม้เหี่ยว ผึ้งก็พากันไป ถ้าซ่อมบ้านพวกเขาจะกลับมาไหมนะ?,LobbyLayout.asset
+윙윙 소리 들려요? 벌들이 돌아왔어요!,ได้ยินเสียงหึ่ง ๆ ไหม? ผึ้งกลับมาแล้ว!,LobbyLayout.asset
+축제 무대 세우기,ตั้งเวทีงานเทศกาล,LobbyLayout.asset
+내 나팔은 멀쩡한데 무대가 폭삭! 관객도 다 흩어졌지 뭐야.,แตรของฉันยังดีอยู่ แต่เวทีพังราบเลย! คนดูหายไปหมด,LobbyLayout.asset
+"자, 첫 곡은 모카를 위한 행진곡! 빰빠라밤!",เพลงแรกขอมอบให้โมกา! แต่น แตน แต๊น!,LobbyLayout.asset
+꽃밭 언덕 가꾸기,ดูแลเนินดอกไม้,LobbyLayout.asset
+가뭄이 들던 해에 꽃이 모두 졌다오. 뿌리는 남아 있을 거요.,ปีที่แห้งแล้งดอกไม้ตายหมด แต่รากคงยังอยู่,LobbyLayout.asset
+언덕이 다시 물들었구려. 안경을 닦고 또 봤다오.,เนินกลับมามีสีสันแล้ว ข้าต้องเช็ดแว่นมองดูสองรอบเลย,LobbyLayout.asset
+무너진 다리 잇기,ซ่อมสะพานพัง,LobbyLayout.asset
+다리가 끊겨서 악기 수레가 못 건너와. 북은 아직 저쪽에 있어!,สะพานขาด รถเครื่องดนตรีก็ข้ามไม่ได้ กลองของฉันยังอยู่อีกฝั่งเลย!,LobbyLayout.asset
+북이 도착했다! 이제 쿵짝이 맞겠는걸.,กลองมาแล้ว! ทีนี้ได้จังหวะที่ถูกต้องเสียที,LobbyLayout.asset
+풍차 고치기,ฟื้นฟูกังหันลม,LobbyLayout.asset
+바람은 그대로인데 날개가 부러졌소. 물을 끌어 올릴 수가 없다오.,ลมยังพัดแต่ใบกังหันพัง ทำให้สูบน้ำไม่ได้,LobbyLayout.asset
+날개가 도는구려! 언덕까지 물이 올라가오.,ใบกังหันหมุนแล้ว! น้ำไหลไปถึงบนเนินเลย,LobbyLayout.asset
+골짜기 시장 집 고치기,ฟื้นฟูบ้านนายกเทศมนตรีหุบเขา,LobbyLayout.asset
+축제 깃발을 걸던 집이라오. 시계가 멈춘 날부터 축제도 멈췄소.,เราเคยแขวนธงงานเทศกาลที่นี่ พอนาฬิกาหยุด งานเทศกาลก็หยุดตาม,LobbyLayout.asset
+"시계가 다시 가는구려. 올해 축제는 모카, 그대 덕이오.",นาฬิกาเดินอีกครั้งแล้ว งานเทศกาลปีนี้เป็นเพราะเจ้าเลย โมกา,LobbyLayout.asset
+찻잎 창고 고치기,ฟื้นฟูโกดังใบชา,LobbyLayout.asset
+안개가 창고 안까지 들어왔어. 작년 찻잎이 전부 눅눅해졌지.,หมอกแทรกเข้าโกดัง ใบชาปีก่อนเปียกหมด,LobbyLayout.asset
+바삭바삭 마른 소리 들려? 이제 차를 우릴 수 있어.,ได้ยินเสียงกรอบแห้งไหม? ชงชาได้แล้ว,LobbyLayout.asset
+안개 돌계단 놓기,ปูบันไดหินในหมอก,LobbyLayout.asset
+계단이 반쯤 사라졌어! 안개 속이라 다들 엉덩방아를 찧는대.,ขั้นบันไดหายไปครึ่งหนึ่ง! ทุกคนลื่นในหมอกตลอดเลย,LobbyLayout.asset
+돌등이 켜졌다! 이제 발밑이 다 보여.,โคมหินสว่างแล้ว! ตอนนี้มองเห็นเท้าตัวเองแล้ว,LobbyLayout.asset
+찻잎 밭 가꾸기,ดูแลไร่ชา,LobbyLayout.asset
+햇빛을 못 봐서 차나무가 축 처졌어. 시든 잎부터 걷어 내야 해.,ไม่มีแสงแดด ต้นชาก็เหี่ยวเฉา ต้องเก็บใบที่เหี่ยวออกก่อน,LobbyLayout.asset
+새잎이 났어! 첫 잎은 모카 찻잔에 띄울게.,ยอดอ่อนมาแล้ว! ยอดแรกใส่ถ้วยของโมกานะ,LobbyLayout.asset
+도자기 가마 고치기,ฟื้นฟูเตาเผาเครื่องปั้นดินเผา,LobbyLayout.asset
+가마가 내려앉아서 찻잔을 못 구워요. 벽돌을 세다가 밤을 새웠어요.,เตาเผาพังจนเผาถ้วยชาไม่ได้ นับก้อนอิฐทั้งคืนเลยค่ะ,LobbyLayout.asset
+불이 붙었어요! 따뜻해서 안개도 물러나네요.,ไฟติดแล้วค่ะ! อุ่นจนหมอกถอยออกไปเลย,LobbyLayout.asset
+물레방아 돌리기,ทำให้กังหันน้ำหมุนอีกครั้ง,LobbyLayout.asset
+이끼 때문에 바퀴가 미끄덩! 개울은 흐르는데 방아만 멈췄어.,ล้อกังหันลื่นตะไคร่ตลอด! น้ำยังไหลแต่กังหันหยุดแล้ว,LobbyLayout.asset
+첨벙첨벙 돌아간다! 나도 한 바퀴 탈래!,ซ่า ๆ หมุนแล้ว! อยากนั่งเล่นด้วยจัง!,LobbyLayout.asset
+구름 우체국 고치기,ฟื้นฟูไปรษณีย์บนเมฆ,LobbyLayout.asset
+편지 풍선이 바람 빠진 채 누워 있어. 젖은 편지가 수북해!,บอลลูนส่งจดหมายแฟบติดพื้นเลย ดูจดหมายเปียกกองนี้สิ!,LobbyLayout.asset
+풍선이 떴다! 편지도 구름도 둥실둥실!,บอลลูนลอยขึ้นแล้ว! จดหมายลอยไปกับเมฆแล้ว!,LobbyLayout.asset
+연꽃 연못 맑히기,เก็บกวาดบ่อบัว,LobbyLayout.asset
+물이 탁해서 연꽃이 봉오리도 못 열어. 잠수해도 앞이 안 보여.,น้ำขุ่นจนดอกบัวไม่ยอมบาน มองไม่เห็นอะไรในนั้นเลย,LobbyLayout.asset
+연꽃이 활짝! 꽃잎 배도 띄울 수 있겠어.,บัวบานสะพรั่งแล้ว! เอากลีบดอกไม้มาลอยเป็นเรือก็ได้นะ,LobbyLayout.asset
+흔들 다리 잇기,ซ่อมสะพานแขวน,LobbyLayout.asset
+가운데 널판이 쏙 빠졌어. 나는 헤엄치면 되는데 다들 못 건너와.,แผ่นไม้กลางสะพานหลุด ฉันว่ายน้ำได้แต่คนอื่นข้ามไม่ได้,LobbyLayout.asset
+흔들흔들! 무서우면 내 꼬리 잡고 건너.,โอนเอนไปมา! ถ้ากลัวก็จับหางฉันไว้นะ,LobbyLayout.asset
+다도 정자 세우기,สร้างศาลาชงชาใหม่,LobbyLayout.asset
+다 같이 차를 마시던 정자라네. 지붕이 기울자 모임도 끊겼지.,ทุกคนเคยดื่มชาด้วยกันที่นี่ พอหลังคาเอียง ก็ไม่ได้มารวมตัวกันอีก,LobbyLayout.asset
+찻상이 놓였구먼. 천천히 한 잔 들고 가게나.,โต๊ะชาพร้อมแล้ว แวะนั่งดื่มชาสักถ้วยนะ,LobbyLayout.asset
+안개 촌장 집 고치기,ฟื้นฟูบ้านผู้ใหญ่บ้านหมอก,LobbyLayout.asset
+안개 종을 울리던 집이라네. 종이 쓰러진 날부터 길 잃는 이가 많아졌지.,ระฆังหมอกเคยดังจากบ้านนี้ พอมันตกลงมา คนก็หลงทางกันมาก,LobbyLayout.asset
+종소리가 들리는가? 안개가 걷히는 소리라네.,ได้ยินเสียงระฆังไหม? นั่นคือเสียงที่หมอกกำลังจาง,LobbyLayout.asset
+모래 창고 고치기,ฟื้นฟูโกดังทราย,LobbyLayout.asset
+모래바람이 공방을 통째로 삼켰어. 반짝이는 건 내 깃털뿐이야.,พายุทรายกลืนเวิร์กช็อปฉันทั้งหลัง เหลือแต่ขนของฉันที่ยังแวววาว,LobbyLayout.asset
+화로에 불이 붙었어! 이 모래가 전부 유리가 된다니까.,เตาหลอมติดไฟแล้ว! ทรายทั้งหมดจะกลายเป็นแก้ว,LobbyLayout.asset
+모래 언덕 길 놓기,ปูทางเนินทราย,LobbyLayout.asset
+길이 모래에 파묻혔어! 나는 옆으로 가면 되는데 다들 푹푹 빠져.,ทางเดินถูกฝังในทราย! ฉันเดินตะแคงได้ แต่คนอื่นจมลงไปหมด,LobbyLayout.asset
+널판 길이다! 옆걸음으로 달리면 내가 일등이야.,ทางไม้แล้ว! ถ้าแข่งเดินตะแคง ฉันชนะแน่,LobbyLayout.asset
+조개 노점 세우기,ตั้งแผงขายเปลือกหอย,LobbyLayout.asset
+갈매 형 노점이 폭삭 주저앉았어. 예쁜 조개는 내가 다 주워 놨어!,แผงของพี่กัลลีพัง ฉันเก็บเปลือกหอยสวย ๆ ไว้หมดแล้ว!,LobbyLayout.asset
+조개가 반짝반짝! 제일 큰 건 모카 거야.,เปลือกหอยแวววาวจัง! อันใหญ่ที่สุดให้โมกานะ,LobbyLayout.asset
+등대지기 오두막 고치기,ฟื้นฟูกระท่อมคนเฝ้าประภาคาร,LobbyLayout.asset
+폭풍이 지붕을 걷어 간 밤부터 등대 곁에서 쪽잠을 잤소.,ตั้งแต่คืนที่พายุพัดหลังคาไป ข้าก็นอนอยู่ข้างประภาคารมาตลอด,LobbyLayout.asset
+난로가 따뜻하구려. 망원경도 제자리에 놓았소.,เตาผิงอุ่นแล้ว กล้องส่องทางไกลก็กลับมาอยู่ที่เดิม,LobbyLayout.asset
+소금 창고 고치기,ฟื้นฟูโกดังเกลือ,LobbyLayout.asset
+하얀 소금이 쌓여 있던 곳이래. 지금은 모래랑 뒤섞여 버렸어!,ได้ยินว่าเกลือขาวเคยกองสูงที่นี่ ตอนนี้ปนกับทรายเสียหมด!,LobbyLayout.asset
+소금이 눈처럼 쌓였다! 살짝 찍어 먹어 볼까?,เกลือกองสูงเหมือนหิมะเลย! ลองชิมนิดหนึ่งไหม?,LobbyLayout.asset
+낡은 부두 잇기,ซ่อมท่าเรือเก่า,LobbyLayout.asset
+널판이 절반은 떠내려갔어. 배가 와도 묶어 둘 데가 없지.,แผ่นไม้ถูกน้ำซัดไปครึ่งหนึ่ง ต่อให้มีเรือมาก็ไม่มีที่ให้ผูก,LobbyLayout.asset
+튼튼하군! 이제 배를 맞을 수 있겠어.,แข็งแรงดีแล้ว! ตอนนี้พร้อมรับเรือ,LobbyLayout.asset
+노을 절벽 손보기,ซ่อมหน้าผาอาทิตย์อัสดง,LobbyLayout.asset
+여기 노을이 섬에서 제일 예쁘대. 계단이 무너져서 아무도 못 올라가!,เขาว่าที่นี่ชมพระอาทิตย์ตกสวยที่สุดบนเกาะ บันไดพังเลยขึ้นไปไม่ได้!,LobbyLayout.asset
+"와, 하늘이 온통 주황색이야! 그림이랑 똑같아.",ว้าว ฟ้าทั้งผืนเป็นสีส้ม! เหมือนภาพวาดของฉันเลย,LobbyLayout.asset
+고깃배 띄우기,ปล่อยเรือประมงลงน้ำ,LobbyLayout.asset
+"반쯤 가라앉은 저 배, 내가 처음 몰던 배야. 아직 포기 못 했어.",เรือที่จมครึ่งลำนั้นเป็นเรือลำแรกที่ฉันเคยแล่น ยังไม่ยอมแพ้หรอก,LobbyLayout.asset
+"떴다, 떴어! 깃발 다는 건 자네한테 맡기지.",ลอยน้ำแล้ว! ฝากเรื่องธงให้เธอนะ,LobbyLayout.asset
+등불 거리 밝히기,จุดไฟถนนโคมไฟ,LobbyLayout.asset
+유리 등이 다 깨져서 밤이면 코앞도 안 보여. 새로 불어 줄게!,โคมแก้วแตกหมด ทำให้ตอนกลางคืนมืดสนิท ฉันจะเป่าแก้วทำโคมใหม่ให้!,LobbyLayout.asset
+"하나, 둘, 켜진다! 밤길이 별길이 됐어.",หนึ่ง สอง… เปิดไฟ! ทางยามค่ำคืนเหมือนทางดวงดาวเลย,LobbyLayout.asset
+언덕 등대 고치기,ฟื้นฟูประภาคารบนเนิน,LobbyLayout.asset
+불이 꺼진 뒤로 배가 한 척도 오지 않았소. 그래도 매일 밤 기다렸다오.,ไม่มีเรือมาสักลำตั้งแต่ไฟดับ แต่ข้าก็ยังเฝ้ารอทุกคืน,LobbyLayout.asset
+불이 켜졌소! 저 멀리 돛이 보이는구려.,ไฟสว่างแล้ว! เห็นใบเรือไกล ๆ ในทะเลด้วย,LobbyLayout.asset
+광산 입구 열기,เปิดปากเหมือง,LobbyLayout.asset
+배가 끊기던 해에 입구가 무너졌어. 그 뒤로 아무도 못 들어갔지.,ปากเหมืองพังในปีที่เรือหยุดมา ไม่มีใครเข้าไปตั้งแต่นั้น,LobbyLayout.asset
+바람이 통한다! 광산이 다시 숨을 쉬는구나.,รู้สึกได้ถึงสายลม! เหมืองกลับมาหายใจอีกครั้งแล้ว,LobbyLayout.asset
+광차 선로 놓기,ปูรางรถเหมือง,LobbyLayout.asset
+선로가 엿가락처럼 휘었어! 내 광차는 저기 엎어져 있고.,รางบิดเหมือนลูกกวาด! รถเหมืองฉันก็นอนตะแคงอยู่ตรงนั้น,LobbyLayout.asset
+"칙칙폭폭! 첫 차는 모카 자리야, 꽉 잡아!",ฉึกฉัก ๆ! รอบแรกสำหรับโมกา จับให้แน่นนะ!,LobbyLayout.asset
+유리알 가게 세우기,ตั้งร้านลูกปัดแก้ว,LobbyLayout.asset
+유리알이 먼지 속에 다 흩어졌어요. 하나씩 닦아서 모으고 있어요.,ลูกปัดฉันกระจายอยู่ในฝุ่น กำลังเช็ดทีละเม็ดอยู่,LobbyLayout.asset
+색색이 반짝여요. 제일 고운 알은 모카 씨 거예요.,เปล่งประกายทุกสีเลย เม็ดที่สวยที่สุดให้โมกานะ,LobbyLayout.asset
+등불 공방 고치기,ฟื้นฟูโรงทำโคมไฟ,LobbyLayout.asset
+갱도 등불을 만들던 공방이에요. 지붕의 큰 등이 꺼진 지 오래예요.,เราเคยทำโคมอุโมงค์ที่นี่ โคมดวงใหญ่บนหลังคาดับมานานแล้ว,LobbyLayout.asset
+지붕 등에 불이 들어왔어요! 밤에도 길이 보이겠어요.,โคมบนหลังคาสว่างแล้ว! ตอนนี้เห็นถนนกลางคืนได้แล้ว,LobbyLayout.asset
+대장간 고치기,ฟื้นฟูโรงตีเหล็ก,LobbyLayout.asset
+곡괭이를 벼리던 화덕이 식어 버렸어. 무딘 날로는 돌도 못 깨.,เตาที่ใช้ลับอีเต้อเย็นไปหมดแล้ว อีเต้อทื่อ ๆ เจาะหินไม่ได้หรอก,LobbyLayout.asset
+불꽃 좀 봐! 이제 곡괭이가 새것처럼 들겠어.,ดูประกายไฟสิ! พลั่วจะคมเหมือนใหม่,LobbyLayout.asset
+광부 여관 고치기,ฟื้นฟูโรงแรมคนงานเหมือง,LobbyLayout.asset
+일 끝나면 다 같이 여기서 따뜻한 차를 마셨어. 지금은 잘 데도 없지.,เวลาเลิกงานทุกคนเคยมาดื่มชาอุ่น ๆ ที่นี่ ตอนนี้ไม่มีที่นอนเลย,LobbyLayout.asset
+굴뚝에서 연기 난다! 오늘은 푹신한 침대에서 잘 거야.,ควันออกจากปล่องไฟแล้ว! คืนนี้จะได้นอนบนเตียงนุ่ม ๆ,LobbyLayout.asset
+수정 동굴 밝히기,จุดไฟถ้ำคริสตัล,LobbyLayout.asset
+안에 무지개색 수정이 가득했대. 지금은 바위랑 거미줄뿐이야!,เขาว่าในถ้ำเต็มไปด้วยคริสตัลสีรุ้ง ตอนนี้มีแต่หินกับใยแมงมุม!,LobbyLayout.asset
+"우와, 벽이 온통 반짝거려! 내 털도 보라색이 됐어.",ว้าว ผนังแวววาวเต็มไปหมด! ขนฉันกลายเป็นสีม่วงไปด้วย,LobbyLayout.asset
+승강기 올리기,ซ่อมลิฟต์เหมือง,LobbyLayout.asset
+깊은 갱도로 내려가는 승강기야. 바퀴가 떨어져서 꼼짝도 안 해.,ลิฟต์นี้ลงไปถึงอุโมงค์ลึก ๆ ล้อหลุดเสียแล้วเลยไม่ขยับเลย,LobbyLayout.asset
+바퀴가 돈다! 수정 상자도 거뜬히 올라오는군.,ล้อหมุนแล้ว! ยกลังคริสตัลขึ้นมาได้สบายเลย,LobbyLayout.asset
+등불 갱도 잇기,เชื่อมอุโมงค์โคมไฟ,LobbyLayout.asset
+섬 안쪽으로 이어지던 길이라네. 등이 꺼지자 발길도 끊겼지.,ทางนี้เคยทอดไปยังใจกลางเกาะ เมื่อโคมดับ คนก็ไม่ผ่านมาที่นี่อีก,LobbyLayout.asset
+등불이 줄지어 켜졌구먼. 이 길로 손님들이 올 걸세.,โคมไฟสว่างเรียงแถวแล้ว ผู้มาเยือนคงมาตามทางนี้,LobbyLayout.asset
+광산 촌장 집 고치기,ฟื้นฟูบ้านผู้ใหญ่บ้านเหมือง,LobbyLayout.asset
+지붕의 수정이 빛나면 광산이 열린다는 뜻이었다네. 참 오래 어두웠지.,คริสตัลบนหลังคาส่องแสงเมื่อเหมืองเปิดใช้งาน มันมืดมานานเหลือเกิน,LobbyLayout.asset
+"수정이 다시 빛나는구먼! 섬 끝에서도 보일 걸세. 고맙네, 모카.",คริสตัลส่องแสงอีกครั้งแล้ว! จากปลายเกาะก็มองเห็นได้ ขอบใจนะ โมกา,LobbyLayout.asset
+외양간 고치기,ฟื้นฟูคอกวัว,LobbyLayout.asset
+밤새 눈보라가 지붕을 눌러 버렸어. 건초도 우유통도 다 얼었지.,พายุหิมะถล่มหลังคาเมื่อคืน หญ้าแห้งกับถังนมแข็งหมด,LobbyLayout.asset
+문을 여니까 건초 냄새가 솔솔! 이제 따뜻하게 잘 수 있어.,เปิดประตูแล้วได้กลิ่นหญ้าแห้งหอม ๆ! ตอนนี้นอนอุ่นแล้ว,LobbyLayout.asset
+눈길 치우기,เก็บกวาดทางหิมะ,LobbyLayout.asset
+삽질을 해도 해도 또 쌓여. 수염까지 얼어서 내가 눈사람이 됐다니까.,ตักหิมะเท่าไหร่ก็ยังตกทับอีก หนวดเคราฉันแข็งจนกลายเป็นตุ๊กตาหิมะแล้ว!,LobbyLayout.asset
+길이 뚫렸다! 남은 눈으로 눈사람을 만들었어. 모카 닮았지?,ทางโล่งแล้ว! ทำตุ๊กตาหิมะจากหิมะที่เหลือด้วย เหมือนโมกาเลยใช่ไหม?,LobbyLayout.asset
+우유 가판 세우기,ตั้งแผงขายนม,LobbyLayout.asset
+크림이네 우유 가판이 폭삭 주저앉았어. 우유병은 꽁꽁 얼어 버렸고.,แผงขายนมของครีมพังลงมา ขวดนมก็แข็งไปหมด,LobbyLayout.asset
+첫 우유는 모카 거야! 거품 수염이 생겼네?,นมขวดแรกสำหรับโมกา! โอ๊ะ มีหนวดฟองนมด้วย,LobbyLayout.asset
+치즈 공방 고치기,ฟื้นฟูโรงทำชีส,LobbyLayout.asset
+치즈를 익히던 선반이 눈에 묻혔어요. 구멍 난 건 치즈만이면 좋겠는데.,ชั้นบ่มชีสถูกหิมะฝังหมดเลยค่ะ ขอให้มีรูแค่ในชีสเถอะนะคะ,LobbyLayout.asset
+선반마다 치즈가 동글동글! 제일 고소한 조각은 모카 씨 거예요.,ชีสกลม ๆ เต็มทุกชั้น! ชิ้นที่หอมที่สุดสำหรับโมกาค่ะ,LobbyLayout.asset
+목장 울타리 잇기,ซ่อมรั้วฟาร์ม,LobbyLayout.asset
+울타리가 다 쓰러져서 어디가 목장이고 어디가 들판인지 모르겠어.,รั้วล้มหมด ไม่รู้แล้วว่าตรงไหนเป็นฟาร์มตรงไหนเป็นทุ่ง,LobbyLayout.asset
+하얀 울타리가 쭉! 문에 단 종소리도 맑지?,รั้วสีขาวยาวเหยียดเลย! เสียงระฆังที่ประตูก็เพราะด้วยนะ,LobbyLayout.asset
+아이스크림 가게 고치기,ฟื้นฟูร้านไอศกรีม,LobbyLayout.asset
+얼음은 이렇게 많은데 아이스크림은 하나도 없대. 이상하지 않아?,มีน้ำแข็งตั้งเยอะ แต่ไม่มีไอศกรีมสักชิ้น แปลกไหมล่ะ?,LobbyLayout.asset
+"지붕에 커다란 콘이 생겼어! 추워도 한 입만, 딱 한 입만!",มีโคนยักษ์บนหลังคาแล้ว! ถึงจะหนาว ขอแค่คำเดียวนะ คำเดียว!,LobbyLayout.asset
+목초지 눈 녹이기,ละลายหิมะในทุ่งหญ้า,LobbyLayout.asset
+여기가 봄이면 꽃이 제일 먼저 피던 풀밭이야. 지금은 얼음판이 됐어.,ทุ่งนี้เคยมีดอกไม้บานก่อนทุกที่ในฤดูใบไม้ผลิ ตอนนี้เป็นแผ่นน้ำแข็ง,LobbyLayout.asset
+눈 사이로 꽃이 폈어! 봄이 여기까지 왔나 봐.,ดอกไม้โผล่ขึ้นมาจากหิมะ! ฤดูใบไม้ผลิคงมาถึงที่นี่แล้ว,LobbyLayout.asset
+작은 풍차 고치기,ฟื้นฟูกังหันลมเล็ก,LobbyLayout.asset
+풍차가 얼어서 밀을 못 빻아요. 밀가루가 없으니 우유빵도 못 굽죠.,กังหันลมแข็งไปจนบดข้าวสาลีไม่ได้ ไม่มีแป้งสาลีก็อบขนมปังนมไม่ได้ค่ะ,LobbyLayout.asset
+빙글빙글 잘 돌아요! 내일 아침은 갓 구운 빵이에요.,หมุนติ้ว ๆ แล้วค่ะ! พรุ่งนี้เช้าจะได้กินขนมปังอบใหม่,LobbyLayout.asset
+썰매 창고 고치기,ฟื้นฟูโรงเก็บรถเลื่อน,LobbyLayout.asset
+축제 날이면 썰매에 선물을 싣고 섬을 돌았다네. 썰매가 눈에 파묻혔구먼.,วันงานเทศกาล ข้าเคยขนของขวัญไปรอบเกาะด้วยรถเลื่อน ตอนนี้มันฝังอยู่ใต้หิมะแล้ว,LobbyLayout.asset
+방울 소리가 들리는가? 선물 하나는 자네 몫일세.,ได้ยินเสียงระฆังไหม? ของขวัญหนึ่งชิ้นเป็นของเจ้านะ,LobbyLayout.asset
+목장 촌장 집 고치기,ฟื้นฟูบ้านผู้ใหญ่บ้านฟาร์ม,LobbyLayout.asset
+눈꽃 축제를 알리던 종이 떨어졌다네. 그 뒤로 겨울이 길기만 했지.,ระฆังที่ประกาศงานเทศกาลหิมะตกลงมา ตั้งแต่นั้นฤดูหนาวก็ยาวนานเหลือเกิน,LobbyLayout.asset
+"종이 울리는구먼! 섬 끝까지 눈꽃 축제 소식이 닿겠어. 고맙네, 모카.",ระฆังดังแล้ว! ข่าวเทศกาลหิมะจะไปถึงทั่วเกาะ ขอบใจนะ โมกา,LobbyLayout.asset
+카카오 숲 살리기,ช่วยป่าโกโก้,LobbyLayout.asset
+가시 덩굴이 나무를 칭칭 감아서 열매가 다 시들었어. 올해 첫 열매는 구경도 못 했지.,เถาวัลย์หนามพันรอบต้นไม้จนผลเหี่ยวหมด ยังไม่ได้เห็นผลแรกปีนี้เลย,LobbyLayout.asset
+열매가 주렁주렁! 이 바구니 하나 가득 따 가. 꼬리로 따면 더 빨라!,ผลห้อยเต็มต้นแล้ว! เก็บให้เต็มตะกร้านี้เลย ใช้หางเก็บจะเร็วกว่า!,LobbyLayout.asset
+숲속 오솔길 트기,เปิดทางเดินในป่า,LobbyLayout.asset
+쓰러진 나무가 길을 막아서 도토리를 모으러 갈 수가 없어. 가시에 꼬리털도 뜯겼다고!,ต้นไม้ล้มขวางทางจนไปเก็บลูกโอ๊กไม่ได้ หนามยังเกี่ยวขนหางหลุดด้วยนะ!,LobbyLayout.asset
+길이 뚫렸다! 버섯 등불까지 켜졌어. 이제 밤에도 안 무서워.,ทางโล่งแล้ว! โคมเห็ดก็สว่างด้วย ตอนกลางคืนไม่กลัวแล้ว,LobbyLayout.asset
+열매 가판 세우기,ตั้งแผงขายผลไม้,LobbyLayout.asset
+가판이 덩굴에 묻혀 버렸어. 살구도 사과도 상자째 굴러가 버렸지 뭐야.,เถาวัลย์ฝังแผงขายของฉันหมด ลังแอปริคอตกับแอปเปิลกลิ้งหายไปหมดเลย,LobbyLayout.asset
+살구 하나 맛볼래? 오늘 딴 거라 말랑말랑해. 사과는 덤이야!,ลองชิมแอปริคอตไหม? เก็บวันนี้ยังนุ่มฉ่ำเลย แอปเปิลแถมให้ด้วย!,LobbyLayout.asset
+쇼콜라 공방 고치기,ฟื้นฟูโรงทำช็อกโกแลต,LobbyLayout.asset
+초콜릿을 굳히던 틀이 전부 덩굴 밑에 깔렸어요. 달콤한 냄새도 사라졌고요.,แม่พิมพ์ช็อกโกแลตติดอยู่ใต้เถาวัลย์หมดเลยค่ะ กลิ่นหอมหวานก็หายไปด้วย,LobbyLayout.asset
+첫 초콜릿 판이 반짝반짝 굳었어요! 제일 반듯한 조각은 모카 씨 몫이에요.,ช็อกโกแลตแท่งแรกแข็งตัวแวววาวแล้วค่ะ! ชิ้นที่เรียบที่สุดเป็นของโมกาค่ะ,LobbyLayout.asset
+콩 볶는 집 고치기,ฟื้นฟูโรงคั่วเมล็ดโกโก้,LobbyLayout.asset
+볶음 통이… 녹슬어서… 안 돌아가… 콩은… 그대로 있는데… 하암.,ถังคั่ว… ขึ้นสนิม… ไม่ยอมหมุน… เมล็ดยังอยู่… ฮ้าว,LobbyLayout.asset
+통이 데굴데굴 돈다… 고소한 냄새… 이제… 낮잠 자도 되겠지…?,ถังหมุนไปเรื่อย ๆ … กลิ่นหอม… ตอนนี้… งีบได้หรือยัง…?,LobbyLayout.asset
+핫초코 카페 고치기,ฟื้นฟูคาเฟ่โกโก้ร้อน,LobbyLayout.asset
+마시멜로는 잔뜩 있는데 따뜻한 핫초코를 끓일 데가 없어. 슬퍼서 대나무도 안 넘어가.,มาร์ชเมลโลว์มีตั้งเยอะ แต่ไม่มีที่ทำโกโก้ร้อนเลย เศร้าจนกินไผ่ไม่ลง,LobbyLayout.asset
+"지붕 위에 커다란 잔이 생겼어! 마시멜로 세 개 띄운 첫 잔, 모카 거야.",มีแก้วยักษ์บนหลังคาแล้ว! โกโก้แก้วแรกใส่มาร์ชเมลโลว์สามชิ้นให้โมกานะ,LobbyLayout.asset
+나무 위 집 고치기,ฟื้นฟูบ้านต้นไม้,LobbyLayout.asset
+나무 위 우리 집이 기울어서 내려왔어요. 사다리 줄도 끊어졌고요…,บ้านต้นไม้เอียงจนต้องลงมาข้างล่าง บันไดเชือกก็ขาดด้วยค่ะ…,LobbyLayout.asset
+다시 올라왔어요! 여기서 보면 섬 끝까지 보여요. 같이 볼래요?,กลับขึ้นมาได้แล้วค่ะ! จากตรงนี้เห็นถึงปลายเกาะเลย มาดูด้วยกันไหมคะ?,LobbyLayout.asset
+덩굴 그네 매기,แขวนชิงช้าเถาวัลย์,LobbyLayout.asset
+가시 말고 꽃 덩굴로 그네를 매면 어때? 아이들이 제일 좋아하던 자리래.,ถ้าทำชิงช้าจากเถาวัลย์ดอกไม้แทนหนามล่ะ? ตรงนี้เคยเป็นที่โปรดของเด็ก ๆ นะ,LobbyLayout.asset
+"슝― 하고 올라가! 꽃잎이 같이 날아. 한 번만 더, 딱 한 번만!",ฟิ้ว― ขึ้นไปสูง ๆ! กลีบดอกไม้ปลิวด้วย อีกครั้งเดียว ขอแค่ครั้งเดียว!,LobbyLayout.asset
+초콜릿 샘 살리기,ฟื้นฟูน้ำพุช็อกโกแลต,LobbyLayout.asset
+숲 한가운데 초콜릿이 솟던 샘이 있었어요. 덩굴이 막아서 바싹 말랐죠.,เคยมีน้ำพุช็อกโกแลตกลางป่าค่ะ เถาวัลย์ขวางจนแห้งหมดเลย,LobbyLayout.asset
+초콜릿이 흘러넘쳐요! 딸기 꼬치를 푹 담가 봐요. 한 입에 행복해져요.,ช็อกโกแลตไหลล้นเลยค่ะ! จุ่มสตรอว์เบอร์รีเสียบไม้ลงไปสิ สุขใจในคำเดียว,LobbyLayout.asset
+숲 촌장 집 고치기,ฟื้นฟูบ้านผู้ใหญ่บ้านป่า,LobbyLayout.asset
+나무가 쓰러지며 지붕을 눌렀다네. 밤마다 숲을 지켜보던 망루도 부서졌지.,ต้นไม้ล้มทับหลังคา หอสังเกตการณ์ที่ข้าเฝ้าป่ายามค่ำคืนก็พังด้วย,LobbyLayout.asset
+"망루에 불이 켜졌구먼. 숲이 다시 숨을 쉬네. 고맙네, 모카.",ไฟบนหอสังเกตการณ์สว่างแล้ว ป่ากลับมาหายใจอีกครั้ง ขอบใจนะ โมกา,LobbyLayout.asset
+꽃 들판 가꾸기,ดูแลทุ่งดอกไม้,LobbyLayout.asset
+꽃이 피질 않으니 벌들이 날아오질 않아. 꿀단지가 텅텅 비었다네.,ดอกไม้ไม่บาน ผึ้งก็ไม่บินมา ขวดน้ำผึ้งว่างหมดแล้ว,LobbyLayout.asset
+윙윙 소리가 돌아왔어! 꽃마다 벌이 앉았네. 첫 꿀은 자네 거야.,เสียงหึ่ง ๆ กลับมาแล้ว! มีผึ้งอยู่ทุกดอก น้ำผึ้งแรกเป็นของเจ้านะ,LobbyLayout.asset
+꽃잎 다리 잇기,ซ่อมสะพานกลีบดอกไม้,LobbyLayout.asset
+다리 판자가 빠져서 들판으로 못 건너가. 민들레 씨처럼 날아갈 수도 없고!,แผ่นไม้สะพานหลุดจนไปทุ่งไม่ได้ จะลอยไปเหมือนเมล็ดแดนดิไลออนก็ไม่ได้อีก!,LobbyLayout.asset
+다리 위에 꽃잎이 소복소복! 후― 불면 민들레가 날아가. 해 봐!,กลีบดอกไม้เต็มสะพานเลย! เป่าฟู่แล้วเมล็ดแดนดิไลออนจะปลิว ลองสิ!,LobbyLayout.asset
+꿀 가판 세우기,ตั้งแผงขายน้ำผึ้ง,LobbyLayout.asset
+"꿀단지를 올려 둘 가판이 무너졌어. 꽥, 꿀이 다 흘러 버렸다니까.",แผงวางขวดน้ำผึ้งพังลงมา ก๊าบ น้ำผึ้งหกหมดเลย!,LobbyLayout.asset
+황금빛 꿀이 줄줄이! 한 숟갈 맛봐. 부리가 달콤해졌어. 꽥!,น้ำผึ้งสีทองไหลแล้ว! ชิมสักช้อนสิ จะหวานไปถึงจะงอยปากเลย ก๊าบ!,LobbyLayout.asset
+꿀 과자점 고치기,ฟื้นฟูร้านขนมน้ำผึ้ง,LobbyLayout.asset
+오븐이 차갑게 식어 버렸어요. 꿀 쿠키 굽는 냄새가 그리워요.,เตาอบเย็นไปหมดเลยค่ะ คิดถึงกลิ่นคุกกี้น้ำผึ้งอบใหม่จัง,LobbyLayout.asset
+꿀 쿠키가 노릇노릇 구워졌어요! 귀가 쫑긋할 만큼 바삭해요.,คุกกี้น้ำผึ้งอบเป็นสีทองแล้วค่ะ! กรอบจนหูตั้งเลยนะคะ,LobbyLayout.asset
+양봉장 고치기,ฟื้นฟูฟาร์มผึ้ง,LobbyLayout.asset
+벌집 상자가 비바람에 다 쓰러졌어. 벌들이 집을 잃고 헤매고 있지.,พายุพัดกล่องรังผึ้งล้มหมด ผึ้งเสียบ้านกำลังบินหลงทาง,LobbyLayout.asset
+벌집마다 꿀이 가득 찼어. 밀랍으로 초도 만들었지. 하나 가져가.,ทุกรังเต็มไปด้วยน้ำผึ้งแล้ว ทำเทียนขี้ผึ้งไว้ด้วย เอาไปสักเล่มสิ,LobbyLayout.asset
+꿀차 찻집 고치기,ฟื้นฟูร้านชาน้ำผึ้ง,LobbyLayout.asset
+찻잔도 주전자도 깨져 버렸어요. 라벤더 꿀차를 대접하고 싶은데…,ถ้วยชากับกาน้ำชาก็แตกหมดเลยค่ะ อยากเสิร์ฟชาน้ำผึ้งลาเวนเดอร์ให้จัง…,LobbyLayout.asset
+향긋한 꿀차 한 잔 드세요. 꼬리가 절로 살랑거리는 맛이에요.,เชิญดื่มชาน้ำผึ้งหอม ๆ สักถ้วยค่ะ อร่อยจนหางส่ายเองเลย,LobbyLayout.asset
+꽃잎 오두막 고치기,ฟื้นฟูกระท่อมกลีบดอกไม้,LobbyLayout.asset
+지붕에 구멍이 뻥 뚫렸어. 밤이면 별이 보이는 건 좋은데 너무 추워.,หลังคาเป็นรูโหว่ใหญ่ มองเห็นดาวกลางคืนก็ดีหรอก แต่หนาวเหลือเกิน,LobbyLayout.asset
+포근한 지붕이 생겼어! 클로버 화관 하나 엮어 줄게.,ได้หลังคาอุ่น ๆ แล้ว! จะถักมงกุฎโคลเวอร์ให้สักอัน,LobbyLayout.asset
+꽃바람 풍차 고치기,ฟื้นฟูกังหันลมดอกไม้,LobbyLayout.asset
+풍차가 멈추니까 꽃가루가 날아가질 않는대. 바람개비를 고쳐 보자!,พอกังหันลมหยุด ละอองเกสรดอกไม้ก็ไม่ปลิวเลย มาซ่อมกันเถอะ!,LobbyLayout.asset
+빙글빙글 돌아! 꽃가루가 반짝반짝 날려. 에취!,หมุนติ้ว ๆ แล้ว! ละอองเกสรปลิวแวววาวเลย ฮัดชิ่ว!,LobbyLayout.asset
+해바라기 정원 가꾸기,ดูแลสวนทานตะวัน,LobbyLayout.asset
+해바라기가 고개를 푹 숙였어. 해를 잊어버렸나 봐.,ดอกทานตะวันก้มหน้าไปหมด คงลืมพระอาทิตย์ไปแล้ว,LobbyLayout.asset
+모두 해를 보고 섰어! 키가 나보다 커졌다네. 허허.,ทุกต้นหันหน้าเข้าหาแสงแดดแล้ว! สูงกว่าข้าเสียอีก โฮ่ ๆ,LobbyLayout.asset
+여왕벌 저택 고치기,ฟื้นฟูคฤหาสน์ราชินีผึ้ง,LobbyLayout.asset
+벌집 모양 창문이 다 깨졌어요. 왕관만 반짝여서는 마을을 돌볼 수 없죠.,หน้าต่างรูปรังผึ้งแตกหมดเลยค่ะ มงกุฎที่เปล่งประกายอย่างเดียวดูแลหมู่บ้านไม่ได้หรอก,LobbyLayout.asset
+"저택이 다시 황금빛으로 빛나요! 모카, 정말 고마워요.",คฤหาสน์เปล่งประกายสีทองอีกครั้งแล้วค่ะ! โมกา ขอบคุณมากนะคะ,LobbyLayout.asset
+눈 마당 치우기,เก็บกวาดลานหิมะ,LobbyLayout.asset
+밤새 눈이 지붕까지 쌓였어. 삽으로 퍼도 퍼도 끝이 없다니까.,เมื่อคืนหิมะกองสูงถึงหลังคา ตักเท่าไหร่ก็ไม่มีวันหมดเลย,LobbyLayout.asset
+마당이 반들반들! 남은 눈으로 큰 눈사람을 세웠어. 모자는 내 거야.,ลานสะอาดแล้ว! ปั้นตุ๊กตาหิมะตัวใหญ่จากหิมะที่เหลือด้วย นั่นหมวกฉันเองนะ,LobbyLayout.asset
+얼음 다리 잇기,ซ่อมสะพานน้ำแข็ง,LobbyLayout.asset
+얼음 다리가 쩍 갈라졌어. 미끄러워서 한 발짝도 못 가겠어!,สะพานน้ำแข็งแตกเป็นรอยใหญ่ ลื่นจนก้าวไม่ออกเลย!,LobbyLayout.asset
+다리가 튼튼해졌어! 이제 미끄럼 타듯 건너가도 돼. 슝―!,สะพานแข็งแรงแล้ว! ตอนนี้ไถลข้ามไปได้เลย ฟิ้ว―!,LobbyLayout.asset
+군고구마 가판 세우기,ตั้งแผงขายมันหวานเผา,LobbyLayout.asset
+화로가 눈에 파묻혔어. 군밤도 군고구마도 차갑게 식어 버렸지.,เตาถูกหิมะฝัง เกาลัดคั่วกับมันหวานเผาเย็นหมดแล้ว,LobbyLayout.asset
+"따끈따끈한 군밤 한 봉지! 손 녹이면서 먹어. 꽥, 뜨거워!",เกาลัดคั่วร้อน ๆ หนึ่งถุง! กินไปอุ่นมือไปนะ ก๊าบ ร้อนจัง!,LobbyLayout.asset
+코코아 카페 고치기,ฟื้นฟูคาเฟ่โกโก้,LobbyLayout.asset
+카카오는 잔뜩 받아 왔는데 코코아 끓일 난로가 꺼졌어요.,เอาเมล็ดโกโก้กลับมาเยอะเลยค่ะ แต่เตาต้มโกโก้ดับเสียแล้ว,LobbyLayout.asset
+마시멜로 동동 코코아예요! 귀까지 따뜻해지죠?,โกโก้ใส่มาร์ชเมลโลว์ลอยตุ๊บค่ะ! อุ่นไปถึงหูเลยใช่ไหม?,LobbyLayout.asset
+썰매 공방 고치기,ฟื้นฟูโรงทำรถเลื่อน,LobbyLayout.asset
+썰매 날이 다 부러졌어. 눈 축제에 쓸 썰매를 하나도 못 만들었지.,รางเลื่อนหักหมด ทำรถเลื่อนสำหรับงานเทศกาลหิมะไม่ได้สักคัน,LobbyLayout.asset
+새 썰매가 반짝반짝! 첫 번째로 타 볼 사람? 모카 자네 차례야.,รถเลื่อนคันใหม่แวววาวจัง! ใครอยากลองขึ้นคนแรก? ตาโมกาแล้ว,LobbyLayout.asset
+벽난로 산장 고치기,ฟื้นฟูบ้านพักเตาผิง,LobbyLayout.asset
+벽난로가 무너져서 산장이 꽁꽁 얼었어. 장작은 이렇게 많은데 말이야.,เตาผิงพังจนบ้านพักแข็งไปหมด ทั้งที่ฟืนมีมากขนาดนี้,LobbyLayout.asset
+타닥타닥 불이 붙었어! 다들 모여서 몸 녹이고 가. 꼬리 털도 말리고.,แปะ ๆ ไฟติดแล้ว! ทุกคนมารวมกันอุ่นตัวก่อนนะ เช็ดขนหางให้แห้งด้วย,LobbyLayout.asset
+눈꽃 오두막 고치기,ฟื้นฟูกระท่อมเกล็ดหิมะ,LobbyLayout.asset
+목도리를 짜던 오두막 창문이 깨졌어. 실 뭉치가 눈밭에 다 굴러갔지.,หน้าต่างกระท่อมที่ใช้ถักผ้าพันคอแตก ไหมพรมกลิ้งหายไปบนหิมะหมดเลย,LobbyLayout.asset
+창가에서 목도리를 짜니까 좋다! 모카 목도리도 하나 짜 줄게.,ถักผ้าพันคอริมหน้าต่างดีจัง! จะถักให้โมกาสักผืนด้วยนะ,LobbyLayout.asset
+종탑 고치기,ฟื้นฟูหอระฆัง,LobbyLayout.asset
+눈 축제를 알리던 종이 꽁꽁 얼었대. 종이 울려야 축제가 시작된대!,ได้ยินว่าระฆังประกาศงานเทศกาลหิมะแข็งสนิท ต้องให้ระฆังดัง งานจึงจะเริ่มได้!,LobbyLayout.asset
+땡그랑 땡그랑! 섬 끝까지 울려 퍼져. 축제다!,กริ๊ง ๆ! เสียงดังไปถึงปลายเกาะแล้ว งานเทศกาลมาแล้ว!,LobbyLayout.asset
+얼음 호수 다듬기,ปรับผิวน้ำแข็งทะเลสาบ,LobbyLayout.asset
+호수 얼음이 울퉁불퉁해서 스케이트를 못 타. 넘어지면 엉덩이가 아프다고!,น้ำแข็งในทะเลสาบไม่เรียบเลยเล่นสเก็ตไม่ได้ ล้มแล้วเจ็บก้นนะ!,LobbyLayout.asset
+얼음이 거울처럼 반짝여! 손잡고 한 바퀴 돌자!,น้ำแข็งแวววาวเหมือนกระจก! จับมือกันแล้ววนสักรอบสิ!,LobbyLayout.asset
+오로라 전망대 고치기,ฟื้นฟูจุดชมแสงเหนือ,LobbyLayout.asset
+오로라를 보던 전망대가 눈보라에 무너졌어요. 섬 사람들이 다 같이 보던 하늘인데…,จุดชมแสงเหนือถูกพายุหิมะพังค่ะ ชาวเกาะทุกคนเคยดูท้องฟ้าจากตรงนี้ด้วยกัน…,LobbyLayout.asset
+오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,แสงเหนือกำลังเต้นรำค่ะ! โมกาทำให้ทุกหมู่บ้านบนเกาะเปล่งประกายอีกครั้ง ขอบคุณมากนะคะ,LobbyLayout.asset
+다시 시도,ลองอีกครั้ง,Loading.unity
+스토어 이동,ไปที่ร้านค้า,Loading.unity
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,โฆษณาที่เหลือวันนี้ {0}/{1} · พรุ่งนี้ราคาเติมจะลดลง,manual
+광고 없이 받기 · {0}까지,รับโดยไม่ดูโฆษณา · ถึง {0},manual
+광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,รับโดยไม่ดูโฆษณา {0} วัน\nจำกัดจำนวนต่อวัน · ไม่ต่ออายุ,manual
+시즌 패스 · {0}/100 · {1}까지,ซีซันพาส · {0}/100 · ถึง {1},manual
+{0} · {1}:{2} 남음\n다이아 {3} + 에너지 {4},{0} · เหลือ {1}:{2}\nเพชร {3} + พลังงาน {4},manual
+미션 완료! {0}  ({1}),ภารกิจสำเร็จ! {0} ({1}),manual
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3}</size>,<color=#B5651D>ภารกิจ</color> {0} {1}/{2}  <size=80%>· {3}</size>,manual
+골드 {0} 에너지 {1},ทอง {0} พลังงาน {1},manual
+"골드 +{0}, 에너지 +{1}","ทอง +{0}, พลังงาน +{1}",manual
+충전 {0} · 쿨타임 -{1}% · 2단계 {2}%,ชาร์จ {0} · เวลาพัก -{1}% · Lv.2 {2}%,manual
+충전 {0} · 쿨타임 -{1}%,ชาร์จ {0} · เวลาพัก -{1}%,manual
+충전 {0} · 2단계 {1}%,ชาร์จ {0} · Lv.2 {1}%,manual
+"바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","รับทันที {0} เท่า\n(ทอง +{1}, พลังงาน +{2})",manual
+"광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","ดูโฆษณารับ {0} เท่า\n(ทอง +{1}, พลังงาน +{2})",manual
+{0}에 가 보자!,ไป{0}กันเถอะ!,manual
+다음 에너지까지 {0},พลังงานถัดไปใน {0},manual
+{0}초,{0} วินาที,manual
+{0}초 → {1}초,{0} วินาที → {1} วินาที,manual
+광고 보기 (+{0}),ดูโฆษณา (+{0}),manual
+바로 받기 (+{0}),รับทันที (+{0}),manual
+{0}{j} 복구하세요,ฟื้นฟู{0},manual
+미션 완료! {0},ภารกิจสำเร็จ! {0},manual

@@ -1,0 +1,1531 @@
+ko,text,source
+머지,Pagsamahin,features.csv:name
+인벤토리,Imbakan,features.csv:name
+미션,Mga Misyon,features.csv:name
+새 기능: 미션! 보드 위 목표를 이루면 보상을 받아요.,Bago: Mga Misyon! Abutin ang mga target sa board para makakuha ng reward.,features.csv:notice
+상점,Tindahan,features.csv:name
+새 기능: 상점! 위쪽 다이아 칸을 누르면 열려요.,Bago: Tindahan! I-tap ang mga diyamante sa itaas para buksan ito.,features.csv:notice
+버블,Mga Bubble,features.csv:name
+새 기능: 버블! 높은 단계를 머지하면 가끔 같은 아이템이 버블에 담겨 나와요.,"Bago: Mga Bubble! Minsan, may lilitaw na kopya sa bubble kapag nagsama ng mga item na mataas ang level.",features.csv:notice
+작은 생산기,Mini Generator,features.csv:name
+새 기능: 작은 생산기! 몇 번 쓰면 사라지는 생산기가 가끔 나와요.,Bago: Mga Mini Generator! Paminsan-minsan silang lumilitaw at nawawala pagkatapos gamitin nang ilang beses.,features.csv:notice
+이종머지,Combo Merge,features.csv:name
+새 기능: 서로 다른 재료 두 개를 합치면 특제품이 나와요!,Bago: Pagsamahin ang dalawang magkaibang sangkap para makagawa ng espesyal!,features.csv:notice
+스타터 번들,Starter Bundle,features.csv:name
+새 선물: 스타터 번들! 48시간 동안 상점에서 특별가로 살 수 있어요.,Bagong regalo: Starter Bundle! Espesyal ang presyo sa Tindahan sa loob ng 48 oras.,features.csv:notice
+밀 바구니,Basket ng Trigo,generators.csv:name
+공구 상자,Kahon ng Kasangkapan,generators.csv:name
+과일 바구니,Basket ng Prutas,generators.csv:name
+실타래,Rolyong Sinulid,generators.csv:name
+씨앗 주머니,Supot ng Binhi,generators.csv:name
+모래 체,Salaan ng Buhangin,generators.csv:name
+카카오 바구니,Basket ng Kakaw,generators.csv:name
+빵집,Panaderya,homes.csv:name
+빵 상자,Mga Kahon ng Tinapay,homes.csv:name
+광장,Plaza ng Nayon,homes.csv:name
+목공소,Pagawaan ng Karpintero,homes.csv:name
+꽃밭,Taniman ng Bulaklak,homes.csv:name
+마을 회관,Bulwagan ng Nayon,homes.csv:name
+돛단배,Bangkas de Layag,homes.csv:name
+모카네,Bahay ni Mocha,homes.csv:name
+부두,Pantalan,homes.csv:name
+선장집,Bahay ng Kapitan,homes.csv:name
+사과 할멈 집,Bahay ni Lola Mansanas,homes.csv:name
+광장 우물,Lumang Balon,homes.csv:name
+주스 수레,Kariton ng Juice,homes.csv:name
+재봉소,Patahian,homes.csv:name
+그네 나무,Puno ng Duyan,homes.csv:name
+우체국,Tanggapan ng Koreo,homes.csv:name
+허수아비 밭,Bukid ng Panakot-ibon,homes.csv:name
+막힌 길,Baradong Daan,homes.csv:name
+헛간,Kamalig,homes.csv:name
+언덕 촌장 집,Bahay ng Pinuno ng Burol,homes.csv:name
+씨앗 가게,Tindahan ng Binhi,homes.csv:name
+들꽃 길,Landas ng Iláng na Bulaklak,homes.csv:name
+꽃 벤치,Bangko ng Bulaklak,homes.csv:name
+꽃잎 공방,Pagawaan ng Talulot,homes.csv:name
+벌통,Mga Pugad ng Bubuyog,homes.csv:name
+축제 무대,Entablado ng Pista,homes.csv:name
+꽃밭 언덕,Burol ng Bulaklak,homes.csv:name
+무너진 다리,Sirang Tulay,homes.csv:name
+풍차,Windmill,homes.csv:name
+골짜기 시장 집,Bahay ng Alkalde ng Lambak,homes.csv:name
+찻잎 창고,Imbakan ng Tsaa,homes.csv:name
+안개 돌계단,Hagdang Maulap,homes.csv:name
+찻잎 밭,Taniman ng Tsaa,homes.csv:name
+도자기 가마,Horno ng Palayok,homes.csv:name
+물레방아,Gilingang Tubig,homes.csv:name
+구름 우체국,Tanggapan ng Koreo sa Ulap,homes.csv:name
+연꽃 연못,Lawa ng Lotus,homes.csv:name
+흔들 다리,Nakabitin na Tulay,homes.csv:name
+다도 정자,Pavilion ng Tsaa,homes.csv:name
+안개 촌장 집,Bahay ng Pinuno ng Ulap,homes.csv:name
+모래 창고,Imbakan ng Buhangin,homes.csv:name
+모래 언덕 길,Landas ng Dune,homes.csv:name
+조개 노점,Puwesto ng Kabibe,homes.csv:name
+등대지기 오두막,Kubo ng Tagabantay,homes.csv:name
+소금 창고,Imbakan ng Asin,homes.csv:name
+낡은 부두,Lumang Pantalan,homes.csv:name
+노을 절벽,Talampas ng Takipsilim,homes.csv:name
+고깃배,Bangkang Pangisda,homes.csv:name
+등불 거리,Kalye ng mga Parol,homes.csv:name
+언덕 등대,Parola sa Burol,homes.csv:name
+광산 입구,Pasukan ng Minahan,homes.csv:name
+광차 선로,Riles ng Minecart,homes.csv:name
+유리알 가게,Tindahan ng Butil na Salamin,homes.csv:name
+등불 공방,Pagawaan ng Parol,homes.csv:name
+대장간,Pandayan,homes.csv:name
+광부 여관,Tuluyan ng mga Minero,homes.csv:name
+수정 동굴,Kuweba ng Kristal,homes.csv:name
+승강기,Angat ng Minahan,homes.csv:name
+등불 갱도,Tunel ng mga Parol,homes.csv:name
+광산 촌장 집,Bahay ng Pinuno ng Minahan,homes.csv:name
+외양간,Kuwadra ng Baka,homes.csv:name
+눈길,Daan na May Niyebe,homes.csv:name
+우유 가판,Puwesto ng Gatas,homes.csv:name
+치즈 공방,Pagawaan ng Keso,homes.csv:name
+목장 울타리,Bakod ng Rantso,homes.csv:name
+아이스크림 가게,Tindahan ng Sorbetes,homes.csv:name
+눈 덮인 목초지,Parang na May Niyebe,homes.csv:name
+작은 풍차,Maliit na Windmill,homes.csv:name
+썰매 창고,Silungan ng Sleigh,homes.csv:name
+목장 촌장 집,Bahay ng Pinuno ng Rantso,homes.csv:name
+카카오 숲,Taniman ng Kakaw,homes.csv:name
+숲속 오솔길,Landas sa Gubat,homes.csv:name
+열매 가판,Puwesto ng Prutas,homes.csv:name
+쇼콜라 공방,Pagawaan ng Tsokolate,homes.csv:name
+콩 볶는 집,Pagawaan ng Inihaw na Kakaw,homes.csv:name
+핫초코 카페,Cafe ng Mainit na Cocoa,homes.csv:name
+나무 위 집,Bahay sa Puno,homes.csv:name
+덩굴 그네,Duyang Baging,homes.csv:name
+초콜릿 샘,Bukal ng Tsokolate,homes.csv:name
+숲 촌장 집,Bahay ng Pinuno ng Gubat,homes.csv:name
+꽃 들판,Bukid ng Bulaklak,homes.csv:name
+꽃잎 다리,Tulay ng Talulot,homes.csv:name
+꿀 가판,Puwesto ng Pulot,homes.csv:name
+꿀 과자점,Panaderya ng Pulot,homes.csv:name
+양봉장,Alagaan ng Bubuyog,homes.csv:name
+꿀차 찻집,Tindahan ng Tsaa at Pulot,homes.csv:name
+꽃잎 오두막,Kubo ng Talulot,homes.csv:name
+꽃바람 풍차,Windmill sa Hangin,homes.csv:name
+해바라기 정원,Hardin ng Sunflower,homes.csv:name
+여왕벌 저택,Mansyon ng Reyna ng Bubuyog,homes.csv:name
+눈 마당,Bakuran na May Niyebe,homes.csv:name
+얼음 다리,Tulay na Yelo,homes.csv:name
+군고구마 가판,Puwesto ng Kamote,homes.csv:name
+코코아 카페,Cafe ng Cocoa,homes.csv:name
+썰매 공방,Pagawaan ng Sled,homes.csv:name
+벽난로 산장,Tuluyan sa Apuyan,homes.csv:name
+눈꽃 오두막,Kubo ng Snowflake,homes.csv:name
+종탑,Tore ng Kampana,homes.csv:name
+얼음 호수,Nagyelong Lawa,homes.csv:name
+오로라 전망대,Tanawan ng Aurora,homes.csv:name
+밀,Trigo,items.csv:name
+밀가루,Harina,items.csv:name
+반죽,Masa,items.csv:name
+식빵,Loaf ng Tinapay,items.csv:name
+크림빵,Tinapay na may Cream,items.csv:name
+케이크,Keyk,items.csv:name
+웨딩 케이크,Keyk sa Kasal,items.csv:name
+빵 궁전,Palasyo ng Tinapay,items.csv:name
+나뭇가지,Munting Sanga,items.csv:name
+판자,Tabla,items.csv:name
+나무 상자,Kahong Kahoy,items.csv:name
+의자,Upuan,items.csv:name
+테이블,Mesa,items.csv:name
+책장,Istante ng Libro,items.csv:name
+옷장,Aparador,items.csv:name
+나무 집,Bahay na Kahoy,items.csv:name
+사과,Mansanas,items.csv:name
+사과 주스,Juice ng Mansanas,items.csv:name
+사과 잼,Jam ng Mansanas,items.csv:name
+사과 파이,Apple Pie,items.csv:name
+과일 타르트,Fruit Tart,items.csv:name
+과일 케이크,Fruit Cake,items.csv:name
+과일 탑,Tore ng Prutas,items.csv:name
+과일 마차,Karwahe ng Prutas,items.csv:name
+실,Sinulid,items.csv:name
+천 조각,Tela,items.csv:name
+리본,Laso,items.csv:name
+쿠션,Unan,items.csv:name
+이불,Kumot na Tagpi-tagpi,items.csv:name
+커튼,Kurtina,items.csv:name
+텐트,Tolda,items.csv:name
+열기구,Lobo ng Mainit na Hangin,items.csv:name
+씨앗,Binhi,items.csv:name
+새싹,Usbong,items.csv:name
+들꽃,Iláng na Bulaklak,items.csv:name
+꽃다발,Palumpon,items.csv:name
+꽃바구니,Basket ng Bulaklak,items.csv:name
+화분 정원,Hardin sa Paso,items.csv:name
+꽃 아치,Arko ng Bulaklak,items.csv:name
+온실,Greenhouse,items.csv:name
+모래,Buhangin,items.csv:name
+유리 구슬,Holen,items.csv:name
+유리병,Boteng Salamin,items.csv:name
+등잔,Lampang Langis,items.csv:name
+유리 등불,Parol na Salamin,items.csv:name
+샹들리에,Chandelier,items.csv:name
+유리 온실,Hardinang Salamin,items.csv:name
+등대 렌즈,Lente ng Parola,items.csv:name
+카카오 열매,Bungang Kakaw,items.csv:name
+카카오 콩,Butong Kakaw,items.csv:name
+코코아 가루,Pulbos ng Cocoa,items.csv:name
+초콜릿 조각,Piraso ng Tsokolate,items.csv:name
+초콜릿 바,Bar ng Tsokolate,items.csv:name
+초콜릿 상자,Kahon ng Tsokolate,items.csv:name
+초콜릿 분수,Fountain ng Tsokolate,items.csv:name
+초콜릿 성,Kastilyo ng Tsokolate,items.csv:name
+사과 핫초코,Mainit na Apple Cocoa,items.csv:name
+초코 사과 파이,Tsokolateng Apple Pie,items.csv:name
+꽃잎 초코볼,Truffle na may Talulot,items.csv:name
+새싹 브라우니,Brownie na may Usbong,items.csv:name
+카카오 선물 주머니,Supot na Regalong Kakaw,items.csv:name
+리본 코코아 선물,Regalong Cocoa na may Laso,items.csv:name
+밀 수확하기,Mag-ani ng Trigo,missions.csv:name
+판자 만들기,Gumawa ng Tabla,missions.csv:name
+크림빵 도전,Hamon sa Cream Bun,missions.csv:name
+사과 따기,Mamitas ng Mansanas,missions.csv:name
+천 조각 만들기,Gumawa ng Tela,missions.csv:name
+과일 타르트 도전,Hamon sa Fruit Tart,missions.csv:name
+씨앗 뿌리기,Maghasik ng Binhi,missions.csv:name
+리본 만들기,Gumawa ng Laso,missions.csv:name
+꽃바구니 도전,Hamon sa Basket ng Bulaklak,missions.csv:name
+꽃차 씨앗 심기,Magtanim ng Binhi ng Tsaa,missions.csv:name
+사과 잼 만들기,Gumawa ng Apple Jam,missions.csv:name
+모래 거르기,Magsala ng Buhangin,missions.csv:name
+들꽃차 우리기,Magtimpla ng Tsaa ng Iláng na Bulaklak,missions.csv:name
+유리 등불 도전,Hamon sa Parol na Salamin,missions.csv:name
+받침목 모으기,Mag-ipon ng Suporta sa Minahan,missions.csv:name
+유리병 만들기,Gumawa ng Boteng Salamin,missions.csv:name
+소 먹이 밀 모으기,Mag-ipon ng Trigo para sa mga Baka,missions.csv:name
+우유빵 반죽하기,Masahin ang Tinapay na Gatas,missions.csv:name
+카카오 따기,Mamitas ng Kakaw,missions.csv:name
+첫 조합 만들기,Unang Combo,missions.csv:name
+초콜릿 바 도전,Hamon sa Bar ng Tsokolate,missions.csv:name
+벌들과 카카오 따기,Mamitas ng Kakaw kasama ang mga Bubuyog,missions.csv:name
+꽃잎 초코볼 만들기,Gumawa ng Truffle na may Talulot,missions.csv:name
+털실 감기,Magpulupot ng Sinulid,missions.csv:name
+카카오 선물 주머니 만들기,Gumawa ng Supot na Regalong Kakaw,missions.csv:name
+이불 도전,Hamon sa Kumot,missions.csv:name
+{item:이} 모자라. 손님이 줄을 섰거든!,"Kulang ang {item!}, at hanggang labas ang pila!",npc_lines.csv:request
+덕분에 오늘 장사도 끝!,"Dahil sa iyo, tapos na ang trabaho ngayong araw!",npc_lines.csv:thanks
+오븐이 식기 전에 {item} 좀 부탁해.,Puwede mo ba akong dalhan ng {item} bago lumamig ang horno?,npc_lines.csv:request
+따끈할 때 하나 먹어 봐.,Kumuha ka habang mainit pa.,npc_lines.csv:thanks
+다른 마을 빵집에 {item:을} 보내 주기로 했어.,Nangako akong magpadala ng {item} sa panaderya ng ibang nayon.,npc_lines.csv:request
+배달 완료! 고마워.,Na-deliver na! Salamat.,npc_lines.csv:thanks
+선원들이 {item:을} 찾는군. 좀 구해 주겠나?,Humihingi ng {item} ang mga tripulante ko. Matutulungan mo ba ako?,npc_lines.csv:request
+이걸로 다음 항해도 든든하네.,Handa na tayo sa susunod na paglalayag.,npc_lines.csv:thanks
+배에 실을 {item:이} 필요하네.,Kailangan ko ng {item} na ikakarga sa barko.,npc_lines.csv:request
+돛을 올려라! 고맙네.,Itaas ang layag! Salamat.,npc_lines.csv:thanks
+오랜만에 들렀네. {item} 있으면 좀 주게.,Matagal na. Pahingi naman ng {item}?,npc_lines.csv:request
+역시 믿을 만하군.,Alam kong maaasahan kita.,npc_lines.csv:thanks
+{item:이} 있으면 고칠 게 하나 더 있어.,"Gamit ang {item}, may maaayos pa akong isa.",npc_lines.csv:request
+"뚝딱뚝딱, 금방 고쳤어!","Tok, tok, ayos na!",npc_lines.csv:thanks
+이번엔 {item:이} 필요해. 튼튼한 걸로!,"Ngayon, kailangan ko ng {item}. Dapat matibay, ha!",npc_lines.csv:request
+좋은 재료야. 고마워!,Maganda ang materyales. Salamat!,npc_lines.csv:thanks
+마을 회의에 {item:을} 내놓고 싶구먼.,Gusto kong magdala ng {item} sa pulong ng nayon.,npc_lines.csv:request
+회의가 훨씬 부드러워졌네.,Mas maayos ang naging pulong.,npc_lines.csv:thanks
+천천히… 아주 천천히 {item:이} 필요하다네.,Dahan-dahan… kailangan ko ng {item}.,npc_lines.csv:request
+고맙네. 서두를 것 없었는데.,Salamat. Hindi naman kailangang magmadali.,npc_lines.csv:thanks
+그물 고치는 동안 먹을 {item:이} 필요해.,Kailangan ko ng {item} para may lakas ako habang nag-aayos ng lambat.,npc_lines.csv:request
+오늘은 대어를 낚을 것 같아!,Parang malaki ang mahuhuli ko ngayon!,npc_lines.csv:thanks
+생선이랑 바꿔 갈게. {item} 있어?,Ipagpapalit ko sa isda. Mayroon ka bang {item}?,npc_lines.csv:request
+거래 성사! 고마워.,Deal na! Salamat.,npc_lines.csv:thanks
+꽃밭 일꾼들 새참으로 {item:이} 필요해.,Kailangan ko ng {item} para sa merienda ng mga nagtatanim ng bulaklak.,npc_lines.csv:request
+꽃들도 고맙대!,Nagpapasalamat din ang mga bulaklak!,npc_lines.csv:thanks
+꿀을 넣은 {item:을} 만들어 보고 싶어.,Gusto kong subukang gumawa ng {item} gamit ang pulot.,npc_lines.csv:request
+"윙윙, 정말 달콤해!","Bzzz, ang tamis!",npc_lines.csv:thanks
+빵 상자를 나르려면 {item:이} 필요해.,Kailangan ko ng {item} para mailipat ang mga kahon ng tinapay.,npc_lines.csv:request
+영차! 다 옮겼어.,Hila! Nailipat na lahat.,npc_lines.csv:thanks
+땅굴 입구를 막을 {item} 좀 줄래?,Pahingi ng {item} para matakpan ang pasukan ng lungga?,npc_lines.csv:request
+이제 비가 와도 끄떡없어.,"Umulan man, handa na tayo.",npc_lines.csv:thanks
+돛단배를 손보려면 {item:이} 필요해.,Kailangan ko ng {item} para ayusin ang bangkas de layag.,npc_lines.csv:request
+물살 타러 가 볼까!,Sakyan na natin ang agos!,npc_lines.csv:thanks
+강 건너 친구에게 {item:을} 갖다 주려고.,Gusto kong magdala ng {item} sa kaibigan ko sa kabilang ilog.,npc_lines.csv:request
+"다녀올게, 고마워!",Aalis na ako. Salamat!,npc_lines.csv:thanks
+할멈이 {item:을} 좀 구하는데 말이야.,"Naghahanap si Lola ng {item}, iho.",npc_lines.csv:request
+"아이고, 착하기도 하지.","Naku, ang bait mo naman.",npc_lines.csv:thanks
+사과 따는 손님들 줄 {item:이} 필요하단다.,"Kailangan ko ng {item} para sa mga namimitas ng mansanas, iho.",npc_lines.csv:request
+다들 좋아하겠구나.,Magugustuhan ito ng lahat.,npc_lines.csv:thanks
+이번 옷에는 {item:이} 꼭 있어야 해.,Dapat may {item} ang damit na ito.,npc_lines.csv:request
+한 땀 한 땀 잘 기울게!,Tatahian ko ito nang maingat!,npc_lines.csv:thanks
+주문이 밀렸어. {item} 좀 도와줄래?,Dumarami ang mga order. Matutulungan mo ba ako sa {item}?,npc_lines.csv:request
+덕분에 마감 맞췄어!,Natapos ko sa oras dahil sa iyo!,npc_lines.csv:thanks
+편지와 함께 {item:을} 보내 달래요.,Gusto nilang ipadala ang {item} kasama ng sulat.,npc_lines.csv:request
+오늘 배달도 끝!,Tapos na ang delivery ngayong araw!,npc_lines.csv:thanks
+우체국 손님들께 드릴 {item:이} 필요해요.,Kailangan ko ng {item} para sa mga bisita sa koreo.,npc_lines.csv:request
+소식이 빨리 퍼지겠어요.,Mabilis nang kakalat ang balita.,npc_lines.csv:thanks
+언덕 잔치에 {item:이} 빠지면 안 되지.,Hindi kumpleto ang handaan sa burol nang walang {item}.,npc_lines.csv:request
+잔치가 한층 풍성해졌네.,Ang saya ng handaan!,npc_lines.csv:thanks
+마을 사람들 몫으로 {item:을} 부탁하네.,"Gusto ko ng {item} para sa mga taganayon, ha.",npc_lines.csv:request
+"고맙네, 다들 기뻐할 걸세.",Salamat. Matutuwa ang lahat.,npc_lines.csv:thanks
+우물가 손님들께 {item:을} 대접하려고.,Gusto kong magregalo ng {item} sa mga bisita sa balon.,npc_lines.csv:request
+꽥! 정말 고마워.,Kwak! Maraming salamat.,npc_lines.csv:thanks
+두레박을 고치는 동안 {item:이} 필요해.,Kailangan ko ng {item} habang inaayos ko ang timba.,npc_lines.csv:request
+물맛이 더 좋아졌어!,Mas masarap na ang tubig!,npc_lines.csv:thanks
+수레에 {item:이} 떨어졌어. 손님이 기다려!,"Ubos na ang {item!} sa kariton, at naghihintay ang mga customer!",npc_lines.csv:request
+장사 다시 시작이다!,Bukas na ulit ang negosyo!,npc_lines.csv:thanks
+새 메뉴로 {item:을} 팔아 볼까 해.,Iniisip kong idagdag ang {item} sa menu.,npc_lines.csv:request
+대박 날 것 같아!,Siguradong patok ito!,npc_lines.csv:thanks
+그네 탈 때 먹을 {item} 주라!,Pahingi ng {item} para sa duyan? Pakiusap!,npc_lines.csv:request
+"히히, 최고야!","He-he, ang galing mo!",npc_lines.csv:thanks
+나무 위 집에 {item:을} 가져가고 싶어.,Gusto kong dalhin ang {item} sa bahay sa puno.,npc_lines.csv:request
+높은 데서 먹으니 더 맛있어!,Mas masarap ang lahat sa taas!,npc_lines.csv:thanks
+까마귀 친구들이 {item:을} 가져오래.,Sabi ng mga kaibigan kong uwak na magdala ako ng {item}.,npc_lines.csv:request
+까악! 이제 밭을 안 건드릴 거래.,Kaw! Nangako silang hindi gagalawin ang bukid.,npc_lines.csv:thanks
+허수아비 옷 고칠 {item:이} 필요해.,Kailangan ko ng {item} para tapalan ang damit ng panakot-ibon.,npc_lines.csv:request
+허수아비가 다시 늠름해졌어.,Mukhang proud na ulit ang panakot-ibon.,npc_lines.csv:thanks
+가게에 {item:이} 하나도 없어. 좀 채워 줄래?,Wala nang {item!} sa tindahan. Puwede bang magdagdag ka?,npc_lines.csv:request
+진열대가 꽉 찼다!,Punô na ang mga istante!,npc_lines.csv:thanks
+씨앗 사러 온 손님한테 {item:을} 덤으로 주고 싶어.,Gusto kong magbigay ng {item} na bonus sa bawat order ng binhi.,npc_lines.csv:request
+손님이 웃으면서 갔어.,Umalis na nakangiti ang customer ko.,npc_lines.csv:thanks
+공방에서 {item:을} 쓰려고요. 부탁해요.,Gusto kong gamitin ang {item} sa pagawaan.,npc_lines.csv:request
+향기가 좋아요. 고마워요!,Ang bango. Salamat!,npc_lines.csv:thanks
+꽃잎 말리는 동안 {item:이} 필요해요.,Kailangan ko ng {item} habang pinatutuyo ang mga talulot.,npc_lines.csv:request
+덕분에 작업이 빨라졌어요.,Napabilis mo ang trabaho ko.,npc_lines.csv:thanks
+축제 장식에 {item:이} 모자라!,Kulang tayo sa {item!} para sa dekorasyon ng pista!,npc_lines.csv:request
+무대가 더 화려해졌어!,Lalong gumanda ang entablado!,npc_lines.csv:thanks
+연습하는 동안 {item:을} 좀 구해 줄래?,Puwede mo ba akong hanapan ng {item} habang nag-eensayo ako?,npc_lines.csv:request
+"좋아, 오늘 연습은 대성공!",Yehey! Tagumpay ang ensayo ngayon!,npc_lines.csv:thanks
+시장으로서 {item:을} 부탁하오.,"Bilang alkalde, hihingi ako sa iyo ng {item}.",npc_lines.csv:request
+고맙소. 골짜기가 밝아지는구먼.,Salamat. Lalong lumiwanag ang lambak.,npc_lines.csv:thanks
+회의에 {item:이} 필요하오.,Kailangan namin ng {item} para sa pulong.,npc_lines.csv:request
+회의가 금방 끝났소.,Ang bilis natapos ng pulong.,npc_lines.csv:thanks
+산책길에 {item:을} 놓아 두고 싶어.,Gusto kong ilagay ang {item} sa tabi ng landas.,npc_lines.csv:request
+길이 훨씬 예뻐졌어.,Lalong gumanda ang landas. Salamat!,npc_lines.csv:thanks
+양털 손질에 {item:이} 필요해.,Kailangan ko ng {item} para matapos ang paggupit ng lana.,npc_lines.csv:request
+몽실몽실해졌다!,Ang lambot at ang fluff!,npc_lines.csv:thanks
+벤치에 앉아서 {item:을} 기다리는 중이란다.,"Nakaupo ako sa bangko, naghihintay ng {item}.",npc_lines.csv:request
+"개굴, 고맙구나.","Kokak. Salamat, iho.",npc_lines.csv:thanks
+손주에게 {item:을} 선물하고 싶구나.,Gusto kong bigyan ang apo ko ng {item}.,npc_lines.csv:request
+손주가 좋아하겠어.,Magugustuhan ito ng apo ko.,npc_lines.csv:thanks
+벌들이 {item:을} 좋아해.,Gustong-gusto ng mga bubuyog na may {item} sa paligid.,npc_lines.csv:request
+"윙윙, 벌들이 신났어!","Bzzz, tuwang-tuwa ang mga bubuyog!",npc_lines.csv:thanks
+꿀 따는 날이라 {item:이} 필요해.,"Araw ng pulot, at kailangan ko ng {item}.",npc_lines.csv:request
+오늘 꿀은 달콤하겠는걸.,Lalong tatamis ang pulot ngayon.,npc_lines.csv:thanks
+언덕에 바람이 세서 {item:이} 필요해.,"Mahangin sa burol, kaya kailangan ko ng {item}.",npc_lines.csv:request
+이제 꽃이 안 날아가겠어.,Hindi na tatangayin ang mga bulaklak.,npc_lines.csv:thanks
+밭에 {item:을} 심어 보려고.,Gusto kong subukang itanim ang {item} sa bukid.,npc_lines.csv:request
+내년엔 언덕이 꽃으로 덮이겠어.,"Sa susunod na taon, punô ng bulaklak ang burol na ito.",npc_lines.csv:thanks
+찻집 손님이 {item:을} 찾아. 하나만 부탁해!,"Gusto ng bisita sa tindahan ng tsaa ng {item}. Isa lang, ha!",npc_lines.csv:request
+손님이 한 잔 더 시켰어!,Umorder pa ng isang tasa ang bisita ko!,npc_lines.csv:thanks
+오늘의 차에 {item:이} 어울릴 것 같아.,Bagay siguro ang {item} sa tsaa ngayon.,npc_lines.csv:request
+역시 내 생각이 맞았어.,Alam kong gagana ito.,npc_lines.csv:thanks
+가마에 넣을 {item:이} 필요해요.,Kailangan ko ng {item} para sa horno.,npc_lines.csv:request
+불 색이 예쁘게 나왔어요.,Napakaganda ng kulay ng apoy.,npc_lines.csv:thanks
+새 그릇에 {item:을} 담아 보고 싶어요.,Gusto kong ihain ang {item} sa bago kong mangkok.,npc_lines.csv:request
+그릇이 더 빛나 보여요!,Lalong kumintab ang mangkok!,npc_lines.csv:thanks
+찻잎 따다가 배고파졌어. {item} 있어?,Nagutom ako sa pamimitas ng tsaa. Mayroon ka bang {item}?,npc_lines.csv:request
+힘이 난다! 한 바구니 더 딸게.,Ang sigla ko! Pipitas pa ako ng isang basket.,npc_lines.csv:thanks
+할머니께 {item:을} 갖다드리고 싶어.,Gusto kong dalhan si Lola ng {item}.,npc_lines.csv:request
+할머니가 머리를 쓰다듬어 주셨어.,Hinaplos ni Lola ang ulo ko.,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하네.,"Bilang pinuno, gusto kong humingi sa iyo ng {item}.",npc_lines.csv:request
+고맙네. 안개가 조금 옅어졌구먼.,Salamat. Medyo numipis na ang ulap.,npc_lines.csv:thanks
+손님맞이에 {item:이} 필요하다네.,Kailangan ko ng {item} sa pagsalubong sa mga bisita.,npc_lines.csv:request
+손님들이 다들 칭찬하더군.,Puring-puri ang lahat ng bisita.,npc_lines.csv:thanks
+돌계단 오르는 사람들에게 {item:을} 나눠 주고 싶어.,Gusto kong ibahagi ang {item} sa lahat ng umaakyat sa hagdan.,npc_lines.csv:request
+다들 숨 돌리고 올라갔어.,Nakahinga ang lahat at nagpatuloy sa pag-akyat.,npc_lines.csv:thanks
+계단 청소 끝! {item} 하나 먹어도 될까?,Nawalis na ang hagdan! Pahingi ng {item}?,npc_lines.csv:request
+"폴짝, 기운이 나!",Talbog! Punô na ako ng enerhiya!,npc_lines.csv:thanks
+물레방아 고치느라 {item:이} 필요해.,Kailangan ko ng {item} para ayusin ang gilingang tubig.,npc_lines.csv:request
+"철썩철썩, 다시 돌아간다!","Splash, splash, umiikot na ulit!",npc_lines.csv:thanks
+물고기 친구들에게 {item:을} 보여 주고 싶어.,Gusto kong ipakita sa mga kaibigan kong isda ang {item}.,npc_lines.csv:request
+친구들이 신기해했어.,Namangha ang mga kaibigan ko.,npc_lines.csv:thanks
+편지랑 같이 {item:을} 보내 달래.,Gusto nilang ipadala ang {item} kasama ng sulat.,npc_lines.csv:request
+"짹짹, 배달 완료!",Tweet! Na-deliver na!,npc_lines.csv:thanks
+구름 위에서 먹을 {item:이} 필요해.,Kailangan ko ng {item} na meryenda sa ibabaw ng mga ulap.,npc_lines.csv:request
+날개에 힘이 솟아!,Ramdam ko sa mga pakpak ko!,npc_lines.csv:thanks
+약초 차에 {item:을} 섞어 보려고.,Gusto kong ipares ang {item} sa tsaang dahon.,npc_lines.csv:request
+향이 아주 좋아졌어.,Lalong bumango.,npc_lines.csv:thanks
+연못가에서 {item:을} 기다리는 중이야.,"Nasa tabi ako ng lawa, naghihintay ng {item}.",npc_lines.csv:request
+"가시가 쫑긋, 고마워!",Tumayo ang mga tinik ko. Salamat!,npc_lines.csv:thanks
+공방 진열장에 {item:이} 비었어.,Kulang ng {item} ang display ng pagawaan.,npc_lines.csv:request
+진열장이 반짝반짝해!,Kumikislap ang display!,npc_lines.csv:thanks
+새 작품 견본으로 {item:을} 쓰고 싶어.,Gusto kong gawing modelo ang {item} para sa susunod kong likha.,npc_lines.csv:request
+좋은 작품이 나오겠어.,Magiging napakaganda nito.,npc_lines.csv:thanks
+밤새 지키려면 {item:이} 필요하오.,Kailangan ko ng {item} para makapagbantay buong gabi.,npc_lines.csv:request
+든든하구려.,Gumaan ang loob ko.,npc_lines.csv:thanks
+등대 손질에 {item:을} 써야 하오.,Kailangan ko ng {item} sa pag-aayos ng parola.,npc_lines.csv:request
+불빛이 더 밝아졌소.,Lalong luminaw ang ilaw.,npc_lines.csv:thanks
+노 젓다 지쳤어. {item} 있어?,Napagod ako sa pagsagwan. Mayroon ka bang {item}?,npc_lines.csv:request
+"기운이 솟는다, 어푸!",Bumalik na ang lakas ko. Splash!,npc_lines.csv:thanks
+배에 {item:을} 싣고 가고 싶어.,Gusto kong isakay ang {item} sa bangka ko.,npc_lines.csv:request
+출항 준비 끝!,Handa nang maglayag!,npc_lines.csv:thanks
+항구 손님맞이에 {item:이} 필요해.,Kailangan ko ng {item} para salubungin ang mga bisita sa pantalan.,npc_lines.csv:request
+손님들이 좋아하겠어.,Magugustuhan ito ng mga bisita natin.,npc_lines.csv:thanks
+배 들어오는 날이라 {item:을} 준비하려고.,"Darating ang mga barko ngayon, kaya gusto kong ihanda ang {item}.",npc_lines.csv:request
+항구가 북적북적해!,Ang sigla ng pantalan!,npc_lines.csv:thanks
+모래성 꼭대기에 {item:을} 올리고 싶어.,Gusto kong ilagay ang {item} sa ibabaw ng kastilyong buhangin ko.,npc_lines.csv:request
+제일 멋진 모래성이야!,Pinakamagandang kastilyong buhangin!,npc_lines.csv:thanks
+엄마한테 {item:을} 보여 주고 싶어.,Gusto kong ipakita kay Mama ang {item}.,npc_lines.csv:request
+엄마가 깜짝 놀랐어!,Nagulat si Mama!,npc_lines.csv:thanks
+노점에 {item:이} 다 팔렸어.,Ubos na ang {item!} sa puwesto ko.,npc_lines.csv:request
+"끼룩, 다시 장사할 수 있어!",Kwak! Bukas na ulit ang negosyo!,npc_lines.csv:thanks
+손님이 {item:을} 찾더라.,Humihingi ng {item} ang isang customer.,npc_lines.csv:request
+손님이 단골이 됐어.,Suki ko na siya ngayon.,npc_lines.csv:thanks
+소금 창고 정리하는데 {item:이} 필요해.,Kailangan ko ng {item} para ayusin ang imbakan ng asin.,npc_lines.csv:request
+창고가 깔끔해졌어.,Malinis na ang imbakan.,npc_lines.csv:thanks
+조개 까다가 {item} 생각이 났어.,Naghuhukay ako ng kabibe nang maisip ko ang {item}.,npc_lines.csv:request
+"냠, 이 맛이야.","Sarap, iyan ang lasa.",npc_lines.csv:thanks
+노을 그림에 {item:을} 그려 넣고 싶어.,Gusto kong isama ang {item} sa pinta ko ng takipsilim.,npc_lines.csv:request
+그림이 완성됐어!,Tapos na ang pinta ko!,npc_lines.csv:thanks
+절벽에서 {item:이} 반짝이면 예쁠 거야.,Isipin mo ang {item} na kumikislap sa talampas. Ang ganda!,npc_lines.csv:request
+노을이랑 딱 어울려.,Bagay na bagay sa takipsilim.,npc_lines.csv:thanks
+갱도 들어가기 전에 {item:이} 필요해.,Kailangan ko ng {item} bago ako pumasok sa minahan.,npc_lines.csv:request
+"좋아, 오늘도 무사히 다녀오겠어.","Sige, babalik ako nang ligtas.",npc_lines.csv:thanks
+광부 쉼터에 {item:을} 놓고 싶어.,Gusto kong ilagay ang {item} sa pahingahan ng mga minero.,npc_lines.csv:request
+다들 편히 쉬었대!,Nakapagpahinga nang mabuti ang lahat!,npc_lines.csv:thanks
+다음 작품에 {item:을} 쓰고 싶어요.,Gusto kong gamitin ang {item} sa susunod kong likha.,npc_lines.csv:request
+멋진 작품이 나오겠어요.,Magiging napakaganda nito.,npc_lines.csv:thanks
+손님 주문에 {item:이} 모자라요.,Kailangan ko ng {item} para matapos ang order ng customer.,npc_lines.csv:request
+손님이 감탄했어요!,Namangha ang customer ko!,npc_lines.csv:thanks
+여관 손님 방에 {item:을} 놓아 두려고.,Gusto kong ilagay ang {item} sa kuwarto ng bisita sa tuluyan.,npc_lines.csv:request
+손님들이 푹 잤대.,Napakahimbing ng tulog ng mga bisita.,npc_lines.csv:thanks
+부엌에 {item:이} 떨어졌어.,Ubos na ang {item!} sa kusina.,npc_lines.csv:request
+오늘 저녁도 문제없어!,Ayos na ang hapunan!,npc_lines.csv:thanks
+고맙네. 광산이 활기차구먼.,Salamat. Punô ng buhay ang minahan.,npc_lines.csv:thanks
+항구 손님들이 좋아하더군.,Nagustuhan ito ng mga bisita sa pantalan.,npc_lines.csv:thanks
+광차에 {item:을} 싣고 싶어.,Gusto kong ikarga ang {item} sa minecart ko.,npc_lines.csv:request
+"칙칙폭폭, 출발!","Choo choo, alis na!",npc_lines.csv:thanks
+선로 고치는 데 {item:이} 필요해.,Kailangan ko ng {item} para ayusin ang riles.,npc_lines.csv:request
+덜컹거림이 없어졌어.,Wala nang kalampag.,npc_lines.csv:thanks
+가게 진열대에 {item:이} 비었어.,Kulang ng {item} ang display ng tindahan.,npc_lines.csv:request
+색이 바뀔 만큼 기뻐!,"Sa sobrang saya ko, baka mag-iba ang kulay ko!",npc_lines.csv:thanks
+단골손님이 {item:을} 찾아.,Gusto ng isa kong suki ng {item}.,npc_lines.csv:request
+단골손님이 웃으며 갔어.,Umalis na nakangiti ang suki ko.,npc_lines.csv:thanks
+화덕 옆 선반에 {item:이} 필요해.,Kailangan ko ng {item} para sa istante sa tabi ng pandayan.,npc_lines.csv:request
+대장간이 말끔해졌어!,Napakalinis na ng pandayan!,npc_lines.csv:thanks
+곡괭이 자루 만들 {item:을} 구하고 있어.,Naghahanap ako ng {item} para makagawa ng hawakan ng piko.,npc_lines.csv:request
+튼튼한 곡괭이가 됐어.,Matibay na piko iyan.,npc_lines.csv:thanks
+동굴 지도에 {item:을} 표시하고 싶어.,Gusto kong markahan ang {item} sa mapa ng kuweba ko.,npc_lines.csv:request
+이제 길을 잃지 않겠어.,Hindi na ako maliligaw.,npc_lines.csv:thanks
+동굴 깊은 곳에 {item:을} 두고 올래.,Gusto kong iwan ang {item} sa pinakaloob ng kuweba.,npc_lines.csv:request
+내일은 더 깊이 가 볼 거야!,Mas malalim pa ang pupuntahan ko bukas!,npc_lines.csv:thanks
+아침 젖 짜기 전에 {item:이} 필요해.,Kailangan ko ng {item} bago gatasan ang mga baka sa umaga.,npc_lines.csv:request
+소들이 기분 좋대!,Masaya ang mga baka!,npc_lines.csv:thanks
+목장 일꾼들한테 {item:을} 돌리고 싶어.,Gusto kong bigyan ang mga trabahador sa rantso ng {item}.,npc_lines.csv:request
+다들 몸이 녹았대!,Nainitan na ang lahat!,npc_lines.csv:thanks
+새 치즈에 {item:을} 곁들이고 싶어요.,Gusto kong ipares ang {item} sa bago kong keso.,npc_lines.csv:request
+치즈 맛이 깊어졌어요.,Lalong sumarap ang keso.,npc_lines.csv:thanks
+공방 선반에 {item:이} 비었어요.,Kulang ng {item} ang istante ng pagawaan.,npc_lines.csv:request
+선반이 꽉 찼어요!,Punô na ang istante!,npc_lines.csv:thanks
+신메뉴에 {item:을} 올려 볼래.,Susubukan ko ang {item} sa bagong menu.,npc_lines.csv:request
+손님들이 줄을 섰어!,Pumipila ang mga customer!,npc_lines.csv:thanks
+가게 창가에 {item:을} 내놓고 싶어.,Gusto kong ilagay ang {item} sa bintana ng tindahan.,npc_lines.csv:request
+지나가던 손님이 들어왔어!,May napadaan at pumasok agad!,npc_lines.csv:thanks
+고맙네. 목장이 따뜻해졌구먼.,Salamat. Mas mainit na ang rantso.,npc_lines.csv:thanks
+축제 손님맞이에 {item:이} 필요하다네.,Kailangan namin ng {item} sa pagsalubong sa mga bisita ng pista.,npc_lines.csv:request
+손님들이 칭찬하더군.,Puring-puri ang mga bisita.,npc_lines.csv:thanks
+눈 치우다 지쳤어. {item} 있어?,Napagod ako sa paghahakot ng niyebe. Mayroon ka bang {item}?,npc_lines.csv:request
+힘이 불끈 났어!,Ang lakas ko na!,npc_lines.csv:thanks
+눈길 걷는 손님들한테 {item:을} 주고 싶어.,Gusto kong bigyan ng {item} ang mga manlalakbay sa daang may niyebe.,npc_lines.csv:request
+가판에 {item:이} 다 팔렸어.,Ubos na ang {item!} sa puwesto.,npc_lines.csv:request
+또 금방 팔리겠어!,Mabilis na namang mauubos ito!,npc_lines.csv:thanks
+울타리 문에 {item:을} 달아 둘 거야.,Isasabit ko ang {item} sa tarangkahan ng bakod.,npc_lines.csv:request
+밤길도 환해졌어.,Maliwanag na kahit ang daan sa gabi.,npc_lines.csv:thanks
+창고 선반에 {item:이} 비었어.,Kulang ng {item} ang istante sa silungan.,npc_lines.csv:request
+이제 쓸 만해졌어!,Mukhang bago na!,npc_lines.csv:thanks
+목초지 친구들한테 {item:을} 주고 싶어.,Gusto kong bigyan ang mga kaibigan ko sa parang ng {item}.,npc_lines.csv:request
+다들 좋아해!,Gustong-gusto ng lahat!,npc_lines.csv:thanks
+눈 속 풀밭에 {item:을} 두고 올래.,Gusto kong mag-iwan ng {item} sa parang na may niyebe.,npc_lines.csv:request
+봄이 빨리 오겠어!,Malapit na ang tagsibol!,npc_lines.csv:thanks
+카카오 따러 가기 전에 {item:이} 필요해.,Kailangan ko ng {item} bago ako mamitas ng kakaw.,npc_lines.csv:request
+오늘도 열매가 주렁주렁!,Ang daming bunga na naman ngayon!,npc_lines.csv:thanks
+농장 친구들한테 {item:을} 돌리고 싶어.,Gusto kong ilibre ng {item} ang mga kaibigan ko sa taniman.,npc_lines.csv:request
+다들 신났어!,Sabik ang lahat!,npc_lines.csv:thanks
+새 초콜릿에 {item:을} 넣어 보고 싶어요.,Gusto kong ipares ang {item} sa bago kong tsokolate.,npc_lines.csv:request
+맛이 한층 깊어졌어요.,Lalong sumarap.,npc_lines.csv:thanks
+공방 진열대에 {item:이} 비었어요.,Kulang ng {item!} ang display ng pagawaan.,npc_lines.csv:request
+진열대가 반짝반짝해요!,Kumikislap ang display!,npc_lines.csv:thanks
+카페 신메뉴에 {item:을} 쓰고 싶어.,Gusto kong gamitin ang {item} sa bagong menu ng cafe.,npc_lines.csv:request
+창가 자리에 {item:을} 놓아 두려고.,Gusto kong ilagay ang {item} sa upuang malapit sa bintana.,npc_lines.csv:request
+분위기가 딱 좋아!,Sakto ang ambiance!,npc_lines.csv:thanks
+고맙네. 숲이 달콤해졌구먼.,Salamat. Mas matamis na ang gubat.,npc_lines.csv:thanks
+오솔길 표지판에 {item:을} 달고 싶어.,Gusto kong isabit ang {item} sa karatula ng landas.,npc_lines.csv:request
+도토리 모으다 배고파. {item} 있어?,Nagutom ako sa pagkuha ng acorn. Mayroon ka bang {item}?,npc_lines.csv:request
+든든해!,Handa na ako sa kahit ano!,npc_lines.csv:thanks
+콩 볶다 목이 말라. {item} 있어?,Nauhaw ako sa pag-ihaw ng kakaw. Mayroon ka bang {item}?,npc_lines.csv:request
+살 것 같아!,"Ah, mabuti na!",npc_lines.csv:thanks
+볶은 콩 옆에 {item:을} 두면 좋을 것 같아.,Maganda siguro ang {item} sa tabi ng inihaw na kakaw.,npc_lines.csv:request
+향이 더 좋아졌어.,Mas mabango na ngayon.,npc_lines.csv:thanks
+나무 위 집에 {item:을} 올려 두고 싶어.,Gusto kong itabi ang {item} sa bahay sa puno.,npc_lines.csv:request
+이웃들한테 {item:을} 나눠 주고 싶어.,Gusto kong ibahagi ang {item} sa mga kapitbahay.,npc_lines.csv:request
+다들 고마워했어!,Nagpasalamat ang lahat!,npc_lines.csv:thanks
+벌통 돌보기 전에 {item:이} 필요해.,Kailangan ko ng {item} bago alagaan ang mga pugad.,npc_lines.csv:request
+오늘도 벌들이 부지런해!,Masipag na naman ang mga bubuyog ngayon!,npc_lines.csv:thanks
+양봉 친구들한테 {item:을} 돌리고 싶어.,Gusto kong ilibre ng {item} ang mga kaibigan kong nag-aalaga ng bubuyog.,npc_lines.csv:request
+다들 좋아했어!,Nagustuhan ito ng lahat!,npc_lines.csv:thanks
+새 과자에 {item:을} 넣어 보고 싶어요.,Gusto kong ipares ang {item} sa bago kong cookies.,npc_lines.csv:request
+바삭달콤해졌어요.,Malutong at matamis ang kinalabasan.,npc_lines.csv:thanks
+과자 진열대에 {item:이} 비었어요.,Kulang ng {item} ang display ng cookies.,npc_lines.csv:request
+진열대가 꽉 찼어요!,Punô na ang display!,npc_lines.csv:thanks
+찻집 신메뉴에 {item:을} 쓰고 싶어.,Gusto kong gamitin ang {item} sa bagong menu ng tindahan ng tsaa.,npc_lines.csv:request
+손님들이 한 잔 더 시켰어!,Umorder pa ang mga bisita ng isang tasa!,npc_lines.csv:thanks
+향기가 은은해!,Ang banayad ng amoy!,npc_lines.csv:thanks
+촌장으로서 {item:을} 부탁하마.,"Bilang pinuno, maaari ba akong humingi ng {item}?",npc_lines.csv:request
+고맙구나. 마을이 더 달콤해졌어.,Salamat. Lalong tumamis ang nayon.,npc_lines.csv:thanks
+꽃 축제 손님맞이에 {item:이} 필요하단다.,Kailangan ko ng {item} sa pagsalubong sa bisita ng pista ng bulaklak.,npc_lines.csv:request
+손님들이 칭찬하더구나.,Puring-puri ang mga bisita natin.,npc_lines.csv:thanks
+다리 난간에 {item:을} 걸고 싶어.,Gusto kong isabit ang {item} sa rehas ng tulay.,npc_lines.csv:request
+다리가 화사해졌어!,Ang saya ng itsura ng tulay!,npc_lines.csv:thanks
+다리 건너는 친구들한테 {item:을} 주고 싶어.,Gusto kong magbigay ng {item} sa mga kaibigang tumatawid sa tulay.,npc_lines.csv:request
+벌집 손질하다 지쳤어. {item} 있어?,Napagod ako sa pag-aalaga ng mga pugad. Mayroon ka bang {item}?,npc_lines.csv:request
+힘이 난다!,Ang sigla ko na!,npc_lines.csv:thanks
+양봉장 선반에 {item:을} 두면 좋겠어.,Parang magandang tingnan ang {item} sa istante ng alagaan.,npc_lines.csv:request
+선반이 반짝반짝해.,Kumikislap ang istante.,npc_lines.csv:thanks
+오두막 창가에 {item:을} 두고 싶어.,Gusto kong ilagay ang {item} sa tabi ng bintana ng kubo.,npc_lines.csv:request
+오두막이 아늑해졌어!,Napakaaliwalas na ng kubo!,npc_lines.csv:thanks
+눈 치우기 전에 {item:이} 필요해.,Kailangan ko ng {item} bago ako maglinis ng niyebe.,npc_lines.csv:request
+눈 마당이 반짝반짝해!,Kumikinang ang bakurang may niyebe!,npc_lines.csv:thanks
+눈싸움 친구들한테 {item:을} 돌리고 싶어.,Gusto kong ilibre ng {item} ang mga kaibigan ko sa snowball fight.,npc_lines.csv:request
+새 코코아에 {item:을} 넣어 보고 싶어요.,Gusto kong ipares ang {item} sa bago kong cocoa.,npc_lines.csv:request
+따끈달콤해졌어요.,Mainit at matamis ang kinalabasan.,npc_lines.csv:thanks
+카페 진열대에 {item:이} 비었어요.,Kulang ng {item} ang display ng cafe.,npc_lines.csv:request
+벽난로 옆에 {item:을} 두고 싶어.,Gusto kong ilagay ang {item} sa tabi ng apuyan.,npc_lines.csv:request
+산장이 더 아늑해졌어!,Mas komportable na ang tuluyan!,npc_lines.csv:thanks
+산장 손님들 몫으로 {item:이} 필요해.,Kailangan ko ng {item} para sa mga bisita ng tuluyan.,npc_lines.csv:request
+손님들이 몸을 녹였어.,Nainitan agad ang mga bisita.,npc_lines.csv:thanks
+고맙구나. 마을이 더 반짝이는구나.,Salamat. Lalong kumikislap ang nayon.,npc_lines.csv:thanks
+눈꽃 축제 손님맞이에 {item:이} 필요하단다.,Kailangan ko ng {item} sa pagsalubong sa mga bisita ng pista ng niyebe.,npc_lines.csv:request
+얼음 다리가 미끄러워. {item:을} 깔아 두고 싶어.,Madulas ang tulay na yelo. Gusto kong ilatag ang {item} para hindi madulas.,npc_lines.csv:request
+이제 안 미끄러워!,Hindi na madulas!,npc_lines.csv:thanks
+썰매 자리에 {item:을} 깔고 싶어.,Gusto kong ilagay ang {item} sa upuan ng sled.,npc_lines.csv:request
+엉덩이가 따뜻해!,Ang init ng upuan ko!,npc_lines.csv:thanks
+공방 선반에 {item:을} 두면 좋겠어.,Parang magandang tingnan ang {item} sa istante ng pagawaan.,npc_lines.csv:request
+보리,Barley,npcs.csv:name
+갈매 선장,Kapitan Gull,npcs.csv:name
+톱니,Sprocket,npcs.csv:name
+느림보 이장,Alkalde Slowpoke,npcs.csv:name
+사과 할멈,Lola Mansanas,npcs.csv:name
+바늘,Needle,npcs.csv:name
+쪽지,Penny Post,npcs.csv:name
+언덕 촌장,Pinuno ng Burol,npcs.csv:name
+나비,Flutter,npcs.csv:name
+소금이,Salty,npcs.csv:name
+꽃분이,Blossom,npcs.csv:name
+뚝딱,Tinker,npcs.csv:name
+파도,Wave,npcs.csv:name
+졸졸,Brook,npcs.csv:name
+달콩,Honeybean,npcs.csv:name
+대롱,Reed,npcs.csv:name
+허수,Scruff,npcs.csv:name
+씨앗이,Seedy,npcs.csv:name
+꽃잎,Petal,npcs.csv:name
+나팔,Bugle,npcs.csv:name
+들국 시장,Alkalde Aster,npcs.csv:name
+몽실,Fluffy,npcs.csv:name
+콩콩,Beanie,npcs.csv:name
+꿀단지,Honeypot,npcs.csv:name
+바람,Breeze,npcs.csv:name
+다향,Teasel,npcs.csv:name
+차돌,Pebble,npcs.csv:name
+방울,Jingle,npcs.csv:name
+안개 촌장,Pinuno ng Ulap,npcs.csv:name
+솔솔,Piney,npcs.csv:name
+찰랑,Splash,npcs.csv:name
+콕콕,Peck,npcs.csv:name
+단비,Drizzle,npcs.csv:name
+반짝,Sparkle,npcs.csv:name
+등대지기,Tagabantay ng Parola,npcs.csv:name
+항구장,Pinuno ng Pantalan,npcs.csv:name
+몽돌,Cobble,npcs.csv:name
+갈매,Gully,npcs.csv:name
+소금,Salt,npcs.csv:name
+노을,Sunset,npcs.csv:name
+곡괭이,Pickaxe,npcs.csv:name
+반지,Ringlet,npcs.csv:name
+광산 촌장,Pinuno ng Minahan,npcs.csv:name
+자갈,Gravel,npcs.csv:name
+수정,Crystal,npcs.csv:name
+굴뚝,Chimney,npcs.csv:name
+별빛,Starlight,npcs.csv:name
+치즈,Cheddar,npcs.csv:name
+눈꽃,Snowflake,npcs.csv:name
+목장 촌장,Pinuno ng Rantso,npcs.csv:name
+털실,Woolly,npcs.csv:name
+크림,Cream,npcs.csv:name
+말뚝,Stakes,npcs.csv:name
+솜털,Fuzzy,npcs.csv:name
+카카오,Cacao,npcs.csv:name
+쇼콜라,Chocola,npcs.csv:name
+마시멜로,Marshmallow,npcs.csv:name
+숲 촌장,Pinuno ng Gubat,npcs.csv:name
+도토리,Acorn,npcs.csv:name
+살구,Apricot,npcs.csv:name
+볶음,Roasty,npcs.csv:name
+방울꽃,Bellflower,npcs.csv:name
+윙윙,Buzzy,npcs.csv:name
+버터컵,Buttercup,npcs.csv:name
+라벤더,Lavender,npcs.csv:name
+여왕님,Ang Reyna,npcs.csv:name
+민들레,Dandelion,npcs.csv:name
+호박꽃,Pumpkin Flower,npcs.csv:name
+밀랍,Beeswax,npcs.csv:name
+클로버,Clover,npcs.csv:name
+눈꽃이,Snowdrop,npcs.csv:name
+코코,Coco,npcs.csv:name
+장작,Logs,npcs.csv:name
+오로라,Aurora,npcs.csv:name
+고드름,Icicle,npcs.csv:name
+군밤,Chestnut,npcs.csv:name
+썰매,Sledge,npcs.csv:name
+목도리,Scarf,npcs.csv:name
+밀가루가 하나도 없어. 조금만 만들어 줄 수 있니?,Ubos na ang harina ko. Puwede mo ba akong gawan kahit kaunti?,order_dialogues.csv:request
+고마워! 다시 오븐에 불을 붙일 수 있겠어.,Salamat! Masisindihan ko na ulit ang horno.,order_dialogues.csv:thanks
+반죽이 있으면 아침 빵을 구울 수 있을 텐데…,"Kung may masa ako, makapaghuhurno sana ako ng tinapay sa umaga…",order_dialogues.csv:request
+빵 냄새가 나니까 다들 나오기 시작했어!,Lumalabas ang lahat para sundan ang amoy ng tinapay!,order_dialogues.csv:thanks
+선원들이 굶고 있어. 식빵 한 덩이면 돼.,Gutom na gutom na ang mga tripulante ko. Sapat na ang isang loaf ng tinapay.,order_dialogues.csv:request
+배를 고칠 힘이 나는군. 목수한테 공구 상자도 빌려 두지.,May lakas na kaming ayusin ang barko. Hihiramin ko para sa iyo ang kahon ng kasangkapan ng karpintero.,order_dialogues.csv:thanks
+"판자랑 반죽? 반죽은 새참이야, 헤헤.","Tabla at masa? Merienda ko ang masa, he-he!",order_dialogues.csv:request
+부서진 부두를 다시 이을 수 있어!,Mabubuo na natin ulit ang sirang pantalan!,order_dialogues.csv:thanks
+바람에 과수원이 엉망이야. 기운 내게 빵 반죽 좀 나눠 주련?,Ginalulo ng hangin ang halamanan. Puwede bang makahingi ng masa para sumigla kami?,order_dialogues.csv:request
+"아이고, 살 것 같다. 사과 할멈 집부터 고쳐 주면 사과를 따 줄게.","Ah, mabuti na. Ayusin muna ang bahay ni Lola Mansanas, at pipitas ako ng mansanas para sa iyo.",order_dialogues.csv:thanks
+쓰러진 사과 상자를 고칠 판자가 필요해.,Kailangan ko ng tabla para ayusin ang natumbang kahon ng mansanas.,order_dialogues.csv:request
+실타래 집 바늘이가 너를 찾더라.,Hinahanap ka ni Needle mula sa patahian.,order_dialogues.csv:thanks
+천 조각이랑 잼이 필요해. 잼은 내 간식이야.,Kailangan ko ng tela at jam. Merienda ko ang jam.,order_dialogues.csv:request
+찢어진 천막을 기울 수 있겠어!,Matatahi ko na ang punit na tolda!,order_dialogues.csv:thanks
+쿠션이랑 사과 파이로 잔치를 열고 싶네.,Gusto kong maghanda ng salu-salo na may unan at apple pie.,order_dialogues.csv:request
+과수원이 살아났어! …그런데 강 건너 소식이 끊겼다네.,Masigla na ulit ang halamanan! …Pero wala pa ring balita sa kabila ng ilog.,order_dialogues.csv:thanks
+씨앗 가게 간판이 떨어졌어. 리본으로 묶어 두면 좋겠는데…,Nahulog ang karatula ng tindahan ng binhi. Mahahawakan siguro ito ng laso…,order_dialogues.csv:request
+예쁘게 매달렸다! 이제 손님이 찾아오겠지?,"Ang ganda ng pagkakasabit! Darating na siguro ang mga customer, 'di ba?",order_dialogues.csv:thanks
+씨앗이 싹을 안 틔워. 새싹 두 개만 보여 주면 다들 믿을 거야.,Ayaw umusbong ng mga binhi. Ipakita sa lahat ang dalawang usbong at maniniwala sila ulit.,order_dialogues.csv:request
+"봐, 골짜기에도 아직 꽃이 필 수 있어!",Kita mo? Namumulaklak pa rin sa lambak!,order_dialogues.csv:thanks
+꽃잎 공방을 다시 열 거예요. 들꽃이랑 리본이 필요해요.,Bubuksan ko ulit ang pagawaan ng talulot. Kailangan ko ng iláng na bulaklak at laso.,order_dialogues.csv:request
+공방에 향기가 돌아왔어요. 축제도 열 수 있겠어요!,Mabango na ulit ang pagawaan. Maaari na rin nating idaos ang pista!,order_dialogues.csv:thanks
+축제 날 시장 집 앞에 꽃바구니를 걸고 싶소. 쿠션도 하나.,"Gusto kong magsabit ng basket ng bulaklak sa bahay ng alkalde sa araw ng pista. Unan din, ha.",order_dialogues.csv:request
+골짜기가 다시 꽃으로 가득하구먼. 고맙소!,Punô na ulit ng bulaklak ang lambak. Salamat!,order_dialogues.csv:thanks
+"찻집을 다시 열고 싶은데, 차에 곁들일 사과 주스부터 있어야 해.","Gusto kong buksan muli ang tindahan ng tsaa, pero kailangan ko muna ng juice ng mansanas na ipares sa tsaa.",order_dialogues.csv:request
+상큼해! 찻잎이 없으면 꽃잎으로 차를 우려 볼까?,"Nakakapresko! Wala nang dahon ng tsaa, kaya subukan nating magtimpla ng talulot?",order_dialogues.csv:thanks
+안개 때문에 찻잎이 다 시들었대. 대신 들꽃 두 송이로 꽃차를 우려 볼래?,Nalanta sa ulap ang lahat ng dahon ng tsaa. Gumawa kaya tayo ng tsaa mula sa dalawang iláng na bulaklak?,order_dialogues.csv:request
+이 향이야! 꽃차 냄새에 마을 사람들이 모여들 거야.,Iyan ang bango! Pagbubuklurin ng bango ng tsaang bulaklak ang lahat.,order_dialogues.csv:thanks
+가마를 다시 데웠어요. 꽃다발 무늬 첫 그릇에 사과 잼을 담아 보고 싶어요.,Mainit na ulit ang horno. Gusto kong lagyan ng apple jam ang una kong mangkok na may disenyong palumpon.,order_dialogues.csv:request
+그릇에 꽃이 피었어요. 찻집에 놓으면 딱이겠어요!,Namukadkad ang mga bulaklak sa mangkok. Bagay sa tindahan ng tsaa!,order_dialogues.csv:thanks
+안개가 걷히는 날 다과회를 열 거라네. 찻집 마당을 꾸밀 화분 정원을 부탁하네.,Magti-tea party tayo kapag nawala ang ulap. Magdala ka ng hardin sa paso para sa bakuran.,order_dialogues.csv:request
+안개가 걷혔어. 마당 가득 꽃차 향기로구먼!,Nawala na ang ulap. Langhap sa buong bakuran ang bango ng tsaang bulaklak!,order_dialogues.csv:thanks
+유리 공방 불을 지피는 동안 몸 좀 녹이게 새싹차 한 잔만 줄래?,Sisindihan ko ang horno ng pagawaan ng salamin. Puwede bang makahingi ng isang tasa ng tsaang usbong para uminit?,order_dialogues.csv:request
+따뜻하다! 이제 모래를 녹여 볼까.,Ang init! Tunawin na natin ang buhangin.,order_dialogues.csv:thanks
+모래로 유리 구슬을 만들어 볼래? 두 개만 있으면 감을 잡을 수 있어.,"Gusto mong gumawa ng holen mula sa buhangin? Sa dalawa, makukuha mo na ang teknik.",order_dialogues.csv:request
+반짝반짝! 공방이 살아났어.,Ang kintab! Buhay na ulit ang pagawaan.,order_dialogues.csv:thanks
+등대 창이 깨졌소. 유리병 하나랑 창가에 둘 새싹 하나면 밤새 지킬 수 있겠소.,Nabasag ang bintana ng parola. Isang boteng salamin at usbong sa pasimano ang makatutulong sa akin ngayong gabi.,order_dialogues.csv:request
+고맙소. 오늘 밤엔 바다가 덜 무섭겠구려.,Salamat. Hindi na ganoon nakakatakot ang dagat mamayang gabi.,order_dialogues.csv:thanks
+"등대에 다시 불을 켜면 섬 밖의 배들이 돌아올 거야. 유리 등불, 새싹 화분, 유리 구슬을 부탁해!","Sindihan ang parola at babalik ang mga barko. Magdala ng parol na salamin, usbong at holen!",order_dialogues.csv:request
+"등대가 켜졌어! 돛이 보여. …어, 창틀에 할머니 편지가 끼워져 있네?","Nakasindi na ang parola! May nakikita akong mga layag. …Naku, sulat ba iyon ni Lola na nakasingit sa bintana?",order_dialogues.csv:thanks
+배가 다시 들어오니 광산도 열어야지. 갱도 등에 끼울 유리 구슬부터 하나 부탁해.,"Bumalik na ang mga barko, kaya buksan na rin natin ang minahan. Kailangan ko muna ng holen para sa lampara sa tunel.",order_dialogues.csv:request
+"좋아, 이걸로 갱도 입구를 밝힐 수 있겠어.","Ayos, liliwanag ang pasukan ng minahan.",order_dialogues.csv:thanks
+갱도 받침목이 다 썩었어. 새 판자 두 장만 있으면 안으로 들어갈 수 있어.,"Nabulok na lahat ang mga suporta ng minahan. Sa dalawang bagong tabla, makakapasok na tayo.",order_dialogues.csv:request
+튼튼하다! 광산이 아직 살아 있었어.,Matibay! May buhay pa pala ang minahan.,order_dialogues.csv:thanks
+공방 문을 다시 열 거예요. 작업대에 올려 둘 등잔 하나면 돼요.,Bubuksan ko ulit ang pagawaan. Lampang langis na lang sa mesa ko ang kailangan.,order_dialogues.csv:request
+불빛이 환해요. 손님들이 줄을 서겠어요!,Ang liwanag! Pipila na ulit ang mga customer!,order_dialogues.csv:thanks
+항구에 온 배들에 섬의 광산을 보여 줄 걸세. 갱도 맨 안쪽에 걸 유리 등불을 부탁하네.,Ipapakita ko sa mga barko sa pantalan ang minahan ng isla. Magdala ng parol na salamin na isasabit sa loob ng tunel.,order_dialogues.csv:request
+수정 벽이 등불에 반짝이는구먼. 섬 소문이 바다 건너까지 퍼지겠어!,Kumikislap ang mga kristal sa liwanag ng parol. Tatawid sa dagat ang balita tungkol sa ating isla!,order_dialogues.csv:thanks
+광산 소식 듣고 왔어? 갓 짠 우유를 담을 유리병 하나만 부탁해.,Nabalitaan mo ang minahan? Boteng salamin na lang ang kailangan ko para sa sariwang gatas.,order_dialogues.csv:request
+반짝반짝! 이제 우유를 담을 수 있겠어.,Ang kintab! Maisisilid ko na sa bote ang gatas.,order_dialogues.csv:thanks
+눈 때문에 일꾼들이 아침을 굶었어! 우유빵 구울 반죽 두 덩이만 있으면 돼.,Hindi nakapag-almusal ang mga trabahador dahil sa niyebe! Sapat ang dalawang masa para sa tinapay na gatas.,order_dialogues.csv:request
+폭신폭신! 다들 힘내서 일하러 갔어.,Ang lambot! Pumasok sa trabaho ang lahat nang punô ng lakas.,order_dialogues.csv:thanks
+치즈 공방 진열대를 새로 꾸밀 거예요. 치즈에 곁들일 크림빵이랑 유리병 하나면 돼요.,Inaayos kong muli ang display ng pagawaan ng keso. Kailangan ko ng cream bun at boteng salamin na ipares sa keso.,order_dialogues.csv:request
+치즈랑 크림빵이 찰떡이에요. 손님들이 좋아하겠어요!,Bagay na bagay ang keso at cream bun. Magugustuhan ito ng mga customer!,order_dialogues.csv:thanks
+눈꽃 축제에 손님이 온다네. 목장 우유로 만든 케이크를 부탁하네.,May mga bisita sa pista ng niyebe. Magdala ng keyk na gawa sa gatas ng rantso.,order_dialogues.csv:request
+눈처럼 하얀 케이크구먼. 축제 준비 끝일세!,Keyk na kasingputi ng niyebe. Handa na tayo sa pista!,order_dialogues.csv:thanks
+목장에서 오는 길이지? 숲 아이들이 목이 마르대. 사과 주스 하나만 부탁해.,"Galing ka ba sa rantso? Nauuhaw ang mga bata sa gubat. Isang juice ng mansanas lang, ha.",order_dialogues.csv:request
+꿀꺽꿀꺽! 아이들이 좋아하겠어.,"Lagok, lagok! Magugustuhan ito ng mga bata.",order_dialogues.csv:thanks
+카카오 나무에 열매가 열렸어! 카카오 콩 두 개만 모아 보면 올해 맛을 알 수 있어.,May bunga na ang mga puno ng kakaw! Malalaman natin ang lasa ng ani ngayong taon sa dalawang butong kakaw.,order_dialogues.csv:request
+향긋해! 올해 카카오는 최고야.,Ang bango! Ang kakaw ngayong taon ang pinakamasarap.,order_dialogues.csv:thanks
+사과 주스에 카카오 콩을 겹치면 사과 핫초코가 된대요! 사과 핫초코 하나랑 카카오 콩 하나 부탁해요.,"Sabi nila, juice ng mansanas at butong kakaw ay nagiging mainit na apple cocoa! Isa niyon at ilang butong kakaw, ha.",order_dialogues.csv:request
+새콤달콤 따끈! 이게 바로 숲의 겨울 맛이에요.,"Maasim, matamis at mainit! Ganyan ang taglamig sa gubat.",order_dialogues.csv:thanks
+숲 축제에 초콜릿 상자와 초코 사과 파이를 내놓고 싶다네. 사과 잼에 코코아 가루를 겹쳐 파이를 만들어 주게.,Gusto ko ng kahon ng tsokolate at tsokolateng apple pie sa pista ng gubat. Pagsamahin ang apple jam at pulbos ng cocoa para sa pie.,order_dialogues.csv:request
+달콤한 냄새가 숲 끝까지 퍼지는구먼. 다음 마을 길도 열어 두겠네!,Umaabot sa gilid ng gubat ang matamis na amoy. Bubuksan ko ang daan sa susunod na nayon!,order_dialogues.csv:thanks
+달콤 숲에서 카카오가 왔다며? 벌들이 궁금해해. 코코아 가루 하나만 보여 줄래?,Galing daw sa Matamis na Gubat ang kakaw! Mausisa ang mga bubuyog. Puwede mo bang ipakita sa amin ang pulbos ng cocoa?,order_dialogues.csv:request
+벌들이 신나서 윙윙거려!,Umuugong sa tuwa ang mga bubuyog!,order_dialogues.csv:thanks
+꽃이 활짝 피어서 벌들이 잔치를 연대! 초콜릿 조각이랑 들꽃 하나로 벌통 문을 꾸며 줘.,"Namukadkad na ang lahat ng bulaklak, kaya magpa-party ang mga bubuyog! Palamutian ang pinto ng pugad ng piraso ng tsokolate at iláng na bulaklak.",order_dialogues.csv:request
+벌들이 신나서 윙윙거려! 올해 꿀은 최고일 거야.,Umuugong sa tuwa ang mga bubuyog! Pinakamasarap ang pulot ngayong taon.,order_dialogues.csv:thanks
+들꽃에 카카오 콩을 겹치면 꽃잎 초코볼이 된대요! 하나랑 코코아 가루 하나 더 부탁해요.,"Sabi nila, iláng na bulaklak at butong kakaw ay nagiging truffle na may talulot! Isa niyon at pulbos ng cocoa, ha.",order_dialogues.csv:request
+한 입에 쏙! 아이들 간식으로 딱이에요.,"Isang kagat lang, ubos na! Sakto itong merienda ng mga bata.",order_dialogues.csv:thanks
+꽃 축제에 초콜릿 상자와 새싹 브라우니를 올리고 싶구나. 새싹에 코코아 가루를 겹쳐 구워 주렴.,Gusto ko ng kahon ng tsokolate at brownie na may usbong sa pista ng bulaklak. Pagsamahin ang usbong at pulbos ng cocoa para makagawa.,order_dialogues.csv:request
+온 마을에 달콤한 향이 가득하구나. 다음 마을 길도 열어 두마!,Ang bango sa buong nayon. Bubuksan ko ang daan sa susunod na nayon!,order_dialogues.csv:thanks
+꿀벌 마을에서 카카오가 왔다며? 추운 날엔 코코아가 최고야. 카카오 콩 하나만 줄래?,Galing daw sa nayon ng bubuyog ang kakaw! Pinakamasarap ang cocoa sa malamig na araw. Pahingi ng butong kakaw?,order_dialogues.csv:request
+몸이 사르르 녹는다!,Natutunaw na ako sa init!,order_dialogues.csv:thanks
+밤새 눈이 소복이 쌓였어! 눈싸움하고 쉴 자리에 쿠션 세 개만 놓아 줘.,Ang daming niyebeng bumagsak kagabi! Maglabas ng tatlong unan para makapagpahinga tayo pagkatapos magbatuhan ng snowball.,order_dialogues.csv:request
+폭신폭신! 하나도 안 추워.,Ang lambot! Hindi ako giniginaw.,order_dialogues.csv:thanks
+천 조각에 카카오 콩을 담으면 카카오 선물 주머니가 된대요! 하나랑 천 조각 하나 더 부탁해요.,"Sabi nila, tela at butong kakaw ay nagiging supot na regalong kakaw! Isa niyon at isa pang tela, ha.",order_dialogues.csv:request
+"겨울 선물이라니, 이 마을다워요.",Regalong pangtaglamig. Bagay na bagay sa nayon.,order_dialogues.csv:thanks
+오로라가 뜨는 밤이란다. 전망대 창에 걸 커튼과 다 같이 나눌 리본 코코아 선물을 준비하고 싶구나. 코코아 가루에 리본을 겹쳐 주렴.,May aurora ngayong gabi. Gusto ko ng kurtina sa bintana ng tanawan at regalong cocoa na may laso na maibabahagi. Pagsamahin ang pulbos ng cocoa at laso.,order_dialogues.csv:request
+오로라 너머 바다 건너 섬들이 보이는구나. 할머니 편지 속 바람탑이 저기 있단다!,"Nakikita ko ang mga isla sa kabila ng dagat, lampas sa aurora. Naroon ang tore ng hangin sa sulat ni Lola!",order_dialogues.csv:thanks
+작은 밀 자루,Maliit na Sako ng Trigo,temp_generators.csv:name
+나뭇가지 묶음,Bigkis ng Sanga,temp_generators.csv:name
+사과 상자,Kahon ng Mansanas,temp_generators.csv:name
+작은 실패,Maliit na Rolyong Sinulid,temp_generators.csv:name
+작은 씨앗 봉투,Maliit na Pakete ng Binhi,temp_generators.csv:name
+작은 레이스 묶음,Maliit na Bigkis ng Puntas,temp_generators.csv:name
+작은 꽃씨 주머니,Maliit na Supot ng Binhi ng Bulaklak,temp_generators.csv:name
+작은 잼 병,Maliit na Garapon ng Jam,temp_generators.csv:name
+작은 모래 양동이,Maliit na Timba ng Buhangin,temp_generators.csv:name
+작은 꽃차 봉지,Maliit na Supot ng Tsaa,temp_generators.csv:name
+작은 빵 바구니,Maliit na Basket ng Tinapay,temp_generators.csv:name
+작은 유리 상자,Maliit na Kahong Salamin,temp_generators.csv:name
+작은 카카오 주머니,Maliit na Supot ng Kakaw,temp_generators.csv:name
+숲 사과 상자,Kahon ng Mansanas sa Gubat,temp_generators.csv:name
+작은 코코아 통,Maliit na Lata ng Cocoa,temp_generators.csv:name
+작은 카카오 자루,Maliit na Sako ng Kakaw,temp_generators.csv:name
+작은 털실 뭉치,Maliit na Bola ng Sinulid,temp_generators.csv:name
+작은 코코아 단지,Maliit na Garapon ng Cocoa,temp_generators.csv:name
+바닷가 빵집 마을,Nayon ng Panaderya sa Baybayin,villages.csv:name
+과수원 언덕 마을,Nayon ng Halamanan sa Burol,villages.csv:name
+들꽃 골짜기 마을,Nayon ng Lambak ng Bulaklak,villages.csv:name
+안개 찻잎 마을,Nayon ng Tsaa sa Ulap,villages.csv:name
+등대 언덕 마을,Nayon ng Parola sa Burol,villages.csv:name
+반짝 광산 마을,Nayon ng Kumikinang na Minahan,villages.csv:name
+눈송이 목장 마을,Nayon ng Rantso sa Niyebe,villages.csv:name
+달콤 숲 마을,Nayon ng Matamis na Gubat,villages.csv:name
+윙윙 꿀벌 마을,Nayon ng Masiglang Bubuyog,villages.csv:name
+소복 눈꽃 마을,Nayon ng Bulaklak sa Niyebe,villages.csv:name
+지금은 볼 광고가 없어요. 조금 뒤에 다시 해 주세요,Walang ad sa ngayon. Subukan ulit mamaya.,AdPopupController.cs
+광고 보기,Manood ng Ad,AdPopupController.cs
+에너지가 가득 찼어요,Puno ang Enerhiya,AdPopupController.cs
+다음 에너지까지,Susunod na enerhiya sa,AdPopupController.cs
+오늘 남은 광고 {0}/{1},Natitirang ad ngayon: {0}/{1},AdPopupController.cs
+· 충전 값은 내일 다시 싸져요,· Bababa ulit ang presyo ng recharge bukas,AdPopupController.cs
+광고를 끝까지 보면,Tapusin ang ad para makuha,AdPopupController.cs
+광고 없이 바로,Hindi Kailangan ng Ad,AdPopupController.cs
+오늘 남은 횟수 {0}/{1},Natitira ngayon: {0}/{1},AdPopupController.cs
+{0}로 바로 채우기,Mag-refill Ngayon sa {0},AdPopupController.cs
+광고를 끝까지 보면\n에너지 +{0},Tapusin ang ad\npara sa +{0} Enerhiya,AdPopupController.cs
+광고를 끝까지 보면\n생산기가 바로 가득 차요\n(충전까지 {0}),Tapusin ang ad\npara ma-refill ang generator\n(handa sa loob ng {0}),AdPopupController.cs
+생산기가 이미 충전됐어요,Na-recharge na,AdPopupController.cs
+광고를 끝까지 보면\n마을 완료 보상 {0}배,Tapusin ang ad\npara sa {0}x reward ng nayon,AdPopupController.cs
+에너지가 없어요,Ubos ang Enerhiya,AdPopupController.cs
+기다리기,Maghintay,AdPopupController.cs
+골드로 충전,Mag-refill gamit ang Ginto,AdPopupController.cs
+다이아로 충전,Mag-refill gamit ang Diyamante,AdPopupController.cs
+닫기,Isara,AdPopupController.cs
+다이아로 바로 채우기,Mag-refill Ngayon gamit ang Diyamante,AdPopupController.cs
+[CatMergeTown 에셋],,AddressableAssetStore.cs
+'{0}' 불러오기 시작 실패: {1},,AddressableAssetStore.cs
+'{0}' 위치 조회 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 불러오기 실패: {1},,AddressablesAssetLoader.cs
+'{0}' 동기 불러오기를 끝내지 못했다,,AddressablesAssetLoader.cs
+설정,Mga Setting,SettingsScreenView.cs
+소리: 켜짐,Tunog: Bukas,SettingsScreenView.cs
+소리: 꺼짐,Tunog: Patay,SettingsScreenView.cs
+로그인 안 함 (게스트),Hindi naka-sign in (Bisita),SettingsScreenView.cs
+로그인 중…,Nagsa-sign in…,SettingsScreenView.cs
+{0} 계정으로 로그인됨,Naka-sign in gamit ang {0},SettingsScreenView.cs
+테스트,Pagsubok,SettingsScreenView.cs
+구글,Google,SettingsScreenView.cs
+{0} 로그인,Mag-sign in gamit ang {0},SettingsScreenView.cs
+로그아웃,Mag-sign Out,SettingsScreenView.cs
+로그인했어요.,Naka-sign in ka na.,SettingsScreenView.cs
+자동으로 로그인했어요.,Awtomatiko kang naka-sign in.,SettingsScreenView.cs
+로그인하지 못했어요. 게스트로 계속할 수 있어요.,Hindi makapag-sign in. Maaari ka pa ring maglaro bilang bisita.,SettingsScreenView.cs
+로그인을 취소했어요.,Kinansela ang pag-sign in.,SettingsScreenView.cs
+지금은 이 방법으로 로그인할 수 없어요.,Hindi magagamit ang opsyong ito sa ngayon.,SettingsScreenView.cs
+로그아웃했어요. 진행은 이 기기에 남아 있어요.,Naka-sign out na. Nasa device pa rin ang progreso mo.,SettingsScreenView.cs
+정말 지울까요? 한 번 더 누르기,Permanenteng burahin? I-tap ulit,SettingsScreenView.cs
+지우는 중…,Binubura…,SettingsScreenView.cs
+지우지 못했어요. 인터넷을 확인해 주세요,Hindi mabura. Suriin ang koneksyon mo sa internet.,SettingsScreenView.cs
+서버 저장 다시 켜기,I-on Ulit ang Cloud Save,SettingsScreenView.cs
+서버 기록 지우기,Burahin ang Cloud Data,SettingsScreenView.cs
+개인정보 처리방침,Patakaran sa Privacy,SettingsScreenView.cs
+광고 개인정보 설정,Setting ng Privacy ng Ad,SettingsScreenView.cs
+광고·분석 동의 철회,Bawiin ang Pahintulot sa Ad at Analytics,SettingsScreenView.cs
+문의하기,Makipag-ugnayan,SettingsScreenView.cs
+NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
+UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
+DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs
+에너지,Enerhiya,BoardRewards.cs
+코인,Barya,BoardRewards.cs
+부품,Piyesa,BoardView.cs
+공사 중,Inaayos Pa,BoardZones.cs
+{0}{j} 고치면 열려요,Ayusin ang {0} para mabuksan,BoardZones.cs
+{0}\n{1}에 있어요,{0}\nHanapin ito sa {1},BoardZones.cs
+{0}\n이제 섬 홈에서 고칠 차례예요!,{0}\nHanda nang ayusin sa [Home]!,BoardZones.cs
+{0}\n먼저 섬 홈에서 {1}부터!,{0}\nMagsimula sa {1} sa [Home]!,BoardZones.cs
+끝낸 마을 {0}개 · 다이아 {1}개\n{2}월 {3}일 {4} 저장,Mga nayon: {0} · Diyamante: {1}\nNa-save noong {2}/{3} {4},CloudChoiceView.cs
+어디서 이어 할까요?,Saan mo gustong magpatuloy?,CloudChoiceView.cs
+저장된 진행이 두 개 있어요.\n고르지 않은 진행은 사라져요.,May dalawang naka-save na laro.\nMawawala ang hindi mo pipiliin.,CloudChoiceView.cs
+서버에 저장된 진행,Cloud Save,CloudChoiceView.cs
+이 폰의 진행,Device na Ito,CloudChoiceView.cs
+{0} {1}행,,DataIssue.cs
+[CatMergeTown 데이터] {0}{1}: {2},,DataIssue.cs
+생산기 {0},,DataValidator.cs
+구역 {0},,DataValidator.cs
+"요구 아이템은 1~3종이어야 한다 (마을 마지막 이야기 주문, {0}종)",,DataValidator.cs
+"요구 아이템은 1~2종이어야 한다 ({0}종, 3종은 마을 마지막 이야기 주문만)",,DataValidator.cs
+"체인 {0} 을 만드는 생산기가 {1} 주문 {2} 전에 없다 (board_layout, 앞 주문의 unlock_gen, 집 건물 gen_id)",,DataValidator.cs
+[CatMergeTown 아이콘],,IconService.cs
+sprite 칸이 비었거나 행이 없다,,IconService.cs
+sprite '{0}' 에셋이 Addressables(라벨 item·generator)에 없다,,IconService.cs
+에너지 상자,Baul ng Enerhiya,LevelExtras.cs
+큰 에너지 상자,Malaking Baul ng Enerhiya,LevelExtras.cs
+이,,NpcOrderTable.cs
+을,,NpcOrderTable.cs
+은,,NpcOrderTable.cs
+과,,NpcOrderTable.cs
+으로,,NpcOrderTable.cs
+를,,NpcOrderTable.cs
+을(를),,NpcOrderTable.cs
+가,,NpcOrderTable.cs
+는,,NpcOrderTable.cs
+와,,NpcOrderTable.cs
+로,,NpcOrderTable.cs
+오늘,Ngayon,DailyRewardView.cs
+{0}일,Araw {0},DailyRewardView.cs
+받음,Nakuha Na,DailyRewardView.cs
+출석 보상,Araw-araw na Reward,DailyRewardView.cs
+받기,Kunin,DailyRewardView.cs
+바로 받기,Kunin Ngayon,DevOffers.cs
+내일 다시,Bumalik Bukas,DevOffers.cs
+이용 중,Aktibo,DevOffers.cs
+구매 완료,Nabili Na,DevOffers.cs
+광고 없이 받기 ·,,DevOffers.cs
+까지,,DevOffers.cs
+광고 없이 받기,Kunin nang Walang Ad,DevOffers.cs
+일\n종류별 한도 유지 · 갱신 없음,,DevOffers.cs
+에너지 +{0} · 하루 1회\n보유 {1} → {2},+{0} Enerhiya · Isang Beses sa Isang Araw\nPag-aari: {1} → {2},DevOffers.cs
+시즌 패스 · {0}/100 · {1}까지\n,,DevOffers.cs
+단계 보상 자동 지급 중,Awtomatikong kinukuha ang mga reward,DevOffers.cs
+즉시 +{0} · 주문 10건마다 보상,+{0} ngayon · Reward kada 10 order,DevOffers.cs
+서명이 맞지 않음,,GoogleReceipt.cs
+다른 앱의 영수증,,GoogleReceipt.cs
+다른 상품의 영수증,,GoogleReceipt.cs
+구매 완료 상태가 아님,,GoogleReceipt.cs
+구매 번호 없음,,GoogleReceipt.cs
+무료,Libre,Shop.cs
+{0}원,₩{0},Shop.cs
+오늘의 선물 (에너지 10),Regalo Araw-araw (10 Enerhiya),Shop.cs
+광고 선물 (다이아 2),Regalong Ad (2 Diyamante),Shop.cs
+다이아 한 줌,Dakot na Diyamante,Shop.cs
+다이아 주머니,Supot ng Diyamante,Shop.cs
+다이아 상자,Baul ng Diyamante,Shop.cs
+에너지 35,35 Enerhiya,Shop.cs
+에너지 상자 60 (하루 1번),Baul ng 60 Enerhiya (Isang Beses sa Isang Araw),Shop.cs
+준비 중,Abangan,Shop.cs
+내일 또 와요,Bumalik Bukas,Shop.cs
+테스트 결제: 실제로 돈이 나가지 않아요,Pagsubok na pagbili: walang sisingilin sa iyo,ShopView.cs
+한 번 더 누르면 Google Play 결제 창이 열려요,I-tap ulit para buksan ang checkout ng Google Play,ShopView.cs
+유료 추가 총 50 에너지와 25 다이아 · 한 번 더 누르면 테스트 구매,,ShopView.cs
+보상 광고 5종 시청 생략 · 한 번 더 누르면 테스트 구매,,ShopView.cs
+한 번 더 누르면 테스트 구매합니다,,ShopView.cs
+{0} 받았어요,Nakuha mo ang {0}!,ShopView.cs
+오늘 광고를 다 봤어요,Wala nang ad ngayon,ShopView.cs
+광고를 끝까지 보면 받아요,Tapusin ang ad para makuha,ShopView.cs
+오늘은 이미 받았어요,Nakuha na ngayong araw,ShopView.cs
+지금은 광고를 볼 수 없어요,Walang magagamit na ad sa ngayon,ShopView.cs
+결제 창을 여는 중이에요,Binubuksan ang checkout…,ShopView.cs
+{0} 받았어요. 내일 또 와요,Nakuha mo ang {0}! Bumalik bukas.,ShopView.cs
+{0} 받았어요. 값은 내일 다시 싸져요,Nakuha mo ang {0}! Magre-reset ang presyo bukas.,ShopView.cs
+오늘은 이미 샀어요,Nabili na ngayong araw,ShopView.cs
+다이아가 모자라요,Kulang ang Diyamante,ShopView.cs
+지금은 살 수 없어요,Hindi magagamit sa ngayon,ShopView.cs
+결제를 취소했어요,Kinansela ang pagbili,ShopView.cs
+결제를 확인하고 있어요. 끝나면 자동으로 들어와요,Kinukumpirma ang binili mo. Awtomatikong darating ang mga item.,ShopView.cs
+결제하지 못했어요. 조금 뒤에 다시 해 주세요,Hindi natuloy ang pagbili. Subukan ulit mamaya.,ShopView.cs
+보유 {0},Pag-aari: {0},ShopView.cs
+구매 확인,Kumpirmahin ang Pagbili,ShopView.cs
+\n다이아 {0} + 에너지 {1},\nGems {0} + Energy {1},ShopView.cs
+오늘의 혜택,Araw-araw na Deal,ShopView.cs
+특별 상품,Espesyal na Alok,ShopView.cs
+에너지 충전,Refill ng Enerhiya,ShopView.cs
+다이아,Mga Diyamante,ShopView.cs
+에너지 {0},{0} Enerhiya,ShopView.cs
+다이아 {0},{0} Diyamante,ShopView.cs
+에너지 {0} · 하루 1회,{0} Enerhiya · Isang Beses sa Isang Araw,ShopView.cs
+{0} · {1}:{2} 남음,{0} · {1}:{2} natitira,StarterBundle.cs
+금 상자,Baul na Ginto,TreasureChests.cs
+은 상자,Baul na Pilak,TreasureChests.cs
+{0}: 강화 조각 +{1},{0}: +{1} Piyesa ng Upgrade,TreasureChests.cs
+보드가 가득 찼어요,Puno ang Board,LevelExtrasService.cs
+골드 +{0},+{0} Ginto,LevelExtrasView.cs
+에너지 +{0},+{0} Enerhiya,LevelExtrasView.cs
+미션 완료! {0}  ({1},,LevelExtrasView.cs
+방울 속 {0}\n{1} 뒤 터지면 골드 {2},{0} sa bubble\nPuputok sa loob ng {1} kapalit ng {2} Ginto,LevelExtrasView.cs
+{0}  (보유 {1}),{0}  (Pag-aari: {1}),LevelExtrasView.cs
+{0}  (오늘 {1}번),{0}  ({1} natitira ngayon),LevelExtrasView.cs
+버블 열기,Buksan ang Bubble,LevelExtrasView.cs
+방울이 터졌어요 · 골드 +{0},Pumutok ang bubble · +{0} Ginto,LevelExtrasView.cs
+방울이 터졌어요,Pumutok ang bubble,LevelExtrasView.cs
+골드 {0},{0} Ginto,LevelExtrasView.cs
+미션  {0}  {1}/{2}  ·  {3},Misyon  {0}  {1}/{2}  ·  {3},LevelExtrasView.cs
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3},<color=#B5651D>Mission</color> {0} {1}/{2} <size=80%>· {3},LevelExtrasView.cs
+섬 홈에서 건물을 복구하세요,Ayusin ang mga gusali sa [Home],BoardGeneratorController.cs
+충전 중,Nagre-recharge,BoardGeneratorController.cs
+광고 보고 바로 충전,Manood ng Ad para Mag-recharge,BoardGeneratorController.cs
+충전 {0},Charge {0},GeneratorLevels.cs
+· 쿨타임 -{0}%,· Cooldown -{0}%,GeneratorLevels.cs
+· 2단계 {0}%,· Tier 2 {0}%,GeneratorLevels.cs
+끄면 로비 흐름이 LeaveCompletedVillage 를 부른다,,BoardScreenController.cs
+다음 마을 {0},Susunod na Nayon: {0},BoardScreenController.cs
+화면이 길어져도(16:9 → 20:9) 보드·주문·HUD 크기는 그대로이고 마을 장소만 커진다.,,BoardScreenLayoutConfig.cs
+잠김,Naka-lock,GeneratorStatus.cs
+강화 가능!,Handa nang I-upgrade!,GeneratorStatusOverlay.cs
+Lv 버튼으로 강화해요,I-tap ang Lv para mag-upgrade,GeneratorStatusOverlay.cs
+Lv{0} 이 됐어요,Umabot sa Lv.{0},GeneratorUpgradePopup.cs
+건물을 고쳐야 쓸 수 있어요,Ayusin ang gusali para magamit ito,GeneratorUpgradePopup.cs
+최고 레벨이에요,Pinakamataas na Level,GeneratorUpgradePopup.cs
+강화 조각이 모자라요,Kulang ang Piyesa ng Upgrade,GeneratorUpgradePopup.cs
+Lv.{0} 강화 성공!,Na-upgrade sa Lv.{0}!,GeneratorUpgradePopup.cs
+Lv.{0}   최고 레벨,Lv.{0}   Pinakamataas na Level,GeneratorUpgradePopup.cs
+초,s,GeneratorUpgradePopup.cs
+강화 조각 {0}개,{0} Piyesa ng Upgrade,GeneratorUpgradePopup.cs
+강화 조각 {0} / {1},Piyesa ng Upgrade {0} / {1},GeneratorUpgradePopup.cs
+건물을 먼저 고쳐 주세요,Ayusin muna ang gusali,GeneratorUpgradePopup.cs
+최고 레벨에 도달했어요!,Naabot mo na ang pinakamataas na level!,GeneratorUpgradePopup.cs
+강화하면 조각 {0}개를 사용해요,Kailangan ng {0} piyesa para mag-upgrade,GeneratorUpgradePopup.cs
+조각 {0}개가 더 필요해요,Kailangan mo pa ng {0} piyesa,GeneratorUpgradePopup.cs
+조각 {0}개로 충전량을 {1}만큼 늘려요!,Gumamit ng {0} piyesa para sa +{1} charge!,GeneratorUpgradePopup.cs
+건물 수리 필요,Kailangang Ayusin ang Gusali,GeneratorUpgradePopup.cs
+Lv.{0}로 강화,I-upgrade sa Lv.{0},GeneratorUpgradePopup.cs
+생산기 강화,I-upgrade ang Generator,GeneratorUpgradePopup.cs
+최대 충전량,Max Charge,GeneratorUpgradePopup.cs
+재충전 시간,Oras ng Recharge,GeneratorUpgradePopup.cs
+2단계 생산 확률,Tsansa ng Item na Level 2,GeneratorUpgradePopup.cs
+강화,I-upgrade,GeneratorUpgradePopup.cs
+확인,OK,GeneratorUpgradePopup.cs
+납품,I-deliver,OrderPanelView.cs
+손님이 한 명 더 왔어요!,May isa pang customer!,OrderPanelView.cs
+새 레시피 발견!,Bagong Recipe!,RecipeDiscoveryPopup.cs
+좋아요,Ayos!,RecipeDiscoveryPopup.cs
+칸을 다 늘렸어요,Bukas Na ang Lahat ng Slot,InventorySlotShop.cs
+칸 +1 · {0},+1 Slot · {0},InventorySlotShop.cs
+선반 칸이 하나 늘었어요!,May bago kang slot sa istante!,InventorySlotShop.cs
+보관,Itabi,VillageInventoryPanel.cs
+홈,Home,VillageInventoryPanel.cs
+꺼내기,Ilabas,VillageInventoryPanel.cs
+버리기,Itapon,VillageInventoryPanel.cs
+취소,Kanselahin,VillageInventoryPanel.cs
+{0}\n을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없어요.,Itatapon ang item na ito?\n{0}\nHindi na ito mababawi.,VillageInventoryPanel.cs
+인벤토리가 가득 찼어요,Puno ang Imbakan,VillageInventoryPanel.cs
+생산기는 넣을 수 없어요,Hindi maitatabi ang mga generator,VillageInventoryPanel.cs
+빈칸에만 꺼낼 수 있어요,Pumili ng bakanteng lugar,VillageInventoryPanel.cs
+보드가 꽉 찼어요,Puno ang Board,VillageInventoryPanel.cs
+아이템을 누르면 보드로 꺼내요,I-tap ang item para ilipat sa board,VillageInventoryPanel.cs
+\n을(를),,VillageInventoryPanel.cs
+{0} 중…,{0}…,LoadingFlowController.cs
+화면을 터치하여 시작,I-tap Para Magsimula,LoadingFlowController.cs
+마을로 가는 중…,Pupunta sa nayon…,LoadingFlowController.cs
+새 버전이 있습니다.\n스토어에서 업데이트해 주세요.\n({0}),May bagong bersyon.\nMag-update mula sa store.\n({0}),LoadingFlowController.cs
+시작 준비에 실패했습니다.\n다시 시도해 주세요.\n({0}: {1}),Nagka-error sa pagsisimula.\nSubukan ulit.\n({0}: {1}),LoadingFlowController.cs
+검증 결과 없음,Walang resulta ng pagsusuri,LoadingFlowController.cs
+골드가 모였어요! [홈]을 눌러 마을을 고치러 가요,Sapat na ang ginto! I-tap ang [Home] para mag-ayos.,FirstRepairGuide.cs
+말풍선을 눌러 첫 건물을 고쳐 봐요,I-tap ang speech bubble para ayusin ang unang gusali.,FirstRepairGuide.cs
+[치워 주기]를 눌러요,I-tap ang [Maglinis].,FirstRepairGuide.cs
+골드가 모였어요! [홈]에서 고쳐요,Sapat na ang ginto! I-tap ang [Home].,HomeRestoreHint.cs
+<color=#8FE3FF>다음 마을</color>,<color=#8FE3FF>Susunod na Nayon</color>,LobbyLayout.cs
+<color=#FFD54A>스페셜</color>,<color=#FFD54A>Espesyal</color>,LobbyLayout.cs
+다음 마을 준비 중,Abangan ang Susunod na Nayon,LobbyLayout.cs
+보드,Board,LobbyQuestLayer.cs
+목표로,Target,LobbyQuestLayer.cs
+에 가 보자!,,LobbyScreenView.cs
+치워 주기,Maglinis,QuestStoryView.cs
+고쳐 주기,Ayusin,QuestStoryView.cs
+꾸며 주기,Palamutian,QuestStoryView.cs
+깨끗이 치웠으니 이제 튼튼하게 고칠 차례야!,Malinis na! Patibayin naman natin ito.,QuestStoryView.cs
+거의 다 됐어! 마지막으로 예쁘게 꾸며 볼까?,Malapit na! Pagandahin pa natin?,QuestStoryView.cs
+치우기만 했는데도 벌써 달라 보여!,Mas maganda na!,QuestStoryView.cs
+"우아, 다시 제 모습을 찾았어!","Wow, mukhang dati na ulit!",QuestStoryView.cs
+이곳을 고쳐 볼까?,Ayusin natin ang lugar na ito?,QuestStoryView.cs
+코인이 모자라요,Kulang ang Barya,QuestStoryView.cs
+다음에,Mamaya,QuestStoryView.cs
+마을이 예뻐졌어!,Napakaganda ng nayon!,ResidentTapLines.cs
+"고마워, 모카!","Salamat, Mocha!",ResidentTapLines.cs
+오늘도 힘내자!,Gawin natin ang lahat ng makakaya ngayon!,ResidentTapLines.cs
+뭐 만들까?,Ano kaya ang gagawin natin?,ResidentTapLines.cs
+놀러 왔어요!,Dumalaw ako!,ResidentTapLines.cs
+소문 듣고 왔어요!,Nabalitaan ko at napadaan ako!,ResidentTapLines.cs
+여기 참 아늑하다~,Ang komportable rito~,ResidentTapLines.cs
+으음~,Mmm~,ResidentTapLines.cs
+오븐에서 빵 나왔어!,Luto na ang tinapay!,ResidentTapLines.cs
+갓 구운 빵 냄새 맡았어?,Naamoy mo ang bagong lutong tinapay?,ResidentTapLines.cs
+끼룩끼룩!,"Kwak, kwak!",ResidentTapLines.cs
+오늘 바다 기분이 좋구먼!,Maganda ang timpla ng dagat ngayon!,ResidentTapLines.cs
+돛 올려라~ 출항 준비!,Itaas ang layag~ Alis na tayo!,ResidentTapLines.cs
+톡톡톡!,"Tok, tok, tok!",ResidentTapLines.cs
+못 하나면 뚝딱이지!,Pahingi ng pako at tapos na!,ResidentTapLines.cs
+나무 결이 참 곱네.,Ang ganda ng hibla ng kahoy.,ResidentTapLines.cs
+느으릿… 느릿…,Dahan-dahan… pero tuloy-tuloy…,ResidentTapLines.cs
+서두르지 말게나…,Hindi kailangang magmadali…,ResidentTapLines.cs
+마을이 많이 좋아졌구먼.,Mas maganda na ang nayon.,ResidentTapLines.cs
+꼼지락~,Kaway-kaway~,ResidentTapLines.cs
+사과가 빨갛게 익었단다.,Ang pula ng mga mansanas.,ResidentTapLines.cs
+할미가 파이 구워 줄까?,Paglulutuan ka ba ni Lola ng pie?,ResidentTapLines.cs
+깡총깡총!,"Lundag, lundag!",ResidentTapLines.cs
+한 땀 한 땀 정성으로!,Maingat na tahiin ang bawat tusok!,ResidentTapLines.cs
+새 옷감이 들어왔어!,May bagong tela!,ResidentTapLines.cs
+찍찍!,Iik!,ResidentTapLines.cs
+편지 왔어요~!,May sulat ka~!,ResidentTapLines.cs
+오늘도 배달 완료!,Tapos na ang delivery ngayong araw!,ResidentTapLines.cs
+메에~,Baa~,ResidentTapLines.cs
+언덕 바람이 시원하지?,"Ang sarap ng hangin sa burol, 'di ba?",ResidentTapLines.cs
+우리 마을 잘 부탁하네.,Alagaan mong mabuti ang nayon natin.,ResidentTapLines.cs
+냥!,Meow!,ResidentTapLines.cs
+다음 마을도 같이 가자!,Sama-sama tayo sa susunod na nayon!,ResidentTapLines.cs
+오늘은 뭘 고쳐 볼까?,Ano ang aayusin natin ngayon?,ResidentTapLines.cs
+집게 딱딱!,"Gupit, gupit!",ResidentTapLines.cs
+오늘 그물 가득이야!,Punô ang lambat ko ngayon!,ResidentTapLines.cs
+짭짤한 바다 냄새~,Naamoy mo ang maalat na hangin sa dagat~,ResidentTapLines.cs
+윙윙~,Bzzz~,ResidentTapLines.cs
+꽃 한 송이 줄까?,Gusto mo ng bulaklak?,ResidentTapLines.cs
+꿀 향기 가득한 날!,Amoy pulot ang hangin!,ResidentTapLines.cs
+킁킁!,"Singhot, singhot!",ResidentTapLines.cs
+상자는 내가 나를게!,Dadalahin ko ang mga kahon!,ResidentTapLines.cs
+"영차, 영차!",Hila!,ResidentTapLines.cs
+꾸르륵~,Koo~,ResidentTapLines.cs
+물살이 딱 좋아!,Sakto lang ang agos!,ResidentTapLines.cs
+배 타고 한 바퀴 돌래?,Gusto mong sumakay sa bangka?,ResidentTapLines.cs
+꽥꽥!,"Kwak, kwak!",ResidentTapLines.cs
+우물물이 맑아졌어!,Ang linaw ng tubig sa balon!,ResidentTapLines.cs
+시원한 물 한 바가지~,Isang lagok ng malamig na tubig~,ResidentTapLines.cs
+킁킁~,Singhot~,ResidentTapLines.cs
+생과일 주스 있어요~,Sariwang fruit juice~,ResidentTapLines.cs
+달콤새콤 한 잔 어때?,Gusto mo ng matamis-asim na tasa?,ResidentTapLines.cs
+우끼끼!,"U-uu, a-aa!",ResidentTapLines.cs
+그네 밀어 줘!,Itulak mo ang duyan ko!,ResidentTapLines.cs
+높이 높이 날아 보자!,Lumipad tayo nang mataas!,ResidentTapLines.cs
+까악!,Kaw!,ResidentTapLines.cs
+허수아비가 밭을 지켜!,Binabantayan ng panakot-ibon ang bukid!,ResidentTapLines.cs
+올해 농사 잘될 거야.,Maganda ang magiging ani.,ResidentTapLines.cs
+오물오물~,"Ngata, ngata~",ResidentTapLines.cs
+씨앗 하나에 꿈 하나!,May pangarap sa bawat binhi!,ResidentTapLines.cs
+무슨 꽃이 필까?,Anong bulaklak kaya?,ResidentTapLines.cs
+사뿐사뿐~,"Pagaspas, pagaspas~",ResidentTapLines.cs
+꽃잎으로 향수를 만들어.,Gumagawa ako ng pabango mula sa talulot.,ResidentTapLines.cs
+오늘의 꽃잎은 분홍!,Rosas ang mga talulot ngayon!,ResidentTapLines.cs
+뽐내기 시간!,Oras na para magpasikat!,ResidentTapLines.cs
+축제를 열자!,Magpista tayo!,ResidentTapLines.cs
+빰빠라밤~!,Ta-da-da-daa~!,ResidentTapLines.cs
+부엉부엉…,"Hoot, hoot…",ResidentTapLines.cs
+골짜기는 오늘도 평화롭다.,Payapa ang buong lambak.,ResidentTapLines.cs
+시장님은 다 지켜보고 있지.,Nakikita ng alkalde ang lahat.,ResidentTapLines.cs
+메에에~,Baaa~,ResidentTapLines.cs
+들꽃 길 산책 가자~,Lakad tayo sa landas ng bulaklak~,ResidentTapLines.cs
+구름이 폭신폭신해.,Ang lambot tingnan ng mga ulap.,ResidentTapLines.cs
+개굴개굴!,"Kokak, kokak!",ResidentTapLines.cs
+벤치에 앉아 쉬다 가렴.,Umupo ka muna sa bangko.,ResidentTapLines.cs
+꽃 구경이 최고지.,Walang tatalo sa pagmamasid sa bulaklak.,ResidentTapLines.cs
+흐음~,Hmm~,ResidentTapLines.cs
+꿀이 잘 모였어!,Ang daming pulot ngayon!,ResidentTapLines.cs
+벌들이 바쁘다 바빠.,Ang abala ng mga bubuyog.,ResidentTapLines.cs
+캥!,Yip!,ResidentTapLines.cs
+언덕 꽃밭 물 줘야지.,Oras na para diligan ang burol ng bulaklak.,ResidentTapLines.cs
+바람 따라 씨를 뿌려!,Hayaan nating maghasik ng binhi ang hangin!,ResidentTapLines.cs
+냠냠~,"Yum, yum~",ResidentTapLines.cs
+따뜻한 차 한잔 하세요.,Uminom ka ng mainit na tsaa.,ResidentTapLines.cs
+찻잎 향이 은은하지?,"Ang banayad ng bango ng tsaa, 'di ba?",ResidentTapLines.cs
+그릇 굽는 중이야.,Nagpapainit ako ng ilang mangkok sa horno.,ResidentTapLines.cs
+흙 반죽이 딱 좋아!,Sakto ang luwad!,ResidentTapLines.cs
+찻잎 한 바구니 땄어!,Nakapitas ako ng isang basket ng dahon ng tsaa!,ResidentTapLines.cs
+새순이 제일 맛있어.,Pinakamasarap ang mga bagong dahon.,ResidentTapLines.cs
+안개가 걷히고 있군…,Nawawala na ang ulap…,ResidentTapLines.cs
+천천히 둘러보게나.,Magdahan-dahan at tumingin sa paligid.,ResidentTapLines.cs
+돌계단 조심해!,Mag-ingat sa paglakad!,ResidentTapLines.cs
+계단이 반짝반짝해졌어.,Ang kintab na ng hagdan.,ResidentTapLines.cs
+물레방아가 잘 돈다!,Ang ganda ng ikot ng gilingang tubig!,ResidentTapLines.cs
+졸졸 물소리 좋지?,"Nakakarelaks ang agos ng tubig, 'di ba?",ResidentTapLines.cs
+짹짹!,"Tweet, tweet!",ResidentTapLines.cs
+구름 위로 편지 배달!,Koreo mula sa ibabaw ng ulap!,ResidentTapLines.cs
+"짹, 소식 왔어!","Tweet, may balita para sa iyo!",ResidentTapLines.cs
+연못가 약초 캐는 중.,Namimitas ng halamang gamot sa tabi ng lawa.,ResidentTapLines.cs
+이 풀은 감기에 좋아.,Mabisa sa sipon ang halamang ito.,ResidentTapLines.cs
+깍깍!,"Kaw, kaw!",ResidentTapLines.cs
+유리구슬 반짝이지?,"Ang kintab ng mga holen, 'di ba?",ResidentTapLines.cs
+빛을 담아 불어 볼게!,Hihipan ko ng liwanag ang salamin!,ResidentTapLines.cs
+뒤뚱뒤뚱~,"Waddle, waddle~",ResidentTapLines.cs
+등대 불 밝힐 시간!,Oras nang sindihan ang parola!,ResidentTapLines.cs
+밤바다는 내가 지켜.,Binabantayan ko ang dagat sa gabi.,ResidentTapLines.cs
+아우아우!,"Aw, aw!",ResidentTapLines.cs
+노 저어 갈까?,Mamangka tayo?,ResidentTapLines.cs
+파도 타기 좋은 날!,Magandang araw para sakyan ang mga alon!,ResidentTapLines.cs
+꿀꺽!,Lagok!,ResidentTapLines.cs
+배들이 줄줄이 들어온다!,Narito na ang mga barko!,ResidentTapLines.cs
+항구는 오늘도 북적북적.,Ang sigla ng pantalan ngayon.,ResidentTapLines.cs
+모래성 쌓자!,Gumawa tayo ng kastilyong buhangin!,ResidentTapLines.cs
+조개 주웠어!,Nakahanap ako ng kabibe!,ResidentTapLines.cs
+조개 구이 맛보고 가!,Tikman mo ang inihaw na kabibe!,ResidentTapLines.cs
+갓 잡은 조개 있어요~,Bagong huling kabibe~,ResidentTapLines.cs
+둥실둥실~,Lumulutang~,ResidentTapLines.cs
+소금 창고 가득!,Punô na ang imbakan ng asin!,ResidentTapLines.cs
+짭짤한 하루 보내!,Lagyan natin ng kaunting asin ang araw na ito!,ResidentTapLines.cs
+한 발로 서기~,Nakatayo sa isang paa~,ResidentTapLines.cs
+노을빛을 그리는 중.,Pinipinta ko ang takipsilim.,ResidentTapLines.cs
+오늘 하늘 색 좀 봐!,Tingnan mo ang langit ngayon!,ResidentTapLines.cs
+오늘도 안전 제일!,"Kaligtasan muna, gaya ng dati!",ResidentTapLines.cs
+광산이 다시 살아났어.,Buhay na ulit ang minahan.,ResidentTapLines.cs
+쪼르르!,"Takbo, takbo!",ResidentTapLines.cs
+등불이 따뜻하지?,"Ang aliwalas ng parol, 'di ba?",ResidentTapLines.cs
+작은 불빛도 소중해.,Mahalaga ang bawat munting ilaw.,ResidentTapLines.cs
+싹싹 씻자~,"Kuskos, kuskos~",ResidentTapLines.cs
+여관에 묵고 가!,Tumigil ka muna sa tuluyan!,ResidentTapLines.cs
+따끈한 수프 있어요.,May mainit kaming sopas.,ResidentTapLines.cs
+메에!,Baa!,ResidentTapLines.cs
+광산 마을에 온 걸 환영하네!,Maligayang pagdating sa nayon ng minahan!,ResidentTapLines.cs
+바위처럼 든든하게!,Matatag gaya ng bato!,ResidentTapLines.cs
+데굴데굴~,"Gulong, gulong~",ResidentTapLines.cs
+광차 출발합니다~!,Aalis na ang minecart~!,ResidentTapLines.cs
+칙칙폭폭!,Choo choo!,ResidentTapLines.cs
+(슬쩍 색이 바뀐다),(Tahimik na nagpapalit ng kulay),ResidentTapLines.cs
+유리알 골라 봐!,Pumili ka ng butil na salamin!,ResidentTapLines.cs
+이 색 예쁘지?,"Ang ganda ng kulay na ito, 'di ba?",ResidentTapLines.cs
+꿀꿀!,"Oink, oink!",ResidentTapLines.cs
+쇠는 달궜을 때 두드려야지!,Pukpukin habang mainit ang bakal!,ResidentTapLines.cs
+땅땅땅!,"Klang, klang!",ResidentTapLines.cs
+두리번두리번!,"Silip, silip!",ResidentTapLines.cs
+동굴 안에 별이 있어!,May mga bituin sa kuweba!,ResidentTapLines.cs
+탐험 가자!,Mag-explore tayo!,ResidentTapLines.cs
+음메~,Moo~,ResidentTapLines.cs
+우유 짜러 가야지.,Oras nang gatasan ang mga baka.,ResidentTapLines.cs
+목장 공기 상쾌하다~,Ang presko ng hangin sa rantso~,ResidentTapLines.cs
+찍찍~,Iik~,ResidentTapLines.cs
+치즈가 잘 익었어!,Sakto lang ang keso!,ResidentTapLines.cs
+한 조각 맛볼래?,Gusto mong tumikim ng isang piraso?,ResidentTapLines.cs
+캬웅~,Miyaw~,ResidentTapLines.cs
+아이스크림 녹기 전에!,"Bilisan, bago matunaw ang sorbetes!",ResidentTapLines.cs
+눈꽃 맛 새로 나왔어!,Bagong lasa ng snowflake!,ResidentTapLines.cs
+딸랑딸랑~,"Kiling, kiling~",ResidentTapLines.cs
+목장 마을에 잘 왔네.,Maligayang pagdating sa nayon ng rantso.,ResidentTapLines.cs
+눈 쌓인 들판이 예쁘지?,"Ang ganda ng bukid na may niyebe, 'di ba?",ResidentTapLines.cs
+눈길 쓸어 둘게!,Wawalisin ko ang niyebe sa daan!,ResidentTapLines.cs
+미끄러지지 않게 조심!,"Mag-ingat, baka madulas!",ResidentTapLines.cs
+신선한 우유 있어요~,May sariwang gatas dito~,ResidentTapLines.cs
+우유 한 병 어때?,Gusto mo ng isang bote ng gatas?,ResidentTapLines.cs
+울타리 튼튼하게!,Matibay na bakod!,ResidentTapLines.cs
+말뚝 하나 더 박자!,Isa pang poste ang kailangan!,ResidentTapLines.cs
+푸르르~,Iha~,ResidentTapLines.cs
+풀이 파릇파릇해.,Ang luntian ng damo.,ResidentTapLines.cs
+목초지 산책 가자~,Mamasyal tayo sa parang~,ResidentTapLines.cs
+카카오 열매 땄어!,Nakapitas ako ng bungang kakaw!,ResidentTapLines.cs
+초콜릿 될 날을 기다려.,Sabik na ako sa tsokolate.,ResidentTapLines.cs
+초콜릿 녹이는 중~,Tinutunaw ang tsokolate~,ResidentTapLines.cs
+달콤한 걸 만들어 줄게!,Gagawan kita ng matamis!,ResidentTapLines.cs
+핫초코 한잔 어때?,Gusto mo ng mainit na cocoa?,ResidentTapLines.cs
+마시멜로 퐁당!,Hulog ang mga marshmallow!,ResidentTapLines.cs
+숲은 늘 우리를 지켜 주지.,Laging pinoprotektahan tayo ng gubat.,ResidentTapLines.cs
+밤에도 숲을 살핀다네.,Binabantayan ko ang gubat sa gabi.,ResidentTapLines.cs
+오솔길 낙엽 치웠어!,Nawalis ko na ang landas!,ResidentTapLines.cs
+도토리 하나 줄까?,Gusto mo ng acorn?,ResidentTapLines.cs
+열매 사세요~,May sariwang prutas dito~,ResidentTapLines.cs
+오늘 열매 탱글탱글!,Mataba at makatas ngayon!,ResidentTapLines.cs
+하아암… 천천히…,Hikab… dahan-dahan lang…,ResidentTapLines.cs
+콩 볶는 냄새 좋지…,Ang bango ng iniihaw na kakaw…,ResidentTapLines.cs
+천천히 볶아야 맛있어…,Pinakamasarap kapag dahan-dahang inihaw…,ResidentTapLines.cs
+나무 위 집에 놀러 와!,Dumalaw ka sa bahay sa puno!,ResidentTapLines.cs
+높은 데서 보면 다 보여!,Tanaw ko ang lahat mula rito!,ResidentTapLines.cs
+벌통 살피는 중이야.,Sinusuri ko ang mga pugad ng bubuyog.,ResidentTapLines.cs
+꿀이 뚝뚝!,"Tulo, tulo, pulot!",ResidentTapLines.cs
+꿀 과자 구웠어!,Nagluto ako ng honey cookies!,ResidentTapLines.cs
+바삭달콤 하나 먹어 봐!,Tikman mo itong matamis at malutong!,ResidentTapLines.cs
+꿀차 향 좋지?,"Ang bango ng tsaang pulot, 'di ba?",ResidentTapLines.cs
+라벤더 꿀차 한 잔~,Isang tasa ng lavender honey tea~,ResidentTapLines.cs
+꿀벌 마을은 내가 지킨다냥.,"Binabantayan ko ang nayon ng bubuyog, meow.",ResidentTapLines.cs
+여왕님께 인사하렴!,Batiin mo ang reyna!,ResidentTapLines.cs
+다리 건너 조심해!,Mag-ingat sa tulay!,ResidentTapLines.cs
+다리가 튼튼해졌어!,Matibay na ang tulay!,ResidentTapLines.cs
+꿀 한 병 사 가!,Mag-uwi ka ng isang garapon ng pulot!,ResidentTapLines.cs
+달콤한 꿀 팔아요~,"Matamis na pulot, tinda rito~",ResidentTapLines.cs
+밀랍 초 만드는 중!,Gumagawa ng kandilang beeswax!,ResidentTapLines.cs
+벌집 정리 끝!,Maayos na ang lahat ng pugad!,ResidentTapLines.cs
+오두막에 쉬다 가~,Magpahinga ka sa kubo~,ResidentTapLines.cs
+클로버 네잎 찾았어!,Nakakita ako ng clover na may apat na dahon!,ResidentTapLines.cs
+눈 마당 쓸었어!,Nawalis ko na ang bakuran!,ResidentTapLines.cs
+눈사람 만들까?,Gumawa tayo ng snowman?,ResidentTapLines.cs
+코코아 따끈해요~,Masarap at mainit na cocoa~,ResidentTapLines.cs
+마시멜로 올려 줄까?,Gusto mo ng marshmallow sa ibabaw?,ResidentTapLines.cs
+장작 패는 중!,Nagsisibak ng kahoy!,ResidentTapLines.cs
+산장 난로 지펴 뒀어.,Nakasindi ang kalan sa tuluyan.,ResidentTapLines.cs
+눈꽃 마을에 어서 오라냥.,"Maligayang pagdating sa nayon ng niyebe, meow.",ResidentTapLines.cs
+오로라 보러 가자!,Tingnan natin ang aurora!,ResidentTapLines.cs
+다리에 고드름 조심!,Mag-ingat sa matutulis na yelo!,ResidentTapLines.cs
+얼음 다리 건너 볼래?,Gusto mong tumawid sa tulay na yelo?,ResidentTapLines.cs
+군고구마 따끈따끈!,Mainit na kamote!,ResidentTapLines.cs
+군밤도 있어요~,May iniihaw ding chestnut~,ResidentTapLines.cs
+썰매 새로 만들었어!,Gumawa ako ng bagong sled!,ResidentTapLines.cs
+언덕에서 슝~ 타 볼래?,Gusto mong rumagasa pababa ng burol?,ResidentTapLines.cs
+오두막 난로가 따뜻해.,Mainit ang kalan sa kubo.,ResidentTapLines.cs
+목도리 하나 떠 줄까?,Gagawan ba kita ng scarf?,ResidentTapLines.cs
+웃음,,CharacterSpriteSet.cs
+놀람,,CharacterSpriteSet.cs
+곤란,,CharacterSpriteSet.cs
+기본,,CharacterSpriteSet.cs
+"T-093: 캐릭터 크기·보이는 높이는 반신 규칙(HalfBodyPortrait, 주문 카드 손님과 같은 값)을 따르므로 areaMax·width 는 쓰지 않는다",,OpeningCast.cs
+컷 {0} 줄 {1}: {2},,OpeningCast.cs
+스킵,Laktawan,OpeningScript.cs
+"그날 밤, 큰 태풍이 지나갔어요.","Noong gabing iyon, isang malakas na bagyo ang dumaan.",OpeningScript.cs
+아침이 되자… 마을은 엉망이 되었어요.,Kinaumagahan… wasak na ang nayon.,OpeningScript.cs
+모카,Mocha,OpeningScript.cs
+여기가… 할머니가 말한 마을?,Ito ba… ang nayon na ikinuwento ni Lola?,OpeningScript.cs
+"모카야, 부서진 물건 두 개를 합치면 더 좋은 물건이 돼!","Mocha, pagsamahin ang dalawang sirang bagay at may mabubuo kang mas maganda!",OpeningScript.cs
+같이 마을을 고쳐 줄래?,Tutulungan mo ba kaming ayusin ang nayon?,OpeningScript.cs
+{0} 복구 단계 {1}→{2} ({3}%){4},,RestoreService.cs
+"저장된 보드 칸 ({0},{1}) {2}",,GameSaveService.cs
++ c.tier)} 를 복원하지 못해 건너뛴다,,GameSaveService.cs
+"저장된 보드 칸 ({0},{1}) 이 지금 보드({2}×{3}) 밖이고 빈칸이 없어 건너뛴다",,GameSaveService.cs
+로비 시작 (다음 마을 '{0}'{1},,SaveStartup.cs
+마을 {0} {1},,SaveStartup.cs
+에셋 미리 불러오기,Pagpa-preload ng mga asset,AssetPreloadStep.cs
+에셋 저장소가 없어 건너뜀,,AssetPreloadStep.cs
+"미리 불러오기 시작 실패, 대체 에셋으로 진행: {0}",,AssetPreloadStep.cs
+에셋 {0}개 미리 불러옴,,AssetPreloadStep.cs
+(실패 {0}건: {1},,AssetPreloadStep.cs
+새 버전이 있습니다. 업데이트를 권장합니다.\n({0}),May bagong bersyon. Inirerekomenda ang pag-update.\n({0}),StartupRunner.cs
+시작 검증 실패: {0}\n({1}),Nabigo ang pagsusuri sa pagsisimula: {0}\n({1}),StartupRunner.cs
+{0} 실행 중 예외: {1},,StartupSequence.cs
+{0} 단계가 결과를 알리지 않고 끝났다,,StartupSequence.cs
+앱 버전 확인,Pagsuri sa bersyon ng app,StartupSteps.cs
+최소 요구 버전이 없어 확인을 건너뜀,,StartupSteps.cs
+현재 앱 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+최소 요구 버전을 읽을 수 없다: '{0}',,StartupSteps.cs
+앱 버전 {0} < 최소 요구 버전 {1},,StartupSteps.cs
+앱 버전 {0} (최소 {1}),,StartupSteps.cs
+데이터 테이블 버전 확인,Pagsuri sa bersyon ng data,StartupSteps.cs
+manifest 에 테이블 버전이 없다,,StartupSteps.cs
+로드한 데이터 테이블에 버전이 없다,,StartupSteps.cs
+테이블 버전 {0},,StartupSteps.cs
+테이블 버전 불일치: manifest {0} / 로드 {1},,StartupSteps.cs
+번들 확인,Pagsuri sa bundle,StartupSteps.cs
+번들 검증 없음 (자리만 있음),,StartupSteps.cs
+원격 버전 정보 조회,Pagkuha ng impormasyon ng bersyon,StartupSteps.cs
+원격 URL 이 비어 있어 건너뜀,,StartupSteps.cs
+"원격 조회 실패, 로컬 기준 사용: {0}",,StartupSteps.cs
+"원격 manifest 형식 오류, 로컬 기준 사용",,StartupSteps.cs
+"원격 기준 적용 (앱 {0}, 테이블 {1})",,StartupSteps.cs
+메뉴 CatMergeTown/Setup/Create Time Scale Config 를 실행하세요.,,GameTime.cs
+밀가루를 만들어 주세요,Gumawa ng harina,TutorialScript.cs
+밀 바구니를 눌러 밀을 만들어요.\n한 번 누를 때 에너지 {0}을 써요.,I-tap ang Basket ng Trigo! ({0} Enerhiya),TutorialScript.cs
+부품 2개를 겹쳐서 밀 바구니를 만들어요.,Pagsamahin ang 2 piyesa para makagawa ng Basket ng Trigo.,TutorialScript.cs
+밀 2개를 겹쳐서 밀가루를 만들어요.,Pagsamahin ang 2 Trigo para makagawa ng harina.,TutorialScript.cs
+손님 아래 ✓ 버튼을 눌러 전해 줘요.,I-tap ang ✓ sa ilalim ng customer para i-deliver.,TutorialScript.cs
+골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.,+{0} Ginto! Mag-ayos mula sa [Home].,TutorialScript.cs
+오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!,I-tap ang [Board] sa ibabang kanan at gawin natin ang kailangan!,TutorialScript.cs
+여기가 우리가 지낼 섬이야. 저기 무너진 집터 보이지?,Ang islang ito ang bago nating tahanan. Nakikita mo ba ang sirang bahay doon?,TutorialScript.cs
+태풍에 다 무너졌구나. 내가 다시 고쳐 볼게!,Winasak ng bagyo ang lahat. Aayusin ko ito!,TutorialScript.cs
+T-098: 안내 상자를 누르는 단계(주문 소개·복구율)는 시간으로 넘어가지 않고 터치로만 넘어간다,,TutorialScript.cs
+(?:을\\(를\\)|으로|을|를|이|가|은|는|과|와|로),,Loc.cs
+TextFitConfig (기본값),,TextFitConfig.cs
+골드,Ginto,VillageCompleteScreenView.cs
+보상 {0}배를 받았어요!,Nakakuha ka ng {0}x reward!,VillageCompleteScreenView.cs
+")} {m.Multiplier}배 받기\n(골드 +{m.ExtraGold}, 에너지 +{m.ExtraEnergy})",,VillageCompleteScreenView.cs
+마을 복구 완료!,Naayos na ang Nayon!,VillageCompleteScreenView.cs
+스테이지 보상,Mga Reward ng Nayon,VillageCompleteScreenView.cs
+빵집 고치기,Ayusin ang Panaderya,LobbyLayout.asset
+할머니 때부터 하루도 안 꺼진 오븐인데… 태풍이 지붕을 가져갔어.,Araw-araw nakasindi ang horno mula pa noong panahon ni Lola… tapos tinangay ng bagyo ang bubong.,LobbyLayout.asset
+오븐에 다시 불이 들어왔어! 첫 빵은 네 거야.,Nakasindi na ulit ang horno! Sa iyo ang unang loaf ng tinapay.,LobbyLayout.asset
+빵 상자 정리,Ayusin ang Mga Kahon ng Tinapay,LobbyLayout.asset
+배달하려던 빵 상자가 다 쏟아졌어. 같이 주워 줄래?,Nagkalat ang mga tinapay na ide-deliver ko. Tulungan mo akong pulutin?,LobbyLayout.asset
+이제 다시 빵을 내놓을 수 있겠어!,Maititinda ko na ulit ang tinapay!,LobbyLayout.asset
+광장 잔해 치우기,Linisin ang Plaza ng Nayon,LobbyLayout.asset
+아이들이 물장구치던 분수라네. 물소리가 그립구먼.,"Dati, naglalaro sa fountain na ito ang mga bata. Nami-miss ko ang tunog nito.",LobbyLayout.asset
+졸졸졸… 바로 이 소리였지.,"Agos, agos… Oo, iyan ang tunog.",LobbyLayout.asset
+마을 회관 고치기,Ayusin ang Bulwagan ng Nayon,LobbyLayout.asset
+여기서 온 마을이 잔치를 했지. 다시 불을 켜고 싶구먼.,Dito dati nagdaraos ng handaan ang buong nayon. Gusto ko itong makitang maliwanag muli.,LobbyLayout.asset
+종소리가 다시 울리는구먼. 잔치를 열어야겠어!,Tumutunog na ulit ang kampana. Maghanda tayo ng salu-salo!,LobbyLayout.asset
+꽃밭 가꾸기,Alagaan ang Taniman ng Bulaklak,LobbyLayout.asset
+다들 힘들 때 제일 먼저 잊히는 게 꽃이더라.,"Kapag mahirap ang panahon, unang nakakalimutan ng mga tao ang mga bulaklak.",LobbyLayout.asset
+"봐, 마을이 웃는 것 같지 않아?","Tingnan mo, parang nakangiti ang nayon, 'di ba?",LobbyLayout.asset
+목공소 고치기,Ayusin ang Pagawaan ng Karpintero,LobbyLayout.asset
+"남의 집은 다 고쳐 줬는데, 정작 내 집은 손도 못 댔네, 헤헤.","Inayos ko ang bahay ng lahat, pero hindi ko naasikaso ang sa akin, he-he.",LobbyLayout.asset
+"헤헤, 이제 뭐든 만들어 줄게!","He-he, makagagawa na ako ng kahit ano para sa iyo!",LobbyLayout.asset
+돛단배 고치기,Ayusin ang Bangkas de Layag,LobbyLayout.asset
+젊을 때 처음 산 배라네. 버리질 못하겠더군.,Iyon ang una kong bangka noong bata pa ako. Hindi ko ito kayang pakawalan.,LobbyLayout.asset
+바람을 받으니 아직 쓸 만하군!,Ramdam mo ang hangin! Ayos pa rin ang bangka.,LobbyLayout.asset
+모카네 고치기,Ayusin ang Bahay ni Mocha,LobbyLayout.asset
+"여기, 네 할머니가 살던 집이래. 문패가 아직 남아 있어.",Dito raw nakatira ang lola mo. Naroon pa ang karatula ng pangalan niya.,LobbyLayout.asset
+"이제 여기가 네 집이야, 모카.","Ito na ang tahanan mo, Mocha.",LobbyLayout.asset
+부두 판자 깔기,Ayusin ang Pantalan,LobbyLayout.asset
+부두가 끊기니 배가 아무도 안 들어오는군.,"Dahil sira ang pantalan, wala nang pumapasok na barko.",LobbyLayout.asset
+이제 다른 마을 배도 들어올 걸세.,Makadadalaw na ang mga barko mula sa ibang nayon.,LobbyLayout.asset
+선장집 고치기,Ayusin ang Bahay ng Kapitan,LobbyLayout.asset
+먼바다에서 이 창문 불빛을 보고 돌아왔었네.,"Kapag nasa dagat ako, ang ilaw sa bintanang ito ang nagtuturo sa akin pauwi.",LobbyLayout.asset
+배를 띄울 수 있겠군! 언덕 너머 과수원 마을로 가 보세.,Makalalayag na tayo! Tawirin natin ang burol papunta sa nayon ng halamanan.,LobbyLayout.asset
+사과 할멈 집 고치기,Ayusin ang Bahay ni Lola Mansanas,LobbyLayout.asset
+"산이 무너지던 밤, 사과 한 알 쥐고 뛰쳐나왔단다. 잼 솥은 아직 저 흙 속에 있어.","Noong gabing gumuho ang bundok, tumakbo ako na may hawak na isang mansanas. Nakabaon pa sa lupa ang kaldero ko ng jam.",LobbyLayout.asset
+"아이고, 솥이 멀쩡하구나! 잼 한 병 가져가렴.","Naku, maayos pa pala ang kaldero! Mag-uwi ka ng isang garapon ng jam.",LobbyLayout.asset
+광장 우물 고치기,Ayusin ang Lumang Balon,LobbyLayout.asset
+이 우물물로 온 마을이 사과를 씻었지. 지금은 흙탕물뿐이야.,Ginagamit ng buong nayon ang tubig sa balon na ito para hugasan ang mga mansanas. Puro putik na lang ngayon.,LobbyLayout.asset
+맑은 물이 올라오는군. 마을이 숨을 쉬는 것 같네.,Umaahon na ang malinaw na tubig. Para bang makahinga na ulit ang nayon.,LobbyLayout.asset
+주스 수레 세우기,Ayusin ang Kariton ng Juice,LobbyLayout.asset
+장날마다 끌고 나가던 주스 수레란다. 바퀴가 다 빠졌지 뭐니.,Inilalabas ko ang kariton tuwing araw ng palengke. Natanggal na ang lahat ng gulong ngayon.,LobbyLayout.asset
+첫 잔은 우리 모카 거야. 달지?,"Sa iyo ang unang tasa, Mocha. Ang tamis, 'di ba?",LobbyLayout.asset
+그네 나무 살리기,Iligtas ang Puno ng Duyan,LobbyLayout.asset
+다들 이 나무 그네를 타고 자랐대. 뿌리는 아직 살아 있어!,Lumaki ang lahat na nagduduyan sa punong ito. Buhay pa ang mga ugat!,LobbyLayout.asset
+사과가 열렸어! 그네 먼저 타는 쪽이 이기는 거다?,"Nagbubunga na ng mansanas! Unang makapunta sa duyan, panalo, ha?",LobbyLayout.asset
+우체국 고치기,Ayusin ang Tanggapan ng Koreo,LobbyLayout.asset
+못 보낸 편지가 저렇게 쌓였어요. 기다리는 분들이 있을 텐데…,Tingnan mo ang mga sulat na hindi ko naipadala. Siguradong hinihintay na nila…,LobbyLayout.asset
+편지를 다시 보낼 수 있어요! 첫 배달 다녀올게요!,Makapagpapadala na ulit tayo ng sulat! Aalis na ako para sa una kong delivery!,LobbyLayout.asset
+재봉소 고치기,Ayusin ang Patahian,LobbyLayout.asset
+벽이 뜯겨서 천이 다 젖었어. 할머니가 주신 베틀만은 지켰는데.,"Natuklap ang pader at nabasa ang tela ko. Mabuti na lang, nailigtas ko ang habihan ni Lola.",LobbyLayout.asset
+베틀이 다시 돌아가! 모카 목도리부터 짜 줄게.,"Gumagana na ulit ang habihan! Uunahin kong gawin ang scarf mo, Mocha.",LobbyLayout.asset
+허수아비 밭 가꾸기,Alagaan ang Bukid ng Panakot-ibon,LobbyLayout.asset
+"저 허수아비 옷, 내가 처음으로 지은 옷이야. 웃지 마.",Ang damit ng panakot-ibon ang una kong tinahi. Huwag kang tumawa.,LobbyLayout.asset
+새 목도리도 둘러 줬어. 제법 멋있지?,"Binigyan ko rin ito ng bagong scarf. Ang porma, 'di ba?",LobbyLayout.asset
+막힌 길 열기,Linisin ang Baradong Daan,LobbyLayout.asset
+바위가 길을 막아서 빵집 마을에 소식도 못 전했어요.,Hinarangan ng mga bato ang daan kaya hindi ako makapagbalita kahit sa nayon ng panaderya.,LobbyLayout.asset
+길이 열렸어요! 이제 하루 두 번도 다녀올 수 있어요.,Bukas na ang daan! Dalawang beses na ako makakapunta roon araw-araw.,LobbyLayout.asset
+헛간 다시 짓기,Itayong Muli ang Kamalig,LobbyLayout.asset
+"가을 사과를 둘 곳이 없으니, 거둬도 걱정이라네.","Wala nang paglalagyan ng mga mansanas sa taglagas. Kahit magandang ani, problema pa rin.",LobbyLayout.asset
+이만하면 올겨울은 든든하겠구먼.,Dapat sapat na ito para ligtas tayo sa taglamig.,LobbyLayout.asset
+언덕 촌장 집 고치기,Ayusin ang Bahay ng Pinuno ng Burol,LobbyLayout.asset
+집채만 한 바위가 떨어졌지. 다들 먼저 고치라고 미뤄 뒀다네.,Bumagsak dito ang batong kasinglaki ng bahay. Sinabihan ko ang lahat na unahin ang bahay nila.,LobbyLayout.asset
+"망루에서 온 과수원이 보이는군. 고맙네, 모카.","Tanaw ko ang buong halamanan mula sa tore. Salamat, Mocha.",LobbyLayout.asset
+씨앗 가게 고치기,Ayusin ang Tindahan ng Binhi,LobbyLayout.asset
+볼주머니에 넣어 온 씨앗이 전부야. 가게 서랍은 다 말라 버렸어.,Ang mga binhing dala ko sa pisngi ang natitira. Natuyo na ang mga nasa lalagyan sa tindahan.,LobbyLayout.asset
+"서랍마다 씨앗이 가득! 한 줌 가져가, 꼭 심어야 해.",Punô ng binhi ang bawat drawer! Kumuha ka ng isang dakot at ipangakong itatanim mo.,LobbyLayout.asset
+들꽃 길 가꾸기,Alagaan ang Landas ng Iláng na Bulaklak,LobbyLayout.asset
+여기가 섬에서 제일 예쁜 꽃길이었대. 지금은 흙먼지만 날려.,Ito raw ang pinakamagandang landas na may bulaklak sa isla. Puro alikabok na lang ngayon.,LobbyLayout.asset
+걸을 때마다 꽃잎이 따라와! 한 바퀴 더 돌자.,Sumusunod sa atin ang mga talulot habang naglalakad! Ikot tayo ulit.,LobbyLayout.asset
+꽃 벤치 세우기,Ayusin ang Bangko ng Bulaklak,LobbyLayout.asset
+콩콩 할아버지가 늘 앉던 벤치야. 다리가 부러져서 요즘은 안 오셔.,Laging nakaupo rito si Lolo Beanie. Nabali ang paa ng bangko kaya hindi na siya dumadalaw.,LobbyLayout.asset
+할아버지가 벌써 와 계셔! 자리가 딱 맞대.,Nandito na si Lolo! Bagay raw na bagay sa kaniya.,LobbyLayout.asset
+꽃잎 공방 고치기,Ayusin ang Pagawaan ng Talulot,LobbyLayout.asset
+말려 둔 꽃잎이 바람에 다 날아갔어요. 향기 병 하나만 남았죠.,Tinangay ng hangin ang lahat ng pinatuyo kong talulot. Isang bote na lang ng pabango ang natitira.,LobbyLayout.asset
+첫 향수는 모카 씨 거예요. 들꽃 향이 나요.,"Sa iyo ang unang pabango, Mocha. Amoy iláng na bulaklak.",LobbyLayout.asset
+벌통 살리기,Iligtas ang mga Pugad ng Bubuyog,LobbyLayout.asset
+꽃이 지니까 벌들이 떠났어요. 집을 고쳐 두면 돌아올까요?,Umalis ang mga bubuyog nang malanta ang bulaklak. Babalik kaya sila kung ayusin natin ang tahanan nila?,LobbyLayout.asset
+윙윙 소리 들려요? 벌들이 돌아왔어요!,Naririnig mo ang ugong? Bumalik na ang mga bubuyog!,LobbyLayout.asset
+축제 무대 세우기,Ayusin ang Entablado ng Pista,LobbyLayout.asset
+내 나팔은 멀쩡한데 무대가 폭삭! 관객도 다 흩어졌지 뭐야.,"Maayos pa ang trumpeta ko, pero gumuho ang entablado! At umalis na ang lahat ng manonood.",LobbyLayout.asset
+"자, 첫 곡은 모카를 위한 행진곡! 빰빠라밤!",Ang unang tugtog ay martsa para kay Mocha! Ta-da-da-daa!,LobbyLayout.asset
+꽃밭 언덕 가꾸기,Alagaan ang Burol ng Bulaklak,LobbyLayout.asset
+가뭄이 들던 해에 꽃이 모두 졌다오. 뿌리는 남아 있을 거요.,"Noong taon ng tagtuyot, namatay lahat ang bulaklak. Naroon pa siguro ang mga ugat.",LobbyLayout.asset
+언덕이 다시 물들었구려. 안경을 닦고 또 봤다오.,Punô na ulit ng kulay ang burol. Pinunasan ko ang salamin ko at tiningnan nang dalawang beses.,LobbyLayout.asset
+무너진 다리 잇기,Ayusin ang Sirang Tulay,LobbyLayout.asset
+다리가 끊겨서 악기 수레가 못 건너와. 북은 아직 저쪽에 있어!,Sira ang tulay kaya hindi makatawid ang kariton ng musika. Nandoon pa ang tambol ko!,LobbyLayout.asset
+북이 도착했다! 이제 쿵짝이 맞겠는걸.,Narito na ang tambol! May ritmo na ulit tayo.,LobbyLayout.asset
+풍차 고치기,Ayusin ang Windmill,LobbyLayout.asset
+바람은 그대로인데 날개가 부러졌소. 물을 끌어 올릴 수가 없다오.,"Humihip pa rin ang hangin, pero sira ang mga pakpak ng windmill. Hindi tayo makapag-igib ng tubig.",LobbyLayout.asset
+날개가 도는구려! 언덕까지 물이 올라가오.,Umiikot na ang mga pakpak! Umaagos na ang tubig hanggang sa tuktok ng burol.,LobbyLayout.asset
+골짜기 시장 집 고치기,Ayusin ang Bahay ng Alkalde ng Lambak,LobbyLayout.asset
+축제 깃발을 걸던 집이라오. 시계가 멈춘 날부터 축제도 멈췄소.,"Dito namin isinasabit ang mga banderitas ng pista. Nang tumigil ang orasan, natigil din ang pista.",LobbyLayout.asset
+"시계가 다시 가는구려. 올해 축제는 모카, 그대 덕이오.","Tumatakbo na ulit ang orasan. Utang natin sa iyo ang pista ngayong taon, Mocha.",LobbyLayout.asset
+찻잎 창고 고치기,Ayusin ang Imbakan ng Tsaa,LobbyLayout.asset
+안개가 창고 안까지 들어왔어. 작년 찻잎이 전부 눅눅해졌지.,Pumasok ang ulap sa imbakan. Nabasa ang lahat ng dahon ng tsaa noong nakaraang taon.,LobbyLayout.asset
+바삭바삭 마른 소리 들려? 이제 차를 우릴 수 있어.,Narinig mo ang malutong na tunog? Makapagtitimpla na tayo ng tsaa.,LobbyLayout.asset
+안개 돌계단 놓기,Ayusin ang Hagdang Maulap,LobbyLayout.asset
+계단이 반쯤 사라졌어! 안개 속이라 다들 엉덩방아를 찧는대.,Nawala ang kalahati ng hagdan! Laging nadudulas ang lahat sa ulap.,LobbyLayout.asset
+돌등이 켜졌다! 이제 발밑이 다 보여.,Nakasindi na ang mga parol na bato! Makikita na natin ang ating mga paa.,LobbyLayout.asset
+찻잎 밭 가꾸기,Alagaan ang Taniman ng Tsaa,LobbyLayout.asset
+햇빛을 못 봐서 차나무가 축 처졌어. 시든 잎부터 걷어 내야 해.,Nalalanta ang mga halaman ng tsaa dahil walang sikat ng araw. Alisin muna natin ang mga lantang dahon.,LobbyLayout.asset
+새잎이 났어! 첫 잎은 모카 찻잔에 띄울게.,"May mga bagong dahon! Sa tasa mo ang una, Mocha.",LobbyLayout.asset
+도자기 가마 고치기,Ayusin ang Horno ng Palayok,LobbyLayout.asset
+가마가 내려앉아서 찻잔을 못 구워요. 벽돌을 세다가 밤을 새웠어요.,Gumuho ang horno kaya hindi ako makapaghurno ng mga tasa ng tsaa. Magdamag akong nagbilang ng laryo.,LobbyLayout.asset
+불이 붙었어요! 따뜻해서 안개도 물러나네요.,Nakasindi na ang apoy! Ang init kaya lumalayo na pati ang ulap.,LobbyLayout.asset
+물레방아 돌리기,Paandarin ang Gilingang Tubig,LobbyLayout.asset
+이끼 때문에 바퀴가 미끄덩! 개울은 흐르는데 방아만 멈췄어.,Dumudulas ang gulong sa lumot! Umaagos pa rin ang sapa pero huminto ang gilingan.,LobbyLayout.asset
+첨벙첨벙 돌아간다! 나도 한 바퀴 탈래!,"Splash, splash, umiikot na! Gusto ko ring sumakay!",LobbyLayout.asset
+구름 우체국 고치기,Ayusin ang Tanggapan ng Koreo sa Ulap,LobbyLayout.asset
+편지 풍선이 바람 빠진 채 누워 있어. 젖은 편지가 수북해!,Nakahandusay sa lupa ang lobo ng koreo. Tingnan mo ang bunton ng basang sulat!,LobbyLayout.asset
+풍선이 떴다! 편지도 구름도 둥실둥실!,Lumipad na ang lobo! Sabay na lumulutang ang mga sulat at ulap!,LobbyLayout.asset
+연꽃 연못 맑히기,Linisin ang Lawa ng Lotus,LobbyLayout.asset
+물이 탁해서 연꽃이 봉오리도 못 열어. 잠수해도 앞이 안 보여.,Napakalabo ng tubig kaya ayaw bumuka ang mga usbong ng lotus. Wala akong makita sa ilalim.,LobbyLayout.asset
+연꽃이 활짝! 꽃잎 배도 띄울 수 있겠어.,Namumulaklak na ang lotus! Makapagpapalutang pa tayo ng bangkang talulot.,LobbyLayout.asset
+흔들 다리 잇기,Ayusin ang Nakabitin na Tulay,LobbyLayout.asset
+가운데 널판이 쏙 빠졌어. 나는 헤엄치면 되는데 다들 못 건너와.,Nalalaglag ang tabla sa gitna. Kaya kong lumangoy pero hindi makatawid ang iba.,LobbyLayout.asset
+흔들흔들! 무서우면 내 꼬리 잡고 건너.,"Uga, uga! Kung natatakot ka, hawakan mo ang buntot ko.",LobbyLayout.asset
+다도 정자 세우기,Itayong Muli ang Pavilion ng Tsaa,LobbyLayout.asset
+다 같이 차를 마시던 정자라네. 지붕이 기울자 모임도 끊겼지.,"Dito tayo dati sabay-sabay umiinom ng tsaa. Nang tumagilid ang bubong, nahinto ang mga pagtitipon.",LobbyLayout.asset
+찻상이 놓였구먼. 천천히 한 잔 들고 가게나.,Handa na ang mesa ng tsaa. Magtagal ka muna at uminom ng isang tasa.,LobbyLayout.asset
+안개 촌장 집 고치기,Ayusin ang Bahay ng Pinuno ng Ulap,LobbyLayout.asset
+안개 종을 울리던 집이라네. 종이 쓰러진 날부터 길 잃는 이가 많아졌지.,"Dito sa bahay tumutunog ang kampana sa ulap. Mula nang mahulog iyon, marami nang naliligaw.",LobbyLayout.asset
+종소리가 들리는가? 안개가 걷히는 소리라네.,Naririnig mo ang kampana? Iyan ang tunog ng paglaho ng ulap.,LobbyLayout.asset
+모래 창고 고치기,Ayusin ang Imbakan ng Buhangin,LobbyLayout.asset
+모래바람이 공방을 통째로 삼켰어. 반짝이는 건 내 깃털뿐이야.,Nilamon ng sandstorm ang buong pagawaan ko. Ang mga balahibo ko na lang ang kumikinang.,LobbyLayout.asset
+화로에 불이 붙었어! 이 모래가 전부 유리가 된다니까.,Nakasindi na ang horno! Magiging salamin ang lahat ng buhangin na ito.,LobbyLayout.asset
+모래 언덕 길 놓기,Ayusin ang Landas ng Dune,LobbyLayout.asset
+길이 모래에 파묻혔어! 나는 옆으로 가면 되는데 다들 푹푹 빠져.,"Nabaon sa buhangin ang landas! Patagilid lang akong naglalakad, pero lumulubog ang iba.",LobbyLayout.asset
+널판 길이다! 옆걸음으로 달리면 내가 일등이야.,"May daanang tabla! Kung may karerang patagilid, ako ang mauuna.",LobbyLayout.asset
+조개 노점 세우기,Ayusin ang Puwesto ng Kabibe,LobbyLayout.asset
+갈매 형 노점이 폭삭 주저앉았어. 예쁜 조개는 내가 다 주워 놨어!,Gumuho ang puwesto ni Kuya Gully. Pinulot ko ang lahat ng magagandang kabibe!,LobbyLayout.asset
+조개가 반짝반짝! 제일 큰 건 모카 거야.,"Ang kintab ng mga kabibe! Sa iyo ang pinakamalaki, Mocha.",LobbyLayout.asset
+등대지기 오두막 고치기,Ayusin ang Kubo ng Tagabantay,LobbyLayout.asset
+폭풍이 지붕을 걷어 간 밤부터 등대 곁에서 쪽잠을 잤소.,"Noong gabing tinangay ng bagyo ang bubong ko, sa tabi ng parola na ako natutulog.",LobbyLayout.asset
+난로가 따뜻하구려. 망원경도 제자리에 놓았소.,Mainit na ang kalan. Nasa puwesto na ulit ang teleskopyo ko.,LobbyLayout.asset
+소금 창고 고치기,Ayusin ang Imbakan ng Asin,LobbyLayout.asset
+하얀 소금이 쌓여 있던 곳이래. 지금은 모래랑 뒤섞여 버렸어!,Matataas daw dati ang bunton ng puting asin dito. Ngayon halo na sa buhangin!,LobbyLayout.asset
+소금이 눈처럼 쌓였다! 살짝 찍어 먹어 볼까?,Parang niyebe ang bunton ng asin! Tikman natin kahit kaunti?,LobbyLayout.asset
+낡은 부두 잇기,Ayusin ang Lumang Pantalan,LobbyLayout.asset
+널판이 절반은 떠내려갔어. 배가 와도 묶어 둘 데가 없지.,"Tinangay ang kalahati ng mga tabla. Kahit may barkong dumating, walang mapagtatalian.",LobbyLayout.asset
+튼튼하군! 이제 배를 맞을 수 있겠어.,Ang tibay! Handa na tayo sa mga barko.,LobbyLayout.asset
+노을 절벽 손보기,Ayusin ang Talampas ng Takipsilim,LobbyLayout.asset
+여기 노을이 섬에서 제일 예쁘대. 계단이 무너져서 아무도 못 올라가!,Dito raw ang pinakamagandang paglubog ng araw sa isla. Bumagsak ang hagdan kaya walang makaakyat!,LobbyLayout.asset
+"와, 하늘이 온통 주황색이야! 그림이랑 똑같아.","Wow, kulay kahel ang buong langit! Para itong pinta ko.",LobbyLayout.asset
+고깃배 띄우기,Ipalutang ang Bangkang Pangisda,LobbyLayout.asset
+"반쯤 가라앉은 저 배, 내가 처음 몰던 배야. 아직 포기 못 했어.",Ang bahagyang lumubog na bangka ang una kong inilayag. Hindi ko pa ito susukuan.,LobbyLayout.asset
+"떴다, 떴어! 깃발 다는 건 자네한테 맡기지.",Lumulutang na! Sa iyo na ang bandila.,LobbyLayout.asset
+등불 거리 밝히기,Sindihan ang Kalye ng mga Parol,LobbyLayout.asset
+유리 등이 다 깨져서 밤이면 코앞도 안 보여. 새로 불어 줄게!,Nabasag ang lahat ng lampang salamin kaya napakadilim sa gabi. Hihipan kita ng mga bago!,LobbyLayout.asset
+"하나, 둘, 켜진다! 밤길이 별길이 됐어.","Isa, dalawa… sindi na! Para nang landas ng mga bituin ang daan sa gabi.",LobbyLayout.asset
+언덕 등대 고치기,Ayusin ang Parola sa Burol,LobbyLayout.asset
+불이 꺼진 뒤로 배가 한 척도 오지 않았소. 그래도 매일 밤 기다렸다오.,Wala pang barkong dumating mula nang mamatay ang ilaw. Pero naghihintay pa rin ako gabi-gabi.,LobbyLayout.asset
+불이 켜졌소! 저 멀리 돛이 보이는구려.,Nakasindi na ang ilaw! May nakikita akong mga layag sa malayong dagat.,LobbyLayout.asset
+광산 입구 열기,Buksan ang Pasukan ng Minahan,LobbyLayout.asset
+배가 끊기던 해에 입구가 무너졌어. 그 뒤로 아무도 못 들어갔지.,Gumuho ang pasukan noong taong huminto ang mga barko. Wala pang nakakapasok mula noon.,LobbyLayout.asset
+바람이 통한다! 광산이 다시 숨을 쉬는구나.,Ramdam ko ang hangin! Humihinga na ulit ang minahan.,LobbyLayout.asset
+광차 선로 놓기,Ayusin ang Riles ng Minecart,LobbyLayout.asset
+선로가 엿가락처럼 휘었어! 내 광차는 저기 엎어져 있고.,Baluktot na parang taffy ang riles! At nakatagilid doon ang minecart ko.,LobbyLayout.asset
+"칙칙폭폭! 첫 차는 모카 자리야, 꽉 잡아!","Choo choo! Sa iyo ang unang sakay, Mocha. Kapit nang mahigpit!",LobbyLayout.asset
+유리알 가게 세우기,Ayusin ang Tindahan ng Butil na Salamin,LobbyLayout.asset
+유리알이 먼지 속에 다 흩어졌어요. 하나씩 닦아서 모으고 있어요.,Nagkalat sa alikabok ang mga butil na salamin ko. Pinupunasan ko sila isa-isa.,LobbyLayout.asset
+색색이 반짝여요. 제일 고운 알은 모카 씨 거예요.,"Kumikislap sila sa iba't ibang kulay. Sa iyo ang pinakamaganda, Mocha.",LobbyLayout.asset
+등불 공방 고치기,Ayusin ang Pagawaan ng Parol,LobbyLayout.asset
+갱도 등불을 만들던 공방이에요. 지붕의 큰 등이 꺼진 지 오래예요.,Dito natin ginagawa ang mga parol ng tunel. Matagal nang namatay ang malaking ilaw sa bubong.,LobbyLayout.asset
+지붕 등에 불이 들어왔어요! 밤에도 길이 보이겠어요.,Nakasindi na ang ilaw sa bubong! Matatanaw na natin ang daan sa gabi.,LobbyLayout.asset
+대장간 고치기,Ayusin ang Pandayan,LobbyLayout.asset
+곡괭이를 벼리던 화덕이 식어 버렸어. 무딘 날로는 돌도 못 깨.,Lumamig na ang pandayan kung saan ko pinatatalas ang mga piko. Walang mababasag na bato ang mapurol na piko.,LobbyLayout.asset
+불꽃 좀 봐! 이제 곡괭이가 새것처럼 들겠어.,Tingnan mo ang mga kislap! Tatabas na parang bago ang mga piko.,LobbyLayout.asset
+광부 여관 고치기,Ayusin ang Tuluyan ng mga Minero,LobbyLayout.asset
+일 끝나면 다 같이 여기서 따뜻한 차를 마셨어. 지금은 잘 데도 없지.,Dito kami dati umiinom ng mainit na tsaa pagkatapos ng trabaho. Wala na kaming matutulugan.,LobbyLayout.asset
+굴뚝에서 연기 난다! 오늘은 푹신한 침대에서 잘 거야.,"May usok na mula sa tsimenea! Mamayang gabi, sa malambot na kama na ako matutulog.",LobbyLayout.asset
+수정 동굴 밝히기,Sindihan ang Kuweba ng Kristal,LobbyLayout.asset
+안에 무지개색 수정이 가득했대. 지금은 바위랑 거미줄뿐이야!,Punô raw ito dati ng kristal na parang bahaghari. Puro bato at sapot na lang ngayon!,LobbyLayout.asset
+"우와, 벽이 온통 반짝거려! 내 털도 보라색이 됐어.","Wow, kumikislap ang lahat ng pader! Naging kulay ube pati ang balahibo ko.",LobbyLayout.asset
+승강기 올리기,Iangat ang Angat ng Minahan,LobbyLayout.asset
+깊은 갱도로 내려가는 승강기야. 바퀴가 떨어져서 꼼짝도 안 해.,Bumababa ang lift na ito sa malalalim na tunel. Natanggal ang gulong kaya ayaw gumalaw.,LobbyLayout.asset
+바퀴가 돈다! 수정 상자도 거뜬히 올라오는군.,Umiikot na ang gulong! Kayang-kaya nitong buhatin ang isang kahon ng kristal.,LobbyLayout.asset
+등불 갱도 잇기,Ikonekta Muli ang Tunel ng mga Parol,LobbyLayout.asset
+섬 안쪽으로 이어지던 길이라네. 등이 꺼지자 발길도 끊겼지.,"Daan ito dati patungo sa puso ng isla. Nang mamatay ang mga parol, wala nang pumupunta.",LobbyLayout.asset
+등불이 줄지어 켜졌구먼. 이 길로 손님들이 올 걸세.,Nakasindi nang sunod-sunod ang mga parol. Darating ang mga bisita sa daang ito.,LobbyLayout.asset
+광산 촌장 집 고치기,Ayusin ang Bahay ng Pinuno ng Minahan,LobbyLayout.asset
+지붕의 수정이 빛나면 광산이 열린다는 뜻이었다네. 참 오래 어두웠지.,"Kapag kumikinang ang kristal sa bubong, ibig sabihin bukas ang minahan. Ang tagal nang madilim.",LobbyLayout.asset
+"수정이 다시 빛나는구먼! 섬 끝에서도 보일 걸세. 고맙네, 모카.","Kumikinang na ulit ang kristal! Makikita ito mula sa kabilang dulo ng isla. Salamat, Mocha.",LobbyLayout.asset
+외양간 고치기,Ayusin ang Kuwadra ng Baka,LobbyLayout.asset
+밤새 눈보라가 지붕을 눌러 버렸어. 건초도 우유통도 다 얼었지.,Dinurog ng blizzard ang bubong magdamag. Nagyelo ang dayami at mga lata ng gatas.,LobbyLayout.asset
+문을 여니까 건초 냄새가 솔솔! 이제 따뜻하게 잘 수 있어.,Buksan mo ang pinto at amuyin ang dayami! Makakatulog na tayo nang mainit.,LobbyLayout.asset
+눈길 치우기,Linisin ang Daan na May Niyebe,LobbyLayout.asset
+삽질을 해도 해도 또 쌓여. 수염까지 얼어서 내가 눈사람이 됐다니까.,"Pala ako nang pala, pero dumarami pa rin. Nagyelo ang balbas ko at naging snowman ako!",LobbyLayout.asset
+길이 뚫렸다! 남은 눈으로 눈사람을 만들었어. 모카 닮았지?,"Malinis na ang daan! Gumawa ako ng snowman gamit ang natirang niyebe. Kamukha mo, Mocha, 'di ba?",LobbyLayout.asset
+우유 가판 세우기,Ayusin ang Puwesto ng Gatas,LobbyLayout.asset
+크림이네 우유 가판이 폭삭 주저앉았어. 우유병은 꽁꽁 얼어 버렸고.,Gumuho ang puwesto ng gatas ni Cream. Nagyelo na ang mga bote ng gatas.,LobbyLayout.asset
+첫 우유는 모카 거야! 거품 수염이 생겼네?,"Sa iyo ang unang gatas, Mocha! Ay, may bigote ka na sa bula.",LobbyLayout.asset
+치즈 공방 고치기,Ayusin ang Pagawaan ng Keso,LobbyLayout.asset
+치즈를 익히던 선반이 눈에 묻혔어요. 구멍 난 건 치즈만이면 좋겠는데.,Nabaon sa niyebe ang mga istante kung saan ko pina-edad ang keso. Keso lang ang dapat may butas!,LobbyLayout.asset
+선반마다 치즈가 동글동글! 제일 고소한 조각은 모카 씨 거예요.,"May bilog na keso sa bawat istante! Sa iyo ang pinakamasarap na piraso, Mocha.",LobbyLayout.asset
+목장 울타리 잇기,Ayusin ang Bakod ng Rantso,LobbyLayout.asset
+울타리가 다 쓰러져서 어디가 목장이고 어디가 들판인지 모르겠어.,Bumagsak ang bakod kaya hindi ko na alam kung saan nagtatapos ang rantso at nagsisimula ang bukid.,LobbyLayout.asset
+하얀 울타리가 쭉! 문에 단 종소리도 맑지?,"Mahabang puting bakod! At ang ganda ng tunog ng kampana ng tarangkahan, 'di ba?",LobbyLayout.asset
+아이스크림 가게 고치기,Ayusin ang Tindahan ng Sorbetes,LobbyLayout.asset
+얼음은 이렇게 많은데 아이스크림은 하나도 없대. 이상하지 않아?,"Ang daming yelo, pero walang ni isang sorbetes. Ang weird, 'di ba?",LobbyLayout.asset
+"지붕에 커다란 콘이 생겼어! 추워도 한 입만, 딱 한 입만!","May higanteng cone sa bubong! Malamig, pero isang kagat lang. Isa lang!",LobbyLayout.asset
+목초지 눈 녹이기,Tunawin ang Niyebe sa Parang,LobbyLayout.asset
+여기가 봄이면 꽃이 제일 먼저 피던 풀밭이야. 지금은 얼음판이 됐어.,"Ito lagi ang unang parang na namumulaklak sa tagsibol. Ngayon, puro yelo.",LobbyLayout.asset
+눈 사이로 꽃이 폈어! 봄이 여기까지 왔나 봐.,Sumisilip na ang mga bulaklak sa niyebe! Mukhang narito na ang tagsibol.,LobbyLayout.asset
+작은 풍차 고치기,Ayusin ang Maliit na Windmill,LobbyLayout.asset
+풍차가 얼어서 밀을 못 빻아요. 밀가루가 없으니 우유빵도 못 굽죠.,"Nagyelo ang windmill kaya hindi tayo makagiling ng trigo. Walang harina, walang tinapay na gatas.",LobbyLayout.asset
+빙글빙글 잘 돌아요! 내일 아침은 갓 구운 빵이에요.,"Ikot, ikot na ulit! Bagong lutong tinapay ang almusal bukas.",LobbyLayout.asset
+썰매 창고 고치기,Ayusin ang Silungan ng Sleigh,LobbyLayout.asset
+축제 날이면 썰매에 선물을 싣고 섬을 돌았다네. 썰매가 눈에 파묻혔구먼.,"Tuwing pista, dinadala ko ang mga regalo sa buong isla sa pamamagitan ng sleigh. Nabaon na ito sa niyebe.",LobbyLayout.asset
+방울 소리가 들리는가? 선물 하나는 자네 몫일세.,Naririnig mo ang mga kampana? Sa iyo ang isa sa mga regalong ito.,LobbyLayout.asset
+목장 촌장 집 고치기,Ayusin ang Bahay ng Pinuno ng Rantso,LobbyLayout.asset
+눈꽃 축제를 알리던 종이 떨어졌다네. 그 뒤로 겨울이 길기만 했지.,Bumagsak ang kampanang nagpapahayag ng pista ng niyebe. Parang napakahaba na ng taglamig mula noon.,LobbyLayout.asset
+"종이 울리는구먼! 섬 끝까지 눈꽃 축제 소식이 닿겠어. 고맙네, 모카.","Tumutunog ang kampana! Makararating sa buong isla ang balita ng pista ng niyebe. Salamat, Mocha.",LobbyLayout.asset
+카카오 숲 살리기,Iligtas ang Taniman ng Kakaw,LobbyLayout.asset
+가시 덩굴이 나무를 칭칭 감아서 열매가 다 시들었어. 올해 첫 열매는 구경도 못 했지.,Pinalibutan ng matinik na baging ang mga puno at nalanta ang mga bunga. Hindi ko man lang nakita ang unang bunga ngayong taon.,LobbyLayout.asset
+열매가 주렁주렁! 이 바구니 하나 가득 따 가. 꼬리로 따면 더 빨라!,Punô ang mga puno! Punuin mo ang basket. Mas mabilis kung gamit ang buntot mo sa pamimitas!,LobbyLayout.asset
+숲속 오솔길 트기,Linisin ang Landas sa Gubat,LobbyLayout.asset
+쓰러진 나무가 길을 막아서 도토리를 모으러 갈 수가 없어. 가시에 꼬리털도 뜯겼다고!,May bumagsak na punong humaharang sa landas kaya hindi ako makakuha ng acorn. At natanggal pa ang balahibo ng buntot ko sa mga tinik!,LobbyLayout.asset
+길이 뚫렸다! 버섯 등불까지 켜졌어. 이제 밤에도 안 무서워.,Bukas na ang landas! Nakasindi pa ang mga parol na kabute. Hindi na ako natatakot sa gabi.,LobbyLayout.asset
+열매 가판 세우기,Ayusin ang Puwesto ng Prutas,LobbyLayout.asset
+가판이 덩굴에 묻혀 버렸어. 살구도 사과도 상자째 굴러가 버렸지 뭐야.,Ibinaon ng mga baging ang puwesto ko. Gumulong palayo ang mga kahon ng aprikot at mansanas.,LobbyLayout.asset
+살구 하나 맛볼래? 오늘 딴 거라 말랑말랑해. 사과는 덤이야!,Gusto mong tumikim ng aprikot? Pinitas ko ngayong araw kaya malambot pa. Bonus ang mansanas!,LobbyLayout.asset
+쇼콜라 공방 고치기,Ayusin ang Pagawaan ng Tsokolate,LobbyLayout.asset
+초콜릿을 굳히던 틀이 전부 덩굴 밑에 깔렸어요. 달콤한 냄새도 사라졌고요.,Nabaon sa mga baging ang lahat ng molde ko ng tsokolate. Nawala rin ang matamis na amoy.,LobbyLayout.asset
+첫 초콜릿 판이 반짝반짝 굳었어요! 제일 반듯한 조각은 모카 씨 몫이에요.,"Ang kintab ng unang bar ng tsokolate! Sa iyo ang pinakamagandang piraso, Mocha.",LobbyLayout.asset
+콩 볶는 집 고치기,Ayusin ang Pagawaan ng Inihaw na Kakaw,LobbyLayout.asset
+볶음 통이… 녹슬어서… 안 돌아가… 콩은… 그대로 있는데… 하암.,Ang roaster… kinakalawang… ayaw umikot… narito pa… ang mga buto… hikab.,LobbyLayout.asset
+통이 데굴데굴 돈다… 고소한 냄새… 이제… 낮잠 자도 되겠지…?,Umiikot na ang tambol… ang bango… ngayon… puwede na ba akong umidlip…?,LobbyLayout.asset
+핫초코 카페 고치기,Ayusin ang Cafe ng Mainit na Cocoa,LobbyLayout.asset
+마시멜로는 잔뜩 있는데 따뜻한 핫초코를 끓일 데가 없어. 슬퍼서 대나무도 안 넘어가.,Marami akong marshmallow pero wala akong mapaggagawaan ng mainit na cocoa. Sobrang lungkot ko kaya ayaw ko nang kumain ng kawayan.,LobbyLayout.asset
+"지붕 위에 커다란 잔이 생겼어! 마시멜로 세 개 띄운 첫 잔, 모카 거야.","May higanteng tasa sa bubong! Sa iyo ang unang cocoa na may tatlong marshmallow, Mocha.",LobbyLayout.asset
+나무 위 집 고치기,Ayusin ang Bahay sa Puno,LobbyLayout.asset
+나무 위 우리 집이 기울어서 내려왔어요. 사다리 줄도 끊어졌고요…,Tumagilid ang bahay sa puno kaya kailangan naming bumaba. Naputol din ang hagdan na lubid…,LobbyLayout.asset
+다시 올라왔어요! 여기서 보면 섬 끝까지 보여요. 같이 볼래요?,Nasa taas na ulit tayo! Tanaw dito hanggang dulo ng isla. Gusto mong tumingin kasama ako?,LobbyLayout.asset
+덩굴 그네 매기,Isabit ang Duyang Baging,LobbyLayout.asset
+가시 말고 꽃 덩굴로 그네를 매면 어때? 아이들이 제일 좋아하던 자리래.,"Duyang gawa sa namumulaklak na baging kaya, imbes na tinik? Paboritong lugar ito ng mga bata.",LobbyLayout.asset
+"슝― 하고 올라가! 꽃잎이 같이 날아. 한 번만 더, 딱 한 번만!","Whoosh, taas tayo! Lumilipad ang mga talulot kasama natin. Isa pa, isa pa lang!",LobbyLayout.asset
+초콜릿 샘 살리기,Ayusin ang Bukal ng Tsokolate,LobbyLayout.asset
+숲 한가운데 초콜릿이 솟던 샘이 있었어요. 덩굴이 막아서 바싹 말랐죠.,"Dati, umaagos ang tsokolate mula sa bukal sa gitna ng gubat. Hinarangan ito ng mga baging at natuyo.",LobbyLayout.asset
+초콜릿이 흘러넘쳐요! 딸기 꼬치를 푹 담가 봐요. 한 입에 행복해져요.,Umaapaw ang tsokolate! Isawsaw ang strawberry sa tuhog. Isang kagat ng purong saya.,LobbyLayout.asset
+숲 촌장 집 고치기,Ayusin ang Bahay ng Pinuno ng Gubat,LobbyLayout.asset
+나무가 쓰러지며 지붕을 눌렀다네. 밤마다 숲을 지켜보던 망루도 부서졌지.,Dinurog ng bumagsak na puno ang bubong. Sinira rin nito ang toreng pinagbabantayan ko ng gubat sa gabi.,LobbyLayout.asset
+"망루에 불이 켜졌구먼. 숲이 다시 숨을 쉬네. 고맙네, 모카.","Maliwanag na ang tore. Humihinga na ulit ang gubat. Salamat, Mocha.",LobbyLayout.asset
+꽃 들판 가꾸기,Alagaan ang Bukid ng Bulaklak,LobbyLayout.asset
+꽃이 피질 않으니 벌들이 날아오질 않아. 꿀단지가 텅텅 비었다네.,"Kung walang namumulaklak, hindi pupunta ang mga bubuyog. Walang laman ang mga garapon ko ng pulot.",LobbyLayout.asset
+윙윙 소리가 돌아왔어! 꽃마다 벌이 앉았네. 첫 꿀은 자네 거야.,Bumalik na ang ugong! May bubuyog sa bawat bulaklak. Sa iyo ang unang pulot.,LobbyLayout.asset
+꽃잎 다리 잇기,Ayusin ang Tulay ng Talulot,LobbyLayout.asset
+다리 판자가 빠져서 들판으로 못 건너가. 민들레 씨처럼 날아갈 수도 없고!,Nawalan ng mga tabla ang tulay kaya hindi ko marating ang bukid. Sana makalutang ako gaya ng himulmol ng dandelion!,LobbyLayout.asset
+다리 위에 꽃잎이 소복소복! 후― 불면 민들레가 날아가. 해 봐!,Balot ng talulot ang tulay! Hipan mo at lilipad ang mga dandelion. Subukan mo!,LobbyLayout.asset
+꿀 가판 세우기,Ayusin ang Puwesto ng Pulot,LobbyLayout.asset
+"꿀단지를 올려 둘 가판이 무너졌어. 꽥, 꿀이 다 흘러 버렸다니까.","Gumuho ang puwesto ng mga garapon ko ng pulot. Kwak, nagkalat ang pulot!",LobbyLayout.asset
+황금빛 꿀이 줄줄이! 한 숟갈 맛봐. 부리가 달콤해졌어. 꽥!,Umaagos na ulit ang ginintuang pulot! Tikman mo ang isang kutsara. Ang tamis ng tuka ko. Kwak!,LobbyLayout.asset
+꿀 과자점 고치기,Ayusin ang Panaderya ng Pulot,LobbyLayout.asset
+오븐이 차갑게 식어 버렸어요. 꿀 쿠키 굽는 냄새가 그리워요.,Lumamig na ang horno. Nami-miss ko ang amoy ng honey cookies na niluluto.,LobbyLayout.asset
+꿀 쿠키가 노릇노릇 구워졌어요! 귀가 쫑긋할 만큼 바삭해요.,"Ginintuang kayumanggi ang honey cookies! Sa lutong, mapapatayo ang mga tainga mo.",LobbyLayout.asset
+양봉장 고치기,Ayusin ang Alagaan ng Bubuyog,LobbyLayout.asset
+벌집 상자가 비바람에 다 쓰러졌어. 벌들이 집을 잃고 헤매고 있지.,Itinumba ng bagyo ang lahat ng pugad. Pagala-gala ang mga bubuyog na walang tahanan.,LobbyLayout.asset
+벌집마다 꿀이 가득 찼어. 밀랍으로 초도 만들었지. 하나 가져가.,Punô ng pulot ang bawat pugad. Gumawa rin ako ng kandilang beeswax. Mag-uwi ka ng isa.,LobbyLayout.asset
+꿀차 찻집 고치기,Ayusin ang Tindahan ng Tsaa at Pulot,LobbyLayout.asset
+찻잔도 주전자도 깨져 버렸어요. 라벤더 꿀차를 대접하고 싶은데…,Basag ang mga tasa at takure. Sana makapaghain ako sa iyo ng lavender honey tea…,LobbyLayout.asset
+향긋한 꿀차 한 잔 드세요. 꼬리가 절로 살랑거리는 맛이에요.,Uminom ka ng mabangong tsaang pulot. Kusang gagalaw sa tuwa ang buntot mo.,LobbyLayout.asset
+꽃잎 오두막 고치기,Ayusin ang Kubo ng Talulot,LobbyLayout.asset
+지붕에 구멍이 뻥 뚫렸어. 밤이면 별이 보이는 건 좋은데 너무 추워.,"May malaking butas sa bubong. Gusto kong makita ang mga bituin sa gabi, pero masyadong malamig.",LobbyLayout.asset
+포근한 지붕이 생겼어! 클로버 화관 하나 엮어 줄게.,Ang aliwalas ng bagong bubong! Gagawan kita ng koronang clover.,LobbyLayout.asset
+꽃바람 풍차 고치기,Ayusin ang Windmill sa Hangin,LobbyLayout.asset
+풍차가 멈추니까 꽃가루가 날아가질 않는대. 바람개비를 고쳐 보자!,"Dahil huminto ang windmill, hindi makalipad ang pollen. Ayusin natin!",LobbyLayout.asset
+빙글빙글 돌아! 꽃가루가 반짝반짝 날려. 에취!,"Ikot, ikot! Kumikislap ang pollen sa hangin. Achoo!",LobbyLayout.asset
+해바라기 정원 가꾸기,Alagaan ang Hardin ng Sunflower,LobbyLayout.asset
+해바라기가 고개를 푹 숙였어. 해를 잊어버렸나 봐.,Nakayuko ang mga sunflower. Baka nakalimutan nila ang araw.,LobbyLayout.asset
+모두 해를 보고 섰어! 키가 나보다 커졌다네. 허허.,Nakaharap silang lahat sa araw! Mas matangkad na sila kaysa sa akin. Ho ho.,LobbyLayout.asset
+여왕벌 저택 고치기,Ayusin ang Mansyon ng Reyna ng Bubuyog,LobbyLayout.asset
+벌집 모양 창문이 다 깨졌어요. 왕관만 반짝여서는 마을을 돌볼 수 없죠.,Basag ang lahat ng bintanang hugis pulot-pukyutan. Hindi sapat ang makintab na korona para alagaan ang isang nayon.,LobbyLayout.asset
+"저택이 다시 황금빛으로 빛나요! 모카, 정말 고마워요.","Ginintuang kumikinang na ulit ang mansyon! Maraming salamat, Mocha.",LobbyLayout.asset
+눈 마당 치우기,Linisin ang Bakuran na May Niyebe,LobbyLayout.asset
+밤새 눈이 지붕까지 쌓였어. 삽으로 퍼도 퍼도 끝이 없다니까.,"Umabot sa bubong ang bunton ng niyebe magdamag. Kahit anong pala ko, laging may dumaragdag.",LobbyLayout.asset
+마당이 반들반들! 남은 눈으로 큰 눈사람을 세웠어. 모자는 내 거야.,Napakalinis na ng bakuran! Gumawa ako ng malaking snowman sa natirang niyebe. Sumbrero ko iyan.,LobbyLayout.asset
+얼음 다리 잇기,Ayusin ang Tulay na Yelo,LobbyLayout.asset
+얼음 다리가 쩍 갈라졌어. 미끄러워서 한 발짝도 못 가겠어!,Nabitak ang tulay na yelo. Napakadulas kaya ni isang hakbang ay hindi ko magawa!,LobbyLayout.asset
+다리가 튼튼해졌어! 이제 미끄럼 타듯 건너가도 돼. 슝―!,Matibay na ang tulay! Makadudulas ka na patawid. Whoosh!,LobbyLayout.asset
+군고구마 가판 세우기,Ayusin ang Puwesto ng Kamote,LobbyLayout.asset
+화로가 눈에 파묻혔어. 군밤도 군고구마도 차갑게 식어 버렸지.,Nabaon sa niyebe ang ihawan. Nanlamig ang chestnut at kamote.,LobbyLayout.asset
+"따끈따끈한 군밤 한 봉지! 손 녹이면서 먹어. 꽥, 뜨거워!","Isang supot ng maiinit na chestnut! Painitin ang kamay habang kumakain. Kwak, ang init!",LobbyLayout.asset
+코코아 카페 고치기,Ayusin ang Cafe ng Cocoa,LobbyLayout.asset
+카카오는 잔뜩 받아 왔는데 코코아 끓일 난로가 꺼졌어요.,"Marami akong naibalik na kakaw, pero namatay ang kalan para sa paggawa ng cocoa.",LobbyLayout.asset
+마시멜로 동동 코코아예요! 귀까지 따뜻해지죠?,"Cocoa na may lumulutang na marshmallow! Umiinit ka hanggang tainga, 'di ba?",LobbyLayout.asset
+썰매 공방 고치기,Ayusin ang Pagawaan ng Sled,LobbyLayout.asset
+썰매 날이 다 부러졌어. 눈 축제에 쓸 썰매를 하나도 못 만들었지.,Sira ang lahat ng pang-ilalim ng sled. Hindi ako nakagawa ni isa para sa pista ng niyebe.,LobbyLayout.asset
+새 썰매가 반짝반짝! 첫 번째로 타 볼 사람? 모카 자네 차례야.,"Ang kintab ng bagong sled! Sino ang unang sasakay? Ikaw muna, Mocha.",LobbyLayout.asset
+벽난로 산장 고치기,Ayusin ang Tuluyan sa Apuyan,LobbyLayout.asset
+벽난로가 무너져서 산장이 꽁꽁 얼었어. 장작은 이렇게 많은데 말이야.,Gumuho ang apuyan at nagyelo ang tuluyan. At narito ako na may ganito karaming panggatong.,LobbyLayout.asset
+타닥타닥 불이 붙었어! 다들 모여서 몸 녹이고 가. 꼬리 털도 말리고.,"Lagutok, lagutok, nakasindi na ang apoy! Pumasok at magpainit, lahat. Patuyuin din ang mga buntot.",LobbyLayout.asset
+눈꽃 오두막 고치기,Ayusin ang Kubo ng Snowflake,LobbyLayout.asset
+목도리를 짜던 오두막 창문이 깨졌어. 실 뭉치가 눈밭에 다 굴러갔지.,Nabasag ang bintana ng kubong pinagkaknit-an ko. Gumulong sa niyebe ang sinulid ko.,LobbyLayout.asset
+창가에서 목도리를 짜니까 좋다! 모카 목도리도 하나 짜 줄게.,"Pinakamasarap mag-knit sa tabi ng bintana! Gagawan din kita ng scarf, Mocha.",LobbyLayout.asset
+종탑 고치기,Ayusin ang Tore ng Kampana,LobbyLayout.asset
+눈 축제를 알리던 종이 꽁꽁 얼었대. 종이 울려야 축제가 시작된대!,Nagyelo nang husto ang kampana ng pista ng niyebe. Hindi magsisimula ang pista hangga't hindi ito tumutunog!,LobbyLayout.asset
+땡그랑 땡그랑! 섬 끝까지 울려 퍼져. 축제다!,"Ding-dong, ding-dong! Umaabot ang tunog hanggang dulo ng isla. Pista na!",LobbyLayout.asset
+얼음 호수 다듬기,Pakinisin ang Nagyelong Lawa,LobbyLayout.asset
+호수 얼음이 울퉁불퉁해서 스케이트를 못 타. 넘어지면 엉덩이가 아프다고!,Masyadong bako-bako ang yelo para mag-skate. Ang sakit pa ng pagkakabagsak ng puwet ko!,LobbyLayout.asset
+얼음이 거울처럼 반짝여! 손잡고 한 바퀴 돌자!,Kasingkinis ng salamin ang yelo! Maghawakan tayo ng kamay at umikot!,LobbyLayout.asset
+오로라 전망대 고치기,Ayusin ang Tanawan ng Aurora,LobbyLayout.asset
+오로라를 보던 전망대가 눈보라에 무너졌어요. 섬 사람들이 다 같이 보던 하늘인데…,Itinumba ng blizzard ang tanawan. Dito dati pinagmamasdan ng lahat sa isla ang aurora…,LobbyLayout.asset
+오로라가 춤을 춰요! 모카 덕분에 섬의 모든 마을이 다시 빛나요. 정말 고마워요.,"Sumasayaw ang aurora! Dahil sa iyo, Mocha, kumikinang na ulit ang bawat nayon sa isla. Maraming salamat.",LobbyLayout.asset
+다시 시도,Subukan Ulit,Loading.unity
+스토어 이동,Pumunta sa Store,Loading.unity
+오늘 남은 광고 {0}/{1} · 충전 값은 내일 다시 싸져요,Natitirang ad ngayon: {0}/{1} · Magre-reset ang presyo ng refill bukas,manual
+광고 없이 받기 · {0}까지,Reward na Walang Ad · Hanggang {0},manual
+광고 없이 받기 {0}일\n종류별 한도 유지 · 갱신 없음,Reward na Walang Ad sa loob ng {0} Araw\nMay araw-araw na limit · Hindi nagre-renew,manual
+시즌 패스 · {0}/100 · {1}까지,Season Pass · {0}/100 · Hanggang {1},manual
+{0} · {1}:{2} 남음\n다이아 {3} + 에너지 {4},{0} · {1}:{2} natitira\n{3} Diyamante + {4} Enerhiya,manual
+미션 완료! {0}  ({1}),Tapos na ang Misyon! {0}  ({1}),manual
+<color=#B5651D>미션</color> {0} {1}/{2}  <size=80%>· {3}</size>,<color=#B5651D>Misyon</color> {0} {1}/{2}  <size=80%>· {3}</size>,manual
+골드 {0} 에너지 {1},{0} Ginto {1} Enerhiya,manual
+"골드 +{0}, 에너지 +{1}","+{0} Ginto, +{1} Enerhiya",manual
+충전 {0} · 쿨타임 -{1}% · 2단계 {2}%,Charge {0} · Cooldown -{1}% · Lv.2 {2}%,manual
+충전 {0} · 쿨타임 -{1}%,Charge {0} · Cooldown -{1}%,manual
+충전 {0} · 2단계 {1}%,Charge {0} · Lv.2 {1}%,manual
+"바로 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Kunin Ngayon ang {0}x\n(+{1} Ginto, +{2} Enerhiya)",manual
+"광고 보고 {0}배 받기\n(골드 +{1}, 에너지 +{2})","Manood ng Ad para sa {0}x\n(+{1} Ginto, +{2} Enerhiya)",manual
+{0}에 가 보자!,Punta tayo sa {0}!,manual
+다음 에너지까지 {0},Susunod na enerhiya sa {0},manual
+{0}초,{0}s,manual
+{0}초 → {1}초,{0}s → {1}s,manual
+광고 보기 (+{0}),Manood ng Ad (+{0}),manual
+바로 받기 (+{0}),Kunin Ngayon (+{0}),manual
+{0}{j} 복구하세요,Ayusin ang {0},manual
+미션 완료! {0},Tapos na ang Misyon! {0},manual

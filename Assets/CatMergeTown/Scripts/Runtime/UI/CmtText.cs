@@ -38,7 +38,7 @@ namespace CatMergeTown.UI
             var t = go.GetComponent<TextMeshProUGUI>();
             if (t == null) t = go.AddComponent<TextMeshProUGUI>();
             Apply(t);
-            Loc.Attach(t); // 영어일 때만 그리기 직전에 번역한다 (12-29)
+
             size = Mathf.Clamp(Mathf.Round(size * Scale()), TextFitConfig.StandardMin, StandardMax()); // 규격 18~32 × 전체 배율 (12-05)
             t.text = text ?? "";
             t.fontSize = size;
@@ -77,12 +77,38 @@ namespace CatMergeTown.UI
             t.fontSize = t.fontSizeMax;
         }
 
+        private static readonly System.Collections.Generic.Dictionary<string, TMP_FontAsset> LocaleFonts =
+            new System.Collections.Generic.Dictionary<string, TMP_FontAsset>();
+        public static TMP_FontAsset FontForLocale(string code)
+        {
+            if (code == Loc.Korean || code == Loc.English || code == Loc.Auto) return Font;
+            string fontCode = code == "ja" || code == "zh-TW" || code == "th" ? code : "latin";
+            if (LocaleFonts.TryGetValue(fontCode, out var cached) && cached != null) return cached;
+            var source = Resources.Load<Font>("CatMergeTown/Fonts/Locales/" + fontCode);
+            if (source == null) return Font;
+            // Choose the locale font first (Japanese and Traditional Chinese use different glyph forms).
+            var local = TMP_FontAsset.CreateFontAsset(source);
+            if (local == null) return Font;
+            local.name = "Moka-" + fontCode + "-dynamic";
+            local.isMultiAtlasTexturesEnabled = true;
+            if (Font != null) local.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { Font };
+            LocaleFonts[fontCode] = local;
+            return local;
+        }
+
+        public static void ApplyLocaleFont(TMP_Text text, string code)
+        {
+            if (text == null) return;
+            var f = FontForLocale(code);
+            if (f != null && text.font != f) text.font = f;
+        }
+
         /// <summary>글자에 게임 폰트를 입힌다 (폰트 에셋이 없으면 그대로 둔다).</summary>
         public static void Apply(TMP_Text t)
         {
             if (t == null) return;
-            var f = Font;
-            if (f != null && t.font != f) t.font = f;
+            ApplyLocaleFont(t, Loc.Language);
+            Loc.Attach(t);
         }
 
         /// <summary>글자 외곽선 (T-087: 배경 위에 바로 올리는 문구 가독성). width 는 TMP 외곽선 두께(0~1).</summary>

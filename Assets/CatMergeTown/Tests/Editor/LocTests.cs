@@ -16,6 +16,53 @@ namespace CatMergeTown.Tests
         [TearDown]
         public void TearDown() => Loc.Use(null, null);
 
+        [TestCase("ko-KR", "ko")]
+        [TestCase("en-US", "en")]
+        [TestCase("en-CA", "en")]
+        [TestCase("fr-CA", "fr")]
+        [TestCase("fr-FR", "fr")]
+        [TestCase("de-DE", "de")]
+        [TestCase("es-MX", "es")]
+        [TestCase("es-ES", "es")]
+        [TestCase("tr-TR", "tr")]
+        [TestCase("zh-TW", "zh-TW")]
+        [TestCase("zh-Hant-TW", "zh-TW")]
+        [TestCase("zh-CN", "en")]
+        [TestCase("en-PH", "en")]
+        [TestCase("zh-Hant-HK", "zh-TW")]
+        [TestCase("zh-Hans-CN", "en")]
+        [TestCase("th-TH", "th")]
+        [TestCase("ja-JP", "ja")]
+        [TestCase("fil-PH", "fil")]
+        [TestCase("tl_PH", "fil")]
+        [TestCase("pt-BR", "en")]
+        public void LocaleMapping_UsesLanguageNotCountry(string tag, string expected) =>
+            Assert.AreEqual(expected, Loc.LocaleForTag(tag));
+
+        [Test]
+        public void NonEnglish_DoesNotAddEnglishArticles_AndReadsGenericColumn()
+        {
+            var table = LocTable.FromCsv("ko,text,source\n밀가루,Farine,t\n배에 실을 {item:이} 필요하네.,Il me faut {item}.,t\n", "fr");
+            Assert.AreEqual("Il me faut Farine.", table.Translate("배에 실을 밀가루가 필요하네."));
+            Assert.AreEqual("system", Loc.NormalizePreference("not-a-locale"));
+            Assert.AreEqual("zh-TW", Loc.NormalizePreference("zh-tw"));
+        }
+
+        [TestCase("fr", "éèàçœÉ")]
+        [TestCase("de", "äöüß")]
+        [TestCase("es", "áéíóúñ¿¡")]
+        [TestCase("tr", "şğıİöüç")]
+        [TestCase("fil", "áéñ")]
+        [TestCase("zh-TW", "繁體中文復原碼頭")]
+        [TestCase("ja", "日本語ひらがなカタカナ修復")]
+        [TestCase("th", "ภาษาไทยกู้คืน")]
+        public void LocaleFont_HasRepresentativeGlyphs(string locale, string sample)
+        {
+            var font = CmtText.FontForLocale(locale);
+            Assert.IsNotNull(font);
+            foreach (char c in sample)
+                Assert.IsTrue(font.HasCharacter(c, true, true), locale + " missing U+" + ((int)c).ToString("X4"));
+        }
         [TestCase("부두", "Dock")]
         [TestCase("부두를 고치면 열려요", "Repair Dock to unlock")]
         [TestCase("부두를 고치면 열려요\n먼저 섬 홈에서 목공소부터!", "Repair Dock to unlock\nStart with Carpentry on the island!")]
@@ -38,7 +85,7 @@ namespace CatMergeTown.Tests
             var asset = Resources.Load<TextAsset>(Loc.ResourceFolder + Loc.English);
             Assert.IsNotNull(asset, "en.csv");
             var table = LocTable.FromCsv(asset.text);
-            Assert.AreEqual("Restore Dock to unlock\nStart with Carpentry Shop on the island!",
+            Assert.AreEqual("Restore Dock to unlock\nOpen Home and restore Carpentry Shop first!",
                 table.Translate("부두를 고치면 열려요\n먼저 섬 홈에서 목공소부터!"));
             var missing = new System.Collections.Generic.HashSet<char>();
             foreach (var r in CatMergeTown.Data.CsvTable.Parse("en", asset.text).Rows)
