@@ -38,6 +38,7 @@ namespace CatMergeTown.UI
             var t = go.GetComponent<TextMeshProUGUI>();
             if (t == null) t = go.AddComponent<TextMeshProUGUI>();
             Apply(t);
+            Loc.Attach(t); // 영어일 때만 그리기 직전에 번역한다 (12-29)
             size = Mathf.Clamp(Mathf.Round(size * Scale()), TextFitConfig.StandardMin, StandardMax()); // 규격 18~32 × 전체 배율 (12-05)
             t.text = text ?? "";
             t.fontSize = size;

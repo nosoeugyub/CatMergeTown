@@ -1,5 +1,6 @@
 using System;
 using CatMergeTown.Board;
+using CatMergeTown.Data;
 using CatMergeTown.Energy;
 using CatMergeTown.Timing;
 using CatMergeTown.UI;
@@ -86,9 +87,10 @@ namespace CatMergeTown.Generators
             _view.ZoneCellTapped -= OnZoneCellTapped;
         }
 
-        /// <summary>12-10: 구역 잠금 칸 탭 → "부두를 고치면 열려요".</summary>
+        /// <summary>12-10: 구역 잠금 칸 탭 → "부두를 고치면 열려요". 12-29: 둘째 줄에 지금 할 일("먼저 섬 홈에서 목공소부터!").</summary>
         private void OnZoneCellTapped(string zoneId, Vector2Int cell) =>
-            ShowToast(CatMergeTown.Board.BoardZones.HintText(_view != null ? _view.Database : null, zoneId), null);
+            ShowToast(CatMergeTown.Board.BoardZones.GuideText(_view != null ? _view.Database : null, zoneId,
+                _view != null ? _view.VillageId : null, HomeProgress.DoneForBoard), null);
 
         /// <summary>
         /// 12-06: 다른 조각을 누르거나(선택) 아무 조각이나 끌기 시작하면 떠 있던 안내(충전 중 등)를 닫는다.
@@ -202,10 +204,15 @@ namespace CatMergeTown.Generators
             _adGenId = adGenId;
             _adButton.SetActive(adGenId != null);
             _adButton.GetComponent<Button>().interactable = adGenId != null && (CooldownAdAvailable?.Invoke() ?? true);
+            bool twoLines = message != null && (message.IndexOf('\n') >= 0 || (adGenId == null && message.Length > 30)); // 새 기능 안내 한 줄도 길면 넓게
+            _toast.sizeDelta = new Vector2(twoLines ? WideToastWidth : ToastWidth,
+                twoLines && message.Length > LongToastChars ? LongToastHeight : ToastHeight);
+            // 두 줄 안내는 말풍선 전체를 쓴다 (아래쪽은 광고 버튼 자리라 버튼이 없을 때만)
+            ((RectTransform)_toastText.transform).anchorMin = new Vector2(0f, twoLines && adGenId == null ? 0f : 0.45f);
             _toast.gameObject.SetActive(true);
             _toast.SetAsLastSibling();
             PlaceToast(adGenId != null);
-            _toastHideAt = Time.unscaledTime + toastSeconds * (adGenId != null ? 2f : 1f);
+            _toastHideAt = Time.unscaledTime + toastSeconds * (adGenId != null || twoLines ? 2f : 1f);
         }
 
         private void OnAdButton()
@@ -221,6 +228,13 @@ namespace CatMergeTown.Generators
         public const float ToastWidth = 340f;
         public const float ToastHeight = 132f;
 
+        /// <summary>두 줄 안내 말풍선 폭 (12-29 구역 잠금 안내).</summary>
+        public const float WideToastWidth = 560f;
+
+        /// <summary>새 기능 안내 두 개처럼 긴 알림은 상자를 높인다 (12-29: 글자가 상자 밖으로 넘쳤다).</summary>
+        public const int LongToastChars = 45;
+        public const float LongToastHeight = 220f;
+
         /// <summary>
         /// 쿨타임 안내는 누른 생산기 바로 위에 작은 말풍선으로 (플레이테스트: 보드 가운데 큰 회색 상자가 3칸을 가림).
         /// 생산기를 못 찾거나 일반 안내(보드 꽉 참)면 보드 위쪽 가운데.
@@ -229,7 +243,7 @@ namespace CatMergeTown.Generators
         {
             var parent = (RectTransform)transform;
             var size = parent.rect.size;
-            Vector2 pos = new Vector2(0f, size.y * 0.5f - ToastHeight * 0.5f - 8f);
+            Vector2 pos = new Vector2(0f, size.y * 0.5f - _toast.sizeDelta.y * 0.5f - 8f);
             if (nearGenerator && _lastTapped != null && _view != null &&
                 _view.PieceViews.TryGetValue(_lastTapped.Id, out var pv) && pv != null)
             {

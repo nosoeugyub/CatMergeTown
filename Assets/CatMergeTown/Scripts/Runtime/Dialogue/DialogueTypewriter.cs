@@ -27,6 +27,7 @@ namespace CatMergeTown.Dialogue
         public const int AllVisible = 99999;
 
         private float _shown; // 보인 글자 수 (소수 포함)
+        private int _drawnChars; // 화면에 그려지는 글자 수 (번역하면 원문과 길이가 다르다)
 
         public DialogueTypewriter(float charsPerSecond = 0f)
         {
@@ -56,6 +57,7 @@ namespace CatMergeTown.Dialogue
         public void Begin(string text)
         {
             Text = text ?? "";
+            _drawnChars = CatMergeTown.UI.Loc.Translate(Text).Length;
             _shown = CharsPerSecond > 0f ? 0f : TotalChars;
         }
 
@@ -92,6 +94,6 @@ namespace CatMergeTown.Dialogue
         }
 
         /// <summary>TMP maxVisibleCharacters 에 넣을 값 (다 보였으면 제한 없음).</summary>
-        public int MaxVisibleCharacters => !HasLine || IsComplete ? AllVisible : VisibleChars;
+        public int MaxVisibleCharacters => !HasLine || IsComplete ? AllVisible : VisibleChars * _drawnChars / Math.Max(1, TotalChars);
     }
 }

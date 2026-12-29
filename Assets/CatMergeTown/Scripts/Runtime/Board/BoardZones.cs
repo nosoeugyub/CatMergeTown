@@ -58,5 +58,40 @@ namespace CatMergeTown.Board
             string name = row != null && !string.IsNullOrEmpty(row.Name) ? row.Name : null;
             return name == null ? "공사 중" : $"{name}{KoreanJosa.EulReul(name)} 고치면 열려요";
         }
+
+        /// <summary>
+        /// 구역 칸을 눌렀을 때 두 줄 안내 (12-29). 첫 줄 = <see cref="HintText"/>, 둘째 줄 = 지금 할 일:
+        /// - 여는 건물이 뒤 마을에 있으면 그 마을 이름, 앞 건물이 남았으면 지금 고칠 수 있는 건물, 차례가 왔으면 섬 홈으로 안내.
+        /// done = 마을 ID → 고친 과제 (보통 HomeProgress.DoneForBoard).
+        /// </summary>
+        public static string GuideText(GameDatabase db, string zoneId, string currentVillageId, Func<string, HashSet<string>> done)
+        {
+            string first = HintText(db, zoneId);
+            var row = Opener(db, zoneId);
+            if (row == null || string.IsNullOrEmpty(row.Name)) return first;
+
+            int here = db.Villages.FindIndex(v => v.VillageId == currentVillageId);
+            int there = db.Villages.FindIndex(v => v.VillageId == row.VillageId);
+            if (here >= 0 && there > here) return $"{first}\n{db.Villages[there].Name}에 있어요";
+
+            var next = NextRepair(db, row, done?.Invoke(row.VillageId));
+            if (next == null || string.IsNullOrEmpty(next.Name)) return first;
+            return next == row ? $"{first}\n이제 섬 홈에서 고칠 차례예요!" : $"{first}\n먼저 섬 홈에서 {next.Name}부터!";
+        }
+
+        /// <summary>target 을 고치려면 지금 고칠 수 있는 건물 (선행 과제를 적힌 순서로 따라간다). 이미 고쳤으면 null.</summary>
+        public static HomeTaskRow NextRepair(GameDatabase db, HomeTaskRow target, ICollection<string> done)
+        {
+            if (db?.Homes == null || target == null || (done != null && done.Contains(target.TaskId))) return null;
+            var row = target;
+            for (int guard = 0; guard <= db.Homes.Rows.Count; guard++) // 표가 잘못돼 선행 과제가 돌아도 멈춘다
+            {
+                string missing = row.Requires.Find(q => done == null || !done.Contains(q));
+                if (missing == null) return row;
+                row = db.Homes.Get(target.VillageId, missing);
+                if (row == null) return null;
+            }
+            return null;
+        }
     }
 }

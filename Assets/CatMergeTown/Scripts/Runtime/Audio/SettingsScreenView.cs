@@ -99,7 +99,25 @@ namespace CatMergeTown.Audio
         /// <summary>서버 기록 단추를 보일까: 서버 저장을 켠 빌드에서만.</summary>
         public bool ShowsCloud => !ShowsLogin && CatMergeTown.Cloud.CloudBackends.Available;
 
-        private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton, _withdrawButton;
+        private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton, _withdrawButton, _languageButton;
+        private TMP_Text _languageLabel;
+
+        /// <summary>언어 단추를 보일까: 영어 검수가 끝날 때까지 개발·QA 빌드에서만 (12-29).</summary>
+        public bool ShowsLanguage => !ShowsLogin && CatMergeTown.Timing.BuildFlavor.IsDevOrQa;
+        public Button LanguageButton => _languageButton;
+
+        private void OnLanguageButton()
+        {
+            Loc.SetLanguage(Loc.SavedLanguage == Loc.Korean ? Loc.English : Loc.Korean);
+            RefreshLanguage();
+        }
+
+        private void RefreshLanguage()
+        {
+            if (_languageLabel == null) return;
+            string name = Loc.SavedLanguage == Loc.Korean ? "Language: Korean" : "Language: English";
+            _languageLabel.text = Loc.SavedLanguage == Loc.Language ? name : name + "\nRestart to apply"; // 어느 언어에서도 읽게 영어로
+        }
 
         /// <summary>광고 개인정보 설정 단추 (유럽 등 동의 지역에서만 보인다).</summary>
         public Button AdPrivacyButton => _adPrivacyButton;
@@ -179,6 +197,7 @@ namespace CatMergeTown.Audio
             Refresh();
             RefreshAuth();
             RefreshCloud();
+            RefreshLanguage();
             Opened?.Invoke(true);
         }
 
@@ -255,6 +274,8 @@ namespace CatMergeTown.Audio
             _withdrawButton = AdUi.Button("OptionalDataWithdrawal", box, Vector2.zero, Vector2.one, buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "광고·분석 동의 철회", 32,
                 () => OptionalDataConsent.OpenWithdrawal?.Invoke(), out _);
+            _languageButton = AdUi.Button("LanguageButton", box, Vector2.zero, Vector2.one, buttonSprite,
+                new Color(0.85f, 0.9f, 1f), "", 32, OnLanguageButton, out _languageLabel);
             _supportButton = AdUi.Button("SupportButton", box, Vector2.zero, Vector2.one, buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "문의하기", 32, () => OpenContact(true), out _);
             var version = AdUi.Text(AdUi.Rect("AppVersion", box, new Vector2(.1f, .013f), new Vector2(.9f, .096f)),
@@ -326,8 +347,10 @@ namespace CatMergeTown.Audio
             _supportButton.gameObject.SetActive(support);
             _adPrivacyButton.gameObject.SetActive(adPrivacy);
             _withdrawButton.gameObject.SetActive(withdraw);
-            if (!cloud && !privacy && !support && !adPrivacy && !withdraw) return;
-            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0) + (adPrivacy ? 1 : 0) + (withdraw ? 1 : 0);
+            bool language = ShowsLanguage;
+            _languageButton.gameObject.SetActive(language);
+            if (!cloud && !privacy && !support && !adPrivacy && !withdraw && !language) return;
+            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0) + (adPrivacy ? 1 : 0) + (withdraw ? 1 : 0) + (language ? 1 : 0);
             float halfHeight = 0.14f + 0.035f * count;
             Place(_box, .10f, .5f - halfHeight, .90f, .5f + halfHeight);
             Place(_title, .05f, .82f, .95f, .95f);
@@ -339,6 +362,7 @@ namespace CatMergeTown.Audio
                 top -= row;
             }
             AddRow(SoundButton, .15f);
+            if (language) AddRow(_languageButton, .15f);
             if (cloud) AddRow(_cloudButton, .15f);
             if (privacy) AddRow(_privacyButton, .15f);
             if (adPrivacy) AddRow(_adPrivacyButton, .15f);

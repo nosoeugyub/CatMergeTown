@@ -566,7 +566,7 @@ namespace CatMergeTown.Hud
             if (state.featureNoticeVillages == null) state.featureNoticeVillages = new System.Collections.Generic.List<string>();
             if (state.featureNoticeVillages.Contains(villageId)) return null;
             state.featureNoticeVillages.Add(villageId);
-            return string.Join(" / ", System.Linq.Enumerable.Select(notices, n => n.Notice));
+            return string.Join("\n", System.Linq.Enumerable.Select(notices, n => n.Notice));
         }
 
         /// <summary>지난 실행에서 완료 기록 후 데이터 삭제 전에 꺼진 마을의 저장본을 지운다 (M6 "다시 켰을 때 로비로, 보상은 다시 주지 않는다").</summary>

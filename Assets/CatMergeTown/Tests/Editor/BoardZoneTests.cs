@@ -224,6 +224,26 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(view.CellColor(V(0, 0)), view.CellImages[0].color, "바둑판 칸 색으로");
         }
 
+        [TestCase("", "먼저 섬 홈에서 빵집부터!")]
+        [TestCase("roof", "먼저 섬 홈에서 빵 상자부터!")]
+        [TestCase("roof,crates", "먼저 섬 홈에서 목공소부터!")]
+        [TestCase("roof,crates,carp", "먼저 섬 홈에서 돛단배부터!")]
+        [TestCase("roof,crates,carp,boat", "이제 섬 홈에서 고칠 차례예요!")]
+        public void GuideText_Pier_PointsToNextRepair(string doneIds, string secondLine)
+        {
+            var done = Set(doneIds.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries));
+            Assert.AreEqual("부두를 고치면 열려요\n" + secondLine, BoardZones.GuideText(_db, "Z1", "V01", _ => done));
+        }
+
+        [Test]
+        public void GuideText_LaterVillage_NamesVillage_ThenPointsToRepair()
+        {
+            string village2 = _db.GetVillage("V02").Name;
+            Assert.AreEqual($"헛간을 고치면 열려요\n{village2}에 있어요", BoardZones.GuideText(_db, "Z2", "V01", _ => Set()));
+            Assert.AreEqual("헛간을 고치면 열려요\n먼저 섬 홈에서 사과 할멈 집부터!", BoardZones.GuideText(_db, "Z2", "V02", _ => Set()));
+            Assert.AreEqual("공사 중", BoardZones.GuideText(_db, "Z9", "V01", _ => Set()), "여는 건물을 모르면 예전 안내");
+        }
+
         [Test]
         public void View_TapZoneCell_ShowsOpenerHintToast()
         {
@@ -254,8 +274,13 @@ namespace CatMergeTown.Tests
             Assert.AreEqual("Z1", tappedZone);
             Assert.IsTrue(ctrl.IsToastVisible, "안내 말풍선");
             var text = ((TMP_Text)ctrlType.GetField("_toastText", flags).GetValue(ctrl)).text;
-            Assert.AreEqual(BoardZones.HintText(_db, "Z1"), text);
+            Assert.AreEqual(BoardZones.GuideText(_db, "Z1", view.VillageId, HomeProgress.DoneForBoard), text);
             StringAssert.Contains("부두", text);
+            StringAssert.Contains("빵집", text, "아무것도 안 고쳤으면 첫 건물부터 안내");
+            var toast = (RectTransform)ctrlType.GetField("_toast", flags).GetValue(ctrl);
+            Assert.AreEqual(CatMergeTown.Generators.BoardGeneratorController.WideToastWidth, toast.sizeDelta.x, "두 줄 안내는 넓은 말풍선");
+            ctrl.ShowNotice("한 줄 안내");
+            Assert.AreEqual(CatMergeTown.Generators.BoardGeneratorController.ToastWidth, toast.sizeDelta.x, "한 줄 안내는 원래 크기로 돌아온다");
             StringAssert.Contains("고치면 열려요", text);
 
             Assert.IsFalse(view.TapZoneCell(V(3, 3)), "구역이 아닌 칸");

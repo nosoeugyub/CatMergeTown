@@ -1,5 +1,46 @@
 # 작업 인수인계
 
+## 12월 29일 · Claude · 작업본 분리, 부두 안내, 영어 적용 구조 (집 PC라고 전달받음, 브랜치 work/home-20261229, GitHub 에 푸시함, main 병합 전)
+
+**어디서 작업하나**
+- 작업 폴더: `D:\WorkSpace\CatMergeTown_Work` (`origin/main` 05c55e43 = v4 비공개 테스트 출시 소스에서 시작)
+- 원본 `D:\WorkSpace\CatMergeTown` 은 미커밋 변경 843개가 있어 건드리지 않는다.
+- 담당 기록은 아직 OFFICE / ART-P0 / main. `main` 과 담당 기록은 바꾸지 않았다.
+- 구현 담당은 한 번에 한 명. dot(GPT)·Codex 가 이어받을 때는 Claude 작업이 멈췄는지 사용자에게 확인한다.
+
+**한 일**
+- 부두 등 잠긴 칸을 누르면 지금 할 일까지 두 줄로 안내: `BoardZones.GuideText`, `BoardGeneratorController`, `BoardZoneTests` / 담당 표 `V02TestOwnership`
+- 영어 적용 구조: `Scripts/Runtime/UI/Loc.cs`. 한국어 원문이 키이고 그리기 직전에 바꾼다. 이어 붙인 문장(줄, ` · `, ` / `, 색 태그)은 조각마다 번역한다. 기본은 한국어, 표에 없으면 한국어 그대로.
+- 번역표: `Resources/CatMergeTown/Localization/en.csv` (`ko,en,source`). 게임 화면 문구, 이름, 튜토리얼, 오프닝, 마을 1~10 이야기·대사까지 Claude 초안. 비어 있는 97개는 개발자용 오류이거나 `manual` 전체 문장으로 대신한 조각.
+- 설정 화면 언어 버튼: `SettingsScreenView`. 영어 검수 전이라 개발·QA 빌드와 편집기에서만 보이고, 앱을 다시 켜면 적용된다.
+- 대사 타이핑(`DialogueTypewriter`): 영어 글자 수에 맞춰 고르게 나오게 함.
+- 새 기능 알림: 두 개 이상이면 줄을 나누고 상자를 키움 (`BoardScreenController`, `BoardGeneratorController`). 한국어에도 적용된다.
+- 복구 사연 창(`QuestStoryView`): 네 자리 비용(×1000 이상)과 긴 제목이 칸을 2~3픽셀 넘던 것 수정. 한국어에도 있던 문제.
+- 검사 추가: `TextOverflowTests.QuestStory_AllTasks_Fit`, `LocTests`, 전체 플레이의 미번역 검사 TC-19. 환경 변수 `CMT_LANG=en` 이면 편집기에서 영어로 돈다.
+- 원문 추출: `python Tools/Localization/extract_strings.py` (이미 있는 번역은 지킨다)
+
+**검증**
+- 자동 전체 플레이(로딩 → 인트로 → 마을 1 → 마을 2 보드): 영어·한국어 모두 끝까지 진행, 실패 0. 이후 튜토리얼 영어 두 줄과 사연 창 여백만 더 고쳤고 전체 플레이는 다시 돌리지 않았다. 캡처 `D:\WorkSpace\CatMergeTown_Builds\work_qa\fullplay_en2`, `fullplay_ko2`
+- 글자 넘침 검사: 네 화면 비율(16:9~20:9), 영어·한국어 각 58개 통과
+- 최종 코드 EditMode 전체: 1,139개 중 통과 1,125, 건너뜀 13, 실패 1 (`LobbyTests.IslandMap_IsImportedAtFullResolution`, 이번 변경 전부터 있던 실패)
+- 밸런스(시뮬레이션): 무과금 기준 마을 1~10 약 33.5일, 마을별 목표 일수와 비슷함
+- 광고 보상 코드는 읽기로만 검토: 끝까지 봤을 때만 한 번 지급. 기존 테스트 통과.
+
+**확인하지 못한 것**
+- 실기기 (Claude 쪽에 연결된 기기 없음): 마을 1~10, 사람이 직접 하는 첫 30분 플레이, 영어 화면
+- 보상형 광고: **테스트 광고가 나오고, 끝까지 보면 보상이 들어오는 것을 사용자가 실기기 내부 테스트에서 확인함 (12-29 전달받음).** 앱 버전·기기, 다섯 위치(에너지·생산기·마을 보상·버블·상점) 중 어디서 봤는지, 중간에 닫았을 때 미지급되는지는 전달받지 못했다. 공개 출시 뒤 실광고는 별도 확인.
+- 분석·크래시 수신: v4 비공개 테스트 구성(HasClosedNoAgeAds)은 분석을 켜지 않으므로 v4 로는 확인할 수 없다. 분석 동의가 가능한 별도 빌드가 필요하다.
+
+**dot 에게 필요한 것**
+- dot 이 만든 영어 번역본: 이 PC 의 Codex 기록·Git 브랜치·작업 폴더에서 찾지 못했다. `AI_Collaboration/inbox/` 에 csv·xlsx·md 로 넣으면 `en.csv` 에 합친다. dot 번역본이 있으면 그쪽을 우선하고 Claude 초안과 다른 곳은 비교한다.
+- 영어 말투 기준(가십하버 App Store 소개 글 참고, 문구는 베끼지 않음): 버튼·기능 이름은 Title Case, 안내는 짧은 문장, 용어는 Merge / Orders / Energy / Restore
+
+**남은 이슈**
+- 영어 검수: 원어민 또는 dot 의 검토가 필요하다. 게임 로고 그림과 네이티브 동의 화면(`CmtPrivacy.java`)은 한국어뿐이다.
+- 영어를 출시판에 열 때: `SettingsScreenView.ShowsLanguage` 의 개발·QA 조건을 푼다.
+- Unity 를 열면 `.meta`·에셋이 약 1,390개 자동 변경된다. 커밋할 때는 위에 적은 파일만 고른다.
+- 사용자만 할 수 있는 일: 프로덕션 액세스 신청, 공개 출시, AdMob 연결, 출시 국가 확정
+
 ## 12월 16일 · Claude · 배칭(드로우콜) 최적화: 스프라이트 아틀라스 (OFFICE, ART-P0 이어서)
 
 **REVIEW_READY** — 측정해서 숫자가 좋아지고 화면이 그대로일 때만 적용하는 조건으로 진행했다. 커밋·푸시는 안 함.

@@ -126,6 +126,7 @@ namespace CatMergeTown.Tests
             ["FeatureTableTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 남은작업 3-2 기능 해금 표
             ["BoardRewardsTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 빈 안개 없음: 묶인 재료·코인·에너지 조각
             ["BoardZoneTests"] = new Owner(V02Area.게임시스템, "T-137"),
+            ["LocTests"] = new Owner(V02Area.게임시스템, "T-051"), // 12-29 화면 글자 번역 (글자 도우미 CmtText 에 연결)
             ["FogItemTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 안개 칸 속 아이템 (가십하버 시작보드 비교)
             ["GossipHarborOpeningTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 가십하버식 초반 (꽉 찬 보드·조각 조립·손님 칸 1→2→3)
             ["StartBoardVariantTests"] = new Owner(V02Area.게임시스템, "T-137"), // 12-10 시작보드 실험 (측정용)

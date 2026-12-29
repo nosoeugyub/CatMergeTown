@@ -111,6 +111,7 @@ namespace CatMergeTown.Lobby
             var dark = new Color(0.3f, 0.18f, 0.1f);
             _title = AdUi.Text(AdUi.Rect("Title", frame, new Vector2(0.06f, 0.76f), new Vector2(0.94f, 0.94f)), "", 32, new Color(0.72f, 0.34f, 0.16f));
             _title.fontStyle = FontStyles.Bold;
+            _title.margin = new Vector4(4f, 0f, 4f, 0f); // 굵은 글자는 계산 폭보다 조금 넓다
             _story = AdUi.Text(AdUi.Rect("Story", frame, new Vector2(0.07f, 0.34f), new Vector2(0.93f, 0.77f)), "", StoryFontSize, dark); // 12-04 T-111
             CmtText.Fit(_story, TextSlots.DialogueLine);
             DialogueStyle.Body(_story); // 12-05 대화창 폴리싱
@@ -127,6 +128,7 @@ namespace CatMergeTown.Lobby
             _costIcon.raycastTarget = false;
             _costText = AdUi.Text(AdUi.Rect("Cost", btnRt, new Vector2(0.76f, 0f), new Vector2(0.97f, 1f)), "", 32, new Color(0.3f, 0.17f, 0.08f), TextAnchor.MiddleLeft);
             _costText.fontStyle = FontStyles.Bold;
+            _costText.margin = new Vector4(0f, 0f, 6f, 0f); // 네 자리 비용(×1000)이 칸을 넘지 않게
             _costText.raycastTarget = false;
             var second = Fx != null && Fx.secondaryButtonSprite != null ? Fx.secondaryButtonSprite : buttonSprite;
             _close = AdUi.Button("CloseButton", frame, new Vector2(0.06f, 0.07f), new Vector2(0.28f, 0.32f), second, new Color(0.6f, 0.88f, 0.78f), "다음에", 28, Close, out _);

@@ -460,6 +460,39 @@ namespace CatMergeTown.Tests
 
         // ───────── 로비·타이틀·설정 ─────────
 
+        /// <summary>복구 사연 창: 모든 마을 과제의 제목·사연·버튼 (12-29, CMT_LANG=en 으로 돌리면 영어도 검사).</summary>
+        [TestCaseSource(nameof(Ratios))]
+        public void QuestStory_AllTasks_Fit(LayoutRatio ratio)
+        {
+            var s = Stage(ratio);
+            var root = s.AddScreenRoot("Lobby");
+            var view = root.gameObject.AddComponent<LobbyScreenView>();
+            var shipped = AssetDatabase.LoadAssetAtPath<LobbyLayout>(CatMergeTownLobbySceneSetup.LayoutPath);
+            Assert.IsNotNull(shipped);
+            view.Layout = shipped;
+            view.ShowLayoutPreview(LoadDb(NewConfig()).Villages[0].VillageId);
+            var story = root.gameObject.GetComponent<QuestStoryView>();
+            if (story == null) story = root.gameObject.AddComponent<QuestStoryView>();
+            story.Init(view);
+
+            var names = LoadDialogues().Npcs.ToDictionary(n => n.NpcId, n => n.Name);
+            var problems = new List<string>();
+            int count = 0;
+            foreach (var home in shipped.homes)
+                foreach (var task in home.tasks)
+                    for (int step = 0; step < RepairSteps.Count; step++)
+                    {
+                        names.TryGetValue(task.npcId ?? "", out string npc);
+                        story.Open(task, step, 99999, null, null, null, npc, null);
+                        var window = view.RootRect.Find("QuestStory");
+                        foreach (var t in window.GetComponentsInChildren<TMP_Text>(false))
+                            CheckText(t, null, $"사연 창 {home.villageId}/{task.taskId} {step + 1}단계 {t.name}", problems);
+                        count++;
+                    }
+            Assert.Greater(count, 100, "마을 10곳 과제를 모두 넣어 본다");
+            AssertNoProblems(ratio, "사연 창", problems);
+        }
+
         [TestCaseSource(nameof(Ratios))]
         public void Lobby_BubbleVillageNamesAndComingSoon_Fit(LayoutRatio ratio)
         {
