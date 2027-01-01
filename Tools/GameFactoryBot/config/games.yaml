@@ -49,5 +49,4 @@ list:
     art_feedback:
       game_desc: 주식용병단 (주식에 투자하며 용병으로 적을 막는 귀여운 SD 판타지·개그 톤 세로 모바일 디펜스 게임)
       style: Keep a cute, funny SD fantasy style (mobile defense game). No text.
-    hold:
-      art: 5명 테스트를 통과하기 전에는 아트를 넣지 않기로 했습니다.   # 통과하면 이 줄을 지운다
+    board: C:/workspace/StockMercenaries/작업목록.md   # 사람이 읽는 작업 목록 (공장이 다시 쓴다)

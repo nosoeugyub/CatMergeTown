@@ -115,6 +115,8 @@ class GamesTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("지금 게임 데이터", cmt)
 
     async def test_art_hold(self):
+        self.bot._check_art(STOCK)                                # 지금은 보류가 없다
+        self.ai["games"]["list"][STOCK]["hold"] = {"art": "보류"}
         self.bot._check_art(None)
         with self.assertRaises(InputError):
             self.bot._check_art(STOCK)

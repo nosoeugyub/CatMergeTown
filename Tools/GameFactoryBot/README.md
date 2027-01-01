@@ -31,6 +31,8 @@ Tools/GameFactoryBot/
 Discord 봇과 OpenAI·Claude API 키가 없어도 빌드·업로드·점검은 콘솔에서 돕니다. 필요한 것은 Jenkins 토큰과 Google 로그인뿐입니다.
 
 - `python -m factory_bot ship --game <게임>` — Jenkins 빌드 → Drive `<게임>/빌드/AOS` 업로드 → 자동 점검
+- `python -m factory_bot confirm <기획서 폴더> <작업 JSON> --game <게임>` — 기획서 5종 확정 + T-번호 작업·일정 등록 (JSON 양식은 `factory_bot/plans.py`)
+- `python -m factory_bot task [T-번호] [상태] [비고] --game <게임>` — 일정 보기 / 작업 보기 / 상태 변경
 - `python -m factory_bot inspect [브랜치] --game <게임>` — 자동 점검만
 
 로그인 정보(`.env`, Google 파일)는 작업 폴더 밖 `D:/GameFactory` 에 둡니다. 다른 곳이면 환경변수 `FACTORY_HOME` 으로 정합니다.
