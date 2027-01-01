@@ -729,6 +729,7 @@ ko,text,source
 광고 개인정보 설정,Setting ng Privacy ng Ad,SettingsScreenView.cs
 광고·분석 동의 철회,Bawiin ang Pahintulot sa Ad at Analytics,SettingsScreenView.cs
 문의하기,Makipag-ugnayan,SettingsScreenView.cs
+Discord 커뮤니티,Komunidad sa Discord,SettingsScreenView.cs
 NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
 UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
 DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs

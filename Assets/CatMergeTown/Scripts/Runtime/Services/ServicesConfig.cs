@@ -44,6 +44,16 @@ namespace CatMergeTown.Services
             && string.IsNullOrEmpty(uri.UserInfo);
         public string supportEmail = "";
 
+        /// <summary>Public invitation to the official Discord community. Empty disables the button.</summary>
+        public string discordInviteUrl = "";
+
+        // Restrict external navigation to canonical HTTPS invite links. Reject arbitrary hosts,
+        // credentials, ports, queries and fragments instead of forwarding untrusted text.
+        public bool HasDiscordInvite =>
+            !string.IsNullOrEmpty(discordInviteUrl) &&
+            System.Text.RegularExpressions.Regex.IsMatch(discordInviteUrl,
+                @"\Ahttps://(?:discord\.gg/|discord\.com/invite/)[A-Za-z0-9_-]{1,128}\z");
+
         public bool HasPrivacyPage =>
             Uri.TryCreate(privacyPolicyUrl, UriKind.Absolute, out var uri)
             && uri.Scheme == Uri.UriSchemeHttps && !string.IsNullOrEmpty(uri.Host)
