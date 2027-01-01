@@ -36,6 +36,11 @@ namespace CatMergeTown.Data
 
         public HomeTaskRole Role;
 
+        // 완전히 복구한 일반 건물은 다음 머지 플레이에 쓸 에너지를 준다.
+        // 상자와 마을 해금 건물은 기존 전용 보상과 중복하지 않는다.
+        public int CompletionEnergy => Role != HomeTaskRole.None ? 0 :
+            VillageId == "V01" && TaskId == "roof" ? 15 : 5;
+
         /// <summary>집 건물이면 고친 뒤 이사 오는 주민 (orders.csv npc_id). 이 주민의 주문은 그 뒤부터 나온다.</summary>
         public string Resident;
 

@@ -59,6 +59,28 @@ namespace CatMergeTown.Tests
             finally { HomeProgress.TaskDone -= OnDone; }
         }
 
+        [TestCase("V01", "roof", HomeTaskRole.None, 15)]
+        [TestCase("V01", "crates", HomeTaskRole.None, 5)]
+        [TestCase("V02", "apple", HomeTaskRole.None, 5)]
+        [TestCase("V01", "hall", HomeTaskRole.Chest, 0)]
+        [TestCase("V01", "capt", HomeTaskRole.Unlock, 0)]
+        public void CompletionEnergy_OnlyOrdinaryBuildings(string vid, string id, HomeTaskRole role, int amount)
+        {
+            var row = new HomeTaskRow { VillageId = vid, TaskId = id, Role = role };
+            Assert.AreEqual(amount, row.CompletionEnergy);
+            var config = ScriptableObject.CreateInstance<GameConfig>();
+            try
+            {
+                var service = new CatMergeTown.Energy.EnergyService(config, () => 0,
+                    new CatMergeTown.Energy.MemoryEnergyStateStore());
+                int initial = service.Current;
+                for (int step = 0; step < 4; step++)
+                    if (HomeProgress.MarkStep(vid, id)) service.Grant(row.CompletionEnergy);
+                Assert.AreEqual(initial + amount, service.Current, "Only new full completion, never a partial or repeated repair");
+            }
+            finally { Object.DestroyImmediate(config); }
+        }
+
         [Test]
         public void StepsOfOneBuilding_DoNotTouchOthers()
         {

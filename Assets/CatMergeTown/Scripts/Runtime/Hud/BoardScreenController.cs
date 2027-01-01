@@ -384,18 +384,22 @@ namespace CatMergeTown.Hud
         /// 섬 홈에서 과제를 고쳤다 (로비가 부른다, 12-04). 지금 보드 마을이면:
         /// 집 건물 → 생산기를 보드에 놓고 새 주민 주문으로 빈자리를 채운다. 해금 건물은 <see cref="CompleteVillageFromHome"/>.
         /// </summary>
-        public void OnHomeTaskRestored(string villageId, string taskId)
+        public int OnHomeTaskRestored(string villageId, string taskId)
         {
             var db = board != null ? board.Database : null;
-            if (db?.Homes == null || Orders == null || villageId != Orders.VillageId) return;
-            var row = db.Homes.Get(villageId, taskId);
-            if (row == null) return;
+            var row = db?.Homes?.Get(villageId, taskId);
+            if (row == null) return 0;
+            // LobbyQuestLayer.Pay invokes this only when MarkStep completes a new task.
+            int granted = Energy != null ? row.CompletionEnergy : 0;
+            Energy?.Grant(granted);
+            if (Orders == null || villageId != Orders.VillageId) return granted;
             if (row.Role == HomeTaskRole.Chest) // 4차: 스페셜 건물 수리 → 나무 상자
                 CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceChestHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
             if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.UnlockZoneDeferred(row.Zone); // 12-10: 고치면 보드가 넓어진다 (보드로 돌아올 때 걷히는 연출)
             if (Orders.Progress.Refill() > 0) SaveOrders();
+            return granted;
         }
 
         /// <summary>

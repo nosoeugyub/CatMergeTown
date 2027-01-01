@@ -145,13 +145,22 @@ namespace CatMergeTown.Lobby
         // ───────── 복구 연출 ─────────
 
         /// <summary>복구 연출을 재생한다. swap = 그림을 새것으로 바꾸는 순간, done = 끝.</summary>
-        public void PlayRestore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
+        public void PlayRestore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done, int energyReward = 0)
         {
             if (!isActiveAndEnabled) { swap?.Invoke(); done?.Invoke(); return; }
-            StartCoroutine(Restore(villageId, task, step, panel, portrait, npcName, swap, done));
+            StartCoroutine(Restore(villageId, task, step, panel, portrait, npcName, swap, done, energyReward));
         }
 
-        private IEnumerator Restore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done)
+        public static void ShowEnergyReward(LobbyScreenView lobby, string villageId, LobbyLayout.HomeTask task, int energy)
+        {
+            if (!Application.isPlaying || energy <= 0 || lobby == null || task == null || lobby.RootRect == null) return;
+            var obj = lobby.GetVillageObject(villageId, task.taskId);
+            // The camera has centred on the repaired object. The overlay does not intercept input.
+            Vector3 at = obj != null ? obj.TransformPoint(obj.rect.center) : lobby.RootRect.TransformPoint(lobby.RootRect.rect.center);
+            FloatingReward.Spawn(lobby.RootRect, at, CatMergeTown.Hud.TopHudView.EnergySprite(), energy);
+        }
+
+        private IEnumerator Restore(string villageId, LobbyLayout.HomeTask task, int step, Sprite panel, Sprite portrait, string npcName, Action swap, Action done, int energyReward)
         {
             IsPlaying = true;
             var obj = _lobby.GetVillageObject(villageId, task.taskId);
@@ -187,6 +196,7 @@ namespace CatMergeTown.Lobby
 
             // 3) 새 집이 톡 튀어나온다
             swap?.Invoke();
+            ShowEnergyReward(_lobby, villageId, task, energyReward);
             Haptics.Heavy();
             if (obj != null) UiTween.ScaleFromTo(obj, 0.82f, 1f, 0.45f, UiTween.OutBack);
             for (int k = 0; k < 14; k++)
