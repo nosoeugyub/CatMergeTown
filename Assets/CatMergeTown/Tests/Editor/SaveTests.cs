@@ -8,6 +8,7 @@ using CatMergeTown.Ads;
 using CatMergeTown.Board;
 using CatMergeTown.Common;
 using CatMergeTown.Data;
+using CatMergeTown.Energy;
 using CatMergeTown.Generators;
 using CatMergeTown.Hud;
 using CatMergeTown.Inventory;
@@ -212,6 +213,23 @@ namespace CatMergeTown.Tests
         };
 
         // ───────── 완료 기준 1: 보드·주문·생산기·복구율·에너지·골드 ─────────
+
+        [Test]
+        public void FirstVillageRescue_SurvivesActualSaveFileReload()
+        {
+            _config.firstVillageRescueEnergy = 25;
+            var storage = new AtomicFileSaveStorage(SavePath);
+            var s = new GameSaveService(storage);
+            var energy = new EnergyService(_config, () => 1800000000d, s.EnergyStore);
+            Assert.IsTrue(energy.TrySpend(energy.Current));
+            Assert.IsTrue(energy.TryGrantFirstVillageRescue("V01"));
+            Assert.IsTrue(s.Flush());
+            var reload = new GameSaveService(storage);
+            var again = new EnergyService(_config, () => 1800000000d, reload.EnergyStore);
+            Assert.AreEqual(25, again.Current);
+            Assert.IsTrue(again.TrySpend(again.Current));
+            Assert.IsFalse(again.TryGrantFirstVillageRescue("V01"));
+        }
 
         [Test]
         public void Restart_RestoresBoardOrdersGeneratorsRestoreEnergyGold()

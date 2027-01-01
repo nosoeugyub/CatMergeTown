@@ -43,6 +43,7 @@ namespace CatMergeTown.Lobby
         public const string HomeText = "골드가 모였어요! [홈]을 눌러 마을을 고치러 가요";
         public const string BubbleText = "말풍선을 눌러 첫 건물을 고쳐 봐요";
         public const string FixText = "[치워 주기]를 눌러요";
+        public static string FixTextForStep(int step) => step <= 0 ? FixText : step == 1 ? "[고쳐 주기]를 눌러요" : "[꾸며 주기]를 눌러요";
         /// <summary>안내 캔버스 정렬: 보드(0)·로비(50)·마을 완료(60) 위, 가짜 광고(90)·인트로(95) 아래. 누를 곳은 그 위(+1).</summary>
         public const int SortingOrder = 85;
         private static readonly Color Dim = new Color(0f, 0f, 0f, 0.55f);
@@ -132,7 +133,7 @@ namespace CatMergeTown.Lobby
                         || (!lobbyShown && screen.Dialogue != null && screen.Dialogue.IsShowing)
                         || (!lobbyShown && _panel != null && _panel.IsOpen);
             bool firstVillage = vid != null && (lobbyShown ? _lobby.CurrentVillageId == vid : screen.Board.VillageId == vid);
-            var phase = Decide(boardDone, HomeProgress.AnyProgress(vid), firstVillage, screen.Gold.Amount, task != null ? LobbyQuestLayer.StepCost(vid, task) : 0,
+            var phase = Decide(boardDone, HomeProgress.Done(vid).Count > 0, firstVillage, screen.Gold.Amount, task != null ? LobbyQuestLayer.StepCost(vid, task) : 0,
                 lobbyShown, _island != null && _island.Step != IslandHomeStep.Done && _island.Step != IslandHomeStep.NotStarted,
                 story != null && story.IsOpen, story != null && story.IsPlaying, busy);
 
@@ -151,10 +152,10 @@ namespace CatMergeTown.Lobby
                     break;
             }
             if (target == null || !target.gameObject.activeInHierarchy) phase = FirstRepairPhase.None;
-            Apply(phase, target);
+            Apply(phase, target, FixTextForStep(HomeProgress.StepsDone(vid, task?.taskId)));
         }
 
-        private void Apply(FirstRepairPhase phase, RectTransform target)
+        private void Apply(FirstRepairPhase phase, RectTransform target, string fixText = FixText)
         {
             Phase = phase;
             Target = phase == FirstRepairPhase.None ? null : target;
@@ -180,7 +181,7 @@ namespace CatMergeTown.Lobby
             _blocker.raycastTarget = dim;
             if (dim) Raise(target, SortingOrder + 1);
             else Lower();
-            _text.text = phase == FirstRepairPhase.PressHome ? HomeText : phase == FirstRepairPhase.PressBubble ? BubbleText : FixText;
+            _text.text = phase == FirstRepairPhase.PressHome ? HomeText : phase == FirstRepairPhase.PressBubble ? BubbleText : fixText;
             PlaceFinger(target);
         }
 

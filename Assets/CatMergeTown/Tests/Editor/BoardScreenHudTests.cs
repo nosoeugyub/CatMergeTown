@@ -247,6 +247,12 @@ namespace CatMergeTown.Tests
 
             var genPiece = _board.Pieces().First(p => p.Value.IsGenerator && p.Value.GenId == WheatBasket).Value;
             Assert.IsTrue(overlay.Badges.TryGetValue(genPiece.Id, out var badge), "생산기 조각에 상태 띠");
+            var chip = (RectTransform)badge.LevelChip.transform;
+            Assert.GreaterOrEqual(chip.anchorMin.x, .69f);
+            Assert.GreaterOrEqual(chip.anchorMin.y, .69f);
+            Assert.AreEqual(Vector2.one, chip.anchorMax);
+            Assert.IsFalse(badge.UpgradeDot.raycastTarget);
+            Assert.IsFalse(badge.LevelLabel.raycastTarget);
             int capacity = gen.GetCapacity(WheatBasket);
             Assert.AreEqual($"{capacity}/{capacity}", badge.Label.text, "남은 생산량/최대 (12-05)");
             Assert.IsFalse(badge.Clock.gameObject.activeSelf);

@@ -522,6 +522,7 @@ namespace CatMergeTown.Save
                 state = default;
                 if (!_s.Data.hasEnergy) return false;
                 state.energy = _s.Data.energy.energy;
+                state.firstVillageRescueClaimed = _s.Data.energy.firstVillageRescueClaimed;
                 state.regenProgressSec = _s.Data.energy.regenProgressSec;
                 state.lastUpdateGameSeconds = _s.Data.energy.lastUpdateGameSeconds;
                 return true;
@@ -533,6 +534,7 @@ namespace CatMergeTown.Save
                 _s.Data.energy = new EnergySave
                 {
                     energy = state.energy,
+                    firstVillageRescueClaimed = state.firstVillageRescueClaimed,
                     regenProgressSec = state.regenProgressSec,
                     lastUpdateGameSeconds = state.lastUpdateGameSeconds,
                 };

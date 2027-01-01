@@ -672,6 +672,7 @@ namespace CatMergeTown.Playtest
                 if (step + 1 < RepairSteps.Count) return true;
                 _homeDone.Add(row.TaskId);
                 _result.HomeRepairs.Add(row.TaskId);
+                _owner.Energy.Grant(row.CompletionEnergy);
                 if (!string.IsNullOrEmpty(row.GenId)) _gen.Unlock(row.GenId);
                 if (!string.IsNullOrEmpty(row.Zone)) _board.UnlockZone(row.Zone); // 12-10 보드 구역
                 _orders.Progress.Refill();

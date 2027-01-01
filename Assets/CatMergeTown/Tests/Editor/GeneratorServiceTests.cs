@@ -69,6 +69,19 @@ namespace CatMergeTown.Tests
         private GeneratorService NewService() =>
             new GeneratorService(_db, _board, _energy, () => _time.Now, Village1, _store);
 
+        [Test]
+        public void V01Only_GeneratorPacing_DoesNotIncreaseLaterVillageCapacity()
+        {
+            _config.firstVillageGeneratorCapacityBonus = 10;
+            _config.firstVillageGeneratorCooldownSec = 60;
+            Assert.AreEqual(20, _gen.GetCapacity(WheatBasket));
+            Assert.AreEqual(60d, _gen.GetCooldownSec(WheatBasket));
+            var later = new GeneratorService(_db, _board, _energy, () => _time.Now, "V02", new MemoryGeneratorStateStore());
+            Assert.AreEqual(10, later.GetCapacity(WheatBasket));
+            Assert.AreEqual(150d, later.GetCooldownSec(WheatBasket));
+            later.Dispose();
+        }
+
         private Vector2Int CellOf(string genId) =>
             _board.Pieces().First(p => p.Value.IsGenerator && p.Value.GenId == genId).Key;
 

@@ -16,9 +16,12 @@ MonoBehaviour:
   boardHeight: 7
   energyMax: 35
   energyRegenSec: 180
-  energyStartFirst: 35
+  energyStartFirst: 100
   genCapacity: 10
   genCooldownSec: 150
+  firstVillageGeneratorCapacityBonus: 10
+  firstVillageGeneratorCooldownSec: 60
+  firstVillageRescueEnergy: 25
   villageInventoryBase: 4
   openOrdersMax: 10
   capBonusOutputPct: 50

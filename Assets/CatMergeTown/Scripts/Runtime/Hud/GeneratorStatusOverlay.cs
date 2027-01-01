@@ -22,6 +22,7 @@ namespace CatMergeTown.Hud
         public const string LockDimObjectName = "GeneratorLockDim";
         public const string LockIconObjectName = "GeneratorLockIcon";
         public const string LevelChipObjectName = "GeneratorLevelChip";
+        public const float LevelChipMinAnchor = 0.69f;
 
         /// <summary>4차: 생산기 오른쪽 위 레벨 칩을 눌렀다 (gen_id) → 업그레이드 팝업.</summary>
         public event System.Action<string> LevelChipClicked;
@@ -160,6 +161,9 @@ namespace CatMergeTown.Hud
         {
             if (badge.LevelChip == null) return;
             bool show = service != null && service.Has(badge.GenId) && service.IsUnlocked(badge.GenId);
+            bool tutorialActive = _tutorial != null && _tutorial.Flow != null && _tutorial.Flow.IsActive;
+            badge.LevelChip.interactable = !tutorialActive;
+            badge.LevelChip.targetGraphic.raycastTarget = !tutorialActive;
             badge.LevelChip.gameObject.SetActive(show);
             if (!show)
             {
@@ -174,7 +178,7 @@ namespace CatMergeTown.Hud
             if (level != badge.DisplayedLevel)
             {
                 badge.DisplayedLevel = level;
-                badge.LevelLabel.text = GeneratorLevels.IsMax(level) ? "MAX" : $"Lv.{level}";
+                badge.LevelLabel.text = GeneratorLevels.IsMax(level) ? "MAX" : level.ToString();
             }
             ((Image)badge.LevelChip.targetGraphic).color = GeneratorLevels.IsMax(level) ? MaxLevelChipColor :
                 ready ? new Color32(161,255,159,255) : Color.white;
@@ -249,9 +253,7 @@ namespace CatMergeTown.Hud
             // 4차: 레벨 칩 (오른쪽 위). 칩만 눌림을 받고 나머지 생산기 칸은 그대로 탭·드래그된다
             var blank = CatMergeTown.Board.BoardBadgeIcons.Blank();
             // 12-11 아트 A20: "Lv1" 맨 글자 칩 → 크림 원 배지 + 숫자 (없으면 예전 단색 칩)
-            var chip = blank != null
-                ? AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.51f, 0.51f), Vector2.one)
-                : AdUi.Rect(LevelChipObjectName, piece, new Vector2(0.51f, 0.61f), new Vector2(1f, 1f));
+            var chip = AdUi.Rect(LevelChipObjectName, piece, new Vector2(LevelChipMinAnchor, LevelChipMinAnchor), Vector2.one);
             chip.SetAsLastSibling();
             Image chipBg;
             if (blank != null) chipBg = CmtImage.CreateIconImage(chip, blank, Color.white); // Simple + Preserve
@@ -262,7 +264,8 @@ namespace CatMergeTown.Hud
             badge.LevelLabel = AdUi.Text(AdUi.Stretch("Label", chip), blank != null ? "1" : "Lv1", 19, new Color(0.3f, 0.17f, 0.08f));
             badge.LevelLabel.fontStyle = FontStyles.Bold;
             badge.LevelLabel.raycastTarget = false;
-            var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(-.31f,.49f), new Vector2(.21f,1.01f));
+            CmtText.Fit(badge.LevelLabel, TextSlots.GeneratorBadge);
+            var dot = AdUi.Rect("UpgradeDot", chip, new Vector2(-.26f,.51f), new Vector2(.26f,1.03f));
             badge.UpgradeDot = CmtImage.CreateIconImage(dot, CatMergeTown.Lobby.HomeRestoreHint.BadgeCircle(), new Color32(45,165,70,255)); // 12-11 아트 A11: 흰 테두리 빨간 원 (섬 홈 알림과 같은 그림)
             badge.UpgradeDot.raycastTarget = false;
             var up = AdUi.Text(AdUi.Stretch("Up",dot), "↑", 22, Color.white);

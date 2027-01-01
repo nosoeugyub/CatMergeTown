@@ -156,6 +156,49 @@ namespace CatMergeTown.Board
                     yield return new KeyValuePair<Vector2Int, BoardPiece>(new Vector2Int(i % Width, i / Width), _cells[i]);
         }
 
+        /// <summary>Find one real merge operation without changing the board. Prefer matching fragments and
+        /// identical items, then visible sealed keys, then cross-recipes. Never suggest a bubble or max-tier merge.</summary>
+        public bool TryFindMergePair(out Vector2Int from, out Vector2Int to,
+            Predicate<BoardPiece> allowed = null, bool includeSealed = true, bool includeCross = true)
+        {
+            from = to = default;
+            var pieces = new List<KeyValuePair<Vector2Int, BoardPiece>>();
+            foreach (var entry in Pieces())
+                if (!IsLocked(entry.Key) && (allowed == null || allowed(entry.Value))) pieces.Add(entry);
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < pieces.Count; i++)
+                    for (int j = i + 1; j < pieces.Count; j++)
+                    {
+                        var a = pieces[i]; var b = pieces[j];
+                        bool matched = pass == 0
+                            ? BoardPiece.AreMatchingFragments(a.Value, b.Value)
+                            : a.Value.IsItem && b.Value.IsItem && a.Value.Item.Equals(b.Value.Item) &&
+                              MergeRules != null && MergeRules.CanMerge(a.Value, b.Value, out _);
+                        if (!matched) continue;
+                        from = a.Key; to = b.Key; return true;
+                    }
+            if (MergeRules == null) return false;
+            if (includeSealed)
+                foreach (var a in pieces)
+                {
+                    if (!a.Value.IsItem || a.Value.IsBubble) continue;
+                    foreach (var cell in LockedCells())
+                        if (TryGetKey(cell, out var key) && a.Value.Item.Equals(key) &&
+                            MergeRules.CanMerge(a.Value, BoardPiece.CreateItem(key), out _))
+                        {
+                            from = a.Key; to = cell; return true;
+                        }
+                }
+            if (includeCross)
+                for (int i = 0; i < pieces.Count; i++)
+                    for (int j = i + 1; j < pieces.Count; j++)
+                        if (MergeRules.CanMerge(pieces[i].Value, pieces[j].Value, out _))
+                        {
+                            from = pieces[i].Key; to = pieces[j].Key; return true;
+                        }
+            return false;
+        }
+
         public IEnumerable<Vector2Int> AllCells()
         {
             for (int y = 0; y < Height; y++)

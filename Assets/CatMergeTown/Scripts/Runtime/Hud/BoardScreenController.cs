@@ -304,6 +304,15 @@ namespace CatMergeTown.Hud
                 _generators.Service.Random = new SeededRandom(unchecked(randomSeed + 1));
 
             Orders = new OrderService(db, board.VillageId, model, energy, Gold);
+            var tutorialGuide = FindObjectOfType<TutorialGuideView>(true);
+            board.SuppressMergeAssist = () =>
+            {
+                if (dialogue != null && dialogue.IsShowing) return true;
+                var flow = tutorialGuide != null ? tutorialGuide.Flow : null;
+                return flow != null && flow.IsActive && (flow.Step != TutorialStep.Merge &&
+                    !(flow.Step == TutorialStep.TapGenerator && flow.NeedsAssembly));
+            };
+            board.MergeAssistAllowed = piece => piece != null && (piece.IsFragment || !IsReadyOrderItem(piece));
             Restore = new RestoreService(db, Orders);
             // 12-04 T-107: 주민 주문은 그 주민의 집을 섬 홈에서 고친 뒤부터 나온다 (집이 없는 주민은 처음부터).
             string homeVillage = board.VillageId;
@@ -375,18 +384,22 @@ namespace CatMergeTown.Hud
         /// 섬 홈에서 과제를 고쳤다 (로비가 부른다, 12-04). 지금 보드 마을이면:
         /// 집 건물 → 생산기를 보드에 놓고 새 주민 주문으로 빈자리를 채운다. 해금 건물은 <see cref="CompleteVillageFromHome"/>.
         /// </summary>
-        public void OnHomeTaskRestored(string villageId, string taskId)
+        public int OnHomeTaskRestored(string villageId, string taskId)
         {
             var db = board != null ? board.Database : null;
-            if (db?.Homes == null || Orders == null || villageId != Orders.VillageId) return;
-            var row = db.Homes.Get(villageId, taskId);
-            if (row == null) return;
+            var row = db?.Homes?.Get(villageId, taskId);
+            if (row == null) return 0;
+            // LobbyQuestLayer.Pay invokes this only when MarkStep completes a new task.
+            int granted = Energy != null ? row.CompletionEnergy : 0;
+            Energy?.Grant(granted);
+            if (Orders == null || villageId != Orders.VillageId) return granted;
             if (row.Role == HomeTaskRole.Chest) // 4차: 스페셜 건물 수리 → 나무 상자
                 CatMergeTown.Economy.TreasureChests.Grant(CatMergeTown.Economy.ChestGrade.Wood, CatMergeTown.Economy.TreasureChests.SourceChestHome);
             var gs = _generators != null ? _generators.Service : null;
             if (!string.IsNullOrEmpty(row.GenId) && gs != null && gs.VillageId == villageId) gs.Unlock(row.GenId);
             if (!string.IsNullOrEmpty(row.Zone) && board.Model != null) board.UnlockZoneDeferred(row.Zone); // 12-10: 고치면 보드가 넓어진다 (보드로 돌아올 때 걷히는 연출)
             if (Orders.Progress.Refill() > 0) SaveOrders();
+            return granted;
         }
 
         /// <summary>
@@ -428,6 +441,16 @@ namespace CatMergeTown.Hud
             if (OrderStore == null || Orders == null) return;
             OrderStore.Save(Orders.VillageId, Orders.Progress.CompletedOrderNos, Orders.Progress.OpenOrderNos);
             if (OrderStore is IRandomOrderStore randomStore) randomStore.SaveRandom(Orders.VillageId, Orders.Progress.ExportRandom());
+        }
+
+        private bool IsReadyOrderItem(BoardPiece piece)
+        {
+            if (Orders == null || !piece.IsItem) return false;
+            foreach (var order in Orders.OpenOrders)
+                if (Orders.CanDeliver(order.OrderNo))
+                    foreach (var req in order.Req)
+                        if (piece.Item.Equals(req.Item)) return true;
+            return false;
         }
 
         private void OnOrderCompleted(OrderCompletedEvent e)

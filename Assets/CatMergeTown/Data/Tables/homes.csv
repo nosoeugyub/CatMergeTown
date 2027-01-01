@@ -1,14 +1,14 @@
 village_id,task_id,name,cost,requires,role,resident,gen_id,zone,note
-V01,roof,빵집,80,,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
-V01,crates,빵 상자,100,roof,,N12,,,
-V01,plaza,광장,130,roof,,,,,
-V01,carp,목공소,200,crates,,N03,tool_box,,목공소 = 목수 N03 이사 + 공구 상자
-V01,garden,꽃밭,130,plaza,,N11,,,
-V01,hall,마을 회관,390,garden;carp,chest,N04,,,마을 회관 = 스페셜 건물(나무 상자) (후반·선행 2개·일반 건물의 약 2배) + 촌장 N04 이사
-V01,boat,돛단배,170,carp,,N13,,,
-V01,moka,모카네,170,garden,,,,,
-V01,pier,부두,170,boat,,N10,,Z1,
-V01,capt,선장집,520,pier;hall;moka,unlock,,,,선장집 = 가장 비싼 건물 → 마을 2 해금
+V01,roof,빵집,10,,,,,,빵집 지붕 (N01 빵집 = 처음부터 문을 연 집)
+V01,crates,빵 상자,20,roof,,N12,,,
+V01,plaza,광장,30,roof,,,,,
+V01,carp,목공소,45,crates,,N03,tool_box,,목공소 = 목수 N03 이사 + 공구 상자
+V01,garden,꽃밭,35,plaza,,N11,,,
+V01,hall,마을 회관,70,garden;carp,chest,N04,,,마을 회관 = 스페셜 건물(나무 상자) (후반·선행 2개·일반 건물의 약 2배) + 촌장 N04 이사
+V01,boat,돛단배,40,carp,,N13,,,
+V01,moka,모카네,40,garden,,,,,
+V01,pier,부두,45,boat,,N10,,Z1,
+V01,capt,선장집,85,pier;hall;moka,unlock,,,,선장집 = 가장 비싼 건물 → 마을 2 해금
 V02,apple,사과 할멈 집,500,,,,fruit_basket,,사과 할멈 집 = 과일 바구니 (12-06: 마을 2 생산기는 마을 2 건물을 고쳐야 보드에 생긴다)
 V02,well,광장 우물,270,apple,,N14,,,
 V02,cart,주스 수레,210,apple,,N15,,,

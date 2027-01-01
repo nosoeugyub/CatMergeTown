@@ -244,9 +244,12 @@ namespace CatMergeTown.Tests
         [Test]
         public void Village1_PlayToEnd_EnergyZeroAndCooldownWaitSeconds()
         {
+            // Stress telemetry with a constrained test-only economy, independent of generous live V01 pacing.
+            foreach (var order in _db.GetOrders("V01")) order.Energy = 0;
+            _db.GetGenerator("wheat_basket").Capacity = 4;
             var sim = Start("V01");
-            // 12-06: 이야기 주문이 4개로 줄어 에너지를 다 쓰기 전에 끝날 수 있다 → 에너지를 조금만 남기고 시작해 대기를 만든다
-            Assert.IsTrue(sim.Energy.TrySpend(sim.Energy.Current - 3));
+            Assert.IsTrue(sim.Energy.TrySpend(sim.Energy.Current));
+            sim.Advance(sim.Energy.SecondsUntilNextRegen);
             sim.PlayToEnd();
             var run = sim.Log.Current;
 
@@ -255,7 +258,7 @@ namespace CatMergeTown.Tests
             Assert.Greater(run.energyZeroCount, 0);
             Assert.IsFalse(run.IsEnergyZeroOpen, "완료 시 열린 구간을 닫는다");
 
-            Assert.Greater(sim.Cooldowns.Count, 0, "생산량 10을 다 쓰면 쿨타임");
+            Assert.Greater(sim.Cooldowns.Count, 0, "constrained test generator enters cooldown");
             foreach (var genId in sim.Cooldowns.Select(c => c.gen).Distinct())
             {
                 var log = run.GetCooldown(genId);

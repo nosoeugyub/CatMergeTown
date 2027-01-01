@@ -146,27 +146,29 @@ namespace CatMergeTown.Lobby
         /// <summary>한 단계 복구 (골드 차감). 성공하면 true.</summary>
         public bool TryRestore(string vid, LobbyLayout.HomeTask task)
         {
-            if (!Pay(vid, task, out bool complete)) return false;
+            if (!Pay(vid, task, out bool complete, out int energy)) return false;
             Haptics.Heavy();
             _builtFor = null;
             Rebuild();
             _lobby.RefreshVillageArts(); // 섬 위 마을 그림을 다음 복구 단계로
             _lobby.PlayRestoreCelebration(vid, task.taskId); // 12-11 마을 활기: 반짝 + 주민 폴짝
+            QuestStoryView.ShowEnergyReward(_lobby, vid, task, energy);
             if (complete) AfterRestore(vid, task);
             return true;
         }
 
         /// <summary>골드를 쓰고 한 단계를 기록한다 (화면은 바꾸지 않는다). complete = 이번에 다 고쳤다.</summary>
-        private bool Pay(string vid, LobbyLayout.HomeTask task, out bool complete)
+        private bool Pay(string vid, LobbyLayout.HomeTask task, out bool complete, out int energy)
         {
             complete = false;
+            energy = 0;
             if (_lobby != null && _lobby.IsInputLocked) return false; // T-097 섬 홈 튜토리얼 안내 중·복구 연출 중
             var done = Done(vid);
             if (task == null || _gold == null || done.Contains(task.taskId) || !_gold.TrySpend(StepCost(vid, task))) return false;
             complete = HomeProgress.MarkStep(vid, task.taskId);
             if (!complete) return true; // 주민·생산기·상자는 다 고친 뒤에
             // 집 건물: 보드에 주민 주문·생산기 (보드는 로비 뒤에 열려 있다)
-            if (_lobby != null && _lobby.Screen != null) _lobby.Screen.OnHomeTaskRestored(vid, task.taskId);
+            if (_lobby != null && _lobby.Screen != null) energy = _lobby.Screen.OnHomeTaskRestored(vid, task.taskId);
             return true;
         }
 
@@ -186,14 +188,14 @@ namespace CatMergeTown.Lobby
             if (step >= RepairSteps.Count) return;
             _story.Open(task, step, _gold != null ? _gold.Amount : 0, Ui("ui_panel"), Ui("ui_btn_primary"), portrait, npcName, () =>
             {
-                if (!Pay(vid, task, out bool complete)) return;
+                if (!Pay(vid, task, out bool complete, out int energy)) return;
                 HideBubbles();
                 _story.PlayRestore(vid, task, step, Ui("ui_panel"), portrait, npcName, _lobby.RefreshVillageArts, () =>
                 {
                     _builtFor = null;
                     Rebuild();
                     if (complete) AfterRestore(vid, task);
-                });
+                }, energy);
                 ApplyInputLock();
             });
         }

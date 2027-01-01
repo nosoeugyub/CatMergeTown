@@ -97,7 +97,7 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(new ItemRef("B", 2), o4.Req[0].Item);
             Assert.AreEqual(2, o4.Req[0].Count);
             Assert.AreEqual(20, o4.Gold);
-            Assert.AreEqual(3, o4.Energy);
+            Assert.AreEqual(8, o4.Energy);
             Assert.IsTrue(db.GetOrders("V01").All(o => string.IsNullOrEmpty(o.UnlockGen)), "12-04: 생산기는 섬 홈 집 건물이 준다 (homes.csv)");
 
             var v1 = db.GetVillage("V01");
@@ -115,7 +115,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReadTable("orders.csv");
             orders = ReplaceOnLine(orders, 2, "A:2x1", "Z:9x1");         // V01-1 req → 없는 아이템
-            orders = ReplaceOnLine(orders, 4, "A:4x1,15,3,", "A:4x1,15,3,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
+            orders = ReplaceOnLine(orders, 4, "A:4x1,15,8,", "A:4x1,15,8,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
 
             var db = LoadTestSet(orders: orders);
             var issues = DataValidator.Validate(db);
@@ -145,7 +145,7 @@ namespace CatMergeTown.Tests
         [Test]
         public void Loader_FormatErrors_ReportedWithLineNumbers()
         {
-            string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,2,", ",many,2,");
+            string orders = ReplaceOnLine(ReadTable("orders.csv"), 3, ",15,6,", ",many,6,");
             var db = LoadTestSet(orders: orders);
             Assert.AreEqual(40, db.Orders.Count, "형식 오류가 있어도 행은 모두 읽는다");
             AssertIssue(DataValidator.Validate(db), GameDatabase.OrdersTable, 3, "gold", "many");
