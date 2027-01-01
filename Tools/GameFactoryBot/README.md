@@ -26,6 +26,15 @@ Tools/GameFactoryBot/
 
 ---
 
+## Discord 없이 쓰기
+
+Discord 봇과 OpenAI·Claude API 키가 없어도 빌드·업로드·점검은 콘솔에서 돕니다. 필요한 것은 Jenkins 토큰과 Google 로그인뿐입니다.
+
+- `python -m factory_bot ship --game <게임>` — Jenkins 빌드 → Drive `<게임>/빌드/AOS` 업로드 → 자동 점검
+- `python -m factory_bot inspect [브랜치] --game <게임>` — 자동 점검만
+
+로그인 정보(`.env`, Google 파일)는 작업 폴더 밖 `D:/GameFactory` 에 둡니다. 다른 곳이면 환경변수 `FACTORY_HOME` 으로 정합니다.
+
 ## 새 게임 추가하기
 
 공장은 하나이고, 게임은 `config/games.yaml` 에 블록을 추가해 등록합니다. 코드는 고치지 않습니다.

@@ -215,6 +215,11 @@ def main(argv: list[str]) -> int:
             return cmd_post_templates(settings)
         if cmd == "drive-login":
             return cmd_drive_login(settings)
+        if cmd in ("ship", "inspect"):
+            # python -m factory_bot ship|inspect [브랜치] [dev|release] [apk|aab] --game <게임>  — Discord 없이 여기서 바로 실행
+            from . import console
+
+            return asyncio.run(console.run(settings, cmd, game, *argv[1:4]))
         if cmd == "jenkins-setup":
             # python -m factory_bot jenkins-setup  — Jenkins 작업(CatMergeTown-AOS) 생성/갱신
             from . import build, games

@@ -141,6 +141,8 @@ class Settings:
 
 def load_settings() -> Settings:
     load_dotenv(BOT_ROOT / ".env")
+    # 로그인 정보는 작업 폴더 밖에 둔다 (폴더를 정리해도 지워지지 않게). 위 .env 가 있으면 그 값이 우선
+    load_dotenv(Path(_env("FACTORY_HOME", "D:/GameFactory")) / ".env")
 
     ai_path = CONFIG_DIR / "ai.yaml"
     if not ai_path.exists():
