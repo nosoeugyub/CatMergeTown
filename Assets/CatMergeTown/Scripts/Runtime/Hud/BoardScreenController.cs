@@ -304,6 +304,15 @@ namespace CatMergeTown.Hud
                 _generators.Service.Random = new SeededRandom(unchecked(randomSeed + 1));
 
             Orders = new OrderService(db, board.VillageId, model, energy, Gold);
+            var tutorialGuide = FindObjectOfType<TutorialGuideView>(true);
+            board.SuppressMergeAssist = () =>
+            {
+                if (dialogue != null && dialogue.IsShowing) return true;
+                var flow = tutorialGuide != null ? tutorialGuide.Flow : null;
+                return flow != null && flow.IsActive && (flow.Step != TutorialStep.Merge &&
+                    !(flow.Step == TutorialStep.TapGenerator && flow.NeedsAssembly));
+            };
+            board.MergeAssistAllowed = piece => piece != null && (piece.IsFragment || !IsReadyOrderItem(piece));
             Restore = new RestoreService(db, Orders);
             // 12-04 T-107: 주민 주문은 그 주민의 집을 섬 홈에서 고친 뒤부터 나온다 (집이 없는 주민은 처음부터).
             string homeVillage = board.VillageId;
@@ -428,6 +437,16 @@ namespace CatMergeTown.Hud
             if (OrderStore == null || Orders == null) return;
             OrderStore.Save(Orders.VillageId, Orders.Progress.CompletedOrderNos, Orders.Progress.OpenOrderNos);
             if (OrderStore is IRandomOrderStore randomStore) randomStore.SaveRandom(Orders.VillageId, Orders.Progress.ExportRandom());
+        }
+
+        private bool IsReadyOrderItem(BoardPiece piece)
+        {
+            if (Orders == null || !piece.IsItem) return false;
+            foreach (var order in Orders.OpenOrders)
+                if (Orders.CanDeliver(order.OrderNo))
+                    foreach (var req in order.Req)
+                        if (piece.Item.Equals(req.Item)) return true;
+            return false;
         }
 
         private void OnOrderCompleted(OrderCompletedEvent e)

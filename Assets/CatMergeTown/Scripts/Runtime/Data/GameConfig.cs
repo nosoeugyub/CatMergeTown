@@ -26,7 +26,7 @@ namespace CatMergeTown.Data
         [Min(1)] public int energyRegenSec = 120;
 
         [Tooltip("energy_start_first — 첫 마을 시작 에너지")]
-        [Range(10, 40)] public int energyStartFirst = 20;
+        [Range(10, 150)] public int energyStartFirst = 20;
 
         [Header("M3 생산기 (generators.csv 칸이 비었을 때 쓰는 기본값)")]
         [Tooltip("gen_capacity — 생산기 생산량(충전량)")]
@@ -34,6 +34,11 @@ namespace CatMergeTown.Data
 
         [Tooltip("gen_cooldown_sec — 생산기 쿨타임(초)")]
         [Range(60, 600)] public int genCooldownSec = 180;
+
+        [Header("V01 first-session pacing")]
+        [Min(0)] public int firstVillageGeneratorCapacityBonus;
+        [Min(0)] public int firstVillageGeneratorCooldownSec;
+        [Min(0)] public int firstVillageRescueEnergy;
 
         [Header("M9 인벤토리 / M5 주문")]
         [Tooltip("village_inventory_base — 마을 인벤토리 기본 칸")]

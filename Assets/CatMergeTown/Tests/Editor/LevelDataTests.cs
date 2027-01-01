@@ -165,7 +165,7 @@ namespace CatMergeTown.Tests
             var db = Load();
             // 12-06: 이야기 주문 4개. 그 뒤는 랜덤 주문 (골드·에너지는 GameConfig randomOrder* 공식)
             var expectedGold = new Dictionary<string, int[]> { { "V01", new[] { 10, 15, 15, 20 } }, { "V02", new[] { 10, 15, 15, 30 } } };
-            var expectedEnergy = new Dictionary<string, int[]> { { "V01", new[] { 2, 2, 3, 3 } }, { "V02", new[] { 2, 2, 3, 5 } } };
+            var expectedEnergy = new Dictionary<string, int[]> { { "V01", new[] { 6, 6, 8, 8 } }, { "V02", new[] { 2, 2, 3, 5 } } };
 
             foreach (var v in Villages)
             {
@@ -227,7 +227,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(7, c.boardHeight, "보드 기본 7×7 (성엽님 결정 11-29)");
             Assert.AreEqual(35, c.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30 → 12-11 D1 (10마을 6~7일) 35");
             Assert.AreEqual(180, c.energyRegenSec, "12-05 1분 30초 → 12-11 D1: 3분 (에너지가 접속을 끝낸다, 가십하버식)");
-            Assert.AreEqual(35, c.energyStartFirst, "12-11: 첫 접속에 마을 1 을 끝낸다");
+            Assert.AreEqual(100, c.energyStartFirst, "V01 welcome stockpile");
+            Assert.AreEqual(10, c.firstVillageGeneratorCapacityBonus);
+            Assert.AreEqual(60, c.firstVillageGeneratorCooldownSec);
+            Assert.AreEqual(25, c.firstVillageRescueEnergy);
             Assert.AreEqual(10, c.genCapacity);
             Assert.AreEqual(150, c.genCooldownSec, "12-06 5단계 실력별 봇");
             Assert.AreEqual(4, c.villageInventoryBase);
@@ -285,7 +288,7 @@ namespace CatMergeTown.Tests
         public void Validator_UnlockGenAlreadyOnBoard_Reported()
         {
             // 12-06: 시작 보드(start_board.csv)에 이미 있는 생산기를 주문이 또 해금하면 오류
-            var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,3,", "A:4x1,15,3,wheat_basket"); // 옛 방식 unlock_gen
+            var orders = ReplaceOnLine(ReadTable("orders.csv"), 4, "A:4x1,15,8,", "A:4x1,15,8,wheat_basket"); // 옛 방식 unlock_gen
             var issues = DataValidator.Validate(Load(orders: orders));
             Assert.IsTrue(issues.Any(i => i.Table == GameDatabase.OrdersTable && i.Line == 4 && i.Column == "unlock_gen"),
                 string.Join("\n", issues));

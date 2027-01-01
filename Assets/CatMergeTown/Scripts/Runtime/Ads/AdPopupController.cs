@@ -231,10 +231,17 @@ namespace CatMergeTown.Ads
         public Button FakeAdCloseButton => _fakeAdClose;
         public AdType ConfirmType => _confirmType;
 
+        public void OpenEnergyRefill()
+        {
+            if (generatorController != null && generatorController.TryClaimFirstVillageRescue()) return;
+            OpenEnergyShortage();
+        }
+
         public void OpenEnergyShortage()
         {
             BuildUi();
             HideAll();
+            _shortageTitle.text = Energy != null && Energy.Current > 0 ? "에너지 충전" : "에너지가 없어요";
             PopupSkin.RibbonTitle((RectTransform)_shortage.transform, _shortageTitle);
             _shortage.SetActive(true);
             ShowDim(true);
@@ -263,7 +270,11 @@ namespace CatMergeTown.Ads
 
         // ───────── 버튼 ─────────
 
-        private void OnShortageWait() => CloseAll(); // 기다리기: 팝업만 닫는다 (자연 회복)
+        private void OnShortageWait()
+        {
+            CloseAll();
+            if (Energy != null && Energy.Current == 0) generatorController?.ShowEnergyAlternatives();
+        }
 
         /// <summary>[골드로 충전]: GoldRefillPrice 골드로 goldRefillEnergy 에너지. 골드가 모자라면 아무 일도 없다.</summary>
         public bool BuyEnergyWithGold()
@@ -480,7 +491,7 @@ namespace CatMergeTown.Ads
             _shortageRemaining = AdUi.Text(AdUi.Rect("Remaining", _shortage.transform, new Vector2(0.05f, 0.36f), new Vector2(0.95f, 0.5f)),
                 "", 32, new Color(0.3f, 0.3f, 0.3f));
             _shortageWait = AdUi.Button("WaitButton", _shortage.transform, new Vector2(0.06f, 0.08f), new Vector2(0.47f, 0.3f),
-                secondaryButtonSprite, SecondaryFallback, "기다리기", 36, OnShortageWait, out _);
+                secondaryButtonSprite, SecondaryFallback, "계속하기", 36, OnShortageWait, out _);
             _shortageAd = AdUi.Button("AdButton", _shortage.transform, new Vector2(0.53f, 0.08f), new Vector2(0.94f, 0.3f),
                 primaryButtonSprite, PrimaryFallback, "광고 보기", 36, OnShortageAd, out _);
             // [골드로 충전]: 남은 광고 줄 자리에 가로로 (광고를 다 써도 골드로 이어 간다)

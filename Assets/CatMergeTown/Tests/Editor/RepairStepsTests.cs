@@ -92,11 +92,12 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void ShippedFirstStep_Is20Gold_AndBakeryLookChangesEachStep()
+        public void ShippedFirstStep_Is3Gold_AndBakeryLookChangesEachStep()
         {
             var layout = AssetDatabase.LoadAssetAtPath<LobbyLayout>("Assets/CatMergeTown/Data/LobbyLayout.asset");
             var roof = layout.GetHome("V01").tasks.First(t => t.taskId == "roof");
-            Assert.AreEqual(20, LobbyQuestLayer.StepCost("V01", roof), "첫 복구 안내가 말하는 20 골드");
+            Assert.AreEqual(10, roof.cost, "First order funds the whole bakery");
+            Assert.AreEqual(3, LobbyQuestLayer.StepCost("V01", roof), "First clean-up now costs 3 gold");
             for (int s = 0; s < RepairSteps.Count; s++)
             {
                 Assert.AreEqual(RepairSteps.Cost(roof.cost, s), LobbyQuestLayer.StepCost("V01", roof));

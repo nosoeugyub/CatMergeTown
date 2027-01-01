@@ -99,12 +99,23 @@ namespace CatMergeTown.Audio
         /// <summary>서버 기록 단추를 보일까: 서버 저장을 켠 빌드에서만.</summary>
         public bool ShowsCloud => !ShowsLogin && CatMergeTown.Cloud.CloudBackends.Available;
 
-        private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton, _withdrawButton, _languageButton;
+        private Button _cloudButton, _privacyButton, _supportButton, _adPrivacyButton, _withdrawButton, _languageButton, _discordButton;
         private TMP_Text _languageLabel;
 
         private RectTransform _languagePicker;
         public bool ShowsLanguage => !ShowsLogin && Loc.GlobalEnabled;
         public Button LanguageButton => _languageButton;
+        public Button DiscordButton => _discordButton;
+
+        /// <summary>Explicit platform navigation; replace in UI tests to avoid opening a real browser.</summary>
+        public Action<string> DiscordUrlOpener { get; set; } = Application.OpenURL;
+
+        private void OpenDiscord()
+        {
+            var config = CatMergeTown.Services.ServicesConfig.Current;
+            // Revalidate at click time. Only a direct user click launches the official invitation.
+            if (config.HasDiscordInvite) DiscordUrlOpener?.Invoke(config.discordInviteUrl);
+        }
 
         private void OnLanguageButton()
         {
@@ -320,6 +331,8 @@ namespace CatMergeTown.Audio
                 new Color(0.85f, 0.9f, 1f), "", 32, OnLanguageButton, out _languageLabel);
             _supportButton = AdUi.Button("SupportButton", box, Vector2.zero, Vector2.one, buttonSprite,
                 new Color(0.85f, 0.9f, 1f), "문의하기", 32, () => OpenContact(true), out _);
+            _discordButton = AdUi.Button("DiscordButton", box, Vector2.zero, Vector2.one, buttonSprite,
+                new Color(.79f, .83f, 1f), "Discord 커뮤니티", 32, OpenDiscord, out _);
             var version = AdUi.Text(AdUi.Rect("AppVersion", box, new Vector2(.1f, .013f), new Vector2(.9f, .096f)),
                 "v" + Application.version, 22, new Color32(109, 71, 46, 255));
             version.raycastTarget = false;
@@ -369,17 +382,27 @@ namespace CatMergeTown.Audio
         private void ApplyLoginLayout()
         {
             bool login = ShowsLogin;
+            var config = CatMergeTown.Services.ServicesConfig.Current;
+            bool discord = config.HasDiscordInvite;
+            _discordButton.gameObject.SetActive(discord);
             _authStatusLabel.gameObject.SetActive(login);
             _authNoticeLabel.gameObject.SetActive(login);
             _authUserIdLabel.gameObject.SetActive(login);
             _authRow.gameObject.SetActive(login);
-            Place(_box, 0.10f, login ? 0.28f : 0.37f, 0.90f, login ? 0.72f : 0.63f);
+            Place(_box, 0.10f, login ? (discord ? .23f : .28f) : .37f, .90f,
+                login ? (discord ? .77f : .72f) : .63f);
+            // The optional login layout has its own row below the ID. Keep the close/version
+            // rows disjoint, and restore the original ID bounds if Discord is disabled.
+            Place((RectTransform)_authUserIdLabel.transform, .05f,
+                login && discord ? .30f : .22f, .95f, login && discord ? .35f : .33f);
+            if (login && discord)
+                Place((RectTransform)_discordButton.transform, .15f, .215f, .85f, .29f);
             Place(_title, 0.05f, login ? 0.86f : 0.76f, 0.95f, login ? 0.97f : 0.94f);
             Place((RectTransform)SoundButton.transform, 0.15f, login ? 0.71f : 0.45f, 0.85f, login ? 0.83f : 0.66f);
-            Place((RectTransform)CloseButton.transform, 0.30f, login ? 0.105f : 0.12f, 0.70f, login ? 0.22f : 0.33f);
+            Place((RectTransform)CloseButton.transform, .30f, login ? .105f : .12f, .70f,
+                login ? (discord ? .20f : .22f) : .33f);
 
             bool cloud = ShowsCloud;
-            var config = CatMergeTown.Services.ServicesConfig.Current;
             bool privacy = !login && config.HasPrivacyPage;
             bool support = !login && config.HasSupportEmail;
             bool adPrivacy = !login && AdPrivacy.Required;
@@ -391,8 +414,9 @@ namespace CatMergeTown.Audio
             _withdrawButton.gameObject.SetActive(withdraw);
             bool language = ShowsLanguage;
             _languageButton.gameObject.SetActive(language);
-            if (!cloud && !privacy && !support && !adPrivacy && !withdraw && !language) return;
-            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0) + (adPrivacy ? 1 : 0) + (withdraw ? 1 : 0) + (language ? 1 : 0);
+            if (login || (!cloud && !privacy && !support && !adPrivacy && !withdraw && !language && !discord)) return;
+            int count = (cloud ? 1 : 0) + (privacy ? 1 : 0) + (support ? 1 : 0) + (adPrivacy ? 1 : 0)
+                + (withdraw ? 1 : 0) + (language ? 1 : 0) + (discord ? 1 : 0);
             float halfHeight = 0.14f + 0.035f * count;
             Place(_box, .10f, .5f - halfHeight, .90f, .5f + halfHeight);
             Place(_title, .05f, .82f, .95f, .95f);
@@ -410,6 +434,7 @@ namespace CatMergeTown.Audio
             if (adPrivacy) AddRow(_adPrivacyButton, .15f);
             if (withdraw) AddRow(_withdrawButton, .15f);
             if (support) AddRow(_supportButton, .15f);
+            if (discord) AddRow(_discordButton, .15f);
             AddRow(CloseButton, .30f);
         }
 

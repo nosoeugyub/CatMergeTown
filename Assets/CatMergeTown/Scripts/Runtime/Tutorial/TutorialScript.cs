@@ -45,7 +45,7 @@ namespace CatMergeTown.Tutorial
         [TextArea(1, 3)] public string deliverText = "손님 아래 ✓ 버튼을 눌러 전해 줘요.";
 
         [Tooltip("4단계 뒤 복구 연출 — 임시 문구. {0} = 복구율(%)")]
-        [TextArea(1, 3)] public string restoreText = "골드 +{0}! 골드를 모아 [홈]에서 마을을 고쳐요.";
+        [TextArea(1, 3)] public string restoreText = "골드 +{0}! [홈]에서 빵집을 고쳐요.";
 
         [Serializable]
         public sealed class IslandLine
@@ -64,7 +64,7 @@ namespace CatMergeTown.Tutorial
         public string islandMergeSpeaker = "나비";
 
         [Tooltip("[머지] 안내 대사 1줄 (화면이 어두워지고 손가락이 [머지] 를 가리킬 때)")]
-        [TextArea(1, 2)] public string islandMergeText = "오른쪽 아래 [보드]를 눌러 복구할 재료를 만들러 가자!";
+        [TextArea(1, 2)] public string islandMergeText = "[보드]에서 주문을 완성하고 골드로 집을 고쳐요!";
 
         public static List<IslandLine> DefaultIslandLines() => new List<IslandLine>
         {

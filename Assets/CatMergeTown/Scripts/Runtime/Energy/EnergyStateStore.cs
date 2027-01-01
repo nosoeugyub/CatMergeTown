@@ -12,6 +12,7 @@ namespace CatMergeTown.Energy
     public struct EnergyState
     {
         public int energy;
+        public bool firstVillageRescueClaimed;
         public double regenProgressSec;
         public double lastUpdateGameSeconds;
     }
@@ -27,6 +28,7 @@ namespace CatMergeTown.Energy
     public sealed class PlayerPrefsEnergyStateStore : IEnergyStateStore
     {
         private const string KeyEnergy = "CatMergeTown.Energy.Value";
+        private const string KeyFirstVillageRescue = "CatMergeTown.Energy.FirstVillageRescue.v1";
         private const string KeyProgress = "CatMergeTown.Energy.RegenProgress";
         private const string KeyLastUpdate = "CatMergeTown.Energy.LastUpdate";
 
@@ -38,6 +40,7 @@ namespace CatMergeTown.Energy
 
             var inv = CultureInfo.InvariantCulture;
             state.energy = PlayerPrefs.GetInt(KeyEnergy);
+            state.firstVillageRescueClaimed = PlayerPrefs.GetInt(KeyFirstVillageRescue, 0) != 0;
             if (!double.TryParse(PlayerPrefs.GetString(KeyProgress), NumberStyles.Float, inv, out state.regenProgressSec)) return false;
             if (!double.TryParse(PlayerPrefs.GetString(KeyLastUpdate), NumberStyles.Float, inv, out state.lastUpdateGameSeconds)) return false;
             return true;
@@ -47,6 +50,7 @@ namespace CatMergeTown.Energy
         {
             var inv = CultureInfo.InvariantCulture;
             PlayerPrefs.SetInt(KeyEnergy, state.energy);
+            PlayerPrefs.SetInt(KeyFirstVillageRescue, state.firstVillageRescueClaimed ? 1 : 0);
             PlayerPrefs.SetString(KeyProgress, state.regenProgressSec.ToString("R", inv));
             PlayerPrefs.SetString(KeyLastUpdate, state.lastUpdateGameSeconds.ToString("R", inv));
             PlayerPrefs.Save();
@@ -55,6 +59,7 @@ namespace CatMergeTown.Energy
         public void Clear()
         {
             PlayerPrefs.DeleteKey(KeyEnergy);
+            PlayerPrefs.DeleteKey(KeyFirstVillageRescue);
             PlayerPrefs.DeleteKey(KeyProgress);
             PlayerPrefs.DeleteKey(KeyLastUpdate);
             PlayerPrefs.Save();

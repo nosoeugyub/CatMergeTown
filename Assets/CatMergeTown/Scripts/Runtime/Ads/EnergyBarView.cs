@@ -62,15 +62,15 @@ namespace CatMergeTown.Ads
                 _value.text = Hud.HudFormat.EnergyCount(energy); // 12-11 "현재/상한" (상한을 넘으면 초록, 회복 멈춤)
                 _timer.text = Hud.HudFormat.EnergyTimer(energy); // 상한 이상이면 표시하지 않음 (M4 일시정지)
             }
-            bool can = popups != null && energy != null && popups.CanWatch(AdType.EnergyRefill);
+            bool can = popups != null && energy != null; // Refill choices exist even if ads are unavailable.
             if (_plusBadge) { _adButton.interactable = can; _adButton.targetGraphic.color = can ? Color.white : new Color(0.62f, 0.62f, 0.62f); }
             else AdUi.SetEnabled(_adButton, can, adButtonSprite, disabledButtonSprite, AdFallback);
         }
 
         private void OnAdButton()
         {
-            if (popups == null || !popups.CanWatch(AdType.EnergyRefill)) return;
-            popups.OpenAdConfirm(AdType.EnergyRefill);
+            if (popups == null || popups.Energy == null) return;
+            popups.OpenEnergyRefill();
         }
 
         public void BuildUi()

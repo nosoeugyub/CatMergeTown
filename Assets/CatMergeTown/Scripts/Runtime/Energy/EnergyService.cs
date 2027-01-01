@@ -51,6 +51,20 @@ namespace CatMergeTown.Energy
             return new EnergyService(config, () => GameTime.Now, new PlayerPrefsEnergyStateStore());
         }
 
+        // One-time V01 starter gift; no ad, purchase or cooldown dependency.
+        public int FirstVillageRescueEnergy => Math.Max(0, _config.firstVillageRescueEnergy);
+        public bool TryGrantFirstVillageRescue(string villageId)
+        {
+            if (villageId != "V01" || FirstVillageRescueEnergy <= 0) return false;
+            Refresh();
+            if (_state.energy != 0 || _state.firstVillageRescueClaimed) return false;
+            _state.firstVillageRescueClaimed = true;
+            _state.energy = FirstVillageRescueEnergy;
+            Persist(); // Claim + balance in the same persisted state, before exposing the reward.
+            Changed?.Invoke(_state.energy);
+            return true;
+        }
+
         public int Max => _config.energyMax;
         public double RegenIntervalSec => _config.energyRegenSec;
 

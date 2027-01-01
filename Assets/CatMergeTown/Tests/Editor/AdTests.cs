@@ -493,7 +493,7 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
-        public void EnergyBar_PlusButton_OpensConfirm_ThenWatch()
+        public void EnergyBar_PlusButton_OpensRefillChoices_ThenWatch()
         {
             var popups = NewPopups();
             var bar = NewEnergyBar(popups);
@@ -502,11 +502,10 @@ namespace CatMergeTown.Tests
 
             int before = _energy.Current;
             bar.AdButton.onClick.Invoke();
-            Assert.IsTrue(popups.IsConfirmOpen, "광고 확인 팝업");
-            Assert.AreEqual(AdType.EnergyRefill, popups.ConfirmType);
+            Assert.IsTrue(popups.IsEnergyShortageOpen, "Refill options include alternatives to ads");
             Assert.AreEqual(before, _energy.Current, "확인 전에는 변화 없음");
 
-            popups.ConfirmWatchButton.onClick.Invoke();
+            popups.ShortageAdButton.onClick.Invoke();
             WatchToEnd();
             Assert.AreEqual(before + 5, _energy.Current);
             bar.Refresh();
@@ -677,7 +676,10 @@ namespace CatMergeTown.Tests
             Assert.IsFalse(_rewards.CanWatch(AdType.EnergyRefill));
 
             bar.Refresh();
-            Assert.IsFalse(bar.AdButton.interactable, "에너지 바 [+] 비활성");
+            Assert.IsTrue(bar.AdButton.interactable, "Refill options still available without ads");
+            bar.AdButton.onClick.Invoke();
+            Assert.IsTrue(popups.IsEnergyShortageOpen);
+            Assert.IsFalse(popups.ShortageAdButton.interactable);
 
             popups.OpenAdConfirm(AdType.EnergyRefill);
             Assert.IsFalse(popups.ConfirmWatchButton.interactable, "광고 확인 팝업의 광고 버튼 비활성");

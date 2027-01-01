@@ -58,6 +58,14 @@ namespace CatMergeTown.Tests
         }
 
         [Test]
+        public void FirstRepairGuide_InstructionMatchesAllThreeRestorationButtons()
+        {
+            Assert.AreEqual("[치워 주기]를 눌러요", FirstRepairGuide.FixTextForStep(0));
+            Assert.AreEqual("[고쳐 주기]를 눌러요", FirstRepairGuide.FixTextForStep(1));
+            Assert.AreEqual("[꾸며 주기]를 눌러요", FirstRepairGuide.FixTextForStep(2));
+        }
+
+        [Test]
         public void FirstRepairGuide_Phases()
         {
             // (보드 튜토리얼 끝, 이미 고침, 첫 마을, 골드, 비용, 섬 홈, 섬 튜토리얼 중, 사연 창, 연출 중, 바쁨)

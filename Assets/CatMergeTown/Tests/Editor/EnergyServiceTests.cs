@@ -54,6 +54,22 @@ namespace CatMergeTown.Tests
             return s;
         }
 
+        [Test]
+        public void FirstVillageRescue_IsOnlyAtZeroAndPersistsAcrossReload()
+        {
+            _config.firstVillageRescueEnergy = 25;
+            var s = NewService();
+            Assert.IsFalse(s.TryGrantFirstVillageRescue("V01"));
+            Assert.IsTrue(s.TrySpend(s.Current));
+            Assert.IsFalse(s.TryGrantFirstVillageRescue("V02"));
+            Assert.IsTrue(s.TryGrantFirstVillageRescue("V01"));
+            Assert.AreEqual(s.FirstVillageRescueEnergy, s.Current);
+            var reloaded = NewService();
+            Assert.IsTrue(reloaded.TrySpend(reloaded.Current));
+            Assert.IsFalse(reloaded.TryGrantFirstVillageRescue("V01"));
+            Assert.AreEqual(0, reloaded.Current);
+        }
+
         // ---------- 1: 첫 마을 시작 시 20 ----------
 
         [Test]
@@ -64,7 +80,7 @@ namespace CatMergeTown.Tests
             Assert.IsNotNull(asset);
             Assert.AreEqual(35, asset.energyMax, "플레이테스트 2026-12-01: 자연 회복 상한 5 → 30 → 12-11 D1 (10마을 6~7일) 35");
             Assert.AreEqual(180, asset.energyRegenSec, "12-05 1분 30초 → 12-11 D1: 3분 (에너지가 접속을 끝낸다, 가십하버식)");
-            Assert.AreEqual(35, asset.energyStartFirst, "12-11: 첫 접속에 마을 1 을 끝낸다");
+            Assert.AreEqual(100, asset.energyStartFirst, "V01 first-session gift permits initial progression without ads.");
         }
 
         [Test]

@@ -240,7 +240,8 @@ namespace CatMergeTown.Tutorial
             bool tapStep = _flow.IsTapStep;
             _tapCatcher.gameObject.SetActive(tapStep);
             _tapImage.color = ClearColor; // 12-11 아트 A26: 덮개 자체는 탭만 받고, 어둡게는 대상 둘레 4장이 한다
-            _dimOn = step != TutorialStep.RestoreFx;
+            _dimOn = step != TutorialStep.RestoreFx && step != TutorialStep.Merge &&
+                !(step == TutorialStep.TapGenerator && _flow.NeedsAssembly);
             ApplyTyping(tapStep);
 
             HighlightTarget = FindTarget(step);
@@ -308,9 +309,11 @@ namespace CatMergeTown.Tutorial
                 case TutorialStep.Deliver: return OrderCard(true);
                 case TutorialStep.TapGenerator:
                     return _flow != null && _flow.NeedsAssembly
-                        ? PieceView(p => p.IsFragment && p.GenId == Script.generatorId) // 12-10 조각 조립 안내
+                        ? MergePairTarget(p => p.IsFragment && p.GenId == Script.generatorId)
                         : PieceView(p => p.IsGenerator && !p.IsFragment && p.GenId == Script.generatorId);
-                case TutorialStep.Merge: return PieceView(p => p.IsItem && p.Item.Tier == 1);
+                case TutorialStep.Merge:
+                    return MergePairTarget(p => p.IsItem && p.Item.ChainId == "A" && p.Item.Tier == 1) ??
+                        PieceView(p => p.IsGenerator && !p.IsFragment && p.GenId == Script.generatorId);
                 case TutorialStep.RestoreFx:
                     return controller.Hud != null && controller.Hud.GoldText != null
                         ? controller.Hud.GoldText.rectTransform
@@ -330,6 +333,19 @@ namespace CatMergeTown.Tutorial
                 return (RectTransform)card.Root.transform;
             }
             return null;
+        }
+
+        private RectTransform MergePairTarget(System.Predicate<BoardPiece> match)
+        {
+            var board = controller != null ? controller.Board : null;
+            if (board?.Model == null || !board.Model.TryFindMergePair(out var from, out var to, match, true, false)) return null;
+            var cell = Mathf.Repeat(_time, 2f) < 1f ? from : to;
+            var piece = board.Model.Get(cell);
+            if (piece != null && board.PieceViews.TryGetValue(piece.Id, out var view) && view != null && !view.IsDragging)
+                return (RectTransform)view.transform;
+            int index = cell.y * board.Model.Width + cell.x;
+            return board.Model.IsLocked(cell) && index < board.CellImages.Count
+                ? board.CellImages[index].rectTransform : null;
         }
 
         private RectTransform PieceView(System.Func<BoardPiece, bool> match)

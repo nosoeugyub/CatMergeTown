@@ -729,6 +729,7 @@ ko,text,source
 광고 개인정보 설정,Datenschutz für Werbung,SettingsScreenView.cs
 광고·분석 동의 철회,Einwilligung für Werbung und Analysen widerrufen,SettingsScreenView.cs
 문의하기,Kontakt,SettingsScreenView.cs
+Discord 커뮤니티,Discord-Community,SettingsScreenView.cs
 NOT_SUPPORTED (iOS 13 미만),,AppleSignInResultMapper.cs
 UNKNOWN (Sign in with Apple 권한·iCloud 로그인 확인),,AppleSignInResultMapper.cs
 DEVELOPER_ERROR (패키지 이름·SHA-1 이 구글 콘솔과 맞는지 확인),,GoogleSignInResultMapper.cs
@@ -1529,3 +1530,13 @@ TextFitConfig (기본값),,TextFitConfig.cs
 바로 받기 (+{0}),Jetzt abholen (+{0}),manual
 {0}{j} 복구하세요,Repariere {0},manual
 미션 완료! {0},Mission geschafft! {0},manual
+첫 마을 선물! 에너지 +{0},Willkommensgeschenk! Energie +{0},manual:ftue
+골드 +{0}! [홈]에서 빵집을 고쳐요.,Gold +{0}! Repariere die Bäckerei in [Zuhause].,manual:ftue
+보드의 보상 조각은 에너지 없이 받을 수 있어요.,Sammle Brettbelohnungen ohne Energie.,manual:ftue
+에너지 없이도 같은 아이템을 합칠 수 있어요.,Kombiniere gleiche Gegenstände ohne Energie.,manual:ftue
+에너지는 시간이 지나면 회복돼요.,Energie lädt sich mit der Zeit auf.,manual:ftue
+[보드]에서 주문을 완성하고 골드로 집을 고쳐요!,Erfülle Bestellungen auf dem [Spielfeld] und repariere Häuser mit Gold!,manual:ftue
+[고쳐 주기]를 눌러요,Tippe auf [Reparieren].,manual:ftue
+[꾸며 주기]를 눌러요,Tippe auf [Dekorieren].,manual:ftue
+완성한 주문은 에너지 없이 납품할 수 있어요.,Liefere fertige Bestellungen ohne Energie aus.,manual:ftue
+계속하기,Weiter,manual:ftue
