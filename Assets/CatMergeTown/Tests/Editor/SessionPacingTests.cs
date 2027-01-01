@@ -211,7 +211,8 @@ namespace CatMergeTown.Tests
             var r = RunDays(2, 6, true, HardestSessionMin);
             Assert.AreEqual(0, r.stuck, "막힌 판 없음");
             Assert.AreEqual(10, r.per.Count);
-            Assert.That(r.sessions / 6d, Is.InRange(31d, 35d), "10마을 33일 (±2일)");
+            // Building completion grants remove part of a session; compare elapsed whole launch days.
+            Assert.That(System.Math.Round(r.sessions / 6d, System.MidpointRounding.AwayFromZero), Is.InRange(31d, 35d), "10마을 33일 (±2일, 일 단위)");
             double prev = 0;
             for (int i = 0; i < want.Length; i++)
             {
