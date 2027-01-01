@@ -129,6 +129,34 @@ async def is_up(cfg: BuildConfig) -> bool:
         return False
 
 
+def _launch(script: Path) -> None:
+    """창 없이, 이 프로그램과 떼어서 켠다 — 창을 닫거나 Ctrl+C·콘솔 종료에 빌드 중인 Jenkins 가 같이 꺼지지 않게."""
+    ps = ("$si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}; "
+          "$r = Invoke-CimMethod Win32_Process -MethodName Create -Arguments @{CommandLine=('cmd.exe /c \"' + $env:CMT_START + '\"'); "
+          "CurrentDirectory=$env:CMT_DIR; ProcessStartupInformation=$si}; exit $r.ReturnValue")
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, timeout=60,
+                       env={**os.environ, "CMT_START": str(script).replace("/", "\\"), "CMT_DIR": str(script.parent).replace("/", "\\")},
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if r.returncode != 0:
+        raise FactoryError("Jenkins 를 켜지 못했습니다.", f"`{script}` 를 직접 실행하세요.")
+
+
+async def _get_patiently(c: httpx.AsyncClient, path: str, wait_sec: float = 300, every: float = 5) -> httpx.Response:
+    """Jenkins 가 다시 켜지는 동안 끊겨도 기다린다 (진행 중이던 빌드는 재시작 뒤 이어진다)."""
+    end = time.monotonic() + wait_sec
+    while True:
+        try:
+            r = await c.get(path)
+            if r.status_code < 500:
+                return r
+        except httpx.TransportError:
+            if time.monotonic() > end:
+                raise
+        if time.monotonic() > end:
+            return r
+        await asyncio.sleep(every)
+
+
 async def ensure_running(cfg: BuildConfig, wait_sec: int = 240) -> bool:
     """꺼져 있으면 start_jenkins.cmd 로 켠다. 켜졌으면 False(이미 켜짐)/True(방금 켬)."""
     if await is_up(cfg):
@@ -137,8 +165,7 @@ async def ensure_running(cfg: BuildConfig, wait_sec: int = 240) -> bool:
     if not script.exists():
         raise NotConfiguredError("Jenkins 가 꺼져 있고 실행 스크립트도 없습니다.",
                                  "`Tools/Jenkins/setup_jenkins.ps1` 을 먼저 실행해 Jenkins 를 설치하세요.")
-    subprocess.Popen(["cmd", "/c", "start", "/min", "CatMergeTown Jenkins", str(script)], cwd=str(script.parent),
-                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    await asyncio.to_thread(_launch, script)
     end = time.monotonic() + wait_sec
     while time.monotonic() < end:
         await asyncio.sleep(5)
@@ -248,7 +275,7 @@ async def run_build(cfg: BuildConfig, *, branch: str = "", flavor: str = "dev", 
         deadline = time.monotonic() + int(cfg.timeout_min) * 60 + 600
         while True:
             await asyncio.sleep(int(cfg.poll_sec))
-            b = (await c.get(f"{_job_path(cfg)}/{res.number}/api/json")).json()
+            b = (await _get_patiently(c, f"{_job_path(cfg)}/{res.number}/api/json")).json()
             if not b.get("building") and b.get("result"):
                 res.result = b["result"]
                 res.duration_sec = int(b.get("duration", 0) / 1000)

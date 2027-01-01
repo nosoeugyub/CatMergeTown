@@ -9,6 +9,8 @@ from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import httpx  # noqa: E402
+
 from factory_bot import build, console, qa  # noqa: E402
 from factory_bot.errors import NotConfiguredError  # noqa: E402
 from factory_bot.settings import load_settings  # noqa: E402
@@ -46,6 +48,14 @@ class ConsoleTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(code, 1)
         drive.upload_path.assert_not_awaited()
         check.assert_not_awaited()
+
+    async def test_waits_while_jenkins_restarts(self):
+        ok = httpx.Response(200, json={"result": "SUCCESS"})
+        c = SimpleNamespace(get=AsyncMock(side_effect=[httpx.ConnectError("꺼짐"), httpx.Response(503), ok]))
+        self.assertIs(await build._get_patiently(c, "/x", every=0), ok)
+        c = SimpleNamespace(get=AsyncMock(side_effect=httpx.ConnectError("꺼짐")))
+        with self.assertRaises(httpx.ConnectError):
+            await build._get_patiently(c, "/x", wait_sec=0, every=0)
 
     async def test_no_login_stops_before_build(self):
         with patch.object(console, "create_drive", side_effect=NotConfiguredError("x")), \
