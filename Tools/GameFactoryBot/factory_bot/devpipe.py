@@ -42,6 +42,7 @@ class DevConfig:
     unity_timeout_sec: int = 3600
     run_tests: bool = True
     check_criteria: bool = True
+    game: str = "CatMergeTown"
 
     @property
     def verify_dir(self) -> Path:
@@ -69,7 +70,7 @@ def load_dev_config(ai_cfg: dict[str, Any], bot_root: Path) -> DevConfig:
         github_url=d.get("github_url", "").rstrip("/"), code_root=d.get("code_root", "Assets/CatMergeTown"),
         model=d.get("model", "") or "", agent_timeout_sec=int(d.get("agent_timeout_sec", 3600)),
         unity_timeout_sec=int(d.get("unity_timeout_sec", 3600)), run_tests=bool(d.get("run_tests", True)),
-        check_criteria=bool(d.get("check_criteria", True)),
+        check_criteria=bool(d.get("check_criteria", True)), game=ai_cfg.get("game") or "CatMergeTown",
     )
     if not Path(cfg.claude_exe).exists():
         raise NotConfiguredError(f"Claude Code CLI 를 찾지 못했습니다: {cfg.claude_exe}", "config/ai.yaml 의 dev.claude_exe 경로를 확인하세요.")
@@ -315,7 +316,7 @@ async def finish_conflicted_merge(wt: Path, files: list[str]) -> tuple[bool, str
     return True, ""
 
 
-CONFLICT_PROMPT = """너는 CatMergeTown Unity 프로젝트의 개발자다. 이 작업 브랜치에 최신 main 을 합치다가 충돌이 났다.
+CONFLICT_PROMPT = """너는 {game} Unity 프로젝트의 개발자다. 이 작업 브랜치에 최신 main 을 합치다가 충돌이 났다.
 충돌 파일의 `<<<<<<<` / `=======` / `>>>>>>>` 표시를 정리해 **두 쪽의 기능이 모두 동작하도록** 합친다.
 - 한쪽을 통째로 버리지 않는다. main 쪽은 이미 검증되어 반영된 다른 작업의 결과다.
 - 이 브랜치의 작업: {task}

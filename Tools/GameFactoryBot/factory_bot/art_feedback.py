@@ -38,7 +38,12 @@ DEFAULTS: dict[str, Any] = {
     "image_pricing": {"input_per_1m": 5.0, "image_input_per_1m": 10.0, "output_per_1m": 40.0},
 }
 
-ANALYSIS_SYSTEM = """너는 모바일 캐주얼 게임 아트 디렉터다. 게임: CatMergeTown (고양이 주인공이 머지로 마을을 복구하는 파스텔 툰 톤 세로 모바일 게임).
+DEFAULTS.update(
+    game_desc="CatMergeTown (고양이 주인공이 머지로 마을을 복구하는 파스텔 툰 톤 세로 모바일 게임)",
+    style="Keep the game's pastel toon style (CatMergeTown, cute cat merge town mobile game). No text.",
+)
+
+ANALYSIS_SYSTEM = """너는 모바일 캐주얼 게임 아트 디렉터다. 게임: {game_desc}.
 사용자가 아트 피드백(글·이미지)을 올렸다. 해야 할 일:
 1. 피드백을 항목별로 묶는다 (같은 대상이면 하나로).
 2. 항목마다 웹검색으로 레퍼런스를 찾는다 — 잘 만든 모바일 머지·캐주얼 게임(예: 스토어 페이지, 아트 포트폴리오, 유튜브 플레이 영상·아트 리뷰, 디자인 가이드). 실제로 찾은 URL 만 쓴다.
@@ -143,7 +148,7 @@ async def analyze(api_key: str, openai_cfg: dict[str, Any], c: dict[str, Any], d
     client = _client(api_key)
     kwargs: dict[str, Any] = {
         "model": openai_cfg.get("model", ""),
-        "instructions": ANALYSIS_SYSTEM,
+        "instructions": ANALYSIS_SYSTEM.replace("{game_desc}", c["game_desc"]),
         "input": [{"role": "user", "content": content}],
         "tools": [{"type": openai_cfg.get("web_search_tool_type", "web_search")}],
         "max_output_tokens": int(openai_cfg.get("max_output_tokens", 16000)),
@@ -179,7 +184,7 @@ async def make_images(api_key: str, c: dict[str, Any], data_dir: Path, plan: dic
         prompt = (item.get("image_prompt") or "").strip()
         if not prompt:
             continue
-        prompt += " Keep the game's pastel toon style (CatMergeTown, cute cat merge town mobile game). No text."
+        prompt += " " + c["style"]
         idx = item.get("image_index")
         try:
             if isinstance(idx, int) and 0 <= idx < len(originals):

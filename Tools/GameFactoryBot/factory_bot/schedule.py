@@ -101,7 +101,7 @@ def report(store: Store) -> str:
     avg = avg_minutes(store)
     now = datetime.now().astimezone()
     eta = now
-    lines = [f"## 📅 CatMergeTown 일정 (작업 1개 평균 {avg}분 · 하루 작업 {WORK_HOURS}시간 가정)", "| 마일스톤 | 진행 | 목표 | 예상 완료 | |", "|---|---|---|---|---|"]
+    lines = [f"## 📅 {getattr(store, "game", "CatMergeTown")} 일정 (작업 1개 평균 {avg}분 · 하루 작업 {WORK_HOURS}시간 가정)", "| 마일스톤 | 진행 | 목표 | 예상 완료 | |", "|---|---|---|---|---|"]
     for m in s["milestones"]:
         done, total, dev_left = progress(store, m)
         day_minutes = WORK_HOURS * 60

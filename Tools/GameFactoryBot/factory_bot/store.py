@@ -212,14 +212,18 @@ class Store:
             self._audit("baseline_update", doc_id=doc_id, baseline_no=baseline_no, **fields)
 
     # ── 일정 ──
-    def schedule(self) -> dict[str, Any]:
-        return self.state.get("schedule") or {}
+    def schedule(self, game: str = "") -> dict[str, Any]:
+        """게임별 일정. 비우면 기본 게임 (games.GameView 가 이름을 넣는다)."""
+        return (self.state.get("schedules", {}).get(game) if game else self.state.get("schedule")) or {}
 
-    async def set_schedule(self, schedule: dict[str, Any]) -> None:
+    async def set_schedule(self, schedule: dict[str, Any], game: str = "") -> None:
         async with self._lock:
-            self.state["schedule"] = schedule
+            if game:
+                self.state.setdefault("schedules", {})[game] = schedule
+            else:
+                self.state["schedule"] = schedule
             self._save()
-            self._audit("schedule", milestones=[m.get("id") for m in schedule.get("milestones", [])])
+            self._audit("schedule", game=game, milestones=[m.get("id") for m in schedule.get("milestones", [])])
 
     async def add_extra_tasks(self, doc_id: str, baseline_no: int, tasks: list[dict[str, Any]], source: str) -> list[dict[str, Any]]:
         """확정 이후 추가 일감(/일정추가)을 같은 제작 기준에 덧붙인다. depends_on 은 로컬 key 또는 기존 T-ID."""

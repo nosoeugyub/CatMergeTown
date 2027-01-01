@@ -202,6 +202,10 @@ def main(argv: list[str]) -> int:
     try:
         settings = load_settings()
         _setup_logging(settings)
+        game = ""   # 어느 명령이든 `--game 주식용병단` 을 붙이면 그 게임으로 (없으면 기본 게임)
+        if "--game" in argv:
+            i = argv.index("--game")
+            game, argv = argv[i + 1], argv[:i] + argv[i + 2:]
         cmd = argv[0] if argv else "run"
         if cmd == "run":
             return cmd_run(settings)
@@ -213,10 +217,10 @@ def main(argv: list[str]) -> int:
             return cmd_drive_login(settings)
         if cmd == "jenkins-setup":
             # python -m factory_bot jenkins-setup  — Jenkins 작업(CatMergeTown-AOS) 생성/갱신
-            from . import build
+            from . import build, games
             from .settings import BOT_ROOT
 
-            print(asyncio.run(build.setup_job(build.load_config(settings.ai, BOT_ROOT, settings.data_dir))))
+            print(asyncio.run(build.setup_job(build.load_config(games.config(settings.ai, game, "build"), BOT_ROOT, settings.data_dir))))
             return 0
         if cmd == "work":
             # python -m factory_bot work <내용 파일(.md/.txt)> [마감]  — /일정추가 와 같음
@@ -228,7 +232,7 @@ def main(argv: list[str]) -> int:
                    "due": argv[2] if len(argv) > 2 else "", "by": "성엽 (Claude Code 대리 입력)"}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print("일감 요청을 넣었습니다:", req["text"][:80], "… 마감:", req["due"] or "미지정")
             return 0
         if cmd == "build-report":
@@ -239,7 +243,7 @@ def main(argv: list[str]) -> int:
             req = {"cmd": "build_report", "number": int(argv[1])}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}), encoding="utf-8")
             print("빌드 보고 요청을 넣었습니다:", req)
             return 0
         if cmd == "build":
@@ -252,7 +256,7 @@ def main(argv: list[str]) -> int:
                    "flavor": a[1] if len(a) > 1 else "dev", "format": a[2] if len(a) > 2 else "apk"}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print("빌드 요청을 넣었습니다:", req)
             return 0
         if cmd == "qa":
@@ -263,7 +267,7 @@ def main(argv: list[str]) -> int:
             req = {"cmd": "qa", "branch": argv[1] if len(argv) > 1 else "main", "by": "콘솔"}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print("자동 점검 요청을 넣었습니다:", req)
             return 0
         if cmd in ("restart", "schedule", "art", "gitcare"):
@@ -276,7 +280,7 @@ def main(argv: list[str]) -> int:
                 req["set"] = argv[1]
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print("요청을 넣었습니다:", req)
             return 0
         if cmd == "autopilot":
@@ -303,7 +307,7 @@ def main(argv: list[str]) -> int:
             req = {"cmd": "status", "status": args[0], "tasks": [a.upper() for a in args[1:]], "note": note, "by": "Claude Code"}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print(f"요청을 넣었습니다: {req}")
             return 0
         if cmd == "dev":
@@ -321,7 +325,7 @@ def main(argv: list[str]) -> int:
                    "text": " ".join(args[2:]), "force": force, "by": "Claude Code"}
             inbox = settings.data_dir / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
-            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
+            (inbox / f"{uuid.uuid4().hex[:8]}.json").write_text(json.dumps({**req, "game": game}, ensure_ascii=False), encoding="utf-8")
             print(f"요청을 넣었습니다: {req} — 실행 중인 봇이 5초 안에 처리합니다.")
             return 0
         if cmd == "selftest":

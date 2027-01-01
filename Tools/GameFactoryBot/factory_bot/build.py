@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape
 
 import httpx
 
+from . import games
 from .errors import FactoryError, InputError, NotConfiguredError
 
 # /빌드설정 으로 바꿀 수 있는 값 (이름 → 설명)
@@ -40,6 +41,8 @@ DEFAULTS: dict[str, Any] = {
     "copy_to": "D:/Git/IdleRaising-/Builds/Android",
     "exclude_paths": "Assets/TEST",
     "unity_exe": "C:/Program Files/Unity/Hub/Editor/6000.3.30f1/Editor/Unity.exe",
+    "name_prefix": "CatMergeTown",     # 결과 파일 이름 앞부분
+    "build_method": "CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid",
     "drive_game": "CatMergeTown",      # Drive 게임 폴더 이름
     "drive_folder": "빌드/AOS",         # 게임 폴더 안 업로드 위치 (비우면 Drive 업로드 안 함)
     "poll_sec": 15,
@@ -65,21 +68,26 @@ class BuildConfig:
         return p if p.is_absolute() else (self.bot_root / p).resolve()
 
 
-def _overrides_path(data_dir: Path) -> Path:
-    return data_dir / "build.json"
+def _overrides_path(data_dir: Path, game: str = "") -> Path:
+    """/빌드설정 저장 파일. 기본 게임은 build.json, 다른 게임은 build_<게임>.json."""
+    return data_dir / (f"build_{game}.json" if game else "build.json")
+
+
+def _override_game(ai_cfg: dict[str, Any]) -> str:
+    return "" if ai_cfg.get("game") in (None, games.default(ai_cfg)) else ai_cfg["game"]
 
 
 def load_config(ai_cfg: dict[str, Any], bot_root: Path, data_dir: Path) -> BuildConfig:
     v = dict(DEFAULTS)
     v.update({k: x for k, x in (ai_cfg.get("build") or {}).items() if x is not None})
-    p = _overrides_path(data_dir)
+    p = _overrides_path(data_dir, _override_game(ai_cfg))
     if p.exists():
         v.update(json.loads(p.read_text(encoding="utf-8")))
     return BuildConfig(v, bot_root, data_dir)
 
 
-def save_overrides(data_dir: Path, changes: dict[str, str]) -> dict[str, Any]:
-    p = _overrides_path(data_dir)
+def save_overrides(ai_cfg: dict[str, Any], data_dir: Path, changes: dict[str, str]) -> dict[str, Any]:
+    p = _overrides_path(data_dir, _override_game(ai_cfg))
     cur = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     for k, x in changes.items():
         if k not in SETTABLE:
@@ -145,7 +153,7 @@ def _param_defaults(cfg: BuildConfig) -> dict[str, str]:
         "GIT_URL": cfg.git_url, "GIT_BRANCH": cfg.git_branch, "GIT_CREDENTIALS": cfg.git_credentials or "",
         "FLAVOR": "dev", "FORMAT": "apk", "UNITY_EXE": str(cfg.unity_exe).replace("/", "\\"),
         "COPY_TO": str(cfg.copy_to or "").replace("/", "\\"), "REQUESTED_BY": "",
-        "EXCLUDE_PATHS": cfg.exclude_paths or "",
+        "EXCLUDE_PATHS": cfg.exclude_paths or "", "NAME_PREFIX": cfg.name_prefix, "BUILD_METHOD": cfg.build_method,
     }
 
 
@@ -158,7 +166,7 @@ def job_xml(cfg: BuildConfig) -> str:
         for k, v in _param_defaults(cfg).items())
     return f"""<?xml version='1.1' encoding='UTF-8'?>
 <flow-definition plugin="workflow-job">
-  <description>CatMergeTown AOS 빌드 (게임공장 봇이 관리 — 스크립트는 Tools/Jenkins/Jenkinsfile.aos)</description>
+  <description>{escape(cfg.name_prefix)} AOS 빌드 (게임공장 봇이 관리 — 스크립트는 Tools/Jenkins/Jenkinsfile.aos)</description>
   <keepDependencies>false</keepDependencies>
   <properties><org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty/><jenkins.model.BuildDiscarderProperty><strategy class="hudson.tasks.LogRotator"><daysToKeep>-1</daysToKeep><numToKeep>30</numToKeep><artifactDaysToKeep>-1</artifactDaysToKeep><artifactNumToKeep>10</artifactNumToKeep></strategy></jenkins.model.BuildDiscarderProperty><hudson.model.ParametersDefinitionProperty><parameterDefinitions>{params}</parameterDefinitions></hudson.model.ParametersDefinitionProperty></properties>
   <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition" plugin="workflow-cps">
@@ -211,7 +219,7 @@ async def run_build(cfg: BuildConfig, *, branch: str = "", flavor: str = "dev", 
         "GIT_URL": cfg.git_url, "GIT_BRANCH": branch or cfg.git_branch, "GIT_CREDENTIALS": cfg.git_credentials or "",
         "FLAVOR": flavor, "FORMAT": fmt, "UNITY_EXE": str(cfg.unity_exe).replace("/", "\\"),
         "COPY_TO": str(cfg.copy_to or "").replace("/", "\\"), "REQUESTED_BY": by,
-        "EXCLUDE_PATHS": cfg.exclude_paths or "",
+        "EXCLUDE_PATHS": cfg.exclude_paths or "", "NAME_PREFIX": cfg.name_prefix, "BUILD_METHOD": cfg.build_method,
     }
     res = BuildResult(params=params)
     async with _client(cfg) as c:

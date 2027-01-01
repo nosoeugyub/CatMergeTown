@@ -1,9 +1,9 @@
-// CatMergeTown AOS(Android) 빌드 파이프라인.
+// AOS(Android) 빌드 파이프라인 — 공장의 모든 게임이 같이 쓴다 (게임마다 다른 값은 config/games.yaml → 매개변수).
 // 게임공장 봇이 Jenkins 작업(기본 이름 CatMergeTown-AOS)에 이 스크립트를 그대로 넣는다 (`python -m factory_bot jenkins-setup`).
 // 깃 주소·브랜치·인증은 작업 매개변수 — Discord `/빌드설정` 으로 바꾸거나, Jenkins 'Build with Parameters' 에서 그때그때 바꿀 수 있다.
 pipeline {
   agent any
-  // 매개변수(GIT_URL·GIT_BRANCH·GIT_CREDENTIALS·FLAVOR·FORMAT·UNITY_EXE·COPY_TO·REQUESTED_BY)는
+  // 매개변수(GIT_URL·GIT_BRANCH·GIT_CREDENTIALS·FLAVOR·FORMAT·UNITY_EXE·COPY_TO·REQUESTED_BY·NAME_PREFIX·BUILD_METHOD)는
   // 봇이 Jenkins 작업 정의에 넣는다 — 기본값은 Discord `/빌드설정` 으로 바꾸면 Jenkins 에도 반영된다.
   // 동시 빌드 금지·빌드 보관 개수도 작업 정의(봇)에서 설정
   options {
@@ -25,7 +25,7 @@ pipeline {
           }
           checkout([$class: 'GitSCM', branches: [[name: params.GIT_BRANCH.trim()]], userRemoteConfigs: [remote], extensions: ext])
           env.CMT_SHA = bat(returnStdout: true, script: '@git rev-parse --short HEAD').trim()
-          env.CMT_NAME = "CatMergeTown_${params.FLAVOR}_${env.BUILD_NUMBER}_${env.CMT_SHA}.${params.FORMAT}"
+          env.CMT_NAME = "${params.NAME_PREFIX ?: 'CatMergeTown'}_${params.FLAVOR}_${env.BUILD_NUMBER}_${env.CMT_SHA}.${params.FORMAT}"
           currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.GIT_BRANCH} ${params.FLAVOR} ${env.CMT_SHA}"
           if (params.REQUESTED_BY?.trim()) { currentBuild.description = "요청: ${params.REQUESTED_BY}" }
         }
@@ -36,7 +36,7 @@ pipeline {
         bat 'if exist Builds\\Android rmdir /s /q Builds\\Android'
         bat """
 "${params.UNITY_EXE}" -batchmode -nographics -quit -projectPath "%WORKSPACE%" -buildTarget Android ^
- -executeMethod CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid ^
+ -executeMethod ${params.BUILD_METHOD ?: 'CatMergeTown.Editor.CatMergeTownBuild.BuildAndroid'} ^
  -cmtOutput "Builds/Android/${env.CMT_NAME}" -cmtFlavor ${params.FLAVOR} -cmtBuildNumber %BUILD_NUMBER% ^
  -logFile "%WORKSPACE%\\unity_build.log"
 """

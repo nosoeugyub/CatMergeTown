@@ -24,7 +24,7 @@ from . import usage
 from .pipeline import (
     build_baseline_report, build_review_report, format_task, run_edit, run_review, run_task_planning, unified_diff,
 )
-from . import art, art_feedback, build, devpipe, gitcare, qa, schedule
+from . import art, art_feedback, build, devpipe, games, gitcare, qa, schedule
 from .settings import BOT_ROOT, CONFIG_DIR, DOC_KINDS, TEMPLATE_DIR, TEMPLATE_FILES, Settings
 from .store import TASK_STATUSES, Store, now_iso
 from .usage import set_job
@@ -247,8 +247,8 @@ class FactoryBot(discord.Client):
             await self.cmd_template(interaction, 종류.value if 종류 else None)
 
         async def game_autocomplete(_: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
-            games = [g for g in self.store.games() if current.lower() in g.lower()]
-            return [app_commands.Choice(name=g, value=g) for g in games[:25]]
+            known = [g for g in dict.fromkeys([*games.names(self.settings.ai), *self.store.games()]) if current.lower() in g.lower()]
+            return [app_commands.Choice(name=g, value=g) for g in known[:25]]
 
         @tree.command(name="기획업데이트", description="작성한 기획서 파일을 제출 → 두 AI 가 검토 → Google Drive 게임 폴더에 업로드")
         @app_commands.describe(
@@ -263,13 +263,13 @@ class FactoryBot(discord.Client):
             interaction: discord.Interaction, 게임: str, 종류: app_commands.Choice[str], 파일: discord.Attachment,
             리서치: bool = True, 제목: str | None = None, 검토: bool = True,
         ) -> None:
-            await self.cmd_submit(interaction, 게임.strip(), 종류.value, 파일, 리서치, (제목 or "").strip(), 검토)
+            await self.cmd_submit(interaction, games.canonical(self.settings.ai, 게임.strip()) if 게임.strip() else "", 종류.value, 파일, 리서치, (제목 or "").strip(), 검토)
 
         @tree.command(name="자료올리기", description="CSV·스프레드시트·이미지 등 자료 파일을 게임 폴더에 올립니다 (AI 검토 없음)")
         @app_commands.describe(게임="게임 제목", 파일="올릴 파일 (CSV/XLSX/JSON → 04_데이터, 그 외 → 05_자료)")
         @app_commands.autocomplete(게임=game_autocomplete)
         async def upload_cmd(interaction: discord.Interaction, 게임: str, 파일: discord.Attachment) -> None:
-            await self.cmd_upload(interaction, 게임.strip(), 파일)
+            await self.cmd_upload(interaction, games.canonical(self.settings.ai, 게임.strip()), 파일)
 
         @tree.command(name="기획검토", description="이미 Drive 에 있는 기획서를 다시 검토합니다 (Drive 에서 직접 수정했을 때)")
         @app_commands.describe(
@@ -284,7 +284,7 @@ class FactoryBot(discord.Client):
             리서치: bool = True, 범위: app_commands.Choice[str] | None = None,
         ) -> None:
             await self.cmd_review(
-                interaction, 종류.value, 문서, 리서치, 게임.strip() if 게임 else None, (범위.value if 범위 else "변경분")
+                interaction, 종류.value, 문서, 리서치, games.canonical(self.settings.ai, 게임.strip()) if 게임 else None, (범위.value if 범위 else "변경분")
             )
 
         @tree.command(name="기획확정", description="검토를 마친 기획서를 제작 기준으로 확정하고 개발·아트 작업을 생성합니다")
@@ -321,31 +321,33 @@ class FactoryBot(discord.Client):
         async def dev_confirm_cmd(interaction: discord.Interaction, 작업: str, 강제: bool = False) -> None:
             await self.cmd_dev(interaction, 작업.strip().upper(), "confirm", "", 강제)
 
-        async def art_set_autocomplete(_: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        async def art_set_autocomplete(it: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
             try:
-                game = (self._bundle()[0].get("game")) or "CatMergeTown"
-                folders = await self.drive.game_folders(game)
+                folders = await self.drive.game_folders(self._game(getattr(it.namespace, "게임", None)))
                 names = sorted(f["name"] for f in await self.drive.list_children(folders["assets"], folders_only=True))
             except Exception:  # noqa: BLE001
                 names = []
             return [app_commands.Choice(name=n, value=n) for n in names if current in n][:25]
 
-        @tree.command(name="아트반영", description="🎨 아트 총괄: 아트 리소스를 Unity 프로젝트(Assets/CatMergeTown/Art)에 넣고 main 에 커밋")
+        @tree.command(name="아트반영", description="🎨 아트 총괄: 아트 리소스를 Unity 프로젝트의 Art 폴더에 넣고 main 에 커밋")
         @app_commands.describe(
             세트="Drive 05_자료 의 아트 세트 폴더 (예: 아이콘_v1)", 파일="세트 대신 이 파일 하나를 반영",
             분류="파일을 넣을 폴더 (Items·Characters·UI·Effects·Audio …, 파일 반영 시)",
+            게임="어느 게임인지 (비우면 기본 게임)",
         )
-        @app_commands.autocomplete(세트=art_set_autocomplete)
+        @app_commands.autocomplete(세트=art_set_autocomplete, 게임=game_autocomplete)
         async def art_cmd(
             interaction: discord.Interaction, 세트: str | None = None, 파일: discord.Attachment | None = None, 분류: str = "",
+            게임: str | None = None,
         ) -> None:
             self._guard(interaction, needs_permission=True)
+            self._check_art(게임)
             if not 세트 and not 파일:
                 raise InputError("`세트` 또는 `파일` 중 하나를 지정하세요.")
             await interaction.response.defer(thinking=True)
             files = [art.ArtFile(파일.filename, await 파일.read())] if 파일 else None
             name = 세트 or f"{(분류 or 'Misc')}_첨부"
-            self._spawn(self._art_job(name, files, interaction.user.mention, 분류 if 파일 else ""), "dev:ART")
+            self._spawn(self._art_job(name, files, interaction.user.mention, 분류 if 파일 else "", 게임), "dev:ART")
             await interaction.followup.send(f"🎨 아트 총괄에게 맡겼습니다: `{name}` → 진행 상황은 `#아트-리소스` 에서")
 
         @tree.command(name="깃정리", description="🧹 지금 바로 Git 정리 (반영된 작업 브랜치 삭제·로컬 main 동기화) — 평소엔 1시간마다 자동")
@@ -356,44 +358,51 @@ class FactoryBot(discord.Client):
 
         @tree.command(name="빌드", description="🏗️ Jenkins 로 빌드를 뽑습니다 (AOS = Android APK/AAB, 내 PC 에도 복사)")
         @app_commands.describe(플랫폼="빌드할 플랫폼", 브랜치="빌드할 브랜치 (비우면 /빌드설정 의 기본 브랜치)",
-                               종류="개발·QA(시간 10배·디버그 메뉴) 또는 출시", 형식="APK(폰 설치) 또는 AAB(구글 플레이)")
+                               종류="개발·QA(시간 10배·디버그 메뉴) 또는 출시", 형식="APK(폰 설치) 또는 AAB(구글 플레이)", 게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
         @app_commands.choices(
             플랫폼=[app_commands.Choice(name="AOS (Android)", value="aos")],
             종류=[app_commands.Choice(name="개발·QA", value="dev"), app_commands.Choice(name="출시", value="release")],
             형식=[app_commands.Choice(name="APK", value="apk"), app_commands.Choice(name="AAB", value="aab")],
         )
         async def build_cmd(interaction: discord.Interaction, 플랫폼: str, 브랜치: str | None = None,
-                            종류: str | None = None, 형식: str | None = None) -> None:
+                            종류: str | None = None, 형식: str | None = None, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            game = self._ai_for(게임, "build")["game"]
             if any(j.get_name() == "build" for j in self._bg):
                 raise BusyError("이미 빌드가 진행 중입니다.", "끝나면 다시 요청하세요 (Jenkins 는 한 번에 하나씩 빌드).")
-            await interaction.response.send_message(f"🏗️ AOS 빌드를 Jenkins 에 요청합니다 → 진행 상황은 빌드 채널(`#빌드`, 없으면 `#개발-작업`)에서")
-            self._spawn(self._build_job(브랜치 or "", 종류 or "dev", 형식 or "apk", interaction.user.mention), "build")
+            await interaction.response.send_message(f"🏗️ `{game}` AOS 빌드를 Jenkins 에 요청합니다 → 진행 상황은 빌드 채널(`#빌드`, 없으면 `#개발-작업`)에서")
+            self._spawn(self._build_job(브랜치 or "", 종류 or "dev", 형식 or "apk", interaction.user.mention, game), "build")
 
         @tree.command(name="점검", description="🔍 자동 점검: 테스트 전체 + 전체 플레이(TC 항목·캡처)를 돌려 결과를 올립니다 (AI 사용 없음, 비용 0)")
-        @app_commands.describe(브랜치="점검할 브랜치 (비우면 main)")
-        async def qa_cmd(interaction: discord.Interaction, 브랜치: str | None = None) -> None:
+        @app_commands.describe(브랜치="점검할 브랜치 (비우면 main)", 게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
+        async def qa_cmd(interaction: discord.Interaction, 브랜치: str | None = None, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            game = self._ai_for(게임, "qa")["game"]
             if any(j.get_name() == "qa" for j in self._bg):
                 raise BusyError("이미 자동 점검이 진행 중입니다.", "끝나면 결과가 올라옵니다.")
-            await interaction.response.send_message("🔍 자동 점검을 시작합니다 → 결과는 `#qa` 채널(없으면 `#빌드`)에 올라옵니다 (20~40분).")
-            self._spawn(self._qa_job(브랜치 or "main", interaction.user.mention), "qa")
+            await interaction.response.send_message(f"🔍 `{game}` 자동 점검을 시작합니다 → 결과는 `#qa` 채널(없으면 `#빌드`)에 올라옵니다 (20~40분).")
+            self._spawn(self._qa_job(브랜치 or "main", interaction.user.mention, game), "qa")
 
         @tree.command(name="빌드설정", description="🏗️ 빌드에 쓸 깃 저장소·브랜치·Jenkins 자격 증명 ID·복사 폴더 (비우면 현재 설정 보기)")
         @app_commands.describe(깃주소="깃 저장소 주소 (예: https://github.com/계정/저장소.git)", 브랜치="기본 브랜치",
                                인증id="Jenkins 자격 증명 ID (비공개 저장소, '-' 를 넣으면 지움)", 복사폴더="빌드 결과를 복사할 내 PC 폴더 ('-' 를 넣으면 복사 안 함)",
-                               제외폴더="빌드에서 뺄 폴더, 쉼표 구분 (예: Assets/TEST) — '-' 를 넣으면 다 넣음")
+                               제외폴더="빌드에서 뺄 폴더, 쉼표 구분 (예: Assets/TEST) — '-' 를 넣으면 다 넣음",
+                               게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
         async def build_settings_cmd(interaction: discord.Interaction, 깃주소: str | None = None, 브랜치: str | None = None,
                                      인증id: str | None = None, 복사폴더: str | None = None,
-                                     제외폴더: str | None = None) -> None:
+                                     제외폴더: str | None = None, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            ai = self._ai_for(게임)
             changes = {k: ("" if v.strip() == "-" else v) for k, v in
                        {"git_url": 깃주소, "git_branch": 브랜치, "git_credentials": 인증id, "copy_to": 복사폴더,
                         "exclude_paths": 제외폴더}.items() if v}
             note = ""
             if changes:
-                build.save_overrides(self.settings.data_dir, changes)
-                cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+                build.save_overrides(ai, self.settings.data_dir, changes)
+                cfg = build.load_config(ai, BOT_ROOT, self.settings.data_dir)
                 try:
                     if await build.is_up(cfg):
                         await build.setup_job(cfg)
@@ -402,26 +411,30 @@ class FactoryBot(discord.Client):
                         note = "\n(Jenkins 가 꺼져 있어 다음 `/빌드` 때 반영됩니다 — 빌드할 때마다 이 설정을 넘깁니다.)"
                 except FactoryError as e:
                     note = f"\n⚠️ Jenkins 반영 실패: {e.message} (빌드 요청 때는 이 설정이 그대로 쓰입니다)"
-            cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
+            cfg = build.load_config(ai, BOT_ROOT, self.settings.data_dir)
             await interaction.response.send_message(("✏️ 바꿨습니다.\n" if changes else "") + build.settings_text(cfg) + note, ephemeral=True)
 
         @tree.command(name="아트피드백", description="🎨 #아트-피드백 에 올린 글·이미지를 모아 레퍼런스 조사 → 개선 방향 + 개선 이미지 (OpenAI 크레딧)")
         @app_commands.describe(최근개수="처음 정리할 때 가져올 최근 메시지 수 (이후엔 지난 정리 이후 것만)",
-                               이미지수="뽑을 개선 이미지 수 (0 = 이미지 없이 정리만, 기본 3)")
-        async def art_feedback_cmd(interaction: discord.Interaction, 최근개수: int | None = None, 이미지수: int | None = None) -> None:
+                               이미지수="뽑을 개선 이미지 수 (0 = 이미지 없이 정리만, 기본 3)", 게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
+        async def art_feedback_cmd(interaction: discord.Interaction, 최근개수: int | None = None, 이미지수: int | None = None, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            self._check_art(게임)
             if any(j.get_name() == "art-feedback" for j in self._bg):
                 raise BusyError("이미 아트 피드백 정리가 진행 중입니다.")
             await interaction.response.send_message("🎨 아트 피드백을 모아 정리합니다 (레퍼런스 조사 → 개선 이미지) — 결과는 `#아트-피드백` 스레드에")
-            self._spawn(self._art_feedback_job(interaction.user, 최근개수, 이미지수), "art-feedback")
+            self._spawn(self._art_feedback_job(interaction.user, 최근개수, 이미지수, 게임), "art-feedback")
 
         @tree.command(name="반영", description="✅ 승인 대기 중인 아트 브랜치(art/...)를 main 에 반영 (비우면 대기 목록)")
-        @app_commands.describe(브랜치="반영할 브랜치 (예: art/T-078-080). 비우면 승인 대기 목록을 보여 줍니다")
-        async def approve_merge_cmd(interaction: discord.Interaction, 브랜치: str | None = None) -> None:
+        @app_commands.describe(브랜치="반영할 브랜치 (예: art/T-078-080). 비우면 승인 대기 목록을 보여 줍니다", 게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
+        async def approve_merge_cmd(interaction: discord.Interaction, 브랜치: str | None = None, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            self._check_art(게임)
             if not 브랜치:
                 await interaction.response.defer(thinking=True)
-                waiting = await self._pending_art_branches()
+                waiting = await self._pending_art_branches(게임)
                 await interaction.followup.send(
                     "✅ 승인 대기 브랜치:\n" + "\n".join(f"- `{b}`" for b in waiting) + "\n`/반영 브랜치:<이름>` 으로 반영하세요."
                     if waiting else "승인 대기 중인 아트 브랜치가 없습니다.")
@@ -432,34 +445,42 @@ class FactoryBot(discord.Client):
             if any(j.get_name() == "approve-merge" for j in self._bg):
                 raise BusyError("이미 반영 작업이 진행 중입니다.")
             await interaction.response.send_message(f"✅ `{b}` → main 반영을 시작합니다 ({interaction.user.mention})")
-            self._spawn(self._approve_merge_job(b, interaction.user, interaction.channel), "approve-merge")
+            self._spawn(self._approve_merge_job(b, interaction.user, interaction.channel, 게임), "approve-merge")
 
         @tree.command(name="일정", description="📅 마일스톤별 진행률·예상 완료·지연 여부")
-        async def schedule_cmd(interaction: discord.Interaction) -> None:
+        @app_commands.describe(게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
+        async def schedule_cmd(interaction: discord.Interaction, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=False)
             await interaction.response.defer(thinking=True)
-            for part in split_text(schedule.report(self.store)):
+            for part in split_text(schedule.report(self._view(게임))):
                 await interaction.followup.send(part)
 
         @tree.command(name="일정생성", description="📅 일정 관리 AI가 작업을 마일스톤으로 묶고 목표 일정을 짭니다 (요금제 사용)")
-        async def schedule_gen_cmd(interaction: discord.Interaction) -> None:
+        @app_commands.describe(게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
+        async def schedule_gen_cmd(interaction: discord.Interaction, 게임: str | None = None) -> None:
             self._guard(interaction, needs_permission=True)
+            self._ai_for(게임, "dev")
             await interaction.response.send_message("📅 일정 생성을 시작했습니다 → `#개발-작업`")
-            self._spawn(self._schedule_job(interaction.user.mention), "sched")
+            self._spawn(self._schedule_job(interaction.user.mention, 게임), "sched")
 
         @tree.command(name="일정추가", description="📅 일정과 함께 새 일감을 넣으면 작업으로 나눠 마일스톤에 넣고 자동 진행합니다")
-        @app_commands.describe(내용="해야 할 일 / 추가 기획 내용", 마감="마감 (예: 12/5, 12/5 18:00)", 파일="기획 내용 파일 (.md/.txt/.docx, 선택)")
+        @app_commands.describe(내용="해야 할 일 / 추가 기획 내용", 마감="마감 (예: 12/5, 12/5 18:00)", 파일="기획 내용 파일 (.md/.txt/.docx, 선택)", 게임="어느 게임인지 (비우면 기본 게임)")
+        @app_commands.autocomplete(게임=game_autocomplete)
         async def work_add_cmd(
             interaction: discord.Interaction, 내용: str = "", 마감: str = "", 파일: discord.Attachment | None = None,
+            게임: str | None = None,
         ) -> None:
             self._guard(interaction, needs_permission=True)
+            self._ai_for(게임, "dev")
             text = 내용
             if 파일:
                 text += "\n\n[첨부 기획 내용]\n" + attachment_to_text(파일.filename, await 파일.read())
             if not text.strip():
                 raise InputError("`내용` 이나 `파일` 을 넣어 주세요.")
             await interaction.response.send_message("📥 일감을 일정 관리 AI에게 넘겼습니다 → `#개발-작업`")
-            self._spawn(self._work_job(text, 마감, interaction.user.mention), "sched")
+            self._spawn(self._work_job(text, 마감, interaction.user.mention, 게임), "sched")
 
         @tree.command(name="자동진행", description="개발 작업을 자동으로 계속 진행 (개발 → 검증 → main 반영 → 다음 작업)")
         @app_commands.describe(설정="켜기 / 끄기")
@@ -496,6 +517,30 @@ class FactoryBot(discord.Client):
             await interaction.response.send_message(integration_report(self.settings, self.ai, self.drive), ephemeral=True)
 
     # ───────────── /기획검토 ─────────────
+    # ── 어느 게임인지 (config/games.yaml) ──
+    def _game(self, name: str | None) -> str:
+        return games.canonical(self.settings.ai, name)
+
+    def _ai_for(self, name: str | None, need: str = "") -> dict[str, Any]:
+        return games.config(self.settings.ai, name, need)
+
+    def _task_game(self, t: dict[str, Any]) -> str:
+        return games.of_task(self.settings.ai, self.store, t)
+
+    def _dev_cfg(self, game: str | None) -> devpipe.DevConfig:
+        return devpipe.load_dev_config(self._ai_for(game, "dev"), BOT_ROOT)
+
+    def _view(self, game: str | None) -> games.GameView:
+        return games.GameView(self.settings.ai, self.store, game)
+
+    def _milestone_of(self, t: dict[str, Any]) -> int:
+        return schedule.milestone_of(self._view(self._task_game(t)), t["id"])
+
+    def _check_art(self, game: str | None) -> None:
+        ai = self._ai_for(game)
+        if ai["hold"].get("art"):
+            raise InputError(f"`{ai['game']}` 은(는) 아트 반영을 보류 중입니다.", ai["hold"]["art"])
+
     async def _folders(self, game: str | None) -> dict[str, str]:
         """게임 폴더(루트 설정 시) 또는 .env 의 개별 폴더 ID."""
         if game and (self.settings.drive_root_folder_id or self.drive.mode == "local-mock"):
@@ -1028,24 +1073,25 @@ class FactoryBot(discord.Client):
                         self._spawn(self._gitcare_once(req.get("by", "콘솔"), always_report=True), "gitcare-now")
                         continue
                     if req.get("cmd") == "schedule":
-                        self._spawn(self._schedule_job(req.get("by", "콘솔")), "sched")
+                        self._spawn(self._schedule_job(req.get("by", "콘솔"), req.get("game")), "sched")
                         continue
                     if req.get("cmd") == "work":
-                        self._spawn(self._work_job(req["text"], req.get("due", ""), req.get("by", "콘솔")), "sched")
+                        self._spawn(self._work_job(req["text"], req.get("due", ""), req.get("by", "콘솔"), req.get("game")), "sched")
                         continue
                     if req.get("cmd") == "build_report":
-                        self._spawn(self._build_report_job(int(req["number"])), "build-report")
+                        self._spawn(self._build_report_job(int(req["number"]), req.get("game")), "build-report")
                         continue
                     if req.get("cmd") == "qa":
                         if not any(j.get_name() == "qa" for j in self._bg):
-                            self._spawn(self._qa_job(req.get("branch") or "main", req.get("by", "콘솔")), "qa")
+                            self._spawn(self._qa_job(req.get("branch") or "main", req.get("by", "콘솔"), req.get("game")), "qa")
                         continue
                     if req.get("cmd") == "build":
                         self._spawn(self._build_job(req.get("branch", ""), req.get("flavor", "dev"), req.get("format", "apk"),
-                                                    req.get("by", "콘솔")), "build")
+                                                    req.get("by", "콘솔"), req.get("game")), "build")
                         continue
                     if req.get("cmd") == "art":
-                        self._spawn(self._art_job(req["set"], None, req.get("by", "콘솔")), "dev:ART")
+                        self._check_art(req.get("game"))
+                        self._spawn(self._art_job(req["set"], None, req.get("by", "콘솔"), "", req.get("game")), "dev:ART")
                         continue
                     t, cfg = self._dev_validate(str(req["task"]).upper(), req.get("mode", "start"), req.get("text", ""), bool(req.get("force")))
                     thread = await self._task_thread(None, t)  # type: ignore[arg-type]
@@ -1101,7 +1147,7 @@ class FactoryBot(discord.Client):
             raise InputError(f"`{task_id}` 작업을 찾지 못했습니다.", "작업 ID 를 확인하세요 (예: T-001). `/상태` 로 목록을 볼 수 있습니다.")
         if t["track"] != "개발":
             raise InputError(f"{t['id']} 는 아트 작업입니다.", "아트 작업은 직접(Unity MCP) 진행하고 `/작업변경` 으로 상태를 바꾸세요.")
-        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        cfg = self._dev_cfg(self._task_game(t))
         dev = t.get("dev") or {}
         if mode == "start":
             if dev.get("state") in ("검토 대기", "개발 중", "검증 중"):
@@ -1139,15 +1185,19 @@ class FactoryBot(discord.Client):
         return self.settings.data_dir / d["baselines"][t["baseline_no"] - 1]["snapshot"]
 
     def _dev_prompt(self, cfg: devpipe.DevConfig, t: dict[str, Any], extra: str) -> str:
+        dev_ai = self._ai_for(cfg.game)["dev"]
         done = [x for x in self.store.tasks_for(t["doc_id"]) if x["status"] == "완료"]
         tpl = (CONFIG_DIR / "prompts" / "dev_agent.md").read_text(encoding="utf-8")
         values = {
-            "unity_version": str(self.settings.ai.get("dev", {}).get("unity_version", "")),
+            "unity_version": str(dev_ai.get("unity_version", "")),
             "branch": cfg.branch(t["id"]), "spec_path": str(self._spec_path(t)), "code_root": cfg.code_root,
+            "game_intro": dev_ai["intro"], "tests_dir": dev_ai["tests_dir"] or cfg.code_root + "/Tests/Editor",
             "done_tasks": "\n".join(f"- {x['id']} {x['title']}" for x in done) or "- 없음 (첫 작업)",
             "task": format_task(t), "extra": extra,
             "knowhow_path": str(CONFIG_DIR / "knowledge" / "merge_game_knowhow.md"),
         }
+        rules = (CONFIG_DIR / dev_ai["rules"]).read_text(encoding="utf-8").strip()
+        tpl = tpl.replace("{game_rules}", rules)   # 규칙 안의 {code_root} 등도 아래에서 채운다
         for k, v in values.items():
             tpl = tpl.replace("{" + k + "}", v)
         return tpl
@@ -1244,10 +1294,10 @@ class FactoryBot(discord.Client):
     def _ready_tasks(self) -> list[dict[str, Any]]:
         queued = {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
         out = []
-        for t in sorted(self.state_tasks(), key=lambda x: (schedule.milestone_of(self.store, x["id"]), int(x["id"][2:]))):
+        for t in sorted(self.state_tasks(), key=lambda x: (self._milestone_of(x), int(x["id"][2:]))):
             if t["track"] != "개발" or t["status"] != "대기" or t["id"] in queued:
                 continue
-            if (t.get("dev") or {}).get("auto_stopped"):
+            if (t.get("dev") or {}).get("auto_stopped") or not games.ready(self.settings.ai, self._task_game(t), "dev"):
                 continue
             if all((self.store.task(d) or {}).get("status") == "완료" for d in t.get("depends_on", [])):
                 out.append(t)
@@ -1270,7 +1320,7 @@ class FactoryBot(discord.Client):
             await self._auto_start_ready()
             return
         await self.store.update_task_dev(task_id, auto_attempts=attempts)
-        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        cfg = self._dev_cfg(self._task_game(t))
         await self._dev_enqueue(t, thread, mode, text, False, cfg, "🤖 자동 진행")
 
     async def _auto_start_ready(self) -> list[str]:
@@ -1283,9 +1333,9 @@ class FactoryBot(discord.Client):
                      and not (t.get("dev") or {}).get("auto_stopped")]
         if pending or in_flight:
             return []
-        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
         ready = self._ready_tasks()[:1]
         for t in ready:
+            cfg = self._dev_cfg(self._task_game(t))
             thread = await self._task_thread(None, t)  # type: ignore[arg-type]
             await self._dev_enqueue(t, thread, "start", "", False, cfg, "🤖 자동 진행")
         return [t["id"] for t in ready]
@@ -1301,7 +1351,7 @@ class FactoryBot(discord.Client):
             files = await devpipe.start_conflicted_merge(wt)
             await thread.send(f"⚔️ ① 최신 main 과 충돌: {', '.join(f'`{f}`' for f in files)} → DEV 에이전트가 두 기능을 합칩니다…")
             res = await devpipe.run_agent_waiting(
-                cfg, wt, devpipe.CONFLICT_PROMPT.replace("{task}", format_task(t)).replace("{files}", ", ".join(files)),
+                cfg, wt, devpipe.CONFLICT_PROMPT.replace("{game}", cfg.game).replace("{task}", format_task(t)).replace("{files}", ", ".join(files)),
                 _sender(thread), add_dirs=[self._spec_path(t).parent, CONFIG_DIR / "knowledge"],
             )
             done, why = await devpipe.finish_conflicted_merge(wt, files) if res.ok else (False, clip(res.text, 800))
@@ -1353,7 +1403,7 @@ class FactoryBot(discord.Client):
             "로컬 Unity 프로젝트에서 보려면 GitHub Desktop 에서 **Pull** 하세요."
             + (f"\n이제 시작할 수 있는 작업: {', '.join(nxt)}" if nxt else "")
         )
-        await self._milestone_check()
+        await self._milestone_check(cfg.game)
         started = await self._auto_start_ready()
         if started:
             await thread.send(f"🤖 자동 진행: 다음 작업을 대기열에 넣었습니다 → {', '.join(started)}")
@@ -1382,7 +1432,7 @@ class FactoryBot(discord.Client):
             return
         self._resumed = True
         resumed = []
-        for t in sorted(self.state_tasks(), key=lambda x: (schedule.milestone_of(self.store, x["id"]), int(x["id"][2:]))):
+        for t in sorted(self.state_tasks(), key=lambda x: (self._milestone_of(x), int(x["id"][2:]))):
             dev = t.get("dev") or {}
             if t["track"] != "개발" or t["status"] == "완료" or dev.get("auto_stopped") or not dev.get("worktree"):
                 continue
@@ -1405,13 +1455,14 @@ class FactoryBot(discord.Client):
         while not self.is_closed():
             try:
                 now = datetime.now().astimezone()
-                s = self.store.schedule()
                 today = now.strftime("%Y-%m-%d")
-                if s.get("milestones") and now.hour >= 9 and (s.get("reported") or {}).get("daily") != today:
-                    s.setdefault("reported", {})["daily"] = today
-                    await self.store.set_schedule(s)
-                    ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
-                    await send_long(ch, "☀️ **오늘의 일정 보고** (일정 관리 AI)\n" + schedule.report(self.store))
+                for view in map(self._view, games.names(self.settings.ai)):
+                    s = view.schedule()
+                    if s.get("milestones") and now.hour >= 9 and (s.get("reported") or {}).get("daily") != today:
+                        s.setdefault("reported", {})["daily"] = today
+                        await view.set_schedule(s)
+                        ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+                        await send_long(ch, "☀️ **오늘의 일정 보고** (일정 관리 AI)\n" + schedule.report(view))
             except Exception:  # noqa: BLE001
                 log.exception("일일 보고 오류")
             await asyncio.sleep(600)
@@ -1420,15 +1471,24 @@ class FactoryBot(discord.Client):
     async def _gitcare_once(self, who: str = "자동", always_report: bool = False) -> None:
         # 지울 수 있는 것은 '완료' 작업뿐 (대기·진행·검토·보류는 절대 건드리지 않음). 실행 중인 개발 작업도 제외.
         running = {j.get_name()[4:] for j in self._bg if j.get_name().startswith("dev:")}
-        done = {k for k, v in self.store.state["tasks"].items() if v.get("status") == "완료"} - running
-        async with self._dev_lock:  # 작업 복사본·브랜치를 만지는 개발 작업과 겹치지 않게
-            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
-            r = await gitcare.run(cfg, done)
-        log.info("Git 정리(%s): 원격 %d 로컬 %d 복사본 %d main %s", who, len(r.deleted_remote), len(r.deleted_local),
-                 len(r.removed_worktrees), r.main_synced or "-")
-        if r.changed or always_report:
-            ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
-            await send_long(ch, gitcare.report(r) + (f"\n(요청: {who})" if who != "자동" else ""))
+        for game in games.names(self.settings.ai):
+            if not games.ready(self.settings.ai, game, "dev"):
+                continue  # 저장소가 아직 없는 게임
+            done = {k for k, v in self._view(game).state["tasks"].items() if v.get("status") == "완료"} - running
+            try:
+                async with self._dev_lock:  # 작업 복사본·브랜치를 만지는 개발 작업과 겹치지 않게
+                    r = await gitcare.run(self._dev_cfg(game), done)
+            except FactoryError as e:
+                log.warning("Git 정리 실패 %s: %s", game, e.message)   # 한 게임이 막혀도 나머지는 정리
+                if always_report:
+                    ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+                    await ch.send(f"`{game}` " + e.to_discord())
+                continue
+            log.info("Git 정리(%s, %s): 원격 %d 로컬 %d 복사본 %d main %s", game, who, len(r.deleted_remote), len(r.deleted_local),
+                     len(r.removed_worktrees), r.main_synced or "-")
+            if r.changed or always_report:
+                ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
+                await send_long(ch, f"`{game}`\n" + gitcare.report(r) + (f"\n(요청: {who})" if who != "자동" else ""))
 
     async def _gitcare_loop(self) -> None:
         await self.wait_until_ready()
@@ -1440,39 +1500,52 @@ class FactoryBot(discord.Client):
                 log.exception("Git 정리 오류")
             await asyncio.sleep(3600)
 
-    async def _milestone_check(self) -> None:
-        s = self.store.schedule()
+    async def _milestone_check(self, game: str) -> None:
+        view = self._view(game)
+        s = view.schedule()
         if not s.get("milestones"):
             return
         rep = s.setdefault("reported", {}).setdefault("ms", [])
-        newly = [m for m in s["milestones"] if m["id"] not in rep and (lambda p: p[0] == p[1])(schedule.progress(self.store, m))]
+        newly = [m for m in s["milestones"] if m["id"] not in rep and (lambda p: p[0] == p[1])(schedule.progress(view, m))]
         if not newly:
             return
         rep += [m["id"] for m in newly]
-        await self.store.set_schedule(s)
+        await view.set_schedule(s)
         ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
         for m in newly:
             await ch.send(f"🏁 **마일스톤 {m['id']} {m['name']} 완료!** — {m['goal']}")
-        await send_long(ch, schedule.report(self.store))
+        await send_long(ch, schedule.report(view))
 
-    def _bundle(self) -> tuple[dict[str, Any], int]:
-        d = next((x for x in self.store.docs() if x["doc_id"].startswith("bundle:")), None)
-        if not d:
-            raise InputError("확정된 제작 기준이 없습니다.", "기획서를 `/기획확정` 한 뒤에 쓰세요.")
+    def _confirmed(self, game: str | None) -> list[dict[str, Any]]:
+        """이 게임의 확정 문서. 통합본(bundle:)이 있으면 그것 하나, 없으면 확정된 기획서 전부(최근 것부터)."""
+        mine = [d for d in self.store.docs() if d.get("baselines") and self._game(d.get("game")) == self._game(game)]
+        docs = [d for d in mine if d["doc_id"].startswith("bundle:")][:1] or mine
+        if not docs:
+            raise InputError(f"`{self._game(game)}` 의 확정된 제작 기준이 없습니다.", "기획서를 `/기획확정` 한 뒤에 쓰세요.")
+        return docs
+
+    def _bundle(self, game: str | None = None) -> tuple[dict[str, Any], int]:
+        d = self._confirmed(game)[0]
         return d, len(d["baselines"])
 
-    def _bundle_spec(self) -> Path:
-        d, no = self._bundle()
-        return self.settings.data_dir / d["baselines"][no - 1]["snapshot"]
+    def _bundle_spec(self, game: str | None = None) -> Path:
+        docs = self._confirmed(game)
+        paths = [self.settings.data_dir / d["baselines"][-1]["snapshot"] for d in docs]
+        if len(docs) == 1:
+            return paths[0]
+        out = self.settings.data_dir / "snapshots" / f"{self._game(game)}_통합" / "latest.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("\n\n".join(f"<!-- {d['name']} -->\n{p.read_text(encoding='utf-8')}" for d, p in zip(docs, paths)), encoding="utf-8")
+        return out
 
     # ───────────── 📅 일정 관리 AI ─────────────
-    async def _schedule_job(self, who: str) -> None:
+    async def _schedule_job(self, who: str, game: str | None = None) -> None:
         ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
         await ch.send(f"📅 일정 관리 AI가 마일스톤과 일정을 짜는 중… ({who} · Claude 요금제 사용, 1~3분)")
         try:
-            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
-            await schedule.generate(self.store, cfg, self._bundle_spec(), _sender(ch))
-            await send_long(ch, schedule.report(self.store))
+            cfg, view = self._dev_cfg(game), self._view(game)
+            await schedule.generate(view, cfg, self._bundle_spec(game), _sender(ch))
+            await send_long(ch, schedule.report(view))
             await ch.send("자동 진행은 이제 이 일정의 앞 마일스톤 작업부터 고릅니다. 새 일감은 `/일정추가 내용:... 마감:12/5`")
         except FactoryError as e:
             await ch.send(e.to_discord())
@@ -1480,13 +1553,13 @@ class FactoryBot(discord.Client):
             log.exception("일정 생성 오류")
             await ch.send(f"**[일정 생성 오류]** `{type(e).__name__}: {clip(str(e), 300)}`")
 
-    async def _work_job(self, request: str, due_text: str, who: str) -> None:
+    async def _work_job(self, request: str, due_text: str, who: str, game: str | None = None) -> None:
         ch = await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
         due = schedule.parse_due(due_text)
         await ch.send(f"📥 **새 일감** ({who}) — 마감 {due.replace('T', ' ') or '미지정'}\n> {clip(request, 1500)}\n📅 일정 관리 AI가 작업으로 나누는 중… (Claude 요금제)")
         try:
-            cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
-            plan = await schedule.plan_work(self.store, cfg, self._bundle_spec(), request, due, _sender(ch))
+            cfg, view = self._dev_cfg(game), self._view(game)
+            plan = await schedule.plan_work(view, cfg, self._bundle_spec(game), request, due, _sender(ch))
             tasks = [t for t in plan.get("tasks", []) if isinstance(t, dict) and t.get("title")]
             if not tasks:
                 await ch.send("작업으로 나눌 내용이 없었습니다.\n" + "\n".join(f"- {q}" for q in plan.get("open_questions", [])))
@@ -1496,9 +1569,9 @@ class FactoryBot(discord.Client):
                 for f in ("inputs", "deliverables", "done_criteria", "depends_on"):
                     if not isinstance(t.get(f), list):
                         t[f] = [t[f]] if t.get(f) else []
-            d, no = self._bundle()
+            d, no = self._bundle(game)
             created = await self.store.add_extra_tasks(d["doc_id"], no, tasks, source=f"/일정추가 {now_iso()[:16]}")
-            mid = await schedule.attach_to_schedule(self.store, created, plan, due)
+            mid = await schedule.attach_to_schedule(view, created, plan, due)
             await send_long(ch, f"## ✅ 일감 {len(created)}개 추가 → 마일스톤 {mid}\n" + "\n\n".join(format_task(t) for t in created))
             if plan.get("open_questions"):
                 await send_long(ch, "## ❓ 확인이 필요한 점\n" + "\n".join(f"- {q}" for q in plan["open_questions"]))
@@ -1538,21 +1611,21 @@ class FactoryBot(discord.Client):
                 note = f"⚠️ Drive 업로드 실패: `{type(e).__name__}: {clip(str(e), 200)}` (Jenkins·내 PC 에는 있음)"
         await send_long(ch, build.report(cfg, r, link, note))
 
-    async def _build_report_job(self, number: int) -> None:
+    async def _build_report_job(self, number: int, game: str | None = None) -> None:
         """콘솔에서 시작한 Jenkins 빌드의 결과를 기다렸다가 Drive 업로드 + Discord 보고."""
         ch = await self._build_channel()
-        cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
         try:
+            cfg = build.load_config(self._ai_for(game, "build"), BOT_ROOT, self.settings.data_dir)
             await self._build_publish(ch, cfg, await build.fetch_result(cfg, number))
         except Exception as e:  # noqa: BLE001
             log.exception("빌드 보고 오류")
             await ch.send(f"❌ **빌드 보고 오류** (Jenkins #{number}) `{type(e).__name__}: {clip(str(e), 300)}`")
 
-    async def _build_job(self, branch: str, flavor: str, fmt: str, who: str) -> None:
+    async def _build_job(self, branch: str, flavor: str, fmt: str, who: str, game: str | None = None) -> None:
         ch = await self._build_channel()
-        cfg = build.load_config(self.settings.ai, BOT_ROOT, self.settings.data_dir)
-        br = branch or cfg.git_branch
         try:
+            cfg = build.load_config(self._ai_for(game, "build"), BOT_ROOT, self.settings.data_dir)
+            br = branch or cfg.git_branch
             if not await build.is_up(cfg):
                 await ch.send("🏗️ Jenkins 가 꺼져 있어 켜는 중입니다 (1~2분)...")
             await build.ensure_running(cfg)
@@ -1567,8 +1640,8 @@ class FactoryBot(discord.Client):
             await self._build_publish(ch, cfg, r)
             # 빌드 성공 → 같은 브랜치 자동 점검 (AI 없음). config/ai.yaml qa.after_build 로 끈다.
             try:
-                if r.ok and qa.load_config(self.settings.ai, BOT_ROOT).after_build and not any(j.get_name() == "qa" for j in self._bg):
-                    self._spawn(self._qa_job(br, f"빌드 #{r.number} 뒤 자동"), "qa")
+                if r.ok and qa.load_config(self._ai_for(game, "qa"), BOT_ROOT).after_build and not any(j.get_name() == "qa" for j in self._bg):
+                    self._spawn(self._qa_job(br, f"빌드 #{r.number} 뒤 자동", game), "qa")
             except NotConfiguredError:
                 pass
         except FactoryError as e:
@@ -1585,15 +1658,15 @@ class FactoryBot(discord.Client):
                 return ch
         return await self._build_channel()
 
-    async def _qa_job(self, branch: str, who: str) -> None:
+    async def _qa_job(self, branch: str, who: str, game: str | None = None) -> None:
         try:
-            cfg = qa.load_config(self.settings.ai, BOT_ROOT)
-        except NotConfiguredError as e:
+            cfg = qa.load_config(self._ai_for(game, "qa"), BOT_ROOT)
+        except FactoryError as e:
             ch = await self._build_channel()
-            await ch.send(f"❌ **자동 점검 설정 오류**" + chr(10) + e.to_discord())
+            await ch.send("❌ **자동 점검 설정 오류**" + chr(10) + e.to_discord())
             return
         ch = await self._qa_channel(cfg.channel_name)
-        await ch.send(f"🔍 **자동 점검 시작** ({who}) — `{branch}` 최신 커밋: 테스트 전체 → 전체 플레이 (처음 한 번은 Unity 가 에셋을 가져오느라 오래 걸림)")
+        await ch.send(f"🔍 **{self._game(game)} 자동 점검 시작** ({who}) — `{branch}` 최신 커밋: 테스트 전체 → 전체 플레이 (처음 한 번은 Unity 가 에셋을 가져오느라 오래 걸림)")
 
         async def progress(msg: str) -> None:
             await ch.send(msg)
@@ -1613,8 +1686,8 @@ class FactoryBot(discord.Client):
             await ch.send(f"❌ **자동 점검 오류** `{type(e).__name__}: {clip(str(e), 300)}`")
 
     # ───────────── 🎨 아트 피드백 정리 (OpenAI) ─────────────
-    async def _art_feedback_job(self, user: discord.abc.User, recent: int | None, n_images: int | None) -> None:
-        c = art_feedback.cfg_of(self.settings.ai)
+    async def _art_feedback_job(self, user: discord.abc.User, recent: int | None, n_images: int | None, game: str | None = None) -> None:
+        c = art_feedback.cfg_of(self._ai_for(game))
         ch = None
         for g in self.guilds:
             ch = discord.utils.get(g.text_channels, name=c["channel_name"])
@@ -1666,7 +1739,7 @@ class FactoryBot(discord.Client):
                 await thread.send(file=discord.File(io.BytesIO(data), filename=name))
             # Drive 05_자료/아트피드백 에도 보관
             try:
-                folders = await self.drive.game_folders("CatMergeTown")
+                folders = await self.drive.game_folders(self._game(game))
                 stamp = datetime.now().strftime("%Y%m%d_%H%M")
                 for name, data in images:
                     await self.drive.upload_file(folders["assets"], f"아트피드백_{stamp}_{name}", data, "image/png")
@@ -1681,8 +1754,8 @@ class FactoryBot(discord.Client):
 
     # ───────────── 🎨 아트 총괄 ─────────────
     # ───────────── /반영: 승인 대기 아트 브랜치 → main ─────────────
-    async def _pending_art_branches(self) -> list[str]:
-        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+    async def _pending_art_branches(self, game: str | None = None) -> list[str]:
+        cfg = self._dev_cfg(game)
         out = await devpipe.git(cfg.repo, "ls-remote", "--heads", "origin", "refs/heads/art/*", timeout=120)
         return sorted(line.split("refs/heads/", 1)[1] for line in out.splitlines() if "refs/heads/" in line)
 
@@ -1695,12 +1768,12 @@ class FactoryBot(discord.Client):
             ids += [f"T-{n:03d}" for n in range(lo, min(hi, lo + 20) + 1)]
         return ids
 
-    async def _approve_merge_job(self, branch: str, user: discord.abc.User, channel: Any) -> None:
+    async def _approve_merge_job(self, branch: str, user: discord.abc.User, channel: Any, game: str | None = None) -> None:
         ch = channel or await self._art_channel()
-        cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+        cfg = self._dev_cfg(game)
         wt = cfg.worktree("MERGE-" + re.sub(r"[^A-Za-z0-9-]+", "-", branch))
         try:
-            if branch not in await self._pending_art_branches():
+            if branch not in await self._pending_art_branches(game):
                 raise InputError(f"원격에 `{branch}` 브랜치가 없습니다.", "`/반영` 으로 승인 대기 목록을 확인하세요.")
             await devpipe.git(cfg.repo, "fetch", "origin", "main", branch, timeout=600)
             await devpipe.remove_worktree(cfg, wt)
@@ -1736,18 +1809,17 @@ class FactoryBot(discord.Client):
                 return ch
         return await self._text_channel(None, self.settings.task_channel_id)  # type: ignore[arg-type]
 
-    async def _art_job(self, set_name: str, files: list[art.ArtFile] | None, who: str, category: str = "") -> None:
+    async def _art_job(self, set_name: str, files: list[art.ArtFile] | None, who: str, category: str = "", game: str | None = None) -> None:
         ch = await self._art_channel()
         cat = category or art.category_for(set_name)
         art_id = art.safe_id(set_name if not category else f"{category}")
-        await ch.send(f"🎨 **아트 총괄**: `{set_name}` → `Assets/CatMergeTown/Art/{cat}/` 프로젝트 반영 대기 ({who})\n"
+        await ch.send(f"🎨 **아트 총괄**: `{set_name}` → `{self._ai_for(game)['dev'].get('code_root')}/Art/{cat}/` 프로젝트 반영 대기 ({who})\n"
                       "(개발 작업과 같은 줄에서 순서대로 처리합니다 — Unity 검증이 겹치지 않게)")
         async with self._dev_lock:
             try:
-                cfg = devpipe.load_dev_config(self.settings.ai, BOT_ROOT)
+                cfg = self._dev_cfg(game)
                 if files is None:
-                    game = (self._bundle()[0].get("game")) or "CatMergeTown"
-                    folders = await self.drive.game_folders(game)
+                    folders = await self.drive.game_folders(cfg.game)
                     sets = {f["name"]: f["id"] for f in await self.drive.list_children(folders["assets"], folders_only=True)}
                     if set_name not in sets:
                         raise InputError(f"Drive `05_자료/{set_name}` 폴더가 없습니다.", "있는 세트: " + ", ".join(sorted(sets)))
@@ -1774,7 +1846,7 @@ class FactoryBot(discord.Client):
                 sha = await devpipe.merge_to_main(cfg, wt)
                 await devpipe.remove_worktree(cfg, wt)
                 await ch.send(
-                    f"## ✅ 아트 반영 완료 — `{set_name}` → `Assets/CatMergeTown/Art/{cat}/` · main `{sha}`\n"
+                    f"## ✅ 아트 반영 완료 — `{set_name}` → `{cfg.code_root}/Art/{cat}/` · main `{sha}`\n"
                     f"{cfg.github_url}/commit/{sha}\n{len(put)}개" + (f" · 제외 {len(skipped)}개(모아보기 등)" if skipped else "")
                     + "\n개발 에이전트가 이후 화면 작업에서 이 리소스를 씁니다. 로컬은 GitHub Desktop 에서 Pull."
                 )

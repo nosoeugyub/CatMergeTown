@@ -97,6 +97,7 @@ def place_files(cfg: devpipe.DevConfig, wt: Path, category: str, files: list[Art
     rules = wt / cfg.code_root / "Scripts" / "Editor" / "ArtImportRules.cs"
     if not rules.exists():
         rules.parent.mkdir(parents=True, exist_ok=True)
-        rules.write_text(IMPORT_RULES, encoding="utf-8")
+        rules.write_text(IMPORT_RULES.replace("Assets/CatMergeTown", cfg.code_root)
+                         .replace("namespace CatMergeTown", "namespace " + cfg.code_root.rsplit("/", 1)[-1]), encoding="utf-8")
         put.append("Scripts/Editor/ArtImportRules.cs (임포트 규칙)")
     return put, skipped

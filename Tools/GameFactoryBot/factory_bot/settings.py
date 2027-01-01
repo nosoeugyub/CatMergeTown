@@ -146,6 +146,9 @@ def load_settings() -> Settings:
     if not ai_path.exists():
         raise NotConfiguredError(f"AI 설정 파일이 없습니다: {ai_path}")
     ai = yaml.safe_load(ai_path.read_text(encoding="utf-8")) or {}
+    games_path = CONFIG_DIR / "games.yaml"
+    if games_path.exists():
+        ai["games"] = yaml.safe_load(games_path.read_text(encoding="utf-8")) or {}
 
     guild = _env("DISCORD_GUILD_ID")
     auth_mode = _env("GOOGLE_AUTH_MODE", "oauth").lower()

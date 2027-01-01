@@ -26,6 +26,20 @@ Tools/GameFactoryBot/
 
 ---
 
+## 새 게임 추가하기
+
+공장은 하나이고, 게임은 `config/games.yaml` 에 블록을 추가해 등록합니다. 코드는 고치지 않습니다.
+
+1. `games.yaml` 의 `list` 에 게임을 추가합니다 (저장소, 코드 폴더, 빌드 함수, Drive 폴더). 빠진 값이 있으면 다른 게임 것을 쓰지 않고 멈춥니다.
+2. 개발 에이전트가 지킬 그 게임만의 규칙을 `config/prompts/games/<게임>.md` 에 적습니다.
+3. 게임 프로젝트에 `-cmtOutput <파일> -cmtFlavor dev|release -cmtBuildNumber <번호>` 를 받는 빌드 함수를 둡니다.
+4. `python -m factory_bot jenkins-setup --game <게임>` 으로 Jenkins 작업을 만듭니다.
+
+- 기획서와 T-번호 작업은 문서의 게임을 따라가므로 `/개발시작` 등에는 게임을 적지 않습니다.
+- `/빌드` `/점검` `/일정` `/일정생성` `/일정추가` `/빌드설정` `/아트반영` 등은 `게임` 을 고릅니다. 비우면 기본 게임(`default`)입니다.
+- 콘솔 명령은 `--game <게임>` 을 붙입니다. 예: `python -m factory_bot build --game 주식용병단`
+- 시험: `python -m unittest discover -s tests` (키·네트워크·AI 사용 없음)
+
 ## 1. 채널과 명령
 
 | 채널 | 용도 |

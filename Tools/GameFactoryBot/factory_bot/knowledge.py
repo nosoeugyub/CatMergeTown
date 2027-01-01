@@ -11,7 +11,9 @@ import logging
 import re
 from pathlib import Path
 
+from . import games
 from .settings import BOT_ROOT, CONFIG_DIR, Settings
+from .usage import current_job
 
 log = logging.getLogger(__name__)
 
@@ -82,6 +84,11 @@ def for_role(settings: Settings, role: str, user_text: str) -> str:
     names = settings.role(role).get("knowledge") or []
     if not names:
         return ""
+    # 문서 제목은 '<게임>_<종류>'. 기본 게임이 아니면 그 게임에 지정한 지식만 붙인다 (본문에 CatMergeTown 이 나와도 섞지 않음)
+    game = games.find(settings.ai, current_job.get().get("doc", "").split("_")[0])
+    if game and game != games.default(settings.ai):
+        docs = games.config(settings.ai, game)["knowledge"].get("docs") or []
+        return _wrap([(CONFIG_DIR / d).read_text(encoding="utf-8").strip() for d in docs if (CONFIG_DIR / d).exists()])
     cfg = settings.ai.get("knowledge") or {}
     low = user_text.lower()
     playbook = _new_game_playbook(cfg, low)

@@ -42,6 +42,7 @@ class QaConfig:
     save_dir: Path = field(default_factory=lambda: Path(os.environ.get("USERPROFILE", "~")) / "AppData/LocalLow/nosoeugyub/CatMergeTown")
     prefs_key: str = r"HKEY_CURRENT_USER\Software\Unity\UnityEditor\nosoeugyub\CatMergeTown"
     channel_name: str = "qa"
+    player: dict[str, Any] = field(default_factory=dict)   # 있으면 전체 플레이 대신 PC 판을 만들어 실행 점검
 
 
 def load_config(ai_cfg: dict[str, Any], bot_root: Path) -> QaConfig:
@@ -61,6 +62,7 @@ def load_config(ai_cfg: dict[str, Any], bot_root: Path) -> QaConfig:
         cfg.save_dir = Path(os.path.expandvars(os.path.expanduser(q["save_dir"])))
     if q.get("prefs_key"):
         cfg.prefs_key = q["prefs_key"]
+    cfg.player = q.get("player") or {}
     return cfg
 
 
@@ -208,6 +210,12 @@ async def run_all(cfg: QaConfig, branch: str = "main", progress=None) -> QaResul
         res.minutes = (time.monotonic() - t0) / 60
         return res
 
+    if cfg.player:
+        await say("🎮 PC 판을 만들어 실행 점검 중... (게임 창이 잠깐 뜹니다)")
+        await _player_check(cfg, res, unity)
+        res.minutes = (time.monotonic() - t0) / 60
+        return res
+
     await say("🎮 전체 플레이(로딩 → 인트로 → 튜토리얼 → 섬 홈 → 마을 1 완료 → 마을 2) 실행 중... (저장본은 백업 후 되돌림)")
     out = cfg.qa_dir / FULLPLAY_DIR
     shutil.rmtree(out, ignore_errors=True)
@@ -237,6 +245,40 @@ async def run_all(cfg: QaConfig, branch: str = "main", progress=None) -> QaResul
     await _git(cfg.qa_dir, "checkout", "-f", "--", ".", check=False)  # Unity 가 고친 설정 파일 되돌림 (캡처는 Logs 라 남는다)
     res.minutes = (time.monotonic() - t0) / 60
     return res
+
+
+async def _player_check(cfg: QaConfig, res: QaResult, unity: list[str]) -> None:
+    """PC 판 빌드 → 실행 → 로그의 통과·실패 줄을 읽는다 (games.yaml 의 qa.player)."""
+    p = cfg.player
+    shutil.rmtree(cfg.qa_dir / Path(p["exe"]).parts[0], ignore_errors=True)   # 지난 빌드를 새 빌드로 착각하지 않게
+    logf, playf, shots = cfg.logs_dir / "qa_player_build.log", cfg.logs_dir / "qa_player.log", cfg.logs_dir / "qa_shots"
+    for f in (logf, playf):
+        f.unlink(missing_ok=True)
+    shutil.rmtree(shots, ignore_errors=True)
+    shots.mkdir(parents=True)
+    code = await _run(unity + ["-nographics", "-quit", "-buildTarget", "Win64", "-executeMethod", p["build_method"], "-logFile", str(logf)],
+                      cfg.qa_dir, cfg.fullplay_timeout_sec)
+    await _git(cfg.qa_dir, "checkout", "-f", "--", ".", check=False)
+    exe = next(iter(sorted(cfg.qa_dir.glob(p["exe"]))), None)
+    if code or exe is None:
+        text = logf.read_text(encoding="utf-8", errors="replace") if logf.exists() else ""
+        res.fullplay_error = f"PC 판 빌드 실패 (코드 {code})\n" + "\n".join(_compile_errors(text))
+        return
+    args = [str(a).replace("{shots}", str(shots)) for a in p.get("args") or []]
+    code = await _run([str(exe), *args, "-logFile", str(playf)], exe.parent, int(p.get("timeout_sec", 180)))
+    text = playf.read_text(encoding="utf-8", errors="replace") if playf.exists() else ""
+    for ln in text.splitlines():
+        for mark, key in (("O", "pass"), ("X", "fail")):
+            if ln.startswith(p[key]):
+                res.checks.append(f"{mark} {ln[len(p[key]):].strip()}")
+    res.fullplay_done = p["done"] in text and bool(res.checks)
+    if code == -999:
+        res.fullplay_error = "실행 점검 시간 초과"
+    elif "Exception" in text:
+        res.fullplay_error = next(ln for ln in text.splitlines() if "Exception" in ln)[:300]
+    elif not res.fullplay_done:
+        res.fullplay_error = "점검이 끝까지 진행되지 않음"
+    res.captures = sorted(shots.glob("*.png"))
 
 
 def contact_sheets(captures: list[Path], out_dir: Path, per_sheet: int = 12, cols: int = 6) -> list[Path]:
