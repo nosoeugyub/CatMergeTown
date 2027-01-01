@@ -1529,3 +1529,9 @@ TextFitConfig (기본값),,TextFitConfig.cs
 바로 받기 (+{0}),Récupérer (+{0}),manual
 {0}{j} 복구하세요,Répare : {0},manual
 미션 완료! {0},Mission accomplie ! {0},manual
+첫 마을 선물! 에너지 +{0},Cadeau de bienvenue ! Énergie +{0},manual:ftue
+골드 +{0}! [홈]에서 빵집을 고쳐요.,Or +{0} ! Répare la boulangerie dans [Accueil].,manual:ftue
+보드의 보상 조각은 에너지 없이 받을 수 있어요.,Récupère les récompenses du plateau sans énergie.,manual:ftue
+에너지 없이도 같은 아이템을 합칠 수 있어요.,Fusionne les objets identiques sans énergie.,manual:ftue
+에너지는 시간이 지나면 회복돼요.,L’énergie se régénère avec le temps.,manual:ftue
+[보드]에서 주문을 완성하고 골드로 집을 고쳐요!,Termine les commandes sur le [Plateau] et répare les maisons avec de l’or !,manual:ftue

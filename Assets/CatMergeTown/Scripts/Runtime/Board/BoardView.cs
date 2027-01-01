@@ -111,6 +111,7 @@ namespace CatMergeTown.Board
         /// <summary>구역 칸 탭: 칸이 살짝 튀고 진동 + <see cref="ZoneCellTapped"/>. 구역 칸이 아니면 false.</summary>
         public bool TapZoneCell(Vector2Int cell)
         {
+            ResetMergeAssist();
             if (Model == null || !Model.InBounds(cell)) return false;
             string zone = Model.ZoneOf(cell);
             if (zone == null) _pendingZoneReveal.TryGetValue(cell, out zone);
@@ -168,8 +169,11 @@ namespace CatMergeTown.Board
 
         private void OnEnable()
         {
+            ResetMergeAssist();
             if (Application.isPlaying && HasPendingZoneReveal) PlayPendingZoneReveal(); // 보드가 다시 켜질 때도 (로비가 보드를 끄는 경우)
         }
+
+        private void OnDisable() => ResetMergeAssist();
 
         public Color LockedCellColor => lockedCellColor;
         [SerializeField] private Color generatorColor = new Color(0.55f, 0.75f, 0.95f);
@@ -336,6 +340,7 @@ namespace CatMergeTown.Board
         /// </summary>
         public void TapPiece(BoardPiece piece)
         {
+            ResetMergeAssist();
             if (Model == null || piece == null || !Model.TryFind(piece, out _)) return;
             PieceClicked?.Invoke(piece);
             PieceTapped?.Invoke(piece);
@@ -366,6 +371,7 @@ namespace CatMergeTown.Board
 
         private void OnRectTransformDimensionsChange()
         {
+            ResetMergeAssist();
             if (Model != null && _cellsRoot != null) Relayout();
         }
 
@@ -406,6 +412,7 @@ namespace CatMergeTown.Board
 
         internal void NotifyDragStarted(BoardPiece piece)
         {
+            ResetMergeAssist();
             MarkRecipePartners(piece);
             PieceDragStarted?.Invoke(piece);
         }
@@ -434,6 +441,7 @@ namespace CatMergeTown.Board
 
         private void Update()
         {
+            UpdateMergeAssist();
             if (_recipePartners.Count == 0) return;
             if (BoardPieceView.ActiveDrag == null) { _recipePartners.Clear(); Refresh(); return; } // 끌기가 다른 길로 끝났다
             float a = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)); // 깜빡임
@@ -460,6 +468,7 @@ namespace CatMergeTown.Board
 
         private BoardMoveResult DropPieceInternal(BoardPiece piece, Vector2? localPoint)
         {
+            ResetMergeAssist();
             var result = BoardMoveResult.Returned;
             if (Model != null && piece != null && Model.TryFind(piece, out var from))
             {
@@ -732,7 +741,11 @@ namespace CatMergeTown.Board
         }
 
         /// <summary>모델 상태대로 조각 표시를 만들거나 지우고 칸 위치에 맞춘다.</summary>
-        public void Refresh() => RefreshInternal(false);
+        public void Refresh()
+        {
+            ResetMergeAssist();
+            RefreshInternal(false);
+        }
 
         // ───────── 손맛 (T-087) ─────────
 
@@ -849,7 +862,8 @@ namespace CatMergeTown.Board
                         var icon = view.GetComponent<Graphic>();
                         if (_pendingMergeCell == pair.Key)
                         {
-                            UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack); // 머지 결과: 크게 튀었다 자리 잡기
+                            UiTween.ScaleFromTo(rt, 1.4f, 1f, 0.32f, UiTween.OutBack);
+                            PlayMergeRing(rt, layout.CellSize); // 머지 결과: 크게 튀었다 자리 잡기
                             UiFx.ShineOnce(icon, 0.45f, 0.12f); // 12-03: 빛줄기가 훑고 지나감
                             UiFx.SparkleBurst(_piecesRoot, rt.position, layout.CellSize, UiFx.SparkleGold); // + 금빛 반짝이
                             if (_pendingAssemblyCell == pair.Key) PlayAssemblyFx(rt, layout.CellSize);
@@ -882,6 +896,105 @@ namespace CatMergeTown.Board
                 _pieceViews.Remove(id); // 먼저 빼야 끄는 중 OnDisable → Refresh 가 다시 돌아도 두 번 돌려보내지 않는다
                 ReleasePieceView(deadView);
             }
+        }
+
+        // Idle assistance and success FX are separate non-interactive overlays.
+        public const float MergeAssistDelay = 2.6f;
+        public const float MergeAssistVisibleSeconds = 2.0f;
+        public System.Func<bool> SuppressMergeAssist { get; set; }
+        public System.Predicate<BoardPiece> MergeAssistAllowed { get; set; }
+        private RectTransform[] _mergeAssistMarks;
+        private Image[][] _mergeAssistEdges;
+        private float _nextMergeAssistAt;
+        private float _mergeAssistUntil;
+        private void ResetMergeAssist()
+        {
+            _nextMergeAssistAt = Time.unscaledTime + MergeAssistDelay;
+            _mergeAssistUntil = 0f;
+            if (_mergeAssistMarks != null)
+                foreach (var mark in _mergeAssistMarks) if (mark != null) mark.gameObject.SetActive(false);
+        }
+
+        private void UpdateMergeAssist()
+        {
+            if (!Application.isPlaying || Model == null || _piecesRoot == null ||
+                HasPendingZoneReveal || BoardPieceView.ActiveDrag != null || Input.touchCount > 0 ||
+                Input.GetMouseButton(0) || (SuppressMergeAssist?.Invoke() ?? false))
+            {
+                ResetMergeAssist();
+                return;
+            }
+            float now = Time.unscaledTime;
+            if (_mergeAssistUntil > 0f)
+            {
+                if (now >= _mergeAssistUntil) { ResetMergeAssist(); return; }
+                float alpha = .55f + .4f * Mathf.Abs(Mathf.Sin(now * 5f));
+                foreach (var edges in _mergeAssistEdges)
+                    foreach (var edge in edges)
+                        edge.color = new Color(1f, .91f, .43f, alpha);
+                return;
+            }
+            if (now < _nextMergeAssistAt) return;
+            if (!Model.TryFindMergePair(out var from, out var to, MergeAssistAllowed))
+            {
+                _nextMergeAssistAt = now + MergeAssistDelay; return;
+            }
+            if (_mergeAssistMarks == null)
+            {
+                _mergeAssistMarks = new[] { MakeMergeAssistMark("MergeAssistSource"), MakeMergeAssistMark("MergeAssistTarget") };
+                _mergeAssistEdges = new[] { _mergeAssistMarks[0].GetComponentsInChildren<Image>(true), _mergeAssistMarks[1].GetComponentsInChildren<Image>(true) };
+            }
+            Vector2Int[] cells = { from, to };
+            for (int i = 0; i < 2; i++)
+            {
+                var mark = _mergeAssistMarks[i];
+                mark.SetAsLastSibling();
+                mark.sizeDelta = Vector2.one * Mathf.Max(1f, Layout.CellSize - 7f);
+                mark.anchoredPosition = Layout.CellCenter(cells[i]);
+                mark.gameObject.SetActive(true);
+            }
+            _mergeAssistUntil = now + MergeAssistVisibleSeconds;
+        }
+
+        private RectTransform MakeMergeAssistMark(string name)
+        {
+            var mark = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            mark.gameObject.layer = gameObject.layer;
+            mark.SetParent(_piecesRoot, false);
+            mark.anchorMin = mark.anchorMax = new Vector2(.5f, .5f);
+            for (int i = 0; i < 4; i++)
+            {
+                var edge = new GameObject("Edge", typeof(RectTransform)).GetComponent<RectTransform>();
+                edge.gameObject.layer = gameObject.layer;
+                edge.SetParent(mark, false);
+                bool horizontal = i < 2;
+                float side = i % 2 == 0 ? 0f : 1f;
+                edge.anchorMin = horizontal ? new Vector2(0f, side) : new Vector2(side, 0f);
+                edge.anchorMax = horizontal ? new Vector2(1f, side) : new Vector2(side, 1f);
+                edge.sizeDelta = horizontal ? new Vector2(0f, 4f) : new Vector2(4f, 0f);
+                edge.anchoredPosition = Vector2.zero;
+                CmtImage.CreateSolidImage(edge.gameObject, new Color(1f,.91f,.43f,.85f)).raycastTarget = false;
+            }
+            mark.gameObject.SetActive(false);
+            return mark;
+        }
+
+        // Additional visible radial glow in screen-space; doesn't depend on a particle material or block taps.
+        private void PlayMergeRing(RectTransform at, float cellSize)
+        {
+            var ring = new GameObject("FxMergeRing", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+            ring.gameObject.layer = gameObject.layer;
+            ring.SetParent(_piecesRoot, false);
+            ring.anchorMin = ring.anchorMax = new Vector2(.5f,.5f);
+            ring.anchoredPosition = at.anchoredPosition;
+            ring.sizeDelta = Vector2.one * cellSize * 1.35f;
+            var glow = CmtImage.CreateIconImage(ring, UiFx.RaysSprite(), new Color(1f,.83f,.35f,.8f));
+            glow.raycastTarget = false;
+            // Behind all pieces; the result rises above the glow.
+            ring.SetAsFirstSibling();
+            UiTween.ScaleFromTo(ring, .45f, 1.35f, .35f, UiTween.OutQuad);
+            UiTween.Fade(ring.GetComponent<CanvasGroup>(), 0f, .3f, .08f);
+            Destroy(ring.gameObject, .55f);
         }
 
         private void ApplyHighlight(BoardPieceView view, bool on, bool recipePartner = false)

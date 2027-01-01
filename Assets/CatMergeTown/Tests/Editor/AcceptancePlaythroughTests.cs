@@ -59,6 +59,35 @@ namespace CatMergeTown.Tests
 
         private static void Report(string line) => TestContext.WriteLine("[T-028] " + line);
 
+        [Test]
+        public void V01_ShippedPacing_FirstOrderFundsFirstRepair_AndNoAdsCompletes()
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/CatMergeTown/Data/GameConfig.asset");
+            Assert.IsNotNull(shipped);
+            var db = GameDatabase.FromCsv(shipped, ReadTable("items.csv"), ReadTable("generators.csv"),
+                ReadTable("villages.csv"), ReadTable("orders.csv"), ReadTable("start_board.csv"));
+            db.Homes = HomeTable.FromCsv(db, ReadTable("homes.csv"));
+            db.NpcOrders = NpcOrderTable.FromCsv(db, ReadTable("npc_pool.csv"), ReadTable("npc_lines.csv"));
+            db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv"));
+            var repairs = db.Homes.GetVillage("V01");
+            Assert.AreEqual(420, repairs.Sum(r => r.Cost));
+            Assert.LessOrEqual(repairs.Single(r => r.TaskId == "roof").Cost, db.GetOrder("V01", 1).Gold);
+            foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal })
+                for (int seed = 1; seed <= 3; seed++)
+                {
+                    var settings = QaPlaySettings.ForSkill(skill, seed);
+                    settings.SessionPlayGameSec = 1200d;
+                    var v = new QaPlaythrough(db, _time).PlayVillage("V01", settings);
+                    Report($"FTUE {skill}/{seed}: completed={v.Completed}; sessions={v.SessionAtEnd}; first={v.FirstDeliveryGameSec:0}s; taps={v.SuccessfulTaps}; mins={v.TotalGameSec/60d:0.0}; energy0={v.SessionBreaksByEnergy}; gold={v.GoldEarned}");
+                    Assert.IsTrue(v.Completed, v.FailReason);
+                    Assert.AreEqual(0, v.Log.cooldowns.Sum(c => c.adSkipCount));
+                    Assert.Contains("roof", v.HomeRepairs);
+                    Assert.GreaterOrEqual(v.FirstDeliveryGameSec,0d);
+                    Assert.Less(v.FirstDeliveryGameSec, 120d);
+                    Assert.LessOrEqual(v.SessionAtEnd,4, "V01 must not become a multi-day grind.");
+                }
+        }
+
         // ───────── 시간 배율 10배 개발·QA 빌드 ─────────
 
         [Test]

@@ -156,7 +156,7 @@ namespace CatMergeTown.Tests
         // ───────── 보상 ─────────
 
         [Test]
-        public void Order4_GrantsGold20_Energy3()
+        public void Order4_GrantsGold20_Energy8()
         {
             Deliver(1);
             Deliver(2);
@@ -170,10 +170,10 @@ namespace CatMergeTown.Tests
             Assert.AreEqual(DeliverResult.Delivered, _orders.TryDeliver(4));
 
             Assert.AreEqual(gold + 20, _gold.Amount, "골드 20");
-            Assert.AreEqual(energy + 3, _energy.Current, "에너지 3");
+            Assert.AreEqual(energy + 8, _energy.Current, "에너지 8");
             Assert.IsTrue(got.HasValue);
             Assert.AreEqual(20, got.Value.GoldGranted);
-            Assert.AreEqual(3, got.Value.EnergyGranted);
+            Assert.AreEqual(8, got.Value.EnergyGranted);
         }
 
         [Test]
@@ -182,7 +182,7 @@ namespace CatMergeTown.Tests
             Assert.Greater(_energy.Current, _config.energyMax); // 시작 20 > 상한 5
             int before = _energy.Current;
             Deliver(1);
-            Assert.AreEqual(before + 2, _energy.Current);
+            Assert.AreEqual(before + 6, _energy.Current);
         }
 
         // ───────── 완료 이벤트 ─────────

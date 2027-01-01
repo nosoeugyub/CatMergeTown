@@ -71,6 +71,7 @@ namespace CatMergeTown.Save
     public sealed class EnergySave
     {
         public int energy;
+        public bool firstVillageRescueClaimed;
         public double regenProgressSec;
 
         /// <summary>회복 타이머 기준 시각 (게임 시각, Unix 초).</summary>

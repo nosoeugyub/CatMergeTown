@@ -46,6 +46,38 @@ namespace CatMergeTown.Tests
 
         private static Vector2Int V(int x, int y) => new Vector2Int(x, y);
 
+        [Test]
+        public void MergeAssist_PrefersAssemblyThenReturnsRealMerge()
+        {
+            var model = new BoardModel(4, 3) { MergeRules = new MergeRules(_ => 3) };
+            model.TryPlace(BoardPiece.CreateItem(new ItemRef("A",1)), V(0,0));
+            model.TryPlace(BoardPiece.CreateItem(new ItemRef("A",1)), V(1,0));
+            model.TryPlace(BoardPiece.CreateGeneratorFragment("wheat_basket"), V(0,1));
+            model.TryPlace(BoardPiece.CreateGeneratorFragment("wheat_basket"), V(1,1));
+            Assert.IsTrue(model.TryFindMergePair(out var from, out var to));
+            Assert.IsTrue(BoardPiece.AreMatchingFragments(model.Get(from), model.Get(to)));
+            Assert.AreEqual(BoardMoveResult.Merged, model.Drop(from,to));
+            Assert.IsTrue(model.TryFindMergePair(out from, out to));
+            Assert.AreEqual(BoardMoveResult.Merged, model.Drop(from,to));
+            Assert.IsFalse(model.TryFindMergePair(out _,out _));
+        }
+
+        [Test]
+        public void MergeAssist_ExcludesBubblesMaxAndClosedZoneButOffersSealedPair()
+        {
+            var model = new BoardModel(4, 3) { MergeRules = new MergeRules(_ => 3) };
+            model.TryPlace(BoardPiece.CreateItem(new ItemRef("A",1)), V(0,0));
+            model.TryPlace(BoardPiece.CreateBubble(new ItemRef("A",1), 100), V(1,0));
+            model.TryPlace(BoardPiece.CreateItem(new ItemRef("A",3)), V(2,0));
+            model.TryPlace(BoardPiece.CreateItem(new ItemRef("A",3)), V(3,0));
+            Assert.IsFalse(model.TryFindMergePair(out _, out _));
+            model.Seal(V(0,1), new ItemRef("A",1));
+            Assert.IsTrue(model.TryFindMergePair(out var from,out var to));
+            Assert.AreEqual(V(0,0),from);
+            Assert.AreEqual(V(0,1),to);
+            Assert.AreEqual(BoardMoveResult.Merged,model.Drop(from,to));
+        }
+
         // ───────── 완료 기준 1: 마을 1 시작 = 49칸 + 밀 바구니 1 + 밀 2 ─────────
 
         [Test]

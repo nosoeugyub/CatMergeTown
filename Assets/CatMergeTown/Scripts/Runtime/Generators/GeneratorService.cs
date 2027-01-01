@@ -179,11 +179,15 @@ namespace CatMergeTown.Generators
         }
 
         /// <summary>충전량 (업그레이드 레벨 반영). 모르는 생산기면 0.</summary>
+        private bool IsFirstVillageGenerator(string genId) => _db.Config != null && VillageId == "V01" &&
+            (genId == "wheat_basket" || genId == "tool_box");
+
         public int GetCapacity(string genId)
         {
             var row = _db.GetGenerator(genId);
             if (row == null) return 0;
-            return _db.GetCapacity(row) + GeneratorLevels.CapacityBonus(GetLevel(genId));
+            int bonus = IsFirstVillageGenerator(genId) ? _db.Config.firstVillageGeneratorCapacityBonus : 0;
+            return _db.GetCapacity(row) + Mathf.Max(0, bonus) + GeneratorLevels.CapacityBonus(GetLevel(genId));
         }
 
         /// <summary>
@@ -197,6 +201,8 @@ namespace CatMergeTown.Generators
             var row = _db.GetGenerator(genId);
             if (row == null) return 0d;
             double baseSec = Math.Max(0, _db.GetCooldownSec(row));
+            if (IsFirstVillageGenerator(genId) && _db.Config.firstVillageGeneratorCooldownSec > 0)
+                baseSec = Math.Min(baseSec, _db.Config.firstVillageGeneratorCooldownSec);
             double sec = baseSec;
             float levelPct = GeneratorLevels.CooldownDownPct(level);
             if (levelPct <= 0f) return sec;

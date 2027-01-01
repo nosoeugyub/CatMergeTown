@@ -155,6 +155,7 @@ namespace CatMergeTown.Generators
         {
             if (Service == null || piece == null || !piece.IsGenerator) return;
             _lastTapped = piece;
+            if (!piece.IsFragment && !piece.IsTempGenerator && Service.IsUnlocked(piece.GenId) && TryClaimFirstVillageRescue()) return;
             var result = Service.Tap(piece);
         }
 
@@ -172,8 +173,33 @@ namespace CatMergeTown.Generators
         // 에너지 0 팝업(기다리기·광고)은 AdPopupController 가 이 이벤트를 받아 띄운다 (T-017).
         private void OnEnergyShortage(string genId)
         {
+            if (TryClaimFirstVillageRescue()) return;
             if (EnergyShortageTapped != null) EnergyShortageTapped.Invoke(genId);
             else Debug.Log($"[CatMergeTown] 에너지 부족으로 생산 안 됨: {genId}");
+        }
+
+        /// <summary>Optional starter aid, usable even when the tapped producer is cooling down.</summary>
+        public bool TryClaimFirstVillageRescue()
+        {
+            if (Energy == null || !Energy.TryGrantFirstVillageRescue(_view != null ? _view.VillageId : null)) return false;
+            ShowToast($"첫 마을 선물! 에너지 +{Energy.FirstVillageRescueEnergy}", null);
+            Haptics.Light();
+            return true;
+        }
+
+        public void ShowEnergyAlternatives()
+        {
+            if (_view?.Model == null) return; // Not on a board screen.
+            foreach (var pair in _view.Model.Pieces())
+                if (!_view.Model.IsLocked(pair.Key) && BoardRewards.IsReward(pair.Value))
+                {
+                    ShowNotice("보드의 보상 조각은 에너지 없이 받을 수 있어요.");
+                    return;
+                }
+            if (_view.Model.TryFindMergePair(out _,out _, includeCross: false))
+                ShowNotice("에너지 없이도 같은 아이템을 합칠 수 있어요.");
+            else
+                ShowNotice("에너지는 시간이 지나면 회복돼요.");
         }
 
         private void OnCooldownTapped(GeneratorCooldownInfo info)
