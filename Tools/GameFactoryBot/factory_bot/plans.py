@@ -73,6 +73,69 @@ def write_board(settings: Settings, store: Store, game: str) -> Path | None:
     return Path(path)
 
 
+async def _upload(settings: Settings, store: Store, game: str, texts: dict[str, str], questions: list[str]) -> tuple[Any, dict, str, int]:
+    """기획서 5종을 Drive 에 올리고 새 제작 기준으로 남긴다. → (drive, 폴더, 볼륨 문서 id, 기준 번호)"""
+    drive = create_drive(settings)
+    folders = await drive.game_folders(game)
+    docs: dict[str, DriveDoc] = {}
+    for k, text in texts.items():   # 등록은 모두 올라간 뒤에 한다 (도중에 끊겨도 반쯤 등록되지 않게)
+        docs[k] = await drive.upsert_doc(folders["planning"], f"{game}_{k}", text)
+    for k, d in docs.items():
+        await store.upsert_doc(doc_id=d.id, name=d.name, kind=k, link=d.link, game=game)
+        extra = {"open_questions": questions} if k == "볼륨" else {}
+        await store.add_baseline(d.id, content=texts[k], record={"by": "콘솔", "drive_version": d.version, **extra})
+    vol = docs["볼륨"].id   # 마일스톤이 있는 볼륨 기획서에 작업을 붙인다
+    return drive, folders, vol, len(store.doc(vol)["baselines"])
+
+
+async def _publish_board(settings: Settings, store: Store, game: str, drive: Any, folders: dict, no: int) -> Path | None:
+    path = write_board(settings, store, game)
+    if path:
+        saved = await drive.save_text(folders["baseline"], f"{game}_작업목록_v{no}.md", path.read_text(encoding="utf-8"))
+        print(f"📁 {saved.link}")
+    return path
+
+
+async def add(settings: Settings, game: str, doc_dir: str, plan_file: str) -> int:
+    """바뀐 기획서를 새 기준으로 올리고 작업을 추가한다. 이미 있는 작업의 상태와 기록은 그대로 둔다.
+
+    JSON: tasks 는 confirm 과 같고 각 작업에 "milestone": "M1" 을 적는다. 선행에는 새 key 와 기존 T-번호를 함께 쓸 수 있다.
+    changes: [{"id": "T-010", "depends_on": [...], "note": "이유"}], due: {"M4": "2027-03-15T23:59"}
+    """
+    game = games.canonical(settings.ai, game)
+    plan = json.loads(Path(plan_file).read_text(encoding="utf-8"))
+    store = Store(settings.data_dir)
+    view = games.GameView(settings.ai, store, game)
+    old, sched = view.state["tasks"], json.loads(json.dumps(view.schedule()))
+    new, changes = plan["tasks"], {c["id"]: c for c in plan.get("changes", [])}
+    if not old:
+        raise InputError(f"`{game}` 에 등록된 작업이 없습니다.", "처음이면 confirm 을 쓰세요.")
+    if {t["title"] for t in new} & {t["title"] for t in old.values()}:
+        raise InputError("이미 등록된 작업과 제목이 같습니다.", "같은 파일을 두 번 등록했는지 확인하세요.")
+    unknown = (set(changes) - set(old)) | {t.get("milestone") for t in new} - {m["id"] for m in sched["milestones"]}
+    if unknown:
+        raise InputError("없는 작업이나 마일스톤입니다.", ", ".join(map(str, unknown)))
+    validate({"tasks": [{**t, "key": i, "depends_on": changes.get(i, t)["depends_on"]} for i, t in old.items()] + new,
+              "milestones": [{"keys": m["task_ids"] + [t["key"] for t in new if t["milestone"] == m["id"]]} for m in sched["milestones"]]})
+    texts = {k: (Path(doc_dir) / TEMPLATE_FILES[k]).read_text(encoding="utf-8") for k in DOC_KINDS}
+    drive, folders, vol, no = await _upload(settings, store, game, texts, plan.get("open_questions", []))
+    ids = {t["key"]: t["id"] for t in await store.add_tasks(vol, no, new)}
+    for t in new:
+        if t.get("hold"):
+            await store.update_task_status(ids[t["key"]], "보류", "콘솔", t["hold"])
+    for i, c in changes.items():
+        task_ = store.task(i)
+        task_["depends_on"] = [ids.get(d, d) for d in c["depends_on"]]
+        await store.update_task_status(i, task_["status"], "콘솔", c.get("note", ""))
+    for m in sched["milestones"]:
+        m["task_ids"] += [ids[t["key"]] for t in new if t["milestone"] == m["id"]]
+        m["due"] = plan.get("due", {}).get(m["id"], m["due"])
+    await view.set_schedule(sched)
+    path = await _publish_board(settings, store, game, drive, folders, no)
+    print(f"✅ 기획서 기준 v{no} · 작업 {len(ids)}개 추가 ({', '.join(ids.values())}) · {path or ''}")
+    return 0
+
+
 async def confirm(settings: Settings, game: str, doc_dir: str, plan_file: str) -> int:
     """기획서 5종을 Drive 에 올려 제작 기준으로 확정하고 작업·일정을 등록한다."""
     game = games.canonical(settings.ai, game)
@@ -81,29 +144,17 @@ async def confirm(settings: Settings, game: str, doc_dir: str, plan_file: str) -
     texts = {k: (Path(doc_dir) / TEMPLATE_FILES[k]).read_text(encoding="utf-8") for k in DOC_KINDS}
     store = Store(settings.data_dir)
     if games.GameView(settings.ai, store, game).state["tasks"]:
-        raise InputError(f"`{game}` 은(는) 이미 작업이 등록돼 있습니다.", "두 번 확정하면 작업이 겹칩니다. 추가 일감은 따로 등록하세요.")
-    drive = create_drive(settings)
-    folders = await drive.game_folders(game)
-    docs: dict[str, DriveDoc] = {}
-    for k, text in texts.items():   # 등록은 모두 올라간 뒤에 한다 (도중에 끊겨도 반쯤 등록되지 않게)
-        docs[k] = await drive.upsert_doc(folders["planning"], f"{game}_{k}", text)
-    for k, d in docs.items():
-        await store.upsert_doc(doc_id=d.id, name=d.name, kind=k, link=d.link, game=game)
-        extra = {"open_questions": plan.get("open_questions", [])} if k == "볼륨" else {}
-        await store.add_baseline(d.id, content=texts[k], record={"by": "콘솔", "drive_version": d.version, **extra})
-    vol = docs["볼륨"].id   # 마일스톤이 있는 볼륨 기획서에 작업을 붙인다
-    ids = {t["key"]: t["id"] for t in await store.add_tasks(vol, 1, plan["tasks"])}
+        raise InputError(f"`{game}` 은(는) 이미 작업이 등록돼 있습니다.", "두 번 확정하면 작업이 겹칩니다. 추가 작업은 add 로 등록하세요.")
+    drive, folders, vol, no = await _upload(settings, store, game, texts, plan.get("open_questions", []))
+    ids = {t["key"]: t["id"] for t in await store.add_tasks(vol, no, plan["tasks"])}
     for t in plan["tasks"]:
         if t.get("hold"):
             await store.update_task_status(ids[t["key"]], "보류", "콘솔", t["hold"])
     await games.GameView(settings.ai, store, game).set_schedule({
         "milestones": [{"id": m["id"], "name": m["name"], "goal": m["goal"], "due": m["due"], "task_ids": [ids[k] for k in m["keys"]]}
                        for m in plan["milestones"]], "notes": plan.get("notes", []), "created_at": now_iso()})
-    path = write_board(settings, store, game)
-    if path:
-        saved = await drive.save_text(folders["baseline"], f"{game}_작업목록_v1.md", path.read_text(encoding="utf-8"))
-        print(f"📁 {saved.link}")
-    print(f"✅ 기획서 {len(docs)}종 확정 · 작업 {len(ids)}개 등록 · {path or ''}")
+    path = await _publish_board(settings, store, game, drive, folders, no)
+    print(f"✅ 기획서 {len(texts)}종 확정 · 작업 {len(ids)}개 등록 · {path or ''}")
     return 0
 
 

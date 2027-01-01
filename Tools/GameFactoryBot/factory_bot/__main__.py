@@ -220,8 +220,8 @@ def main(argv: list[str]) -> int:
             from . import console
 
             return asyncio.run(console.run(settings, cmd, game, *argv[1:4]))
-        if cmd in ("confirm", "task"):
-            # confirm <기획서 폴더> <작업 JSON> --game <게임>  /  task [T-번호] [상태] [비고] --game <게임>
+        if cmd in ("confirm", "add", "task"):
+            # confirm|add <기획서 폴더> <작업 JSON> --game <게임>  /  task [T-번호] [상태] [비고] --game <게임>
             from . import plans
 
             return asyncio.run(getattr(plans, cmd)(settings, game, *argv[1:4]))

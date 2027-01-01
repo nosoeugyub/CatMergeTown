@@ -66,6 +66,20 @@ class PlansTest(unittest.IsolatedAsyncioTestCase):
             self.assertIn("| T-001 | 완료 |", (d / "board.md").read_text(encoding="utf-8"))
             self.assertIn("질문", (d / "board.md").read_text(encoding="utf-8"))
 
+            # 추가 등록: 완료 기록은 남고, 번호와 선행·일정이 이어진다
+            more = {"tasks": [t("C", ["T-001"], milestone="M1")], "changes": [{"id": "T-002", "depends_on": ["C"], "note": "순서 변경"}],
+                    "due": {"M2": "2027-03-15T23:59"}}
+            (d / "a.json").write_text(json.dumps(more, ensure_ascii=False), encoding="utf-8")
+            with patch.object(plans, "create_drive", return_value=drive):
+                await plans.add(s, STOCK, str(d), str(d / "a.json"))
+                with self.assertRaises(InputError):   # 같은 파일을 두 번 등록
+                    await plans.add(s, STOCK, str(d), str(d / "a.json"))
+            store = Store(s.data_dir)
+            self.assertEqual([store.task("T-001")["status"], store.task("T-002")["status"], store.task("T-003")["status"]], ["완료", "보류", "대기"])
+            self.assertEqual(store.task("T-002")["depends_on"], ["T-003"])
+            ms = games.GameView(s.ai, store, STOCK).schedule()["milestones"]
+            self.assertEqual([ms[0]["task_ids"], ms[1]["due"]], [["T-001", "T-003"], "2027-03-15T23:59"])
+
 
 if __name__ == "__main__":
     unittest.main()
