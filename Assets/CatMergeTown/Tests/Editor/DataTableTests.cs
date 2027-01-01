@@ -115,7 +115,7 @@ namespace CatMergeTown.Tests
         {
             string orders = ReadTable("orders.csv");
             orders = ReplaceOnLine(orders, 2, "A:2x1", "Z:9x1");         // V01-1 req → 없는 아이템
-            orders = ReplaceOnLine(orders, 4, "A:4x1,15,3,", "A:4x1,15,3,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
+            orders = ReplaceOnLine(orders, 4, "A:4x1,15,8,", "A:4x1,15,8,ghost_gen");  // V01-3 unlock_gen → 없는 생산기
 
             var db = LoadTestSet(orders: orders);
             var issues = DataValidator.Validate(db);

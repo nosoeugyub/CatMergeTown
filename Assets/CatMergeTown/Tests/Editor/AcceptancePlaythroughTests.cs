@@ -71,6 +71,12 @@ namespace CatMergeTown.Tests
             db.Recipes = RecipeTable.FromCsv(db, ReadTable("recipes.csv"));
             var repairs = db.Homes.GetVillage("V01");
             Assert.AreEqual(420, repairs.Sum(r => r.Cost));
+            var layout = AssetDatabase.LoadAssetAtPath<CatMergeTown.Lobby.LobbyLayout>("Assets/CatMergeTown/Data/LobbyLayout.asset");
+            Assert.IsNotNull(layout);
+            var actualHome = layout.GetHome("V01");
+            Assert.AreEqual(420, actualHome.tasks.Sum(t => t.cost));
+            foreach (var row in repairs)
+                Assert.AreEqual(row.Cost, actualHome.tasks.Single(t => t.taskId == row.TaskId).cost, row.TaskId);
             Assert.LessOrEqual(repairs.Single(r => r.TaskId == "roof").Cost, db.GetOrder("V01", 1).Gold);
             foreach (var skill in new[] { QaSkill.Beginner, QaSkill.Normal })
                 for (int seed = 1; seed <= 3; seed++)

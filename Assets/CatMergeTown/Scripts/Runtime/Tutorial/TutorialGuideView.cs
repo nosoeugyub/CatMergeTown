@@ -338,11 +338,14 @@ namespace CatMergeTown.Tutorial
         private RectTransform MergePairTarget(System.Predicate<BoardPiece> match)
         {
             var board = controller != null ? controller.Board : null;
-            if (board?.Model == null || !board.Model.TryFindMergePair(out var from, out var to, match, false, false)) return null;
+            if (board?.Model == null || !board.Model.TryFindMergePair(out var from, out var to, match, true, false)) return null;
             var cell = Mathf.Repeat(_time, 2f) < 1f ? from : to;
             var piece = board.Model.Get(cell);
-            return piece != null && board.PieceViews.TryGetValue(piece.Id, out var view) && view != null && !view.IsDragging
-                ? (RectTransform)view.transform : null;
+            if (piece != null && board.PieceViews.TryGetValue(piece.Id, out var view) && view != null && !view.IsDragging)
+                return (RectTransform)view.transform;
+            int index = cell.y * board.Model.Width + cell.x;
+            return board.Model.IsLocked(cell) && index < board.CellImages.Count
+                ? board.CellImages[index].rectTransform : null;
         }
 
         private RectTransform PieceView(System.Func<BoardPiece, bool> match)

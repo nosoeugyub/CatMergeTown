@@ -235,7 +235,7 @@ namespace CatMergeTown.Tutorial
                         return NeedsAssembly ? _script.assembleText : _script.FormatTapGenerator(GeneratorService.EnergyPerProduction);
                     case TutorialStep.Merge:
                         if (_board != null && _board.TryFindMergePair(out _, out _, p =>
-                            p.IsItem && p.Item.ChainId == "A" && p.Item.Tier == 1, false, false))
+                            p.IsItem && p.Item.ChainId == "A" && p.Item.Tier == 1, true, false))
                             return _script.mergeText;
                         return _script.FormatTapGenerator(GeneratorService.EnergyPerProduction);
                     case TutorialStep.Deliver: return _script.deliverText;

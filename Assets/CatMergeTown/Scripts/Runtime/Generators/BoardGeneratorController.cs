@@ -190,12 +190,37 @@ namespace CatMergeTown.Generators
         public void ShowEnergyAlternatives()
         {
             if (_view?.Model == null) return; // Not on a board screen.
+            var screen = GetComponentInParent<CatMergeTown.Hud.BoardScreenController>();
+            if (screen == null) screen = FindObjectOfType<CatMergeTown.Hud.BoardScreenController>(true);
+            if (screen != null && screen.Board == _view && screen.Orders != null)
+                foreach (var order in screen.Orders.OpenOrders)
+                    if (screen.Orders.CanDeliver(order.OrderNo))
+                    {
+                        ShowNotice("완성한 주문은 에너지 없이 납품할 수 있어요.");
+                        return;
+                    }
             foreach (var pair in _view.Model.Pieces())
                 if (!_view.Model.IsLocked(pair.Key) && BoardRewards.IsReward(pair.Value))
                 {
                     ShowNotice("보드의 보상 조각은 에너지 없이 받을 수 있어요.");
                     return;
                 }
+            var homes = _view.Database?.Homes;
+            if (homes != null && screen != null && screen.Board == _view && screen.Gold != null)
+            {
+                var village = _view.VillageId;
+                var done = HomeProgress.DoneForBoard(village);
+                foreach (var row in homes.GetVillage(village))
+                {
+                    int step = HomeProgress.StepsDone(village, row.TaskId);
+                    if (step < RepairSteps.Count && !done.Contains(row.TaskId) && homes.IsAvailable(row, done) &&
+                        screen.Gold.Amount >= RepairSteps.Cost(row.Cost, step))
+                    {
+                        ShowNotice(CatMergeTown.Lobby.FirstRepairGuide.HomeText);
+                        return;
+                    }
+                }
+            }
             if (_view.Model.TryFindMergePair(out _,out _, includeCross: false))
                 ShowNotice("에너지 없이도 같은 아이템을 합칠 수 있어요.");
             else

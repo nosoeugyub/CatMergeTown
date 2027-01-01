@@ -1536,3 +1536,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 에너지 없이도 같은 아이템을 합칠 수 있어요.,Fusiona objetos iguales sin gastar energía.,manual:ftue
 에너지는 시간이 지나면 회복돼요.,La energía se recupera con el tiempo.,manual:ftue
 [보드]에서 주문을 완성하고 골드로 집을 고쳐요!,¡Completa pedidos en el [Tablero] y repara las casas con oro!,manual:ftue
+[고쳐 주기]를 눌러요,Pulsa [Reparar].,manual:ftue
+[꾸며 주기]를 눌러요,Pulsa [Decorar].,manual:ftue
+완성한 주문은 에너지 없이 납품할 수 있어요.,Entrega pedidos terminados sin gastar energía.,manual:ftue
+계속하기,Continuar,manual:ftue

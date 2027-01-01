@@ -1536,3 +1536,7 @@ TextFitConfig (기본값),,TextFitConfig.cs
 에너지 없이도 같은 아이템을 합칠 수 있어요.,Pagsamahin ang magkaparehong item nang walang energy.,manual:ftue
 에너지는 시간이 지나면 회복돼요.,Kusang babalik ang energy habang lumilipas ang oras.,manual:ftue
 [보드]에서 주문을 완성하고 골드로 집을 고쳐요!,Tapusin ang mga order sa [Board] at ayusin ang bahay gamit ang ginto!,manual:ftue
+[고쳐 주기]를 눌러요,I-tap ang [Ayusin].,manual:ftue
+[꾸며 주기]를 눌러요,I-tap ang [Palamutian].,manual:ftue
+완성한 주문은 에너지 없이 납품할 수 있어요.,I-deliver ang natapos na order nang walang energy.,manual:ftue
+계속하기,Magpatuloy,manual:ftue
